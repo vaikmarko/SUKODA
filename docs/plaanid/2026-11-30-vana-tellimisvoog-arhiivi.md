@@ -92,8 +92,7 @@ Marko, 30.11.2026:
 - Tehniline valik (Claude): vanad funktsioonid kustutatakse Firebase'ist pärast iga lõigu deploy'd, mitte ühe korraga lõpus, et vahepeal ei jääks tööle funktsioone, mille koodi enam ei ole.
 
 ## Väljaspool skoopi
-- Avalehe peidetud müügiplokk (`index.html` read 267–415 ja 620–640, `assets/js/checkout.js`, `public/assets/js/checkout.js`): lüliti `SUKODA_SALES` on `false` ja pärast lõiku 1 ei tööta plokk ka sisse lülitades. Kas see eemaldada, on Marko otsus (avalehe sisu).
-- `TEST_GUIDE.md` ja `SETUP.md` kirjeldavad veel vana ostuvoogu.
+- Avalehe peidetud müügiplokk, `assets/js/checkout.js`, `TEST_GUIDE.md` ja `SETUP.md` eemaldati 30.11.2026 Marko otsusel eraldi commit'iga. Pärast seda ei kutsu ükski leht aadresse `/api/waitlist` ja `/api/estate-inquiry`; nende funktsioonide saatus on Marko otsus.
 - `pauseSubscription` ja `resumeSubscription` Stripe'i-haru (`order.stripeSubscriptionId`): surnud tingimus kasutusel olevas funktsioonis, jääb.
 - Vanad Stripe'i tooted ja hinnad Stripe'i töölaual.
 - `followups`, vanade `orders` ja `bookings` kirjete kustutamine andmebaasist.

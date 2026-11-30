@@ -23,3 +23,5 @@ Eemaldatud kirjad:
 Eemaldatud leht: `/success` (suunab avalehele).
 
 Firebase'ist kustutada pärast deploy'd: `createCheckoutSession`, `getOrder`, `validateReferral`, `bookSubscriptionVisit`.
+
+Sama sildi all on ka avalehe vana müügiplokk (`index.html`), `assets/js/checkout.js` ning juhendid `SETUP.md` ja `TEST_GUIDE.md`, mis kirjeldasid vana ostuvoogu.

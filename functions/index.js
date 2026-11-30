@@ -1,7 +1,6 @@
 /**
  * SUKODA Firebase Cloud Functions
  *
- * Setup: see SETUP.md
  * Shared config extracted to ./lib/config.js
  */
 
@@ -371,13 +370,6 @@ function getVisitDateLabel(visitDate, lang) {
   return formatDate(vd, lang);
 }
 
-/** Total visits included in a gift package (multi-visit gifts skip conversion emails) */
-const GIFT_VISIT_COUNTS = { moment: 1, month: 2, quarter: 6 };
-
-function isMultiVisitGift(giftPackage) {
-  return giftPackage && (GIFT_VISIT_COUNTS[giftPackage] || 0) > 1;
-}
-
 /** Format date for Google Calendar URL (YYYYMMDDTHHmmssZ) */
 function formatDateForCal(date) {
   const d = date instanceof Date ? date : new Date(date);
@@ -473,20 +465,6 @@ async function generateGiftCode() {
     if (existing.empty) return code;
   }
   throw new Error('Failed to generate unique gift code after 5 attempts');
-}
-
-/**
- * Normalize user-typed gift code input.
- * Old format: SUKO-XXXX-XXXX (0→O, 1→I everywhere is safe)
- * New format: SK169-XXXX-XXXX (digits in prefix must stay, only normalize random part)
- */
-function normalizeGiftInput(raw) {
-  const code = (raw || '').trim().toUpperCase();
-  const skPriceMatch = code.match(/^(SK\d+-)([\S]+)$/);
-  if (skPriceMatch) {
-    return skPriceMatch[1] + skPriceMatch[2].replace(/0/g, 'O').replace(/1/g, 'I');
-  }
-  return code.replace(/0/g, 'O').replace(/1/g, 'I');
 }
 
 /**

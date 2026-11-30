@@ -1,20 +1,16 @@
 {
   "hex": {
-    "index.html": 23,
     "minu.html": 4,
     "admin.html": 74
   },
   "px": {
-    "index.html": 47,
     "admin.html": 113
   },
   "eyebrow": {
-    "index.html": 40,
     "admin.html": 86
   },
   "emptyEn": {},
   "ternary": {
-    "index.html": 106,
     "minu.html": 12
   },
   "etOnlyCore": {},

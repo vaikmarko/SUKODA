@@ -14,7 +14,7 @@ SUKODA (sukoda.ee) is a home care platform: one home, three views. The resident 
 ## 1. Documentation authority
 
 - Product scope and phases → `PLATVORMIPLAAN_2026.md`. If a request contradicts it, say so before building.
-- Runtime setup → `SETUP.md`; manual test flows → `TEST_GUIDE.md`; security findings → `docs/PORTAL-AUDIT.md`.
+- Security findings → `docs/PORTAL-AUDIT.md`.
 - `TEHNILINE_ARENDUS.md` and `ARIPLAAN.md` are historical. Do not treat them as the current architecture.
 - If docs are missing or conflict: state what you assume, then proceed on the smallest reversible path.
 
