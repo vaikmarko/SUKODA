@@ -31,10 +31,6 @@ function escapeHtml(str) {
 
 const EMAIL_TEXTS = {
   et: {
-    // Subject lines
-    subjectNextVisit: 'SUKODA | Sinu järgmine külastus on kinnitatud',
-    subjectReminder: 'SUKODA | Homme ootab sind puhas kodu',
-
     // Customer confirmation email
     addressLabel: 'Aadress',
 
@@ -54,24 +50,9 @@ const EMAIL_TEXTS = {
     rescheduledContactNote: 'Kui uus aeg ei sobi, kirjuta meile ja leiame parema.',
 
     // Reminder email
-    reminderTitle: 'Homme ootab sind puhas kodu',
-    reminderSubtitle: 'Meeldetuletus sinu koduhoolitsusest.',
-    reminderVisitLabel: 'Sinu külastus',
     reminderAt: 'kell',
     reminderExpectLabel: 'Mida oodata',
     reminderItems: ['Põhjalik koristus', 'Värsked lilled vaasi', 'Käsitsi kirjutatud tervitus', 'Väike magus üllatus'],
-    reminderAccessNote: 'Palun vaata, et koju saab sisse. Kui aeg ei sobi, muuda aega rakenduses või kirjuta tere@sukoda.ee.',
-    homeProfileNote: 'Täida koduprofiil: kuidas sisse saab, lemmikloomad, allergiad, lillede eelistus ja erisoovid.',
-    homeProfileBtn: 'Täida koduprofiil',
-
-    // Next visit email
-    nextVisitTitle: 'Järgmine külastus on paigas',
-    nextVisitIntro: (name) => name
-      ? `Tere, ${name}. Oleme sinu järgmise koduhoolitsuse aja paika pannud.`
-      : 'Oleme sinu järgmise koduhoolitsuse aja paika pannud.',
-    nextVisitTimeLabel: 'Kinnitatud aeg',
-    nextVisitPackageLabel: 'Pakett',
-    nextVisitReschedule: 'Kui see aeg ei sobi, kirjuta meile ja leiame parema. Saadame meeldetuletuse päev enne külastust.',
 
     // Booking confirmation email
     subjectBookingConfirmed: 'SUKODA | Sinu aeg on kinnitatud',
@@ -92,31 +73,6 @@ const EMAIL_TEXTS = {
     calendarEventTitle: 'SUKODA koduhoolitsus',
     calendarEventDesc: 'SUKODA koduhoolitsuse visiit',
 
-    // Email footer
-    footerQuestions: 'Küsimuste korral',
-
-    // Subscriber post-visit email (after first visit)
-    subjectSubscriberFirstVisit: 'SUKODA | Tere tulemast koju',
-    subscriberFirstVisitTitle: 'Tere tulemast koju.',
-    subscriberFirstVisitIntro: (name, visitDateStr) => {
-      const when = visitDateStr || 'eile';
-      return name
-        ? `${name}, loodame, et astusid ${when} uksest sisse ja tundsid — keegi on sinu eest hoolitsenud.`
-        : `Loodame, et astusid ${when} uksest sisse ja tundsid — keegi on sinu eest hoolitsenud.`;
-    },
-    subscriberFirstVisitBody: 'See ongi SUKODA mõte. Mitte lihtsalt koristus, vaid tunne. Et kodu ootab sind. Et keegi hoolib.\n\nMe anname alati parima. Ja kui midagi polnud päris nii, nagu ootasid — kirjuta meile. Soovime, et iga külastus oleks just selline, nagu väärid.',
-    subscriberFirstVisitNextLabel: 'Sinu järgmine külastus',
-    subscriberFirstVisitNextNote: 'Me hoolitseme selle eest, et see tunne kordub. Saadame meeldetuletuse päev enne järgmist külastust.',
-    subscriberFirstVisitFeedback: 'Tahaksid midagi öelda? Vasta sellele kirjale — sinu sõnum jõuab otse meie meeskonnale. Iga mõte loeb.',
-
-    // Referral program — "Jaga seda tunnet"
-    referralTitle: 'Jaga seda tunnet.',
-    referralIntro: 'Tead kedagi, kes väärib sama kogemust? Jaga oma isiklikku koodi — sinu sõber saab -20% esimesed 3 kuud ja sina -20% järgmiselt kuult.',
-    referralYourCode: 'Sinu isiklik kood',
-    referralShareLink: 'Kopeeri jagamislink',
-    referralFriendGets: 'Sõber saab: -20% esimesed 3 kuud',
-    referralYouGet: 'Sina saad: -20% järgmiselt kuult',
-
     // Date formatting
     days: ['Pühapäev', 'Esmaspäev', 'Teisipäev', 'Kolmapäev', 'Neljapäev', 'Reede', 'Laupäev'],
     months: ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'],
@@ -135,8 +91,6 @@ const EMAIL_TEXTS = {
   },
 
   en: {
-    subjectNextVisit: 'SUKODA | Your next visit is confirmed',
-    subjectReminder: 'SUKODA | Tomorrow a clean home awaits you',
 
     addressLabel: 'Address',
 
@@ -155,23 +109,10 @@ const EMAIL_TEXTS = {
     rescheduledNewTime: 'New time',
     rescheduledContactNote: 'If the new time doesn\'t work, please contact us and we\'ll find a better one.',
 
-    reminderTitle: 'Tomorrow a clean home awaits you',
-    reminderSubtitle: 'A reminder about your home care visit.',
-    reminderVisitLabel: 'Your visit',
     reminderAt: 'at',
     reminderExpectLabel: 'What to expect',
     reminderItems: ['Thorough cleaning', 'Fresh flowers in a vase', 'Handwritten greeting', 'A sweet surprise'],
-    reminderAccessNote: 'Please make sure we can get in. If the time does not suit, change it in the app or write to tere@sukoda.ee.',
-    homeProfileNote: 'Fill in the home profile: how to get in, pets, allergies, flower preferences and special requests.',
-    homeProfileBtn: 'Fill in the home profile',
 
-    nextVisitTitle: 'Your next visit is scheduled',
-    nextVisitIntro: (name) => name
-      ? `Hello, ${name}. We have scheduled your next home care visit.`
-      : 'We have scheduled your next home care visit.',
-    nextVisitTimeLabel: 'Confirmed time',
-    nextVisitPackageLabel: 'Package',
-    nextVisitReschedule: 'If this time doesn\'t work, contact us and we\'ll find a better one. We\'ll send a reminder the day before your visit.',
 
     // Booking confirmation email
     subjectBookingConfirmed: 'SUKODA | Your time is confirmed',
@@ -192,29 +133,6 @@ const EMAIL_TEXTS = {
     calendarEventTitle: 'SUKODA home care',
     calendarEventDesc: 'SUKODA home care visit',
 
-    footerQuestions: 'Questions?',
-
-    // Subscriber post-visit email (after first visit)
-    subjectSubscriberFirstVisit: 'SUKODA | Welcome home',
-    subscriberFirstVisitTitle: 'Welcome home.',
-    subscriberFirstVisitIntro: (name, visitDateStr) => {
-      const when = visitDateStr || 'yesterday';
-      return name
-        ? `${name}, we hope you walked through the door ${when} and felt it — someone had taken care of you.`
-        : `We hope you walked through the door ${when} and felt it — someone had taken care of you.`;
-    },
-    subscriberFirstVisitBody: 'That\'s what SUKODA is about. Not just cleaning, but a feeling. That your home is waiting for you. That someone cares.\n\nWe always give our best. And if something wasn\'t quite right — write to us. We want every visit to be exactly what you deserve.',
-    subscriberFirstVisitNextLabel: 'Your next visit',
-    subscriberFirstVisitNextNote: 'We\'ll make sure that feeling returns. We\'ll send a reminder the day before your next visit.',
-    subscriberFirstVisitFeedback: 'Want to share something? Reply to this email — your message goes straight to our team. Every thought matters.',
-
-    // Referral program — "Share this feeling"
-    referralTitle: 'Share this feeling.',
-    referralIntro: 'Know someone who deserves the same experience? Share your personal code — your friend gets -20% for the first 3 months, and you get -20% off your next month.',
-    referralYourCode: 'Your personal code',
-    referralShareLink: 'Copy sharing link',
-    referralFriendGets: 'Friend gets: -20% first 3 months',
-    referralYouGet: 'You get: -20% off next month',
 
     days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -354,20 +272,6 @@ function formatTime(date) {
     minute: '2-digit',
     hour12: false,
   });
-}
-
-/**
- * Returns null if the visit was "yesterday" (email sent next day), or a formatted
- * date string if more time has passed — so email copy can say "eile" vs the actual date.
- */
-function getVisitDateLabel(visitDate, lang) {
-  if (!visitDate) return null;
-  const vd = visitDate instanceof Date ? visitDate : visitDate.toDate ? visitDate.toDate() : new Date(visitDate);
-  const now = new Date();
-  const diffMs = now.getTime() - vd.getTime();
-  const diffDays = diffMs / (1000 * 60 * 60 * 24);
-  if (diffDays < 2) return null; // "yesterday" is fine
-  return formatDate(vd, lang);
 }
 
 /** Format date for Google Calendar URL (YYYYMMDDTHHmmssZ) */
@@ -1063,148 +967,6 @@ async function handleCalBookingRescheduled(booking) {
 }
 
 // ============================================================
-// AUTO-SCHEDULING FUNCTION (runs daily at 09:00 EET)
-// ============================================================
-
-/**
- * Automatically schedule next visits for active subscriptions
- * Runs daily at 09:00 Europe/Tallinn time
- */
-exports.autoScheduleVisits = functions
-  .runWith({ secrets: SECRETS }).region('europe-west1')
-  .pubsub.schedule('0 9 * * *')
-  .timeZone('Europe/Tallinn')
-  .onRun(async (context) => {
-    console.log('Auto-scheduler started');
-
-    try {
-      // Find active subscriptions that need next visit scheduled
-      const now = new Date();
-      const lookAhead = new Date(now);
-      lookAhead.setDate(lookAhead.getDate() + 7); // Schedule up to 7 days ahead
-
-      const ordersSnapshot = await db.collection('orders')
-        .where('status', '==', 'paid')
-        .where('subscriptionStatus', '==', 'active')
-        .where('nextVisitDue', '<=', admin.firestore.Timestamp.fromDate(lookAhead))
-        .get();
-
-      if (ordersSnapshot.empty) {
-        console.log('No subscriptions need scheduling');
-        return null;
-      }
-
-      console.log(`Found ${ordersSnapshot.size} subscriptions to schedule`);
-
-      for (const orderDoc of ordersSnapshot.docs) {
-        const order = orderDoc.data();
-        const orderId = orderDoc.id;
-
-        // Skip paused subscriptions
-        if (order.pausedAt) {
-          console.log(`Skipping paused subscription: ${orderId}`);
-          continue;
-        }
-
-        // Partner-managed customers (manual orders / recurring schedule) are scheduled
-        // by generateScheduledVisits, never through Cal.com
-        if (order.source === 'manual' || order.schedule?.active) {
-          continue;
-        }
-
-        try {
-          await scheduleNextVisit(orderId, order);
-        } catch (error) {
-          console.error(`Failed to schedule visit for order ${orderId}:`, error);
-          // Send admin notification about failure
-          await sendEmail({
-            to: NOTIFICATION_EMAIL,
-            subject: `SUKODA | Automaatne broneering ebaõnnestus: ${orderId}`,
-            html: `<p>Tellimus ${orderId} (${order.customer?.name}) automaatne broneering ebaõnnestus:</p><p>${error.message}</p>`,
-          });
-        }
-      }
-
-      console.log('Auto-scheduler completed');
-      return null;
-    } catch (error) {
-      console.error('Auto-scheduler error:', error);
-      return null;
-    }
-  });
-
-/**
- * Schedule the next visit for a subscription order
- */
-async function scheduleNextVisit(orderId, order) {
-  const size = order.size || 'medium';
-  const eventTypeSlug = calService.EVENT_TYPE_SLUGS[size];
-  const rhythm = order.package;
-  const intervalDays = calService.RHYTHM_INTERVALS[rhythm];
-
-  if (!intervalDays) {
-    console.log(`Skipping order ${orderId}: package ${rhythm} has no interval`);
-    return;
-  }
-
-  // Calculate target date
-  const targetDate = order.nextVisitDue?.toDate ? order.nextVisitDue.toDate() : new Date();
-  const preferredDay = order.preferredDay;
-  const preferredTime = order.preferredTime || '10:00';
-
-  console.log(`Scheduling visit for ${orderId}: target ${targetDate.toISOString()}, preferred day ${preferredDay}, time ${preferredTime}`);
-
-  // Find best available slot
-  const bestSlot = await calService.findBestSlot(
-    eventTypeSlug,
-    targetDate,
-    preferredDay,
-    preferredTime
-  );
-
-  if (!bestSlot) {
-    throw new Error(`No available slots found for ${eventTypeSlug} near ${targetDate.toISOString()}`);
-  }
-
-  console.log(`Best slot found: ${bestSlot}`);
-
-  // Create booking via Cal.com API
-  const calBooking = await calService.createBooking(
-    eventTypeSlug,
-    bestSlot,
-    {
-      name: order.customer?.name,
-      email: order.customer?.email,
-      phone: order.customer?.phone,
-      address: order.customer?.address,
-    },
-    {
-      orderId,
-      autoScheduled: true,
-    }
-  );
-
-  // The booking will be saved via the Cal.com webhook (BOOKING_CREATED)
-  // But we also send a confirmation email directly
-  const bookingDate = new Date(bestSlot);
-  const lang = order.lang || 'et';
-  const t = tx(lang);
-
-  await sendEmail({
-    to: order.customer?.email,
-    subject: t.subjectNextVisit,
-    html: generateNextVisitEmail({
-      customerName: order.customer?.name,
-      scheduledAt: bookingDate,
-      address: order.customer?.address,
-      size: getSizeName(size, lang),
-    }, order, lang),
-  });
-
-  console.log(`Visit scheduled for order ${orderId}: ${bestSlot}`);
-}
-
-// ============================================================
 // REMINDER FUNCTION (runs daily at 08:00 EET)
 // ============================================================
 
@@ -1245,32 +1007,13 @@ exports.sendVisitReminders = functions
         const booking = bookingDoc.data();
 
         try {
-          // Read the linked order (lang + household contacts)
-          let order = null;
-          if (booking.orderId) {
-            try {
-              const orderDoc = await db.collection('orders').doc(booking.orderId).get();
-              if (orderDoc.exists) order = orderDoc.data();
-            } catch (e) {
-              console.error('Could not fetch order for reminder:', e);
-            }
-          }
-          const lang = order?.lang || 'et';
-
-          const isPartnerVisit = Boolean(booking.providerId) || order?.source === 'manual' || booking.kind === 'extra' || Boolean(booking.serviceId);
-          if (isPartnerVisit && order) {
-            // Partner-managed visit: plain reminder (no flowers/surprise promise), sent to every household contact
-            await haldus.sendVisitNotification('reminder', { order, booking });
+          // Every reminder goes to the home's contacts through the provider platform (letter + push).
+          // A visit with no home has nobody to remind: it is marked so the cron does not pick it again.
+          const orderDoc = booking.orderId ? await db.collection('orders').doc(booking.orderId).get() : null;
+          if (orderDoc && orderDoc.exists) {
+            await haldus.sendVisitNotification('reminder', { order: orderDoc.data(), booking });
           } else {
-            const t = tx(lang);
-            const html = generateReminderEmail(booking, lang);
-            const recipients = order ? haldus.resolveRecipients(order) : [];
-            if (!recipients.some((r) => r.email === String(booking.customerEmail || '').toLowerCase())) {
-              recipients.unshift({ email: booking.customerEmail, name: booking.customerName });
-            }
-            for (const r of recipients) {
-              await sendEmail({ to: r.email, subject: t.subjectReminder, html });
-            }
+            console.warn('Reminder skipped, visit has no home:', bookingDoc.id);
           }
 
           await bookingDoc.ref.update({
@@ -1278,7 +1021,7 @@ exports.sendVisitReminders = functions
             updatedAt: admin.firestore.FieldValue.serverTimestamp(),
           });
 
-          console.log('Reminder sent for booking:', bookingDoc.id);
+          console.log('Reminder handled for booking:', bookingDoc.id);
         } catch (error) {
           console.error('Failed to send reminder:', error);
         }
@@ -1296,22 +1039,6 @@ exports.sendVisitReminders = functions
 // LUXURY EMAIL TEMPLATES
 // ============================================================
 
-/**
- * Home profile CTA block for emails — encourages users to add preferences for the housekeeper
- */
-function homeProfileBlock(lang) {
-  const t = tx(lang);
-  return `
-    <div style="background: #FFFFFF; padding: 28px; margin-bottom: 32px; margin-top: 32px; border: 1px solid #E6E0D8; border-radius: 20px;">
-      <p style="color: #5F5A54; font-size: 15px; line-height: 1.7; margin: 0 0 16px 0;">
-        ${t.homeProfileNote}
-      </p>
-      <a href="https://sukoda.ee/minu" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">
-        ${t.homeProfileBtn}
-      </a>
-    </div>`;
-}
-
 /** The frame of every letter lives in lib/email-ui.js, shared with haldus.js. */
 function emailHeader() {
   return emailUi.header();
@@ -1321,74 +1048,6 @@ function emailFooter(lang) {
 }
 
 /* formatDate() and formatTime() are defined above, near the EMAIL_TEXTS block */
-
-/**
- * Reminder email -- sent ~24h before visit (i18n)
- * ET: "Homme ootab sind puhas kodu"
- * EN: "Tomorrow a clean home awaits you"
- */
-function generateReminderEmail(booking, lang) {
-  const t = tx(lang);
-  const scheduledAt = booking.scheduledAt?.toDate ? booking.scheduledAt.toDate() : new Date(booking.scheduledAt);
-
-  const itemsHtml = t.reminderItems.map((item, i) => {
-    const border = i < t.reminderItems.length - 1 ? 'border-bottom: 1px solid #E6E0D8;' : '';
-    return `<li style="padding: 8px 0; color: #5F5A54; font-size: 15px; ${border};">${item}</li>`;
-  }).join('');
-
-  return `
-    <!DOCTYPE html>
-    <html>
-    ${emailUi.HEAD}
-    <body style="margin: 0; padding: 0; background: #FAF8F5; font-family: Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
-      <div style="max-width: 560px; margin: 0 auto; background: #FAF8F5;">
-        ${emailHeader()}
-
-        <div style="padding: 28px 24px 32px;">
-          <h2 style="color: #141312; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 32px; margin: 0 0 8px 0;">
-            ${t.reminderTitle}
-          </h2>
-          <p style="color: #5F5A54; font-size: 15px; margin: 0 0 32px 0;">
-            ${t.reminderSubtitle}
-          </p>
-
-          <div style="background: #FFFFFF; padding: 28px; margin-bottom: 32px; border: 1px solid #E6E0D8; border-radius: 20px;">
-            <p style="margin: 0 0 8px 0; color: #5F5A54; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; font-weight: 500;">${t.reminderVisitLabel}</p>
-            <p style="margin: 0 0 4px 0; font-weight: 400; color: #141312; font-size: 20px; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;">
-              ${formatDate(scheduledAt, lang)}
-            </p>
-            <p style="margin: 0 0 16px 0; color: #5F5A54; font-size: 16px;">
-              ${t.reminderAt} ${formatTime(scheduledAt)}
-            </p>
-            ${booking.address ? `
-            <p style="margin: 16px 0 0 0; padding-top: 16px; border-top: 1px solid #E6E0D8; color: #5F5A54; font-size: 15px;">
-              ${t.addressLabel}: <strong style="color: #141312; font-weight: 400;">${booking.address}</strong>
-            </p>
-            ` : ''}
-          </div>
-
-          <div style="background: #FFFFFF; padding: 24px; margin-bottom: 32px; border: 1px solid #E6E0D8; border-radius: 20px;">
-            <p style="color: #5F5A54; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; font-weight: 500; margin: 0 0 16px 0;">${t.reminderExpectLabel}</p>
-            <ul style="list-style: none; padding: 0; margin: 0;">
-              ${itemsHtml}
-            </ul>
-          </div>
-
-          ${generateCalendarLinksHtml({ scheduledAt, endTime: booking.endTime, address: booking.address, lang })}
-
-          <p style="color: #5F5A54; font-size: 13px; line-height: 1.6; margin-top: 24px;">
-            ${t.reminderAccessNote}
-          </p>
-
-          ${homeProfileBlock(lang)}
-        </div>
-
-        ${emailFooter(lang)}
-      </div>
-    </body>
-    </html>
-  `;
-}
 
 /**
  * Booking confirmation email -- sent immediately when a visit is booked (i18n)
@@ -1462,78 +1121,6 @@ function generateBookingConfirmationEmail({ customerName, scheduledAt, endTime, 
           </p>
 
           ${changeHtml}
-        </div>
-
-        ${emailFooter(lang)}
-      </div>
-    </body>
-    </html>
-  `;
-}
-
-/**
- * Next visit confirmation email -- sent when auto-scheduler creates next visit (i18n)
- * ET: "Sinu järgmine külastus on kinnitatud"
- * EN: "Your next visit is confirmed"
- */
-function generateNextVisitEmail(booking, order, lang) {
-  const t = tx(lang);
-  const scheduledAt = booking.scheduledAt instanceof Date ? booking.scheduledAt : new Date(booking.scheduledAt);
-  const packageName = getPackageInfo(order?.package, lang).name || order?.package || '';
-  const sizeName = getSizeName(order?.size, lang);
-
-  return `
-    <!DOCTYPE html>
-    <html>
-    ${emailUi.HEAD}
-    <body style="margin: 0; padding: 0; background: #FAF8F5; font-family: Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
-      <div style="max-width: 560px; margin: 0 auto; background: #FAF8F5;">
-        ${emailHeader()}
-
-        <div style="padding: 28px 24px 32px;">
-          <h2 style="color: #141312; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 32px; margin: 0 0 8px 0;">
-            ${t.nextVisitTitle}
-          </h2>
-          <p style="color: #5F5A54; font-size: 15px; margin: 0 0 32px 0; line-height: 1.6;">
-            ${t.nextVisitIntro(booking.customerName)}
-          </p>
-
-          <div style="background: #FFFFFF; padding: 28px; margin-bottom: 32px; border: 1px solid #E6E0D8; border-radius: 20px;">
-            <p style="margin: 0 0 8px 0; color: #5F5A54; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; font-weight: 500;">${t.nextVisitTimeLabel}</p>
-            <p style="margin: 0 0 4px 0; font-weight: 400; color: #141312; font-size: 20px; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;">
-              ${formatDate(scheduledAt, lang)}
-            </p>
-            <p style="margin: 0 0 0 0; color: #5F5A54; font-size: 16px;">
-              ${t.reminderAt} ${formatTime(scheduledAt)}
-            </p>
-            ${booking.address ? `
-            <p style="margin: 16px 0 0 0; padding-top: 16px; border-top: 1px solid #E6E0D8; color: #5F5A54; font-size: 15px;">
-              ${booking.address}
-            </p>
-            ` : ''}
-            ${packageName ? `
-            <p style="margin: 12px 0 0 0; color: #5F5A54; font-size: 13px;">
-              ${t.nextVisitPackageLabel}: <strong style="color: #141312; font-weight: 400;">${packageName}</strong> (${sizeName || ''})
-            </p>
-            ` : ''}
-          </div>
-
-          ${generateCalendarLinksHtml({ scheduledAt, endTime: booking.endTime, address: booking.address, lang })}
-
-          <p style="color: #5F5A54; font-size: 13px; line-height: 1.6; margin-top: 24px;">
-            ${t.nextVisitReschedule}
-          </p>
-
-          ${homeProfileBlock(lang)}
-
-          <div style="background: #FFFFFF; padding: 24px; margin-top: 24px; border: 1px solid #E6E0D8; border-radius: 20px;">
-            <p style="margin: 0 0 14px 0; color: #5F5A54; font-size: 13px;">
-              ${t.bookingConfirmedPortalNote}
-            </p>
-            <a href="https://sukoda.ee/minu" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">
-              ${t.bookingConfirmedPortalBtn}
-            </a>
-          </div>
         </div>
 
         ${emailFooter(lang)}
@@ -1710,184 +1297,6 @@ function generateRescheduleEmail(booking, oldScheduledAt, newScheduledAt, lang) 
     </html>
   `;
 }
-
-/**
- * Generate subscriber first-visit follow-up email — "Kuidas meeldis esimene külastus?"
- * Warm, personal, no upsell — just relationship building
- */
-function generateSubscriberFirstVisitEmail(followup, lang) {
-  const t = tx(lang);
-  const recipientName = followup.recipientName || '';
-  const packageName = getPackageInfo(followup.packageType || 'twice', lang).name || '';
-  const visitDateLabel = getVisitDateLabel(followup.visitDate, lang);
-
-  return `
-    <!DOCTYPE html>
-    <html>
-    ${emailUi.HEAD}
-    <body style="margin: 0; padding: 0; background: #FAF8F5; font-family: Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
-      <div style="max-width: 560px; margin: 0 auto; background: #FAF8F5;">
-        ${emailHeader()}
-        <div style="padding: 28px 24px 32px;">
-          <h2 style="color: #141312; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 32px; margin: 0 0 24px 0;">
-            ${t.subscriberFirstVisitTitle}
-          </h2>
-          <p style="color: #5F5A54; line-height: 1.8; margin: 0 0 24px 0; font-size: 15px;">
-            ${t.subscriberFirstVisitIntro(recipientName, visitDateLabel)}
-          </p>
-          <p style="color: #141312; line-height: 1.8; margin: 0 0 40px 0; font-size: 16px; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-style: italic;">
-            ${t.subscriberFirstVisitBody}
-          </p>
-
-          <!-- Elegant divider -->
-
-          <!-- Package info — reinforcing their good decision -->
-          <div style="background: #FFFFFF; padding: 32px; margin-bottom: 32px; border: 1px solid #E6E0D8; border-radius: 20px;">
-            <p style="margin: 0 0 8px 0; color: #5F5A54; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; font-weight: 500;">
-              ${t.subscriberFirstVisitNextLabel}
-            </p>
-            <p style="margin: 0 0 4px 0; font-weight: 400; color: #141312; font-size: 18px; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;">
-              ${packageName}
-            </p>
-            <p style="margin: 16px 0 0 0; padding-top: 16px; border-top: 1px solid #E6E0D8; color: #5F5A54; font-size: 13px; line-height: 1.7;">
-              ${t.subscriberFirstVisitNextNote}
-            </p>
-          </div>
-
-          <!-- Feedback prompt — inviting, warm -->
-          <div style="background: #FFFFFF; padding: 28px; margin-bottom: 32px; border: 1px solid #E6E0D8; border-radius: 20px;">
-            <p style="color: #5F5A54; font-size: 15px; line-height: 1.7; font-style: italic; margin: 0;">
-              ${t.subscriberFirstVisitFeedback}
-            </p>
-          </div>
-
-          ${homeProfileBlock(lang)}
-
-          ${followup.referralCode ? `
-          <!-- Elegant divider -->
-
-          <!-- Referral block — share the feeling -->
-          <div style="background: #FFFFFF; padding: 40px 32px; margin-bottom: 32px; border: 1px solid #E6E0D8; border-radius: 20px;">
-            <p style="margin: 0 0 16px 0; color: #5F5A54; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em; font-weight: 500;">
-              ${t.referralTitle}
-            </p>
-            <p style="margin: 0 0 28px 0; color: #5F5A54; font-size: 15px; line-height: 1.7; max-width: 380px; display: inline-block;">
-              ${t.referralIntro}
-            </p>
-            <p style="margin: 0 0 8px 0; color: #5F5A54; font-size: 11px; text-transform: uppercase; letter-spacing: 0.16em;">
-              ${t.referralYourCode}
-            </p>
-            <div style="background: #FFFFFF; padding: 16px 32px; display: inline-block; margin-bottom: 24px; border: 1px solid #E6E0D8; border-radius: 20px;">
-              <p style="margin: 0; color: #5F5A54; font-size: 22px; letter-spacing: 5px; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;">
-                ${followup.referralCode}
-              </p>
-            </div>
-            <br>
-            <a href="https://sukoda.ee/?ref=${encodeURIComponent(followup.referralCode)}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">
-              ${t.referralShareLink}
-            </a>
-            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #333333;">
-              <p style="margin: 0 0 4px 0; color: #5F5A54; font-size: 12px;">${t.referralFriendGets}</p>
-              <p style="margin: 0; color: #5F5A54; font-size: 12px;">${t.referralYouGet}</p>
-            </div>
-          </div>
-          ` : ''}
-
-          <p style="color: #5F5A54; font-size: 15px;">
-            ${t.footerQuestions}: <a href="mailto:tere@sukoda.ee" style="color: #141312; text-decoration: none; border-bottom: 1px solid #D1C9BF;">tere@sukoda.ee</a>
-          </p>
-        </div>
-        ${emailFooter(lang)}
-      </div>
-    </body>
-    </html>
-  `;
-}
-
-/**
- * Process follow-up emails — runs daily at 10:00 Europe/Tallinn
- * Checks for pending follow-ups whose sendAt has passed and sends them
- */
-exports.processFollowups = functions
-  .runWith({ secrets: SECRETS }).region('europe-west1')
-  .pubsub.schedule('0 10 * * *')
-  .timeZone('Europe/Tallinn')
-  .onRun(async (context) => {
-    console.log('Follow-up processor started');
-
-    try {
-      const now = new Date();
-
-      // Find pending follow-ups whose sendAt is in the past
-      const followupsSnapshot = await db.collection('followups')
-        .where('status', '==', 'pending')
-        .where('sendAt', '<=', admin.firestore.Timestamp.fromDate(now))
-        .limit(50) // Process in batches
-        .get();
-
-      if (followupsSnapshot.empty) {
-        console.log('No pending follow-ups to process');
-        return null;
-      }
-
-      console.log(`Processing ${followupsSnapshot.size} follow-ups`);
-
-      // Small delay helper to avoid Resend rate limit (2 req/sec)
-      const wait = (ms) => new Promise(resolve => setTimeout(resolve, ms));
-
-      for (const doc of followupsSnapshot.docs) {
-        const followup = doc.data();
-
-        try {
-          // Generate and send the appropriate email
-          const lang = followup.lang || 'et';
-          const t = tx(lang);
-          let subject, html;
-
-          switch (followup.stage) {
-            case 'subscriber_first_visit':
-              subject = t.subjectSubscriberFirstVisit;
-              html = generateSubscriberFirstVisitEmail(followup, lang);
-              break;
-            default:
-              console.error('Unknown follow-up stage:', followup.stage);
-              continue;
-          }
-
-          await sendEmail({
-            to: followup.recipientEmail,
-            subject,
-            html,
-          });
-
-          // Mark as sent
-          await doc.ref.update({
-            status: 'sent',
-            sentAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-
-          console.log(`Follow-up ${followup.stage} sent to ${followup.recipientEmail}`);
-          await wait(600); // Rate limit: Resend 2 req/sec
-
-        } catch (error) {
-          console.error(`Error processing follow-up ${doc.id}:`, error);
-          // Mark as failed but don't retry endlessly
-          await doc.ref.update({
-            status: 'failed',
-            error: error.message,
-            failedAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-        }
-      }
-
-      console.log('Follow-up processor completed');
-      return null;
-    } catch (error) {
-      console.error('Follow-up processor error:', error);
-      return null;
-    }
-  });
-
 
 /**
  * Admin: Get follow-up stats and list
@@ -2082,64 +1491,11 @@ exports.markVisitComplete = functions
           return res.status(404).json({ error: 'Booking not found' });
         }
 
-        const bookingData = bookingDoc.data();
-
         await bookingRef.update({
           status: 'completed',
           completedAt: admin.firestore.FieldValue.serverTimestamp(),
           updatedAt: admin.firestore.FieldValue.serverTimestamp(),
         });
-
-        // Send subscriber post-first-visit follow-up email (24h after first visit)
-        try {
-          if (bookingData.orderId) {
-            const orderDoc = await db.collection('orders').doc(bookingData.orderId).get();
-            if (orderDoc.exists) {
-              const order = orderDoc.data();
-              const isSubscription = order.type === 'subscription' || order.type === 'test';
-              const isFirstVisit = (order.totalVisits || 0) <= 1;
-              const isGiftRedeemed = order.type === 'gift';
-
-              if (isSubscription && isFirstVisit) {
-                // Schedule subscriber first-visit email for day after the visit at 10:00
-                const visitTime = bookingData.scheduledAt?.toDate
-                  ? bookingData.scheduledAt.toDate()
-                  : new Date(bookingData.scheduledAt || Date.now());
-                const sendAt = new Date(visitTime);
-                sendAt.setDate(sendAt.getDate() + 1);
-                sendAt.setHours(10, 0, 0, 0);
-                // If that time already passed (e.g. visit was Saturday, marked Monday), send next day at 10:00
-                if (sendAt <= new Date()) {
-                  const tomorrow = new Date();
-                  tomorrow.setDate(tomorrow.getDate() + 1);
-                  tomorrow.setHours(10, 0, 0, 0);
-                  sendAt.setTime(tomorrow.getTime());
-                }
-
-                await db.collection('followups').add({
-                  orderId: bookingData.orderId,
-                  recipientEmail: bookingData.customerEmail || order.customer?.email,
-                  recipientName: bookingData.customerName || order.customer?.name || '',
-                  visitDate: bookingData.scheduledAt || admin.firestore.Timestamp.now(),
-                  sendAt: admin.firestore.Timestamp.fromDate(sendAt),
-                  stage: 'subscriber_first_visit',
-                  status: 'pending',
-                  lang: order.lang || 'et',
-                  size: order.size || 'medium',
-                  packageType: order.package,
-                  referralCode: order.referralCode || null,  // Include referral code for email
-                  createdAt: admin.firestore.FieldValue.serverTimestamp(),
-                });
-                console.log(`Subscriber first-visit follow-up created for ${bookingData.customerEmail}`);
-              } else if (isGiftRedeemed) {
-                // Gift recipients already have their follow-up sequence from bookGiftVisit
-                console.log('Gift booking completed — follow-up sequence already exists');
-              }
-            }
-          }
-        } catch (followupErr) {
-          console.error('Post-visit follow-up creation failed (non-fatal):', followupErr);
-        }
 
         res.status(200).json({ success: true, bookingId });
       } catch (error) {

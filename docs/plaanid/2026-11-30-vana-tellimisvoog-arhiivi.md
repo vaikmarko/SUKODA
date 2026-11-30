@@ -31,7 +31,7 @@ Jääb alles, sest on kasutusel: `stripeWebhook` ja `processStripeWebhookEvent` 
 Iga lõik on omaette commit ja omaette deploy. Järgmine lõik ei alga enne, kui eelmine on Marko poolt üle vaadatud.
 
 1. **Ostuvoog, mida ükski leht ei kutsu.** ✅ Ehitatud 30.11.2026, deploy ootab Marko käsku. Ei vaja midagi eelnevat. Eemaldab kirjad „Tellimus vastu võetud“, „Sinu kingitus on teel“, „Keegi liitus sinu soovitusel“ ja operaatori kirja „Uus tellimus“.
-2. **Vana ajastatud töö.** Vajab lõiku 1 ja Marko jah-sõna, sest muutub see, kes meeldetuletuse saab. Eemaldab kirjad „Sinu järgmine külastus on kinnitatud“, „Tere tulemast koju“ ja vana „Homme ootab sind puhas kodu“; meeldetuletus läheb kõigile uue kirjana.
+2. **Vana ajastatud töö.** ✅ Ehitatud 30.11.2026, deploy ootab Marko käsku. Lugemiskontroll päris andmetes samal päeval: ootel järelkirju 0, koduhoidjata tulevasi visiite 0. Vajas lõiku 1 ja Marko jah-sõna, sest muutub see, kes meeldetuletuse saab. Eemaldab kirjad „Sinu järgmine külastus on kinnitatud“, „Tere tulemast koju“ ja vana „Homme ootab sind puhas kodu“; meeldetuletus läheb kõigile uue kirjana.
 3. **Admin-lehe vanad visiidinupud.** Vajab Marko jah-sõna. Eemaldab kirjad „Sinu aeg on kinnitatud“ (vana), „Sinu visiit on tühistatud“, „Sinu visiidi aeg on muudetud“ ja tellimuse tühistamise kirja.
 4. **cal.com-i sidumine.** Vajab Marko jah-sõna ja lõiku 3 (admin-lehe ajavalik kasutab sama teenust).
 
@@ -61,7 +61,7 @@ Failid: `functions/index.js`.
 - Enne ehitamist kaks päringut päris andmebaasi (ainult lugemine): `followups`, kus `status == 'pending'`, ja tulevased `bookings`, kus `providerId` puudub. Kui kumbki ei ole tühi, otsustab Marko enne, mis neist saab.
 - `sendVisitReminders`: vana haru (`generateReminderEmail`) eemaldatakse; iga visiit, millel on `order`, läheb `haldus.sendVisitNotification('reminder', …)` kaudu. See muudab saajaid: vana haru saatis ka visiidi enda `customerEmail`-ile, uus saadab ainult kodu kontaktidele (`resolveRecipients(order)`) ja lisab telefoniteavituse. Visiit ilma `order`-ita logitakse ja märgitakse `reminderSent: true`, et cron seda igal hommikul uuesti ei võtaks.
 - `followups` kogu Firestore'is jääb puutumata (andmeid ei kustutata).
-- Test: puhas osa puudub; `/verify` emulaatoris: homne visiit koduhoidjaga kodus → üks uus meeldetuletus, kordus ei saada teist.
+- Test: puhas osa puudub. Emulaatorit ei saanud käivitada (masinas on Java 8), seega jooksutati `sendVisitReminders` mälus oleva võltsandmebaasiga: homne visiit kodus → kiri „Homme on koristus“ igale kodu kontaktile, visiidi enda vana aadress kirja ei saa, koduta visiit märgitakse ilma kirjata, kordus ei saada midagi.
 
 ### Lõik 3: admin-lehe vanad visiidinupud (pärast Marko jah-sõna)
 Failid: `functions/index.js`, `admin.html`, `firebase.json`.

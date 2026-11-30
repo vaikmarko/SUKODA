@@ -26,6 +26,8 @@ const ARCHIVED = [
   'sendAllEmails', 'generateAdminEmail', 'generateCustomerEmail', 'processReferralReward',
   'generateReferralSuccessEmail', 'generateReferralCode',
   'PRICE_IDS', 'PACKAGES', 'SIZE_CALENDAR_CODES', 'checkoutSchema', 'bookSubscriptionSchema',
+  'autoScheduleVisits', 'scheduleNextVisit', 'generateNextVisitEmail', 'processFollowups',
+  'generateSubscriberFirstVisitEmail', 'generateReminderEmail',
 ];
 
 test('the archived purchase flow is not exported', () => {

@@ -24,4 +24,15 @@ Eemaldatud leht: `/success` (suunab avalehele).
 
 Firebase'ist kustutada pärast deploy'd: `createCheckoutSession`, `getOrder`, `validateReferral`, `bookSubscriptionVisit`.
 
+## Lõik 2 (30.11.2026): vana ajastatud töö
+
+Eemaldatud funktsioonid: `autoScheduleVisits`, `scheduleNextVisit`, `processFollowups`, `generateNextVisitEmail`, `generateSubscriberFirstVisitEmail`, `generateReminderEmail`, järelkirja loomine `markVisitComplete`-is.
+
+Eemaldatud kirjad:
+- „SUKODA | Sinu järgmine külastus on kinnitatud“
+- „SUKODA | Tere tulemast koju“
+- vana meeldetuletus „SUKODA | Homme ootab sind puhas kodu“ (asemel läheb kõigile „Homme on koristus“ kodu kontaktidele koos telefoniteavitusega)
+
+Firebase'ist kustutada pärast deploy'd: `autoScheduleVisits`, `processFollowups`. Kogu `followups` jääb andmebaasi alles.
+
 Sama sildi all on ka avalehe vana müügiplokk (`index.html`), `assets/js/checkout.js` ning juhendid `SETUP.md` ja `TEST_GUIDE.md`, mis kirjeldasid vana ostuvoogu.
