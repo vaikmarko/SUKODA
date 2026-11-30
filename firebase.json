@@ -231,23 +231,9 @@
         }
       },
       {
-        "source": "/api/create-checkout",
-        "function": {
-          "functionId": "createCheckoutSession",
-          "region": "europe-west1"
-        }
-      },
-      {
         "source": "/api/webhook",
         "function": {
           "functionId": "stripeWebhook",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/order",
-        "function": {
-          "functionId": "getOrder",
           "region": "europe-west1"
         }
       },
@@ -357,23 +343,9 @@
         }
       },
       {
-        "source": "/api/book-subscription",
-        "function": {
-          "functionId": "bookSubscriptionVisit",
-          "region": "europe-west1"
-        }
-      },
-      {
         "source": "/api/calendar",
         "function": {
           "functionId": "calendarEvent",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/validate-referral",
-        "function": {
-          "functionId": "validateReferral",
           "region": "europe-west1"
         }
       },
@@ -493,6 +465,16 @@
       },
       {
         "source": "/kingitus",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/success",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/success.html",
         "destination": "/",
         "type": 301
       },

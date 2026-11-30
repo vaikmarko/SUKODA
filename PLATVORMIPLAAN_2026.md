@@ -57,7 +57,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 | Graafik: korduvad visiidid, pühad, eemalolek, konfliktikontroll, cron 07:00 | Olemas | `haldus.js` `syncSchedule`, `generateScheduledVisits` |
 | Meeldetuletused (rütm esmaspäeviti e-kirjaga, lilled 09:00) | Olemas, ainult e-kiri | `sendMaintenanceReminders`, `sendFlowerOrders` |
 | Kood/kinkekaart → kodu (`/lunasta`), tegija kutsekaardid | Olemas | `lunasta.html`, lunastaHandlers |
-| Stripe: pere püsitellimus, tegija plaanid 0/19/39 €, kinkekaardid | Olemas | `functions/index.js`, billing |
+| Stripe: tegija plaanid 0/19/39 €, kodu teenuse makse, kinkekaardid (vana pere püsitellimuse ostuvoog on arhiivis, silt `arhiiv/vana-tellimisvoog`) | Olemas | `functions/index.js`, billing |
 | Arco demo: Kodulahe kodu, garantiimeeskond töölaual (`enterprise` plaan), PDF-id | Eemaldatud 23.11.2026 | |
 | Hausingu liides (Keycloak client-credentials, `POST /v1/general-tickets/ai-categorized`, staatuse pollimine) | Olemas teises projektis, TypeScript | `../the-list-services/functions/api/_hausing.ts` |
 | Magic-link sisenemine, token localStorage’is | Olemas; PWA-s iOS-il ei tööta (vt 3.1) | `minu.html`, `haldus.html`, `portalSessions` |

@@ -63,7 +63,6 @@ export default defineConfig({
         koduomanikule: resolve(__dirname, 'koduomanikule.html'),
         lunasta: resolve(__dirname, 'lunasta.html'),
         kaart: resolve(__dirname, 'kaart.html'),
-        success: resolve(__dirname, 'success.html'),
         admin: resolve(__dirname, 'admin.html'),
         privaatsus: resolve(__dirname, 'privaatsus.html'),
         tingimused: resolve(__dirname, 'tingimused.html'),
