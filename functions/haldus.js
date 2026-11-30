@@ -168,8 +168,6 @@ module.exports = function createHaldus(deps) {
   const T = {
     et: {
       hello: (n) => (n ? `Tere, ${n}.` : 'Tere.'),
-      yourCleaner: (p) => (p ? `Sinu koduhoidja: ${p}` : ''),
-      yourContact: (p) => (p ? `Sinu kontakt: ${p}` : ''),
       time: 'Aeg',
       at: 'kell',
       address: 'Aadress',
@@ -181,25 +179,27 @@ module.exports = function createHaldus(deps) {
       addToCalendar: 'Lisa kalendrisse',
       google: 'Google Calendar',
       apple: 'Apple / Outlook',
-      portalNote: 'Kui aeg ei sobi või tahad midagi lisada, kirjuta rakenduses. Seal on ka kõik sinu ajad ja dokumendid.',
       portalBtn: 'Ava rakendus',
       calTitle: 'SUKODA koristus',
       calTitleService: (s, brand) => `${brand || 'SUKODA'} · ${s}`,
 
       subjConfirmed: 'SUKODA | Sinu aeg on kinnitatud',
       confirmedTitle: 'Sinu aeg on kinnitatud',
-      confirmedIntro: (p) => (p ? `Kõik on paigas. ${p} tuleb sinu juurde, aeg on allpool.` : 'Kõik on paigas. Aeg on allpool.'),
-      confirmedServiceIntro: (p, s) => (p ? `${p} kinnitas sinu soovi „${s}“. Aeg on allpool.` : (s ? `„${s}“ on kinnitatud. Aeg on allpool.` : 'Aeg on allpool.')),
+      confirmedIntro: (p) => (p ? `${p} pani sinu jaoks aja paika.` : 'Aeg on paigas.'),
+      confirmedNote: 'Kui aeg ei sobi, muuda seda rakenduses.',
+      confirmedServiceIntro: (p, s) => (p ? `${p} kinnitas sinu soovi „${s}“ ja pani aja paika.` : (s ? `Soov „${s}“ on kinnitatud ja aeg paigas.` : 'Aeg on paigas.')),
 
       subjRescheduled: 'SUKODA | Visiidi aeg muutus',
       rescheduledTitle: 'Visiidi aeg muutus',
-      rescheduledIntro: (p) => (p ? `${p} muutis sinu visiidi aega. Uus aeg on allpool.` : 'Visiidi aeg muutus. Uus aeg on allpool.'),
+      rescheduledIntro: (p) => (p ? `${p} muutis sinu visiidi aega.` : 'Sinu visiit toimub nüüd uuel ajal.'),
+      rescheduledNote: 'Kui uus aeg ei sobi, muuda seda rakenduses.',
       oldTime: 'Eelmine aeg',
       newTime: 'Uus aeg',
 
       subjCancelled: 'SUKODA | Visiit jääb ära',
       cancelledTitle: 'Visiit jääb ära',
-      cancelledIntro: (p) => (p ? `${p} jätab selle visiidi ära. Ära jääv aeg on allpool.` : 'See visiit jääb ära. Ära jääv aeg on allpool.'),
+      cancelledIntro: (p) => (p ? `${p} jätab selle visiidi ära.` : 'See visiit jääb ära.'),
+      cancelledNote: 'Kui soovid uut aega, kirjuta rakenduses.',
       reason: 'Põhjus',
 
       subjReminder: 'SUKODA | Homme on koristus',
@@ -208,21 +208,21 @@ module.exports = function createHaldus(deps) {
       reminderTitleWarranty: 'Homme on garantiivisiit',
       subjReminderOther: (p) => (p ? `SUKODA | Homme tuleb ${p}` : 'SUKODA | Homme on visiit'),
       reminderTitleOther: (p) => (p ? `Homme tuleb ${p}` : 'Homme on visiit'),
-      reminderIntro: (p) => (p ? `${p} tuleb homme. Aeg on allpool.` : 'Homme on visiit. Aeg on allpool.'),
-      reminderAccess: 'Palun vaata, et koju saab sisse. Kui aeg ei sobi, muuda aega rakenduses.',
+      reminderIntro: (p, time) => (p ? `${p} tuleb homme kell ${time}.` : `Visiit on homme kell ${time}.`),
+      reminderAccess: 'Palun vaata, et koju sisse saab. Kui aeg ei sobi, muuda seda rakenduses.',
 
       subjSchedule: 'SUKODA | Sinu järgmised koristusajad',
       scheduleTitle: 'Sinu järgmised koristusajad',
-      scheduleIntro: (p) => (p ? `${p} pani paika järgmised koristusajad. Iga aja saad ühe puutega kalendrisse lisada.` : 'Järgmised koristusajad on paigas. Iga aja saad ühe puutega kalendrisse lisada.'),
-      scheduleNote: 'Kui mõni aeg ei sobi, muuda aega rakenduses või kirjuta koduhoidjale.',
+      scheduleIntro: (p) => (p ? `${p} pani sinu järgmised koristusajad paika. Kui tahad, lisa need kohe oma kalendrisse.` : 'Sinu järgmised koristusajad on paigas. Kui tahad, lisa need kohe oma kalendrisse.'),
+      scheduleNote: 'Kui mõni aeg ei sobi, muuda seda rakenduses.',
 
       subjWelcome: 'SUKODA | Sinu kodu on valmis',
       welcomeTitle: 'Sinu kodu on valmis',
-      welcomeIntro: (p) => (p ? `${p} lisas sinu kodu rakendusse. Seal näed oma järgmist aega ja saad kirjutada, kui aeg ei sobi.` : 'Ava rakendus ja vaata järgmist aega.'),
+      welcomeIntro: (p) => (p ? `${p} lisas sinu kodu rakendusse. Seal näed oma aegu ja saad kirjutada, kui mõni neist ei sobi.` : 'Ava rakendus ja vaata oma järgmist aega.'),
       welcomeIntroPartner: (p) => (p ? `${p} lisas sinu kodu. Ava rakendus ja vaata oma aegu.` : 'Ava rakendus ja vaata oma aegu.'),
       welcomeFirst: (when) => `Esimene kord on ${when}.`,
       welcomeBtn: 'Ava rakendus',
-      welcomeContacts: 'Kui nupp ei avane, mine aadressile sukoda.ee/app ja sisesta sama e-posti aadress. Saadame sulle kuuekohalise koodi.',
+      welcomeContacts: 'Kui nupp ei tööta, mine aadressile sukoda.ee/app ja sisesta e-posti aadress, millele see kiri tuli. Saadame sulle kuuekohalise koodi.',
 
       subjRequestReceived: (s) => `SUKODA | Soov vastu võetud: ${s}`,
       subjQuestionSent: (s) => `SUKODA | Küsimus saadetud: ${s}`,
@@ -231,12 +231,12 @@ module.exports = function createHaldus(deps) {
       questionSentTitle: 'Küsimus saadetud',
       issueSentTitle: 'Teade saadetud',
       requestReceivedIntro: (p) => (p ? `Aitäh. ${p} sai sinu soovi kätte ja kinnitab aja tavaliselt samal päeval.` : 'Aitäh. Sinu soov on kirjas. Kinnitame aja tavaliselt samal päeval.'),
-      subjRescheduleSent: 'SUKODA | Uus aeg on kinnitamisel',
-      rescheduleSentTitle: 'Uus aeg on kinnitamisel',
-      rescheduleSentIntro: () => 'Senine aeg jääb ära. Uus aeg on kinnitamisel.',
+      subjRescheduleSent: 'SUKODA | Uus aeg ootab kinnitust',
+      rescheduleSentTitle: 'Uus aeg ootab kinnitust',
+      rescheduleSentIntro: () => 'Senine aeg jääb ära. Anname teada, kui uus aeg on kinnitatud.',
       droppedTime: 'Jääb ära',
-      questionSentIntro: (p) => (p ? `${p} sai sinu küsimuse ja vastab kirjalikult, tavaliselt sama tööpäeva jooksul.` : 'Sinu küsimus on kirjas. Vastame kirjalikult, tavaliselt sama tööpäeva jooksul.'),
-      issueSentIntro: (p) => (p ? `Aitäh, et teada andsid. ${p} sai sinu teate kätte ja pakub ülevaatuse aja tavaliselt 2 tööpäeva jooksul.` : 'Aitäh, et teada andsid. Sinu teade on kirjas. Pakume ülevaatuse aja tavaliselt 2 tööpäeva jooksul.'),
+      questionSentIntro: (p) => (p ? `${p} sai sinu küsimuse kätte ja vastab tavaliselt sama tööpäeva jooksul.` : 'Sinu küsimus on kirjas. Vastame tavaliselt sama tööpäeva jooksul.'),
+      issueSentIntro: (p) => (p ? `Aitäh, et teada andsid. ${p} sai sinu teate kätte ja pakub ülevaatuseks aja tavaliselt kahe tööpäeva jooksul.` : 'Aitäh, et teada andsid. Sinu teade on kirjas. Pakume ülevaatuseks aja tavaliselt kahe tööpäeva jooksul.'),
       preferredDate: 'Soovitud päev',
       preferredTime: 'Soovitud aeg',
       asap: 'Esimesel võimalusel',
@@ -244,36 +244,34 @@ module.exports = function createHaldus(deps) {
 
       subjRequestDeclined: (s) => `SUKODA | „${s}“ vajab uut aega`,
       requestDeclinedTitle: 'Vali uus aeg',
-      requestDeclinedIntro: (p) => (p ? `${p} ei saa kahjuks soovitud ajal tulla. Vali rakenduses uus aeg, mis sulle sobib.` : 'Soovitud aeg kahjuks ei sobi. Vali rakenduses uus aeg, mis sulle sobib.'),
+      requestDeclinedIntro: (p) => (p ? `${p} ei saa kahjuks soovitud ajal tulla. Vali rakenduses uus sobiv aeg.` : 'Soovitud aeg kahjuks ei sobi. Vali rakenduses uus sobiv aeg.'),
       subjIssueReviewed: (s) => `SUKODA | Vastus sinu teatele: ${s}`,
       issueReviewedTitle: 'Vastus sinu teatele',
-      issueReviewedIntro: (p) => (p ? `${p} vaatas sinu teate üle. Kirjeldatud puudus ei ole garantii all. Selgitus on allpool.` : 'Vaatasime sinu teate üle. Kirjeldatud puudus ei ole garantii all. Selgitus on allpool.'),
-      issueReviewedNote: 'Kui soovid, teeme töö tasulisena. Kirjuta rakenduses teate juurde ja lepime aja kokku.',
+      issueReviewedIntro: (p) => (p ? `${p} vaatas sinu teate üle. Kirjeldatud puudus ei kuulu garantii alla.` : 'Vaatasime sinu teate üle. Kirjeldatud puudus ei kuulu garantii alla.'),
+      issueReviewedNote: 'Kui soovid, teeme töö ära tasu eest. Kirjuta sellest rakenduses ja lepime aja kokku.',
       message: 'Sõnum',
       explanation: 'Selgitus',
 
       subjCompleted: (s) => `SUKODA | Tehtud: ${s}`,
       completedTitle: 'Tehtud',
-      completedIntro: (p, s) => (p ? `${p} märkis töö „${s}“ tehtuks.` : (s ? `„${s}“ on tehtud.` : 'Töö on tehtud.')),
-      completedNote: 'Kui midagi jäi tegemata või tahad midagi öelda, kirjuta rakenduses töö juurde.',
+      completedIntro: (p, s) => (p ? `${p} sai töö „${s}“ tehtud.` : (s ? `Töö „${s}“ on tehtud.` : 'Töö on tehtud.')),
+      completedNote: 'Kui midagi jäi tegemata või tahad tagasisidet anda, kirjuta rakenduses.',
 
       subjRequestCancelled: 'SUKODA | Soov tühistatud',
 
       subjAway: 'SUKODA | Eemalolek on kirjas',
       awayTitle: 'Eemalolek on kirjas',
-      awayIntro: (p, by) => (by === 'provider' && p ? `${p} märkis, et oled eemal. Sel ajal visiite ei ole.` : (p ? `${p} teab, et oled eemal. Sel ajal visiite ei ole.` : 'Sel ajal visiite ei ole.')),
+      awayIntro: (p, by) => (by === 'provider' && p ? `${p} märkis, et oled eemal. Sel ajal visiite ei toimu.` : (p ? `${p} teab, et oled eemal. Sel ajal visiite ei toimu.` : 'Sel ajal visiite ei toimu.')),
       awayPeriod: 'Eemal',
       awayCancelled: 'Ära jäävad visiidid',
       awayNone: 'Sellesse aega ei jäänud ühtegi visiiti.',
-      awayResume: 'Kui oled tagasi, jätkuvad ajad tavapäraselt. Kui plaanid muutuvad, eemalda eemalolek rakenduses.',
-      subjAwayRemoved: 'SUKODA | Eemalolek eemaldatud',
-      awayRemovedTitle: 'Eemalolek eemaldatud',
-      awayRemovedIntro: (p) => (p ? `${p} teab, et oled siiski kodus. Sinu järgmised ajad on allpool.` : 'Sinu järgmised ajad on allpool.'),
+      awayResume: 'Kui oled tagasi, jätkuvad visiidid tavapäraselt. Kui plaanid muutuvad, kustuta eemalolek rakenduses.',
+      subjAwayRemoved: 'SUKODA | Eemalolek on kustutatud',
+      awayRemovedTitle: 'Eemalolek on kustutatud',
+      awayRemovedIntro: (p) => (p ? `${p} teab, et oled siiski kodus. Visiidid jätkuvad tavapäraselt.` : 'Visiidid jätkuvad tavapäraselt.'),
     },
     en: {
       hello: (n) => (n ? `Hello, ${n}.` : 'Hello.'),
-      yourCleaner: (p) => (p ? `Your housekeeper: ${p}` : ''),
-      yourContact: (p) => (p ? `Your contact: ${p}` : ''),
       time: 'Time',
       at: 'at',
       address: 'Address',
@@ -285,25 +283,27 @@ module.exports = function createHaldus(deps) {
       addToCalendar: 'Add to calendar',
       google: 'Google Calendar',
       apple: 'Apple / Outlook',
-      portalNote: 'If the time does not suit or you want to add something, write in the app. All your times and documents are there too.',
       portalBtn: 'Open the app',
       calTitle: 'SUKODA cleaning',
       calTitleService: (s, brand) => `${brand || 'SUKODA'} · ${s}`,
 
       subjConfirmed: 'SUKODA | Your time is confirmed',
       confirmedTitle: 'Your time is confirmed',
-      confirmedIntro: (p) => (p ? `All set. ${p} is coming to your home, the time is below.` : 'All set. The time is below.'),
-      confirmedServiceIntro: (p, s) => (p ? `${p} confirmed your request "${s}". The time is below.` : (s ? `"${s}" is confirmed. The time is below.` : 'The time is below.')),
+      confirmedIntro: (p) => (p ? `${p} has set a time for you.` : 'Your time is set.'),
+      confirmedNote: 'If the time does not suit, change it in the app.',
+      rescheduledNote: 'If the new time does not suit, change it in the app.',
+      cancelledNote: 'If you would like a new time, write in the app.',
+      confirmedServiceIntro: (p, s) => (p ? `${p} confirmed your request "${s}" and set a time.` : (s ? `"${s}" is confirmed and the time is set.` : 'Your time is set.')),
 
       subjRescheduled: 'SUKODA | Your visit time changed',
       rescheduledTitle: 'Your visit time changed',
-      rescheduledIntro: (p) => (p ? `${p} changed the time of your visit. The new time is below.` : 'The visit time changed. The new time is below.'),
+      rescheduledIntro: (p) => (p ? `${p} changed the time of your visit.` : 'Your visit now takes place at a new time.'),
       oldTime: 'Previous time',
       newTime: 'New time',
 
       subjCancelled: 'SUKODA | Visit cancelled',
       cancelledTitle: 'Visit cancelled',
-      cancelledIntro: (p) => (p ? `${p} has cancelled this visit. The cancelled time is below.` : 'This visit is cancelled. The cancelled time is below.'),
+      cancelledIntro: (p) => (p ? `${p} has cancelled this visit.` : 'This visit is cancelled.'),
       reason: 'Reason',
 
       subjReminder: 'SUKODA | Cleaning tomorrow',
@@ -312,13 +312,13 @@ module.exports = function createHaldus(deps) {
       reminderTitleWarranty: 'Warranty visit tomorrow',
       subjReminderOther: (p) => (p ? `SUKODA | ${p} comes tomorrow` : 'SUKODA | Visit tomorrow'),
       reminderTitleOther: (p) => (p ? `${p} comes tomorrow` : 'Visit tomorrow'),
-      reminderIntro: (p) => (p ? `${p} is coming tomorrow. The time is below.` : 'Your visit is tomorrow. The time is below.'),
+      reminderIntro: (p, time) => (p ? `${p} is coming tomorrow at ${time}.` : `Your visit is tomorrow at ${time}.`),
       reminderAccess: 'Please make sure we can get in. If the time does not suit, change it in the app.',
 
       subjSchedule: 'SUKODA | Your upcoming cleaning times',
       scheduleTitle: 'Your upcoming cleaning times',
-      scheduleIntro: (p) => (p ? `${p} scheduled your next cleaning times. You can add each one to your calendar with one tap.` : 'Your next cleaning times are scheduled. You can add each one to your calendar with one tap.'),
-      scheduleNote: 'If a time does not suit, change it in the app or write to your housekeeper.',
+      scheduleIntro: (p) => (p ? `${p} has set your next cleaning times. Add them to your calendar if you like.` : 'Your next cleaning times are set. Add them to your calendar if you like.'),
+      scheduleNote: 'If a time does not suit, change it in the app.',
 
       subjWelcome: 'SUKODA | Your home is ready',
       welcomeTitle: 'Your home is ready',
@@ -339,7 +339,7 @@ module.exports = function createHaldus(deps) {
       rescheduleSentTitle: 'A new time is waiting for confirmation',
       rescheduleSentIntro: () => 'The previous time is cancelled. The new time is waiting for confirmation.',
       droppedTime: 'Cancelled',
-      questionSentIntro: (p) => (p ? `${p} received your question and replies in writing, usually the same working day.` : 'Your question is in. We reply in writing, usually the same working day.'),
+      questionSentIntro: (p) => (p ? `${p} received your question and usually replies the same working day.` : 'Your question is in. We usually reply the same working day.'),
       issueSentIntro: (p) => (p ? `Thank you for letting us know. ${p} has your report and usually offers an inspection time within 2 working days.` : 'Thank you for letting us know. Your report is in. We usually offer an inspection time within 2 working days.'),
       preferredDate: 'Preferred day',
       preferredTime: 'Preferred time',
@@ -351,7 +351,7 @@ module.exports = function createHaldus(deps) {
       requestDeclinedIntro: (p) => (p ? `Unfortunately ${p} cannot come at the requested time. Pick a new time that suits you in the app.` : 'Unfortunately the requested time does not work. Pick a new time that suits you in the app.'),
       subjIssueReviewed: (s) => `SUKODA | Reply to your report: ${s}`,
       issueReviewedTitle: 'Reply to your report',
-      issueReviewedIntro: (p) => (p ? `${p} reviewed your report. The described defect is not covered by the warranty. The explanation is below.` : 'We reviewed your report. The described defect is not covered by the warranty. The explanation is below.'),
+      issueReviewedIntro: (p) => (p ? `${p} reviewed your report. The described defect is not covered by the warranty.` : 'We reviewed your report. The described defect is not covered by the warranty.'),
       issueReviewedNote: 'If you wish, we can do the work as a paid job. Write on the report in the app and we agree on a time.',
       message: 'Message',
       explanation: 'Explanation',
@@ -373,12 +373,10 @@ module.exports = function createHaldus(deps) {
       awayResume: 'When you are back, visits continue as usual. If plans change, remove the away period in the app.',
       subjAwayRemoved: 'SUKODA | Away period removed',
       awayRemovedTitle: 'Away period removed',
-      awayRemovedIntro: (p) => (p ? `${p} knows you are home after all. Your next times are below.` : 'Your next times are below.'),
+      awayRemovedIntro: (p) => (p ? `${p} knows you are home after all. Visits continue as usual.` : 'Visits continue as usual.'),
     },
     ru: {
       hello: (n) => (n ? `Здравствуйте, ${n}.` : 'Здравствуйте.'),
-      yourCleaner: (p) => (p ? `Ваш специалист по дому: ${p}` : ''),
-      yourContact: (p) => (p ? `Ваш контакт: ${p}` : ''),
       time: 'Время',
       at: 'в',
       address: 'Адрес',
@@ -390,25 +388,27 @@ module.exports = function createHaldus(deps) {
       addToCalendar: 'Добавить в календарь',
       google: 'Google Calendar',
       apple: 'Apple / Outlook',
-      portalNote: 'Если время не подходит или вы хотите что-то добавить, напишите в приложении. Там же время ваших визитов и документы.',
       portalBtn: 'Открыть приложение',
       calTitle: 'Уборка SUKODA',
       calTitleService: (s, brand) => `${brand || 'SUKODA'} · ${s}`,
 
       subjConfirmed: 'SUKODA | Ваше время подтверждено',
       confirmedTitle: 'Ваше время подтверждено',
-      confirmedIntro: (p) => (p ? `Всё готово. ${p} придёт к вам домой, время указано ниже.` : 'Всё готово. Время указано ниже.'),
-      confirmedServiceIntro: (p, s) => (p ? `Ваша заявка «${s}» подтверждена (${p}). Время указано ниже.` : (s ? `«${s}» подтверждено. Время указано ниже.` : 'Время указано ниже.')),
+      confirmedIntro: (p) => (p ? `${p} назначил(а) для вас время.` : 'Время назначено.'),
+      confirmedNote: 'Если время не подходит, измените его в приложении.',
+      rescheduledNote: 'Если новое время не подходит, измените его в приложении.',
+      cancelledNote: 'Если вам нужно новое время, напишите в приложении.',
+      confirmedServiceIntro: (p, s) => (p ? `Ваша заявка «${s}» подтверждена (${p}), время назначено.` : (s ? `«${s}» подтверждено, время назначено.` : 'Время назначено.')),
 
       subjRescheduled: 'SUKODA | Время визита изменилось',
       rescheduledTitle: 'Время визита изменилось',
-      rescheduledIntro: (p) => (p ? `Время вашего визита изменилось (${p}). Новое время указано ниже.` : 'Время визита изменилось. Новое время указано ниже.'),
+      rescheduledIntro: (p) => (p ? `Время вашего визита изменилось (${p}).` : 'Ваш визит состоится в новое время.'),
       oldTime: 'Прежнее время',
       newTime: 'Новое время',
 
       subjCancelled: 'SUKODA | Визит отменён',
       cancelledTitle: 'Визит отменён',
-      cancelledIntro: (p) => (p ? `Этот визит отменён (${p}). Отменённое время указано ниже.` : 'Этот визит отменён. Отменённое время указано ниже.'),
+      cancelledIntro: (p) => (p ? `Этот визит отменён (${p}).` : 'Этот визит отменён.'),
       reason: 'Причина',
 
       subjReminder: 'SUKODA | Завтра уборка',
@@ -417,13 +417,13 @@ module.exports = function createHaldus(deps) {
       reminderTitleWarranty: 'Завтра гарантийный визит',
       subjReminderOther: (p) => (p ? `SUKODA | Завтра придёт ${p}` : 'SUKODA | Завтра визит'),
       reminderTitleOther: (p) => (p ? `Завтра придёт ${p}` : 'Завтра визит'),
-      reminderIntro: (p) => (p ? `${p} придёт завтра. Время указано ниже.` : 'Завтра у вас визит. Время указано ниже.'),
+      reminderIntro: (p, time) => (p ? `${p} придёт завтра в ${time}.` : `Завтра в ${time} у вас визит.`),
       reminderAccess: 'Пожалуйста, обеспечьте доступ в дом. Если время не подходит, измените его в приложении.',
 
       subjSchedule: 'SUKODA | Ваши ближайшие уборки',
       scheduleTitle: 'Ваши ближайшие уборки',
-      scheduleIntro: (p) => (p ? `${p} назначил(а) ближайшие уборки. Каждую можно добавить в календарь одним нажатием.` : 'Ближайшие уборки назначены. Каждую можно добавить в календарь одним нажатием.'),
-      scheduleNote: 'Если время не подходит, измените его в приложении или напишите специалисту по дому.',
+      scheduleIntro: (p) => (p ? `${p} назначил(а) ближайшие уборки. При желании добавьте их в свой календарь.` : 'Ближайшие уборки назначены. При желании добавьте их в свой календарь.'),
+      scheduleNote: 'Если какое-то время не подходит, измените его в приложении.',
 
       subjWelcome: 'SUKODA | Ваш дом готов',
       welcomeTitle: 'Ваш дом готов',
@@ -444,7 +444,7 @@ module.exports = function createHaldus(deps) {
       rescheduleSentTitle: 'Новое время ждёт подтверждения',
       rescheduleSentIntro: () => 'Прежнее время отменяется. Новое время ждёт подтверждения.',
       droppedTime: 'Отменяется',
-      questionSentIntro: (p) => (p ? `${p} получил(а) ваш вопрос и ответит письменно, обычно в тот же рабочий день.` : 'Ваш вопрос записан. Мы ответим письменно, обычно в тот же рабочий день.'),
+      questionSentIntro: (p) => (p ? `${p} получил(а) ваш вопрос и обычно отвечает в тот же рабочий день.` : 'Ваш вопрос записан. Обычно мы отвечаем в тот же рабочий день.'),
       issueSentIntro: (p) => (p ? `Спасибо, что сообщили. ${p} получил(а) ваше обращение и обычно предлагает время осмотра в течение 2 рабочих дней.` : 'Спасибо, что сообщили. Ваше обращение записано. Обычно мы предлагаем время осмотра в течение 2 рабочих дней.'),
       preferredDate: 'Желаемый день',
       preferredTime: 'Желаемое время',
@@ -456,7 +456,7 @@ module.exports = function createHaldus(deps) {
       requestDeclinedIntro: (p) => (p ? `К сожалению, ${p} не может прийти в желаемое время. Выберите в приложении новое удобное время.` : 'К сожалению, желаемое время не подходит. Выберите в приложении новое удобное время.'),
       subjIssueReviewed: (s) => `SUKODA | Ответ на ваше обращение: ${s}`,
       issueReviewedTitle: 'Ответ на ваше обращение',
-      issueReviewedIntro: (p) => (p ? `${p} рассмотрел(а) ваше обращение. Описанный недостаток не входит в гарантию. Пояснение ниже.` : 'Мы рассмотрели ваше обращение. Описанный недостаток не входит в гарантию. Пояснение ниже.'),
+      issueReviewedIntro: (p) => (p ? `${p} рассмотрел(а) ваше обращение. Описанный недостаток не входит в гарантию.` : 'Мы рассмотрели ваше обращение. Описанный недостаток не входит в гарантию.'),
       issueReviewedNote: 'Если хотите, мы выполним работу платно. Напишите в приложении, и мы согласуем время.',
       message: 'Сообщение',
       explanation: 'Пояснение',
@@ -477,7 +477,7 @@ module.exports = function createHaldus(deps) {
       awayResume: 'Когда вы вернётесь, визиты продолжатся как обычно. Если планы изменятся, уберите отсутствие в приложении.',
       subjAwayRemoved: 'SUKODA | Отсутствие снято',
       awayRemovedTitle: 'Отсутствие снято',
-      awayRemovedIntro: (p) => (p ? `${p} знает, что вы всё же дома. Ваши ближайшие визиты указаны ниже.` : 'Ваши ближайшие визиты указаны ниже.'),
+      awayRemovedIntro: (p) => (p ? `${p} знает, что вы всё же дома. Визиты продолжатся как обычно.` : 'Визиты продолжатся как обычно.'),
     },
   };
 
@@ -560,11 +560,11 @@ module.exports = function createHaldus(deps) {
       </div>`;
   }
 
-  function portalBlock(lang, url = PORTAL_URL) {
+  function portalBlock(lang, url = PORTAL_URL, note = '') {
     const tt = t(lang);
     return `
       <div style="margin-top:28px;padding-top:24px;border-top:1px solid #E6E0D8;">
-        ${P(tt.portalNote, 'margin-bottom:14px;')}
+        ${note ? P(note, 'margin-bottom:14px;') : ''}
         <a href="${url}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${tt.portalBtn}</a>
       </div>`;
   }
@@ -591,12 +591,6 @@ module.exports = function createHaldus(deps) {
     return core.providerBroughtHome(order) ? String(providerName || '').trim() : '';
   }
 
-  function providerLine(providerName, lang, category = 'cleaning') {
-    const tt = t(lang);
-    const text = category === 'cleaning' ? tt.yourCleaner(providerName) : tt.yourContact(providerName);
-    return providerName ? P(escapeHtml(text), 'margin:0 0 24px 0;font-size:14px;') : '';
-  }
-
   /** One template for confirmed / rescheduled / cancelled / reminder */
   function visitEmail({ kind, order, booking, provider, providerName, lang, oldStart, reason }) {
     const tt = t(lang);
@@ -616,17 +610,19 @@ module.exports = function createHaldus(deps) {
     ].join('');
     const portalUrl = requestUrl(booking.requestId);
 
-    let heading; let intro; let subject; let body = '';
+    let heading; let intro; let subject; let body = ''; let note = '';
     if (kind === 'confirmed') {
       subject = tt.subjConfirmed;
       heading = tt.confirmedTitle;
       intro = svc ? tt.confirmedServiceIntro(providerName, svc) : tt.confirmedIntro(providerName);
+      note = tt.confirmedNote;
       body = timeBox({ label: tt.time, start, end, address: booking.address, lang, extraRows })
         + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
     } else if (kind === 'rescheduled') {
       subject = tt.subjRescheduled;
       heading = tt.rescheduledTitle;
       intro = tt.rescheduledIntro(providerName);
+      note = tt.rescheduledNote;
       const old = toDate(oldStart);
       body = (old ? `<p style="margin:0 0 6px 0;color:#5F5A54;font-size:13px;">${tt.oldTime}: <s>${escapeHtml(formatWhen(old, lang))}, ${escapeHtml(formatTime(old))}</s></p>` : '')
         + timeBox({ label: tt.newTime, start, end, address: booking.address, lang, extraRows })
@@ -635,19 +631,20 @@ module.exports = function createHaldus(deps) {
       subject = tt.subjCancelled;
       heading = tt.cancelledTitle;
       intro = tt.cancelledIntro(providerName);
-      body = timeBox({ label: tt.oldTime, start, end, address: booking.address, lang, extraRows: reason ? ROW(tt.reason, escapeHtml(reason)) : '' });
+      note = tt.cancelledNote;
+      body = timeBox({ label: tt.droppedTime, start, end, address: booking.address, lang, extraRows: reason ? ROW(tt.reason, escapeHtml(reason)) : '' });
     } else { // reminder — subject and title follow the kind of visit, not the cleaning default
       if (category === 'cleaning') { subject = tt.subjReminder; heading = tt.reminderTitle; }
       else if (category === 'warranty') { subject = tt.subjReminderWarranty; heading = tt.reminderTitleWarranty; }
       else { subject = tt.subjReminderOther(providerName); heading = tt.reminderTitleOther(providerName); }
-      intro = tt.reminderIntro(providerName);
+      intro = tt.reminderIntro(providerName, formatTime(start));
       body = timeBox({ label: tt.time, start, end, address: booking.address, lang, extraRows })
         + P(tt.reminderAccess)
         + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
     }
 
     const html = wrap(
-      H2(heading) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(intro)}`) + (providerName ? providerLine(providerName, lang, category) : '') + body + portalBlock(lang, portalUrl),
+      H2(heading) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(intro)}`) + body + portalBlock(lang, portalUrl, note),
       lang, brand,
     );
     return {
@@ -674,7 +671,7 @@ module.exports = function createHaldus(deps) {
       </tr>`;
     }).join('');
     const html = wrap(
-      H2(tt.scheduleTitle) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(tt.scheduleIntro(providerName))}`) + providerLine(providerName, lang)
+      H2(tt.scheduleTitle) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(tt.scheduleIntro(providerName))}`)
       + `<div style="background:#FFFFFF;padding:8px 28px;margin-bottom:28px;border: 1px solid #E6E0D8;border-radius: 20px;"><table style="width:100%;border-collapse:collapse;">${rows}</table></div>`
       + P(tt.scheduleNote) + portalBlock(lang),
       lang, brandOf(order),
@@ -723,7 +720,7 @@ module.exports = function createHaldus(deps) {
       return `<p style="margin:8px 0 0 0;color:#5F5A54;font-size:15px;text-decoration:line-through;">${escapeHtml(formatWhen(s, lang))} · ${tt.at} ${escapeHtml(formatTime(s))}</p>`;
     }).join('');
     const html = wrap(
-      H2(tt.awayTitle) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(tt.awayIntro(providerName, by))}`) + providerLine(providerName, lang)
+      H2(tt.awayTitle) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(tt.awayIntro(providerName, by))}`)
       + `<div style="background:#FFFFFF;padding:28px;margin-bottom:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
           ${LABEL(tt.awayPeriod)}
           <p style="margin:0 0 4px 0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(periodLabel(period, lang))}</p>
@@ -854,8 +851,8 @@ module.exports = function createHaldus(deps) {
     const asked = lastClientText(request);
     const who = providerName || '';
     const replied = who
-      ? core.pick({ et: `${who} vastas. Vastus on allpool.`, en: `${who} replied. The reply is below.`, ru: `Ответ от ${who} указан ниже.` }, lang)
-      : core.pick({ et: 'Vastus on allpool.', en: 'The reply is below.', ru: 'Ответ указан ниже.' }, lang);
+      ? core.pick({ et: `${who} vastas sulle.`, en: `${who} replied to you.`, ru: `${who} ответил(а) вам.` }, lang)
+      : core.pick({ et: 'Said vastuse.', en: 'You have a reply.', ru: 'Вам ответили.' }, lang);
     const html = wrap(
       H2(title) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(replied)}`)
       + `<div style="background:#FFFFFF;padding:28px;margin-bottom:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
@@ -962,7 +959,7 @@ module.exports = function createHaldus(deps) {
           <p style="margin:0 0 14px;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(flowerLabel(order, provider))}</p>
           ${ROW('Valmis', `<span style="text-transform:capitalize;">${escapeHtml(flowerReadyBy(start))}</span>`)}
           ${ROW('Visiit', `<span style="text-transform:capitalize;">${escapeHtml(formatWhen(start, 'et'))}</span>, ${escapeHtml(formatTime(start))}`)}
-          ${settings.preference ? ROW('Lilled', escapeHtml(settings.preference)) : ROW('Lilled', 'Poe valik, hooajaline')}
+          ${settings.preference ? ROW('Lilled', escapeHtml(settings.preference)) : ROW('Lilled', 'Poe valikul, hooajalised')}
           ${settings.budget ? ROW('Kimp', escapeHtml(settings.budget)) : ''}
           ${settings.note ? ROW('Märkus', escapeHtml(settings.note)) : ''}
           ${ROW('Kättesaamine', who)}
@@ -970,10 +967,10 @@ module.exports = function createHaldus(deps) {
     }).join('');
     const intro = many
       ? `Tere${florist?.name ? ', ' + escapeHtml(firstName(florist.name)) : ''}. Järgmisteks koduvisiitideks on vaja ${items.length} kimpu. Iga kimbu juures on kirjas nimi sildile ja aeg, mil kimp peab valmis olema.`
-      : `Tere${florist?.name ? ', ' + escapeHtml(firstName(florist.name)) : ''}. Järgmiseks koduvisiidiks on vaja ühte kimpu. Nimi sildile ja valmimise aeg on allpool.`;
+      : `Tere${florist?.name ? ', ' + escapeHtml(firstName(florist.name)) : ''}. Järgmiseks koduvisiidiks on vaja ühte kimpu. Kirjas on nimi sildile ja aeg, mil kimp peab valmis olema.`;
     const html = wrap(
       H2(many ? 'Lilletellimused' : 'Lilletellimus') + P(intro) + rows
-      + P('Arve käib teie kokkuleppe järgi. Kui midagi on vaja täpsustada, vasta sellele kirjale. Kui visiit jääb ära, saadame eraldi kirja.', 'font-size:12px;'),
+      + P('Arve käib teie kokkuleppe järgi. Kui midagi jääb selgusetuks, vasta sellele kirjale. Kui visiit jääb ära, anname sellest eraldi kirjaga teada.', 'font-size:12px;'),
       'et',
     );
     const when = dates.length === 1 ? periodShort({ from: dates[0], to: dates[0] }) : periodShort({ from: dates[0], to: dates[dates.length - 1] });
@@ -1023,8 +1020,8 @@ module.exports = function createHaldus(deps) {
     const when = dayWord(toDate(first.booking.scheduledAt));
     const title = items.length > 1 ? `Osta ${items.length} kimpu` : 'Osta kimp';
     const intro = items.length > 1
-      ? `Kliendid soovisid lilli. Osta kimbud ja võta kaasa. Summa läheb kuu kokkuvõttesse, kui märgid visiidi tehtuks.`
-      : `${escapeHtml(primaryName(first.order) || 'Klient')} soovis lilli visiidiks ${escapeHtml(when)}. Osta kimp ja võta kaasa. Summa läheb kuu kokkuvõttesse, kui märgid visiidi tehtuks.`;
+      ? `Kliendid soovivad lilli. Osta kimbud ja võta kaasa. Summa lisandub kuu kokkuvõttesse, kui märgid visiidi tehtuks.`
+      : `${escapeHtml(primaryName(first.order) || 'Klient')} soovib lilli. Visiit: ${escapeHtml(when)}. Osta kimp ja võta kaasa. Summa lisandub kuu kokkuvõttesse, kui märgid visiidi tehtuks.`;
     const pushBody = items.length > 1
       ? `${items.length} kimpu, esimene ${when}.`
       : `${primaryName(first.order) || 'Klient'}, ${when}${first.booking.price ? ', ' + first.booking.price : ''}.`;
@@ -1041,7 +1038,7 @@ module.exports = function createHaldus(deps) {
     const when = `${formatWhen(start, 'et')}, ${formatTime(start)}`;
     return {
       subject: `SUKODA | Lilletellimus tühistatud — ${name}, ${periodShort({ from: tallinnDateStr(start), to: tallinnDateStr(start) })}`,
-      html: wrap(H2('Lilletellimus tühistatud') + P(`Kliendi ${escapeHtml(name)} visiit <strong style="color:#141312;font-weight:400;text-transform:capitalize;">${escapeHtml(when)}</strong> jääb ära. Kimpu selleks ajaks ei ole vaja. Vabandame hilise teate pärast.`), 'et'),
+      html: wrap(H2('Lilletellimus tühistatud') + P(`Kliendi ${escapeHtml(name)} visiit <strong style="color:#141312;font-weight:400;text-transform:capitalize;">${escapeHtml(when)}</strong> jääb ära. Kimpu selleks päevaks enam vaja ei ole. Vabandame muudatuse pärast.`), 'et'),
     };
   }
 
@@ -1215,18 +1212,18 @@ module.exports = function createHaldus(deps) {
     const kind = isReschedule ? 'visit' : core.serviceKind(request.serviceId);
     const senderName = request.submittedBy?.name || request.customerName || primaryName(order) || 'Klient';
     const who = escapeHtml(senderName);
-    const title = isReschedule ? 'Uus aeg on kinnitamisel' : kind === 'question' ? 'Uus küsimus' : kind === 'issue' ? 'Uus teade' : (placed ? 'Aeg on kalendris' : 'Uus soov');
+    const title = isReschedule ? 'Uus aeg ootab kinnitust' : kind === 'question' ? 'Uus küsimus' : kind === 'issue' ? 'Uus teade' : (placed ? 'Aeg on kalendris' : 'Uus soov');
     const intro = isReschedule
-      ? `${who} tühistas senise aja ja palus uue. Kinnita see töölaual.`
+      ? `${who} tühistas senise aja ja soovib uut. Kinnita uus aeg töölaual.`
       : kind === 'question'
-        ? `${who} küsib. Vasta töölaual. Klient näeb vastust rakenduses.`
+        ? `${who} saatis küsimuse. Vasta töölaual, klient näeb vastust rakenduses.`
         : kind === 'issue'
-          ? `${who} kirjeldas puudust. Paku töölaual ülevaatuse aeg või vasta kirjalikult.`
+          ? `${who} teatas puudusest. Paku töölaual ülevaatuseks aeg või vasta talle kirjalikult.`
           : placed
-            ? `${who} tellis aja ja aeg on juba kalendris. Kui aeg ei sobi, muuda aega töölaual.`
+            ? `${who} valis aja ja see on juba sinu kalendris. Kui aeg ei sobi, muuda seda töölaual.`
             : `${who} soovib teenust. Kinnita aeg või vasta töölaual.`;
     // Subject: what and who, without repeating the kind when the service name already says it
-    const subjectLead = isReschedule ? 'Uus aeg on kinnitamisel' : kind === 'question' ? 'Küsimus' : kind === 'issue' ? (/pöördumin/i.test(svc) ? svc : `Teade: ${svc}`) : `Uus soov: ${svc}`;
+    const subjectLead = isReschedule ? 'Uus aeg ootab kinnitust' : kind === 'question' ? 'Küsimus' : kind === 'issue' ? (/pöördumin/i.test(svc) ? svc : `Teade: ${svc}`) : `Uus soov: ${svc}`;
     return {
       subject: `SUKODA | ${subjectLead} — ${primaryName(order) || primaryEmail(order)}`,
       push: push.message({
@@ -1256,7 +1253,7 @@ module.exports = function createHaldus(deps) {
     const rows = skipped.map((s) => `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;"><strong style="color:#141312;font-weight:400;">${escapeHtml(s.customerName)}</strong> — ${escapeHtml(s.date)} (${escapeHtml(s.holiday)})</li>`).join('');
     return {
       subject: 'SUKODA | Koristusajad langevad riigipühale',
-      html: providerWrap('Vajab sinu otsust', `Tere, ${escapeHtml(greetName(provider))}. Need ajad langevad riigipühale ja me ei pannud neid kalendrisse. Lisa aeg käsitsi, kui tuled sel päeval siiski, või lepi kliendiga kokku uus aeg.`,
+      html: providerWrap('Vajab sinu otsust', `Tere, ${escapeHtml(greetName(provider))}. Need koristusajad langevad riigipühale, seepärast me neid kalendrisse ei pannud. Kui lähed sel päeval siiski koristama, lisa aeg käsitsi. Muidu lepi kliendiga kokku uus aeg.`,
         `<ul style="list-style:none;padding:0;margin:0;background:#FFFFFF;padding:12px 28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</ul>`),
     };
   }
@@ -1760,9 +1757,9 @@ module.exports = function createHaldus(deps) {
       html: wrap(
         H2(core.pick({ et: 'Visiidi aeg muutus', en: 'Your visit time changed', ru: 'Время визита изменилось' }, L))
         + P(core.pick({
-          et: `${who} on eemal ${range}. Sinu visiit liikus edasi. Uus aeg on allpool. Kui aeg ei sobi, muuda aega rakenduses.`,
-          en: `${who} is away ${range}. Your visit moved to a later date. The new time is below. If it does not suit, change it in the app.`,
-          ru: `${who} отсутствует ${range}. Ваш визит перенесён на более поздний срок. Новое время указано ниже. Если оно не подходит, измените его в приложении.`,
+          et: `${who} on eemal ${range} ja sinu visiit lükkus edasi. Kui uus aeg ei sobi, muuda seda rakenduses.`,
+          en: `${who} is away ${range}. Your visit moved to a later date. If the new time does not suit, change it in the app.`,
+          ru: `${who} отсутствует ${range}. Ваш визит перенесён на более поздний срок. Если новое время не подходит, измените его в приложении.`,
         }, L))
         + P(lines),
         L,
@@ -1783,7 +1780,7 @@ module.exports = function createHaldus(deps) {
       html: wrap(
         H2(core.pick({ et: 'Ei saanud sisse', en: 'Could not get in', ru: 'Не удалось войти' }, L))
         + P(core.pick({
-          et: `${who} ei saanud koju sisse. Uus aeg on ${when}. Kui aeg ei sobi, muuda aega rakenduses.`,
+          et: `${who} ei pääsenud sinu koju sisse. Uus aeg on ${when}. Kui see ei sobi, muuda aega rakenduses.`,
           en: `${who} could not get into your home. The new time is ${when}. If it does not suit, change it in the app.`,
           ru: `${who} не смог(ла) попасть в дом. Новое время: ${when}. Если оно не подходит, измените его в приложении.`,
         }, L))
@@ -2245,7 +2242,7 @@ module.exports = function createHaldus(deps) {
     if (toSide === 'provider') {
       return {
         subject: `SUKODA | Sõnum: ${requestName(request, 'et')} — ${primaryName(order) || primaryEmail(order)}`,
-        html: providerWrap('Klient kirjutas', `${escapeHtml(fromName || primaryName(order) || 'Klient')} saatis sõnumi teemal „${escapeHtml(requestName(request, 'et'))}“. Vasta töölaual. Klient näeb vastust rakenduses.`,
+        html: providerWrap('Klient kirjutas', `${escapeHtml(fromName || primaryName(order) || 'Klient')} kirjutas sulle teemal „${escapeHtml(requestName(request, 'et'))}“. Vasta töölaual, klient näeb vastust rakenduses.`,
           `<div style="background:#FFFFFF;padding:20px 24px;margin:16px 0;font-size:15px;line-height:1.6;color:#141312;border: 1px solid #E6E0D8;border-radius: 20px;">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`,
           { href: `${HALDUS_URL}?tab=requests`, label: 'Ava töölaud' }),
       };
@@ -2253,9 +2250,9 @@ module.exports = function createHaldus(deps) {
     const tt = t(lang);
     const who = fromName || core.pick({ et: 'Meeskond', en: 'The team', ru: 'Команда' }, lang);
     const wrote = core.pick({
-      et: `${who} saatis sulle sõnumi. Sõnum on allpool.`,
-      en: `${who} sent you a message. The message is below.`,
-      ru: `Вам сообщение от ${who}. Текст указан ниже.`,
+      et: `${who} kirjutas sulle.`,
+      en: `${who} wrote to you.`,
+      ru: `${who} написал(а) вам.`,
     }, lang);
     const html = wrap(
       H2(title) + P(`${tt.hello(escapeHtml(firstName(primaryName(order))))} ${escapeHtml(wrote)}`)
@@ -2352,7 +2349,7 @@ module.exports = function createHaldus(deps) {
       subject: `SUKODA | Pakett ${p.name} on aktiivne`,
       html: wrap(
         H2(`Pakett ${p.name}`)
-        + P(`${escapeHtml(provider.name)}, sinu töölaual on nüüd pakett <strong style="color:#141312;font-weight:normal;">${p.name}</strong>: ${p.price} €/kuus, ${p.homes ? `kuni ${p.homes} kodu` : 'piiramatult kodusid'}. Arve tuleb iga kuu e-postile. Paketi saad igal ajal töölaual lõpetada; pakett kehtib siis kuu lõpuni.`)
+        + P(`Tere, ${escapeHtml(greetName(provider))}. Sinu töölaual on nüüd pakett <strong style="color:#141312;font-weight:normal;">${p.name}</strong>: ${p.price} € kuus, ${p.homes ? `kuni ${p.homes} kodu` : 'piiramatult kodusid'}. Arve saadame iga kuu e-postiga. Paketi saad töölaual igal ajal lõpetada, siis kehtib see kuu lõpuni.`)
         + `<div style="margin:32px 0;"><a href="${HALDUS_URL}?tab=account" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">Ava töölaud</a></div>`,
         'et',
       ),
@@ -2364,7 +2361,7 @@ module.exports = function createHaldus(deps) {
       subject: 'SUKODA | Töölaud on nüüd tasuta paketis',
       html: wrap(
         H2('Tasuta pakett')
-        + P(`${escapeHtml(provider.name)}, sinu tasuline pakett lõppes ja töölaud on nüüd tasuta paketis: kuni ${core.PROVIDER_PLANS.free.homes} kodu. Kliendid, ajad ja andmed jäävad alles. Uue kodu saad lisada, kui kodusid on alla ${core.PROVIDER_PLANS.free.homes} või kui valid paketi uuesti.`)
+        + P(`Tere, ${escapeHtml(greetName(provider))}. Sinu tasuline pakett lõppes ja töölaud on nüüd tasuta paketis: kuni ${core.PROVIDER_PLANS.free.homes} kodu. Kliendid, ajad ja andmed jäävad alles. Uue kodu saad lisada, kui kodusid on alla ${core.PROVIDER_PLANS.free.homes} või kui valid uuesti tasulise paketi.`)
         + `<div style="margin:32px 0;"><a href="${HALDUS_URL}?tab=account" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">Ava töölaud</a></div>`,
         'et',
       ),
@@ -2377,8 +2374,8 @@ module.exports = function createHaldus(deps) {
       subject: `SUKODA | Arve ${invoice.number || ''} · ${amount} €`,
       html: wrap(
         H2('Arve tasutud')
-        + P(`${escapeHtml(provider.name)}, töölaua kuumakse ${amount} € on tasutud. Arve on allpool.`)
-        + `<div style="margin:32px 0;">${invoice.invoice_pdf ? `<a href="${invoice.invoice_pdf}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">Laadi arve (PDF)</a>` : ''}${invoice.hosted_invoice_url ? `<p style="margin:16px 0 0 0;"><a href="${invoice.hosted_invoice_url}" style="color:#5F5A54;font-size:13px;">Vaata arvet veebis</a></p>` : ''}</div>`,
+        + P(`Tere, ${escapeHtml(greetName(provider))}. Töölaua kuumakse ${amount} € on tasutud.`)
+        + `<div style="margin:32px 0;">${invoice.invoice_pdf ? `<a href="${invoice.invoice_pdf}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">Laadi arve alla (PDF)</a>` : ''}${invoice.hosted_invoice_url ? `<p style="margin:16px 0 0 0;"><a href="${invoice.hosted_invoice_url}" style="color:#5F5A54;font-size:13px;">Vaata arvet veebis</a></p>` : ''}</div>`,
         'et',
       ),
     };
@@ -2824,7 +2821,7 @@ module.exports = function createHaldus(deps) {
     return {
       subject: `SUKODA | Uus kodu kutsekaardiga: ${name}`,
       html: providerWrap('Uus kodu kutsekaardiga',
-        `Tere, ${escapeHtml(greetName(provider))}. ${escapeHtml(name)} sisestas sinu kutsekaardi koodi. Kodu on nüüd sinu töölaual ja klient sai rakenduse lingi. Ava töölaud ja lisa graafik, siis saab klient kalendrikutsed kohe.`,
+        `Tere, ${escapeHtml(greetName(provider))}. ${escapeHtml(name)} sisestas sinu kutsekaardi koodi. Kodu on nüüd sinu töölaual ja klient sai rakenduse lingi. Lisa töölaual graafik, siis saab klient oma ajad kohe kätte.`,
         `<div style="background:#FFFFFF;padding:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
           ${LABEL('Kodu')}
           <p style="margin:0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(name)}</p>
@@ -3317,7 +3314,7 @@ module.exports = function createHaldus(deps) {
       ru: `SUKODA | ${name} больше не обслуживает ваш дом`,
     }, L);
     const body = core.pick({
-      et: `${escapeHtml(name)} sulges oma SUKODA konto. Tulevased visiidid on tühistatud. Kodu, dokumendid ja hooldus on alles. Ava rakendus, et kutsuda uus inimene.`,
+      et: `${escapeHtml(name)} sulges oma SUKODA konto. Tulevased visiidid on tühistatud. Kodu, dokumendid ja hooldus on alles. Uue inimese saad kutsuda rakenduses.`,
       en: `${escapeHtml(name)} closed their SUKODA account. Upcoming visits are cancelled. The home, the documents and the upkeep are still there. Open the app to invite someone new.`,
       ru: `${escapeHtml(name)} закрыл(а) свой аккаунт SUKODA. Предстоящие визиты отменены. Дом, документы и уход за домом сохранены. Откройте приложение, чтобы пригласить нового специалиста.`,
     }, L);
@@ -4946,12 +4943,12 @@ module.exports = function createHaldus(deps) {
       html: wrap(
         H2(core.pick({ et: 'Tehtud', en: 'Done', ru: 'Сделано' }, lang))
         + P(core.pick({
-          et: `${who} märkis tehtuks: <strong style="color:#141312;font-weight:normal;">${safeName}</strong> · ${safeWhen}.`,
+          et: `${who} tegi ära: <strong style="color:#141312;font-weight:normal;">${safeName}</strong> · ${safeWhen}.`,
           en: `${who} marked as done: <strong style="color:#141312;font-weight:normal;">${safeName}</strong> · ${safeWhen}.`,
           ru: `Выполнено (${who}): <strong style="color:#141312;font-weight:normal;">${safeName}</strong> · ${safeWhen}.`,
         }, lang))
         + P(core.pick({
-          et: `Järgmine kord on umbes ${escapeHtml(nextLabel)}. Sina ei pea midagi tegema, kodu rütm liikus edasi.`,
+          et: `Järgmine kord on umbes ${escapeHtml(nextLabel)}. Sinul pole vaja midagi teha.`,
           en: `The next time is around ${escapeHtml(nextLabel)}. Nothing for you to do, the home rhythm moved on.`,
           ru: `Следующий раз примерно ${escapeHtml(nextLabel)}. Вам ничего делать не нужно, ритм дома сдвинулся дальше.`,
         }, lang))
@@ -4995,8 +4992,8 @@ module.exports = function createHaldus(deps) {
     const copy = {
       et: {
         subject: 'SUKODA | Tehtud',
-        intro: (who) => `${who} märkis visiidi tehtuks.`,
-        moved: 'Need tööd liikusid kodu rütmis edasi. Sina ei pea midagi tegema.',
+        intro: (who) => (who ? `${who} käis sinu kodus ja töö on tehtud.` : 'Visiit on tehtud.'),
+        moved: 'Nende tööde järgmine kord on kodu rütmis kirjas. Sinul pole vaja midagi teha.',
       },
       en: {
         subject: 'SUKODA | Done',
@@ -5038,7 +5035,7 @@ module.exports = function createHaldus(deps) {
     const one = n === 1 ? `${core.maintenanceName(entries[0].item, lang)} · ${primaryName(entries[0].order)}` : '';
     const deskTitle = core.pick({ et: 'Kodu rütm sinu klientide kodudes', en: 'Home rhythm at your clients\' homes', ru: 'Ритм дома у ваших клиентов' }, lang);
     const deskBody = core.pick({
-      et: `${provider.name || ''}, need tööd on sinu peal ja tähtaeg on järgmise kahe nädala sees. Kui töö on tehtud, märgi töölaual.`,
+      et: `Tere, ${greetName(provider)}. Need tööd on sinu teha ja tähtaeg saabub kahe nädala jooksul. Kui töö on tehtud, märgi see töölaual tehtuks.`,
       en: `${provider.name || ''}, these jobs are yours and are due within the next two weeks. When a job is done, tick it on the desk.`,
       ru: `${provider.name || ''}, эти дела за вами, срок в ближайшие две недели. Когда дело сделано, отметьте на рабочем столе.`,
     }, lang);
@@ -5052,13 +5049,13 @@ module.exports = function createHaldus(deps) {
       html: wrap(
         H2(core.pick({ et: 'Kodu rütm sinu klientide kodudes', en: 'Home rhythm at your clients\' homes', ru: 'Ритм дома у ваших клиентов' }, lang))
         + P(core.pick({
-          et: `${escapeHtml(provider.name)}, need tööd on sinu peal ja tähtaeg on järgmise kahe nädala sees. Kui töö on tehtud, märgi töölaual. Klient saab sellest ühe rea teate.`,
+          et: `Tere, ${escapeHtml(greetName(provider))}. Need tööd on sinu teha ja tähtaeg saabub kahe nädala jooksul. Kui töö on tehtud, märgi see töölaual tehtuks. Klient saab selle kohta lühikese teate.`,
           en: `${escapeHtml(provider.name)}, these jobs are yours and are due within the next two weeks. When a job is done, tick it on the desk. The client gets a one-line notice.`,
           ru: `${escapeHtml(provider.name)}, эти дела за вами, срок в ближайшие две недели. Когда дело сделано, отметьте на рабочем столе. Клиент получит короткое уведомление.`,
         }, lang))
         + `<div style="background:#FFFFFF;padding:8px 28px 12px;margin-bottom:28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</div>`
         + `<div style="margin:32px 0;"><a href="${HALDUS_URL}?tab=customers" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${core.pick({ et: 'Ava töölaud', en: 'Open the desk', ru: 'Открыть рабочий стол' }, lang)}</a></div>`
-        + P(core.pick({ et: 'Iga töö kohta tuleb üks meeldetuletus.', en: 'You get one reminder per job.', ru: 'По каждому делу приходит одно напоминание.' }, lang), 'font-size:12px;'),
+        + P(core.pick({ et: 'Iga töö kohta saadame ühe meeldetuletuse.', en: 'You get one reminder per job.', ru: 'По каждому делу приходит одно напоминание.' }, lang), 'font-size:12px;'),
         lang,
       ),
     };
@@ -5158,14 +5155,14 @@ module.exports = function createHaldus(deps) {
       html: wrap(
         H2(core.pick({ et: 'Kodu rütm', en: 'Home rhythm', ru: 'Ритм дома' }, lang))
         + P(core.pick({
-          et: `${escapeHtml(primaryAddress(order) || 'Sinu kodu')}: need tööd on järgmise kahe nädala sees aeg teha. Tee ise ja märgi rakenduses tehtuks või telli töö rakendusest.`,
+          et: `${escapeHtml(primaryAddress(order) || 'Sinu kodu')}: need tööd tuleks teha järgmise kahe nädala jooksul. Tee ise ja märgi rakenduses tehtuks või telli töö rakenduse kaudu.`,
           en: `${escapeHtml(primaryAddress(order) || 'Your home')}: these jobs are due within the next two weeks. Do them yourself and tick them off in the app, or order the job in the app.`,
           ru: `${escapeHtml(primaryAddress(order) || 'Ваш дом')}: эти дела нужно сделать в ближайшие две недели. Сделайте сами и отметьте в приложении или закажите работу в приложении.`,
         }, lang))
         + `<div style="background:#FFFFFF;padding:8px 28px 12px;margin-bottom:28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</div>`
         + `<div style="margin:32px 0;"><a href="${PORTAL_URL}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${core.pick({ et: 'Ava rakendus', en: 'Open the app', ru: 'Открыть приложение' }, lang)}</a></div>`
         + P(core.pick({
-          et: 'Iga töö kohta tuleb üks meeldetuletus. Sagedust saad rakenduses muuta või töö nimekirjast eemaldada.',
+          et: 'Iga töö kohta saadame ühe meeldetuletuse. Rakenduses saad sagedust muuta või töö nimekirjast eemaldada.',
           en: 'You get one reminder per job. Change how often it repeats or remove the job in the app.',
           ru: 'По каждому делу приходит одно напоминание. Частоту можно изменить или убрать дело из списка в приложении.',
         }, lang), 'font-size:12px;'),
@@ -6142,7 +6139,7 @@ module.exports = function createHaldus(deps) {
       await ref.update({ status: 'cancelled', proposal: FieldValue.delete(), cancelledAt: FieldValue.serverTimestamp(), cancelledBy: 'client', updatedAt: FieldValue.serverTimestamp() });
       const provider = await loadProvider(r.providerId);
       const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to, subject: `SUKODA | Soov tühistatud: ${requestName(r, 'et')} — ${r.customerName || r.customerEmail}`, html: providerWrap('Soov tühistatud', `${escapeHtml(r.customerName || 'Klient')} tühistas oma soovi „${escapeHtml(requestName(r, 'et'))}“. Midagi teha ei ole vaja.`, '') });
+      await sendEmail({ to, subject: `SUKODA | Soov tühistatud: ${requestName(r, 'et')} — ${r.customerName || r.customerEmail}`, html: providerWrap('Soov tühistatud', `${escapeHtml(r.customerName || 'Klient')} tühistas oma soovi „${escapeHtml(requestName(r, 'et'))}“. Sul pole vaja midagi teha.`, '') });
       res.status(200).json({ success: true });
     },
     /**

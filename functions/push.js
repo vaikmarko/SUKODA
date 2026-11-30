@@ -25,10 +25,11 @@ function line(lang, text) {
 function visitTomorrow(vars) {
   const p = vars.providerName || '';
   const category = vars.category || 'cleaning';
+  const time = vars.time || '';
   const intro = {
-    et: p ? `${p} tuleb homme. Aeg on allpool.` : 'Homme on visiit. Aeg on allpool.',
-    en: p ? `${p} is coming tomorrow. The time is below.` : 'Your visit is tomorrow. The time is below.',
-    ru: p ? `${p} придёт завтра. Время указано ниже.` : 'Завтра у вас визит. Время указано ниже.',
+    et: `${p ? `${p} tuleb homme` : 'Visiit on homme'}${time ? ` kell ${time}` : ''}.`,
+    en: `${p ? `${p} is coming tomorrow` : 'Your visit is tomorrow'}${time ? ` at ${time}` : ''}.`,
+    ru: p ? `${p} придёт завтра${time ? ` в ${time}` : ''}.` : `Завтра${time ? ` в ${time}` : ''} у вас визит.`,
   };
   if (category === 'warranty') {
     return {
@@ -75,7 +76,7 @@ function newRequest(vars) {
     return {
       title: { et: `SUKODA | Küsimus — ${name}`, en: `SUKODA | Question — ${name}`, ru: `SUKODA | Вопрос — ${name}` },
       body: {
-        et: `${name} küsib. Vasta töölaual. Klient näeb vastust rakenduses.`,
+        et: `${name} saatis küsimuse. Vasta töölaual, klient näeb vastust rakenduses.`,
         en: `${name} has a question. Reply on the desk. The client sees the reply in the app.`,
         ru: `${name} задаёт вопрос. Ответьте на рабочем столе. Клиент увидит ответ в приложении.`,
       },
@@ -90,7 +91,7 @@ function newRequest(vars) {
         ru: `SUKODA | Обращение: ${service} — ${name}`,
       },
       body: {
-        et: `${name} kirjeldas puudust. Paku töölaual ülevaatuse aeg või vasta kirjalikult.`,
+        et: `${name} teatas puudusest. Paku töölaual ülevaatuseks aeg või vasta talle kirjalikult.`,
         en: `${name} described a defect. Offer an inspection time on the desk or reply in writing.`,
         ru: `${name} описал(а) недостаток. Предложите на рабочем столе время осмотра или ответьте письменно.`,
       },
@@ -195,7 +196,7 @@ function requestStatus(vars) {
     return {
       title: { et: `SUKODA | Tehtud: ${service}`, en: `SUKODA | Done: ${service}`, ru: `SUKODA | Сделано: ${service}` },
       body: {
-        et: who ? `${who} märkis töö „${service}“ tehtuks.` : `Töö „${service}“ on tehtud.`,
+        et: who ? `${who} sai töö „${service}“ tehtud.` : `Töö „${service}“ on tehtud.`,
         en: who ? `${who} marked "${service}" as done.` : `"${service}" is done.`,
         ru: who ? `${who} отмечает работу «${service}» выполненной.` : `Работа «${service}» выполнена.`,
       },

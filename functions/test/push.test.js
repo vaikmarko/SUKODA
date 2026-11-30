@@ -9,20 +9,20 @@ test('five notification types, missing language is Estonian', () => {
   assert.deepEqual(push.TYPES, ['morning', 'new_request', 'visit_tomorrow', 'rhythm_due', 'request_status']);
   const tomorrow = push.text('visit_tomorrow', undefined, {});
   assert.equal(tomorrow.title, 'SUKODA | Homme on koristus');
-  assert.equal(tomorrow.body, 'Homme on visiit. Aeg on allpool.');
+  assert.equal(tomorrow.body, 'Visiit on homme.');
   assert.equal(push.text('visit_tomorrow', 'de', {}).title, 'SUKODA | Homme on koristus');
 });
 
 test('visit tomorrow uses the reminder e-mail subject and opening line', () => {
   assert.equal(push.text('visit_tomorrow', 'en', { providerName: 'Mari' }).title, 'SUKODA | Cleaning tomorrow');
-  assert.equal(push.text('visit_tomorrow', 'en', { providerName: 'Mari' }).body, 'Mari is coming tomorrow. The time is below.');
+  assert.equal(push.text('visit_tomorrow', 'en', { providerName: 'Mari', time: '10:00' }).body, 'Mari is coming tomorrow at 10:00.');
   assert.equal(push.text('visit_tomorrow', 'ru', { category: 'warranty' }).title, 'SUKODA | Завтра гарантийный визит');
   assert.equal(push.text('visit_tomorrow', 'et', { category: 'handyman', providerName: 'Kalle' }).title, 'SUKODA | Homme tuleb Kalle');
 });
 
 test('request status, new request and upkeep repeat the e-mail subject', () => {
   assert.equal(push.text('request_status', 'et', { status: 'completed', service: 'Aknad', providerName: 'Mari' }).title, 'SUKODA | Tehtud: Aknad');
-  assert.equal(push.text('request_status', 'et', { status: 'completed', service: 'Aknad', providerName: 'Mari' }).body, 'Mari märkis töö „Aknad“ tehtuks.');
+  assert.equal(push.text('request_status', 'et', { status: 'completed', service: 'Aknad', providerName: 'Mari' }).body, 'Mari sai töö „Aknad“ tehtud.');
   assert.equal(push.text('request_status', 'en', { status: 'declined', service: 'Windows' }).title, 'SUKODA | "Windows" needs a new time');
   assert.equal(push.text('new_request', 'et', { service: 'Süvapuhastus', name: 'Anna' }).title, 'SUKODA | Uus soov: Süvapuhastus — Anna');
   assert.equal(push.text('new_request', 'et', { service: 'Süvapuhastus', name: 'Anna' }).body, 'Anna soovib teenust. Kinnita aeg või vasta töölaual.');

@@ -84,6 +84,8 @@ registered at user scope with `claude mcp add estonian --scope user`.)
 | Midagi läks valesti. | what happened and what to do next | forbidden alone (`portal-html.mdc`) |
 | **koristaja**, **koduhooldaja** (cleaner · специалист по уборке) | **koduhoidja** (housekeeper · специалист по дому) | Marko 23.11.2026: one warm word on every screen and in every letter; „koduhooldus“ reads as the social service; „koristus“ stays as the name of the service |
 | Sa **ei pea** enam helistama · Asjaajamine **mitte** | Ajad tekivad ise · Õhtud on vabad | Marko 23.11.2026: landing and marketing copy uses no negation; say what the person gets, in the positive |
+| Aeg **on allpool** · **ühe puutega** | say the fact itself („Cristelle tuleb homme kell 10:00“) · „lisa kalendrisse“ | Marko 30.11.2026: calques of "is below" and "with one tap" make a letter read machine-written |
+| a letter about times that ends „Seal on ka kõik sinu ajad ja dokumendid“ | one closing sentence about this letter's own next step | Marko 30.11.2026: an add-on about something else reads as filler |
 
 ## Grammar and form
 
