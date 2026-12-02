@@ -16,6 +16,26 @@
   src: url("/fonts/inter-400.woff2") format("woff2");
 }
 
+/* Cyrillic: without these, Russian text falls back to Georgia and the system sans.
+   The face declared last is checked first, so Cyrillic letters come from here and Latin ones from above. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/inter-400-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
 :root {
   --color-black: #141312;
   --color-paper: #faf8f5;
