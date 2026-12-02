@@ -639,6 +639,8 @@ body {
   background: transparent; color: transparent; caret-color: transparent; font-size: 1rem;
 }
 .p-code-input::selection { background: transparent; }
+/* The global :focus-visible ring would wrap all six cells; the active cell already shows focus */
+.p-code-input:focus-visible { outline: 0; }
 .p-field.p-code.is-long { font-size: 1.375rem; letter-spacing: 0.12em; }
 .p-field.p-code { height: 4rem; margin-top: 1.5rem; text-align: center; font-family: var(--font-serif); font-size: 2rem; letter-spacing: 0.3em; font-variant-numeric: lining-nums; }
 .p-go {
