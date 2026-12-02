@@ -795,6 +795,82 @@ test('cleaner extras, custom extra prices, flower fallback routing and with-visi
   }), false, 'past date never allowed');
 });
 
+test('included extras: offered rows only, never the clean or flowers; the typed price stays stored but is hidden', () => {
+  // A provider doc from before the field: nothing is included and every typed price still shows
+  const legacy = core.sanitizeAvailability({ extraPrices: { linens: '20 €' } });
+  assert.deepEqual(legacy.includedExtras, []);
+  assert.equal(core.cleanerExtraPrice(legacy, 'linens'), '20 €');
+
+  const av = core.sanitizeAvailability({
+    offeredExtras: ['linens', 'windows', 'flowers', 'extra-clean', 'ironing'],
+    includedExtras: ['linens', 'windows', 'flowers', 'extra-clean', 'rugs', 'unknown', 'linens'],
+    extraPrices: { linens: '20 €', windows: '45 €', 'extra-clean': '90 €' },
+  });
+  assert.deepEqual(av.includedExtras, ['linens', 'windows'], 'offered rows only, without the clean and flowers, no duplicates');
+  assert.equal(av.extraPrices.linens, '20 €', 'the tick never deletes the typed price');
+  assert.equal(core.cleanerExtraPrice(av, 'linens'), '');
+  assert.equal(core.cleanerExtraPrice(av, 'windows'), '');
+  assert.equal(core.cleanerExtraPrice(av, 'extra-clean'), '90 €');
+  const unticked = core.sanitizeAvailability({ ...av, includedExtras: ['windows'] });
+  assert.equal(core.cleanerExtraPrice(unticked, 'linens'), '20 €', 'removing the tick brings the price back');
+
+  // A provider doc stored before the field, read raw by the desk, the quote and the request
+  const stored = { offeredExtras: ['linens'], extraPrices: { linens: '20 €' } };
+  assert.equal(core.cleanerExtraPrice(stored, 'linens'), '20 €');
+  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, stored, 'linens'), false);
+
+  // Marko 2.12.2026: every row but the clean and the flowers can be ticked
+  assert.deepEqual(core.sanitizeAvailability({ includedExtras: core.CLEANER_EXTRA_IDS }).includedExtras,
+    core.CLEANER_EXTRA_IDS.filter((id) => id !== 'extra-clean' && id !== 'flowers'));
+  for (const bad of ['linens', { 0: 'linens' }, 42, null]) {
+    assert.deepEqual(core.sanitizeAvailability({ offeredExtras: ['linens'], includedExtras: bad }).includedExtras, [], 'not a list');
+  }
+  assert.deepEqual(core.sanitizeAvailability({ offeredExtras: ['linens'], includedExtras: [null, 42, {}, 'linens'] }).includedExtras, ['linens']);
+});
+
+test('the desk save keeps stored ticks for a page without the field; a body with the field decides', () => {
+  const stored = core.sanitizeAvailability({ offeredExtras: ['linens', 'windows'], includedExtras: ['linens'], extraPrices: { linens: '25 €' } });
+  const body = { offeredExtras: ['linens', 'windows'], extraPrices: { linens: '25 €' } };
+  assert.deepEqual(core.availabilityUpdate(stored, body).includedExtras, ['linens'], 'a cached page without the field keeps the ticks');
+  const cleared = core.availabilityUpdate(stored, { ...body, includedExtras: [] });
+  assert.deepEqual(cleared.includedExtras, [], 'unticking the last row clears it');
+  assert.equal(core.cleanerExtraPrice(cleared, 'linens'), '25 €', 'and its typed price shows again');
+  assert.deepEqual(core.availabilityUpdate(stored, { offeredExtras: ['windows'] }).includedExtras, [], 'a removed row loses its tick');
+  assert.deepEqual(core.availabilityUpdate(undefined, body).includedExtras, [], 'a cleaner who never saved');
+});
+
+test('the resident sees "Hinnas sees" in their language only where the tick counts, and never the hidden price', () => {
+  const av = core.sanitizeAvailability({ offeredExtras: ['linens', 'windows'], includedExtras: ['linens'], extraPrices: { linens: '25 €', windows: '45 €' } });
+  const own = { ownerKind: 'provider-invited' };
+  assert.deepEqual(core.cleanerIncludedLabel(own, av, 'linens', 'et'), { text: 'Hinnas sees', included: true });
+  assert.deepEqual(core.cleanerIncludedLabel(own, av, 'linens', 'en'), { text: 'Included', included: true });
+  assert.deepEqual(core.cleanerIncludedLabel(own, av, 'linens', 'ru'), { text: 'Включено в цену', included: true });
+  assert.equal(core.cleanerIncludedLabel({ ownerKind: 'sukoda' }, av, 'linens', 'et'), null, 'a SUKODA home gets the guide price, never the hidden 25 €');
+  assert.equal(core.cleanerIncludedLabel(own, av, 'windows', 'et'), null, 'an unticked row keeps her price');
+  assert.deepEqual(core.residentExtraPrices(av), { windows: '45 €' });
+  assert.deepEqual(core.residentExtraPrices(undefined), {});
+
+  // A ticked add-on is free in her own client's quote, next to a priced clean
+  const q = core.orderQuote({ serviceId: 'extra-clean', addonIds: ['linens'], coveredIds: ['linens'], sponsorCentsAvailable: 0, ownerKind: 'provider-invited', today: TODAY, leadDays: 14, lang: 'et' });
+  const linens = q.lines.find((l) => l.id === 'linens');
+  assert.equal(linens.covered, true);
+  assert.equal(linens.cents, 0);
+  assert.equal(q.priceCents, q.lines.find((l) => l.id === 'extra-clean').cents);
+  assert.equal(core.orderQuote({ serviceId: 'linens', addonIds: [], coveredIds: ['linens'], sponsorCentsAvailable: 0, ownerKind: 'provider-invited', today: TODAY, leadDays: 14, lang: 'et' }).priced, false);
+});
+
+test('cleanerIncludedFor holds only in a home the cleaner brought', () => {
+  const av = core.sanitizeAvailability({ offeredExtras: ['linens', 'ironing'], includedExtras: ['linens'] });
+  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, av, 'linens'), true);
+  assert.equal(core.cleanerIncludedFor({ createdBy: 'invite:abc' }, av, 'linens'), true);
+  assert.equal(core.cleanerIncludedFor({ ownerKind: 'sukoda' }, av, 'linens'), false, 'a SUKODA home pays the guide price by card');
+  assert.equal(core.cleanerIncludedFor({ ownerKind: 'developer' }, av, 'linens'), false);
+  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, av, 'ironing'), false, 'not ticked');
+  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, null, 'linens'), false);
+  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, av, null), false);
+  assert.equal(core.cleanerIncludedFor(null, av, 'linens'), false);
+});
+
 test('resolveRequestRecipients includes notifying household members and the submitting family member', () => {
   const order = {
     customer: { email: 'marko@kodu.ee', name: 'Marko' },

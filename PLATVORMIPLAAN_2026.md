@@ -158,7 +158,7 @@ flowchart LR
 | `orders` → käsitleme kui **home** | + buildingId, unit, handoverAt, warrantyUntil, `sponsor {developerId, credits[], budgetCents, validUntil}`, passport (korteri erisused), `access {doorCode(krüpt.), keyHolder, notes}`, pushSubscriptions[], ownerKind: `provider-invited | sukoda | developer` | Kingitused, pass, kaks raha teed |
 | `homes/{id}/documents` (alamkollektsioon, asendab 40-lingi massiivi) | source `sharepoint | upload | link`, mirrorPath, sha256, pages, indexedAt, category | Peegel, otsing, eksport |
 | `homes/{id}/facts` | key (filter-size, heating, water-main, breaker, warranty-end…), value, sourceDocId, page, status `draft | approved`, approvedBy | Kodupass viidetega, järelteenindus kinnitab |
-| `providers` | + `availability {days, hours, maxPerDay, leadDays, districts}`, stripeAccountId, payoutSchedule, pricing {bySize, extras}, lang, kind `cleaning | handyman | developer` | Ajaplaneerimine, väljamaksed |
+| `providers` | + `availability {days, hours, maxPerDay, leadDays, districts, offeredExtras, extraPrices, includedExtras}`, stripeAccountId, payoutSchedule, pricing {bySize, extras}, lang, kind `cleaning | handyman | developer` | Ajaplaneerimine, väljamaksed, hinnakiri („Hinnas sees“ kehtib koduhoidja enda kliendi kodus) |
 | `bookings` | + checklist[] (lisad + rütmi read), photos[], completedNote, `payment {intentId, sponsorCents, residentCents, providerCents, feeCents}` | Visiidikaart, raha jälg |
 | `serviceRequests` | + channel `desk | hausing | email`, hausing {ticketId, number, status, lastPolledAt}, thread[] | Rikke teekond, vestlus rakenduses |
 | `payouts` (uus) | providerId, periood, summa, Stripe transferId, read | Läbipaistvus Cristelle’ile |

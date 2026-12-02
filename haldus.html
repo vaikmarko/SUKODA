@@ -576,8 +576,12 @@
                         <div class="p-rows mt-5" x-show="offeredRows.length">
                             <template x-for="ex in offeredRows" :key="ex.id">
                                 <div class="p-line h-pad">
-                                    <span class="min-w-0 flex-1" x-text="svcName(ex)"></span>
-                                    <input type="text" maxlength="40" class="h-price-in" :placeholder="svcHint(ex) || '45 €'" :aria-label="svcName(ex) + ' ' + t('priceLabel')" x-model="availForm.extraPrices[ex.id]">
+                                    <div class="min-w-0 flex-1">
+                                        <span class="block" x-text="svcName(ex)"></span>
+                                        <!-- The clean is the visit itself and the client picks the flower amount: no "Hinnas sees" on those rows -->
+                                        <label x-show="ex.id !== 'extra-clean' && ex.id !== 'flowers'" class="flex items-start gap-2 py-3 text-sm text-muted"><input type="checkbox" class="mt-1 accent-black" :value="ex.id" x-model="availForm.includedExtras" :aria-label="svcName(ex) + ': ' + t('includedPrice')"> <span x-text="t('includedPrice')"></span></label>
+                                    </div>
+                                    <input x-show="!availForm.includedExtras.includes(ex.id)" type="text" maxlength="40" class="h-price-in" :placeholder="svcHint(ex) || '45 €'" :aria-label="svcName(ex) + ' ' + t('priceLabel')" x-model="availForm.extraPrices[ex.id]">
                                     <button type="button" class="w-11 h-11 flex items-center justify-center text-muted shrink-0" @click="toggleOfferedExtra(ex.id)" :aria-label="t('removeService', { name: svcName(ex) })"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                 </div>
                             </template>
@@ -924,7 +928,7 @@
                                 <select id="visit-duration" x-model.number="visitModal.durationMin" class="h-select"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
                             </div>
                             <div x-show="!visitModal.bookingId"><label class="h-label" for="visit-type" x-text="t('visitType')"></label>
-                                <select id="visit-type" x-model="visitModal.serviceId" @change="if (!visitModal.price && visitModal.serviceId && availForm.extraPrices[visitModal.serviceId]) visitModal.price = availForm.extraPrices[visitModal.serviceId]" class="h-select" :required="!isCleaningProvider">
+                                <select id="visit-type" x-model="visitModal.serviceId" @change="if (!visitModal.price && visitModal.serviceId && availForm.extraPrices[visitModal.serviceId] && !(provider?.availability?.includedExtras || []).includes(visitModal.serviceId)) visitModal.price = availForm.extraPrices[visitModal.serviceId]" class="h-select" :required="!isCleaningProvider">
                                     <option value="" :disabled="!isCleaningProvider" x-text="isCleaningProvider ? t('regularClean') : t('pickVisitType')"></option>
                                     <template x-for="s in catalogue" :key="s.id"><option :value="s.id" x-text="svcName(s)"></option></template>
                                 </select>
@@ -1349,12 +1353,12 @@
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div><label class="h-label" for="confirm-dur" x-text="t('durationLabel')"></label><select id="confirm-dur" x-model.number="confirmModal.durationMin" class="h-select"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select></div>
-                            <div x-show="confirmModal.request?.type !== 'reschedule' && !termsIncluded(confirmModal.request)">
+                            <div x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request)">
                                 <label class="h-label" for="confirm-price" x-text="t('priceLabel')"></label>
                                 <input id="confirm-price" type="text" x-model="confirmModal.price" placeholder="45 €" class="h-input">
                                 <p x-show="ownClientRequest(confirmModal.request)" class="text-xs text-muted font-light mt-2" x-text="t('priceToInvoice')"></p>
                             </div>
-                            <div x-show="confirmModal.request?.type !== 'reschedule' && termsIncluded(confirmModal.request)"><p class="h-label" x-text="t('priceLabel')"></p><p class="text-sm font-light pt-2" x-text="confirmModal.request?.kind === 'issue' || confirmModal.request?.category === 'warranty' ? t('warrantyFree') : t('includedPrice')"></p></div>
+                            <div x-show="confirmModal.request?.type !== 'reschedule' && priceIncluded(confirmModal.request)"><p class="h-label" x-text="t('priceLabel')"></p><p class="text-sm font-light pt-2" x-text="confirmModal.request?.kind === 'issue' || confirmModal.request?.category === 'warranty' ? t('warrantyFree') : t('includedPrice')"></p></div>
                         </div>
                         <div><label class="h-label" for="confirm-msg" x-text="t('messageClient')"></label><input id="confirm-msg" type="text" x-model="confirmModal.message" class="h-input" :placeholder="isCleaningProvider ? t('msgPhClean') : t('msgPhVisit')"></div>
                         <div x-show="confirmModal.conflicts.length" x-cloak class="bg-cream border border-line p-4 text-sm">
@@ -1484,7 +1488,7 @@
             markInvoicedLong: { et: 'Märgi arve saadetuks', en: 'Mark as invoiced' },
             downloadStatement: { et: 'Laadi väljavõte alla', en: 'Download the statement' },
             servicesTitle: { et: 'Teenused ja hinnad', en: 'Services and prices' },
-            servicesLead: { et: 'Klient näeb neid oma äpis. Lillede summat saab klient tellides muuta.', en: 'Clients see these in their app. The client can change the flower amount when ordering.' },
+            servicesLead: { et: 'Klient näeb neid oma äpis. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi see „Hinnas sees“.', en: 'Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”.' },
             servicesEmpty: { et: 'Lisa teenused, mida pakud. Klient näeb neid koos hinnaga.', en: 'Add the services you offer. The client sees them with the price.' },
             addService: { et: 'Lisa teenus', en: 'Add a service' },
             ownServiceRow: { et: 'Oma teenus', en: 'Your own service' },
@@ -1956,6 +1960,7 @@
                 openForNewClients: false,
                 offeredExtras: ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'linens', 'ironing', 'laundry', 'rugs', 'away-care', 'flowers', 'extra-clean'],
                 extraPrices: {},
+                includedExtras: [],
             }, availSaving: false, availError: '',
             profileForm: { name: '', businessName: '', phone: '', city: '', notifyEmail: '', services: ['cleaning'] }, profileSaving: false, profileSaved: false, profileError: '', maintenanceIntervals: [1, 2, 3, 6, 12, 24],
             signupMode: new URLSearchParams(location.search).get('alusta') != null, signupForm: { name: '', businessName: '', email: '', phone: '', services: ['cleaning'], city: '', kolleeg: '' },
@@ -2093,6 +2098,7 @@
                         openForNewClients: av.openForNewClients === true,
                         offeredExtras: Array.isArray(av.offeredExtras) ? [...av.offeredExtras] : ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'linens', 'ironing', 'laundry', 'rugs', 'away-care', 'flowers', 'extra-clean'],
                         extraPrices: av.extraPrices && typeof av.extraPrices === 'object' ? { ...av.extraPrices } : {},
+                        includedExtras: Array.isArray(av.includedExtras) ? [...av.includedExtras] : [],
                         ownServices: Array.isArray(av.ownServices) ? av.ownServices.map((o) => ({ ...o })) : [],
                     };
                     if (this.activeTab === 'account') { this.loadInvoices(); this.loadEarned(); }
@@ -2418,6 +2424,11 @@
                 return { ...t, cat, included: t.included === true && svcOk && live, expired: t.included === true && svcOk && !live };
             },
             termsIncluded(r) { return !!this.termsFor(r)?.included; },
+            /** Included by the home's terms, or by her own saved "Hinnas sees" tick in her own client's home: what that client was shown */
+            priceIncluded(r) {
+                if (this.termsIncluded(r)) return true;
+                return !!(r?.serviceId && this.customerOf(r)?.ownHome && (this.provider?.availability?.includedExtras || []).includes(r.serviceId));
+            },
             termsLine(r) {
                 const t = this.termsFor(r); if (!t) return '';
                 if (t.included && t.quota) return t.quota;
@@ -3302,8 +3313,11 @@
             toggleOfferedExtra(id) {
                 const list = this.availForm.offeredExtras;
                 const i = list.indexOf(id);
-                if (i >= 0) list.splice(i, 1);
-                else list.push(id);
+                if (i >= 0) {
+                    list.splice(i, 1);
+                    // A removed row loses its "Hinnas sees" tick, so it comes back unticked when added again
+                    this.availForm.includedExtras = this.availForm.includedExtras.filter((x) => x !== id);
+                } else list.push(id);
             },
             toggleWorkDay(n) {
                 const list = this.availForm.days;
@@ -3327,10 +3341,13 @@
                             openForNewClients: this.availForm.openForNewClients,
                             offeredExtras: this.availForm.offeredExtras,
                             extraPrices: this.availForm.extraPrices,
+                            includedExtras: this.availForm.includedExtras,
                             ownServices: (this.availForm.ownServices || []).filter((o) => String(o.name || '').trim()),
                         }),
                     });
-                    await this.okJson(res);
+                    const saved = await this.okJson(res);
+                    // Wishes follow what the client is actually shown now, not unsaved edits in the form
+                    if (saved.availability && this.provider) this.provider.availability = saved.availability;
                     if (quiet === true) return;
                     if (this.pricingStep) { this.pricingStep = false; this.activeTab = 'today'; window.scrollTo({ top: 0 }); return; }
                     this.showToast(this.t('availSaved'));
@@ -3425,13 +3442,15 @@
             requestPriceShown(r) {
                 // Flowers carry the amount the client chose; that is what she spends and bills
                 const chosenFlowers = r.price && (r.serviceId === 'flowers' || r.ownService) ? r.price : '';
-                const includedPrice = !chosenFlowers && this.termsIncluded(r) && r.kind !== 'issue' && r.category !== 'warranty' ? this.t('termsIncluded') : '';
-                const customPrice = !includedPrice && r.serviceId && this.availForm?.extraPrices?.[r.serviceId] ? this.availForm.extraPrices[r.serviceId] : '';
+                const includedPrice = !chosenFlowers && this.priceIncluded(r) && r.kind !== 'issue' && r.category !== 'warranty' ? this.t('termsIncluded') : '';
+                // A "Hinnas sees" row keeps its typed price stored but hidden: never pre-fill a price she no longer sees in her list
+                const ticked = (this.provider?.availability?.includedExtras || []).includes(r.serviceId);
+                const customPrice = !includedPrice && r.serviceId && !ticked && this.availForm?.extraPrices?.[r.serviceId] ? this.availForm.extraPrices[r.serviceId] : '';
                 return chosenFlowers || includedPrice || customPrice;
             },
             /** What is sent: included by the home's terms → the client already sees "hinnas sees"; never send an invented price */
             requestPriceSent(r, shown) {
-                return this.termsIncluded(r) && !(r.price && (r.serviceId === 'flowers' || r.ownService)) ? '' : shown;
+                return this.priceIncluded(r) && !(r.price && (r.serviceId === 'flowers' || r.ownService)) ? '' : shown;
             },
             openConfirmRequest(r) {
                 const svc = this.catalogue.find((s) => s.id === r.serviceId);

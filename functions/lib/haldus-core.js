@@ -1519,6 +1519,10 @@ function sanitizeAvailability(input) {
       if (val) extraPrices[id] = val;
     }
   }
+  // "Hinnas sees" rows: offered ones only. The clean is the visit itself and the client picks the flower amount.
+  const includedExtras = Array.isArray(input?.includedExtras)
+    ? [...new Set(input.includedExtras.map((id) => String(id || '')).filter((id) => offeredExtras.includes(id) && id !== 'extra-clean' && id !== 'flowers'))]
+    : [];
   // Services the cleaner names herself ("Triikimine", "Akende pesu rõdult"): own id, name and price
   const ownServices = [];
   for (const row of Array.isArray(input?.ownServices) ? input.ownServices : []) {
@@ -1539,6 +1543,7 @@ function sanitizeAvailability(input) {
     openForNewClients: input?.openForNewClients === true,
     offeredExtras,
     extraPrices,
+    includedExtras,
     ownServices,
   };
 }
@@ -1579,7 +1584,38 @@ function cleanerOffersExtra(availability, serviceId) {
 function cleanerExtraPrice(availability, serviceId) {
   const id = String(serviceId || '');
   if (!availability?.extraPrices || typeof availability.extraPrices !== 'object') return '';
+  // A "Hinnas sees" row keeps its typed price stored, so it returns when the tick is removed, but shows none
+  if (Array.isArray(availability.includedExtras) && availability.includedExtras.includes(id)) return '';
   return String(availability.extraPrices[id] || '').trim();
+}
+
+/** "Hinnas sees" counts only in a home the cleaner brought: she bills it herself and SUKODA charges no card there. */
+function cleanerIncludedFor(order, availability, serviceId) {
+  if (!serviceId || !providerBroughtHome(order)) return false;
+  return Array.isArray(availability?.includedExtras) && availability.includedExtras.includes(String(serviceId));
+}
+
+/** The desk's save: a page cached from before "Hinnas sees" sends no includedExtras, so the stored ticks stay instead of being cleared */
+function availabilityUpdate(stored, body) {
+  return sanitizeAvailability({ includedExtras: stored?.includedExtras, ...(body || {}) });
+}
+
+/** The resident's label for a service in the price: the same words for the home's terms and the cleaner's own tick */
+const INCLUDED_LABEL = { et: 'Hinnas sees', en: 'Included', ru: 'Включено в цену' };
+
+/** The cleaner's own "Hinnas sees" for this service in this home, in the resident's language, or null where it does not count */
+function cleanerIncludedLabel(order, availability, serviceId, lang) {
+  return cleanerIncludedFor(order, availability, serviceId) ? { text: pick(INCLUDED_LABEL, lang), included: true } : null;
+}
+
+/** The cleaner's typed prices a resident may receive: a "Hinnas sees" row's hidden price never leaves the desk */
+function residentExtraPrices(availability) {
+  const out = {};
+  for (const id of Object.keys(availability?.extraPrices || {})) {
+    const price = cleanerExtraPrice(availability, id);
+    if (price) out[id] = price;
+  }
+  return out;
 }
 
 /**
@@ -1983,6 +2019,11 @@ module.exports = {
   publicProviderCard,
   cleanerOffersExtra,
   cleanerExtraPrice,
+  cleanerIncludedFor,
+  availabilityUpdate,
+  INCLUDED_LABEL,
+  cleanerIncludedLabel,
+  residentExtraPrices,
   resolveServiceRoutes,
   isDateAllowedForRequest,
   visitWindowOpen,

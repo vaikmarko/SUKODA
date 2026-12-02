@@ -1282,6 +1282,8 @@
         if (this.requestKind === 'question') return this.t('blurbQuestion');
         if (this.requestKind === 'issue') return this.t('blurbIssue');
         if (s.priceLabel?.included && tm?.quota) return this.t('blurbQuota', { quota: tm.quota });
+        // Marko 2.12.2026: an included service has no price to tell before the work
+        if (s.priceLabel?.included) return '';
         return this.t('blurbDefault');
     },
     /** Guide price for this job. A category invoice (the standing clean) is not this job's bill. */
@@ -2739,7 +2741,7 @@
                             <p class="eyebrow" x-text="t('priceLabel')"></p>
                             <p x-show="requestPriceLine" class="font-sans text-sm mt-1.5" x-text="requestPriceLine"></p>
                             <p x-show="quoteLine" class="font-sans text-sm mt-2" x-text="quoteLine"></p>
-                            <p class="text-sm text-muted font-sans font-light mt-2 leading-relaxed" x-text="requestPriceBlurb"></p>
+                            <p x-show="requestPriceBlurb" class="text-sm text-muted font-sans font-light mt-2 leading-relaxed" x-text="requestPriceBlurb"></p>
                         </div>
 
                         <form @submit.prevent="submitRequest()" class="space-y-6">

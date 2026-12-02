@@ -2013,6 +2013,8 @@ module.exports = function createHaldus(deps) {
         : null,
       lang: langOf(o),
       billing: o.billing || null,
+      // The same rule as the resident's price label and the card charge: her own client, where "Hinnas sees" counts
+      ownHome: core.providerBroughtHome(o),
       createdAt: tsToIso(o.createdAt),
       totalVisits: o.totalVisits || 0,
     };
@@ -3968,7 +3970,7 @@ module.exports = function createHaldus(deps) {
     'POST /api/haldus/availability': async (req, res) => {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
-      const availability = core.sanitizeAvailability(req.body || {});
+      const availability = core.availabilityUpdate(provider.availability, req.body);
       await db.collection('providers').doc(provider.id).update({ availability, updatedAt: FieldValue.serverTimestamp() });
       res.status(200).json({ success: true, availability });
     },
@@ -4794,6 +4796,7 @@ module.exports = function createHaldus(deps) {
     const L = core.langOf(lang);
     const today = todayTallinnStr();
     const tm = termsFor(order, category);
+    const includedText = core.pick(core.INCLUDED_LABEL, L);
     const locale = core.pick({ et: 'et-EE', en: 'en-GB', ru: 'ru-RU' }, L);
     const fmt = (d) => {
       const date = core.parseDateStr(d);
@@ -4813,10 +4816,13 @@ module.exports = function createHaldus(deps) {
       if (tm.quota) return { text: tm.quota, included: true, until: tm.until, quota: tm.quota, after: tm.after };
       const head = category === 'warranty'
         ? core.pick({ et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии' }, L)
-        : core.pick({ et: 'Hinnas sees', en: 'Included', ru: 'Включено в цену' }, L);
+        : includedText;
       const untilSep = core.pick({ et: ' kuni ', en: ' until ', ru: ' до ' }, L);
       return { text: head + (tm.until ? untilSep + fmt(tm.until) : ''), included: true, until: tm.until, quota: tm.quota, after: tm.after };
     }
+    // The cleaner's "Hinnas sees" tick goes before an expired term's after-price: the quote and the desk already count it there
+    const cleanerIncluded = svc ? core.cleanerIncludedLabel(order, availability, svc.id, L) : null;
+    if (cleanerIncluded) return cleanerIncluded;
     if (covered && tm.until && tm.until < today) {
       const billedSep = core.pick({ et: ' · arve ', en: ' · billed by ', ru: ' · счёт от ' }, L);
       return { text: (tm.after || core.pick(svc?.priceHint, L) || '') + (tm.billedBy ? billedSep + tm.billedBy : ''), included: false, expired: tm.until };
@@ -5262,10 +5268,11 @@ module.exports = function createHaldus(deps) {
     return used;
   }
 
-  async function quoteForOrder(order, orderId, serviceId, addonIds, lead, pay) {
+  async function quoteForOrder(order, orderId, serviceId, addonIds, lead, pay, availability) {
     const ids = [serviceId].concat(addonIds || []);
     const used = orderId ? await usedServiceIds(orderId) : [];
-    let coveredIds = giftedServiceIds(order, ids, used);
+    // Rows the home's cleaner ticked "Hinnas sees" cost nothing extra; only her own clients, who never pay SUKODA by card
+    let coveredIds = giftedServiceIds(order, ids, used).concat(ids.filter((id) => core.cleanerIncludedFor(order, availability, id)));
     if (pay) coveredIds = coveredIds.filter((id) => id !== 'extra-clean' && id !== 'regular');
     return core.orderQuote({
       serviceId,
@@ -5470,7 +5477,7 @@ module.exports = function createHaldus(deps) {
           leadDays: avail ? avail.leadDays : 14,
           priceNote: avail ? avail.priceNote : '',
           offeredExtras: avail ? avail.offeredExtras : core.CLEANER_EXTRA_IDS,
-          extraPrices: avail ? avail.extraPrices : {},
+          extraPrices: avail ? core.residentExtraPrices(avail) : {},
           // Services the cleaner named herself, ordered as "other" with their own name and price
           ownServices: avail ? avail.ownServices : [],
           // The resident's Soovita screen shares the link the cleaner already has. No mail is sent.
@@ -5818,12 +5825,14 @@ module.exports = function createHaldus(deps) {
       const auth = await authenticateClient(req);
       if (!auth) return res.status(401).json({ error: 'Unauthorized' });
       let lead = 14;
+      let availability = null;
       if (auth.order.providerId) {
         const providerSnap = await db.collection('providers').doc(auth.order.providerId).get();
-        const saved = providerSnap.exists ? providerSnap.data()?.availability?.leadDays : null;
+        availability = providerSnap.exists ? providerSnap.data()?.availability || null : null;
+        const saved = availability?.leadDays;
         if (Number.isInteger(saved)) lead = saved;
       }
-      const quote = await quoteForOrder(auth.order, auth.orderId, req.body?.serviceId, core.telliAddons(req.body?.addonIds), lead, req.body?.pay === true);
+      const quote = await quoteForOrder(auth.order, auth.orderId, req.body?.serviceId, core.telliAddons(req.body?.addonIds), lead, req.body?.pay === true, availability);
       res.status(200).json({ ...quote, reason: 'preview' });
     },
 
@@ -5924,7 +5933,8 @@ module.exports = function createHaldus(deps) {
       const firstMsg = note ? [{ id: core.randomId(), by: 'client', name: senderName, text: note, at: new Date() }] : [];
       const addonIds = svc.category === 'cleaning' ? core.telliAddons(b.addonIds) : [];
       const rhythm = svc.category === 'cleaning' ? core.residentRhythm(b.rhythm) : null;
-      const quote = await quoteForOrder(order, orderId, svc.id, addonIds, provider?.availability?.leadDays, svc.category === 'cleaning' && b.pay === true);
+      // The same quote as the preview. Her tick changes nothing here today: her own clients are never charged by card
+      const quote = await quoteForOrder(order, orderId, svc.id, addonIds, provider?.availability?.leadDays, svc.category === 'cleaning' && b.pay === true, homeProvider?.availability);
       const ownClient = core.providerBroughtHome(order);
       if (!ownClient && quote.unpriced && kind === 'visit') {
         return res.status(400).json({ error: core.pick({
