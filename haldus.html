@@ -853,7 +853,7 @@
                                         <p class="font-sans text-base" x-text="t('colleagueTitle')"></p>
                                         <p class="text-xs text-muted font-sans font-light mt-0.5 truncate" x-text="t('colleagueSub')"></p>
                                     </div>
-                                    <span class="text-xs font-sans text-muted shrink-0" x-text="accountOpen === 'colleague' ? t('close') : t('edit')"></span>
+                                    <span class="text-xs font-sans text-muted shrink-0" x-text="accountOpen === 'colleague' ? t('close') : t('colleagueShare')"></span>
                                 </button>
                                 <div x-show="accountOpen === 'colleague'" x-cloak class="px-5 pb-6 pt-4 border-t border-line space-y-4">
                                     <p class="text-sm text-muted font-sans font-light leading-relaxed" x-text="t('colleagueLead')"></p>
@@ -875,7 +875,6 @@
                             <div>
                                 <button type="button" @click="accountOpen = accountOpen === 'delete' ? '' : 'delete'" class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-cream/30 transition-colors">
                                     <p class="font-sans text-base" x-text="t('deleteTitle')"></p>
-                                    <span class="text-xs font-sans text-muted shrink-0" x-text="accountOpen === 'delete' ? t('close') : t('edit')"></span>
                                 </button>
                                 <div x-show="accountOpen === 'delete'" x-cloak class="px-5 pb-6 pt-4 border-t border-line">
                                     <p class="text-sm text-muted font-sans font-light leading-relaxed" x-text="t('deleteDeskBody')"></p>
