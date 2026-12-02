@@ -58,6 +58,10 @@ A change goes through the skills in `.claude/skills/` in this order:
 
 `/kirjuta` is the procedure for Estonian text: use it whenever Estonian is written or corrected (UI strings, e-mail templates, plans, commit messages). `/design-review` is the read-only audit of every portal page for drift and density: run it before a demo, after a sprint, or when a page "feels busy".
 
+- `/design-visual-review` is the browser audit of what people see, every main page at 390 and 1280 px in et, en and ru: run it before a demo, after any change to fonts, tokens, `main.css` or `app-shell.css`, and when `/design-review` raises something only a browser can settle.
+- `/cto-review` is the engineering audit of the whole codebase (mega-files, pure logic and its tests, crons, indexes, cost at 500 paying providers): `pulse` monthly, the full review quarterly and before a big build such as the app or a new country.
+- `/ops-review` is the production audit (backups and a restore drill, secret names, access, the Resend domain, Stripe webhooks, bus factor): run it quarterly, before answering a partner's or the App Store's questions about data, and after an incident; its report stays out of this public repository.
+
 `/review` and `/verify` are mandatory when a change touches more than three files, money, scheduling, auth or sessions, e-mail or push, or Firestore rules.
 
 Then the summary has a gates line and every gate has its evidence:
