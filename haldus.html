@@ -926,8 +926,7 @@
                             </div>
                             <div x-show="!visitModal.bookingId"><label class="h-label" for="visit-type" x-text="t('visitType')"></label>
                                 <select id="visit-type" x-model="visitModal.serviceId" @change="if (!visitModal.price && visitModal.serviceId && availForm.extraPrices[visitModal.serviceId]) visitModal.price = availForm.extraPrices[visitModal.serviceId]" class="h-select" :required="!isCleaningProvider">
-                                    <option x-show="isCleaningProvider" value="" x-text="t('regularClean')"></option>
-                                    <option x-show="!isCleaningProvider" value="" disabled x-text="t('pickVisitType')"></option>
+                                    <option value="" :disabled="!isCleaningProvider" x-text="isCleaningProvider ? t('regularClean') : t('pickVisitType')"></option>
                                     <template x-for="s in catalogue" :key="s.id"><option :value="s.id" x-text="svcName(s)"></option></template>
                                 </select>
                             </div>

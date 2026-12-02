@@ -177,3 +177,8 @@ test('the desk follows the server at the home limit', () => {
   // In a store app the server answers upgrade: false and the desk offers no bigger plan (App Store 3.1.1)
   assert.match(read('haldus.html'), /res\.status === 402\) \{[^}]*m\.upgrade = !!d\.upgrade/);
 });
+
+test('no <option> relies on x-show', () => {
+  // iOS Safari ignores display: none on an <option>, so x-show cannot hide one
+  for (const rel of ['haldus.html', 'minu.html']) assert.doesNotMatch(read(rel), /<option[^>]*\bx-show=/, rel);
+});
