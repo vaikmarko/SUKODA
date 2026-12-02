@@ -1251,8 +1251,21 @@ function storeApp(value) {
 
 /** What the desk says at the plan's home limit. On the web it points to a bigger plan, in a store app it only states the limit. */
 function planCapMessage(planName, limit, inStore) {
-  const base = `Paketis „${planName}“ on kuni ${limit} kodu.`;
-  return inStore ? { error: base, upgrade: false } : { error: `${base} Vali suurem pakett, et lisada rohkem.`, upgrade: true };
+  const base = {
+    et: `Paketis „${planName}“ on kuni ${limit} kodu.`,
+    // en and ru leave the Estonian plan name out: the desk's plan cards still show it untranslated
+    en: `Your plan includes up to ${limit} homes.`,
+    ru: `В вашем тарифе до ${limit} домов.`,
+  };
+  if (inStore) return { error: base, upgrade: false };
+  return {
+    error: {
+      et: `${base.et} Vali suurem pakett, et lisada rohkem.`,
+      en: `${base.en} Choose a bigger plan to add more.`,
+      ru: `${base.ru} Чтобы добавить ещё, выберите тариф с большим числом домов.`,
+    },
+    upgrade: true,
+  };
 }
 
 function planByLookupKey(key) {

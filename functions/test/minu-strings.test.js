@@ -172,3 +172,8 @@ test('desk errText shows the server sentence in the desk language, else the fall
   // Every caller hands over the whole response body, never body.error (the account deletion bug)
   assert.doesNotMatch(html, /errText\([^,)]*\.error\b/);
 });
+
+test('the desk follows the server at the home limit', () => {
+  // In a store app the server answers upgrade: false and the desk offers no bigger plan (App Store 3.1.1)
+  assert.match(read('haldus.html'), /res\.status === 402\) \{[^}]*m\.upgrade = !!d\.upgrade/);
+});

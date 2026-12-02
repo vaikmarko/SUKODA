@@ -8,6 +8,10 @@ Rakendus kasutab samu API-sid mis veeb (`/api/me/*`, `/api/haldus/*`) ja sama 6-
 
 Selle päisega ei näita töölaud paketi hinda ega ostunuppu (`billing.plans` on tühi, `billing.purchase` on `false`), kodude piiril ei soovitata suuremat paketti ja `billing/checkout` ning `billing/resume` vastavad 403. Paketti ostetakse veebis. Tasuta pakett (kuni 3 kodu) töötab rakenduses tavapäraselt.
 
+Kodude piiril vastab `POST /api/haldus/customers` koodiga 402: `{ error: { et, en, ru }, upgrade, plan, limit, homes }`. Päisega on `upgrade` `false` ja tekst ütleb ainult piiri. Rakendus näitab `error[keel]` ega paku suuremat paketti.
+
+Kui rakendus kasutab veebilehti (WebView), peab päise saatma ka leht. Töölaua `api()` seda praegu ei tee.
+
 ## 2. Push (FCM, iOS-il APNs kaudu)
 
 - Pärast sisenemist ja teavituste lubamist: `POST /api/haldus/push` kehaga `{ "token": "<FCM token>", "platform": "ios" | "android" }`. Sama päring tokeni uuenemisel.

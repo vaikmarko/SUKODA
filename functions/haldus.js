@@ -2437,7 +2437,7 @@ module.exports = function createHaldus(deps) {
   /** Validation / business error with an HTTP status; handlers turn it into a response */
   class HomeError extends Error {
     constructor(status, body) {
-      super(body.error || 'Home error');
+      super(typeof body.error === 'string' ? body.error : (body.error?.et || 'Home error'));
       this.status = status;
       this.body = body;
     }
