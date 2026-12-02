@@ -143,3 +143,32 @@ test('the resident app object in minu.html is one attribute: no double quote cut
   assert.match(html.slice(end - 3, end + 2), /}\s*">/);
   assert.doesNotThrow(() => new Function('return (' + html.slice(start, end) + ');'));
 });
+
+test('the desk object defines every method once: a second definition silently replaces the first', () => {
+  const lines = read('haldus.html').split('\n');
+  const start = lines.findIndex((l) => /^ {8}return \{$/.test(l));
+  assert.ok(start > 0, 'desk object not found');
+  const seen = new Map();
+  const dups = [];
+  for (let i = start + 1; i < lines.length && !/^ {8}\};?$/.test(lines[i]); i++) {
+    const m = lines[i].match(/^ {12}((?:get |set )?)(?:async )?([A-Za-z_$][\w$]*)\s*[(:]/);
+    if (!m) continue;
+    const k = m[1] + m[2];
+    if (seen.has(k)) dups.push(`${k}: lines ${seen.get(k)} and ${i + 1}`); else seen.set(k, i + 1);
+  }
+  assert.ok(seen.size > 100, 'desk keys not found');
+  assert.deepEqual(dups, []);
+});
+
+test('desk errText shows the server sentence in the desk language, else the fallback', () => {
+  const html = read('haldus.html');
+  const m = html.match(/^ {12}errText\((\w+), (\w+)\) \{\n([\s\S]*?)\n {12}\},/m);
+  assert.ok(m, 'errText not found');
+  const errText = new Function(m[1], m[2], m[3]);
+  const desk = (lang) => ({ lang, t: (k) => `t:${k}` });
+  assert.equal(errText.call(desk('et'), { error: 'Kood on vale. Proovi uuesti.' }, 'fb'), 'Kood on vale. Proovi uuesti.');
+  assert.equal(errText.call(desk('ru'), { error: { et: 'a', en: 'b', ru: 'в' } }, 'fb'), 'в');
+  assert.equal(errText.call(desk('en'), {}, 'fb'), 'fb');
+  // Every caller hands over the whole response body, never body.error (the account deletion bug)
+  assert.doesNotMatch(html, /errText\([^,)]*\.error\b/);
+});
