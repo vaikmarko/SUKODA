@@ -991,6 +991,8 @@ body {
 .w-small { font-size: 15px; color: var(--color-muted); margin-top: 16px; }
 .w-btn, .w-btn-2 {
   display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+  /* A long label (Russian on a phone) wraps inside the button: even, centred lines */
+  text-align: center; text-wrap: balance;
   height: 56px; border-radius: 16px;
   font-family: var(--font-sans); font-size: 16px; font-weight: 500;
   transition: background-color .3s, border-color .3s;
