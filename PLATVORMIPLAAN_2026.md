@@ -349,7 +349,7 @@ Oma juturobot persoonaga; Arco veateadete töölaud; App Store / Play; CRM ja m�
 
 ## 9. Otsused, mis on sinu teha enne Sprint 1
 
-1. Üks install rolliga koodist (soovitus) või kaks eraldi rakendust (Elanik / Töölaud)?
+1. ~~Üks install rolliga koodist (soovitus) või kaks eraldi rakendust (Elanik / Töölaud)?~~ — otsustatud 2.12.2026: üks rakendus „SUKODA“, roll tuleb sisselogimisest.
 2. Komisjon SUKODA saadetud tööl: 30 % (eilne) — kinnita või muuda.
 3. ~~Cristelle: OÜ või FIE, km-kohustus?~~ — otsustatud 24.09: OÜ, käibemaksukohustuseta. Oma kliendid arveldab ise, SUKODA raha ei liiguta.
 4. ~~Arco garantii tee ja arve tootes?~~ — otsustatud 24.09: Arcole ei näidata midagi. Arve ja andmed teeb Marko käsitsi. Diili järel läheb rike otse Hausingusse.
@@ -373,10 +373,14 @@ Eestis on klassikalised teenuste vahendusturud (kus platvorm otsib võõraid teg
    - Pere kas **kutsub oma usaldatud inimese** (ühe puutega e-kutse, mis ühendab spetsialisti sisselogimisel automaatselt koduga) või **valib vaba spetsialisti**, kes on oma töölaual lülitanud sisse `openForNewClients`.
    - Kvaliteedimärgiks ei ole anonüümsed arvustused, vaid objektiivne platvormisisene fakt: **mitmes SUKODA kodus spetsialist püsivalt käib ja mitu visiiti on tehtud** (`Püsivalt X kodus · Y tehtud visiiti`).
    - Ligipääsu privaatsus: püsiv uksekood (`homeProfile.access`) on nähtav ainult püsivale koduhoidjale; teised spetsialistid näevad ainult konkreetse tellimuse juurde lisatud ligipääsuinfot.
+   - **Otsustatud 2.12.2026:** pärast visiiti küsitakse kliendilt privaatset tagasisidet: „Hästi“ või „Midagi jäi“ ja üks lause. Seda näevad ainult koduhoidja ja SUKODA. Avalik profiil (pilt, nimi, piirkond ja faktid) tuleb koduhoidja otsingu avamisel. Vastuste „Hästi“ osakaal on profiilil näha alates 20 visiidist ja avalikke tärne ei ole. Enne otsingu avamist küsime juristilt platvormitöö direktiivi 2024/2831 kohta.
 4. **Digitaalne kutselink ja telefoni QR-kood:**
    - Igal spetsialistil on töölaual püsiv digitaalne kutselink (`sukoda.ee/lunasta?code=SK-XXXXXXXX`), mobiilne jagamisnupp (`navigator.share`) ja ekraanilt skaneeritav QR-kood. (Vanad koodid jäävad tagasiühilduvaks.)
    - Uus spetsialist avab tasuta töölaua 30 sekundiga (`/haldus?alusta` → kohene 6-kohaline sisenemiskood samal ekraanil).
 5. **Järgmine tehniline etapp — natiivne Flutteri mobiilirakendus (iOS + Android):**
    - Täna töötab SUKODA kiire mobiilisõbraliku PWA-na (pöidla-all oleva alumise tabbariga nii `/minu` kui ka `/haldus` vaates).
    - Järgmise etapina ehitatakse ühe koodibaasiga **Flutteri rakendus** (App Store + Google Play), mis kasutab täpselt samu olemasolevaid JSON API lõpp-punkte (`/api/me/*`, `/api/haldus/*`), 6-kohalist sisenemiskoodi ja Firebase Cloud Messaging (FCM) push-teavitusi — null äriloogika dubleerimist.
-
+   - **Kinnitatud 2.12.2026:** Flutter. Capacitor praeguste lehtedega kaaluti ja jäi kõrvale. Rakendus saadab päise `X-Sukoda-App` ise. Enne poodi on vaja ülevaatuskontot, universaalseid linke, privaatsusvastuseid ja kirja paketi piiril (`docs/plaanid/2026-12-02-500-koduhoidjat.md`).
+6. **Laienemine ja turundus (otsustatud 2.12.2026):**
+   - Esimesena laieneme Soome. Kotitalousvähennys annab perele tagasi 40% tööjõukulust, kui arvel on tööjõu osa eraldi. Vaja on soome keelt ja sellist arvet.
+   - Facebooki gruppides kirjutab agent postitused ja vastused eesti ja vene keeles valmis ning inimene postitab oma nimega. Automaatset postitamist ei ole.
