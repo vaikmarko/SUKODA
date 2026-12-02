@@ -47,3 +47,31 @@ test('the desk Russian file has no leftover keys the desk no longer uses', () =>
   const orphans = keys.filter((k) => !new RegExp(`\\b${k}: \\{ et:`).test(html));
   assert.deepEqual(orphans, []);
 });
+
+test('a date in the home\'s own language goes through formatWhen: the shared formatDate falls back to Estonian for ru', () => {
+  const src = read('functions/haldus.js');
+  const langs = [...src.matchAll(/\bformatDate\(([^()]+)\)/g)].map((m) => m[1].split(',').pop().trim());
+  assert.equal(langs.length, (src.match(/\bformatDate\(/g) || []).length, 'a formatDate call this guard cannot read: use formatWhen or keep the arguments plain');
+  assert.deepEqual(langs.filter((l) => l !== "'et'" && l !== "'en'"), []);
+});
+
+test('the welcome mail writes the first visit\'s weekday in lower case mid-sentence in et and ru', () => {
+  const src = read('functions/haldus.js');
+  const start = src.indexOf('  const T = {');
+  const welcomeFirst = (lang) => {
+    const s = src.indexOf(`\n    ${lang}: {`, start);
+    const m = src.slice(s).match(/\n {6}welcomeFirst: (\(when\) => `[^`]*`),/);
+    assert.ok(m, `welcomeFirst for ${lang} is no longer one plain template literal: update this test`);
+    return new Function(`return ${m[1]}`)();
+  };
+  assert.equal(welcomeFirst('et')('Teisipäev, 8. detsember 2026, 10:00'), 'Esimene kord on teisipäev, 8. detsember 2026, 10:00.');
+  assert.equal(welcomeFirst('ru')('Вторник, 8 декабря 2026 г., 10:00'), 'Первый визит — вторник, 8 декабря 2026 г., 10:00.');
+  assert.equal(welcomeFirst('en')('Tuesday, December 8, 2026, 10:00'), 'The first visit is Tuesday, December 8, 2026, 10:00.');
+});
+
+test('no date is upper-cased with CSS capitalize: it also capitalises Estonian and Russian month names', () => {
+  // „Teisipäev, 2. Detsember“, „Декабрь 2026 Г.“ — the first letter goes through first-letter:uppercase or the text itself
+  for (const rel of ['haldus.html', 'minu.html', 'assets/js/minu/telli.js', 'functions/haldus.js']) {
+    assert.doesNotMatch(read(rel), /\bcapitalize\b/, rel);
+  }
+});

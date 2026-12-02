@@ -205,7 +205,7 @@
                 <!-- ─────────── TÄNA ─────────── -->
                 <div x-show="activeTab === 'today'">
                     <div class="max-w-3xl">
-                        <p class="font-serif text-xl font-light capitalize mb-4" x-text="todayHeading()"></p>
+                        <p class="font-serif text-xl font-light first-letter:uppercase mb-4" x-text="todayHeading()"></p>
                         <!-- docs/disain/ekraanid/TegijaTyhi.html: the first day, before any client -->
                         <div x-show="customers.length === 0" class="p-sheet px-6 py-7">
                             <p class="font-serif text-3xl leading-tight" x-text="t('firstClientTitle')"></p>
@@ -375,7 +375,7 @@
 
                     <div x-show="selectedDay" x-cloak class="mt-8 max-w-3xl">
                         <div class="flex items-center justify-between gap-3 mb-4">
-                            <p class="font-serif text-xl font-light capitalize"><span x-text="fmtDateLong(selectedDay)"></span><span x-show="holidayName(selectedDay)" class="text-red-500 text-sm font-sans ml-3" x-text="holidayName(selectedDay)"></span></p>
+                            <p class="font-serif text-xl font-light first-letter:uppercase"><span x-text="fmtDateLong(selectedDay)"></span><span x-show="holidayName(selectedDay)" class="text-red-500 text-sm font-sans ml-3" x-text="holidayName(selectedDay)"></span></p>
                             <button type="button" @click="openVisitModal({ date: selectedDay })" class="p-btn-2 shrink-0" x-text="t('addVisit')"></button>
                         </div>
                         <div x-show="dayVisits(selectedDay).length === 0" class="bg-cream/40 border border-line p-6 text-center text-sm text-muted font-sans font-light" x-text="t('calEmpty')"></div>
@@ -507,7 +507,7 @@
                         <button type="button" class="p-back" @click="activeTab = 'account'"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabAccount')"></span></button>
                         <div class="flex items-center justify-between gap-3 mt-2">
                             <button type="button" class="p-stepper-btn" :disabled="monthPos <= 0" @click="monthIndex = monthPos - 1" :aria-label="t('prevMonth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg></button>
-                            <h1 class="h-month-title capitalize text-center" x-text="invoiceMonthLabel(monthBlock.month)"></h1>
+                            <h1 class="h-month-title first-letter:uppercase text-center" x-text="invoiceMonthLabel(monthBlock.month)"></h1>
                             <button type="button" class="p-stepper-btn" :disabled="monthPos >= monthChoices.length - 1" @click="monthIndex = monthPos + 1" :aria-label="t('nextMonth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></button>
                         </div>
                         <div class="p-sheet p-6 mt-5">

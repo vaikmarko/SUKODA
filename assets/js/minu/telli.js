@@ -133,7 +133,7 @@ function dayFields() {
     <div class="mt-4" x-show="telliCalOpen" x-cloak>
         <div class="flex items-center justify-between gap-3">
             <button type="button" class="text-sm" @click="shiftTelliMonth(-1)" x-text="t('monthPrev')"></button>
-            <p class="text-sm capitalize" x-text="telliMonthLabel"></p>
+            <p class="text-sm" x-text="telliMonthLabel"></p>
             <button type="button" class="text-sm" @click="shiftTelliMonth(1)" x-text="t('monthNext')"></button>
         </div>
         <div class="grid grid-cols-7 gap-1 mt-3">

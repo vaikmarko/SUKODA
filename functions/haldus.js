@@ -220,7 +220,7 @@ module.exports = function createHaldus(deps) {
       welcomeTitle: 'Sinu kodu on valmis',
       welcomeIntro: (p) => (p ? `${p} lisas sinu kodu rakendusse. Seal näed oma aegu ja saad kirjutada, kui mõni neist ei sobi.` : 'Ava rakendus ja vaata oma järgmist aega.'),
       welcomeIntroPartner: (p) => (p ? `${p} lisas sinu kodu. Ava rakendus ja vaata oma aegu.` : 'Ava rakendus ja vaata oma aegu.'),
-      welcomeFirst: (when) => `Esimene kord on ${when}.`,
+      welcomeFirst: (when) => `Esimene kord on ${when.charAt(0).toLowerCase()}${when.slice(1)}.`,
       welcomeBtn: 'Ava rakendus',
       welcomeContacts: 'Kui nupp ei tööta, mine aadressile sukoda.ee/app ja sisesta e-posti aadress, millele see kiri tuli. Saadame sulle kuuekohalise koodi.',
 
@@ -429,7 +429,7 @@ module.exports = function createHaldus(deps) {
       welcomeTitle: 'Ваш дом готов',
       welcomeIntro: (p) => (p ? `Ваш дом добавлен в приложение, ваш специалист по дому — ${p}. Там вы увидите ближайшее время и сможете написать, если оно не подходит.` : 'Откройте приложение и посмотрите ближайшее время.'),
       welcomeIntroPartner: (p) => (p ? `Ваш дом добавлен, ваш контакт — ${p}. Откройте приложение и посмотрите своё время.` : 'Откройте приложение и посмотрите своё время.'),
-      welcomeFirst: (when) => `Первый визит — ${when}.`,
+      welcomeFirst: (when) => `Первый визит — ${when.charAt(0).toLowerCase()}${when.slice(1)}.`,
       welcomeBtn: 'Открыть приложение',
       welcomeContacts: 'Если кнопка не открывается, зайдите на sukoda.ee/app и введите тот же адрес эл. почты. Мы отправим вам шестизначный код.',
 
@@ -957,8 +957,8 @@ module.exports = function createHaldus(deps) {
       return `<div style="background:#FFFFFF;padding:24px 28px;margin-bottom:16px;border: 1px solid #E6E0D8;border-radius: 20px;">
           ${LABEL('Sildile')}
           <p style="margin:0 0 14px;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(flowerLabel(order, provider))}</p>
-          ${ROW('Valmis', `<span style="text-transform:capitalize;">${escapeHtml(flowerReadyBy(start))}</span>`)}
-          ${ROW('Visiit', `<span style="text-transform:capitalize;">${escapeHtml(formatWhen(start, 'et'))}</span>, ${escapeHtml(formatTime(start))}`)}
+          ${ROW('Valmis', escapeHtml(flowerReadyBy(start)))}
+          ${ROW('Visiit', `${escapeHtml(formatWhen(start, 'et'))}, ${escapeHtml(formatTime(start))}`)}
           ${settings.preference ? ROW('Lilled', escapeHtml(settings.preference)) : ROW('Lilled', 'Poe valikul, hooajalised')}
           ${settings.budget ? ROW('Kimp', escapeHtml(settings.budget)) : ''}
           ${settings.note ? ROW('Märkus', escapeHtml(settings.note)) : ''}
@@ -986,7 +986,7 @@ module.exports = function createHaldus(deps) {
     for (const it of items) { const k = it.florist.id; (byShop[k] = byShop[k] || { florist: it.florist, items: [] }).items.push(it); }
     const body = Object.values(byShop).map(({ florist, items: list }) => `<div style="background:#FFFFFF;padding:20px 24px;margin-bottom:14px;border: 1px solid #E6E0D8;border-radius: 20px;">
         ${LABEL(escapeHtml(florist.businessName || florist.name))}
-        ${list.map(({ order, booking, settings }) => `<p style="margin:8px 0 0;font-size:15px;color:#141312;font-weight:300;"><strong style="font-weight:400;">${escapeHtml(primaryName(order))}</strong> — <span style="text-transform:capitalize;">${escapeHtml(formatWhen(toDate(booking.scheduledAt), 'et'))}</span>, ${escapeHtml(formatTime(toDate(booking.scheduledAt)))}${settings.preference ? ' · ' + escapeHtml(settings.preference) : ''}</p>`).join('')}
+        ${list.map(({ order, booking, settings }) => `<p style="margin:8px 0 0;font-size:15px;color:#141312;font-weight:300;"><strong style="font-weight:400;">${escapeHtml(primaryName(order))}</strong> — ${escapeHtml(formatWhen(toDate(booking.scheduledAt), 'et'))}, ${escapeHtml(formatTime(toDate(booking.scheduledAt)))}${settings.preference ? ' · ' + escapeHtml(settings.preference) : ''}</p>`).join('')}
       </div>`).join('');
     const dates = [...new Set(items.map((i) => tallinnDateStr(toDate(i.booking.scheduledAt))))].sort();
     const when = periodShort({ from: dates[0], to: dates[dates.length - 1] });
@@ -1010,7 +1010,7 @@ module.exports = function createHaldus(deps) {
       const start = toDate(booking.scheduledAt);
       return `<div style="background:#FFFFFF;padding:20px 24px;margin-bottom:14px;border: 1px solid #E6E0D8;border-radius: 20px;">
         ${LABEL(escapeHtml(primaryName(order) || primaryEmail(order)))}
-        ${ROW('Visiit', `<span style="text-transform:capitalize;">${escapeHtml(formatWhen(start, 'et'))}</span>, ${escapeHtml(formatTime(start))}`)}
+        ${ROW('Visiit', `${escapeHtml(formatWhen(start, 'et'))}, ${escapeHtml(formatTime(start))}`)}
         ${ROW('Lilled', escapeHtml(wish || 'Hooajaline kimp'))}
         ${booking.price ? ROW('Summa', escapeHtml(booking.price)) : ''}
         ${ROW('Aadress', escapeHtml(primaryAddress(order) || '-'))}
@@ -1038,7 +1038,7 @@ module.exports = function createHaldus(deps) {
     const when = `${formatWhen(start, 'et')}, ${formatTime(start)}`;
     return {
       subject: `SUKODA | Lilletellimus tühistatud — ${name}, ${periodShort({ from: tallinnDateStr(start), to: tallinnDateStr(start) })}`,
-      html: wrap(H2('Lilletellimus tühistatud') + P(`Kliendi ${escapeHtml(name)} visiit <strong style="color:#141312;font-weight:400;text-transform:capitalize;">${escapeHtml(when)}</strong> jääb ära. Kimpu selleks päevaks enam vaja ei ole. Vabandame muudatuse pärast.`), 'et'),
+      html: wrap(H2('Lilletellimus tühistatud') + P(`Kliendi ${escapeHtml(name)} visiit <strong style="color:#141312;font-weight:400;">${escapeHtml(when.charAt(0).toLowerCase() + when.slice(1))}</strong> jääb ära. Kimpu selleks päevaks enam vaja ei ole. Vabandame muudatuse pärast.`), 'et'),
     };
   }
 
@@ -1066,9 +1066,9 @@ module.exports = function createHaldus(deps) {
       html: wrap(
         H2(core.pick({ et: 'Lilled on tellitud', en: 'Flowers are ordered', ru: 'Цветы заказаны' }, lang))
         + P(core.pick({
-          et: `Tellisime poest ${escapeHtml(shop)} lilled visiidiks <span style="text-transform:capitalize;">${escapeHtml(when)}</span>.${pref} ${pickup}.`,
-          en: `We ordered flowers from ${escapeHtml(shop)} for the visit on <span style="text-transform:capitalize;">${escapeHtml(when)}</span>.${pref} ${pickup}.`,
-          ru: `Мы заказали цветы в магазине ${escapeHtml(shop)} к визиту <span style="text-transform:capitalize;">${escapeHtml(when)}</span>.${pref} ${pickup}.`,
+          et: `Tellisime poest ${escapeHtml(shop)} lilled visiidiks ${escapeHtml(when.charAt(0).toLowerCase() + when.slice(1))}.${pref} ${pickup}.`,
+          en: `We ordered flowers from ${escapeHtml(shop)} for the visit on ${escapeHtml(when)}.${pref} ${pickup}.`,
+          ru: `Мы заказали цветы в магазине ${escapeHtml(shop)} к визиту ${escapeHtml(when.charAt(0).toLowerCase() + when.slice(1))}.${pref} ${pickup}.`,
         }, lang))
         + P(core.pick({
           et: 'Lillede eelistust saad muuta rakenduses.',
@@ -2130,7 +2130,7 @@ module.exports = function createHaldus(deps) {
     const lang = langOf(order);
     const threadName = by === 'client' ? byName : provider.name;
     const threadText = message || (by === 'client'
-      ? `${core.pick({ et: 'Aeg sobib', en: 'The time suits me', ru: 'Время подходит' }, lang)}: ${formatDate(start, lang)}, ${formatTime(start)}`
+      ? `${core.pick({ et: 'Aeg sobib', en: 'The time suits me', ru: 'Время подходит' }, lang)}: ${formatWhen(start, lang)}, ${formatTime(start)}`
       : `Aeg kinnitatud: ${formatDate(start, 'et')}, ${formatTime(start)}`);
     const said = by === 'provider' ? { providerMessage: message || '' } : {};
     const done = { proposal: FieldValue.delete(), placingAt: FieldValue.delete(), confirmedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() };
@@ -2588,7 +2588,7 @@ module.exports = function createHaldus(deps) {
         portalUrl = await issueClientToken(ref, TOKEN_DAYS, invitedByCleaner(orderData, role));
         const first = created.find((v) => v.status !== 'completed');
         const firstWhen = first
-          ? `${formatDate(first.scheduledAt, lang)}, ${formatTime(first.scheduledAt)}`
+          ? `${formatWhen(first.scheduledAt, lang)}, ${formatTime(first.scheduledAt)}`
           : '';
         await sendEmail({ to: email, ...welcomeEmail({ order: orderData, providerName: provider.name, portalUrl, lang, role, firstWhen }), replyTo: providerReplyTo(provider) });
         welcomeSent = true;
@@ -4658,7 +4658,7 @@ module.exports = function createHaldus(deps) {
       if (claim.state !== 'ok') return res.status(claim.state === 'busy' ? 409 : 400).json({ error: claim.state === 'busy' ? 'Klient kinnitab seda aega just praegu. Proovi hetke pärast uuesti.' : 'Sellele soovile on juba vastatud' });
       const message = str(b.message, 300);
       const homeLang = langOf(order);
-      const when = `${formatDate(start, homeLang)}, ${formatTime(start)}`;
+      const when = `${formatWhen(start, homeLang)}, ${formatTime(start)}`;
       await releaseRequest(reqRef, {
         proposal: { ...clean.proposal, startAt: start.toISOString(), at: new Date().toISOString() },
         ...(message ? { providerMessage: message } : {}), updatedAt: FieldValue.serverTimestamp(),
