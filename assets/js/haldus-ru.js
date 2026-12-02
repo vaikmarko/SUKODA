@@ -507,6 +507,8 @@ export const haldusRu = {
   colleagueLead: 'Знаете специалиста по дому, который ведёт записи в блокноте? Отправьте ему ссылку. Клиенты и цены останутся у коллеги.',
   colleagueGift: 'Когда коллега добавит первого клиента, вы оба получите месяц тарифа «Стандарт» бесплатно.',
   colleagueShare: 'Поделиться ссылкой',
+  // The Account row label: the full «Поделиться ссылкой» pushed the row title onto two lines on a phone
+  colleagueShareShort: 'Поделиться',
   colleagueWaiting: 'Ждём первого клиента',
   colleagueRewarded: 'Уже с нами · месяц получен',
   freeUntil: 'бесплатно до {date}',
