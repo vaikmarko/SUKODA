@@ -255,6 +255,8 @@
     pauseError: '',
 
     async init() {
+        // The page is served as Estonian. Screen readers and the browser translate offer read this, so it follows the saved language from the start
+        document.documentElement.lang = this.lang;
         const urlParams = new URLSearchParams(window.location.search);
         const urlToken = urlParams.get('token');
         if (!urlToken && !this.token) {
