@@ -12,18 +12,9 @@
   "ternary": {},
   "etOnlyCore": {},
   "noRuCore": {},
-  "oldControl": {
-    "public/app.html": 2,
-    "public/too.html": 2,
-    "kaart.html": 1,
-    "404.html": 3
-  },
+  "oldControl": {},
   "oldField": {},
-  "handLink": {
-    "lunasta.html": 8
-  },
-  "handLogo": {
-    "404.html": 1
-  },
+  "handLink": {},
+  "handLogo": {},
   "smallIcon": {}
 }

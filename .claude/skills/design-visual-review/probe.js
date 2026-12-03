@@ -7,13 +7,12 @@
 await (async () => {
   await document.fonts.ready;
   // The desk and the entry screens title with .p-sub-title and act with .p-go, .p-go-2, .p-link and
-  // .p-icon-btn ("One look" in portal-html.mdc). The retired .p-btn and .p-btn-2 are measured until
-  // lint:ui counts them down to zero
-  const CLASSES = ['p-h', 'p-sub-title', 'eyebrow', 'p-btn', 'p-btn-2', 'p-go', 'p-go-2', 'p-link', 'p-icon-btn', 'p-chip', 'p-seg'];
+  // .p-icon-btn ("One look" in portal-html.mdc)
+  const CLASSES = ['p-h', 'p-sub-title', 'eyebrow', 'p-go', 'p-go-2', 'p-link', 'p-icon-btn', 'p-chip', 'p-seg'];
   const TYPE = ['fontFamily', 'fontSize', 'fontWeight', 'letterSpacing', 'textTransform'];
-  // The box is part of the voice for these (.p-btn is 44 px by design); .p-seg and .p-link only set a min-height
-  const BOX = { 'p-btn': 'height', 'p-btn-2': 'height', 'p-go': 'height', 'p-go-2': 'height', 'p-icon-btn': 'height', 'p-chip': 'height', 'p-seg': 'minHeight', 'p-link': 'minHeight' };
-  const FIXED = '.p-btn, .p-btn-2, .p-go, .p-go-2, .p-icon-btn, .p-chip'; // a fixed height: a label that wraps spills out
+  // The box is part of the voice for these (.p-go is 56 px by design); .p-seg and .p-link only set a min-height
+  const BOX = { 'p-go': 'height', 'p-go-2': 'height', 'p-icon-btn': 'height', 'p-chip': 'height', 'p-seg': 'minHeight', 'p-link': 'minHeight' };
+  const FIXED = '.p-go, .p-go-2, .p-icon-btn, .p-chip'; // a fixed height: a label that wraps spills out
   const CAP = 20;
   const LANGS = ['et', 'en', 'ru'];
   let stored = null;
@@ -68,8 +67,8 @@ await (async () => {
       const own = [...el.classList].filter((c) => c === 'eyebrow' || c.startsWith('is-') || c.startsWith('p-')).sort();
       const key = `${el.tagName.toLowerCase()}.${own.join('.')}`;
       if (!expected[key]) {
-        // .p-btn-wrap and the .is-sm pair grow with a label that wraps: only their min-height is the voice
-        const grows = el.classList.contains('p-btn-wrap') || el.classList.contains('is-sm');
+        // The .is-sm pair grows with a label that wraps: only its min-height is the voice
+        const grows = el.classList.contains('is-sm');
         const boxProp = grows ? 'minHeight' : BOX[own.find((c) => BOX[c])];
         const copy = document.createElement(el.tagName);
         copy.className = own.join(' ');
@@ -154,7 +153,7 @@ await (async () => {
     if (el.matches(FIXED) && el.scrollHeight > el.clientHeight + 1) {
       cut.push({ element: who(el), text: words(el), note: 'taller than its fixed height', box: el.clientHeight, content: el.scrollHeight });
     }
-    if (el.matches('.p-btn, .p-btn-2, .p-go, .p-go-2, .p-link, .p-icon-btn, .p-chip, .p-seg, .p-cta') && !scroller(getComputedStyle(el.parentElement))) {
+    if (el.matches('.p-go, .p-go-2, .p-link, .p-icon-btn, .p-chip, .p-seg') && !scroller(getComputedStyle(el.parentElement))) {
       const p = el.parentElement.getBoundingClientRect();
       if (r.right > p.right + 1 || r.left < p.left - 1) cut.push({ element: who(el), text: words(el), note: 'wider than its parent' });
     }

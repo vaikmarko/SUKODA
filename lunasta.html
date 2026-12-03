@@ -55,7 +55,7 @@
                 </div>
 
                 <!-- Second household member: one link opens two fields -->
-                <button type="button" x-show="!showContact2" @click="showContact2 = true" class="inline-flex items-center min-h-11 mt-4 underline underline-offset-4" x-text="t('addContact')"></button>
+                <button type="button" x-show="!showContact2" @click="showContact2 = true" class="p-link mt-4" x-text="t('addContact')"></button>
                 <div x-show="showContact2" x-cloak>
                     <p class="text-sm text-muted mt-5 leading-relaxed" x-text="t('contact2Hint')"></p>
                     <label for="f-c2name" class="eyebrow mt-4" x-text="t('name')"></label>
@@ -67,16 +67,16 @@
                 <label class="flex items-start gap-3 mt-6 text-sm text-muted leading-relaxed cursor-pointer">
                     <input type="checkbox" x-model="form.consent" required class="mt-1 accent-black">
                     <span>
-                        <span x-show="lang === 'et'">Nõustun <a href="/tingimused" target="_blank" class="text-black underline underline-offset-4">tingimuste</a> ja <a href="/privaatsus" target="_blank" class="text-black underline underline-offset-4">privaatsuspoliitikaga</a>. Minu andmeid näeb ainult kutsuja.</span>
-                        <span x-show="lang === 'en'" x-cloak>I agree to the <a href="/tingimused" target="_blank" class="text-black underline underline-offset-4">terms</a> and the <a href="/privaatsus" target="_blank" class="text-black underline underline-offset-4">privacy policy</a>. Only the inviting specialist sees my details.</span>
-                        <span x-show="lang === 'ru'" x-cloak>Я принимаю <a href="/tingimused" target="_blank" class="text-black underline underline-offset-4">условия</a> и <a href="/privaatsus" target="_blank" class="text-black underline underline-offset-4">политику конфиденциальности</a>. Мои данные видит только пригласивший специалист.</span>
+                        <span x-show="lang === 'et'">Nõustun <a href="/tingimused" target="_blank" class="p-text-link">tingimuste</a> ja <a href="/privaatsus" target="_blank" class="p-text-link">privaatsuspoliitikaga</a>. Minu andmeid näeb ainult kutsuja.</span>
+                        <span x-show="lang === 'en'" x-cloak>I agree to the <a href="/tingimused" target="_blank" class="p-text-link">terms</a> and the <a href="/privaatsus" target="_blank" class="p-text-link">privacy policy</a>. Only the inviting specialist sees my details.</span>
+                        <span x-show="lang === 'ru'" x-cloak>Я принимаю <a href="/tingimused" target="_blank" class="p-text-link">условия</a> и <a href="/privaatsus" target="_blank" class="p-text-link">политику конфиденциальности</a>. Мои данные видит только пригласивший специалист.</span>
                     </span>
                 </label>
 
                 <p x-show="error" x-cloak class="text-sm text-err mt-4" x-text="error" role="alert"></p>
                 <button type="submit" :disabled="state === 'sending'" class="p-go is-wide mt-6" x-text="state === 'sending' ? t('sending') : t('openMine')"></button>
                 <p class="text-center mt-2">
-                    <button type="button" @click="reset()" class="inline-flex items-center min-h-11 text-sm text-muted" x-text="t('otherCode')"></button>
+                    <button type="button" @click="reset()" class="p-link" x-text="t('otherCode')"></button>
                 </p>
             </form>
         </div>
@@ -87,15 +87,24 @@
             <p class="text-muted mt-3 leading-relaxed" x-text="outcome().text"></p>
             <a :href="outcome().href" class="p-go is-wide mt-6" x-text="outcome().cta"></a>
             <p class="text-center mt-2" x-show="outcome().second">
-                <a x-show="outcome().secondHref" :href="outcome().secondHref" class="inline-flex items-center min-h-11 text-sm text-muted underline underline-offset-4" x-text="outcome().second"></a>
-                <button x-show="!outcome().secondHref" type="button" @click="reset()" class="inline-flex items-center min-h-11 text-sm text-muted" x-text="outcome().second"></button>
+                <a x-show="outcome().secondHref" :href="outcome().secondHref" class="p-link" x-text="outcome().second"></a>
+                <button x-show="!outcome().secondHref" type="button" @click="reset()" class="p-link" x-text="outcome().second"></button>
             </p>
         </div>
 
-        <div class="flex items-center gap-1 mt-6 -ml-2" role="group" :aria-label="t('langLabel')">
-            <button type="button" @click="lang = 'et'" class="min-h-11 px-2" :class="{ 'text-black': lang === 'et', 'text-muted': lang !== 'et' }" :aria-pressed="lang === 'et'">Eesti</button>
-            <button type="button" @click="lang = 'en'" class="min-h-11 px-2" :class="{ 'text-black': lang === 'en', 'text-muted': lang !== 'en' }" :aria-pressed="lang === 'en'">English</button>
-            <button type="button" @click="lang = 'ru'" class="min-h-11 px-2" :class="{ 'text-black': lang === 'ru', 'text-muted': lang !== 'ru' }" :aria-pressed="lang === 'ru'">Русский</button>
+        <!-- One language control that shows the language in its own name and opens the three (Sisene.html) -->
+        <div class="mt-4">
+            <button type="button" class="p-lang" x-ref="langBtn" @click="langOpen = !langOpen" :aria-expanded="langOpen" aria-controls="entry-langs" :aria-label="t('langLabel') + ': ' + langName()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span x-text="langName()"></span>
+            </button>
+            <div class="p-rows mt-2" id="entry-langs" x-show="langOpen" x-cloak role="group" :aria-label="t('langLabel')">
+                <template x-for="l in langs" :key="l.code">
+                    <button type="button" class="p-row" :lang="l.code" :aria-pressed="lang === l.code" @click="lang = l.code; langOpen = false; $refs.langBtn.focus()">
+                        <span class="p-row-name" x-text="l.name"></span>
+                        <svg x-show="lang === l.code" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                    </button>
+                </template>
+            </div>
         </div>
         <p class="text-sm text-muted mt-4">
             <a href="mailto:tere@sukoda.ee" class="hover:text-black">tere@sukoda.ee</a>
@@ -112,6 +121,8 @@
         const saved = localStorage.getItem('sukoda_lang');
         return {
             lang: LANGS.includes(saved) ? saved : 'et',
+            langs: [{ code: 'et', name: 'Eesti' }, { code: 'en', name: 'English' }, { code: 'ru', name: 'Русский' }],
+            langOpen: false,
             state: 'input', // input | checking | invite | sending | done | used | unassigned | legacy | already
             code: '',
             error: '',
@@ -131,7 +142,7 @@
                 errEmpty: { et: 'Kirjuta kutsekood.', en: 'Enter the invite code.', ru: 'Введите код приглашения.' },
                 errNotFound: { et: 'Koodi ei leitud. Kontrolli tähti ja numbreid või kirjuta tere@sukoda.ee.', en: 'We could not find this code. Check the letters and numbers, or write to tere@sukoda.ee.', ru: 'Код не найден. Проверьте буквы и цифры или напишите на tere@sukoda.ee.' },
                 errMany: { et: 'Liiga palju katseid. Proovi mõne minuti pärast uuesti.', en: 'Too many attempts. Try again in a few minutes.', ru: 'Слишком много попыток. Попробуйте через несколько минут.' },
-                errNet: { et: 'Ühendus katkes. Proovi uuesti.', en: 'The connection failed. Try again.', ru: 'Нет соединения. Попробуйте ещё раз.' },
+                errNet: { et: 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.', en: 'No connection. Check the network and try again.', ru: 'Нет соединения. Проверьте сеть и попробуйте снова.' },
                 errConsent: { et: 'Märgi nõusolek, et jätkata.', en: 'Tick the consent box to continue.', ru: 'Отметьте согласие, чтобы продолжить.' },
                 errRequired: { et: 'Täida nimi, e-post ja aadress.', en: 'Fill in your name, e-mail and address.', ru: 'Заполните имя, электронную почту и адрес.' },
 
@@ -184,6 +195,8 @@
                 const raw = p.get('code') || p.get('kood') || (location.hash || '').replace(/^#/, '') || fromPath || '';
                 if (raw) { this.code = decodeURIComponent(raw).trim().toUpperCase(); this.check(); }
             },
+
+            langName() { return (this.langs.find((l) => l.code === this.lang) || this.langs[0]).name; },
 
             // The resident shares an address and a phone number, so the screen names the inviter in full.
             providerFullName() {

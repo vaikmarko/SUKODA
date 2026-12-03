@@ -11,6 +11,7 @@
   var LANG_KEY = 'sukoda_lang';
   var PENDING = 'sukoda_login_email';
   var LANGS = ['et', 'en', 'ru'];
+  var LANG_NAMES = { et: 'Eesti', en: 'English', ru: 'Русский' };
 
   var T = {
     hintTitle: {
@@ -93,8 +94,8 @@
       en: 'Open a free desk',
       ru: 'Открыть бесплатно',
     },
-    sending: { et: 'Saadan', en: 'Sending', ru: 'Отправляю' },
-    checking: { et: 'Kontrollin', en: 'Checking', ru: 'Проверяю' },
+    sending: { et: 'Saadan…', en: 'Sending…', ru: 'Отправка…' },
+    checking: { et: 'Kontrollin…', en: 'Checking…', ru: 'Проверка…' },
     emailFail: {
       et: 'Kirjuta e-post.',
       en: 'Enter an e-mail.',
@@ -109,6 +110,16 @@
       et: 'Kood ei sobi. Kontrolli kirja või küsi uus.',
       en: 'That code does not work. Check the e-mail or ask for a new one.',
       ru: 'Код не подошёл. Проверьте письмо или запросите новый.',
+    },
+    errMany: {
+      et: 'Liiga palju katseid. Proovi mõne minuti pärast uuesti.',
+      en: 'Too many attempts. Try again in a few minutes.',
+      ru: 'Слишком много попыток. Попробуйте через несколько минут.',
+    },
+    netFail: {
+      et: 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.',
+      en: 'No connection. Check the network and try again.',
+      ru: 'Нет соединения. Проверьте сеть и попробуйте снова.',
     },
   };
 
@@ -227,9 +238,14 @@ function render() {
     var current = lang();
     document.documentElement.lang = current;
     document.getElementById('langs').setAttribute('aria-label', t('langLabel'));
+    // An old cached shell has no #lang-btn and keeps its three buttons open.
+    var langBtn = document.getElementById('lang-btn');
+    if (langBtn) {
+      document.getElementById('lang-name').textContent = LANG_NAMES[current];
+      langBtn.setAttribute('aria-label', t('langLabel') + ': ' + LANG_NAMES[current]);
+    }
     Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (button) {
       var on = button.getAttribute('data-lang') === current;
-      button.classList.toggle('is-on', on);
       button.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
 
@@ -254,7 +270,7 @@ function render() {
     var coded = mode === 'code' && !!cells;
     if (cells) cells.hidden = !coded;
     field.classList.toggle('is-code', coded);
-    later.className = coded ? 'link' : 'p-btn-2';
+    later.className = coded ? 'p-link' : 'p-go-2';
     if (coded) { if (later.parentNode !== login) login.appendChild(later); }
     else if (later.nextElementSibling !== primary) primary.parentNode.insertBefore(later, primary);
     paintCells();
@@ -319,10 +335,12 @@ function render() {
     });
   }
 
-  function errorText(data, fallback) {
-    var err = data && data.error;
+  // The server's own sentence comes in three languages. Its rate limit answers 429 with one English
+  // line, which is never shown: the screen says it in the reader's language.
+  function errorText(res, fallback) {
+    var err = res.data && res.data.error;
     if (err && typeof err === 'object') return err[lang()] || err.et || fallback;
-    return fallback;
+    return res.status === 429 ? t('errMany') : fallback;
   }
 
   function postJson(url, body) {
@@ -332,7 +350,7 @@ function render() {
       body: JSON.stringify(body),
     }).then(function (res) {
       return res.json().catch(function () { return {}; }).then(function (data) {
-        return { ok: res.ok, data: data };
+        return { ok: res.ok, status: res.status, data: data };
       });
     });
   }
@@ -354,7 +372,7 @@ function render() {
       postJson('/api/haldus/login/code', { email: email }).then(function (res) {
         busy = false;
         if (!res.ok) {
-          showError(errorText(res.data, t('mailFail')));
+          showError(errorText(res, t('mailFail')));
           render();
           return;
         }
@@ -365,7 +383,7 @@ function render() {
         field.focus();
       }).catch(function () {
         busy = false;
-        showError(t('mailFail'));
+        showError(t('netFail'));
         render();
       });
       return;
@@ -380,7 +398,7 @@ function render() {
     postJson('/api/haldus/login/verify', { email: email, code: value, app: isDesk() ? 'desk' : 'home' }).then(function (res) {
       busy = false;
       if (!res.ok || !res.data || !res.data.token) {
-        showError(errorText(res.data, t('codeFail')));
+        showError(errorText(res, t('codeFail')));
         render();
         return;
       }
@@ -396,7 +414,7 @@ function render() {
       reveal();
     }).catch(function () {
       busy = false;
-      showError(t('codeFail'));
+      showError(t('netFail'));
       render();
     });
   }
@@ -441,11 +459,21 @@ function render() {
       }
       dismiss();
     });
+    var langBtn = document.getElementById('lang-btn');
+    var langRows = document.getElementById('langs');
+    function openLangs(open) {
+      langRows.hidden = !open;
+      langBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      // The rows open under the control, behind the bar that holds the primary action: bring them into view.
+      if (open) window.scrollTo(0, document.documentElement.scrollHeight);
+    }
+    if (langBtn) langBtn.addEventListener('click', function () { openLangs(langRows.hidden); });
     Array.prototype.forEach.call(document.querySelectorAll('[data-lang]'), function (button) {
       button.addEventListener('click', function () {
         var next = button.getAttribute('data-lang');
         if (LANGS.indexOf(next) === -1) return;
         storeSet(LANG_KEY, next);
+        if (langBtn) { openLangs(false); langBtn.focus(); }
         if (document.documentElement.classList.contains('stay')) render();
       });
     });

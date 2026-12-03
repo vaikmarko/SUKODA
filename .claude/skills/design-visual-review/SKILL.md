@@ -27,8 +27,7 @@ Read the values from the CSS each run, never from memory (`.p-seg` lost its medi
 2026-12-02):
 - `assets/css/main.css`: the `@theme` tokens and `.p-h`, `.eyebrow`, `.p-chip`, `.p-seg`, plus
   `.p-sub-title`, `.p-go`, `.p-go-2`, `.p-link` and `.p-icon-btn`, which title and act on the desk
-  and the entry screens (the desk has no `.p-h`). The retired `.p-btn`, `.p-btn-2` and `.p-btn-sm`
-  stay on the screens that have not moved yet, and `lint:ui` counts them down
+  and the entry screens (the desk has no `.p-h`)
 - `assets/css/fonts.css`: the Cormorant Garamond and Inter faces, Latin and Cyrillic, per weight. A
   browser joins `unicode-range` segments only between faces of the same weight and style, so every
   weight in use needs its own Cyrillic face.
@@ -112,10 +111,10 @@ screen · width · language, so anyone can reproduce it.
 
 ## 3 · What the probe measures
 
-- **Class drift.** Every visible `.p-h`, `.p-sub-title`, `.eyebrow`, `.p-btn`, `.p-btn-2`, `.p-go`,
-  `.p-go-2`, `.p-link`, `.p-icon-btn`, `.p-chip` and `.p-seg` against a hidden copy carrying only
+- **Class drift.** Every visible `.p-h`, `.p-sub-title`, `.eyebrow`, `.p-go`, `.p-go-2`, `.p-link`,
+  `.p-icon-btn`, `.p-chip` and `.p-seg` against a hidden copy carrying only
   the same `p-*` and `is-*` classes: font family, size, weight, letter spacing, text transform, and
-  the height (`.p-btn`, `.p-btn-2`, `.p-go`, `.p-go-2`, `.p-icon-btn`, `.p-chip`) or min-height
+  the height (`.p-go`, `.p-go-2`, `.p-icon-btn`, `.p-chip`) or min-height
   (`.p-seg`, `.p-link`, the `.is-sm` pair). A difference means a utility class, an inline style or a
   context rule overrides the voice. A variant main.css defines on purpose with another class
   (`.p-go.h-wish-btn`) also shows up: read the class in main.css before calling it drift. The
@@ -126,8 +125,8 @@ screen · width · language, so anyone can reproduce it.
   `unicode-range` alone proves nothing: a face without one claims every letter, while its Latin file
   has none of the Cyrillic ones. `fontErrors` lists faces whose file failed to load.
 - **Cut off.** Text wider than its box while clipped, ellipsed, `nowrap` or alone in its element (a
-  Russian button label is the usual one); a label taller than the fixed height of `.p-btn`,
-  `.p-btn-2`, `.p-go`, `.p-go-2`, `.p-icon-btn` or `.p-chip`; a portal control wider than its
+  Russian button label is the usual one); a label taller than the fixed height of `.p-go`,
+  `.p-go-2`, `.p-icon-btn` or `.p-chip`; a portal control wider than its
   parent; and a page that scrolls sideways (then `offscreen` lists the cause). An entry marked
   `ellipsis` is a deliberate `truncate` (a name or an address in a row): Watch, unless it is a
   control's label or a title.
@@ -168,8 +167,7 @@ Then compare the shells' own copies of the voice with what the person sees next,
 `expected` rows on `/app` and on `/haldus?alusta`, the one signed-out page with the portals' root:
 `/minu` and `/haldus` set `html { font-size: 17px }`, while the shells and `/lunasta` keep 16 px, so
 every rem value grows by a sixteenth on the way in. The pairs: the shell's `.p-h` with
-`.p-sub-title`, its `.p-btn` with `.p-go`, its `.p-btn-2` with `.p-go-2`, and `.eyebrow` with
-`.eyebrow`; once a shell carries the new classes, each with the same class. A class the first
+`.p-sub-title`, and `.p-go`, `.p-go-2`, `.p-link` and `.eyebrow` each with the same class. A class the first
 screen of `/haldus?alusta` does not show (today `.p-go-2`) goes under Not covered. Letter spacing
 `0px` and `normal` are the same. A person moves from the shell to the portal in the first minute.
 

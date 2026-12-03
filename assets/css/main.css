@@ -103,49 +103,6 @@ body {
   text-transform: uppercase;
   color: var(--color-muted);
 }
-/* Primary action: one per card */
-.p-btn {
-  display: inline-flex; align-items: center; justify-content: center;
-  height: 2.75rem; padding: 0 1.25rem;
-  background: var(--color-black); color: var(--color-paper);
-  border: 1px solid var(--color-black);
-  font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500;
-  transition: background-color .3s, border-color .3s, color .3s;
-  white-space: nowrap;
-}
-.p-btn:hover { background: var(--color-accent); border-color: var(--color-accent); color: #fff; }
-/* A long label on a narrow screen stays inside the button. */
-.p-btn.p-btn-wrap {
-  height: auto;
-  min-height: 2.75rem;
-  white-space: normal;
-  text-align: center;
-  line-height: 1.4;
-  padding-top: 0.7rem;
-  padding-bottom: 0.7rem;
-}
-/* Secondary action: outlined */
-.p-btn-2 {
-  display: inline-flex; align-items: center; justify-content: center;
-  height: 2.75rem; padding: 0 1.25rem;
-  background: transparent; color: var(--color-black);
-  border: 1px solid var(--color-black);
-  font-family: var(--font-sans); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500;
-  transition: background-color .3s, color .3s;
-  white-space: nowrap;
-}
-.p-btn-2:hover { background: var(--color-black); color: var(--color-paper); }
-/* Compact variant for inline forms and card headers (same voice, smaller frame) */
-.p-btn-sm, .p-btn-2.p-btn-sm { height: 2.25rem; padding: 0 1rem; font-size: 10px; }
-/* Small call-to-action inside a clickable catalogue card */
-.p-cta {
-  display: inline-flex; align-items: center;
-  height: 2rem; padding: 0 0.75rem;
-  border: 1px solid var(--color-black); color: var(--color-black);
-  font-family: var(--font-sans); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500;
-  transition: background-color .3s, color .3s;
-}
-.group:hover .p-cta { background: var(--color-black); color: var(--color-paper); }
 /* Card that holds something the home already has (vs. something it can order) */
 .p-have { border-left: 2px solid var(--color-accent); }
 /* Kodu: the single next thing */
@@ -300,21 +257,6 @@ body {
   background: #fff;
   border: 1px solid var(--color-line);
   border-radius: 20px;
-}
-.p-sheet-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 3.25rem;
-  margin-top: 1.25rem;
-  border-radius: 16px;
-  background: #fff;
-  border: 1px solid var(--color-line-strong);
-  color: var(--color-black);
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  font-weight: 600;
 }
 .p-dock.is-away { display: none; }
 

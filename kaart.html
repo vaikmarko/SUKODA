@@ -32,7 +32,7 @@
             <p class="mt-6 text-sm font-sans font-light" x-show="!code" x-text="t('missing')"></p>
         </article>
         <div class="kaart-screen mt-8 flex flex-col items-center gap-4">
-            <button type="button" class="p-btn" x-show="code" @click="print()" x-text="t('print')"></button>
+            <button type="button" class="w-btn" x-show="code" @click="print()" x-text="t('print')"></button>
             <div class="flex gap-3 text-xs font-sans">
                 <button type="button" @click="lang = 'et'" :class="langClass('et')">ET</button>
                 <button type="button" @click="lang = 'en'" :class="langClass('en')">EN</button>

@@ -28,17 +28,20 @@
                 <div class="cells" id="cells" hidden aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <input id="field" class="field" autocomplete="username" enterkeyhint="done">
             </div>
-            <p class="err" id="login-error" hidden></p>
+            <p class="err" id="login-error" role="alert" hidden></p>
             <p class="card-line" id="card-line"><span id="card-text"></span> <a href="/lunasta" id="card-link"></a></p>
         </form>
-        <div class="langs" id="langs" role="group">
-            <button type="button" data-lang="et">ET</button>
-            <button type="button" data-lang="en">EN</button>
-            <button type="button" data-lang="ru">RU</button>
+        <div class="lang">
+            <button type="button" class="p-lang" id="lang-btn" aria-expanded="false" aria-controls="langs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span id="lang-name"></span></button>
+            <div class="langs" id="langs" role="group" hidden>
+                <button type="button" data-lang="et" lang="et"><span>Eesti</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+                <button type="button" data-lang="en" lang="en"><span>English</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+                <button type="button" data-lang="ru" lang="ru"><span>Русский</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+            </div>
         </div>
         <div class="actions">
-            <button type="button" class="p-btn-2" id="later" hidden></button>
-            <button type="button" class="p-btn" id="primary"></button>
+            <button type="button" class="p-go-2" id="later" hidden></button>
+            <button type="button" class="p-go" id="primary"></button>
             <p class="note" id="stay" hidden></p>
         </div>
     </main>

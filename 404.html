@@ -21,7 +21,7 @@
         <!-- Navigation: name, language, one way in -->
         <nav class="grid-line-b" :aria-label="t('navLabel')">
             <div class="flex justify-between items-center h-16 md:h-20 px-4 md:px-12">
-                <a href="/" class="font-serif text-2xl md:text-3xl tracking-[0.08em] font-light">SUKODA</a>
+                <a href="/" class="w-logo">SUKODA</a>
                 <div class="flex items-center gap-4 md:gap-6">
                     <div class="flex items-center gap-2 text-xs uppercase tracking-[0.16em] font-sans font-medium" role="group" :aria-label="t('langLabel')">
                         <button type="button" @click="lang = 'et'" :class="{ 'text-black': lang === 'et', 'text-muted hover:text-black': lang !== 'et' }" :aria-pressed="lang === 'et'" class="transition-colors py-2 px-1">ET</button>
@@ -30,7 +30,7 @@
                         <span class="text-muted-light" aria-hidden="true">·</span>
                         <button type="button" @click="lang = 'ru'" :class="{ 'text-black': lang === 'ru', 'text-muted hover:text-black': lang !== 'ru' }" :aria-pressed="lang === 'ru'" class="transition-colors py-2 px-1">RU</button>
                     </div>
-                    <a href="/minu" class="p-btn p-btn-sm hidden md:inline-flex" x-text="t('login')">Sisene</a>
+                    <a href="/minu" class="w-nv w-login max-md:hidden!" x-text="t('login')">Sisene</a>
                 </div>
             </div>
         </nav>
@@ -44,7 +44,7 @@
                 </div>
                 <div class="animate-in-delay">
                     <p class="text-sm text-muted font-sans font-light leading-relaxed mb-10 max-w-sm mx-auto" x-text="t('text')"></p>
-                    <a href="/" class="p-btn w-full sm:w-auto sm:min-w-[14rem]" x-text="t('home')">Avalehele</a>
+                    <a href="/" class="w-btn w-full sm:w-auto sm:min-w-[14rem]" x-text="t('home')">Avalehele</a>
                     <p class="mt-6">
                         <a href="/minu" class="text-sm font-sans font-light text-muted hover:text-black transition-colors border-b border-line hover:border-black" x-text="t('myHome')">Minu kodu</a>
                     </p>
