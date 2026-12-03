@@ -172,8 +172,8 @@ bug that passed existing tests means a test asserts the wrong thing.
 
 ## Phase 4 · Incident guard ledger
 
-SUKODA's incidents live in prose: `portal-html.mdc` "Voice" (the 21.09 drift, the reply lost in an
-e-mail, the empty-tab flash), the plan §0.5 and §3.8, the dated redlines in `kirjuta`, the
+SUKODA's incidents live in prose: `portal-html.mdc` (the reply lost in an e-mail, the 21.09
+empty-tab flash), the plan §0.5 and §3.8, the dated redlines in `kirjuta`, the
 "Parandatud" sections in `docs/plaanid/`, `docs/PORTAL-AUDIT.md`.
 
 ```bash

@@ -25,15 +25,17 @@ language, or `prod` for sukoda.ee. State the resolved scope in the first line of
 
 Read the values from the CSS each run, never from memory (`.p-seg` lost its medium weight on
 2026-12-02):
-- `assets/css/main.css`: the `@theme` tokens and `.p-h`, `.eyebrow`, `.p-btn`, `.p-btn-2`,
-  `.p-btn-sm`, `.p-chip`, `.p-seg`, plus `.p-sub-title` and `.p-go`, which title and carry the main
-  action on the desk and the entry screens (the desk has no `.p-h`)
+- `assets/css/main.css`: the `@theme` tokens and `.p-h`, `.eyebrow`, `.p-chip`, `.p-seg`, plus
+  `.p-sub-title`, `.p-go`, `.p-go-2`, `.p-link` and `.p-icon-btn`, which title and act on the desk
+  and the entry screens (the desk has no `.p-h`). The retired `.p-btn`, `.p-btn-2` and `.p-btn-sm`
+  stay on the screens that have not moved yet, and `lint:ui` counts them down
 - `assets/css/fonts.css`: the Cormorant Garamond and Inter faces, Latin and Cyrillic, per weight. A
   browser joins `unicode-range` segments only between faces of the same weight and style, so every
   weight in use needs its own Cyrillic face.
 - `public/app-shell.css`: the shells are served from `public/` without Vite and keep their own copy
   of the tokens and their own faces
-- `.cursor/rules/portal-html.mdc`: the standard, the three voices, et/en/ru, 44 px touch targets
+- `.cursor/rules/portal-html.mdc`: the standard, "One look" (which class does what), et/en/ru, 44 px
+  touch targets
 
 ```bash
 cd "$(git rev-parse --show-toplevel)"
@@ -111,24 +113,26 @@ screen · width · language, so anyone can reproduce it.
 ## 3 · What the probe measures
 
 - **Class drift.** Every visible `.p-h`, `.p-sub-title`, `.eyebrow`, `.p-btn`, `.p-btn-2`, `.p-go`,
-  `.p-chip` and `.p-seg` against a hidden copy carrying only the same `p-*` classes: font family,
-  size, weight, letter spacing, text transform, and the height (`.p-btn`, `.p-btn-2`, `.p-go`,
-  `.p-chip`) or min-height (`.p-seg`). A difference means a utility class, an inline style or a
-  context rule overrides the voice. A variant main.css defines on purpose (`.p-go.h-wish-btn`) also
-  shows up: read the class in main.css before calling it drift. The `expected` table follows
-  main.css, so it is never stale.
+  `.p-go-2`, `.p-link`, `.p-icon-btn`, `.p-chip` and `.p-seg` against a hidden copy carrying only
+  the same `p-*` and `is-*` classes: font family, size, weight, letter spacing, text transform, and
+  the height (`.p-btn`, `.p-btn-2`, `.p-go`, `.p-go-2`, `.p-icon-btn`, `.p-chip`) or min-height
+  (`.p-seg`, `.p-link`, the `.is-sm` pair). A difference means a utility class, an inline style or a
+  context rule overrides the voice. A variant main.css defines on purpose with another class
+  (`.p-go.h-wish-btn`) also shows up: read the class in main.css before calling it drift. The
+  `expected` table follows main.css, so it is never stale.
 - **Cyrillic.** Each family, weight and style that draws Cyrillic on the screen is drawn again on a
   canvas, which matches fonts the way the page does. When the run measures the same as in plain
   monospace, the fallback drew it (`FALLBACK`); on the page that is Georgia or system-ui. A
   `unicode-range` alone proves nothing: a face without one claims every letter, while its Latin file
   has none of the Cyrillic ones. `fontErrors` lists faces whose file failed to load.
 - **Cut off.** Text wider than its box while clipped, ellipsed, `nowrap` or alone in its element (a
-  Russian `.p-btn` label is the usual one); a label taller than the fixed height of `.p-btn`,
-  `.p-btn-2`, `.p-go` or `.p-chip`; a portal control wider than its parent; and a page that scrolls
-  sideways (then `offscreen` lists the cause). An entry marked `ellipsis` is a deliberate `truncate`
-  (a name or an address in a row): Watch, unless it is a control's label or a title.
+  Russian button label is the usual one); a label taller than the fixed height of `.p-btn`,
+  `.p-btn-2`, `.p-go`, `.p-go-2`, `.p-icon-btn` or `.p-chip`; a portal control wider than its
+  parent; and a page that scrolls sideways (then `offscreen` lists the cause). An entry marked
+  `ellipsis` is a deliberate `truncate` (a name or an address in a row): Watch, unless it is a
+  control's label or a title.
 - **Language leaks.** The probe classifies by the language chosen in `sukoda_lang` (`lang`), not by
-  `html[lang]`: `/minu` leaves `html[lang]` at `et` until its switcher runs. In en and ru, visible
+  `html[lang]`, which it checks on its own (`langMismatch`, below). In en and ru, visible
   õ ä ö ü; in et and en, Cyrillic; in ru, a string in Latin letters only; in et, English words;
   anywhere, a camelCase word, which means `t()` found no entry. Placeholders, `aria-label` and
   `title` included. Company and product names (`NAMES` in the probe) are not leaks; add one when a
@@ -161,10 +165,13 @@ name do not count):
 ```
 
 Then compare the shells' own copies of the voice with what the person sees next, from the probe's
-`expected` rows on `/app` and on `/lunasta` (both with a 16 px root): the shell's `.p-h` with
-`.p-sub-title`, the shell's `.p-btn` with `.p-go`, and `.eyebrow` with `.eyebrow`. Letter spacing
-`0px` and `normal` are the same. The shell's `.p-btn-2` has no counterpart there. A person moves from
-the shell to the portal in the first minute.
+`expected` rows on `/app` and on `/haldus?alusta`, the one signed-out page with the portals' root:
+`/minu` and `/haldus` set `html { font-size: 17px }`, while the shells and `/lunasta` keep 16 px, so
+every rem value grows by a sixteenth on the way in. The pairs: the shell's `.p-h` with
+`.p-sub-title`, its `.p-btn` with `.p-go`, its `.p-btn-2` with `.p-go-2`, and `.eyebrow` with
+`.eyebrow`; once a shell carries the new classes, each with the same class. A class the first
+screen of `/haldus?alusta` does not show (today `.p-go-2`) goes under Not covered. Letter spacing
+`0px` and `normal` are the same. A person moves from the shell to the portal in the first minute.
 
 ## 6 · Cleanup
 
