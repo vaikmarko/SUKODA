@@ -1510,6 +1510,7 @@
             visitMoved: { et: 'Aeg on muudetud. Klient sai teate.', en: 'The time is changed. The client was notified.' },
             visitAddedDone: { et: 'Tehtud visiit on lisatud.', en: 'The completed visit is added.' },
             visitAdded: { et: 'Visiit on lisatud. Klient sai kinnituse.', en: 'The visit is added. The client got a confirmation.' },
+            visitAddedQuiet: { et: 'Visiit on lisatud.', en: 'The visit is added.' },
             cancelVisitTitle: { et: 'Tühista visiit', en: 'Cancel visit' },
             keepVisit: { et: 'Loobu', en: 'Keep the visit' },
             cancellingVisit: { et: 'Tühistan…', en: 'Cancelling…' },
@@ -1674,6 +1675,7 @@
             noteOpt: { et: 'Märkus (valikuline)', en: 'Note (optional)' },
             clientAwayLead: { et: 'Visiidid sellel ajal tühistame ja klient saab teate.', en: 'We cancel the visits in this period and the client gets a notice.' },
             awaySavedN: { et: 'Eemalolek on kirjas. {n} visiiti tühistatud, klient sai teate.', en: 'The away period is saved. {n} visits cancelled, the client was notified.' },
+            awaySavedNone: { et: 'Eemalolek on kirjas. Visiite neil päevadel ei olnud.', en: 'The away period is saved. No visits fell on those days.' },
             removeAwayAsk: { et: 'Eemalda eemalolek? Tühistatud ajad tulevad tagasi ja klient saab teate.', en: 'Remove the away period? The cancelled times come back and the client gets a notice.' },
             awayRemovedN: { et: 'Eemalolek on eemaldatud. {n} aega tuli tagasi.', en: 'The away period is removed. {n} times came back.' },
             contactsTitle: { et: 'Kes saab teated', en: 'Who gets the notices' },
@@ -2577,7 +2579,7 @@
                     if (res.status === 401) { this.logout(); return; }
                     if (!res.ok) throw new Error(this.failText(res, d));
                     v.open = false; this.focusOpener();
-                    this.showToast(v.bookingId ? this.t('visitMoved') : (isPast ? this.t('visitAddedDone') : this.t('visitAdded')));
+                    this.showToast(v.bookingId ? this.t('visitMoved') : (isPast ? this.t('visitAddedDone') : this.t(v.notify === false ? 'visitAddedQuiet' : 'visitAdded')));
                     await this.loadData(this.range.from, this.range.to);
                 } catch (e) { v.error = this.caughtText(e); } finally { v.saving = false; }
             },
@@ -3221,7 +3223,7 @@
                     const res = await this.api('/api/haldus/customers/away', { method: 'POST', body: JSON.stringify({ orderId: this.detail.customer.id, from: f.from, to: f.to || f.from, note: f.note }) });
                     const d = await this.okJson(res);
                     this.detail.awayForm = { from: '', to: '', note: '' };
-                    this.showToast(this.t('awaySavedN', { n: d.cancelled?.length || 0 }));
+                    this.showToast(d.cancelled?.length ? this.t('awaySavedN', { n: d.cancelled.length }) : this.t('awaySavedNone'));
                     await this.loadData(this.range.from, this.range.to);
                     this.focusShown('detail-view-away');
                 } catch (e) { this.detail.error = this.caughtText(e); } finally { this.detail.saving = false; this.detail.busy = ''; }

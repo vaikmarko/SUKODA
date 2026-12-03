@@ -1327,3 +1327,12 @@ test('her own service row has the „Hinnas sees“ tick under its name, the pri
   await s.saveAvailability();
   assert.deepEqual(sent[0].ownServices, [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }]);
 });
+
+test('a toast says only what happened: no confirmation claimed with the tick off, no „0 visiiti tühistatud“', () => {
+  assert.match(html, /this\.t\(v\.notify === false \? 'visitAddedQuiet' : 'visitAdded'\)/);
+  assert.match(html, /this\.showToast\(d\.cancelled\?\.length \? this\.t\('awaySavedN', \{ n: d\.cancelled\.length \}\) : this\.t\('awaySavedNone'\)\);/);
+  for (const l of ['et', 'en', 'ru']) {
+    assert.ok(T.visitAddedQuiet[l] && !/kinnituse|confirmation|подтверждение/.test(T.visitAddedQuiet[l]), `visitAddedQuiet.${l}`);
+    assert.ok(T.awaySavedNone[l] && !/\{n\}|teate|notified|уведомлён/.test(T.awaySavedNone[l]), `awaySavedNone.${l}`);
+  }
+});
