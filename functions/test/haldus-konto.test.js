@@ -57,6 +57,7 @@ function onFormToggle(d) {
 }
 
 const ok = (body) => ({ ok: true, status: 200, json: async () => body });
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 
 test('only the pressed plan button says what it is doing, and every plan button waits for it', () => {
   // Decision 1: „Avan…“ opens the payment page, „Vahetan…“ switches or goes free, „Jätkan…“ resumes
@@ -97,6 +98,16 @@ test('a payment page keeps the plan buttons locked until it is there, 15 seconds
     going.billingBusy = 'studio';
     t.mock.timers.tick(15000);
     assert.equal(going.billingBusy, 'studio');
+    // The same plan pressed again: back from Stripe after 5 seconds (pageshow), a new press, and the first timer is gone
+    going.billingBusy = '';
+    await choose.call(going, { id: 'pro', price: 19 });
+    t.mock.timers.tick(5000);
+    going.billingBusy = '';
+    await choose.call(going, { id: 'pro', price: 19 });
+    t.mock.timers.tick(10000);
+    assert.equal(going.billingBusy, 'pro', 'the 15 seconds of the first press do not open the second one');
+    t.mock.timers.tick(5000);
+    assert.equal(going.billingBusy, '');
     const failing = desk({ billing: { hasSubscription: false }, billingBusy: '', billingError: '', range: {}, async api() { throw new TypeError('Load failed'); } });
     await choose.call(failing, { id: 'pro', price: 19 });
     assert.equal(failing.billingBusy, '');
@@ -385,4 +396,157 @@ test('„‹ Konto“ from the month and the services view brings the focus back
     delete globalThis.requestAnimationFrame;
     delete globalThis.window;
   }
+});
+
+// ---- Review of slice 2a before shipping (3.12.2026) ----
+
+test('a reload leaves an open draft alone; the first load fills the form whatever is open', async () => {
+  // Decision 8 also holds for loadData: „Uuenda“ or a second /api/haldus/me must not replace what the provider is typing,
+  // nor drop the own service afterEntry pushes before its quiet save
+  const saved = { hours: { start: '09:00', end: '18:00' }, ownServices: [] };
+  const me = () => ok({ provider: { name: 'Mari', availability: JSON.parse(JSON.stringify(saved)) }, customers: [], bookings: [], requests: [], catalogue: [], range: { from: '2026-10-01', to: '2027-03-01' } });
+  const real = { T: globalThis.T, window: globalThis.window };
+  globalThis.T = () => ({ shiftDateString: (s) => s });
+  globalThis.window = {};
+  try {
+    const d = withForm(desk({
+      authenticated: false, token: 'x', todayStr: '2026-12-03', activeTab: 'account', accountOpen: 'work', availSaving: false, availForm: {},
+      detail: { open: false }, maintenanceIntervals: [], globalError: '', noticeFreeMonth() {}, loadInvoices() {}, loadEarned() {}, async api() { return me(); },
+    }));
+    const load = deskMethod('loadData');
+    await load.call(d);
+    assert.deepEqual([d.globalError, d.authenticated, d.availForm.hours.start], ['', true, '09:00'], 'the first load fills the form');
+    d.availForm.hours.start = '06:00';
+    await load.call(d);
+    assert.equal(d.availForm.hours.start, '06:00', 'a reload keeps the draft while Tööaeg is open');
+    d.accountOpen = '';
+    await load.call(d);
+    assert.equal(d.availForm.hours.start, '09:00', 'with the view closed the form is the saved state');
+    d.availSaving = true;
+    d.availForm.ownServices.push({ id: 'own-1', name: 'Akende pesu', price: '' });
+    await load.call(d);
+    assert.equal(d.availForm.ownServices.length, 1, 'a running save decides what stays');
+  } finally {
+    globalThis.T = real.T;
+    globalThis.window = real.window;
+  }
+});
+
+test('„Jätka paketti“ says „Jätkan…“ while it works and frees the buttons after, also on a failure', async () => {
+  let answer;
+  const d = desk({ billing: { hasSubscription: true, cancelAtPeriodEnd: true }, billingBusy: '', billingError: '', range: {}, async loadData() {},
+    api() { return new Promise((resolve) => { answer = resolve; }); } });
+  const resuming = deskMethod('resumePlan').call(d);
+  assert.equal(d.billingBusy, 'resume', 'the template shows t(resuming) for exactly this value');
+  assert.equal(d.planButton({ id: 'pro', price: 19 }), 'Vaheta', 'no plan card says a working word meanwhile');
+  answer(ok({}));
+  await resuming;
+  assert.deepEqual([d.billingBusy, d.toasts], ['', [T.planResumed.et]]);
+  d.api = async () => { throw new TypeError('Load failed'); };
+  await deskMethod('resumePlan').call(d);
+  assert.deepEqual([d.billingBusy, d.billingError], ['', T.netFail.et]);
+});
+
+test('a second press on a plan while one works opens no second payment page', async () => {
+  const real = globalThis.confirm;
+  globalThis.confirm = () => true;
+  try {
+    let calls = 0;
+    const d = desk({ billing: { hasSubscription: false }, billingBusy: 'studio', billingError: '', range: {}, async api() { calls++; return ok({}); } });
+    await deskMethod('choosePlan').call(d, { id: 'pro', price: 19 });
+    assert.deepEqual([calls, d.billingBusy], [0, 'studio']);
+  } finally { globalThis.confirm = real; }
+});
+
+test('the saved state shares nothing with the draft: days, services and prices changed in place do not reach it', () => {
+  const saved = { hours: { start: '09:00', end: '18:00' }, days: [1, 2], districts: ['Kesklinn'], offeredExtras: ['windows'], extraPrices: { windows: '30' }, includedExtras: ['linens'], ownServices: [{ id: 'own-1', name: 'Aknad', price: '30' }] };
+  const before = JSON.parse(JSON.stringify(saved));
+  const d = withForm(desk({ provider: { availability: saved }, availSaving: false, activeTab: 'account', accountOpen: 'work' }));
+  d.availForm = d.availFormFrom(saved);
+  // What the views do: toggleDay and the checkboxes change the arrays in place, x-model writes into the objects
+  d.availForm.days.push(6);
+  d.availForm.hours.start = '06:00';
+  d.availForm.offeredExtras.push('rugs');
+  d.availForm.extraPrices.windows = '99';
+  d.availForm.includedExtras.pop();
+  d.availForm.ownServices[0].price = '99';
+  d.availForm.ownServices.push({ id: 'own-2', name: 'Uus', price: '' });
+  assert.deepEqual(saved, before, 'the saved state is never the draft');
+  d.accountOpen = '';
+  d.resetAvailDraft();
+  assert.deepEqual([d.availForm.days, d.availForm.offeredExtras, d.availForm.extraPrices, d.availForm.includedExtras, d.availForm.ownServices], [before.days, before.offeredExtras, before.extraPrices, before.includedExtras, before.ownServices]);
+});
+
+test('the quiet save at sign-up keeps the own service in the form when the save fails', async () => {
+  const d = withForm(desk({ provider: { availability: undefined }, availSaving: false, availError: '', pricingStep: false, activeTab: 'today', accountOpen: '',
+    async api() { throw new TypeError('Load failed'); } }));
+  d.availForm = d.availFormFrom(undefined);
+  d.availForm.ownServices.push({ id: 'own-1', name: 'Aknad', price: '' });
+  await d.saveAvailability(true);
+  assert.equal(d.availForm.ownServices.length, 1, 'the price step still shows the service typed on the landing page');
+  assert.deepEqual(d.toasts, []);
+});
+
+test('a home\'s away error stays an Estonian string for the resident app, the desk gets all three languages', () => {
+  const src = read('functions/haldus.js');
+  assert.match(src, /async function addAwayPeriod\([^)]*\) \{\n +const s = core\.sanitizeAwayPeriod\([^\n]+\n(?: +\/\/[^\n]*\n)* +if \(s\.error\) return \{ error: s\.error\.et, status: 400 \};/);
+  assert.match(src, /async function applyProviderAway\([^)]*\) \{\n +const s = core\.sanitizeAwayPeriod\([^\n]+\n +if \(s\.error\) return \{ error: s\.error, status: 400 \};/);
+  // minu.html shows data.error as it comes; when it reads { et, en, ru } (slice 3) this line and the .et above go together
+  assert.match(read('minu.html'), /this\.awayError = data\.error \|\| this\.t\('awaySaveFail'\)/);
+});
+
+test('every { et, en } error a handler answers has ru, and the profile answers no bare string', () => {
+  const src = read('functions/haldus.js');
+  const missing = src.split('\n').map((line, i) => [line, i + 1]).filter(([line]) => /error: \{ et: '/.test(line) && !/\bru: '/.test(line)).map(([, n]) => n);
+  assert.deepEqual(missing, []);
+  const profile = src.match(/'POST \/api\/haldus\/profile': async[\s\S]*?\n    \},/);
+  assert.ok(profile, 'the profile handler is not found');
+  assert.doesNotMatch(profile[0], /status\(400\)\.json\(\{ error: '/, 'a profile error is { et, en, ru }');
+});
+
+test('„‹ Konto“ closes an open pane and a view opens at the top', () => {
+  let scrolled = 0;
+  globalThis.document = { getElementById: () => ({ focus() {} }) };
+  globalThis.requestAnimationFrame = (f) => f();
+  globalThis.window = { scrollTo() { scrolled++; } };
+  try {
+    const d = desk({ activeTab: 'account', accountOpen: 'plan', $nextTick: (f) => f() });
+    deskMethod('openView').call(d, 'month');
+    assert.equal(scrolled, 1);
+    deskMethod('backToAccount').call(d, 'month');
+    assert.deepEqual([d.activeTab, d.accountOpen], ['account', '']);
+  } finally {
+    delete globalThis.document;
+    delete globalThis.requestAnimationFrame;
+    delete globalThis.window;
+  }
+});
+
+test('deleting the account and marking an away period say errMany on 429; an away error reaches the desk in its language', async () => {
+  const limited = { ok: false, status: 429, json: async () => ({ error: 'Too many requests. Please try again later.' }) };
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => limited;
+  try {
+    const deleting = desk({ token: 'x', del: { step: 'code', code: '123456', email: '', busy: '', error: '', wait: false } });
+    await deskMethod('deleteAccount').call(deleting);
+    assert.deepEqual([deleting.del.error, deleting.del.step, deleting.del.busy], [T.errMany.et, 'code', '']);
+  } finally { globalThis.fetch = realFetch; }
+  const away = desk({ providerAway: { from: '2026-12-20', to: '', busy: false, error: '', saved: false, removing: '' }, async api() { return limited; } });
+  await deskMethod('saveProviderAway').call(away);
+  assert.deepEqual([away.providerAway.error, away.providerAway.saved, away.providerAway.busy], [T.errMany.et, false, false]);
+  const ru = desk({ lang: 'ru', providerAway: { from: '2026-12-20', to: '', busy: false, error: '', saved: false, removing: '' },
+    async api() { return { ok: false, status: 400, json: async () => ({ error: { et: 'See aeg on juba möödas', en: 'This time has already passed', ru: 'Это время уже прошло' } }) }; } });
+  await deskMethod('saveProviderAway').call(ru);
+  assert.equal(ru.providerAway.error, 'Это время уже прошло');
+});
+
+test('the cancel-visit dialog opens up when the cancel is answered, not when the reload after it ends', async () => {
+  // The lock is for the action's own request; a reload that hangs on a weak network must not hold the dialog shut
+  const d = desk({ fmtDateShort: () => '3.12', fmtTime: () => '10:00', $nextTick() {}, $refs: {}, range: {}, visitId: 'b1',
+    async api() { return ok({}); }, loadData() { return new Promise(() => {}); } });
+  d.openMsgModal = deskMethod('openMsgModal');
+  deskMethod('cancelVisit').call(d, { id: 'b1', scheduledAt: '2026-12-03T08:00:00Z', customerName: 'Mari' });
+  await d.msgModal.submit();
+  assert.deepEqual([d.msgModal.open, d.msgModal.saving, d.toasts], [false, false, [T.visitCancelled.et]]);
+  assert.equal((html.match(/^ {24}await this\.loadData\(this\.range\.from, this\.range\.to\);$/gm) || []).length, 0, 'no dialog callback awaits the reload');
 });

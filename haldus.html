@@ -1373,7 +1373,7 @@
                     <form @submit.prevent="msgModal.submit()" class="space-y-4 font-sans">
                         <textarea x-model="msgModal.text" rows="4" class="h-input resize-none" :placeholder="msgModal.placeholder" :aria-label="msgModal.title" x-ref="msgText"></textarea>
                         <p x-show="msgModal.error" x-cloak class="text-sm text-red-500 font-light" x-text="msgModal.error"></p>
-                        <div class="flex gap-3 pt-1">
+                        <div class="flex flex-wrap gap-3 pt-1">
                             <button type="button" @click="msgModal.open = false" :disabled="msgModal.saving" class="p-btn-2" x-text="msgModal.dismiss"></button>
                             <button type="submit" :disabled="msgModal.saving || (msgModal.required && msgModal.text.trim().length < 2)" class="flex-1" :class="msgModal.danger ? 'p-btn-2 text-red-500' : 'p-btn'" x-text="msgModal.saving ? msgModal.busy : msgModal.button"></button>
                         </div>
@@ -2082,7 +2082,9 @@
                         notifyEmail: d.provider.notifyEmail || '',
                         services: Array.isArray(d.provider.services) && d.provider.services.length ? [...d.provider.services] : ['cleaning'],
                     };
-                    this.availForm = this.availFormFrom(d.provider.availability);
+                    // Decision 8 (docs/plaanid/2026-12-03-uhtne-stiil.md) holds for a reload too: it leaves an open draft and a running
+                    // save alone. The first load fills the form whatever is open
+                    if (this.authenticated) this.resetAvailDraft(); else this.availForm = this.availFormFrom(d.provider.availability);
                     if (this.activeTab === 'account') { this.loadInvoices(); this.loadEarned(); }
                     this.range = d.range; this.authenticated = true;
                     if (window.SUKODA_PUSH) window.SUKODA_PUSH.offer({ audience: 'desk', token: this.token, lang: this.lang, when: true });
@@ -2904,7 +2906,8 @@
                         const res = await this.api('/api/haldus/visits/cancel', { method: 'POST', body: JSON.stringify({ bookingId: b.id, reason }) });
                         await this.okJson(res, this.t('sendFailed'));
                         this.showToast(this.t('visitCancelled'));
-                        await this.loadData(this.range.from, this.range.to);
+                        // The dialog's lock ends with the action's own answer: the reload is not awaited (the same in the three request dialogs)
+                        this.loadData(this.range.from, this.range.to);
                     },
                 });
             },
@@ -3176,6 +3179,8 @@
                 if (!p.price && !confirm(this.t('planGoFreeAsk'))) return;
                 if (p.price && this.billing.hasSubscription && !confirm(this.t('planSwitchAsk', { name, price: p.price }))) return;
                 this.billingBusy = p.id; this.billingError = '';
+                // The 15 seconds of an earlier press must not open this one
+                clearTimeout(this.billingTimer);
                 let leaving = false;
                 try {
                     const res = await this.api('/api/haldus/billing/checkout', { method: 'POST', body: JSON.stringify({ plan: p.id }) });
@@ -3185,7 +3190,7 @@
                         // sends pageshow (<body>); an iPhone home-screen desk opens Stripe in a sheet over itself, so a timer frees it
                         leaving = true;
                         location.href = d.url;
-                        setTimeout(() => { if (this.billingBusy === p.id) this.billingBusy = ''; }, 15000);
+                        this.billingTimer = setTimeout(() => { if (this.billingBusy === p.id) this.billingBusy = ''; }, 15000);
                         return;
                     }
                     this.showToast(d.switched ? this.t('planSwitched', { name }) : d.scheduled ? this.t('planEnds') : this.t('saved'));
@@ -3606,7 +3611,7 @@
                         const res = await this.api('/api/haldus/requests/reply', { method: 'POST', body: JSON.stringify({ requestId: r.id, message }) });
                         await this.okJson(res, this.t('sendFailed'));
                         this.showToast(this.t('replySent'));
-                        await this.loadData(this.range.from, this.range.to);
+                        this.loadData(this.range.from, this.range.to);
                     },
                 });
             },
@@ -3621,7 +3626,7 @@
                         const res = await this.api('/api/haldus/requests/message', { method: 'POST', body: JSON.stringify({ requestId: r.id, text }) });
                         await this.okJson(res, this.t('sendFailed'));
                         this.showToast(this.t('messageSent'));
-                        await this.loadData(this.range.from, this.range.to);
+                        this.loadData(this.range.from, this.range.to);
                     },
                 });
             },
@@ -3636,7 +3641,7 @@
                         const res = await this.api('/api/haldus/requests/decline', { method: 'POST', body: JSON.stringify({ requestId: r.id, message }) });
                         await this.okJson(res, this.t('sendFailed'));
                         this.showToast(this.t('sentToClient'));
-                        await this.loadData(this.range.from, this.range.to);
+                        this.loadData(this.range.from, this.range.to);
                     },
                 });
             },

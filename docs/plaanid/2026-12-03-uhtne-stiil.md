@@ -308,11 +308,21 @@ Failid: `haldus.html`, `assets/js/haldus-ru.js`, `functions/lib/haldus-core.js`,
 - Visiidi tühistamise akna sai sulgeda, kui tühistamine veel käis. Nüüd on „Loobu“, sulgemise nupp, Escape ja klõps akna kõrvale lukus, kuni server vastab.
 - Konto vaate pealkiri sai fookusega rõnga, kuigi see ei ole nupp. Nüüd on pealkiri ilma rõngata.
 
+Teine `/review` enne väljasaatmist (3.12.2026) leidis veel neli viga. Kõik on parandatud ja igaühel on test:
+- Vene keeles ei mahtunud visiidi tühistamise akna kaks nuppu telefonis ühele reale ja «Отменить визит» jooksis üle ääre. Nüüd läheb teine nupp järgmisele reale, kui nupud kõrvuti ei mahu. Akna päris kuju tuleb osas 2b.
+- Andmete uuesti laadimine („Uuenda“ või käivitumise teine päring) kirjutas lahtise Tööaja või „Teenused ja hinnad“ mustandi üle ja võis liitumisel kustutada äsja sisestatud oma teenuse. Nüüd jätab uuesti laadimine lahtise mustandi ja käimasoleva salvestuse rahule.
+- Paketinupu 15 sekundi taimer võis avada sama paketi järgmise vajutuse luku. Nüüd tühistab uus vajutus eelmise taimeri.
+- Visiidi tühistamise, vastuse, sõnumi ja keeldumise aken jäi lukku ka selleks ajaks, kui töölaud pärast serveri vastust andmeid uuesti laadis. Nüüd avaneb aken kohe, kui server on vastanud.
+
+Tegemata jäi: kui päring ise jääb rippuma, on aken lukus, kuni brauser päringu katkestab (töölaua päringutel ei ole ajapiiri). Käivitumise topeltpäring võib endiselt ühes kitsas järjekorras oma teenuse kaotada; selle lõpetab ainult `init` topeltkutse eemaldamine (vt „Ei ole selles osas“).
+
 **Lahtised küsimused Markole** (raha ja tekstid, koodis muutmata):
 1. Kas server keeldub uuest makselehest, kui eelmine on veel lahti või makse on tehtud? Praegu saab koduhoidja pärast maksmist teise makselehe avada, kui Stripe'i kinnitus pole veel kohale jõudnud, sest Paketi vaade uueneb alles lehe laadimisel.
 2. Kas makseveaga Paketi rida viib kaardi uuendamiseni (Stripe'i kliendiportaal) või piisab lausest „proovime uuesti“?
 3. Kas makseleht avaneb koduhoidja keeles? Praegu on see alati eesti keeles.
 4. Kas kodude piiri teade nimetab inglise ja vene keeles paketti nagu eesti keeles?
+5. Kas server küsib tasulise paketi vahetamisel kinnitust ise? Praegu küsib ainult töölaud, ja vananenud seisuga töölaud (teine vaheleht) vahetab paketi küsimata.
+6. Kas paketi jätkamise veateade „Sul ei ole praegu tasulist paketti“ saab inglise ja vene teksti?
 
 ## Otsused
 
