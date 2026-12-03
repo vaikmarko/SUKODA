@@ -272,12 +272,17 @@ test('both shells open with the wordmark, and the desk shell says under it what 
     assert.ok(css.includes(`font-family: ${family};\n  font-style: normal;\n  font-weight: ${weight};`), `${family} ${weight}`);
   }
   assert.deepEqual([...new Set([...css.matchAll(/url\("\/fonts\/([^"]+)"\)/g)].map((m) => m[1]))].sort(), fs.readdirSync(path.join(root, 'public/fonts')).sort());
+  // Every family and weight with a Latin face has a Cyrillic one, or Russian text at that weight leaves the font
+  const faces = [...css.matchAll(/@font-face \{([^}]*)\}/g)].map((m) => ({ key: `${m[1].match(/font-family: ([^;]+);/)[1]} ${m[1].match(/font-weight: (\d+);/)[1]}`, cyrillic: /unicode-range/.test(m[1]) }));
+  const latin = faces.filter((f) => !f.cyrillic).map((f) => f.key).sort();
+  assert.deepEqual(faces.filter((f) => f.cyrillic).map((f) => f.key).sort(), latin);
+  assert.equal(latin.length, 5);
 });
 
 test('a changed shell file comes with a new service worker cache name', () => {
   // The installed app keeps serving the old shell until the cache name changes. When a shell file changes, bump CACHE in
   // public/sw.js and write the new pair here.
-  const pinned = { cache: 'sukoda-shell-v16', hash: '7db3d313d75a5e06' };
+  const pinned = { cache: 'sukoda-shell-v17', hash: '050a7cc0c7945289' };
   const files = ['public/app.html', 'public/too.html', 'public/app.js', 'public/push.js', 'public/app-shell.css'];
   const hash = require('crypto').createHash('sha256').update(Buffer.concat(files.map((f) => fs.readFileSync(path.join(root, f))))).digest('hex').slice(0, 16);
   const cache = read('public/sw.js').match(/var CACHE = '([^']+)'/)[1];
@@ -292,5 +297,8 @@ test('the 404 page and the printed card have one language button, as the landing
     assert.match(html, /<button type="button" class="w-nv w-lang-btn" @click="open = !open" :aria-expanded="open" :aria-label="t\('langLabel'\)">/, page);
     for (const name of ['Eesti', 'English', 'Русский']) assert.ok(html.includes(`>${name}</button>`), `${page} ${name}`);
   }
+  // The card's control sits at the foot of the page, so its menu opens upward
+  assert.match(read('kaart.html'), /<span class="w-lang is-up" x-data=/);
+  assert.match(read('assets/css/main.css'), /\.w-lang\.is-up \.w-lang-menu \{ top: auto; bottom: calc\(100% \+ 4px\); \}/);
   assert.match(read('assets/js/kaart.js'), /langLabel: \{ et: 'Keel', en: 'Language', ru: 'Язык' \}/);
 });

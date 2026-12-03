@@ -177,6 +177,13 @@ Jaotise „Lahti, Marko otsustada“ punktid 1–5 on lahendatud nii:
 4. **Töölaua tekstid** ütlevad nüüd, kelle kohta hind käib: juhtlause lõpp „Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.“, tühi seis „Sinu enda klient näeb neid koos hinnaga.“, silt „Hinnad (sinu klient näeb)“; inglise ja vene keeles sama.
 5. **Töölaual on üks „enda kliendi“ reegel:** vihje „Hind läheb kuu kokkuvõttesse“, silt „Sinu klient“ ja Kuu rida käivad kõik serveri välja `ownHome` järgi.
 
+Ülevaatus (üks lugeja, 28 mutatsiooni) lisas kolm asja, kõik parandatud:
+- **Graafiku hind visiidi kohta** on neljas koht, kuhu koduhoidja hinna kirjutab; see käib nüüd sama reegli järgi (SUKODA kodus välja ei näidata ja server hinda ei salvesta).
+- **„Tehtud“ ekraani rida „Kuu kokkuvõttesse +… €“** loeb ainult tema enda kliendi visiite; SUKODA kodu visiidi hind on see, mille kaart juba võttis.
+- **Teise ala partner** (remondimees, aednik jt) kirjutab oma hinna nagu enne. Reegel käib koduhoidja hinnakirja kohta; partneri lõpphinna küsimus SUKODA kodus on Marko otsus.
+
+Lahti Markole: kuidas öeldakse elanikule partneri lõpphind SUKODA kodus, kui kaart võttis „alates“ hinna.
+
 Kontroll: `npm run check`; emulaatoris kinnitas töölaud soovi ja lisas visiidi mõlemas kodus (oma kodu sai „47 €“, SUKODA kodu makstud soov „45 €“, lisatud visiit hinnata, lilled „41 €“, korduv kinnitamine keeldus) ja kõik pandi tagasi. Punkt 6 (kuu kokkuvõte) on lõik 2.
 
 ### Failid

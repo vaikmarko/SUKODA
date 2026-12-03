@@ -916,6 +916,8 @@ body {
   display: flex; flex-direction: column; min-width: 148px; padding: 6px;
   background: var(--color-paper); border: 1px solid var(--color-line); border-radius: 14px;
 }
+/* At the foot of a page (the printed card) the choice opens upward, where there is room */
+.w-lang.is-up .w-lang-menu { top: auto; bottom: calc(100% + 4px); }
 .w-lang-menu button {
   height: 44px; padding: 0 12px; border-radius: 10px; text-align: left;
   font-family: var(--font-sans); font-size: 15px; color: var(--color-muted);

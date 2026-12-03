@@ -1220,7 +1220,7 @@ test('the client card is a sub-screen in the shared classes, with one row per pa
 /** A desk that prices wishes as the page does */
 function pricingDesk(extra = {}) {
   const d = desk({
-    customers: [{ id: 'own', ownHome: true }, { id: 'suk', ownHome: false }],
+    customers: [{ id: 'own', ownHome: true, role: 'cleaning' }, { id: 'suk', ownHome: false, role: 'cleaning' }, { id: 'fix', ownHome: false, role: 'handyman' }],
     provider: { availability: { includedExtras: ['linens'], ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }, { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' }] } },
     availForm: { extraPrices: { ironing: '30 €/h', linens: '25 €' } },
     termsFor() { return null; },
@@ -1292,6 +1292,12 @@ test('the price field is offered only where her price counts: her own client\'s 
   assert.equal(d.priceApplies({ orderId: 'suk' }, 'flowers'), true);
   assert.equal(d.priceApplies({ orderId: '' }, 'windows'), true, '„Lisa visiit“ before a client is chosen');
   assert.equal(d.priceApplies(null, undefined), true, 'the closed confirm window');
+  assert.equal(d.priceApplies({ orderId: 'fix' }, 'small-repairs'), true, 'a partner of another trade keeps the field');
+  assert.equal(d.priceApplies({ orderId: 'gone' }, 'windows'), false, 'a home she no longer has');
+  // The standing schedule's price per visit follows the same rule
+  assert.match(html, /<div class="sm:col-span-2" x-show="priceApplies\(\{ orderId: detail\.customer\?\.id \}, null\)"><label class="eyebrow" for="sched-price"/);
+  // „Tehtud“ counts into her month only what her own client owes her
+  assert.match(html, /const cents = this\.ownClientOrder\(b\.orderId\) \? sameDay\.reduce\(\(sum, o\) => sum \+ \(this\.priceCents\(o\.price\) \|\| 0\), 0\) : 0;/);
   assert.match(html, /<div x-show="confirmModal\.request\?\.type !== 'reschedule' && !priceIncluded\(confirmModal\.request\) && priceApplies\(confirmModal\.request, confirmModal\.request\?\.serviceId\)">\s*<label class="eyebrow" for="confirm-price"/);
   assert.match(html, /<div x-show="!visitModal\.bookingId && priceApplies\(visitModal, visitModal\.serviceId\)" class="mt-6">\s*<label class="eyebrow" for="visit-price"/);
   // One rule for "her own client" on the desk: the server's ownHome, for the hint, the label and the month row alike

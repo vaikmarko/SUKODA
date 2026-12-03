@@ -1172,7 +1172,7 @@
                             <div><label class="eyebrow" for="sched-dur" x-text="t('durationLabel')"></label>
                                 <select id="sched-dur" x-model.number="detail.scheduleForm.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
                             </div>
-                            <div class="sm:col-span-2"><label class="eyebrow" for="sched-price" x-text="t('cleanPriceOpt')"></label>
+                            <div class="sm:col-span-2" x-show="priceApplies({ orderId: detail.customer?.id }, null)"><label class="eyebrow" for="sched-price" x-text="t('cleanPriceOpt')"></label>
                                 <input id="sched-price" type="text" x-model="detail.scheduleForm.price" maxlength="40" placeholder="65 €" class="p-field">
                             </div>
                             <p class="sm:col-span-2 text-sm text-muted" x-text="schedulePreview(detail.scheduleForm)"></p>
@@ -2402,7 +2402,10 @@
             /** Whether a price she types counts in this home: her own client's, and flowers anywhere. A home that came through SUKODA
                 paid SUKODA's price by card, and the server drops a second one, so the field is not offered there. */
             priceApplies(b, serviceId) {
-                return serviceId === 'flowers' || !b || !b.orderId || !!this.customerOf(b)?.ownHome;
+                if (serviceId === 'flowers' || !b || !b.orderId) return true;
+                const c = this.customerOf(b);
+                // A partner of another trade keeps their price field, as before
+                return !!c && (c.ownHome || c.role !== 'cleaning');
             },
             /** „Lisa visiit“: the list price fills an empty field, and leaves it again when the client changes to a home it does not count in */
             syncVisitPrice() {
@@ -2615,7 +2618,8 @@
                 // Captured before the reload: the Tehtud screen names the home and what goes into the month
                 const day = this.dateOf(b.scheduledAt);
                 const sameDay = this.bookings.filter((o) => o.orderId === b.orderId && o.status !== 'cancelled' && this.dateOf(o.scheduledAt) === day);
-                const cents = sameDay.reduce((sum, o) => sum + (this.priceCents(o.price) || 0), 0);
+                // Only her own client's prices go into her month; a SUKODA home's visit says what the card already took
+                const cents = this.ownClientOrder(b.orderId) ? sameDay.reduce((sum, o) => sum + (this.priceCents(o.price) || 0), 0) : 0;
                 const info = { id: b.id, orderId: b.orderId, street: this.streetTitle(b), name: b.customerName || '', firstName: String(b.customerName || '').trim().split(/\s+/)[0] || '', cents };
                 const d = await this.completeVisit(b, this.todayNotes[b.id], true);
                 if (!d) return;

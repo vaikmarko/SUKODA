@@ -1310,16 +1310,26 @@ test('a visit she places carries her typed price only in her own client\'s home;
   assert.equal(core.placedPrice(suk, { ...paid, payment: { status: 'pending', residentCents: 4500 } }, '47 €', '45 €'), null, 'an unpaid checkout is not a price');
   // Flowers are hers in every home: she buys and bills them, the card never takes them
   assert.equal(core.placedPrice(suk, { serviceId: 'flowers' }, '40 €', ''), '40 €');
+  // A partner of another trade keeps what they type, as before; the rule is about the cleaner's price list
+  assert.equal(core.placedPrice(suk, { serviceId: 'small-repairs' }, '135 €', '', 'handyman'), '135 €');
+  assert.equal(core.placedPrice(suk, paid, '135 €', '45 €', 'garden'), '135 €');
+  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '47 €', '', 'cleaning'), null);
+  // The standing schedule asks the same question with no wish
+  assert.equal(core.placedPrice(suk, null, '65 €', ''), null);
+  assert.equal(core.placedPrice(own, null, '65 €', ''), '65 €');
 });
 
 test('the desk handlers store a price only through placedPrice', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
   const cut = (from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${from} … ${to}`); return src.slice(a, b); };
   const visit = cut("'POST /api/haldus/visits'", "'POST /api/haldus/visits/");
-  assert.match(visit, /price: core\.placedPrice\(order, \{ serviceId \}, str\(b\.price, 60\), ''\)/);
+  assert.match(visit, /price: core\.placedPrice\(order, \{ serviceId \}, str\(b\.price, 60\), '', acc\.role\)/);
   const confirm = cut("'POST /api/haldus/requests/confirm'", "'POST /api/haldus/requests/propose'");
-  assert.match(confirm, /price: core\.placedPrice\(order, claim\.request, str\(b\.price, 60\), claim\.request\.payment\?\.residentCents \? euroLabel\(claim\.request\.payment\.residentCents\) : ''\)/);
+  assert.match(confirm, /price: core\.placedPrice\(order, claim\.request, str\(b\.price, 60\), claim\.request\.payment\?\.residentCents \? euroLabel\(claim\.request\.payment\.residentCents\) : '', acc\.role\)/);
   const propose = cut("'POST /api/haldus/requests/propose'", "'POST /api/haldus/requests/message'");
-  assert.match(propose, /price: core\.placedPrice\(order, request, clean\.proposal\.price, ''\) \|\| ''/);
+  assert.match(propose, /price: core\.placedPrice\(order, request, clean\.proposal\.price, '', acc\.role\) \|\| ''/);
+  // The standing schedule is the fourth place a typed price is stored
+  const schedule = cut("'POST /api/haldus/schedule'", 'const defaultServiceId');
+  assert.match(schedule, /if \(s\.schedule\.price && !core\.placedPrice\(order, null, s\.schedule\.price, '', acc\.role\)\) delete s\.schedule\.price;/);
   for (const part of [visit, confirm, propose]) assert.doesNotMatch(part, /price: str\(b\.price/);
 });

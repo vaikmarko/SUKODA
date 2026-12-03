@@ -4409,6 +4409,8 @@ module.exports = function createHaldus(deps) {
 
       const s = core.sanitizeSchedule(b.schedule);
       if (s.error) return res.status(400).json({ error: s.error });
+      // The price per visit is hers to set for her own client; a home that came through SUKODA pays SUKODA's price
+      if (s.schedule.price && !core.placedPrice(order, null, s.schedule.price, '', acc.role)) delete s.schedule.price;
       const defaultServiceId = acc.role === 'cleaning'
         ? null
         : (core.SERVICE_CATALOGUE.find((svc) => svc.category === acc.role && (svc.kind || 'visit') === 'visit')?.id || null);
@@ -4496,7 +4498,7 @@ module.exports = function createHaldus(deps) {
       const booking = await createVisit({
         order, orderId: ref.id, provider, start, durationMin,
         note: str(b.note, 500), customerNote: str(b.customerNote, 300),
-        source: 'provider', serviceId, price: core.placedPrice(order, { serviceId }, str(b.price, 60), ''),
+        source: 'provider', serviceId, price: core.placedPrice(order, { serviceId }, str(b.price, 60), '', acc.role),
         status: markCompleted ? 'completed' : 'scheduled',
       });
 
@@ -4666,7 +4668,7 @@ module.exports = function createHaldus(deps) {
       try {
         result = await placeRequest({
           provider, order, reqRef, request: claim.request, start, durationMin: b.durationMin,
-          price: core.placedPrice(order, claim.request, str(b.price, 60), claim.request.payment?.residentCents ? euroLabel(claim.request.payment.residentCents) : ''),
+          price: core.placedPrice(order, claim.request, str(b.price, 60), claim.request.payment?.residentCents ? euroLabel(claim.request.payment.residentCents) : '', acc.role),
           message: str(b.message, 300), note: str(b.note, 500), force: b.force === true,
         });
       } catch (e) {
@@ -4716,7 +4718,7 @@ module.exports = function createHaldus(deps) {
       const homeLang = langOf(order);
       const when = `${formatWhen(start, homeLang)}, ${formatTime(start)}`;
       await releaseRequest(reqRef, {
-        proposal: { ...clean.proposal, price: core.placedPrice(order, request, clean.proposal.price, '') || '', startAt: start.toISOString(), at: new Date().toISOString() },
+        proposal: { ...clean.proposal, price: core.placedPrice(order, request, clean.proposal.price, '', acc.role) || '', startAt: start.toISOString(), at: new Date().toISOString() },
         ...(message ? { providerMessage: message } : {}), updatedAt: FieldValue.serverTimestamp(),
       });
       const text = `${core.pick({ et: 'Pakun uut aega', en: 'I suggest a new time', ru: 'Предлагаю время' }, homeLang)}: ${when}${message ? `\n${message}` : ''}`;

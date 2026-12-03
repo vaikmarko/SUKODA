@@ -1704,13 +1704,14 @@ function residentProviderPrices(order, availability, lang) {
 }
 
 /**
- * The price a visit carries when the cleaner places it (confirm, „Lisa visiit“, an offer). What she typed counts in her own
- * client's home, and for flowers anywhere, because she buys and bills them herself. In a home that came through SUKODA the
- * card took SUKODA's price, so the visit says what was paid and never a second price.
+ * The price a visit carries when the cleaner places it (confirm, „Lisa visiit“, an offer, the standing schedule). What she
+ * typed counts in her own client's home, and for flowers anywhere, because she buys and bills them herself. In a home that
+ * came through SUKODA the card took SUKODA's price, so the visit says what was paid and never a second price.
+ * A partner of another trade (handyman, garden…) keeps what they type, as before: their final price is not decided here.
  */
-function placedPrice(order, request, typed, paidLabel) {
+function placedPrice(order, request, typed, paidLabel, role = 'cleaning') {
   const r = request || {};
-  if (providerBroughtHome(order) || r.serviceId === 'flowers') return String(typed || '').trim() || null;
+  if (role !== 'cleaning' || providerBroughtHome(order) || r.serviceId === 'flowers') return String(typed || '').trim() || null;
   return r.payment && r.payment.status === 'paid' && paidLabel ? paidLabel : null;
 }
 

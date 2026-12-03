@@ -760,3 +760,25 @@ Marko vastas 3.12.2026 kõigile neljale küsimusele soovitatud variandiga:
 - Standardi punkt „≤ 3 font sizes“ ja kujunduse suurused 16, 15, 14 ja 11 px lähevad lahku. Reegel loeb käsitsi valitud suurusi, klassi oma suurus on kujunduse otsus.
 - Kirjade kuupäevad (`formatWhen` failis `functions/haldus.js`) viin kooskõlla pärast kuupäevaotsust, eraldi muudatusena.
 - Konto rida „Teavitused“ (kujunduses „Teavitused · Sees“) vajab oma plaani, sest töölaual pole praegu teavituste seadeid.
+
+## Järeltöö pärast lõiku 4 (3.12.2026, Marko: „tee kõik korda“, soovitatud variandid)
+
+Tehtud, igaüks testiga:
+- **Töösõnad.** „Anna üle“ ütleb töö ajal „Annan üle…“, lunastamise „Ava oma kodu“ ütleb „Avan…“. Inglise keeles on eemaloleku nupp „Mark the away dates“, töö ajal „Marking…“.
+- **Üks sõna ühele tegevusele.** „Paku teine päev“ on nüüd „Paku teist aega“ (Kodu kaart ja selle lause); sõnade testis on see võti kirjas.
+- **Üks must nupp.** Ajad-lehel on must ainult „Telli koristus“; eemaloleku märkimine ja püsikoristuse jätkamine on `.p-go-2`.
+- **Serveri ingliskeelsed vaikelaused** („Inactive home“, „Invalid category“, „Unknown service“, „Invalid preferredDate“, „Unknown action“) ei jõua ekraanile: `errText` jätab need välja ja ekraan ütleb oma lause.
+- **Lunasta** ütleb põhjuseta keeldumise korral „Kodu avamine ei õnnestunud. Proovi uuesti.“, mitte „Ühendust ei ole“.
+- **Kasutamata funktsioonid** `addonText`, `ctaLabel`, `needGroups`, `attention`, `quickActions`, `categoryBlurb`, `getStatusColor` on elaniku lehelt kustutatud.
+- **Kestad.** `/app` ja `/too` algavad logoga (`.w-logo`), töölaua kest ütleb selle all „Töölaud“. Logo, pealkirja ja nuppude kirjakaalud (300, 500) on kirjas samade failide peal, mida kest juba laeb. Igal ladina kirjakaalul on kirillitsa paar, et vene tekst ei langeks süsteemi kirja. Kesta vahemälu on `sukoda-shell-v17` ja test nõuab uut nime iga kord, kui kesta fail muutub.
+- **404 ja kaardi leht** kasutavad avalehe ühte keelenuppu (`.w-lang`); kaardi lehel, kus nupp on lehe lõpus, avaneb valik üles (`.is-up`).
+- **Töölaua teated.** Visiidi lisamine ilma teavituseta ütleb „Visiit on lisatud.“; eemalolek, millele visiite ei langenud, ütleb „Eemalolek on kirjas. Visiite neil päevadel ei olnud.“.
+
+Jäi lahti, koos põhjusega:
+- **Lillede ja Koristuse alumine riba** on endiselt `position: fixed`, kuigi ekraanil võib olla tooni tekstiväli. Kleepuvaks muutmine nihutab tellimise ekraani paigutust telefonis ja laial ekraanil ning vajab oma brauserikontrolli; seda ei tehtud teiste paranduste sabas.
+- **Telli lehe spetsialistide kataloog** ei teki kunagi (`expandableCategories` loeb massiivi nagu objekti ja kaartidel on väli `services`, mitte `categories`). Parandus lülitaks sisse ekraani, mida keegi pole näinud: see on Marko otsus.
+- **Stripe'i makselehe küsimused** lõigust 2a (kaardi uuendamine makseveaga, makselehe keel, paketi nimi inglise ja vene keeles) on raha ja jäävad Markole.
+- **Lillepoe väli** kirjutatakse kodule ka siis, kui lillede linnuke on maas, ja tühjaks tehtud „Märkus poele“ ei salvestu: mõlemad muudavad, mida pood näeb, ja jäävad Markole.
+- Graafiku väljalülitamise teade ütleb „klient sai teate“ ka siis, kui kirja ei läinud; kliendi kaardi järgmised visiidid on vana kaardi kujul; viiel väljal on kohatäitetekst ilma sildita; vene kuu väljavõtte real on nimele vähe ruumi.
+- Elaniku lehel on veel kasutamata `awaitingRequests`, `serviceIcon`, `openAddonChooser` oma aknaga ja üheksa sõnastiku võtit.
+- Elanikul ei ole visiidi tühistamise akent; päise silt foto peal ja lillepoe roosa täpp ei ole tokenid.
