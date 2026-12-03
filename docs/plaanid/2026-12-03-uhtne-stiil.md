@@ -130,8 +130,8 @@ Sinu 2.12 järjekorras (`docs/plaanid/2026-12-02-500-koduhoidjat.md:206–210`) 
 ## Lõigud
 
 1. **Reeglid, ühised klassid, kontroll ja töölaua Konto.** ✅ Ehitatud 3.12.2026. Reeglid ja lint tulevad enne ekraane, sest muidu saab vana klassi tagasi lisada. Konto on esimene, sest seal on uus ja vana välimus kõige teravamalt kõrvuti.
-2. **Ülejäänud töölaud**: Täna, Soovid, Kodud, kliendi kaart, visiit, dialoogid ja sisenemine. Kliendi kutselink ja QR saavad kujunduse järgi Kodude alla oma ekraani „Kutselink“. Laiekraani päise keelevalik (`haldus.html:140–144`) kaob, kui Konto rida on kasutusel. Ülejäänud 15 `e.message` kohta ja kuupäevade abifunktsioonid tulevad siia. Vajab lõigust 1 klasse ja `netFail` võtit.
-3. **Elaniku äpp**: Kodu, Telli, Minu, dialoogid, sisenemine, logo ja 44 px ikoonnupud. Siia kuuluvad ka sõnade ühtlustamine („Paku uus aeg“ → „Paku teist aega“) ja sisenemise keelenupp.
+2. **Ülejäänud töölaud**: Täna, Soovid, Kodud, kliendi kaart, visiit, dialoogid ja sisenemine. Kliendi kutselink ja QR saavad kujunduse järgi Kodude alla oma ekraani „Kutselink“. Laiekraani päise keelevalik (`haldus.html:140–144`) kaob, kui Konto rida on kasutusel. Ülejäänud 15 `e.message` kohta ja kuupäevade abifunktsioonid tulevad siia. Esimesena tulevad lõigu 1 ülevaatuse otsused Konto vaadetes (1, 2, 8, 9 ja 10) ning otsuste 3, 4 ja 5 töölaua osa. Vajab lõigust 1 klasse ja `netFail` võtit.
+3. **Elaniku äpp**: Kodu, Telli, Minu, dialoogid, sisenemine, logo ja 44 px ikoonnupud. Siia kuuluvad ka sõnade ühtlustamine („Paku uus aeg“ → „Paku teist aega“), sisenemise keelenupp ning lõigu 1 ülevaatuse otsuste 3, 4 ja 5 elaniku osa.
 4. **Lunasta, äpi kestad ja lõpp** (`public/app.html`, `public/too.html`, `public/app-shell.css`, ka `kaart.html:35` ja `404.html:33, 47`, mis kasutavad `.p-btn`-i, ning `public/app.js:257`, mis paneb klassi `.p-btn-2` skriptis ja jääb seetõttu lindi loendurist välja). Kui loendurid on nullis, kustutan vanad definitsioonid kolmest kohast: `main.css`, `haldus.html` `<style>` plokk (`:27–37`) ja `public/app-shell.css:227–268`. Seejärel on loendurid kõvad nullid.
 
 Iga lõik on oma commit. Iga lõik läbib `npm run check`, `/review` ja `/verify` ui-režiimis: 390 px ja laiekraan, et, en ja ru.
@@ -227,18 +227,20 @@ Marko vastas 3.12.2026:
 3. **Stiil enne P2-te.** Lõik 1 tuleb kohe ja „Saada uus kood“ tuleb selle sisse. P2 kiired parandused ja paketi nimed tulevad kohe järel.
 4. **„Hinnas sees“ kolm lahtist asja parandatakse kõik** (kirjas plaanis `2026-12-02-hinnas-sees.md`). See on eraldi lõik, mitte stiili osa.
 
-### Ootavad vastust (lõigu 1 ülevaatus 3.12.2026)
+### Lõigu 1 ülevaatuse otsused
 
-1. Paketi nupu töötav sõna („Avan…“, „Vahetan…“, „Jätkan…“) ainult vajutatud nupul, kuni Stripe'i leht avaneb.
-2. Pakett makse ebaõnnestumisel (`past_due`): rida „makse ei õnnestunud, proovime uuesti“ ainult siis.
-3. Inglise „Suggest“ ka ülejäänud pakkumise tekstides („Suggest: {when}“ jne).
-4. Üks `netFail` ja `saveFailed` sõnastus mõlemas äpis ja kolmes keeles.
-5. Inglise ja vene „Cancel“ dialoogis, kus on ka „Tühista“: „Keep the visit“ ja «Оставить визит».
-6. Ekraanide reegel ja kujunduse kinnitatud nupuriba: reegel lubab kleepuva riba, aga mitte fikseeritud riba vormis, kus on väljad.
-7. Lõpliku kustutamise sõna: „Kustuta lõplikult“ (praegu) või tabeli „Kustuta“.
-8. Salvestamata muudatused „‹ Konto“ vajutamisel: lüliti salvestab ainult iseennast ja tagasiminek jätab muudatused kõrvale.
-9. Töölaua 429 lause: „Liiga palju katseid. Proovi mõne minuti pärast uuesti.“ nagu lunastamisel.
-10. „Eemalda“ töötav sõna „Eemaldan…“.
+Marko kinnitas 3.12.2026 kõik kümme soovitust. Reeglid (`portal-html.mdc`) muutusid kohe, koodi muudavad lõigud 2 ja 3.
+
+1. **Töötav sõna on ainult vajutatud paketinupul.** Makselehe avamisel ütleb nupp „Avan…“, paketi vahetamisel „Vahetan…“ ja jätkamisel „Jätkan…“. Kõik paketinupud on lukus, kuni makseleht avaneb, ja makselehelt tagasi tulles saab neid jälle vajutada. Praegu ütlevad kõik nupud „…“ ja vabanevad enne, kui makseleht avaneb, nii et saab avada teise makse. Lõik 2.
+2. **Konto loendi Paketi rida ütleb „makse ei õnnestunud, proovime uuesti“, kui makse ebaõnnestus (`past_due`), ja ainult siis.** Lõik 1 jättis selle lause ainult Paketi vaatesse. Lõik 2.
+3. **Inglise keeles on aja pakkumine „Suggest“, mitte „Offer“:** „Suggest: {when}“, „Suggest anyway“, „Suggested: {when}“ jne. Teenuste kohta jääb „the services you offer“. Töölaud ja serveri kolm lauset (`functions/haldus.js:4668, 6168`, `functions/push.js:95`) muutuvad lõigus 2, elaniku äpp (`kodu.js:25–26`) lõigus 3.
+4. **Ühenduse ja salvestamise veateade on mõlemas äpis sama:** en „No connection. Check the network and try again.“ ja „Saving did not work. Try again.“, ru «Сохранить не удалось. Попробуйте снова.». Töölaua `saveFailed` muutub lõigus 2 ja elaniku `netFail` lõigus 3. Siis tulevad mõlemad ka sõnade testi.
+5. **Visiidi tühistamise aknas on loobumise nupp inglise keeles „Keep the visit“ ja vene keeles «Оставить визит»,** sest muidu oleks aknas kaks „Cancel“-it. Eesti keeles jääb „Loobu“. Töölaud lõigus 2, elanik lõigus 3.
+6. **Kujunduse alumine nupuriba on lubatud kleepuva ribana** (`Visiit`, `Soovita`, `LisaKlient`, `Sisene`). Vormis, kus on väljad, ei ole riba ekraani alaserva kinnitatud (`position: fixed`), sest iOS-i klaviatuur katab selle. Riba tuleb koos oma ekraaniga lõikudes 2 ja 3.
+7. **Lõplik kustutamine on „Kustuta lõplikult“** (en „Delete for good“, ru «Удалить окончательно»), nagu mõlemas äpis juba on. Sõna on nüüd reegli tabelis ja sõnade testis.
+8. **Lüliti „Võtan uusi kliente“ salvestab ainult iseennast ja „‹ Konto“ jätab tööaja vormi salvestamata muudatused kõrvale.** Vorm avaneb järgmisel korral salvestatud seisuga. Praegu salvestab lüliti kogu vormi, ka muudatused, millest tegija tagasi minnes loobus. Lõik 2.
+9. **Liiga paljude katsete korral (HTTP 429) ütleb töölaud „Liiga palju katseid. Proovi mõne minuti pärast uuesti.“** nagu lunastamisel (`errMany`). Lõik 2.
+10. **Töötav „Eemalda“ ütleb „Eemaldan…“.** Lõik 2.
 
 ## Väljaspool skoopi
 

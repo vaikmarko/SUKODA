@@ -67,6 +67,7 @@ const WORDS = [
   { word: ['Muuda', 'Edit', 'Изменить'], desk: ['edit'], resident: ['edit'] },
   { word: ['Lisa', 'Add', 'Добавить'], desk: ['add', 'addRow'], resident: ['addShort', 'telliOff'] },
   { word: ['Eemalda', 'Remove', 'Удалить'], desk: ['remove'], resident: ['docRemove'] },
+  { word: ['Kustuta lõplikult', 'Delete for good', 'Удалить окончательно'], desk: ['deleteGo'], resident: ['deleteGo'] },
   { word: ['Tühista', 'Cancel', 'Отменить'], desk: ['cancelVisitShort'], resident: [] },
   { word: ['Saada', 'Send', 'Отправить'], desk: ['send'], resident: ['sendWord'] },
   { word: ['Kopeeri', 'Copy', 'Копировать'], desk: ['copyWord'], resident: ['copyWord'] },

@@ -25,7 +25,7 @@ Before deploying any screen ask: can it be simpler without losing anything neede
 
 How the app looks is decided in `docs/disain/` (approved 23.11.2026; the canvas wins over the folder). This section turns it into classes. It covers the app: `minu.html` and `assets/js/minu/*`, `haldus.html`, `lunasta.html`, `public/app.html`, `public/too.html`. The web pages (`index.html`, `koduomanikule.html`, `kaart.html`) keep their own web voice.
 
-**Screens.** A main screen (a dock target) has a big serif title and the dock, no back link. A sub-screen has `.p-back` top left naming the screen it returns to („‹ Konto“, never „Tagasi“), a `.p-sub-title` and no dock. A form with more than one field is a sub-screen, never a block that opens in place. Its primary button ends the form; it is not pinned to the bottom, where the iOS keyboard covers it.
+**Screens.** A main screen (a dock target) has a big serif title and the dock, no back link. A sub-screen has `.p-back` top left naming the screen it returns to („‹ Konto“, never „Tagasi“), a `.p-sub-title` and no dock. A form with more than one field is a sub-screen, never a block that opens in place. Its primary button ends the form. The design's bottom action bar (`Visiit`, `Soovita`, `LisaKlient`, `Sisene`) is allowed as a sticky bar (`position: sticky`); on a screen with fields it is never `position: fixed`, because the iOS keyboard covers it.
 
 | Role | Class | Look |
 |---|---|---|
@@ -66,16 +66,25 @@ How the app looks is decided in `docs/disain/` (approved 23.11.2026; the canvas 
 | Edit | Muuda | Edit | Изменить |
 | Add | Lisa <noun> | Add <noun> | Добавить <noun> |
 | Remove from a list | Eemalda | Remove | Удалить |
-| Delete for good | Kustuta | Delete | Удалить |
+| Delete for good | Kustuta lõplikult | Delete for good | Удалить окончательно |
 | Cancel a visit or an order | Tühista; its dialog „Tühista visiit“ | Cancel; its dialog „Cancel visit“ | Отменить; its dialog «Отменить визит» |
 | Send | Saada | Send | Отправить |
 | Copy a link | Kopeeri | Copy | Копировать |
 
 1. A button is a verb and at most one noun. The title says what is saved: „Salvesta“, never „Salvesta tööaeg ja teenused“.
-2. „Tühista“ only cancels a visit or an order. A dialog is left with „Loobu“ and its own action names the object („Tühista visiit“), so no dialog offers two buttons with the same word.
-3. A busy button says its own verb in progress („Salvestan…“, „Kustutan…“, „Märgin…“), never „…“ alone, and keeps its width.
-4. An error says what failed and what to do next („Salvestamine ei õnnestunud. Proovi uuesti.“). Never `e.message`: a lost connection says „Ühendust ei ole. Kontrolli võrku ja proovi uuesti.“ (`netFail`, in both apps).
+2. „Tühista“ only cancels a visit or an order. A dialog is left with „Loobu“ and its own action names the object („Tühista visiit“), so no dialog offers two buttons with the same word. In English and Russian both would read „Cancel“, so the cancel-visit dialog is left with „Keep the visit“ / «Оставить визит»; Estonian keeps „Loobu“.
+3. A busy button says its own verb in progress („Salvestan…“, „Kustutan…“, „Märgin…“, „Eemaldan…“), never „…“ alone. Only the pressed button says it, and it keeps its width.
+4. An error says what failed and what to do next, never `e.message`. The common errors read the same in both apps (table below).
 5. `functions/test/ui-words.test.js` keeps these words the same in the desk and the resident app and in all three languages.
+6. In English a time is suggested, never offered: „Suggest: {when}“, „Suggest anyway“, „Suggested: {when}“. „Offer“ stays only for the services a provider offers.
+
+Errors (rule 4):
+
+| When | et | en | ru |
+|---|---|---|---|
+| A save failed (`saveFailed`) | Salvestamine ei õnnestunud. Proovi uuesti. | Saving did not work. Try again. | Сохранить не удалось. Попробуйте снова. |
+| No connection (`netFail`) | Ühendust ei ole. Kontrolli võrku ja proovi uuesti. | No connection. Check the network and try again. | Нет соединения. Проверьте сеть и попробуйте снова. |
+| Too many tries, HTTP 429 (`errMany`) | Liiga palju katseid. Proovi mõne minuti pärast uuesti. | Too many attempts. Try again in a few minutes. | Слишком много попыток. Попробуйте через несколько минут. |
 
 ## Dates
 
