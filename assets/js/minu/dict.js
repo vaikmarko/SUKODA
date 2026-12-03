@@ -102,6 +102,7 @@ export const dict = {
   footQuestion: { et: 'Vastus tuleb kirjalikult siia.', en: 'The reply comes here in writing.', ru: 'Ответ придёт сюда письменно.' },
   footIssue: { et: 'Garantii ajal tasuta. Vastus tuleb siia.', en: 'Free during the warranty. The reply comes here.', ru: 'В гарантийный срок бесплатно. Ответ придёт сюда.' },
   footVisit: { et: 'Lõplik aeg ja hind kinnitatakse vastuses. Vastus tuleb siia.', en: 'The final time and price are confirmed in the reply. The reply comes here.', ru: 'Окончательное время и цена подтверждаются в ответе. Ответ придёт сюда.' },
+  footVisitIncluded: { et: 'Lõplik aeg kinnitatakse vastuses. Vastus tuleb siia.', en: 'The final time is confirmed in the reply. The reply comes here.', ru: 'Окончательное время подтверждается в ответе. Ответ придёт сюда.' },
   phWarrantyClaim: { et: 'nt vannitoa uks ei sulgu korralikult, hing on vajunud', en: 'e.g. the bathroom door no longer closes, the hinge has dropped', ru: 'напр. дверь в ванную не закрывается, петля просела' },
   phHomeManual: { et: 'nt kuidas panna ventilatsioon suverežiimile', en: 'e.g. how do I set the ventilation to summer mode', ru: 'напр. как перевести вентиляцию в летний режим' },
   phBuildingQuestion: { et: 'nt vajan teist parklapulti, kelle käest saab', en: 'e.g. I need a second parking fob, who do I ask', ru: 'напр. нужен второй пульт от парковки, у кого спросить' },

@@ -596,8 +596,11 @@
                         <div class="p-rows mt-3" x-show="(availForm.ownServices || []).length">
                             <template x-for="(own, i) in availForm.ownServices" :key="own.id">
                                 <div class="p-line h-pad">
-                                    <input type="text" maxlength="60" class="min-w-0 flex-1 bg-transparent border-0 p-0 text-base" :placeholder="t('ownServicePh')" :aria-label="t('ownServicePh')" x-model="own.name">
-                                    <input type="text" maxlength="40" class="h-price-in" placeholder="20 €" :aria-label="(own.name || t('ownServicePh')) + ' ' + t('priceLabel')" x-model="own.price">
+                                    <div class="min-w-0 flex-1">
+                                        <input type="text" maxlength="60" class="block w-full bg-transparent border-0 p-0 text-base" :placeholder="t('ownServicePh')" :aria-label="t('ownServicePh')" x-model="own.name">
+                                        <label class="flex items-start gap-2 py-3 text-base text-muted"><input type="checkbox" class="mt-1 accent-black" x-model="own.included" :aria-label="(own.name || t('ownServicePh')) + ': ' + t('includedPrice')"> <span x-text="t('includedPrice')"></span></label>
+                                    </div>
+                                    <input x-show="!own.included" type="text" maxlength="40" class="h-price-in" placeholder="20 €" :aria-label="(own.name || t('ownServicePh')) + ' ' + t('priceLabel')" x-model="own.price">
                                     <button type="button" class="w-11 h-11 flex items-center justify-center text-muted shrink-0" @click="availForm.ownServices.splice(i, 1)" :aria-label="t('removeService', { name: own.name || t('ownServicePh') })"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                 </div>
                             </template>
@@ -885,7 +888,7 @@
                     <form @submit.prevent="saveVisit()" class="font-sans">
                         <div x-show="!visitModal.bookingId" class="mt-6">
                             <label class="eyebrow" for="visit-client" x-text="t('clientLabel')"></label>
-                            <select id="visit-client" x-model="visitModal.orderId" required class="p-field">
+                            <select id="visit-client" x-model="visitModal.orderId" @change="syncVisitPrice()" required class="p-field">
                                 <option value="" x-text="t('pickClient')"></option>
                                 <template x-for="c in activeCustomers" :key="c.id"><option :value="c.id" x-text="c.name + ' · ' + c.address"></option></template>
                             </select>
@@ -902,7 +905,7 @@
                                 <select id="visit-duration" x-model.number="visitModal.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
                             </div>
                             <div x-show="!visitModal.bookingId"><label class="eyebrow" for="visit-type" x-text="t('visitType')"></label>
-                                <select id="visit-type" x-model="visitModal.serviceId" @change="if (!visitModal.price && visitModal.serviceId && availForm.extraPrices[visitModal.serviceId] && !(provider?.availability?.includedExtras || []).includes(visitModal.serviceId)) visitModal.price = availForm.extraPrices[visitModal.serviceId]" class="p-field" :required="!isCleaningProvider">
+                                <select id="visit-type" x-model="visitModal.serviceId" @change="syncVisitPrice()" class="p-field" :required="!isCleaningProvider">
                                     <option value="" :disabled="!isCleaningProvider" x-text="isCleaningProvider ? t('regularClean') : t('pickVisitType')"></option>
                                     <template x-for="s in catalogue" :key="s.id"><option :value="s.id" x-text="svcName(s)"></option></template>
                                 </select>
@@ -1449,7 +1452,7 @@
             markInvoicedLong: { et: 'Märgi arve saadetuks', en: 'Mark as invoiced' },
             downloadStatement: { et: 'Laadi väljavõte alla', en: 'Download the statement' },
             servicesTitle: { et: 'Teenused ja hinnad', en: 'Services and prices' },
-            servicesLead: { et: 'Klient näeb neid oma äpis. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi see „Hinnas sees“.', en: 'Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”.' },
+            servicesLead: { et: 'Klient näeb neid oma äpis. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi see „Hinnas sees“. See kehtib sinu enda klientidele.', en: 'Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”. This applies to your own clients.' },
             servicesEmpty: { et: 'Lisa teenused, mida pakud. Klient näeb neid koos hinnaga.', en: 'Add the services you offer. The client sees them with the price.' },
             addService: { et: 'Lisa teenus', en: 'Add a service' },
             ownServiceRow: { et: 'Oma teenus', en: 'Your own service' },
@@ -2381,7 +2384,25 @@
             /** Included by the home's terms, or by her own saved "Hinnas sees" tick in her own client's home: what that client was shown */
             priceIncluded(r) {
                 if (this.termsIncluded(r)) return true;
-                return !!(r?.serviceId && this.customerOf(r)?.ownHome && (this.provider?.availability?.includedExtras || []).includes(r.serviceId));
+                if (!r || !this.customerOf(r)?.ownHome) return false;
+                // Her own service is ordered as "other": the tick sits on its row in her saved list.
+                // A wish made before she ticked it carries the price the client was shown, and keeps it.
+                if (r?.ownService) return !r.price && (this.provider?.availability?.ownServices || []).some((o) => o.id === r.ownService.id && o.included === true);
+                return !!(r?.serviceId && (this.provider?.availability?.includedExtras || []).includes(r.serviceId));
+            },
+            /** Her list price where it counts: her own client's home, and flowers anywhere, because she buys and bills them herself.
+                A "Hinnas sees" row keeps its typed price stored but hidden, so it is never pre-filled. */
+            listPriceFor(b, serviceId) {
+                if (!serviceId || (this.provider?.availability?.includedExtras || []).includes(serviceId)) return '';
+                if (serviceId !== 'flowers' && !this.customerOf(b)?.ownHome) return '';
+                return this.availForm?.extraPrices?.[serviceId] || '';
+            },
+            /** „Lisa visiit“: the list price fills an empty field, and leaves it again when the client changes to a home it does not count in */
+            syncVisitPrice() {
+                const m = this.visitModal;
+                const list = this.listPriceFor(m, m.serviceId);
+                if (!m.price) m.price = list;
+                else if (!list && m.price === (this.availForm?.extraPrices?.[m.serviceId] || null)) m.price = '';
             },
             termsLine(r) {
                 const t = this.termsFor(r); if (!t) return '';
@@ -3598,9 +3619,8 @@
                 // Flowers carry the amount the client chose; that is what she spends and bills
                 const chosenFlowers = r.price && (r.serviceId === 'flowers' || r.ownService) ? r.price : '';
                 const includedPrice = !chosenFlowers && this.priceIncluded(r) && r.kind !== 'issue' && r.category !== 'warranty' ? this.t('termsIncluded') : '';
-                // A "Hinnas sees" row keeps its typed price stored but hidden: never pre-fill a price she no longer sees in her list
-                const ticked = (this.provider?.availability?.includedExtras || []).includes(r.serviceId);
-                const customPrice = !includedPrice && r.serviceId && !ticked && this.availForm?.extraPrices?.[r.serviceId] ? this.availForm.extraPrices[r.serviceId] : '';
+                // Her list price is for her own clients: a home that came through SUKODA was shown, and pays, the SUKODA price
+                const customPrice = !includedPrice ? this.listPriceFor(r, r.serviceId) : '';
                 return chosenFlowers || includedPrice || customPrice;
             },
             /** What is sent: included by the home's terms → the client already sees "hinnas sees"; never send an invented price */

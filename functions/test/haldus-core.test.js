@@ -1108,6 +1108,116 @@ test('a cleaner can name her own services with a price; anything malformed is dr
   assert.deepEqual(core.sanitizeAvailability({}).ownServices, []);
 });
 
+test('an included service says nothing about its price in any language; elsewhere the price sentence stays', () => {
+  const ironing = core.getService('ironing');
+  assert.equal(core.serviceDescription(ironing, 'et', false), 'Koristuse ajal või eraldi ajal. Hind tunni järgi.');
+  assert.equal(core.serviceDescription(ironing, 'et', true), 'Koristuse ajal või eraldi ajal.');
+  assert.equal(core.serviceDescription(ironing, 'en', true), 'During a clean or at a separate time.');
+  assert.equal(core.serviceDescription(ironing, 'ru', true), 'Во время уборки или отдельно.');
+  assert.equal(core.serviceDescription(core.getService('laundry'), 'ru', false), 'Стирка, сушка и складывание. Цена за час.');
+  assert.equal(core.serviceDescription(core.getService('rugs'), 'en', false), 'Rug cleaning. The price depends on size and material.');
+  assert.equal(core.serviceDescription(core.getService('rugs'), 'et', true), 'Vaiba puhastus.');
+  // A service without a price sentence reads the same either way; an unknown language falls back to Estonian
+  const linens = core.getService('linens');
+  assert.equal(core.serviceDescription(linens, 'et', true), core.serviceDescription(linens, 'et', false));
+  assert.equal(core.serviceDescription(ironing, 'fi', false), 'Koristuse ajal või eraldi ajal. Hind tunni järgi.');
+  // No description carries a price sentence of its own any more, and every price sentence is in three languages
+  for (const svc of core.SERVICE_CATALOGUE) {
+    for (const lang of core.LANGS) assert.doesNotMatch(svc.description[lang], /Hind |Priced|price depends|Цена /, svc.id);
+    if (svc.priceSentence) assert.ok(svc.priceSentence.et && svc.priceSentence.en && svc.priceSentence.ru, svc.id);
+  }
+});
+
+test('the "Hinnas sees" tick on her own service is kept only as true, and the price stays stored', () => {
+  const av = core.sanitizeAvailability({ ownServices: [
+    { id: 'own-ab12cd', name: 'Triikimine', price: '15 €', included: true },
+    { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €', included: 'yes' },
+    { id: 'own-qq11qq', name: 'Lillede kastmine', included: false },
+  ] });
+  assert.deepEqual(av.ownServices, [
+    { id: 'own-ab12cd', name: 'Triikimine', price: '15 €', included: true },
+    { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' },
+    { id: 'own-qq11qq', name: 'Lillede kastmine', price: '' },
+  ]);
+  // The desk's save sends the rows it loaded, so a second save keeps the tick; removing it brings the price back
+  assert.deepEqual(core.availabilityUpdate(av, { ownServices: av.ownServices }).ownServices[0], { id: 'own-ab12cd', name: 'Triikimine', price: '15 €', included: true });
+  assert.deepEqual(core.availabilityUpdate(av, { ownServices: [{ ...av.ownServices[0], included: false }] }).ownServices, [{ id: 'own-ab12cd', name: 'Triikimine', price: '15 €' }]);
+});
+
+test('her prices reach only a home she brought; a ticked own service never sends its hidden price', () => {
+  const av = core.sanitizeAvailability({
+    priceNote: '1–2 tuba 45 €', offeredExtras: ['linens', 'windows', 'ironing'], includedExtras: ['linens'],
+    extraPrices: { linens: '25 €', windows: '45 €', ironing: '30 €/h' },
+    ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }, { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' }, { id: 'own-qq11qq', name: 'Lillede kastmine' }],
+  });
+  const own = { ownerKind: 'provider-invited' };
+  assert.deepEqual(core.residentProviderPrices(own, av, 'et'), {
+    priceNote: '1–2 tuba 45 €',
+    extraPrices: { windows: '45 €', ironing: '30 €/h' },
+    ownServices: [
+      { id: 'own-ab12cd', name: 'Triikimine kodus', price: '', priceLabel: { text: 'Hinnas sees', included: true } },
+      { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' },
+      { id: 'own-qq11qq', name: 'Lillede kastmine', price: '' },
+    ],
+  });
+  assert.equal(core.residentProviderPrices(own, av, 'en').ownServices[0].priceLabel.text, 'Included');
+  assert.equal(core.residentProviderPrices(own, av, 'ru').ownServices[0].priceLabel.text, 'Включено в цену');
+  assert.doesNotMatch(JSON.stringify(core.residentProviderPrices(own, av, 'et')), /15 €|25 €/, 'a hidden price never leaves the desk');
+  // A home that came through SUKODA or a developer pays the SUKODA price by card: none of her prices go there
+  for (const order of [{ ownerKind: 'sukoda' }, { ownerKind: 'developer' }, { brand: { name: 'Arco' }, billing: 'provider', source: 'manual' }, {}]) {
+    const out = core.residentProviderPrices(order, av, 'et');
+    assert.deepEqual(out, { priceNote: '', extraPrices: {}, ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '' }, { id: 'own-xy34xy', name: 'Rõdu pesu', price: '' }, { id: 'own-qq11qq', name: 'Lillede kastmine', price: '' }] });
+    assert.doesNotMatch(JSON.stringify(out), /€/);
+  }
+  // A provider document from before these fields
+  assert.deepEqual(core.residentProviderPrices(own, null, 'et'), { priceNote: '', extraPrices: {}, ownServices: [] });
+  assert.deepEqual(core.residentProviderPrices(own, { extraPrices: { windows: '45 €' } }, 'et'), { priceNote: '', extraPrices: { windows: '45 €' }, ownServices: [] });
+});
+
+test('her typed price for a catalogue row counts only in a home she brought; elsewhere the guide price stands', () => {
+  const av = core.sanitizeAvailability({ offeredExtras: ['linens', 'ironing'], includedExtras: ['linens'], extraPrices: { linens: '25 €', ironing: '30 €/h' } });
+  assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, av, 'ironing'), '30 €/h');
+  assert.equal(core.cleanerPriceFor({ createdBy: 'provider:p1' }, av, 'ironing'), '30 €/h');
+  assert.equal(core.cleanerPriceFor({ ownerKind: 'sukoda' }, av, 'ironing'), '', 'the card charges the guide price there');
+  assert.equal(core.cleanerPriceFor({ ownerKind: 'developer' }, av, 'ironing'), '');
+  assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, av, 'linens'), '', 'a ticked row shows no price');
+  assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, av, 'windows'), '');
+  assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, null, 'ironing'), '');
+  assert.equal(core.cleanerPriceFor(null, av, 'ironing'), '');
+  // Flowers are hers everywhere: she buys them and the resident settles with her, never by card
+  const fl = core.sanitizeAvailability({ offeredExtras: ['flowers', 'ironing'], extraPrices: { flowers: '40 €', ironing: '30 €/h' } });
+  assert.equal(core.cleanerPriceFor({ ownerKind: 'sukoda' }, fl, 'flowers'), '40 €');
+  assert.equal(core.chargeBeforeDispatch({ ownClient: false, kind: 'visit', unpriced: false, cardRequired: true, residentCents: 4000, serviceId: 'flowers' }), false, 'which is why her flower price stands');
+  assert.deepEqual(core.residentProviderPrices({ ownerKind: 'sukoda' }, fl, 'et').extraPrices, { flowers: '40 €' });
+});
+
+test('beside a catalogue row a SUKODA home reads the guide price in its language, her own client reads her price', () => {
+  const av = core.sanitizeAvailability({ offeredExtras: ['linens', 'ironing', 'windows'], includedExtras: ['linens'], extraPrices: { linens: '25 €', ironing: '30 €/h' } });
+  const ironing = core.getService('ironing');
+  for (const order of [{ ownerKind: 'sukoda' }, { ownerKind: 'developer' }, { ownerKind: 'sukoda', inviteCardId: 'card1' }]) {
+    assert.equal(core.residentPriceHint(order, av, ironing, 'et', true), '25 €/h');
+    assert.equal(core.residentPriceHint(order, av, ironing, 'ru', true), '25 €/ч');
+    assert.equal(core.residentPriceHint(order, av, ironing, 'en', true), '25 €/h');
+  }
+  const own = { ownerKind: 'provider-invited' };
+  assert.equal(core.residentPriceHint(own, av, ironing, 'et', false), '30 €/h');
+  assert.equal(core.residentPriceHint(own, av, core.getService('windows'), 'et', false), null, 'no price of hers and no guide price for her own client');
+  assert.equal(core.residentPriceHint(own, av, core.getService('linens'), 'et', false), null, 'a ticked row');
+  // A home that is not hers and is shown no guide prices reads nothing, never her price
+  assert.equal(core.residentPriceHint({ ownerKind: 'developer', billing: 'provider' }, av, ironing, 'et', false), null);
+});
+
+test('a wish for her own service carries her price only in a home she brought and only when the row is not ticked', () => {
+  const priced = { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' };
+  const ticked = { id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true };
+  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'provider-invited' }, priced), '20 €');
+  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'provider-invited' }, ticked), '');
+  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'sukoda' }, priced), '');
+  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'developer' }, priced), '');
+  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'provider-invited' }, { id: 'own-qq11qq', name: 'Kastmine', price: '' }), '');
+  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'provider-invited' }, null), '');
+});
+
 test('an offered time must be a real day ahead with a clock time; duration is optional', () => {
   const ok = core.sanitizeProposal({ date: '2026-12-11', time: '14:00', durationMin: 120, force: true }, '2026-11-23');
   assert.deepEqual(ok.proposal, { date: '2026-12-11', time: '14:00', durationMin: 120, price: '', force: true, by: 'provider' });
@@ -1163,4 +1273,21 @@ test('only the subscription the provider is on can end the plan', () => {
   assert.equal(core.subscriptionEndsPlan({ planSubscriptionId: 'a' }, { id: 'b', status: 'canceled' }), false, 'a duplicate being cancelled leaves the plan');
   assert.equal(core.subscriptionEndsPlan({ planSubscriptionId: null }, { id: 'b', status: 'unpaid' }), true);
   assert.equal(core.subscriptionEndsPlan({ planSubscriptionId: 'a' }, { id: 'a', status: 'active' }), false);
+});
+
+test('the resident API takes her prices only through the home-aware helpers', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
+  const cut = (from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${from} … ${to}`); return src.slice(a, b); };
+  const extras = cut("'GET /api/me/extras'", "'POST /api/me/maintenance'");
+  assert.match(extras, /\.\.\.core\.residentProviderPrices\(order, avail, lang\)/);
+  assert.match(extras, /description: core\.serviceDescription\(s, lang, priceLabel\.included === true\)/);
+  assert.match(extras, /priceHint: core\.residentPriceHint\(order, avail, s, lang, showPrices\)/);
+  assert.doesNotMatch(extras, /cleanerExtraPrice|residentExtraPrices|avail\.priceNote|avail\.ownServices/);
+  const label = cut('function priceLabelFor', 'function effectiveCategory');
+  assert.match(label, /core\.cleanerPriceFor\(order, availability, svc\.id\)/);
+  assert.doesNotMatch(label, /cleanerExtraPrice/);
+  // A wish for her own service carries her price only through the helper that knows whose home it is
+  const wish = cut("'POST /api/me/requests'", "'POST /api/me/requests/reschedule'");
+  assert.match(wish, /core\.ownServiceRequestPrice\(order, ownService\)/);
+  assert.doesNotMatch(wish, /ownService\.price/);
 });

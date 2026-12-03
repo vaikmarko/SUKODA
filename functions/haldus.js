@@ -4880,8 +4880,8 @@ module.exports = function createHaldus(deps) {
       const billedSep = core.pick({ et: ' · arve ', en: ' · billed by ', ru: ' · счёт от ' }, L);
       return { text: (tm.after || core.pick(svc?.priceHint, L) || '') + (tm.billedBy ? billedSep + tm.billedBy : ''), included: false, expired: tm.until };
     }
-    // Cleaner's own typed extra price wins when set (including for her own provider-billed clients)
-    const customPrice = svc ? core.cleanerExtraPrice(availability, svc.id) : '';
+    // Her own typed price wins in a home she brought; a home that came through SUKODA sees the guide price its card pays
+    const customPrice = svc ? core.cleanerPriceFor(order, availability, svc.id) : '';
     if (customPrice) return { text: customPrice, included: false };
     if (!showPrices) return { text: '', included: false };
     // Not covered by this home's deal: show the guide price only.
@@ -5528,11 +5528,10 @@ module.exports = function createHaldus(deps) {
           phone: provider.phone || '',
           email: provider.email,
           leadDays: avail ? avail.leadDays : 14,
-          priceNote: avail ? avail.priceNote : '',
           offeredExtras: avail ? avail.offeredExtras : core.CLEANER_EXTRA_IDS,
-          extraPrices: avail ? core.residentExtraPrices(avail) : {},
-          // Services the cleaner named herself, ordered as "other" with their own name and price
-          ownServices: avail ? avail.ownServices : [],
+          // Her price line, her catalogue prices and the services she named, ordered as "other".
+          // Prices go only to a home she brought; a home that came through SUKODA sees the price its card pays.
+          ...core.residentProviderPrices(order, avail, lang),
           // The resident's Soovita screen shares the link the cleaner already has. No mail is sent.
           inviteUrl: provider.inviteCode ? `${SITE}/lunasta?code=${encodeURIComponent(provider.inviteCode)}` : '',
         } : null,
@@ -5557,17 +5556,18 @@ module.exports = function createHaldus(deps) {
           if (s.id === 'flowers' && order.floristId) return true;
           return core.cleanerOffersExtra(avail, s.id);
         }).map((s) => {
-          const customPrice = core.cleanerExtraPrice(avail, s.id);
+          const priceLabel = priceLabelFor({ order, category: effectiveCategory(s, routes), svc: s, lang, showPrices, availability: avail });
           return {
             id: s.id,
             kind: s.kind || 'visit',
             category: effectiveCategory(s, routes),
             categoryLabel: core.categoryLabel(effectiveCategory(s, routes), lang),
             name: s.name[lang] || s.name.et,
-            description: s.description[lang] || s.description.et,
-            priceHint: customPrice || (showPrices ? (s.priceHint[lang] || s.priceHint.et) : null),
+            // "Hind tunni järgi." has no place under a service that is in the price
+            description: core.serviceDescription(s, lang, priceLabel.included === true),
+            priceHint: core.residentPriceHint(order, avail, s, lang, showPrices),
             durationMin: s.durationMin,
-            priceLabel: priceLabelFor({ order, category: effectiveCategory(s, routes), svc: s, lang, showPrices, availability: avail }),
+            priceLabel,
           };
         }),
         flowers: flowerSettings(order, florist),
@@ -6021,7 +6021,7 @@ module.exports = function createHaldus(deps) {
         ...(rhythm ? { rhythm } : {}),
         ...(flowerPrice && svc.id === 'flowers' ? { price: flowerPrice } : {}),
         ...(flowerPrice && svc.id !== 'flowers' ? { flowerPrice } : {}),
-        ...(ownService ? { ownService: { id: ownService.id, name: ownService.name }, ...(ownService.price ? { price: ownService.price } : {}) } : {}),
+        ...(ownService ? { ownService: { id: ownService.id, name: ownService.name }, ...(core.ownServiceRequestPrice(order, ownService) ? { price: core.ownServiceRequestPrice(order, ownService) } : {}) } : {}),
         messages: firstMsg,
         status: charge ? 'awaiting_payment' : 'requested',
         ...(charge ? { payment: { priceCents: quote.priceCents, residentCents: quote.residentCents, sponsorCents: quote.sponsorCents, currency: 'eur', status: 'pending' } } : {}),

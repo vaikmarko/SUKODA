@@ -140,9 +140,10 @@ const SERVICE_CATALOGUE = [
     category: 'cleaning',
     name: { et: 'Triikimine', en: 'Ironing', ru: 'Глажка' },
     description: {
-      et: 'Koristuse ajal või eraldi ajal. Hind tunni järgi.',
-      en: 'During a clean or at a separate time. Priced by the hour.', ru: 'Во время уборки или отдельно. Цена за час.',
+      et: 'Koristuse ajal või eraldi ajal.',
+      en: 'During a clean or at a separate time.', ru: 'Во время уборки или отдельно.',
     },
+    priceSentence: { et: 'Hind tunni järgi.', en: 'Priced by the hour.', ru: 'Цена за час.' },
     priceHint: { et: '25 €/h', en: '25 €/h', ru: '25 €/ч' },
     durationMin: 60,
   },
@@ -151,9 +152,10 @@ const SERVICE_CATALOGUE = [
     category: 'cleaning',
     name: { et: 'Pesupesemine', en: 'Laundry', ru: 'Стирка' },
     description: {
-      et: 'Pesemine, kuivatamine ja voltimine. Hind tunni järgi.',
-      en: 'Washing, drying and folding. Priced by the hour.', ru: 'Стирка, сушка и складывание. Цена за час.',
+      et: 'Pesemine, kuivatamine ja voltimine.',
+      en: 'Washing, drying and folding.', ru: 'Стирка, сушка и складывание.',
     },
+    priceSentence: { et: 'Hind tunni järgi.', en: 'Priced by the hour.', ru: 'Цена за час.' },
     priceHint: { et: '25 €/h', en: '25 €/h', ru: '25 €/ч' },
     durationMin: 60,
   },
@@ -162,9 +164,10 @@ const SERVICE_CATALOGUE = [
     category: 'cleaning',
     name: { et: 'Vaibad', en: 'Rugs', ru: 'Ковры' },
     description: {
-      et: 'Vaiba puhastus. Hind sõltub suurusest ja materjalist.',
-      en: 'Rug cleaning. The price depends on size and material.', ru: 'Чистка ковра. Цена зависит от размера и материала.',
+      et: 'Vaiba puhastus.',
+      en: 'Rug cleaning.', ru: 'Чистка ковра.',
     },
+    priceSentence: { et: 'Hind sõltub suurusest ja materjalist.', en: 'The price depends on size and material.', ru: 'Цена зависит от размера и материала.' },
     priceHint: { et: 'hind kokkuleppel', en: 'price on request', ru: 'цена по договорённости' },
     durationMin: 60,
   },
@@ -1579,7 +1582,8 @@ function sanitizeAvailability(input) {
     const id = String(row?.id || '');
     const name = String(row?.name || '').trim().slice(0, 60);
     if (!/^own-[a-z0-9]{4,16}$/.test(id) || !name || ownServices.some((x) => x.id === id)) continue;
-    ownServices.push({ id, name, price: String(row?.price || '').trim().slice(0, 40) });
+    // "Hinnas sees" on her own row: the typed price stays stored and hidden, as on a catalogue row
+    ownServices.push({ id, name, price: String(row?.price || '').trim().slice(0, 40), ...(row?.included === true ? { included: true } : {}) });
     if (ownServices.length >= 12) break;
   }
   return {
@@ -1666,6 +1670,49 @@ function residentExtraPrices(availability) {
     if (price) out[id] = price;
   }
   return out;
+}
+
+/**
+ * Her typed price for a catalogue row, where it counts: a home she brought, which she bills herself.
+ * A home that came through SUKODA or a developer pays the guide price by card, so it is shown the guide price (Marko 3.12.2026).
+ * Flowers are hers in every home: she buys them and the resident settles with her, never by card (chargeBeforeDispatch).
+ */
+function cleanerPriceFor(order, availability, serviceId) {
+  return serviceId === 'flowers' || providerBroughtHome(order) ? cleanerExtraPrice(availability, serviceId) : '';
+}
+
+/** The price a resident reads beside a catalogue row: her price where it counts, else the guide price where this home is shown one */
+function residentPriceHint(order, availability, svc, lang, showPrices) {
+  return cleanerPriceFor(order, availability, svc?.id) || (showPrices ? pick(svc?.priceHint, lang) || null : null);
+}
+
+/**
+ * What a resident receives of the cleaner's own pricing: her price line, her catalogue prices and the services she named.
+ * Only a home she brought gets prices; a ticked own service gets the "Hinnas sees" label instead of its stored price.
+ */
+function residentProviderPrices(order, availability, lang) {
+  const mine = providerBroughtHome(order);
+  const rows = Array.isArray(availability?.ownServices) ? availability.ownServices : [];
+  return {
+    priceNote: mine ? String(availability?.priceNote || '') : '',
+    extraPrices: Object.fromEntries(Object.keys(residentExtraPrices(availability)).map((id) => [id, cleanerPriceFor(order, availability, id)]).filter(([, price]) => price)),
+    ownServices: rows.map((o) => (mine && o.included === true
+      ? { id: o.id, name: o.name, price: '', priceLabel: { text: pick(INCLUDED_LABEL, lang), included: true } }
+      : { id: o.id, name: o.name, price: mine ? String(o.price || '') : '' })),
+  };
+}
+
+/** The price a wish for her own service carries: hers, in a home she brought, unless the row is "Hinnas sees" */
+function ownServiceRequestPrice(order, row) {
+  if (!row || row.included === true || !providerBroughtHome(order)) return '';
+  return String(row.price || '').trim();
+}
+
+/** A catalogue description as the resident reads it: the sentence about the price is left out where the service is in the price */
+function serviceDescription(svc, lang, included) {
+  const text = pick(svc?.description, lang) || '';
+  const price = included ? '' : pick(svc?.priceSentence, lang) || '';
+  return [text, price].filter(Boolean).join(' ');
 }
 
 /**
@@ -2077,6 +2124,11 @@ module.exports = {
   cleanerIncludedFor,
   availabilityUpdate,
   INCLUDED_LABEL,
+  cleanerPriceFor,
+  residentPriceHint,
+  residentProviderPrices,
+  ownServiceRequestPrice,
+  serviceDescription,
   cleanerIncludedLabel,
   residentExtraPrices,
   resolveServiceRoutes,

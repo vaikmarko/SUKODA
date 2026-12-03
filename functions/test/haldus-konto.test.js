@@ -1214,3 +1214,91 @@ test('the client card is a sub-screen in the shared classes, with one row per pa
   assert.match(card, /id="detail-title" tabindex="-1" class="p-sub-title"/);
   assert.match(card, /class="p-back" @click="detailBack\(\)" :disabled="detail\.saving"/);
 });
+
+// ---------- „Hinnas sees“ lõik 3 (docs/plaanid/2026-12-02-hinnas-sees.md) ----------
+
+/** A desk that prices wishes as the page does */
+function pricingDesk(extra = {}) {
+  const d = desk({
+    customers: [{ id: 'own', ownHome: true }, { id: 'suk', ownHome: false }],
+    provider: { availability: { includedExtras: ['linens'], ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }, { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' }] } },
+    availForm: { extraPrices: { ironing: '30 €/h', linens: '25 €' } },
+    termsFor() { return null; },
+    ...extra,
+  });
+  for (const name of ['customerOf', 'termsIncluded', 'priceIncluded', 'listPriceFor', 'syncVisitPrice', 'requestPriceShown', 'requestPriceSent']) d[name] = deskMethod(name);
+  return d;
+}
+
+test('a wish for her own ticked service is „Hinnas sees“ on the desk and sends no price, in her own client\'s home only', () => {
+  const d = pricingDesk();
+  const ticked = { orderId: 'own', serviceId: 'other', ownService: { id: 'own-ab12cd', name: 'Triikimine kodus' } };
+  assert.equal(d.priceIncluded(ticked), true);
+  assert.equal(d.requestPriceShown(ticked), T.termsIncluded.et);
+  assert.equal(d.requestPriceSent(ticked, d.requestPriceShown(ticked)), '');
+  // An unticked own service keeps the price the wish carries
+  const priced = { orderId: 'own', serviceId: 'other', ownService: { id: 'own-xy34xy', name: 'Rõdu pesu' }, price: '20 €' };
+  assert.equal(d.priceIncluded(priced), false);
+  assert.equal(d.requestPriceShown(priced), '20 €');
+  assert.equal(d.requestPriceSent(priced, '20 €'), '20 €');
+  // An unticked own service with no price on the wish is not „Hinnas sees“ either: only the tick makes it so
+  assert.equal(d.priceIncluded({ orderId: 'own', serviceId: 'other', ownService: { id: 'own-xy34xy', name: 'Rõdu pesu' } }), false);
+  // A wish made before she ticked the row keeps the price the client was shown
+  const before = { ...ticked, price: '15 €' };
+  assert.equal(d.priceIncluded(before), false, 'so the confirm window shows the price field, not „Hinnas sees“ over a price it would send');
+  assert.equal(d.requestPriceShown(before), '15 €');
+  assert.equal(d.requestPriceSent(before, '15 €'), '15 €');
+  // The tick does not count in a home that came through SUKODA
+  assert.equal(d.priceIncluded({ ...ticked, orderId: 'suk' }), false);
+  // A plain "other" wish is not her own service
+  assert.equal(d.priceIncluded({ orderId: 'own', serviceId: 'other' }), false);
+  // The catalogue tick still counts, as before
+  assert.equal(d.priceIncluded({ orderId: 'own', serviceId: 'linens' }), true);
+  assert.equal(d.priceIncluded({ orderId: 'suk', serviceId: 'linens' }), false);
+  // The confirm window asks before a wish is chosen
+  assert.equal(d.priceIncluded(null), false);
+});
+
+test('her list price is pre-filled only for her own client; a home that came through SUKODA gets an empty price field', () => {
+  const d = pricingDesk();
+  assert.equal(d.requestPriceShown({ orderId: 'own', serviceId: 'ironing' }), '30 €/h');
+  assert.equal(d.requestPriceShown({ orderId: 'suk', serviceId: 'ironing' }), '');
+  assert.equal(d.requestPriceShown({ orderId: 'gone', serviceId: 'ironing' }), '', 'a home she no longer has');
+  // A ticked catalogue row is never pre-filled; flowers are hers in every home
+  assert.equal(d.listPriceFor({ orderId: 'own' }, 'linens'), '');
+  d.availForm.extraPrices.flowers = '40 €';
+  assert.equal(d.listPriceFor({ orderId: 'suk' }, 'flowers'), '40 €');
+  // „Lisa visiit“ follows the same rule on both selects: the service fills it, a change of client to a SUKODA home empties it
+  assert.match(html, /<select id="visit-type" x-model="visitModal\.serviceId" @change="syncVisitPrice\(\)"/);
+  assert.match(html, /<select id="visit-client" x-model="visitModal\.orderId" @change="syncVisitPrice\(\)"/);
+  d.visitModal = { orderId: 'own', serviceId: 'ironing', price: '' };
+  d.syncVisitPrice();
+  assert.equal(d.visitModal.price, '30 €/h');
+  d.visitModal.orderId = 'suk';
+  d.syncVisitPrice();
+  assert.equal(d.visitModal.price, '', 'her list price does not follow to a home that pays the SUKODA price');
+  d.visitModal.price = '50 €';
+  d.syncVisitPrice();
+  assert.equal(d.visitModal.price, '50 €', 'a price she typed herself stays');
+  d.visitModal = { orderId: 'suk', serviceId: 'ironing', price: '' };
+  d.syncVisitPrice();
+  assert.equal(d.visitModal.price, '');
+});
+
+test('her own service row has the „Hinnas sees“ tick under its name, the price field hides when ticked and the lead says whom it is for', async () => {
+  const rows = html.slice(html.indexOf('x-for="(own, i) in availForm.ownServices"'), html.indexOf("x-show=\"!offeredRows.length && !(availForm.ownServices || []).length\""));
+  assert.match(rows, /<input type="checkbox" class="mt-1 accent-black" x-model="own\.included" :aria-label="\(own\.name \|\| t\('ownServicePh'\)\) \+ ': ' \+ t\('includedPrice'\)">/);
+  assert.match(rows, /<input x-show="!own\.included" type="text" maxlength="40" class="h-price-in"/);
+  assert.match(T.servicesLead.et, /märgi see „Hinnas sees“\. See kehtib sinu enda klientidele\.$/);
+  assert.match(T.servicesLead.en, /This applies to your own clients\.$/);
+  assert.match(T.servicesLead.ru, /Это действует для ваших собственных клиентов\.$/);
+  // The save sends the row with its tick, and a saved row comes back into the form with it
+  const d = desk({ provider: { availability: { ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }] } } });
+  assert.deepEqual(d.availFormFrom(d.provider.availability).ownServices, [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }]);
+  const sent = [];
+  const s = withForm(desk({ provider: { availability: d.provider.availability }, availSaving: false, availError: '', pricingStep: false, activeTab: 'services', accountOpen: '',
+    async api(_path, opts) { sent.push(JSON.parse(opts.body)); return { ok: true, status: 200, json: async () => ({ availability: s.provider.availability }) }; } }));
+  s.availForm = s.availFormFrom(s.provider.availability);
+  await s.saveAvailability();
+  assert.deepEqual(sent[0].ownServices, [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }]);
+});

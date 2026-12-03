@@ -12,12 +12,12 @@ Mida testida: 1) Töölaud → Konto → Teenused ja hinnad: voodipesu vahetuse 
 ## Lõigud
 1. **Hinnakiri ja elaniku silt** (ehitatud ja emulaatoris kontrollitud 3.12.2026): väli, puhastus, elaniku silt ja hinnapakkumine, töölaua hinnakiri ja soovi kinnitamine.
 2. **Kuu kokkuvõte** (hiljem, Marko otsusel): kui märgitud teenus on eraldi visiit, on selle rida kuu kokkuvõttes „hind kokkuleppel“. Lõik 2 kirjutab sinna „Hinnas sees“:
-   - visiit saab välja `included`;
+   - visiit saab välja `included`, nii märgitud hinnakirja rea kui märgitud oma teenuse puhul;
    - `invoiceSummary` ei loe seda hinnata reaks;
    - töölaua rida ja CSV näitavad `t('includedPrice')`.
 
    Lõik 1 ei vaja lõiku 2.
-3. **Lahtised asjad lõigu 1 ülevaatusest** (Marko otsused 5–7, 3.12.2026): hinnalause ja soovi akna jalus, linnuke oma teenustel koos juhtlausega ning SUKODA kodu hind. Punkt 7 on raha: läbib `/review` ja `/verify` data-režiimis. Tuleb pärast ühtse stiili lõiku 1.
+3. **Lahtised asjad lõigu 1 ülevaatusest** ✅ Ehitatud 3.12.2026, plaan allpool („Lõik 3“) (Marko otsused 5–7, 3.12.2026): hinnalause ja soovi akna jalus, linnuke oma teenustel koos juhtlausega ning SUKODA kodu hind. Punkt 7 on raha: läbib `/review` ja `/verify` data-režiimis. Tuleb pärast ühtse stiili lõiku 1.
 
 ## Tehniline plaan (lõik 1)
 
@@ -93,6 +93,85 @@ Mida testida: 1) Töölaud → Konto → Teenused ja hinnad: voodipesu vahetuse 
 
 **Plaanidokument.** §3.2 `providers` real saab `availability` juurde väljad `offeredExtras`, `extraPrices` ja `includedExtras`. `pricing {bySize, extras}` jääb, sest §2 Konto rida räägib endiselt hindadest suuruse järgi.
 
+## Lõik 3: hinnalause, oma teenuste linnuke ja SUKODA kodu hind
+
+### TL;DR
+🎯 Koduhoidja saab „Hinnas sees“ märkida ka enda nimetatud teenusele, hinnas sees teenuse juures ei räägita enam hinnast, ja SUKODA kaudu tulnud kodu näeb SUKODA hinda, mitte koduhoidja oma.
+Selle pärast ei pea SUKODA kodu elanik enam imestama, miks kaardilt läks 25 €, kui äpis seisis 30 €/h: ta näeb hinda, mille kaart võtab.
+Mis puudub või on katki: SUKODA kodu elanik näeb koduhoidja kirjutatud hinda, aga kaart võtab SUKODA hinna. Oma teenusel linnukest pole. Hinnas sees triikimise all seisab endiselt „Hind tunni järgi.“.
+Mida teen: kolm hinnalauset tulevad kirjeldusest eraldi väljale ja jäävad hinnas sees teenusel ära. Oma teenuse rida saab sama linnukese mis hinnakirja rida. Koduhoidja hinnad (hinnakirja hind, oma teenuse hind ja hinnarida „Hinnad (klient näeb)“) lähevad ainult tema enda toodud kodule.
+Visuaalne mõju: töölaual on oma teenuse nime all linnuke „Hinnas sees“ ja märgitud real hinnalahtrit pole. Elaniku äpis on SUKODA kodus teenuse juures SUKODA hind.
+Mida testida: 1) Töölaud → Konto → Teenused ja hinnad: lisa oma teenus, märgi „Hinnas sees“, salvesta; enda kliendi äpis on selle juures „Hinnas sees“. 2) SUKODA kodu äpis on triikimise juures „25 €/h“, kuigi koduhoidja hinnakirjas on „30 €/h“. 3) Enda kliendi äpis on hinnas sees triikimise kirjeldus ilma lauseta „Hind tunni järgi.“.
+
+### Kus koduhoidja hind kehtib
+Üks reegel: `core.providerBroughtHome(order)`. See on sama reegel, mille järgi server otsustab, kas kaardilt võetakse raha (`ownClient`), ja mille järgi kehtib lõigu 1 linnuke. Kodus, kus see on väär, ei näe elanik koduhoidja hinda. Juhthinda näeb ta seal, kus seda näidati ka enne (`showPrices`); seda reeglit see lõik ei muuda.
+
+Erand on lilled: need ostab ja arveldab koduhoidja ise igas kodus ja kaardilt neid ei võeta (`chargeBeforeDispatch`), seega jääb lillede juurde tema hind igal pool, nagu enne.
+
+### Server (`functions/lib/haldus-core.js`, `functions/haldus.js`)
+- **Hinnalause (otsus 5).** Kataloogis saavad `ironing`, `laundry` ja `rugs` välja `priceSentence` (et, en, ru) ja lause läheb `description`-ist välja. `serviceDescription(svc, lang, included)` paneb need kokku; hinnas sees teenusel ilma lauseta. Kirjeldust loeb ainult `GET /api/me/extras` (`haldus.js:5567`).
+- **Oma teenuse linnuke (otsus 6).** `sanitizeAvailability` jätab oma teenuse reale `included: true`, kui see on märgitud. Hind jääb salvestatuks nagu hinnakirja real ja tuleb tagasi, kui linnuke maha võtta. Vana vahemälus töölaud saadab laetud read tagasi koos kõigi väljadega, nii et linnuke ei kao.
+- **Mida elanik saab (otsused 6 ja 7).** `residentProviderPrices(order, availability, lang)` annab `priceNote`, `extraPrices` ja `ownServices`:
+  - koduhoidja toodud kodus hinnarida, hinnad ilma märgitud ridadeta ja oma teenused; märgitud oma teenusel on hinna asemel `priceLabel: { text: „Hinnas sees“, included: true }` lugeja keeles ja peidetud hinda vastuses ei ole;
+  - muus kodus tühi hinnarida, tühjad hinnad ja oma teenused ilma hinnata.
+- `cleanerPriceFor(order, availability, serviceId)` on koduhoidja hind ainult tema toodud kodus (lilledel igas kodus). Seda kasutavad `priceLabelFor` (haru „koduhoidja hind“) ja `residentPriceHint`, mis paneb kokku kataloogi `priceHint`-i: koduhoidja hind seal, kus see kehtib, muidu juhthind.
+- **Soov oma teenusele** (`POST /api/me/requests`): `ownServiceRequestPrice(order, row)` annab soovile hinna ainult koduhoidja toodud kodus ja ainult märkimata real. Märgitud oma teenuse soovil hinda pole, nagu lõigus 1 märgitud hinnakirja real.
+- Kaardilt võetav summa ei muutu: pakkumine (`quoteForOrder`) loeb ainult juhthinda ja jääb puutumata.
+
+### Töölaud (`haldus.html`, `assets/js/haldus-ru.js`)
+- Oma teenuse rida saab nime alla sama linnukese mis hinnakirja rida (`x-model="own.included"`), märgitud real on hinnalahter peidus.
+- `priceIncluded(r)` kehtib ka oma teenuse soovil: `r.ownService`, klient on `ownHome`, rida on salvestatud hinnakirjas märgitud ja soovil endal hinda pole. Enne linnukest tehtud soov näitab kinnitusaknas hinnalahtrit selle hinnaga, mida klient tellides nägi.
+- `listPriceFor(b, serviceId)` on hinnakirja hind seal, kus see kehtib: tema enda kliendi juures ja lilledel igas kodus. Soovi kinnitamine ja „Lisa visiit“ täidavad hinna ette ainult selle järgi; SUKODA kodus jääb hinnalahter tühjaks. „Lisa visiit“ arvutab uuesti nii teenuse kui kliendi vahetamisel (`syncVisitPrice`): hinnakirjast tulnud hind ei lähe kaasa, kui klient vahetub SUKODA kodu vastu.
+- Juhtlause `servicesLead` lõppu: „See kehtib sinu enda klientidele.“ (en „This applies to your own clients.“, ru «Это действует для ваших собственных клиентов.»).
+
+### Elaniku äpp (`minu.html`, `assets/js/minu/dict.js`)
+- `ownServiceRows` võtab serveri `priceLabel`-i, kui see on.
+- Soovi akna jalus on getter `requestFootKey`: hinnas sees visiidil uus võti `footVisitIncluded` „Lõplik aeg kinnitatakse vastuses. Vastus tuleb siia.“ (en „The final time is confirmed in the reply. The reply comes here.“, ru vastavalt), muidu `footVisit`. Küsimus, puudus, märkus koduhoidjale ja teenus, mida veel keegi ei paku, jäävad oma lause juurde.
+
+### Testid (`functions/test/haldus-core.test.js`, `functions/test/minu-leht.test.js`, `functions/test/haldus-konto.test.js`)
+- „hinnas sees teenuse kirjelduses pole hinnalauset üheski keeles; muidu on lause alles“.
+- „oma teenuse linnuke jääb alles ainult tõese väärtusena ja hind jääb salvestatuks“.
+- „elanik saab koduhoidja hinnad ainult tema toodud kodus; märgitud oma teenuse peidetud hind ei lähe kunagi välja“.
+- „SUKODA ja arendaja kodus on koduhoidja hind tühi ja jääb juhthind“ (`cleanerPriceFor`).
+- „oma teenuse soov saab hinna ainult koduhoidja toodud kodus ja märkimata real“.
+- Töölaud: märgitud oma teenuse soov on „Hinnas sees“ ja hinda ei saadeta; SUKODA kodus hinda ette ei täideta. Elanik: jalus ja `ownServiceRows`.
+
+### /verify (data ja ui, ainult emulaatoris)
+Demo-koduhoidja `p-2a`, tema kodu `o-2a-1` ja üks SUKODA kodu: `GET /api/me/extras` kolmes keeles enne ja pärast linnukest; oma teenuse soov mõlemas kodus; kordus ja linnukese mahavõtmine.
+
+### Deploy ja tagasipööramine
+**Deploy, Marko jah-sõnaga.** `npm run check`, siis `firebase deploy --only functions:haldusApi,functions:portalExtrasApi` ühe käsuga, `functions:log` mõlemale, ja kohe seejärel hosting. Kui hosting läheb enne, kustutab vana server oma teenuse linnukese salvestamisel.
+
+Ühtse stiili lõik 3 (`2026-12-03-uhtne-stiil.md`) tahtis hostingut enne, sest vana elaniku leht näitab uue serveri eemaloleku vea asemel objekti. Kui mõlemad lähevad koos, lähevad functions enne ja hosting kohe järel: paari minuti jooksul võib vana leht eemaloleku vea asemel näidata „[object Object]“, mis on väiksem kahju kui vaikselt kaduv linnuke.
+
+**Tagasipööramine:** functions ja hosting koos. Firestore'i jääb oma teenuse ridadele `included: true`. Vana kood seda ei loe: koduhoidja enda klient näeb märgitud rea peidetud hinda uuesti, uus soov saab selle hinna, ja esimene salvestus töölaualt kustutab linnukesed. SUKODA kodud näevad jälle koduhoidja hinda. Olemasolevaid visiite, soove ja pakkumisi ei muudeta.
+
+### Otsused (Claude 3.12.2026, Marko vaatab lõpus üle)
+1. Koduhoidja hinnarida „Hinnad (klient näeb)“ ei lähe SUKODA koju, sest see on tema kirjutatud hind.
+2. Koduhoidja oma teenus jääb SUKODA kodus nimekirja ilma hinnata; tellida seda seal ei saa, nagu ei saanud ka enne.
+3. SUKODA kodus jääb soovi kinnitamisel ja „Lisa visiit“ aknas hinnalahter tühjaks (enne täitis töölaud koduhoidja oma hinna, mida elanik nägi visiidi juures, kuigi kaart võttis juhthinna).
+4. Lillede juures jääb koduhoidja hind igas kodus, sest lilled arveldab ta ise ja kaardilt neid ei võeta.
+5. Enne linnukest tehtud soov hoiab hinda, mida klient tellides nägi.
+6. Inglis- ja venekeelsed laused on Claude'i kirjutatud.
+
+### Lahti, Marko otsustada (plaani ülevaatus 3.12.2026)
+1. Koduhoidja oma teenust ei saa SUKODA kodus tellida (hinda pole, nupp on hall). Kas (a) SUKODA kodu neid ridu ei näe, (b) rida jääb ilma hinnata nagu praegu, või (c) selle saab saata hinnata soovina?
+2. Kas koduhoidja võib SUKODA kodus soovi kinnitades ja „Lisa visiit“ aknas ise hinna kirjutada? Elanik näeb seda visiidi juures ja kirjas, kuigi kaart võttis SUKODA hinna. (a) Ei: seal hinnalahtrit pole ja makstud soovil on „Makstud 25 €“; (b) jah, lahter on tühi ja ta võib kirjutada (praegune kuju). Sama küsimuse teine pool: kaardiga makstud soov, mille ta otse kinnitab, saab praegu hinnata visiidi, aga sama soov „Paku teist aega“ kaudu saab visiidile makstud summa. Kas otse kinnitades peaks visiidile minema samuti kaardilt võetud summa?
+3. Kodu, millel on arendaja või SUKODA silt, aga arveldus „koduhoidja“ (vanad tervituskaardi kodud): elanik ei näe seal praegu ühtegi hinda, kuigi kaart võtab SUKODA hinna. Kas seal peaks näitama (a) SUKODA juhthinda või (b) jääb nii? Enne tasub andmetest vaadata, kas selliseid kodusid on.
+4. Töölaua tekstid „Klient näeb neid koos hinnaga“ ja „Hinnad (klient näeb)“ lubavad rohkem, kui kehtib. Kas juhtlause peaks ütlema „Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele; SUKODA kaudu tulnud klient näeb SUKODA hinda“?
+5. Töölaual on kaks „enda kliendi“ reeglit kõrvuti: vihje „Hind läheb kuu kokkuvõttesse“ käib arvelduse järgi (`ownClientOrder`), eeltäide ja kuu kokkuvõte `ownHome` järgi. Ühtlustamine on eraldi töö.
+6. Lõik 2 (kuu kokkuvõte) peab arvestama ka märgitud oma teenust: praegu on selle visiit kokkuvõttes „hind kokkuleppel“.
+
+### Lõigu 3 ülevaatus (3.12.2026)
+Plaani vaatas üle üks vastaspoole agent, koodi kolm läätse (õigsus ja andmed, raha ja ligipääs, testid) koos 38 mutatsiooniga koodi koopial.
+- **Parandatud koodis:** lillede hind jääb koduhoidja omaks igas kodus (kaart lilli ei võta); soov, mis tehti enne linnukest, hoiab oma hinna ja kinnitamise aken näitab hinnalahtrit; „Lisa visiit“ eeltäide järgib nii teenuse kui ka kliendi valikut; kinnitamise aken ei viska enam viga, kui ühtki soovi pole valitud (`priceIncluded(null)`).
+- **Lisatud testid:** elaniku API võtab koduhoidja hinnad ainult kodu tundvate abifunktsioonide kaudu (viis käsitleja rida, mille tagasipööramist ükski test varem ei märganud); salvestus saadab oma teenuse rea koos linnukesega; märkimata ja hinnata oma teenus ei ole „Hinnas sees“.
+- **Raha:** `quoteForOrder`, `core.orderQuote`, `splitVisitPayment`, `chargeBeforeDispatch` ja Stripe'i osa on muutmata ning nende sisendid samuti. Koduhoidja hind on näha täpselt seal, kus kaarti ei võeta.
+- **Jäi Markole:** kõik punktid eespool jaotises „Lahti, Marko otsustada“.
+
+### Failid
+`functions/lib/haldus-core.js`, `functions/haldus.js`, `functions/test/haldus-core.test.js`, `haldus.html`, `assets/js/haldus-ru.js`, `minu.html`, `assets/js/minu/dict.js`, `functions/test/minu-leht.test.js`, `functions/test/haldus-konto.test.js`. `PLATVORMIPLAAN_2026.md` §3.2: oma teenuse real väli `included`.
+
 ## Otsused
 Marko, 2.12.2026:
 1. **Linnuke on nime all.** Kõik read jäävad ühte nimekirja nagu praegu.
@@ -114,3 +193,5 @@ Marko, 3.12.2026, lõigu 1 ülevaatuse kolm lahtist asja (kõik soovitatud kujul
 - `minu.html` `cardPriceLabel` kirjutab vene keeles inglise teksti, aga seda funktsiooni ei kutsu keegi.
 - Konto lehe ühtlustamine on eraldi töö pärast seda lõiku.
 - Oma teenuste linnuke, SUKODA kodu hind ja juhtlause täpsustus on nüüd lõik 3 (otsused 5–7).
+- Elaniku äpi kataloogi nimekiri ei saa kunagi tekkida: `minu.html` filtreerib kaarte välja `categories` järgi, aga server saadab välja `services`. Kaardid (koos hinnareaga) lähevad JSON-is siiski igale kodule.
+- Tavaline „Muu soov“ SUKODA kodus saab koodi järgi sama keeldumise nagu koduhoidja oma teenus (hinda pole). Emulaatoris kontrollimata.

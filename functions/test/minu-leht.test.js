@@ -303,3 +303,29 @@ test('in a dialog the black button comes first, the away shortcuts are links on 
   const offer = markup.slice(markup.indexOf('id="push-offer"') - 200, markup.indexOf('id="push-offer"'));
   assert.match(offer, /x-show="!\(activeTab === 'extras' && telliOpen\) && !\(activeTab === 'mine' && minePane\)"/);
 });
+
+// ---------- „Hinnas sees“ lõik 3 (docs/plaanid/2026-12-02-hinnas-sees.md) ----------
+
+test('her own service shows the server\'s „Hinnas sees“ label, else her price, else nothing; an included service\'s wish says nothing about a price', () => {
+  const vm = app({ extras: { catalogue: [], provider: { ownServices: [
+    { id: 'own-ab12cd', name: 'Triikimine kodus', price: '', priceLabel: { text: 'Hinnas sees', included: true } },
+    { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' },
+    { id: 'own-qq11qq', name: 'Lillede kastmine', price: '' },
+  ] } } });
+  assert.deepEqual(vm.ownServiceRows.map((r) => r.priceLabel), [{ text: 'Hinnas sees', included: true }, { text: '20 €' }, null]);
+  assert.equal(vm.addonPrice('own-ab12cd'), 'Hinnas sees');
+  assert.equal(vm.addonPrice('own-qq11qq'), '');
+  // The wish dialog's last line: no „ja hind“ where the service is in the price
+  assert.match(markup, /x-text="t\(requestFootKey\)"/);
+  const foot = (requestService, kind = 'visit', orderable = true) => app({ requestService: { category: 'cleaning', kind, ...requestService }, extras: { categories: [{ id: 'cleaning', orderable }] } }).requestFootKey;
+  assert.equal(foot({ id: 'linens', priceLabel: { text: 'Hinnas sees', included: true } }), 'footVisitIncluded');
+  assert.equal(foot({ id: 'linens', priceLabel: { text: '20 €', included: false } }), 'footVisit');
+  assert.equal(foot({ id: 'linens' }), 'footVisit');
+  // A question is „free“ and so marked included, but keeps its own sentence; so do an issue, a note and a service nobody offers yet
+  assert.equal(foot({ id: 'home-manual', priceLabel: { text: 'Tasuta', included: true } }, 'question'), 'footQuestion');
+  assert.equal(foot({ id: 'warranty-claim', priceLabel: { included: true } }, 'issue'), 'footIssue');
+  assert.equal(foot({ id: 'cleaning-note', priceLabel: { included: true } }), 'footCleaner');
+  assert.equal(foot({ id: 'linens', priceLabel: { included: true } }, 'visit', false), 'footInterest');
+  assert.equal(dict.footVisitIncluded.et, 'Lõplik aeg kinnitatakse vastuses. Vastus tuleb siia.');
+  for (const lang of ['et', 'en', 'ru']) assert.doesNotMatch(dict.footVisitIncluded[lang], /hind|price|цена/i, lang);
+});

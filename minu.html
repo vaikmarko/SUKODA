@@ -674,11 +674,11 @@
     serviceById(id) {
         return (this.extras.catalogue || []).find((s) => s.id === id) || this.ownServiceRows.find((s) => s.id === id) || null;
     },
-    // Services the cleaner named herself: ordered as other, with her name and price on the row
+    // Services the cleaner named herself: ordered as other, with her name and price on the row, or the server's „Hinnas sees“
     get ownServiceRows() {
         return (this.extras?.provider?.ownServices || []).map((o) => ({
             id: o.id, name: o.name, description: '', kind: 'visit', category: 'cleaning', own: true,
-            priceLabel: o.price ? { text: o.price } : null,
+            priceLabel: o.priceLabel || (o.price ? { text: o.price } : null),
         }));
     },
     get telliDateMin() {
@@ -1322,6 +1322,15 @@
         // Marko 2.12.2026: an included service has no price to tell before the work
         if (s.priceLabel?.included) return '';
         return this.t('blurbDefault');
+    },
+    /** The wish dialog's last line. A visit that is in the price says nothing about a price (Marko 3.12.2026). */
+    get requestFootKey() {
+        const s = this.requestService;
+        if (!this.isOrderable(s)) return 'footInterest';
+        if (s?.id === 'cleaning-note') return 'footCleaner';
+        if (this.requestKind === 'question') return 'footQuestion';
+        if (this.requestKind === 'issue') return 'footIssue';
+        return s?.priceLabel?.included ? 'footVisitIncluded' : 'footVisit';
     },
     /** Guide price for this job. A category invoice (the standing clean) is not this job's bill. */
     get requestPriceLine() {
@@ -2766,7 +2775,7 @@
 
                             <p x-show="requestError" x-cloak class="text-sm text-err" x-text="requestError" role="alert"></p>
                             <div>
-                                <p class="text-sm text-muted leading-relaxed" x-text="t(!isOrderable(requestService) ? 'footInterest' : requestService?.id === 'cleaning-note' ? 'footCleaner' : requestKind === 'question' ? 'footQuestion' : requestKind === 'issue' ? 'footIssue' : 'footVisit')"></p>
+                                <p class="text-sm text-muted leading-relaxed" x-text="t(requestFootKey)"></p>
                                 <button type="submit" :disabled="requestProcessing || (isOrderable(requestService) && requestNoteTooShort) || (requestKind === 'visit' && isOrderable(requestService) && !requestDate)" class="p-go is-wide mt-4" x-text="requestProcessing ? t('telliSending') : (!isOrderable(requestService) ? t('wantThis') : requestKind === 'issue' ? t('reportProblem') : t('sendNoun', { noun: requestNoun.toLowerCase() }))"></button>
                             </div>
                         </form>
