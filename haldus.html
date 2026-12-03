@@ -95,7 +95,7 @@
                 <div x-show="loginSent && !signupCodeMode" x-cloak>
                     <p class="font-serif text-2xl mt-5" x-text="t('linkSent')"></p>
                     <p x-show="loginPortal" x-cloak class="text-muted mt-2" x-text="t('linkIsHome')"></p>
-                    <p class="text-muted mt-2"><span x-text="t('linkMissing')"></span> <a href="mailto:tere@sukoda.ee" class="text-black underline underline-offset-4">tere@sukoda.ee</a></p>
+                    <p class="text-muted mt-2"><span x-text="t('linkMissing')"></span> <a href="mailto:tere@sukoda.ee" class="p-text-link">tere@sukoda.ee</a></p>
                 </div>
                 <!-- The primary action sits on a bar at the bottom of the screen; each button submits its own form -->
                 <div class="p-actbar" x-show="!loginSent || signupCodeMode">
@@ -106,12 +106,20 @@
                     <p class="text-sm text-muted text-center mt-2.5" x-show="signupCodeMode" x-cloak x-text="t('staySignedIn')"></p>
                 </div>
                 <div class="mt-6" x-show="!loginSent && !signupCodeMode">
-                    <button type="button" @click="signupMode = !signupMode; loginError = ''" class="inline-flex items-center min-h-11 underline underline-offset-4" x-text="signupMode ? t('haveAccess') : t('newHere')"></button>
+                    <button type="button" @click="signupMode = !signupMode; loginError = ''" class="p-link" x-text="signupMode ? t('haveAccess') : t('newHere')"></button>
                 </div>
-                <div class="flex items-center gap-1 mt-2 mb-6 -ml-2" role="group" :aria-label="t('langLabel')">
-                    <button type="button" @click="setLang('et')" class="min-h-11 px-2" :class="{ 'text-black': lang === 'et', 'text-muted': lang !== 'et' }" :aria-pressed="lang === 'et'">Eesti</button>
-                    <button type="button" @click="setLang('en')" class="min-h-11 px-2" :class="{ 'text-black': lang === 'en', 'text-muted': lang !== 'en' }" :aria-pressed="lang === 'en'">English</button>
-                    <button type="button" @click="setLang('ru')" class="min-h-11 px-2" :class="{ 'text-black': lang === 'ru', 'text-muted': lang !== 'ru' }" :aria-pressed="lang === 'ru'">Русский</button>
+                <div class="mt-2 mb-6">
+                    <button type="button" class="p-lang" x-ref="langBtn" @click="toggleEntryLang()" :aria-expanded="langOpen" aria-controls="entry-langs" :aria-label="t('langLabel') + ': ' + langName()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg><span x-text="langName()"></span>
+                    </button>
+                    <div class="p-rows mt-2" id="entry-langs" x-show="langOpen" x-cloak role="group" :aria-label="t('langLabel')">
+                        <template x-for="l in langs" :key="l.code">
+                            <button type="button" class="p-row" :lang="l.code" :aria-pressed="lang === l.code" @click="setLang(l.code); langOpen = false; $refs.langBtn.focus()">
+                                <span class="p-row-name" x-text="l.name"></span>
+                                <svg x-show="lang === l.code" class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                            </button>
+                        </template>
+                    </div>
                 </div>
             </main>
         </div>
@@ -122,15 +130,10 @@
             <nav class="sticky top-0 z-40 bg-paper/95 backdrop-blur-sm grid-line-b hidden md:block" aria-label="Main navigation">
                 <div class="flex justify-between items-center h-16 md:h-20 px-4 md:px-12 gap-2">
                     <div class="flex items-center gap-3">
-                        <a href="/" class="font-serif text-2xl md:text-3xl tracking-[0.08em] font-light">SUKODA</a>
+                        <a href="/" class="w-logo">SUKODA</a>
                         <span class="eyebrow text-accent hidden sm:inline" x-text="t('deskWord')"></span>
                     </div>
                     <div class="flex items-center gap-2 md:gap-4">
-                        <div class="flex items-center gap-0.5" role="group" :aria-label="t('langLabel')">
-                            <button type="button" @click="setLang('et')" class="text-xs font-sans py-2 px-1.5" :class="{ 'text-black': lang === 'et', 'text-muted': lang !== 'et' }" :aria-pressed="lang === 'et'">ET</button>
-                            <button type="button" @click="setLang('en')" class="text-xs font-sans py-2 px-1.5" :class="{ 'text-black': lang === 'en', 'text-muted': lang !== 'en' }" :aria-pressed="lang === 'en'">EN</button>
-                            <button type="button" @click="setLang('ru')" class="text-xs font-sans py-2 px-1.5" :class="{ 'text-black': lang === 'ru', 'text-muted': lang !== 'ru' }" :aria-pressed="lang === 'ru'">RU</button>
-                        </div>
                         <button type="button" @click="loadData()" :disabled="refreshing" class="p-link hidden sm:inline-flex" x-text="refreshing ? t('refreshing') : t('refresh')"></button>
                         <button type="button" class="p-icon-btn" @click="activeTab = 'account'; accountOpen = ''" :aria-label="t('tabAccount')">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
@@ -530,7 +533,7 @@
                                     <span class="text-right shrink-0">
                                         <span class="block font-medium" x-text="home.cents ? euroShort(home.cents) : t('agreedPrice')"></span>
                                         <span x-show="home.orderId && isInvoiced(monthBlock.month, home.orderId)" class="block text-sm text-muted mt-0.5" x-text="t('invoiceSentDone')"></span>
-                                        <button type="button" x-show="home.orderId && !isInvoiced(monthBlock.month, home.orderId)" class="block ml-auto text-sm underline underline-offset-4 mt-0.5" @click="toggleInvoiceSent(monthBlock.month, home.orderId)" x-text="t('markInvoicedLong')"></button>
+                                        <button type="button" x-show="home.orderId && !isInvoiced(monthBlock.month, home.orderId)" class="p-link" @click="toggleInvoiceSent(monthBlock.month, home.orderId)" x-text="t('markInvoicedLong')"></button>
                                     </span>
                                 </div>
                             </template>
@@ -1348,8 +1351,8 @@
             </div>
 
             <footer class="border-t border-line py-8 px-4 md:px-12 text-center">
-                <p class="text-sm text-muted font-sans font-light">SUKODA Töölaud · <span x-text="t('questions')"></span> <a href="mailto:tere@sukoda.ee" class="text-black">tere@sukoda.ee</a> · <a href="/tingimused" class="hover:text-black" x-text="t('terms')"></a> · <a href="/privaatsus" class="hover:text-black" x-text="t('privacy')"></a></p>
-                <p class="text-xs text-muted/60 font-sans font-light mt-2">© 2026 Epic Ship OÜ · Registrikood 14713548</p>
+                <p class="text-sm text-muted font-sans font-light">SUKODA <span x-text="t('deskWord')"></span> · <span x-text="t('questions')"></span> <a href="mailto:tere@sukoda.ee" class="text-black">tere@sukoda.ee</a> · <a href="/tingimused" class="hover:text-black" x-text="t('terms')"></a> · <a href="/privaatsus" class="hover:text-black" x-text="t('privacy')"></a></p>
+                <p class="text-xs text-muted/60 font-sans font-light mt-2">© 2026 Epic Ship OÜ · <span x-text="t('footReg')"></span></p>
             </footer>
         </div>
     </div>
@@ -1366,6 +1369,7 @@
             // ---- shell, nav, login ----
             deskWord: { et: 'Töölaud', en: 'Desk' },
             langLabel: { et: 'Keel', en: 'Language' },
+            footReg: { et: 'Registrikood 14713548', en: 'Registry code 14713548' },
             loginTitle: { et: 'Sisene töölauale', en: 'Sign in to the desk' },
             loginLead: { et: 'Kirjuta oma e-post. Saadame sulle sisenemislingi.', en: 'Enter your e-mail. We send you a sign-in link.' },
             sendLink: { et: 'Saada link', en: 'Send the link' },
@@ -1894,7 +1898,7 @@
             authenticated: false,
             loading: true,
             loginEmail: '', loginSending: false, loginSent: false, loginPortal: false, loginError: '',
-            signupCodeMode: false, signupCode: '',
+            signupCodeMode: false, signupCode: '', langOpen: false,
             globalError: '', toast: '', refreshing: false,
 
             provider: null, customers: [], bookings: [], requests: [], invoice: { months: [] }, catalogue: [], florists: [], maintenanceCatalogue: [],
@@ -2101,7 +2105,7 @@
                         } else {
                             this.loginSent = true;
                         }
-                    } else this.loginError = this.errText(r, this.t('signupFailed'));
+                    } else this.loginError = this.failText(res, r, this.t('signupFailed'));
                 } catch { this.loginError = this.t('netFail'); } finally { this.loginSending = false; }
             },
             async verifySignupCode() {
@@ -2116,7 +2120,7 @@
                     });
                     const r = await res.json().catch(() => ({}));
                     if (!res.ok || !r.token) {
-                        this.loginError = this.errText(r, this.t('codeWrong'));
+                        this.loginError = this.failText(res, r, this.t('codeWrong'));
                         return;
                     }
                     this.token = r.token;
@@ -2174,7 +2178,7 @@
                         const d = await res.json().catch(() => ({})); this.loginPortal = !!d.portal; this.loginSent = true;
                         // The plan picked on the landing page follows an existing provider through the login link.
                         try { if (this.signupPlan) localStorage.setItem('sukoda_signup_step', JSON.stringify({ email: this.loginEmail.trim().toLowerCase(), pricing: false, plan: this.signupPlan })); } catch { /* the plan is picked on Konto instead */ }
-                    } else this.loginError = this.t('linkFailed');
+                    } else this.loginError = res.status === 429 ? this.t('errMany') : this.t('linkFailed');
                 } catch { this.loginError = this.t('netFail'); } finally { this.loginSending = false; }
             },
 
@@ -2733,6 +2737,12 @@
             backToHomes() {
                 this.activeTab = 'customers';
                 this.$nextTick(() => requestAnimationFrame(() => document.getElementById('homes-invite-link')?.focus()));
+            },
+            langName() { return (this.langs.find((l) => l.code === this.lang) || this.langs[0]).name; },
+            // The rows open on the last line of the entry screen, where the sticky action bar covers them on a phone: scroll them above it
+            toggleEntryLang() {
+                this.langOpen = !this.langOpen;
+                if (this.langOpen) this.$nextTick(() => requestAnimationFrame(() => window.scrollTo({ top: document.documentElement.scrollHeight })));
             },
             setLang(code) {
                 this.lang = (code === 'en' || code === 'ru') ? code : 'et';

@@ -6,6 +6,7 @@ export const haldusRu = {
   // ---- shell, nav, login ----
   deskWord: 'Рабочий стол',
   langLabel: 'Язык',
+  footReg: 'Регистрационный код 14713548',
   loginTitle: 'Войти в рабочий стол',
   loginLead: 'Укажите свою эл. почту. Мы отправим ссылку для входа.',
   sendLink: 'Отправить ссылку',

@@ -176,6 +176,61 @@ test('the Konto plan row says a failed payment, else the plan and the homes with
   assert.match(html, /<span x-text="planRowText\(\)"><\/span>/);
 });
 
+test('the three sign-in requests say errMany on a 429 and their own sentence otherwise', async () => {
+  const realFetch = globalThis.fetch;
+  const entry = (extra) => desk({ loginEmail: 'mari@example.com', loginSending: false, loginError: '', loginSent: false, signupPlan: '', signupCode: '123456', signupForm: { name: 'Mari', email: 'mari@example.com', services: [] }, ...extra });
+  const calls = [];
+  const run = async (answer) => {
+    globalThis.fetch = async (url, init) => { calls.push([url, JSON.parse(init.body)]); return answer; };
+    const out = [];
+    for (const name of ['sendMagicLink', 'signup', 'verifySignupCode']) {
+      const d = entry();
+      await deskMethod(name).call(d);
+      out.push(d.loginError); assert.equal(d.loginSending, false, name);
+    }
+    return out;
+  };
+  try {
+    assert.deepEqual(await run({ ok: false, status: 429, json: async () => ({ error: 'Too many requests. Please try again later.' }) }), [T.errMany.et, T.errMany.et, T.errMany.et]);
+    assert.deepEqual(await run({ ok: false, status: 500, json: async () => ({}) }), [T.linkFailed.et, T.signupFailed.et, T.codeWrong.et]);
+    // A sentence of the server still wins where the form showed it before
+    // The link form keeps its own sentence; the other two show the server's, as before
+    assert.deepEqual(await run({ ok: false, status: 400, json: async () => ({ error: { et: 'Kood on aegunud', en: 'x', ru: 'y' } }) }), [T.linkFailed.et, 'Kood on aegunud', 'Kood on aegunud']);
+    assert.deepEqual(calls.slice(0, 3).map((c) => c[0]), ['/api/haldus/magic-link', '/api/haldus/signup', '/api/haldus/login/verify']);
+    assert.deepEqual(calls[2][1], { email: 'mari@example.com', code: '123456', app: 'desk' });
+  } finally { globalThis.fetch = realFetch; }
+});
+
+test('the entry screen has one language control that names the language and opens the three; the wide header has none', () => {
+  const entry = html.slice(html.indexOf('LOGIN ═'), html.indexOf('APP ═'));
+  const app = html.slice(html.indexOf('APP ═'), html.indexOf('const COPY = {'));
+  assert.equal(entry.match(/class="p-lang"/g).length, 1);
+  assert.match(entry, /class="p-lang" x-ref="langBtn" @click="toggleEntryLang\(\)" :aria-expanded="langOpen" aria-controls="entry-langs" :aria-label="t\('langLabel'\) \+ ': ' \+ langName\(\)"/);
+  // Choosing a language closes the rows and gives the focus back to the control
+  assert.match(entry, /id="entry-langs" x-show="langOpen" x-cloak[\s\S]*?<template x-for="l in langs"[\s\S]*?class="p-row" :lang="l\.code" :aria-pressed="lang === l\.code" @click="setLang\(l\.code\); langOpen = false; \$refs\.langBtn\.focus\(\)"/);
+  assert.match(html, /signupCode: '', langOpen: false,/);
+  // Signed out, a language choice stays on this device
+  assert.match(html, /if \(this\.authenticated && this\.token\) \{\s*this\.api\('\/api\/haldus\/profile'/);
+  assert.equal(entry.match(/setLang\(/g).length, 1, 'no second set of language buttons on the entry screen');
+  // Inside the desk the language is the Konto row
+  assert.equal(app.match(/setLang\(/g).length, 1);
+  assert.doesNotMatch(app.slice(0, app.indexOf('</nav>')), /setLang|>ET<|>EN<|>RU</);
+  const d = desk({ langs: vm.runInNewContext('(' + html.match(/^ {12}langs: (\[.*\]),$/m)[1] + ')') });
+  d.langName = deskMethod('langName');
+  // On a phone the opened rows are scrolled above the sticky action bar
+  const scrolls = [];
+  const env = { window: globalThis.window, document: globalThis.document, raf: globalThis.requestAnimationFrame };
+  globalThis.window = { scrollTo: (o) => scrolls.push(o.top) }; globalThis.document = { documentElement: { scrollHeight: 900 } }; globalThis.requestAnimationFrame = (f) => f();
+  try {
+    const e = desk({ langOpen: false, $nextTick: (f) => f() });
+    e.toggleEntryLang = deskMethod('toggleEntryLang');
+    e.toggleEntryLang(); assert.deepEqual([e.langOpen, scrolls], [true, [900]]);
+    e.toggleEntryLang(); assert.deepEqual([e.langOpen, scrolls], [false, [900]]);
+  } finally { globalThis.window = env.window; globalThis.document = env.document; globalThis.requestAnimationFrame = env.raf; }
+  assert.deepEqual(['et', 'en', 'ru', 'xx'].map((l) => { d.lang = l; return d.langName(); }), ['Eesti', 'English', 'Русский', 'Eesti'], 'a language is named in itself');
+  assert.doesNotMatch(html.slice(0, html.indexOf('const COPY = {')), /underline underline-offset-4|tracking-\[0\.08em\]|Registrikood|SUKODA Töölaud/);
+});
+
 test('a rate-limited desk says errMany, also where okJson is not used', async () => {
   // Decision 9: the limiter answers in English (functions/lib/config.js), which errText leaves out
   const limited = { ok: false, status: 429, json: async () => ({ error: 'Too many requests. Please try again later.' }) };

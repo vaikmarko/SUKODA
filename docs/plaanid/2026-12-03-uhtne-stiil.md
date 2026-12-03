@@ -414,7 +414,7 @@ Kolm osa, iga osa on oma commit; pushi ja deploy küsin pärast iga osa.
 
 1. **Kodud, Kutselink ja „Lisa klient“.** ✅ Ehitatud 3.12.2026. Plaan allpool.
 2. **Kliendi kaart** ✅ Ehitatud 3.12.2026. Alamekraanina: „‹ Kodud“, read nagu kujunduses `TegijaKodu.html`; Graafik, Lilled, Kodu rütm, Eemalolek, Teavituste saajad ja Märkmed on read, mis avavad oma vormiekraani. Midagi ei kao ja päringud ei muutu. Siia tulevad eemaloleku vead kolmes keeles ja ülejäänud `e.message` kohad.
-3. **Sisenemine**: vorm saadab endiselt lingi; reegli klassid, üks keelevalik, 429 korral `errMany`, laiekraani päise keelenupud kaovad. Koodiga sisenemine on eraldi töö.
+3. **Sisenemine** ✅ Ehitatud 3.12.2026. Vorm saadab endiselt lingi; reegli klassid, üks keelevalik, 429 korral `errMany`, laiekraani päise keelenupud kaovad. Koodiga sisenemine on eraldi töö.
 
 ### Lõigu 2c otsused (Marko 3.12.2026)
 - **Kliendi kaart:** alamekraan, kõik jääb alles.
@@ -545,6 +545,42 @@ Lahti jäi: eemaloleku teade ütleb ka nulli korral „0 visiiti tühistatud“ 
 
 #### Failid
 `haldus.html`, `assets/js/haldus-ru.js`, `assets/css/main.css` (neli muutjat), `functions/haldus.js` (üks rida), `functions/test/haldus-konto.test.js`, `functions/test/ui-words.test.js`, `scripts/ui-lint.baseline.json` (lint kirjutab ise). `PLATVORMIPLAAN_2026.md`: EI OLE VAJA.
+
+### Osa 3: sisenemine
+
+#### TL;DR
+🎯 Töölaua sisenemise ekraanil on üks keelevalik ja liiga paljude katsete korral selge teade.
+Selle pärast ei pea koduhoidja enam arvama, miks link ei tulnud: kui ta proovis liiga palju kordi, ütleb ekraan seda ja mitte „Kontrolli e-posti“.
+Mis puudus: sisenemise all oli kolm keelenuppu reas ja laia ekraani päises veel kolm; 429-vastus näitas tavalist veateadet; kaks linki ja päise logo olid käsitsi kujundatud.
+Mida teen: üks nupp „🌐 Eesti“, mis avab kolm keelt ridadena; päisest kaovad keelenupud (keel on Konto rida); kolm sisenemise päringut ütlevad 429 korral „Liiga palju katseid…“; lingid ja logo saavad ühised klassid; jaluse kaks eestikeelset juppi lähevad sõnastikku.
+Visuaalne mõju: sisenemise all on üks keelenupp kolme asemel; laia ekraani päises on ainult „Uuenda“ ja konto nupp.
+Mida testida: ava /haldus?alusta, vajuta „Mul on juba ligipääs. Logi sisse“, siis „Eesti“ ja vali English: ekraan läheb inglise keelde ja valik sulgub. (Ilma lingita /haldus viib välja logitud inimese äpi kestale /too, mis on lõigu 4 töö.)
+
+#### Mis muutub
+- Sisenemine (`haldus.html` LOGIN plokk): keelenupp `.p-lang` (uus klass failis `main.css`, kujundusest `Sisene.html`: gloobus ja keele nimi, 44 px) avab `.p-rows` kolme reaga nagu Konto keelevalik; valik sulgeb ridu. Ekraanilugejale „Keel: Eesti“. Olek `langOpen`, abifunktsioon `langName()`.
+- Vorm saadab endiselt lingi; sammud ja päringud ei muutu. Koodiga sisenemine on eraldi töö.
+- `sendMagicLink`, `signup`, `verifySignupCode`: 429 korral `errMany`; muidu sama lause mis enne.
+- „Uus siin? Ava oma töölaud“ on `.p-link`, „tere@sukoda.ee“ lause sees `.p-text-link`; kuu väljavõtte „Märgi arve saadetuks“ on `.p-link`. Laia ekraani logo on `.w-logo`.
+- Laia ekraani päisest kaovad ET, EN ja RU.
+- Jalus: „Töölaud“ tuleb võtmest `deskWord`, uus võti `footReg` („Registrikood 14713548“ / „Registry code 14713548“ / «Регистрационный код 14713548», sama mis avalehel).
+- `npm run lint:ui`: `haldus.html` on kõigis loendurites null.
+
+#### Testid
+`haldus-konto.test.js`: kolm sisenemise päringut ütlevad 429 korral `errMany`, 500 korral oma lause ja serveri lause jääb peale; sisenemisel on täpselt üks keelenupp, mis avab kolm rida, ja päises ei ole ühtegi; keele nimi on alati oma keeles; märgistuses ei ole käsitsi linki, käsitsi logo ega eestikeelset jalust.
+
+#### Osa 3 otsused (Claude 3.12.2026, Marko vaatab lõpus üle)
+1. Keelevalik avaneb sama ekraani sees ridadena, mitte eraldi ekraanina nagu kujunduse joonisel: üks samm vähem ja tagasinuppu pole vaja.
+2. Jaluse registrikoodi rida on inglise ja vene keeles sama mis avalehel.
+3. Telefonis kerib leht keeleridade avamisel lõppu, et read jääksid nupuriba kohale. Teine võimalus oleks tõsta keelenupp e-posti välja alla nagu joonisel.
+4. Pärast keele valimist läheb fookus tagasi keelenupule.
+
+#### Osa 3 ülevaatus (3.12.2026)
+Ülevaataja leidis kaks viga (keeleread jäid telefonis nupuriba alla; fookus kadus pärast keele valimist) ja viis testide auku; kõik on parandatud. Lahti jäi:
+- Vene keeles jääb kuu väljavõtte real nimele 375 px laiuse juures 49 px, sest „Märgi arve saadetuks“ on nüüd ühise lingi suuruses. Midagi ei lõigata ära. Kas link läheb nime alla omaette reale, on Marko otsus.
+- Äpi kest `/too` näitab veel kolme keelenuppu ja ei tunne 429 vastust: lõik 4.
+
+#### Failid
+`haldus.html`, `assets/js/haldus-ru.js`, `assets/css/main.css` (`.p-lang`), `functions/test/haldus-konto.test.js`, `scripts/ui-lint.baseline.json`. Serverit ei muudeta. `PLATVORMIPLAAN_2026.md`: EI OLE VAJA.
 
 ## Otsused
 
