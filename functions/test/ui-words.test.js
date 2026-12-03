@@ -64,7 +64,7 @@ const WORDS = [
   { word: ['Kinnita', 'Confirm', 'Подтвердить'], desk: ['confirmShort', 'confirmNotify'], resident: ['confirmWord'] },
   { word: ['Sobib', 'That works', 'Подходит'], desk: [], resident: ['proposalFits'] },
   { word: ['Paku teist aega', 'Suggest another time', 'Предложить другое время'], desk: ['proposeTime', 'proposeTitle'], resident: ['proposalOther'] },
-  { word: ['Muuda', 'Edit', 'Изменить'], desk: ['edit'], resident: ['edit'] },
+  { word: ['Muuda', 'Edit', 'Изменить'], desk: [], resident: ['edit'] },
   { word: ['Lisa', 'Add', 'Добавить'], desk: ['add', 'addRow'], resident: ['addShort', 'telliOff'] },
   { word: ['Eemalda', 'Remove', 'Удалить'], desk: ['remove'], resident: ['docRemove'] },
   { word: ['Kustuta lõplikult', 'Delete for good', 'Удалить окончательно'], desk: ['deleteGo'], resident: ['deleteGo'] },
@@ -139,7 +139,7 @@ test('the working time button says „Salvesta“ and „Salvestan…“, the sa
 test('only the screens not yet moved to the rule name the saved object or say „Paku uus“', () => {
   // The client card (slice 2) and the resident's suggestion sheet (slice 3) still differ from „Salvesta“,
   // „Salvestatud“ and „Paku teist aega“. The list may only shrink: a new entry is a decision, not a habit.
-  const LEFT = ['desk contactsSaved', 'desk notesSaved', 'desk saveContacts', 'desk saveNotes', 'desk saveSchedule', 'resident proposeTitle', 'resident suggestDay'];
+  const LEFT = ['resident proposeTitle', 'resident suggestDay'];
   const found = [];
   for (const [app, look] of [['desk', deskWords()], ['resident', residentWords()]]) {
     for (const k of look.keys) if (/^Salvesta (?!siiski)|on salvestatud\.$|^Paku uus/.test(look(k).et || '')) found.push(`${app} ${k}`);

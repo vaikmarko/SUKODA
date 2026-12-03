@@ -489,7 +489,9 @@ test('the quiet save at sign-up keeps the own service in the form when the save 
 
 test('a home\'s away error stays an Estonian string for the resident app, the desk gets all three languages', () => {
   const src = read('functions/haldus.js');
-  assert.match(src, /async function addAwayPeriod\([^)]*\) \{\n +const s = core\.sanitizeAwayPeriod\([^\n]+\n(?: +\/\/[^\n]*\n)* +if \(s\.error\) return \{ error: s\.error\.et, status: 400 \};/);
+  assert.match(src, /async function addAwayPeriod\([^)]*\) \{\n +const s = core\.sanitizeAwayPeriod\([^\n]+\n(?: +\/\/[^\n]*\n)* +if \(s\.error\) return \{ error: by === 'provider' \? s\.error : s\.error\.et, status: 400 \};/);
+  // The card's handler hands the answer on as it is, and only that handler says 'provider'
+  assert.match(src, /addAwayPeriod\(\{ orderRef: acc\.ref, order: acc\.order, input: b, provider, by: 'provider' \}\);\n +if \(r\.error\) return res\.status\(r\.status \|\| 400\)\.json\(\{ error: r\.error \}\);/);
   assert.match(src, /async function applyProviderAway\([^)]*\) \{\n +const s = core\.sanitizeAwayPeriod\([^\n]+\n +if \(s\.error\) return \{ error: s\.error, status: 400 \};/);
   // minu.html shows data.error as it comes; when it reads { et, en, ru } (slice 3) this line and the .et above go together
   assert.match(read('minu.html'), /this\.awayError = data\.error \|\| this\.t\('awaySaveFail'\)/);
@@ -697,7 +699,7 @@ test('a form screen stays open while it saves, closes after a saved visit, and i
   const card = html.indexOf('x-show="detail.open"');
   assert.ok(form > 0 && form < card);
   assert.match(html.slice(form, form + 700), /@keydown\.escape\.window="if \(visitModal\.open\) \{ \$event\.preventDefault\(\); closeForm\('visitModal'\); \}"/);
-  assert.match(html.slice(card, card + 400), /@keydown\.escape\.window="if \(!\$event\.defaultPrevented && !msgModal\.open\) detail\.open = false"/);
+  assert.match(html.slice(card, card + 400), /@keydown\.escape\.window="if \(!\$event\.defaultPrevented && !msgModal\.open && detail\.open\) detailBack\(\)"/);
   const realT = globalThis.T;
   globalThis.T = () => ({ tallinnDateTimeToIso: (date, time) => `${date}T${time}:00Z` });
   try {
@@ -790,11 +792,11 @@ test('a home\'s row says the next visit, else the rhythm, and keeps the away per
     globalThis.T = () => time;
     d.homeWhen = deskMethod('homeWhen');
     d.roleLabel = () => 'Aknapesu';
-    d.awayLabel = (c) => (c.away ? 'Eemal kuni 12. dets' : '');
+    d.awayLabel = (c) => (c.away ? 'Eemal 10. detsember – 12. detsember' : '');
     d.nextVisitFor = (id) => (id === 'next' ? { scheduledAt: '2026-12-04T08:00:00Z' } : null);
     const home = (o) => ({ id: 'x', role: 'cleaning', status: 'paid', ...o });
     assert.equal(d.homeWhen(home({ id: 'next' })), 'Homme 10:00');
-    assert.equal(d.homeWhen(home({ id: 'next', away: true })), 'Homme 10:00 · Eemal kuni 12. dets');
+    assert.equal(d.homeWhen(home({ id: 'next', away: true })), 'Homme 10:00 · Eemal 10. detsember – 12. detsember');
     assert.equal(d.homeWhen(home({ id: 'next', role: 'windows' })), 'Aknapesu · homme 10:00');
     // No visit in the loaded range is not a missing schedule
     assert.equal(d.homeWhen(home({ schedule: { frequency: 'biweekly' } })), T.schedTwo.et);
@@ -830,4 +832,329 @@ test('the invite link lives under Kodud: its own screen, one link to it, nothing
 
 test('the notifications offer shows on the three main tabs only, never above a sub-screen\'s back link', () => {
   assert.match(html, /<section id="push-offer" hidden x-show="\['today', 'requests', 'customers'\]\.includes\(activeTab\)"/);
+});
+
+/* ── Slice 2c part 2: the client card as a sub-screen with form screens ── */
+
+// The page keeps the element that opened the card in a module variable
+globalThis.detailOpener = null;
+const cardDesk = (extra = {}) => {
+  const d = desk({
+    todayStr: '2030-01-01', florists: [], provider: {}, rowKey: () => 'k', range: {}, loads: 0, async loadData() { this.loads++; }, $nextTick() {},
+    detail: { open: true, view: '', saving: false, error: 'old', customer: { id: 'o1', name: 'Mari', email: 'mari@example.com', providerNotes: 'võti mati all', contacts: [{ name: 'Jaan', email: 'jaan@example.com', notify: true }], schedule: { frequency: 'weekly', anchorDate: '2030-01-08', time: '09:00', durationMin: 120, price: '65 €' } } },
+    ...extra,
+  });
+  for (const name of ['openDetailView', 'closeDetailView', 'leaveDetailView', 'focusShown', 'detailBack']) d[name] = deskMethod(name);
+  return d;
+};
+
+test('a part of the client card opens from what is saved and a draft left behind is dropped', () => {
+  const d = cardDesk();
+  d.openDetailView('notes');
+  assert.deepEqual([d.detail.view, d.detail.notes, d.detail.error], ['notes', 'võti mati all', '']);
+  d.detail.notes = 'pooleli mustand';
+  d.closeDetailView();
+  d.openDetailView('notes');
+  assert.equal(d.detail.notes, 'võti mati all');
+  d.openDetailView('contacts');
+  assert.deepEqual(d.detail.contactsForm, [{ _k: 'k', name: 'Jaan', email: 'jaan@example.com', notify: true }]);
+  d.openDetailView('schedule');
+  assert.deepEqual(d.detail.scheduleForm, { active: true, frequency: 'weekly', anchorDate: '2030-01-08', time: '09:00', durationMin: 120, price: '65 €' });
+});
+
+test('back, Escape and a click outside go one step: form screen to card, card to Kodud, and nowhere while saving', () => {
+  const d = cardDesk();
+  d.openDetailView('away');
+  d.detailBack();
+  assert.deepEqual([d.detail.view, d.detail.open], ['', true]);
+  d.detailBack();
+  assert.equal(d.detail.open, false);
+  const busy = cardDesk();
+  busy.openDetailView('notes'); busy.detail.saving = true;
+  busy.detailBack();
+  assert.deepEqual([busy.detail.view, busy.detail.open], ['notes', true]);
+});
+
+test('the card\'s forms send what they sent before, say „Salvestatud“ and keep a failure on the form', async () => {
+  const sent = [];
+  const good = cardDesk({ async api(path, o) { sent.push([path, JSON.parse(o.body)]); return ok({ created: [], flowers: { auto: false } }); } });
+  good.openDetailView('notes'); good.detail.notes = 'uus';
+  await deskMethod('saveNotes').call(good);
+  good.openDetailView('contacts'); good.detail.contactsForm.push({ _k: 'x', name: '', email: '', notify: true });
+  await deskMethod('saveContacts').call(good);
+  good.openDetailView('schedule');
+  await deskMethod('saveSchedule').call(good);
+  assert.deepEqual(sent, [
+    ['/api/haldus/customers/update', { orderId: 'o1', providerNotes: 'uus' }],
+    ['/api/haldus/customers/update', { orderId: 'o1', contacts: [{ name: 'Jaan', email: 'jaan@example.com', notify: true }] }],
+    ['/api/haldus/schedule', { orderId: 'o1', schedule: { active: true, frequency: 'weekly', anchorDate: '2030-01-08', time: '09:00', durationMin: 120, price: '65 €' }, notify: true }],
+  ]);
+  assert.deepEqual([good.toasts.slice(0, 2), good.detail.view, good.loads], [[T.saved.et, T.saved.et], '', 3]);
+  const lost = cardDesk({ async api() { throw new TypeError('Load failed'); } });
+  lost.openDetailView('notes');
+  await deskMethod('saveNotes').call(lost);
+  assert.deepEqual([lost.detail.error, lost.detail.view, lost.detail.saving, lost.toasts], [T.netFail.et, 'notes', false, []]);
+});
+
+test('a form screen of the card hands focus over: to its title when it opens, to its row after back and after a save', async () => {
+  const focused = [];
+  globalThis.document = { getElementById: (id) => ({ focus: () => focused.push(id) }) };
+  globalThis.requestAnimationFrame = (f) => f();
+  try {
+    const d = cardDesk({ $nextTick(f) { f(); }, async api() { return ok({}); } });
+    d.openDetailView('away');
+    d.closeDetailView();
+    d.openDetailView('notes');
+    await deskMethod('saveNotes').call(d);
+    // Adding a period greys the button that had focus: the screen's title takes it
+    d.openDetailView('away'); d.detail.awayForm.from = '2030-02-01';
+    await deskMethod('addCustomerAway').call(d);
+    assert.deepEqual(focused, ['detail-view-away', 'detail-row-away', 'detail-view-notes', 'detail-row-notes', 'detail-view-away', 'detail-view-away']);
+    assert.deepEqual(d.detail.awayForm, { from: '', to: '', note: '' });
+  } finally {
+    delete globalThis.document;
+    delete globalThis.requestAnimationFrame;
+  }
+});
+
+test('while a save runs the card stays open and a form screen\'s back link goes nowhere', () => {
+  const onCard = cardDesk(); onCard.detail.saving = true;
+  onCard.detailBack();
+  assert.equal(onCard.detail.open, true, 'the card stays open while a save or the end of a partnership runs');
+  const busy = cardDesk(); busy.openDetailView('notes'); busy.detail.saving = true;
+  busy.closeDetailView();
+  assert.equal(busy.detail.view, 'notes', 'the form screen\'s back link goes nowhere mid-save');
+});
+
+test('every form screen of the card opens from what is saved, switched off where nothing is', () => {
+  const realT = globalThis.T;
+  globalThis.T = () => ({ shiftDateString: (day, n) => `${day}+${n}` });
+  try {
+    const d = cardDesk();
+    d.detail.customer.flowers = { auto: true, floristId: 'f9', leadDays: 1, note: 'valged', budget: '25 €' };
+    d.openDetailView('contacts'); d.detail.contactsForm[0].name = 'mustand'; d.closeDetailView(); d.openDetailView('contacts');
+    assert.equal(d.detail.contactsForm[0].name, 'Jaan', 'contacts draft dropped');
+    d.openDetailView('schedule'); d.detail.scheduleForm.time = '15:00'; d.closeDetailView(); d.openDetailView('schedule');
+    assert.equal(d.detail.scheduleForm.time, '09:00', 'schedule draft dropped');
+    d.openDetailView('away'); d.detail.awayForm.from = '2030-02-01'; d.closeDetailView(); d.openDetailView('away');
+    assert.deepEqual(d.detail.awayForm, { from: '', to: '', note: '' }, 'away draft dropped');
+    d.openDetailView('flowers');
+    assert.deepEqual(d.detail.flowersForm, { auto: true, floristId: 'f9', leadDays: 1, note: 'valged', budget: '25 €' }, 'flowers from the saved order');
+    delete d.detail.customer.schedule;
+    d.openDetailView('schedule');
+    assert.deepEqual(d.detail.scheduleForm, { active: false, frequency: 'biweekly', anchorDate: '2030-01-01+7', time: '10:00', durationMin: 180, price: '' }, 'a home without a schedule opens switched off, the defaults wait behind the tick');
+    delete d.detail.customer.flowers;
+    d.openDetailView('flowers');
+    assert.equal(d.detail.flowersForm.auto, false, 'a home without flowers opens unticked: one „Salvesta“ must not start orders to the shop');
+    d.openDetailView('rhythm'); d.detail.maintForm.name = 'pooleli rida'; d.closeDetailView(); d.openDetailView('rhythm');
+    assert.deepEqual(d.detail.maintForm, { name: '', intervalMonths: 6 }, 'rhythm draft dropped');
+  } finally { globalThis.T = realT; }
+});
+
+test('flowers and away send what they sent before; a failed save stays on its form', async () => {
+  const focused = [];
+  globalThis.document = { getElementById: (id) => ({ focus: () => focused.push(id) }) };
+  globalThis.requestAnimationFrame = (f) => f();
+  const realConfirm = globalThis.confirm; globalThis.confirm = () => true;
+  try {
+    const sent = [];
+    const d = cardDesk({ $nextTick(f) { f(); }, async api(path, o) { sent.push([path, JSON.parse(o.body)]); return ok({ flowers: { auto: true }, floristName: 'Lill', cancelled: [], restored: 0 }); } });
+    d.detail.customer.flowers = { auto: true, floristId: 'f9', leadDays: 1, note: 'valged', budget: '25 €' };
+    d.openDetailView('flowers');
+    await deskMethod('saveFlowers').call(d);
+    assert.equal(d.detail.view, '', 'a saved flowers form goes back to the card');
+    d.openDetailView('away'); Object.assign(d.detail.awayForm, { from: '2030-02-01', note: 'reis' });
+    await deskMethod('addCustomerAway').call(d);
+    focused.length = 0;
+    await deskMethod('removeCustomerAway').call(d, { id: 'p1' });
+    assert.deepEqual(sent, [
+      ['/api/haldus/customers/flowers', { orderId: 'o1', auto: true, floristId: 'f9', leadDays: 1, note: 'valged', budget: '25 €' }],
+      ['/api/haldus/customers/away', { orderId: 'o1', from: '2030-02-01', to: '2030-02-01', note: 'reis' }],
+      ['/api/haldus/customers/away/remove', { orderId: 'o1', periodId: 'p1' }],
+    ], 'bodies');
+    assert.deepEqual(focused, ['detail-view-away'], 'the title takes focus after a period is removed');
+    d.detailBack(); d.openDetailView('contacts');
+    await deskMethod('saveContacts').call(d);
+    assert.equal(d.detail.view, '', 'a saved contacts form goes back to the card');
+    for (const save of ['saveContacts', 'saveSchedule', 'saveFlowers']) {
+      const lost = cardDesk({ async api() { throw new TypeError('Load failed'); } });
+      lost.detail.customer.flowers = { auto: true, floristId: 'f9' };
+      lost.openDetailView(save.slice(4).toLowerCase());
+      await deskMethod(save).call(lost);
+      assert.deepEqual([lost.detail.error, lost.detail.view, lost.toasts], [T.netFail.et, save.slice(4).toLowerCase(), []], '' + save);
+    }
+  } finally { delete globalThis.document; delete globalThis.requestAnimationFrame; globalThis.confirm = realConfirm; }
+});
+
+test('the card takes focus on its title and gives it back to the Kodud row', () => {
+  const focused = [];
+  globalThis.document = { activeElement: { isConnected: true, getClientRects: () => [1], focus: () => focused.push('opener') }, getElementById: (id) => ({ focus: () => focused.push(id) }) };
+  globalThis.requestAnimationFrame = (f) => f();
+  try {
+    const d = cardDesk({ $nextTick(f) { f(); } });
+    deskMethod('openCustomerDetail').call(d, { id: 'o2', name: 'Jüri', providerNotes: '' });
+    assert.deepEqual([d.detail.open, d.detail.view, d.detail.customer.id], [true, '', 'o2']);
+    d.detailBack();
+    assert.deepEqual([focused, d.detail.open], [['detail-title', 'opener'], false]);
+  } finally { delete globalThis.document; delete globalThis.requestAnimationFrame; globalThis.detailOpener = null; }
+});
+
+test('the card writes its dates long and its row lines from the saved home', async () => {
+  const realT = globalThis.T;
+  try {
+    const { d, time } = await dateDesk('et', '2026-12-03');
+    globalThis.T = () => time;
+    globalThis.WEEKDAYS = ['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'];
+    d.todayStr = '2026-12-03'; d.euroLabel = (c) => c / 100 + ' €'; d.maintName = (it) => it.name;
+    for (const name of ['listDate', 'invoiceLine', 'maintDueLabel', 'awayLine', 'contactsLine', 'rhythmLine', 'schedulePreview']) d[name] = deskMethod(name);
+    assert.deepEqual([d.listDate('2026-12-02'), d.listDate('2025-03-14'), d.listDate('')], ['2. detsember', '14. märts 2025', ''], 'listDate');
+    assert.equal(d.invoiceLine({ at: '2026-12-02T10:00:00Z', name: 'Koristus', cents: 6500 }), '2. detsember · Koristus · 65 €', 'invoiceLine');
+    assert.equal(d.maintDueLabel({ nextDueAt: '2027-03-01', state: 'ok' }), 'Järgmine 1. märts 2027', 'maintDueLabel');
+    assert.equal(d.awayLine({ awayPeriods: [{ from: '2027-03-01', to: '2027-03-01' }, { from: '2027-04-02', to: '2027-04-09' }] }), '1. märts 2027, 2. aprill 2027 – 9. aprill 2027', 'awayLine');
+    assert.equal(d.awayLine({}), T.noAway.et);
+    assert.equal(d.contactsLine({ email: 'mari@example.com', contacts: [{ name: 'Jaan', email: 'j@example.com' }, { name: 'Mati', notify: false }, { email: 'a@example.com' }] }), 'mari@example.com, Jaan, a@example.com', 'contactsLine');
+    assert.equal(d.rhythmLine({ maintenance: [{ name: 'Filtrid' }, { name: 'Aknad' }] }), 'Filtrid, Aknad', 'rhythmLine');
+    d.florists = [{ id: 'f', name: 'Lill' }]; d.provider = {}; d.flowersLabel = deskMethod('flowersLabel');
+    assert.equal(d.flowersLabel({ flowers: { auto: true, floristId: 'f', leadDays: 1 } }), 'Jah · Lill · tellimus 1 päev enne visiiti · sa tood lilled kaasa');
+    assert.equal(d.flowersLabel({ flowers: { auto: true, floristId: 'f', budget: '35 €' } }), 'Jah · Lill · 35 € · tellimus 2 päeva enne visiiti · sa tood lilled kaasa');
+    assert.equal(d.schedulePreview({ active: true, frequency: 'weekly', anchorDate: '2026-12-10', time: '09:00' }), 'Igal neljapäeval kell 09:00, esimene visiit 10. detsember. Ajad tekivad 45 päeva ette.', 'schedulePreview');
+  } finally { globalThis.T = realT; delete globalThis.WEEKDAYS; }
+});
+
+test('each row opens its own screen, and each screen has its own title, back link, error line and „Salvesta“', () => {
+  const at = html.indexOf('x-show="detail.open"');
+  const card = html.slice(at, html.indexOf('CONFIRM REQUEST FORM', at));
+  assert.match(html.slice(at, at + 400), /@click\.self="detailBack\(\)"/, 'a click outside goes one step');
+  for (const view of ['schedule', 'flowers', 'rhythm', 'away', 'contacts', 'notes']) {
+    assert.match(card, new RegExp(`id="detail-row-${view}"[^>]* @click="openDetailView\\('${view}'\\)"`), '' + view + ' row opens its own view');
+    const from = card.indexOf(`x-show="detail.view === '${view}'"`);
+    const next = card.indexOf('x-show="detail.view ===', from + 1);
+    const screen = card.slice(from, next < 0 ? undefined : next);
+    assert.ok(screen.includes(`id="detail-view-${view}" tabindex="-1"`), '' + view + ' title inside its own screen');
+    assert.ok(screen.includes('class="p-back" @click="closeDetailView()" :disabled="detail.saving"'), '' + view + ' back link waits for a save');
+    assert.ok(screen.includes('x-text="detail.error" role="alert"'), '' + view + ' shows the failure');
+  }
+  const SAVES = { schedule: 'saveSchedule', flowers: 'saveFlowers', away: 'addCustomerAway', contacts: 'saveContacts', notes: 'saveNotes' };
+  for (const [view, save] of Object.entries(SAVES)) {
+    const from = card.indexOf(`x-show="detail.view === '${view}'"`);
+    const next = card.indexOf('x-show="detail.view ===', from + 1);
+    const go = card.slice(from, next < 0 ? undefined : next).match(/<button[^\n]*class="p-go is-wide[^\n]*/);
+    assert.ok(go, '' + view + ' has a primary button');
+    const busy = view === 'away' ? "detail.busy === 'away:add'" : 'detail.saving';
+    assert.ok(go[0].includes(`@click="${save}()"`) && go[0].includes(':disabled="detail.saving') && go[0].includes(`x-text="${busy} ? t('savingProfile') : t('save')"`), '' + view + ' button saves, waits and says „Salvesta“ / „Salvestan…“');
+  }
+  assert.deepEqual([T.schedPreviewWeek.et.includes('esimene visiit {from}'), T.schedPreviewTwo.et.includes('esimene visiit {from}')], [true, true], 'P6g');
+});
+
+test('a save shows on the card at once and frees it while the list reloads', async () => {
+  const d = cardDesk({
+    // A reload that never answers: no save may wait for it
+    loadData() { this.loads++; return new Promise(() => {}); },
+    async api(path, o) { const b = JSON.parse(o.body); return ok({ customer: { contacts: b.contacts || [{ name: 'Jaan', email: 'jaan@example.com', notify: true }], providerNotes: 'providerNotes' in b ? b.providerNotes : 'võti mati all' }, schedule: { active: true, frequency: 'weekly', anchorDate: '2030-01-08', time: '15:00', durationMin: 120 }, flowers: { auto: true, leadDays: 2, floristId: 'f9' } }); },
+  });
+  d.openDetailView('notes'); d.detail.notes = 'uus';
+  await deskMethod('saveNotes').call(d);
+  // The reload has not changed the home here: the row and a reopened form still show what was saved
+  d.openDetailView('notes');
+  assert.deepEqual([d.detail.customer.providerNotes, d.detail.notes], ['uus', 'uus']);
+  d.openDetailView('contacts'); d.detail.contactsForm.push({ _k: 'x', name: 'Mati', email: 'mati@example.com', notify: true });
+  await deskMethod('saveContacts').call(d);
+  assert.deepEqual(d.detail.customer.contacts.map((c) => c.name), ['Jaan', 'Mati']);
+  d.openDetailView('schedule'); d.detail.scheduleForm.time = '15:00';
+  await deskMethod('saveSchedule').call(d);
+  assert.equal(d.detail.customer.schedule.time, '15:00');
+  d.openDetailView('flowers'); Object.assign(d.detail.flowersForm, { auto: true, floristId: 'f9', budget: '25 €' });
+  await deskMethod('saveFlowers').call(d);
+  assert.deepEqual([d.detail.customer.flowers.auto, d.detail.customer.flowers.budget], [true, '25 €']);
+  assert.deepEqual([d.detail.saving, d.loads], [false, 4], 'a save ends before its reload does, so its `finally` cannot free a later save');
+});
+
+test('an untouched form of a home without a schedule or flowers posts nothing', async () => {
+  const sent = [];
+  const d = cardDesk({ async api(path) { sent.push(path); return ok({ flowers: { auto: false } }); } });
+  delete d.detail.customer.schedule;
+  const realT = globalThis.T;
+  globalThis.T = () => ({ shiftDateString: (day) => day });
+  try { d.openDetailView('schedule'); } finally { globalThis.T = realT; }
+  await deskMethod('saveSchedule').call(d);
+  d.openDetailView('flowers');
+  await deskMethod('saveFlowers').call(d);
+  // The flowers handler ties the home to a shop on every post, and an empty schedule's toast would speak of a mail
+  assert.deepEqual([sent, d.toasts, d.detail.view, d.detail.saving], [[], [], '', false]);
+  // Switching off what is on is still a save
+  d.detail.customer.flowers = { auto: true, floristId: 'f9' }; d.detail.customer.schedule = { active: true, frequency: 'weekly', anchorDate: '2030-01-08', time: '09:00', durationMin: 120 };
+  d.openDetailView('flowers'); d.detail.flowersForm.auto = false;
+  await deskMethod('saveFlowers').call(d);
+  d.openDetailView('schedule'); d.detail.scheduleForm.active = false;
+  await deskMethod('saveSchedule').call(d);
+  assert.deepEqual(sent, ['/api/haldus/customers/flowers', '/api/haldus/schedule']);
+});
+
+test('on the card only the pressed control says its verb in progress, and a typed rhythm row survives a failed add', async () => {
+  const realConfirm = globalThis.confirm; globalThis.confirm = () => true;
+  try {
+    const seen = [];
+    const d = cardDesk({ customers: [], async api(path) { seen.push([path.split('/').pop(), this.detail.busy]); return ok({ maintenance: [], cancelled: [] }); } });
+    d.openDetailView('rhythm'); d.detail.maintForm.name = 'Kardinad';
+    await deskMethod('maintAction').call(d, { action: 'remove', itemId: 'i1' });
+    await deskMethod('maintAction').call(d, { action: 'update', itemId: 'i2', doneBy: 'home' });
+    await deskMethod('maintAction').call(d, { action: 'add', catalogId: 'windows' });
+    assert.equal(d.detail.maintForm.name, 'Kardinad', 'a chip does not clear the typed row');
+    await deskMethod('maintAction').call(d, { action: 'add', name: 'Kardinad', intervalMonths: 6 });
+    assert.equal(d.detail.maintForm.name, '');
+    d.detail.awayForm = { from: '2030-02-01', to: '', note: '' };
+    await deskMethod('addCustomerAway').call(d);
+    await deskMethod('removeCustomerAway').call(d, { id: 'p1' });
+    assert.deepEqual(seen, [['maintenance', 'remove:i1'], ['maintenance', 'update:i2'], ['maintenance', 'add:windows'], ['maintenance', 'add:own'], ['away', 'away:add'], ['remove', 'away:p1']]);
+    assert.deepEqual([d.detail.busy, d.detail.saving], ['', false]);
+    const lost = cardDesk({ async api() { throw new TypeError('Load failed'); } });
+    lost.detail.maintForm = { name: 'Kardinad', intervalMonths: 6 };
+    await deskMethod('maintAction').call(lost, { action: 'add', name: 'Kardinad', intervalMonths: 6 });
+    assert.deepEqual([lost.detail.maintForm.name, lost.detail.error, lost.detail.busy], ['Kardinad', T.netFail.et, '']);
+  } finally { globalThis.confirm = realConfirm; }
+  const at = html.indexOf('x-show="detail.open"');
+  const card = html.slice(at, html.indexOf('CONFIRM REQUEST FORM', at));
+  for (const say of ["detail.busy === 'update:' + it.id ? t('savingProfile') :", "detail.busy === 'away:' + p.id ? t('removing') : t('remove')", "detail.busy === 'remove:' + it.id ? t('removing') : t('remove')", "detail.busy === 'done:' + it.id ? t('saving') : t('doneToday')", "detail.busy === 'add:own' ? t('adding') : t('add')", "detail.busy === 'add:' + m.id ? t('adding') :"]) assert.ok(card.includes(say), say);
+  const dead = (card.match(/class="[^"]*"/g) || []).filter((c) => /\bp-(?:line|chip|field|area)\b/.test(c) && /(?:^|[\s"])(?:items-start|cursor-default|text-muted|mt-\d)/.test(c));
+  assert.deepEqual(dead, [], 'a utility loses to these unlayered classes: use the modifier or a wrapper');
+  assert.doesNotMatch(card, /class="p-chip[^>]*:class="[^"]*text-muted/);
+});
+
+test('a home\'s row says an away period as a date or a range, in the long form and by the Tallinn day', async () => {
+  const realT = globalThis.T;
+  try {
+    const said = {};
+    for (const lang of ['et', 'en', 'ru']) {
+      const { d, time } = await dateDesk(lang, '2026-12-03');
+      globalThis.T = () => time;
+      d.listDate = deskMethod('listDate'); d.awayLabel = deskMethod('awayLabel');
+      said[lang] = [
+        d.awayLabel({ awayPeriods: [{ from: '2026-12-01', to: '2026-12-03' }] }),
+        d.awayLabel({ awayPeriods: [{ from: '2026-12-04', to: '2026-12-11' }] }),
+        d.awayLabel({ awayPeriods: [{ from: '2026-12-10', to: '2026-12-10' }] }),
+        d.awayLabel({ awayPeriods: [{ from: '2026-12-18', to: '2026-12-20' }] }),
+        d.awayLabel({ awayPeriods: [{ from: '2026-11-01', to: '2026-12-02' }] }),
+        d.awayLabel({}),
+      ];
+    }
+    assert.deepEqual(said.et, ['Eemal 1. detsember – 3. detsember', 'Eemal 4. detsember – 11. detsember', 'Eemal 10. detsember', '', '', ''], 'now, within 14 days, one day, later than 14 days, over, none');
+    assert.deepEqual(said.en.slice(0, 2), ['Away 1 December – 3 December', 'Away 4 December – 11 December']);
+    assert.deepEqual(said.ru.slice(0, 2), ['В отъезде 1 декабря – 3 декабря', 'В отъезде 4 декабря – 11 декабря']);
+    const late = await dateDesk('et', '2026-12-20');
+    globalThis.T = () => late.time;
+    late.d.listDate = deskMethod('listDate'); late.d.awayLabel = deskMethod('awayLabel');
+    assert.equal(late.d.awayLabel({ awayPeriods: [{ from: '2026-12-28', to: '2027-01-05' }] }), 'Eemal 28. detsember – 5. jaanuar 2027');
+  } finally { globalThis.T = realT; }
+});
+
+test('the client card is a sub-screen in the shared classes, with one row per part', () => {
+  const at = html.indexOf('x-show="detail.open"');
+  const card = html.slice(at, html.indexOf('CONFIRM REQUEST FORM', at));
+  assert.doesNotMatch(card, /h-label|h-input|h-select|h-link|h-chip|p-btn|text-red-|bg-red-|fmtDateShort/);
+  for (const view of ['schedule', 'flowers', 'rhythm', 'away', 'contacts', 'notes']) {
+    assert.ok(card.includes(`id="detail-row-${view}"`) && card.includes(`@click="openDetailView('${view}')"`), view + ' row');
+    assert.ok(card.includes(`x-show="detail.view === '${view}'"`) && card.includes(`id="detail-view-${view}" tabindex="-1"`), view + ' screen');
+  }
+  assert.match(card, /id="detail-title" tabindex="-1" class="p-sub-title"/);
+  assert.match(card, /class="p-back" @click="detailBack\(\)" :disabled="detail\.saving"/);
 });

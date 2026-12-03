@@ -17,7 +17,6 @@
   "noRuCore": {},
   "oldControl": {
     "minu.html": 18,
-    "haldus.html": 29,
     "public/app.html": 2,
     "public/too.html": 2,
     "kaart.html": 1,
@@ -25,9 +24,7 @@
     "assets/js/minu/minu.js": 22,
     "assets/js/minu/telli.js": 2
   },
-  "oldField": {
-    "haldus.html": 41
-  },
+  "oldField": {},
   "handLink": {
     "minu.html": 6,
     "haldus.html": 3,

@@ -413,7 +413,7 @@ Lahti jäi: „Ei saanud sisse“ vajutusel ütleb must „Tehtud“ nupp „Mä
 Kolm osa, iga osa on oma commit; pushi ja deploy küsin pärast iga osa.
 
 1. **Kodud, Kutselink ja „Lisa klient“.** ✅ Ehitatud 3.12.2026. Plaan allpool.
-2. **Kliendi kaart** alamekraanina: „‹ Kodud“, read nagu kujunduses `TegijaKodu.html`; Graafik, Lilled, Kodu rütm, Eemalolek, Teavituste saajad ja Märkmed on read, mis avavad oma vormiekraani. Midagi ei kao ja päringud ei muutu. Siia tulevad eemaloleku vead kolmes keeles ja ülejäänud `e.message` kohad.
+2. **Kliendi kaart** ✅ Ehitatud 3.12.2026. Alamekraanina: „‹ Kodud“, read nagu kujunduses `TegijaKodu.html`; Graafik, Lilled, Kodu rütm, Eemalolek, Teavituste saajad ja Märkmed on read, mis avavad oma vormiekraani. Midagi ei kao ja päringud ei muutu. Siia tulevad eemaloleku vead kolmes keeles ja ülejäänud `e.message` kohad.
 3. **Sisenemine**: vorm saadab endiselt lingi; reegli klassid, üks keelevalik, 429 korral `errMany`, laiekraani päise keelenupud kaovad. Koodiga sisenemine on eraldi töö.
 
 ### Lõigu 2c otsused (Marko 3.12.2026)
@@ -491,6 +491,60 @@ Lahti jäi: iga 400-vastus ütleb „Kontrolli nime, e-posti aadressi ja aadress
 
 #### Failid
 `haldus.html`, `assets/js/haldus-ru.js`, `functions/test/haldus-konto.test.js`, `functions/test/ui-words.test.js`, `.cursor/rules/portal-html.mdc` (ainult „Lisan…“), `scripts/ui-lint.baseline.json` (lint kirjutab ise). Serverit ei muudeta. `PLATVORMIPLAAN_2026.md`: EI OLE VAJA.
+
+### Osa 2: kliendi kaart
+
+#### TL;DR
+🎯 Kliendi kaart on Kodude alamekraan samas välimuses nagu Konto: read, mis avavad oma vormi.
+Selle pärast ei pea koduhoidja enam kerima pikka kaarti, kus kuus vormi on korraga lahti: ta näeb ühe pilguga, mis selle kodu kohta kirjas on, ja avab ainult selle, mida muudab.
+Mis puudus: kaart oli vanades klassides (`h-label`, `h-input`, `h-link`), vormid avanesid kaardi sees „Muuda“ lingist ja märkmete või saajate salvestamise viga ilmus hetkeks teatena.
+Mida teen: kaart saab tagasinupu „‹ Kodud“, pealkirja ja kuus rida (Korduv graafik, Lilled, Kodu rütm, Klient on eemal, Kes saab teated, Märkmed endale); iga rida avab oma vormiekraani tagasinupuga „‹ kliendi nimi“. Midagi ei kao, server ei muutu.
+Visuaalne mõju: kaart näeb välja nagu Konto; telefonis täisekraan, laual keskel aken.
+Mida testida: ava Kodude alt kodu, ava „Märkmed endale“, kirjuta rida, salvesta; rida ilmub kaardile.
+
+#### Ekraan
+- Katte muster on sama mis „Lisa klient“ vormil (`fixed inset-0 z-[100]`, sees `bg-paper`, laual `sm:max-w-xl`). Seis `detail.view`: tühi on kaart, muidu `schedule`, `flowers`, `rhythm`, `away`, `contacts` või `notes`.
+- Kaart: `.p-back` „Kodud“, `.p-sub-title#detail-title`, aadress, allika `.eyebrow`, kontakti ja kodu profiili `.p-line` read, `.p-rows` kuue reaga (`#detail-row-<view>`, all hall rida sellega, mis on kirjas), arvete plokk, järgmised visiidid ja `.p-link` „Lisa visiit“, `.p-go-2.is-wide` „Saada kliendile link uuesti“ lingireaga ja `.p-link` „Lõpeta koostöö“.
+- Vormiekraan: `.p-back` kliendi nimega, `.p-sub-title#detail-view-<view>`, väljad `.eyebrow` + `.p-field`, viga vormi all (`text-err`, `role="alert"`), üks `.p-go.is-wide` „Salvesta“ / „Salvestan…“.
+- Tagasi, Escape ja klõps kõrvale astuvad ühe sammu: vormiekraanilt kaardile, kaardilt Kodudesse; salvestamise ajal ei astu. Fookus liigub ekraani pealkirjale, tagasi tulles reale, kust ekraan avati, ja kaardi sulgudes Kodude reale.
+- Vorm täidetakse iga kord salvestatud seisust: pooleli jäänud mustand ei jää alles. Kodu, millel graafikut või lilli ei ole, avaneb linnukeseta; vaikimisi väärtused ootavad linnukese taga.
+- Töötav nupp ütleb oma tegusõna (`detail.busy`): „Eemaldan…“ real, mida vajutati, „Lisan…“ rütmi nupul, „Salvestan…“ ainult oma vajutuse peale.
+- Pärast salvestamist näitab kaart kohe serveri vastust ja on vaba; nimekiri laadib taustal.
+- Kuupäevad: eemalolek ja rütmi „viimati tehtud“ on kujul „1. märts 2027“ (`recordDate`); arve rida, rütmi tähtaeg ja graafiku eelvaade kujul „3. detsember“ (`listDate`, aasta ainult siis, kui see ei ole tänavune). Kodude real on käimasolev või 14 päeva jooksul algav eemalolek vahemikuna: „Eemal 15. detsember – 20. detsember“, ühe päeva korral „Eemal 15. detsember“; päeva piir on Tallinna aja järgi.
+
+#### Meetodid
+`openCustomerDetail(c)` jätab meelde avaja ja viib fookuse pealkirjale. Uued: `openDetailView(view)`, `closeDetailView()`, `leaveDetailView()` (ka pärast salvestamist), `detailBack()`, `focusShown(id)`, `rhythmLine`, `awayLine`, `contactsLine`, `listDate`. Kustuvad `startEditSchedule` ja `startEditFlowers`. `saveContacts` ja `saveNotes` näitavad viga vormil, mitte teatena. Päringud ja nende kehad on samad mis enne. Serveris muutub üks rida: `addAwayPeriod` annab koduhoidjale vea kolmes keeles (`by === 'provider' ? s.error : s.error.et`); elanik saab eestikeelse sõne lõiguni 3.
+
+#### Tekstid
+Uusi võtmeid ei ole. Muutuvad: `clientAwayTitle` „Eemalolek“ / „Away“ / «Отъезд» (enne „Klient on eemal“, mille all seisis „Klient ei ole eemal.“), `awayUntil` ja `awaySoon` asendab üks võti `awayRange` „Eemal {range}“ / „Away {range}“ / «В отъезде {range}», `flowersYes` saab `{when}`, et ühe päeva korral oleks „1 päev enne visiiti“. Kustuvad mõlemast failist: `contactsSaved`, `notesSaved`, `saveSchedule`, `saveContacts`, `saveNotes`, `edit`, `turnOn`, `addPeriod`, `copyLink`. Üks eestikeelne lause muutub: graafiku eelvaade ütleb „…, esimene visiit 10. detsember“ (enne „alates 10. dets.“), sest pikk kuu nimi ei käändu sõna „alates“ järel õigesti.
+
+#### Testid
+- `haldus-konto.test.js`: vorm avaneb salvestatud seisust ja mustand kaob; tagasi ja Escape astuvad ühe sammu ja salvestamise ajal mitte; kolm vormi saadavad sama keha mis enne, ütlevad „Salvestatud“ ja jätavad võrguvea vormile; fookus liigub pealkirjale, reale ja pärast eemaloleku lisamist tagasi pealkirjale; kaardi märgistuses ei ole vanu klasse ega `fmtDateShort` ja igal osal on rida ning ekraan.
+- `ui-words.test.js`: erandite nimekirjast kaob töölaua „Muuda“.
+- `npm run lint:ui`: `haldus.html` vana välja loendur on null, vana nupu loendur langeb.
+- `/verify` ui: kaart ja kuus ekraani 375 ja 1280 px, et, en, ru; emulaatoris märkme salvestamine ja eemaloleku lisamine ning eemaldamine testkodul, seis taastatud.
+
+#### Osa 2 otsused (Claude 3.12.2026, Marko vaatab lõpus üle)
+1. Nupp on igal vormil „Salvesta“ / „Salvestan…“ ja teade „Salvestatud“ (enne „Salvesta graafik“, „Salvesta saajad“, „Salvesta märkmed“ ja „Saajad on salvestatud.“, „Märkmed on salvestatud.“). Graafiku, lillede ja eemaloleku teated on samad mis enne.
+2. Lingid „Muuda“, „Lülita sisse“ ja „Lisa periood“ kaovad, sest rida ise avab vormi. „Kopeeri link“ on „Kopeeri“, nagu Kutselingi ekraanil.
+3. Saajate ja märkmete salvestamise viga jääb vormi alla seisma, mitte ei vilksata teatena.
+4. Avatud vorm, millest lahkutakse salvestamata, alustab järgmisel korral salvestatud seisust.
+5. Kodu rütmi lisamise vorm on oma ekraanil kohe lahti; märge „teen mina“ / „klient ise“ on hall tekst, mitte silt.
+6. Graafiku eelvaate lause „esimene visiit 10. detsember“ (vt Tekstid).
+7. Kolm kinnitust (rütmi rea eemaldamine, eemaloleku eemaldamine, koostöö lõpetamine) jäävad brauseri kinnitusaknaks; oma kujundusega kinnitus on eraldi töö.
+8. Lillede ja graafiku vorm avaneb salvestatud seisust: kodul, kus neid ei ole, on linnuke maas. Enne oli lillede link „Lülita sisse“; nüüd on rida, ja üks „Salvesta“ ei tohi kogemata alustada tellimusi lillepoele ega luua visiite. Sisse lülitamiseks tuleb linnuke panna. Kui linnuke on maas ja kodul graafikut või lilli ei olnudki, ei saada „Salvesta“ midagi: server seoks muidu kodu lillepoega ka tühja linnukese korral ja graafiku teade räägiks kirjast, mida ei saadetud.
+9. Rida ja ekraan on „Eemalolek“ (enne „Klient on eemal“), nagu lõigu 2c otsustes.
+10. Kodude real on eemalolek kuupäeva või vahemikuna pika kuu nimega; „kuni“ ja „alates“ kaovad, sest pika kuu nimega ei käändu need õigesti.
+11. Eemaloleku vead tulevad kaardil inglise ja vene keeles (üks rida serveris); see vajab `haldusApi` deploy'd.
+
+#### Osa 2 ülevaatus
+Brauseris leitud ja parandatud: pärast salvestamist ja eemaloleku lisamist ei kao fookus; märkuse ja märkmete välja vahe on sama mis teistel väljadel (`.p-field` ja `.p-area` oma ülaveeris on tugevam kui `mt-*`, vahe tuleb ümbritsevast `div`-ist).
+Kolm ülevaatajat (õigsus ja eemaldused; välimus ja keeled; testid, 42 mutatsiooni). Parandatud: kaart näitab pärast salvestamist kohe uut seisu ega jää nimekirja laadimise ajaks lukku; rütmi pooleli rida kaob tagasi minnes ja jääb alles, kui lisamine ebaõnnestub; töötav nupp ütleb oma tegusõna; rea vaikiv märgistus (`items-start`, `cursor-default`, `text-muted` klassidel `.p-line` ja `.p-chip`) on asendatud muutjatega `is-top`, `is-static`, `is-quiet`, `is-wrap`, nii et pikk rütmi nimi murdub telefonis kahele reale; koostöö lõpetamine sulgeb kaardi nagu tagasinupp; lehe oma stiiliplokist kustusid klassid, mille viimane kasutus kadus; testid katavad nüüd kõik kuus ekraani, fookuse, kuupäevad ja nuppude ühenduse.
+Teine ring (paranduste ülevaatus): nimekirja laadimist ei oodata, et ühe salvestuse lõpp ei vabastaks järgmist poolelt; tühi vorm ei saada midagi; Kodude rea eemalolek on alati vahemik.
+Lahti jäi: eemaloleku teade ütleb ka nulli korral „0 visiiti tühistatud“ (tekst on vana, muutmata); server kirjutab lillede salvestamisel kodule lillepoe ka siis, kui linnuke on maas, nii et lillede väljalülitamine jätab kodu poe töölauale (Marko otsus); graafiku väljalülitamise teade ütleb „klient sai teate“ ka siis, kui kirja ei läinud; tühjaks tehtud „Märkus poele“ ei salvestu (server hoiab vana); kaardi järgmised visiidid on veel vana visiidikaardi kujul (`visitCard`, nurgeline raam ja `h-chip`), sest sama kaarti kasutab Kalender; viiel väljal (saaja nimi ja e-post, eemaloleku märkus, oma rütmi rida, märkmed) on kohatäitetekst ilma sildita, nagu mujal töölaual; rütmi lisamise real on valik 4 px kõrgem kui nupp „Lisa“; 404-vastus „Klienti ei leitud“ on ainult eesti keeles.
+
+#### Failid
+`haldus.html`, `assets/js/haldus-ru.js`, `assets/css/main.css` (neli muutjat), `functions/haldus.js` (üks rida), `functions/test/haldus-konto.test.js`, `functions/test/ui-words.test.js`, `scripts/ui-lint.baseline.json` (lint kirjutab ise). `PLATVORMIPLAAN_2026.md`: EI OLE VAJA.
 
 ## Otsused
 

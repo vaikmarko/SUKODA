@@ -24,17 +24,6 @@
     <script type="module" src="/assets/js/haldus-ru.js"></script>
     <script type="module" src="/assets/js/main.js"></script>
     <style>
-        .h-input { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--color-line); padding: 10px 0; font-size: 15px; font-weight: 300; outline: none; transition: border-color .2s; }
-        .h-input:focus { border-color: var(--color-accent); }
-        .h-select { width: 100%; background: #fff; border: 1px solid var(--color-line); padding: 10px 12px; font-size: 15px; font-weight: 300; outline: none; }
-        .h-select:focus { border-color: var(--color-accent); }
-        .h-label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .18em; color: var(--color-muted); margin-bottom: 6px; }
-        .p-btn:disabled, .p-btn-2:disabled { opacity: .45; cursor: not-allowed; }
-        /* Quiet inline action (text only) — same voice as .p-btn, no frame */
-        .h-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 .25rem; font-size: 11px; text-transform: uppercase; letter-spacing: .15em; font-weight: 500; color: var(--color-muted); transition: color .3s; }
-        .h-link:hover { color: var(--color-black); }
-        .h-link-accent { color: var(--color-accent); }
-        .h-link:disabled { opacity: .45; cursor: not-allowed; }
         .h-chip { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; padding: 3px 8px; border-radius: 999px; }
         .cal-cell { min-height: 84px; }
         @media (max-width: 767px) { .cal-cell { min-height: 56px; } }
@@ -1067,244 +1056,238 @@
                 </div>
             </div>
 
-            <!-- ═══════════════ CUSTOMER DETAIL ═══════════════ -->
-            <div x-show="detail.open" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" @click.self="detail.open = false" @keydown.escape.window="if (!$event.defaultPrevented && !msgModal.open) detail.open = false">
-                <div class="bg-paper w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto border border-line shadow-lg" x-show="detail.customer" role="dialog" aria-modal="true" aria-labelledby="detail-title">
-                    <div class="p-6 md:p-8 grid-line-b flex justify-between items-start gap-3">
-                        <div class="min-w-0">
-                            <p class="eyebrow text-accent mb-1" x-text="clientSource(detail.customer)"></p>
-                            <h3 id="detail-title" class="font-serif text-2xl font-light" x-text="detail.customer?.name"></h3>
-                            <p class="text-sm text-muted font-sans font-light" x-text="detail.customer?.address"></p>
-                            <div x-show="detail.customer?.source === 'manual' && detail.customer?.canEditHome" class="mt-4 space-y-3">
-                                <button type="button" @click="resendPortal()" :disabled="detail.sendingLink" class="p-btn-2" x-text="detail.sendingLink ? t('sending') : t('sendAppLink')"></button>
-                                <p x-show="detail.inviteUrl" x-cloak class="text-sm font-sans font-light break-all" x-text="detail.inviteUrl"></p>
-                                <button type="button" x-show="detail.inviteUrl" x-cloak @click="copyInvite(detail.inviteUrl)" class="p-btn" x-text="t('copyLink')"></button>
-                            </div>
-                        </div>
-                        <button type="button" @click="detail.open = false" class="w-11 h-11 shrink-0 flex items-center justify-center hover:bg-cream rounded-full" :aria-label="t('close')"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
-                    </div>
+            <!-- ═══════════════ CUSTOMER DETAIL: a sub-screen of Kodud (docs/disain/ekraanid/TegijaKodu.html); each part
+                 that is edited opens its own form screen inside it ═══════════════ -->
+            <div x-show="detail.open" x-cloak class="fixed inset-0 z-[100] overflow-y-auto bg-paper sm:bg-black/40 sm:flex sm:items-center sm:justify-center sm:p-4" @click.self="detailBack()" @keydown.escape.window="if (!$event.defaultPrevented && !msgModal.open && detail.open) detailBack()">
+                <div class="bg-paper w-full min-h-full sm:min-h-0 sm:max-w-xl sm:max-h-[92vh] sm:overflow-y-auto sm:border sm:border-line px-4 pt-8 pb-10 sm:p-8 sm:shadow-lg font-sans" x-show="detail.customer" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+                    <div x-show="!detail.view">
+                        <button type="button" class="p-back" @click="detailBack()" :disabled="detail.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabHomes')"></span></button>
+                        <h3 id="detail-title" tabindex="-1" class="p-sub-title" x-text="detail.customer?.name"></h3>
+                        <p class="text-muted mt-1.5" x-text="detail.customer?.address"></p>
+                        <p class="eyebrow mt-2" x-text="clientSource(detail.customer)"></p>
 
-                    <div class="p-6 md:p-8 space-y-8 font-sans">
-                        <!-- Contact info -->
-                        <div class="grid sm:grid-cols-2 gap-4 text-sm">
-                            <div><p class="h-label" x-text="t('emailLabel')"></p><a :href="'mailto:' + detail.customer?.email" class="font-light text-accent break-all" x-text="detail.customer?.email"></a></div>
-                            <div><p class="h-label" x-text="t('phoneLabel')"></p><a x-show="detail.customer?.phone" :href="telHref(detail.customer?.phone)" class="font-light text-accent" x-text="detail.customer?.phone"></a><span x-show="!detail.customer?.phone" class="font-light text-muted" x-text="t('noPhone')"></span></div>
-                            <div><p class="h-label" x-text="t('sizeLabel')"></p><span class="font-light" x-text="sizeLabel(detail.customer?.size)"></span></div>
-                            <div><p class="h-label" x-text="t('statusLabel')"></p><span class="font-light" x-text="detail.customer?.status !== 'paid' ? t('clientEnded') : (detail.customer?.pausedAt ? t('clientPaused') : t('clientActive'))"></span></div>
+                        <div class="p-rows mt-5">
+                            <div class="p-line h-pad is-static"><span class="text-muted" x-text="t('emailLabel')"></span><a :href="'mailto:' + detail.customer?.email" class="p-link break-all text-right" x-text="detail.customer?.email"></a></div>
+                            <div class="p-line h-pad is-static"><span class="text-muted" x-text="t('phoneLabel')"></span><a x-show="detail.customer?.phone" :href="telHref(detail.customer?.phone)" class="p-link" x-text="detail.customer?.phone"></a><span x-show="!detail.customer?.phone" class="text-muted text-right" x-text="t('noPhone')"></span></div>
+                            <div class="p-line h-pad is-static"><span class="text-muted" x-text="t('sizeLabel')"></span><span x-text="sizeLabel(detail.customer?.size)"></span></div>
+                            <div class="p-line h-pad is-static"><span class="text-muted" x-text="t('statusLabel')"></span><span x-text="detail.customer?.status !== 'paid' ? t('clientEnded') : (detail.customer?.pausedAt ? t('clientPaused') : t('clientActive'))"></span></div>
                         </div>
 
-                        <!-- Home profile -->
                         <div x-show="hasHomeProfile(detail.customer)">
-                            <p class="h-label" x-text="t('homeProfile')"></p>
-                            <div class="bg-cream/50 p-4 text-sm font-light space-y-1.5">
+                            <p class="eyebrow mt-6" x-text="t('homeProfile')"></p>
+                            <div class="p-rows mt-2.5">
                                 <template x-for="f in visibleHomeProfileFields" :key="f.key">
-                                    <p x-show="detail.customer?.homeProfile?.[f.key]"><span class="text-muted" x-text="t(f.key) + ': '"></span><span x-text="detail.customer?.homeProfile?.[f.key]"></span></p>
+                                    <div class="p-line h-pad is-top is-static" x-show="detail.customer?.homeProfile?.[f.key]"><span class="text-muted shrink-0" x-text="t(f.key)"></span><span class="text-right" x-text="detail.customer?.homeProfile?.[f.key]"></span></div>
                                 </template>
                             </div>
                         </div>
 
-                        <!-- Schedule -->
-                        <div class="border border-line p-5" x-show="detail.customer?.canEditHome && detail.customer?.status === 'paid'">
-                            <div class="flex items-center justify-between mb-3">
-                                <p class="h-label mb-0" x-text="t('scheduleTitle')"></p>
-                                <button type="button" x-show="!detail.editSchedule" @click="startEditSchedule()" class="h-link h-link-accent" x-text="t('edit')"></button>
-                            </div>
-                            <p x-show="!detail.editSchedule" class="text-sm font-light" x-text="scheduleLabel(detail.customer?.schedule)"></p>
-                            <div x-show="detail.editSchedule" x-cloak class="space-y-4">
-                                <label class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="detail.scheduleForm.active"> <span class="font-light" x-text="t('scheduleActive')"></span></label>
-                                <div x-show="detail.scheduleForm.active" class="grid sm:grid-cols-2 gap-4">
-                                    <div><label class="h-label" for="sched-freq" x-text="t('rhythmLabel')"></label>
-                                        <select id="sched-freq" x-model="detail.scheduleForm.frequency" class="h-select"><option value="weekly" x-text="t('schedWeek')"></option><option value="biweekly" x-text="t('schedTwo')"></option><option value="monthly" x-text="t('schedMonthSame')"></option></select>
-                                    </div>
-                                    <div><label class="h-label" for="sched-anchor" x-text="t('scheduleFrom')"></label><input id="sched-anchor" type="date" x-model="detail.scheduleForm.anchorDate" class="h-input"></div>
-                                    <div><label class="h-label" for="sched-time" x-text="t('timeLabel')"></label>
-                                        <select id="sched-time" x-model="detail.scheduleForm.time" class="h-select"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select>
-                                    </div>
-                                    <div><label class="h-label" for="sched-dur" x-text="t('durationLabel')"></label>
-                                        <select id="sched-dur" x-model.number="detail.scheduleForm.durationMin" class="h-select"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
-                                    </div>
-                                    <div class="sm:col-span-2"><label class="h-label" for="sched-price" x-text="t('cleanPriceOpt')"></label>
-                                        <input id="sched-price" type="text" x-model="detail.scheduleForm.price" maxlength="40" placeholder="65 €" class="h-input">
-                                    </div>
-                                    <p class="sm:col-span-2 text-xs text-muted font-light" x-text="schedulePreview(detail.scheduleForm)"></p>
-                                </div>
-                                <p x-show="detail.error" x-cloak class="text-sm text-red-500 font-light" x-text="detail.error"></p>
-                                <div class="flex gap-3">
-                                    <button type="button" @click="detail.editSchedule = false" class="p-btn-2" x-text="t('cancel')"></button>
-                                    <button type="button" @click="saveSchedule()" :disabled="detail.saving" class="p-btn flex-1" x-text="detail.saving ? t('savingProfile') : t('saveSchedule')"></button>
-                                </div>
-                            </div>
+                        <div class="p-rows mt-3.5" x-show="detail.customer?.canEditHome">
+                            <button type="button" class="p-row" id="detail-row-schedule" x-show="detail.customer?.canEditHome && detail.customer?.status === 'paid'" @click="openDetailView('schedule')">
+                                <span class="min-w-0"><span class="p-row-name" x-text="t('scheduleTitle')"></span><span class="p-row-meta" x-show="scheduleLabel(detail.customer?.schedule)" x-text="scheduleLabel(detail.customer?.schedule)"></span></span>
+                                <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                            </button>
+                            <button type="button" class="p-row" id="detail-row-flowers" x-show="detail.customer?.role === 'cleaning' && detail.customer?.status === 'paid'" @click="openDetailView('flowers')">
+                                <span class="min-w-0"><span class="p-row-name" x-text="t('flowersTitle')"></span><span class="p-row-meta" x-show="flowersLabel(detail.customer)" x-text="flowersLabel(detail.customer)"></span></span>
+                                <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                            </button>
+                            <button type="button" class="p-row" id="detail-row-rhythm" x-show="detail.customer?.canEditHome && detail.customer?.status === 'paid'" @click="openDetailView('rhythm')">
+                                <span class="min-w-0"><span class="p-row-name" x-text="t('rhythmTitle')"></span><span class="p-row-meta" x-show="rhythmLine(detail.customer)" x-text="rhythmLine(detail.customer)"></span></span>
+                                <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                            </button>
+                            <button type="button" class="p-row" id="detail-row-away" x-show="detail.customer?.canEditHome && detail.customer?.status === 'paid'" @click="openDetailView('away')">
+                                <span class="min-w-0"><span class="p-row-name" x-text="t('clientAwayTitle')"></span><span class="p-row-meta" x-show="awayLine(detail.customer)" x-text="awayLine(detail.customer)"></span></span>
+                                <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                            </button>
+                            <button type="button" class="p-row" id="detail-row-contacts" @click="openDetailView('contacts')">
+                                <span class="min-w-0"><span class="p-row-name" x-text="t('contactsTitle')"></span><span class="p-row-meta" x-show="contactsLine(detail.customer)" x-text="contactsLine(detail.customer)"></span></span>
+                                <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                            </button>
                         </div>
-
-                        <!-- Flowers: part of my service for this home -->
-                        <div class="border border-line p-5" x-show="detail.customer?.role === 'cleaning' && detail.customer?.status === 'paid'">
-                            <div class="flex items-center justify-between mb-3">
-                                <p class="h-label mb-0" x-text="t('flowersTitle')"></p>
-                                <button type="button" x-show="!detail.editFlowers" @click="startEditFlowers()" class="h-link h-link-accent" x-text="detail.customer?.flowers?.auto ? t('edit') : t('turnOn')"></button>
-                            </div>
-                            <p x-show="!detail.editFlowers" class="text-sm font-light" x-text="flowersLabel(detail.customer)"></p>
-                            <div x-show="detail.editFlowers" x-cloak class="space-y-4">
-                                <label class="flex items-center gap-2 text-sm"><input type="checkbox" x-model="detail.flowersForm.auto"> <span class="font-light" x-text="t('flowersAuto')"></span></label>
-                                <div x-show="detail.flowersForm.auto" class="grid sm:grid-cols-2 gap-4">
-                                    <div><label class="h-label" for="fl-shop" x-text="t('florist')"></label>
-                                        <select id="fl-shop" x-model="detail.flowersForm.floristId" class="h-select">
-                                            <option value="" x-text="t('pickOne')"></option>
-                                            <template x-for="f in florists" :key="f.id"><option :value="f.id" x-text="f.businessName || f.name"></option></template>
-                                        </select>
-                                    </div>
-                                    <div><label class="h-label" for="fl-lead" x-text="t('flowersOrderWhen')"></label>
-                                        <select id="fl-lead" x-model.number="detail.flowersForm.leadDays" class="h-select"><option :value="1" x-text="t('daysBefore1')"></option><option :value="2" x-text="t('daysBefore', { n: 2 })"></option></select>
-                                    </div>
-                                </div>
-                                <div x-show="detail.flowersForm.auto" class="grid sm:grid-cols-2 gap-4">
-                                    <div><label class="h-label" for="fl-budget" x-text="t('bouquetLabel')"></label><input id="fl-budget" type="text" x-model="detail.flowersForm.budget" :placeholder="t('bouquetPh')" class="h-input"></div>
-                                    <div><label class="h-label" for="fl-note" x-text="t('floristNote')"></label><input id="fl-note" type="text" x-model="detail.flowersForm.note" :placeholder="t('floristNotePh')" class="h-input"></div>
-                                </div>
-                                <p x-show="detail.error" x-cloak class="text-sm text-red-500 font-light" x-text="detail.error"></p>
-                                <div class="flex gap-3">
-                                    <button type="button" @click="detail.editFlowers = false" class="p-btn-2" x-text="t('cancel')"></button>
-                                    <button type="button" @click="saveFlowers()" :disabled="detail.saving" class="p-btn flex-1" x-text="detail.saving ? t('savingProfile') : t('save')"></button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Kodu rütm: what I do at this home as part of my service, and what the household does itself -->
-                        <div class="border border-line p-5" x-show="detail.customer?.canEditHome && detail.customer?.status === 'paid'">
-                            <div class="flex items-center justify-between mb-1">
-                                <p class="h-label mb-0" x-text="t('rhythmTitle')"></p>
-                                <button type="button" @click="detail.maintAdding = !detail.maintAdding; detail.error = ''" class="h-link h-link-accent" x-text="detail.maintAdding ? t('close') : t('addRow')"></button>
-                            </div>
-
-                            <div x-show="!detail.customer?.maintenance?.length && !detail.maintAdding" class="text-sm text-muted font-light" x-text="t('rhythmEmpty')"></div>
-                            <div class="divide-y divide-line" x-show="detail.customer?.maintenance?.length">
-                                <template x-for="it in (detail.customer?.maintenance || [])" :key="it.id">
-                                    <div class="py-3 flex items-start gap-3">
-                                        <span class="mt-1.5 w-2 h-2 rounded-full shrink-0" :class="it.state === 'overdue' ? 'bg-red-400' : it.state === 'due' ? 'bg-accent' : 'bg-line-strong'"></span>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="text-sm"><span x-text="maintName(it)"></span> <span class="h-chip ml-1" :class="it.doneBy === 'provider' ? 'bg-black text-paper' : 'bg-cream text-muted'" x-text="it.doneBy === 'provider' ? t('byMe') : t('byClient')"></span></p>
-                                            <p class="text-xs text-muted font-light mt-0.5">
-                                                <span x-text="maintDueLabel(it)"></span> · <span x-text="maintIntervalLabel(it.intervalMonths)"></span><span x-show="it.lastDoneAt" x-text="' · ' + t('lastDone', { date: fmtDateShort(it.lastDoneAt) }) + (it.lastDoneBy === 'home' ? ' (' + t('clientWord') + ')' : '')"></span>
-                                            </p>
-                                            <div class="flex flex-wrap items-center gap-x-3 mt-1">
-                                                <button type="button" x-show="it.doneBy === 'provider'" @click="maintAction({ action: 'done', itemId: it.id })" :disabled="detail.saving" class="h-link h-link-accent" x-text="t('doneToday')"></button>
-                                                <button type="button" @click="maintAction({ action: 'update', itemId: it.id, doneBy: it.doneBy === 'provider' ? 'home' : 'provider' })" :disabled="detail.saving" class="h-link" x-text="it.doneBy === 'provider' ? t('giveToClient') : t('takeOver')"></button>
-                                                <button type="button" x-show="it.doneBy === 'provider'" @click="if (confirm(t('removeRowAsk'))) maintAction({ action: 'remove', itemId: it.id })" :disabled="detail.saving" class="h-link" x-text="t('remove')"></button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </template>
-                            </div>
-
-                            <div x-show="detail.maintAdding" x-cloak class="mt-4 space-y-4">
-                                <p class="text-sm text-muted font-light" x-text="t('rhythmPickLead')"></p>
-                                <div class="flex flex-wrap gap-2">
-                                    <template x-for="m in maintSuggestionsFor(detail.customer)" :key="m.id">
-                                        <button type="button" @click="maintAction({ action: 'add', catalogId: m.id })" :disabled="detail.saving" class="min-h-11 px-3 border text-sm font-light transition-colors" :class="m.byProvider ? 'border-black text-black hover:bg-black hover:text-paper' : 'border-line-strong text-muted hover:text-black'" :title="lang === 'ru' ? (m.hintRu || m.hint) : lang === 'en' ? (m.hintEn || m.hint) : m.hint" x-text="svcName(m) + ' · ' + maintIntervalLabel(m.intervalMonths)"></button>
-                                    </template>
-                                </div>
-                                <div class="grid grid-cols-12 gap-2 items-end">
-                                    <input type="text" x-model="detail.maintForm.name" maxlength="80" :placeholder="t('ownRowPh')" :aria-label="t('ownRowPh')" class="h-input col-span-12 sm:col-span-6">
-                                    <select x-model.number="detail.maintForm.intervalMonths" class="h-select col-span-7 sm:col-span-3" :aria-label="t('rhythmLabel')"><template x-for="m in maintenanceIntervals" :key="m"><option :value="m" x-text="maintIntervalLabel(m)"></option></template></select>
-                                    <button type="button" @click="maintAction({ action: 'add', name: detail.maintForm.name, intervalMonths: detail.maintForm.intervalMonths }); detail.maintForm.name = ''" :disabled="detail.saving || !detail.maintForm.name" class="p-btn col-span-5 sm:col-span-3" x-text="t('add')"></button>
-                                </div>
-                            </div>
-                            <p x-show="detail.error && (detail.maintAdding || detail.customer?.maintenance?.length)" x-cloak class="text-sm text-red-500 font-light mt-2" x-text="detail.error"></p>
-                        </div>
-
-                        <!-- Away periods -->
-                        <div class="border border-line p-5" x-show="detail.customer?.canEditHome && detail.customer?.status === 'paid'">
-                            <div class="flex items-center justify-between mb-3">
-                                <p class="h-label mb-0" x-text="t('clientAwayTitle')"></p>
-                                <button type="button" x-show="!detail.editAway" @click="detail.editAway = true; detail.awayForm = { from: '', to: '', note: '' }; detail.error = ''" class="h-link h-link-accent" x-text="t('addPeriod')"></button>
-                            </div>
-                            <div x-show="!detail.customer?.awayPeriods?.length && !detail.editAway" class="text-sm text-muted font-light" x-text="t('noAway')"></div>
-                            <div class="space-y-2" x-show="detail.customer?.awayPeriods?.length">
-                                <template x-for="p in (detail.customer?.awayPeriods || [])" :key="p.id">
-                                    <div class="flex items-center justify-between gap-3 bg-cream/50 px-3 py-2">
-                                        <div class="min-w-0">
-                                            <p class="text-sm font-light"><span x-text="fmtDateShort(p.from)"></span><span x-show="p.to !== p.from"> – <span x-text="fmtDateShort(p.to)"></span></span> <span class="text-xs text-muted ml-1" x-text="p.createdBy === 'provider' ? t('addedByYou') : t('addedByClient')"></span></p>
-                                            <p x-show="p.note" class="text-xs text-muted font-light truncate" x-text="p.note"></p>
-                                        </div>
-                                        <button type="button" @click="removeCustomerAway(p)" :disabled="detail.saving" class="h-link shrink-0" x-text="t('remove')"></button>
-                                    </div>
-                                </template>
-                            </div>
-                            <div x-show="detail.editAway" x-cloak class="mt-4 space-y-3">
-                                <div class="grid sm:grid-cols-2 gap-4">
-                                    <div><label class="h-label" for="away-from" x-text="t('awayFrom')"></label><input id="away-from" type="date" x-model="detail.awayForm.from" :min="todayStr" class="h-input"></div>
-                                    <div><label class="h-label" for="away-to" x-text="t('awayTo')"></label><input id="away-to" type="date" x-model="detail.awayForm.to" :min="detail.awayForm.from || todayStr" class="h-input"></div>
-                                </div>
-                                <input type="text" x-model="detail.awayForm.note" :placeholder="t('noteOpt')" :aria-label="t('noteOpt')" class="h-input">
-                                <p class="text-xs text-muted font-light" x-text="t('clientAwayLead')"></p>
-                                <p x-show="detail.error" x-cloak class="text-sm text-red-500 font-light" x-text="detail.error"></p>
-                                <div class="flex gap-3">
-                                    <button type="button" @click="detail.editAway = false" class="p-btn-2" x-text="t('cancel')"></button>
-                                    <button type="button" @click="addCustomerAway()" :disabled="detail.saving || !detail.awayForm.from" class="p-btn flex-1" x-text="detail.saving ? t('savingProfile') : t('save')"></button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Contacts (the housekeeper's role manages the household's contacts) -->
-                        <div class="border border-line p-5" x-show="detail.customer?.canEditHome">
-                            <div class="flex items-center justify-between mb-3">
-                                <p class="h-label mb-0" x-text="t('contactsTitle')"></p>
-                                <button type="button" @click="detail.contactsForm.push({ _k: rowKey(), name: '', email: '', phone: '', notify: true }); detail.editContacts = true" class="h-link h-link-accent" x-text="t('addRow')"></button>
-                            </div>
-                            <p class="text-sm text-muted font-light mb-2" x-text="t('contactsLead')"></p>
-                            <p class="text-sm font-light mb-2"><span x-text="detail.customer?.email"></span> <span class="text-muted text-xs" x-text="'(' + t('clientWord') + ')'"></span></p>
-                            <template x-for="(ct, i) in detail.contactsForm" :key="ct._k">
-                                <div class="grid grid-cols-12 gap-2 mb-2 items-end">
-                                    <input type="text" x-model="ct.name" @input="detail.editContacts = true" :placeholder="t('nameLabel')" :aria-label="t('nameLabel')" class="h-input col-span-4">
-                                    <input type="email" x-model="ct.email" @input="detail.editContacts = true" :placeholder="t('emailLabel')" :aria-label="t('emailLabel')" class="h-input col-span-5">
-                                    <label class="col-span-2 flex items-center gap-1 text-xs text-muted"><input type="checkbox" x-model="ct.notify" @change="detail.editContacts = true"> <span x-text="t('notifyWord')"></span></label>
-                                    <button type="button" @click="detail.contactsForm.splice(i, 1); detail.editContacts = true" class="col-span-1 text-muted hover:text-black text-lg" :aria-label="t('remove')">×</button>
-                                </div>
-                            </template>
-                            <div x-show="detail.editContacts" x-cloak class="flex gap-3 mt-3">
-                                <button type="button" @click="saveContacts()" :disabled="detail.saving" class="p-btn" x-text="detail.saving ? t('savingProfile') : t('saveContacts')"></button>
-                            </div>
+                        <div class="p-rows mt-3.5">
+                            <button type="button" class="p-row" id="detail-row-notes" @click="openDetailView('notes')">
+                                <span class="min-w-0"><span class="p-row-name" x-text="t('notesTitle')"></span><span class="p-row-meta" x-show="detail.customer?.providerNotes" x-text="detail.customer?.providerNotes"></span></span>
+                                <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                            </button>
                         </div>
 
                         <div x-show="homeInvoice(detail.customer?.id).length">
-                            <p class="h-label" x-text="t('invoiceForClient')"></p>
-                            <p class="text-sm text-muted font-light mt-1 mb-3" x-text="t('invoiceOwn')"></p>
+                            <p class="eyebrow mt-6" x-text="t('invoiceForClient')"></p>
+                            <p class="text-sm text-muted mt-1.5 mb-3" x-text="t('invoiceOwn')"></p>
                             <template x-for="block in homeInvoice(detail.customer?.id)" :key="block.month">
                                 <div class="mb-4">
                                     <div class="flex items-baseline justify-between gap-4">
-                                        <p class="text-sm font-sans" x-text="invoiceMonthLabel(block.month)"></p>
-                                        <p class="font-serif font-light" x-text="block.cents ? euroLabel(block.cents) : t('agreedPrice')"></p>
+                                        <p class="text-sm" x-text="invoiceMonthLabel(block.month)"></p>
+                                        <p class="font-serif" x-text="block.cents ? euroLabel(block.cents) : t('agreedPrice')"></p>
                                     </div>
                                     <template x-for="line in block.lines" :key="line.id">
-                                        <p class="text-sm text-muted font-light mt-1" x-text="invoiceLine(line)"></p>
+                                        <p class="text-sm text-muted mt-1" x-text="invoiceLine(line)"></p>
                                     </template>
                                 </div>
                             </template>
                         </div>
 
-                        <!-- Upcoming visits -->
-                        <div>
-                            <div class="flex items-center justify-between mb-3">
-                                <p class="h-label mb-0" x-text="t('upcomingTitle')"></p>
-                                <button type="button" x-show="detail.customer?.status === 'paid'" @click="openVisitModal({ orderId: detail.customer.id })" class="h-link h-link-accent" x-text="t('addVisit')"></button>
-                            </div>
-                            <div x-show="customerUpcoming(detail.customer?.id).length === 0" class="text-sm text-muted font-light" x-text="t('noUpcoming')"></div>
-                            <div class="space-y-2">
-                                <template x-for="b in customerUpcoming(detail.customer?.id)" :key="b.id">
-                                    <div x-html="visitCard(b, { compact: true })" @click="handleCardClick($event, b)"></div>
-                                </template>
-                            </div>
+                        <div class="flex items-center justify-between mt-6">
+                            <p class="eyebrow" x-text="t('upcomingTitle')"></p>
+                            <button type="button" x-show="detail.customer?.status === 'paid'" @click="openVisitModal({ orderId: detail.customer.id })" class="p-link" x-text="t('addVisit')"></button>
+                        </div>
+                        <p x-show="customerUpcoming(detail.customer?.id).length === 0" class="text-sm text-muted mt-1" x-text="t('noUpcoming')"></p>
+                        <div class="space-y-2 mt-2">
+                            <template x-for="b in customerUpcoming(detail.customer?.id)" :key="b.id">
+                                <div x-html="visitCard(b, { compact: true })" @click="handleCardClick($event, b)"></div>
+                            </template>
                         </div>
 
-                        <!-- Notes -->
-                        <div>
-                            <label class="h-label" for="detail-notes" x-text="t('notesTitle')"></label>
-                            <textarea id="detail-notes" x-model="detail.notes" @input="detail.notesDirty = true" rows="2" class="h-input resize-none" :placeholder="t('notesPh')"></textarea>
-                            <button type="button" x-show="detail.notesDirty" @click="saveNotes()" :disabled="detail.saving" class="p-btn-2 mt-3" x-text="detail.saving ? t('savingProfile') : t('saveNotes')"></button>
+                        <div x-show="detail.customer?.source === 'manual' && detail.customer?.canEditHome" class="mt-6">
+                            <button type="button" @click="resendPortal()" :disabled="detail.sendingLink" class="p-go-2 is-wide" x-text="detail.sendingLink ? t('sending') : t('sendAppLink')"></button>
+                            <div x-show="detail.inviteUrl" x-cloak class="p-sheet mt-2.5 py-1.5 pl-5 pr-1.5 flex items-center justify-between gap-3">
+                                <span class="min-w-0 truncate select-all" x-text="(detail.inviteUrl || '').replace(/^https?:\/\//, '')"></span>
+                                <button type="button" class="p-go-2 shrink-0" @click="copyInvite(detail.inviteUrl)" x-text="t('copyWord')"></button>
+                            </div>
                         </div>
+                        <div class="text-center mt-3" x-show="detail.customer?.status === 'paid' && (detail.customer?.source === 'manual' || !detail.customer?.canEditHome)">
+                            <button type="button" @click="archiveCustomer()" :disabled="detail.saving" class="p-link" x-text="t('endClient')"></button>
+                        </div>
+                    </div>
 
-                        <div class="flex flex-wrap gap-4 pt-4 border-t border-line" x-show="detail.customer?.status === 'paid' && (detail.customer?.source === 'manual' || !detail.customer?.canEditHome)">
-                            <button type="button" @click="archiveCustomer()" :disabled="detail.saving" class="h-link text-accent" x-text="t('endClient')"></button>
+                    <!-- Korduv graafik -->
+                    <div x-show="detail.view === 'schedule'" x-cloak>
+                        <button type="button" class="p-back" @click="closeDetailView()" :disabled="detail.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="detail.customer?.name"></span></button>
+                        <h3 class="p-sub-title" id="detail-view-schedule" tabindex="-1" x-text="t('scheduleTitle')"></h3>
+                        <label class="flex items-center gap-2 mt-5 min-h-11"><input type="checkbox" class="accent-black w-5 h-5" x-model="detail.scheduleForm.active"> <span x-text="t('scheduleActive')"></span></label>
+                        <div x-show="detail.scheduleForm.active" class="grid sm:grid-cols-2 gap-x-4 gap-y-5 mt-4">
+                            <div><label class="eyebrow" for="sched-freq" x-text="t('rhythmLabel')"></label>
+                                <select id="sched-freq" x-model="detail.scheduleForm.frequency" class="p-field"><option value="weekly" x-text="t('schedWeek')"></option><option value="biweekly" x-text="t('schedTwo')"></option><option value="monthly" x-text="t('schedMonthSame')"></option></select>
+                            </div>
+                            <div><label class="eyebrow" for="sched-anchor" x-text="t('scheduleFrom')"></label><input id="sched-anchor" type="date" x-model="detail.scheduleForm.anchorDate" class="p-field"></div>
+                            <div><label class="eyebrow" for="sched-time" x-text="t('timeLabel')"></label>
+                                <select id="sched-time" x-model="detail.scheduleForm.time" class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select>
+                            </div>
+                            <div><label class="eyebrow" for="sched-dur" x-text="t('durationLabel')"></label>
+                                <select id="sched-dur" x-model.number="detail.scheduleForm.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
+                            </div>
+                            <div class="sm:col-span-2"><label class="eyebrow" for="sched-price" x-text="t('cleanPriceOpt')"></label>
+                                <input id="sched-price" type="text" x-model="detail.scheduleForm.price" maxlength="40" placeholder="65 €" class="p-field">
+                            </div>
+                            <p class="sm:col-span-2 text-sm text-muted" x-text="schedulePreview(detail.scheduleForm)"></p>
                         </div>
+                        <p x-show="detail.error" x-cloak class="text-sm text-err mt-4" x-text="detail.error" role="alert"></p>
+                        <button type="button" @click="saveSchedule()" :disabled="detail.saving" class="p-go is-wide mt-6" x-text="detail.saving ? t('savingProfile') : t('save')"></button>
+                    </div>
+
+                    <!-- Flowers: part of my service for this home -->
+                    <div x-show="detail.view === 'flowers'" x-cloak>
+                        <button type="button" class="p-back" @click="closeDetailView()" :disabled="detail.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="detail.customer?.name"></span></button>
+                        <h3 class="p-sub-title" id="detail-view-flowers" tabindex="-1" x-text="t('flowersTitle')"></h3>
+                        <label class="flex items-start gap-2 mt-5 min-h-11"><input type="checkbox" class="accent-black w-5 h-5 mt-0.5 shrink-0" x-model="detail.flowersForm.auto"> <span x-text="t('flowersAuto')"></span></label>
+                        <div x-show="detail.flowersForm.auto" class="grid sm:grid-cols-2 gap-x-4 gap-y-5 mt-4">
+                            <div><label class="eyebrow" for="fl-shop" x-text="t('florist')"></label>
+                                <select id="fl-shop" x-model="detail.flowersForm.floristId" class="p-field">
+                                    <option value="" x-text="t('pickOne')"></option>
+                                    <template x-for="f in florists" :key="f.id"><option :value="f.id" x-text="f.businessName || f.name"></option></template>
+                                </select>
+                            </div>
+                            <div><label class="eyebrow" for="fl-lead" x-text="t('flowersOrderWhen')"></label>
+                                <select id="fl-lead" x-model.number="detail.flowersForm.leadDays" class="p-field"><option :value="1" x-text="t('daysBefore1')"></option><option :value="2" x-text="t('daysBefore', { n: 2 })"></option></select>
+                            </div>
+                            <div><label class="eyebrow" for="fl-budget" x-text="t('bouquetLabel')"></label><input id="fl-budget" type="text" x-model="detail.flowersForm.budget" :placeholder="t('bouquetPh')" class="p-field"></div>
+                            <div><label class="eyebrow" for="fl-note" x-text="t('floristNote')"></label><input id="fl-note" type="text" x-model="detail.flowersForm.note" :placeholder="t('floristNotePh')" class="p-field"></div>
+                        </div>
+                        <p x-show="detail.error" x-cloak class="text-sm text-err mt-4" x-text="detail.error" role="alert"></p>
+                        <button type="button" @click="saveFlowers()" :disabled="detail.saving" class="p-go is-wide mt-6" x-text="detail.saving ? t('savingProfile') : t('save')"></button>
+                    </div>
+
+                    <!-- Kodu rütm: what I do at this home as part of my service, and what the household does itself -->
+                    <div x-show="detail.view === 'rhythm'" x-cloak>
+                        <button type="button" class="p-back" @click="closeDetailView()" :disabled="detail.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="detail.customer?.name"></span></button>
+                        <h3 class="p-sub-title" id="detail-view-rhythm" tabindex="-1" x-text="t('rhythmTitle')"></h3>
+                        <p x-show="!detail.customer?.maintenance?.length" class="text-muted mt-3" x-text="t('rhythmEmpty')"></p>
+                        <div class="p-rows mt-5" x-show="detail.customer?.maintenance?.length">
+                            <template x-for="it in (detail.customer?.maintenance || [])" :key="it.id">
+                                <div class="p-line h-pad is-top is-static">
+                                    <span class="mt-2 w-2 h-2 rounded-full shrink-0" :class="it.state === 'overdue' ? 'bg-err' : it.state === 'due' ? 'bg-accent' : 'bg-line-strong'"></span>
+                                    <div class="min-w-0 flex-1">
+                                        <p><span x-text="maintName(it)"></span> <span class="text-sm text-muted" x-text="'· ' + (it.doneBy === 'provider' ? t('byMe') : t('byClient'))"></span></p>
+                                        <p class="text-sm text-muted mt-0.5">
+                                            <span x-text="maintDueLabel(it)"></span> · <span x-text="maintIntervalLabel(it.intervalMonths)"></span><span x-show="it.lastDoneAt" x-text="' · ' + t('lastDone', { date: recordDate(it.lastDoneAt) }) + (it.lastDoneBy === 'home' ? ' (' + t('clientWord') + ')' : '')"></span>
+                                        </p>
+                                        <div class="flex flex-wrap items-center gap-x-4">
+                                            <button type="button" x-show="it.doneBy === 'provider'" @click="maintAction({ action: 'done', itemId: it.id })" :disabled="detail.saving" class="p-link" x-text="detail.busy === 'done:' + it.id ? t('saving') : t('doneToday')"></button>
+                                            <button type="button" @click="maintAction({ action: 'update', itemId: it.id, doneBy: it.doneBy === 'provider' ? 'home' : 'provider' })" :disabled="detail.saving" class="p-link" x-text="detail.busy === 'update:' + it.id ? t('savingProfile') : it.doneBy === 'provider' ? t('giveToClient') : t('takeOver')"></button>
+                                            <button type="button" x-show="it.doneBy === 'provider'" @click="if (confirm(t('removeRowAsk'))) maintAction({ action: 'remove', itemId: it.id })" :disabled="detail.saving" class="p-link" x-text="detail.busy === 'remove:' + it.id ? t('removing') : t('remove')"></button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                        <p x-show="detail.error" x-cloak class="text-sm text-err mt-4" x-text="detail.error" role="alert"></p>
+                        <p class="text-sm text-muted mt-6" x-text="t('rhythmPickLead')"></p>
+                        <div class="flex flex-wrap gap-2 mt-3">
+                            <template x-for="m in maintSuggestionsFor(detail.customer)" :key="m.id">
+                                <button type="button" @click="maintAction({ action: 'add', catalogId: m.id })" :disabled="detail.saving" class="p-chip is-wrap" :class="{ 'is-quiet': !m.byProvider }" :title="inLang({ et: m.hint, en: m.hintEn, ru: m.hintRu }, m.hint)" x-text="detail.busy === 'add:' + m.id ? t('adding') : svcName(m) + ' · ' + maintIntervalLabel(m.intervalMonths)"></button>
+                            </template>
+                        </div>
+                        <div class="grid grid-cols-12 gap-2 items-end mt-4">
+                            <input type="text" x-model="detail.maintForm.name" maxlength="80" :placeholder="t('ownRowPh')" :aria-label="t('ownRowPh')" class="p-field col-span-12 sm:col-span-6">
+                            <select x-model.number="detail.maintForm.intervalMonths" class="p-field col-span-7 sm:col-span-3" :aria-label="t('rhythmLabel')"><template x-for="m in maintenanceIntervals" :key="m"><option :value="m" x-text="maintIntervalLabel(m)"></option></template></select>
+                            <button type="button" @click="maintAction({ action: 'add', name: detail.maintForm.name, intervalMonths: detail.maintForm.intervalMonths })" :disabled="detail.saving || !detail.maintForm.name" class="p-go-2 col-span-5 sm:col-span-3" x-text="detail.busy === 'add:own' ? t('adding') : t('add')"></button>
+                        </div>
+                    </div>
+
+                    <!-- Away periods -->
+                    <div x-show="detail.view === 'away'" x-cloak>
+                        <button type="button" class="p-back" @click="closeDetailView()" :disabled="detail.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="detail.customer?.name"></span></button>
+                        <h3 class="p-sub-title" id="detail-view-away" tabindex="-1" x-text="t('clientAwayTitle')"></h3>
+                        <p class="text-muted mt-2" x-text="t('clientAwayLead')"></p>
+                        <p x-show="!detail.customer?.awayPeriods?.length" class="text-muted mt-3" x-text="t('noAway')"></p>
+                        <div class="p-rows mt-5" x-show="detail.customer?.awayPeriods?.length">
+                            <template x-for="p in (detail.customer?.awayPeriods || [])" :key="p.id">
+                                <div class="p-line h-pad is-static">
+                                    <div class="min-w-0">
+                                        <p><span x-text="recordDate(p.from)"></span><span x-show="p.to !== p.from"> – <span x-text="recordDate(p.to)"></span></span></p>
+                                        <p class="text-sm text-muted truncate" x-text="[p.createdBy === 'provider' ? t('addedByYou') : t('addedByClient'), p.note].filter(Boolean).join(' · ')"></p>
+                                    </div>
+                                    <button type="button" @click="removeCustomerAway(p)" :disabled="detail.saving" class="p-link shrink-0" x-text="detail.busy === 'away:' + p.id ? t('removing') : t('remove')"></button>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4 mt-6">
+                            <div><label class="eyebrow" for="away-from" x-text="t('awayFrom')"></label><input id="away-from" type="date" x-model="detail.awayForm.from" :min="todayStr" class="p-field"></div>
+                            <div><label class="eyebrow" for="away-to" x-text="t('awayTo')"></label><input id="away-to" type="date" x-model="detail.awayForm.to" :min="detail.awayForm.from || todayStr" class="p-field"></div>
+                        </div>
+                        <div class="mt-3"><input type="text" x-model="detail.awayForm.note" :placeholder="t('noteOpt')" :aria-label="t('noteOpt')" class="p-field"></div>
+                        <p x-show="detail.error" x-cloak class="text-sm text-err mt-4" x-text="detail.error" role="alert"></p>
+                        <button type="button" @click="addCustomerAway()" :disabled="detail.saving || !detail.awayForm.from" class="p-go is-wide mt-6" x-text="detail.busy === 'away:add' ? t('savingProfile') : t('save')"></button>
+                    </div>
+
+                    <!-- Contacts (the housekeeper's role manages the household's contacts) -->
+                    <div x-show="detail.view === 'contacts'" x-cloak>
+                        <button type="button" class="p-back" @click="closeDetailView()" :disabled="detail.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="detail.customer?.name"></span></button>
+                        <h3 class="p-sub-title" id="detail-view-contacts" tabindex="-1" x-text="t('contactsTitle')"></h3>
+                        <p class="text-muted mt-2" x-text="t('contactsLead')"></p>
+                        <p class="mt-5"><span x-text="detail.customer?.email"></span> <span class="text-muted text-sm" x-text="'(' + t('clientWord') + ')'"></span></p>
+                        <template x-for="(ct, i) in detail.contactsForm" :key="ct._k">
+                            <div class="p-sheet p-4 mt-3">
+                                <input type="text" x-model="ct.name" :placeholder="t('nameLabel')" :aria-label="t('nameLabel')" class="p-field">
+                                <input type="email" x-model="ct.email" :placeholder="t('emailLabel')" :aria-label="t('emailLabel')" class="p-field">
+                                <div class="flex items-center justify-between mt-2">
+                                    <label class="flex items-center gap-2 min-h-11"><input type="checkbox" class="accent-black w-5 h-5" x-model="ct.notify"> <span x-text="t('notifyWord')"></span></label>
+                                    <button type="button" @click="detail.contactsForm.splice(i, 1)" class="p-link" x-text="t('remove')"></button>
+                                </div>
+                            </div>
+                        </template>
+                        <button type="button" @click="detail.contactsForm.push({ _k: rowKey(), name: '', email: '', phone: '', notify: true })" class="p-link mt-2" x-text="t('addRow')"></button>
+                        <p x-show="detail.error" x-cloak class="text-sm text-err mt-4" x-text="detail.error" role="alert"></p>
+                        <button type="button" @click="saveContacts()" :disabled="detail.saving" class="p-go is-wide mt-6" x-text="detail.saving ? t('savingProfile') : t('save')"></button>
+                    </div>
+
+                    <!-- Notes -->
+                    <div x-show="detail.view === 'notes'" x-cloak>
+                        <button type="button" class="p-back" @click="closeDetailView()" :disabled="detail.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="detail.customer?.name"></span></button>
+                        <h3 class="p-sub-title" id="detail-view-notes" tabindex="-1" x-text="t('notesTitle')"></h3>
+                        <div class="mt-3"><textarea id="detail-notes" x-model="detail.notes" rows="5" class="p-area" :placeholder="t('notesPh')" :aria-label="t('notesTitle')"></textarea></div>
+                        <p x-show="detail.error" x-cloak class="text-sm text-err mt-4" x-text="detail.error" role="alert"></p>
+                        <button type="button" @click="saveNotes()" :disabled="detail.saving" class="p-go is-wide mt-6" x-text="detail.saving ? t('savingProfile') : t('save')"></button>
                     </div>
                 </div>
             </div>
@@ -1376,6 +1359,7 @@
         const T = () => window.SUKODA_TIME;
         // The control that opened a form screen; a DOM node, so it stays out of the Alpine state
         let formOpener = null;
+        let detailOpener = null;
         const pad = (n) => String(n).padStart(2, '0');
         const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const COPY = {
@@ -1591,7 +1575,6 @@
             addedNoMail: { et: 'Kiri ei läinud välja. Kopeeri link ja saada kliendile sõnumiga.', en: 'The e-mail did not go out. Copy the link and send it to the client in a message.' },
             addedMissed: { et: 'Üks lisateenus ei salvestunud. Ava kodu ja märgi lisateenus uuesti.', en: 'One extra service did not save. Open the home and mark the extra service again.' },
             appLink: { et: 'Kliendi link', en: 'Client link' },
-            copyLink: { et: 'Kopeeri link', en: 'Copy the link' },
             copyWord: { et: 'Kopeeri', en: 'Copy' },
             copied: { et: 'Link on kopeeritud. Saada link kliendile sõnumiga.', en: 'The link is copied. Send the link to the client in a message.' },
             copyFailed: { et: 'Kopeerimine ei õnnestunud. Hoia sõrme lingi peal ja vali Kopeeri.', en: 'Could not copy. Press and hold the link and choose Copy.' },
@@ -1616,8 +1599,7 @@
             roleFlowers: { et: 'Lilled', en: 'Flowers' },
             roleGarden: { et: 'Aed', en: 'Garden' },
             roleCleaning: { et: 'Koristus', en: 'Cleaning' },
-            awayUntil: { et: 'Eemal kuni {date}', en: 'Away until {date}' },
-            awaySoon: { et: 'Eemal alates {date}', en: 'Away from {date}' },
+            awayRange: { et: 'Eemal {range}', en: 'Away {range}' },
             noPhone: { et: 'Telefoni pole kirjas', en: 'No phone on file' },
             statusLabel: { et: 'Seis', en: 'Status' },
             clientActive: { et: 'Aktiivne', en: 'Active' },
@@ -1631,17 +1613,14 @@
             towels: { et: 'Rätikud', en: 'Towels' },
             specialRequests: { et: 'Erisoovid', en: 'Special requests' },
             scheduleTitle: { et: 'Korduv graafik', en: 'Repeating schedule' },
-            edit: { et: 'Muuda', en: 'Edit' },
             scheduleActive: { et: 'Graafik on sees', en: 'The schedule is on' },
             scheduleFrom: { et: 'Esimene visiit', en: 'First visit' },
-            saveSchedule: { et: 'Salvesta graafik', en: 'Save the schedule' },
             schedPreviewMonth: { et: 'Iga kuu {nth}. {dow} kell {time}. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.', en: 'Every month on the {nth} {dow} at {time}. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.' },
-            schedPreviewWeek: { et: 'Igal {dow} kell {time}, alates {from}. Ajad tekivad 45 päeva ette.', en: 'Every {dow} at {time}, from {from}. Times are created 45 days ahead.' },
-            schedPreviewTwo: { et: 'Igal teisel {dow} kell {time}, alates {from}. Ajad tekivad 45 päeva ette.', en: 'Every other {dow} at {time}, from {from}. Times are created 45 days ahead.' },
+            schedPreviewWeek: { et: 'Igal {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.', en: 'Every {dow} at {time}, from {from}. Times are created 45 days ahead.' },
+            schedPreviewTwo: { et: 'Igal teisel {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.', en: 'Every other {dow} at {time}, from {from}. Times are created 45 days ahead.' },
             scheduleSavedN: { et: 'Graafik on salvestatud: {created} uut aega{removed}. Klient sai teate.', en: 'The schedule is saved: {created} new times{removed}. The client was notified.' },
             scheduleRemovedN: { et: ', {n} eemaldatud', en: ', {n} removed' },
             flowersTitle: { et: 'Lilled igal visiidil', en: 'Flowers at every visit' },
-            turnOn: { et: 'Lülita sisse', en: 'Turn on' },
             flowersAuto: { et: 'Tellin igaks visiidiks värsked lilled ja toon lilled kaasa', en: 'I order fresh flowers for every visit and bring the flowers along' },
             florist: { et: 'Lillepood', en: 'Flower shop' },
             pickOne: { et: 'Vali', en: 'Choose' },
@@ -1653,7 +1632,7 @@
             floristNote: { et: 'Märkus poele', en: 'Note for the shop' },
             floristNotePh: { et: 'Vaas on 30 cm', en: 'The vase is 30 cm' },
             flowersNo: { et: 'Lilled ei kuulu teenusesse. Klient saab lilli soovida ühe korra kaupa.', en: 'Flowers are not part of the service. The client can ask for flowers one visit at a time.' },
-            flowersYes: { et: 'Jah · {shop}{budget} · tellimus {n} päeva enne visiiti · sa tood lilled kaasa', en: 'Yes · {shop}{budget} · ordered {n} days before the visit · you bring the flowers' },
+            flowersYes: { et: 'Jah · {shop}{budget} · tellimus {when} · sa tood lilled kaasa', en: 'Yes · {shop}{budget} · ordered {when} · you bring the flowers' },
             floristWord: { et: 'lillepood', en: 'flower shop' },
             flowersOn: { et: 'Lilled on igal visiidil kaasas. Pood: {shop}.', en: 'Flowers come with every visit. Shop: {shop}.' },
             flowersOff: { et: 'Lilled on välja lülitatud.', en: 'Flowers are turned off.' },
@@ -1681,8 +1660,7 @@
             dueNext: { et: 'Järgmine {date}', en: 'Next {date}' },
             rhythmDoneNotified: { et: 'Märgitud tehtuks. Klient sai teate.', en: 'Marked done. The client was notified.' },
             rhythmDone: { et: 'Märgitud tehtuks.', en: 'Marked done.' },
-            clientAwayTitle: { et: 'Klient on eemal', en: 'Client is away' },
-            addPeriod: { et: 'Lisa periood', en: 'Add a period' },
+            clientAwayTitle: { et: 'Eemalolek', en: 'Away' },
             noAway: { et: 'Klient ei ole eemal.', en: 'The client is not away.' },
             addedByYou: { et: 'sinu lisatud', en: 'added by you' },
             addedByClient: { et: 'kliendi lisatud', en: 'added by the client' },
@@ -1694,14 +1672,10 @@
             contactsTitle: { et: 'Kes saab teated', en: 'Who gets the notices' },
             contactsLead: { et: 'Lisa pereliikmed, kes peavad visiitidest teada saama.', en: 'Add family members who need to know about the visits.' },
             notifyWord: { et: 'Teavita', en: 'Notify' },
-            saveContacts: { et: 'Salvesta saajad', en: 'Save the recipients' },
-            contactsSaved: { et: 'Saajad on salvestatud.', en: 'The recipients are saved.' },
             upcomingTitle: { et: 'Järgmised visiidid', en: 'Upcoming visits' },
             noUpcoming: { et: 'Järgmisi visiite pole.', en: 'No upcoming visits.' },
             notesTitle: { et: 'Märkmed endale', en: 'Notes for yourself' },
             notesPh: { et: 'Klient märkmeid ei näe', en: 'The client does not see these notes' },
-            saveNotes: { et: 'Salvesta märkmed', en: 'Save the notes' },
-            notesSaved: { et: 'Märkmed on salvestatud.', en: 'The notes are saved.' },
             endClient: { et: 'Lõpeta koostöö', en: 'End the partnership' },
             endClientAsk: { et: 'Lõpeta koostöö kliendiga {name}? Kõik järgmised visiidid tühistatakse. Klient automaatset kirja ei saa.', en: 'End the partnership with {name}? All upcoming visits are cancelled. The client gets no automatic e-mail.' },
             clientEndedToast: { et: 'Koostöö on lõpetatud.', en: 'The partnership is ended.' },
@@ -1988,7 +1962,7 @@
             // `form` starts with the real shape so Alpine never evaluates customerModal.form.* against null on load
             customerModal: { open: false, moreOpen: false, saving: false, error: '', existingWarning: '', upgrade: false, done: null, form: { name: '', email: '', phone: '', address: '', size: 'medium', frequency: 'biweekly', weekday: 2, time: '10:00', price: '', services: [], showContact2: false, contact2: { name: '', email: '' }, force: false } },
             msgModal: { open: false, title: '', subtitle: '', hint: '', placeholder: '', button: '', dismiss: '', busy: '', required: true, text: '', error: '', saving: false, submit() {} },
-            detail: { open: false, customer: null, inviteUrl: '', sendingLink: false, editSchedule: false, scheduleForm: {}, contactsForm: [], editContacts: false, notes: '', notesDirty: false, saving: false, error: '', editAway: false, awayForm: { from: '', to: '', note: '' }, editFlowers: false, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintAdding: false, maintForm: { name: '', intervalMonths: 6 } },
+            detail: { open: false, view: '', customer: null, inviteUrl: '', sendingLink: false, scheduleForm: {}, contactsForm: [], notes: '', saving: false, busy: '', error: '', awayForm: { from: '', to: '', note: '' }, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintForm: { name: '', intervalMonths: 6 } },
             propose: { request: null, date: '', time: '', message: '', force: false, conflicts: [], error: '', saving: false },
             proposeClocks: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'],
             confirmModal: { open: false, request: null, date: '', time: '10:00', durationMin: 60, price: '', message: '', force: false, conflicts: [], error: '', saving: false },
@@ -2344,17 +2318,17 @@
                     const dow = T().formatDate(`${s.anchorDate}T12:00:00`, 'en-GB', { weekday: 'long' });
                     const ord = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 10 > 3 || Math.floor(n % 100 / 10) === 1) ? 0 : n % 10]);
                     if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: ord(nth), dow, time: s.time });
-                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.fmtDateShort(s.anchorDate) });
+                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.listDate(s.anchorDate) });
                 }
                 if (this.lang === 'ru') {
                     const dow = T().formatDate(`${s.anchorDate}T12:00:00`, 'ru-RU', { weekday: 'long' });
                     if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: this.ruWeekdayOrdinal(nth, jsDow), dow, time: s.time });
-                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.fmtDateShort(s.anchorDate) });
+                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.listDate(s.anchorDate) });
                 }
                 const dow = WEEKDAYS[jsDow];
                 if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth, dow, time: s.time });
                 const dowOn = dow.replace(/päev$/, 'päeval').replace(/^reede$/, 'reedel');
-                return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow: dowOn, time: s.time, from: this.fmtDateShort(s.anchorDate) });
+                return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow: dowOn, time: s.time, from: this.listDate(s.anchorDate) });
             },
             hasHomeProfile(c) { const hp = c?.homeProfile; return hp && Object.values(hp).some((v) => v); },
             dayVisits(date) { return this.bookings.filter((b) => b.status !== 'cancelled' && this.dateOf(b.scheduledAt) === date).sort(this.byTime); },
@@ -2427,6 +2401,8 @@
             /** The same at the start of a line: „Homme 10:00“ */
             whenLine(v, time) { return this.capFirst(this.whenMid(v, time)); },
             recordDate(v) { return v ? T().formatRecord(v, this.lang) : ''; },
+            /** A day in a list or a sentence: „2. detsember“, the year only when it is not this year */
+            listDate(v) { return v ? T().formatRecord(v, this.lang, { year: 'auto' }) : ''; },
             get isCleaningProvider() { return (this.provider?.services || ['cleaning']).includes('cleaning'); },
             get visibleHomeProfileFields() {
                 const role = this.detail.customer?.role || 'cleaning';
@@ -3133,24 +3109,58 @@
                 }
             },
             openCustomerDetail(c) {
-                this.detail = { open: true, customer: c, inviteUrl: '', editSchedule: false, scheduleForm: {}, contactsForm: JSON.parse(JSON.stringify(c.contacts || [])).map((ct) => ({ _k: this.rowKey(), ...ct })), editContacts: false, notes: c.providerNotes || '', notesDirty: false, saving: false, error: '', editAway: false, awayForm: { from: '', to: '', note: '' }, editFlowers: false, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintAdding: false, maintForm: { name: '', intervalMonths: 6 } };
+                detailOpener = document.activeElement;
+                this.detail = { open: true, view: '', customer: c, inviteUrl: '', scheduleForm: {}, contactsForm: [], notes: c.providerNotes || '', saving: false, busy: '', error: '', awayForm: { from: '', to: '', note: '' }, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintForm: { name: '', intervalMonths: 6 } };
+                this.focusShown('detail-title');
             },
-            startEditSchedule() {
-                const s = this.detail.customer.schedule;
-                this.detail.scheduleForm = s && s.active !== false
-                    ? { active: true, frequency: s.frequency, anchorDate: s.anchorDate, time: s.time, durationMin: s.durationMin, price: s.price || '' }
-                    : { active: true, frequency: 'biweekly', anchorDate: T().shiftDateString(this.todayStr, 7), time: '10:00', durationMin: 180, price: '' };
-                this.detail.editSchedule = true; this.detail.error = '';
+            /** A part of the client card opens as its own form screen, always from what is saved: a draft left behind is dropped */
+            openDetailView(view) {
+                const d = this.detail, c = d.customer;
+                d.error = '';
+                if (view === 'schedule') {
+                    const s = c.schedule;
+                    d.scheduleForm = s && s.active !== false
+                        ? { active: true, frequency: s.frequency, anchorDate: s.anchorDate, time: s.time, durationMin: s.durationMin, price: s.price || '' }
+                        : { active: false, frequency: 'biweekly', anchorDate: T().shiftDateString(this.todayStr, 7), time: '10:00', durationMin: 180, price: '' };
+                }
+                // Saving a ticked box starts the orders to the shop, so the box is ticked only where it already is
+                if (view === 'flowers') d.flowersForm = { auto: c?.flowers?.auto === true, floristId: c?.flowers?.floristId || this.provider?.defaultFloristId || (this.florists.length === 1 ? this.florists[0].id : ''), leadDays: c?.flowers?.leadDays || 2, note: c?.flowers?.note || '', budget: c?.flowers?.budget || '' };
+                if (view === 'rhythm') d.maintForm = { name: '', intervalMonths: 6 };
+                if (view === 'away') d.awayForm = { from: '', to: '', note: '' };
+                if (view === 'contacts') d.contactsForm = JSON.parse(JSON.stringify(c.contacts || [])).map((ct) => ({ _k: this.rowKey(), ...ct }));
+                if (view === 'notes') d.notes = c.providerNotes || '';
+                d.view = view;
+                this.focusShown('detail-view-' + view);
             },
+            /** x-show reveals on the next frame, and a hidden element cannot take focus */
+            focusShown(id) { this.$nextTick(() => requestAnimationFrame(() => document.getElementById(id)?.focus())); },
+            closeDetailView() { if (!this.detail.saving) this.leaveDetailView(); },
+            /** Back on the card, with focus on the row the form screen was opened from; a save lands here too */
+            leaveDetailView() {
+                const d = this.detail, view = d.view; d.view = ''; d.error = '';
+                this.focusShown('detail-row-' + view);
+            },
+            /** The back link, Escape and a click outside: a form screen goes back to the card, the card back to Kodud */
+            detailBack() {
+                const d = this.detail; if (d.saving) return;
+                if (d.view) return this.closeDetailView();
+                d.open = false;
+                const el = detailOpener; detailOpener = null;
+                if (el && el.isConnected && el.getClientRects().length) el.focus();
+            },
+            rhythmLine(c) { return (c?.maintenance || []).map((it) => this.maintName(it)).join(', '); },
+            awayLine(c) {
+                const ps = c?.awayPeriods || [];
+                return ps.length ? ps.map((p) => this.recordDate(p.from) + (p.to !== p.from ? ' – ' + this.recordDate(p.to) : '')).join(', ') : this.t('noAway');
+            },
+            contactsLine(c) { return [c?.email, ...(c?.contacts || []).filter((ct) => ct.notify !== false).map((ct) => ct.name || ct.email)].filter(Boolean).join(', '); },
             /** Chip text for a customer who is away now or soon (within 14 days) */
             awayLabel(c) {
                 const ps = c?.awayPeriods || [];
                 if (!ps.length) return '';
-                const today = new Date().toISOString().slice(0, 10);
-                const now = ps.find((p) => p.from <= today && today <= p.to);
-                if (now) return this.t('awayUntil', { date: this.fmtDateShort(now.to) });
-                const soon = ps.find((p) => p.from > today && (new Date(p.from) - new Date(today)) / 86400000 <= 14);
-                return soon ? this.t('awaySoon', { date: this.fmtDateShort(soon.from) }) : '';
+                const today = T().getDateString();
+                const p = ps.find((x) => x.from <= today && today <= x.to) || ps.find((x) => x.from > today && (new Date(x.from) - new Date(today)) / 86400000 <= 14);
+                return p ? this.t('awayRange', { range: this.listDate(p.from) + (p.to !== p.from ? ' – ' + this.listDate(p.to) : '') }) : '';
             },
             /** Own client vs. one SUKODA (or a developer) sent — shown on the list card and in the detail head */
             clientSource(c) {
@@ -3169,45 +3179,47 @@
             },
             async addCustomerAway() {
                 const f = this.detail.awayForm;
-                if (!f.from) return;
-                this.detail.saving = true; this.detail.error = '';
+                if (!f.from || this.detail.saving) return;
+                this.detail.saving = true; this.detail.busy = 'away:add'; this.detail.error = '';
                 try {
                     const res = await this.api('/api/haldus/customers/away', { method: 'POST', body: JSON.stringify({ orderId: this.detail.customer.id, from: f.from, to: f.to || f.from, note: f.note }) });
                     const d = await this.okJson(res);
-                    this.detail.editAway = false;
+                    this.detail.awayForm = { from: '', to: '', note: '' };
                     this.showToast(this.t('awaySavedN', { n: d.cancelled?.length || 0 }));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.detail.error = this.caughtText(e); } finally { this.detail.saving = false; }
+                    this.focusShown('detail-view-away');
+                } catch (e) { this.detail.error = this.caughtText(e); } finally { this.detail.saving = false; this.detail.busy = ''; }
             },
             async removeCustomerAway(p) {
-                if (!confirm(this.t('removeAwayAsk'))) return;
-                this.detail.saving = true; this.detail.error = '';
+                if (this.detail.saving || !confirm(this.t('removeAwayAsk'))) return;
+                this.detail.saving = true; this.detail.busy = 'away:' + p.id; this.detail.error = '';
                 try {
                     const res = await this.api('/api/haldus/customers/away/remove', { method: 'POST', body: JSON.stringify({ orderId: this.detail.customer.id, periodId: p.id }) });
                     const d = await this.okJson(res);
                     this.showToast(this.t('awayRemovedN', { n: d.restored || 0 }));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.detail.error = this.caughtText(e); } finally { this.detail.saving = false; }
+                    this.focusShown('detail-view-away');
+                } catch (e) { this.detail.error = this.caughtText(e); } finally { this.detail.saving = false; this.detail.busy = ''; }
             },
             async saveSchedule() {
-                const d = this.detail; if (d.saving) return; d.saving = true; d.error = '';
+                const d = this.detail; if (d.saving) return;
+                // Off stays off: nothing is posted, so no empty schedule is written and no toast speaks of a mail
+                if (!d.scheduleForm.active && !(d.customer.schedule && d.customer.schedule.active !== false)) return this.leaveDetailView();
+                d.saving = true; d.error = '';
                 try {
                     const res = await this.api('/api/haldus/schedule', { method: 'POST', body: JSON.stringify({ orderId: d.customer.id, schedule: d.scheduleForm, notify: true }) });
                     const r = await this.okJson(res);
-                    d.editSchedule = false;
+                    if (r.schedule) d.customer.schedule = r.schedule;
+                    this.leaveDetailView();
                     this.showToast(this.t('scheduleSavedN', { created: r.created?.length || 0, removed: r.removed ? this.t('scheduleRemovedN', { n: r.removed }) : '' }));
-                    await this.loadData(this.range.from, this.range.to);
+                    // Not awaited: this save ends before the next press, so its `finally` cannot free a later save
+                    this.loadData(this.range.from, this.range.to);
                 } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
             },
             flowersLabel(c) {
                 if (!c?.flowers?.auto) return this.t('flowersNo');
                 const f = this.florists.find((x) => x.id === c.flowers.floristId) || this.florists.find((x) => x.id === this.provider?.defaultFloristId);
-                return this.t('flowersYes', { shop: f ? (f.businessName || f.name) : this.t('floristWord'), budget: c.flowers.budget ? ' · ' + c.flowers.budget : '', n: c.flowers.leadDays || 2 });
-            },
-            startEditFlowers() {
-                const c = this.detail.customer;
-                this.detail.flowersForm = { auto: true, floristId: c?.flowers?.floristId || this.provider?.defaultFloristId || (this.florists.length === 1 ? this.florists[0].id : ''), leadDays: c?.flowers?.leadDays || 2, note: c?.flowers?.note || '', budget: c?.flowers?.budget || '' };
-                this.detail.error = ''; this.detail.editFlowers = true;
+                return this.t('flowersYes', { shop: f ? (f.businessName || f.name) : this.t('floristWord'), budget: c.flowers.budget ? ' · ' + c.flowers.budget : '', when: (c.flowers.leadDays || 2) === 1 ? this.t('daysBefore1') : this.t('daysBefore', { n: c.flowers.leadDays || 2 }) });
             },
             // ---------- konto: pakett ja arved ----------
             async choosePlan(p) {
@@ -3379,7 +3391,7 @@
             invoiceLine(line) {
                 const name = line.name || this.t('svcSignCleaning');
                 const price = line.cents ? (line.price || this.euroLabel(line.cents)) : this.t('agreedPrice');
-                return [this.fmtDateShort(line.at), name, price].filter(Boolean).join(' · ');
+                return [this.listDate(line.at), name, price].filter(Boolean).join(' · ');
             },
             homeInvoice(orderId) {
                 const out = [];
@@ -3496,7 +3508,7 @@
             },
             maintIntervalLabel(m) { return m === 1 ? this.t('intMonthly') : m === 12 ? this.t('intYearly') : m === 24 ? this.t('intTwoYears') : this.t('intEvery', { n: m }); },
             maintDueLabel(it) {
-                const date = this.fmtDateShort(it.nextDueAt);
+                const date = this.listDate(it.nextDueAt);
                 return it.state === 'overdue' ? this.t('dueOverdue', { date }) : it.state === 'due' ? this.t('dueSoon', { date }) : this.t('dueNext', { date });
             },
             /** Catalogue items not yet on this home's list; the ones a housekeeper usually does come first */
@@ -3506,22 +3518,28 @@
             },
             async maintAction(body) {
                 const d = this.detail; if (d.saving) return; d.saving = true; d.error = '';
+                d.busy = body.action + ':' + (body.itemId || body.catalogId || 'own');
                 try {
                     const res = await this.api('/api/haldus/customers/maintenance', { method: 'POST', body: JSON.stringify({ orderId: d.customer.id, ...body }) });
                     const r = await this.okJson(res);
+                    if (body.action === 'add' && body.name) d.maintForm.name = '';
                     d.customer = { ...d.customer, maintenance: r.maintenance };
                     const idx = this.customers.findIndex((c) => c.id === d.customer.id); if (idx >= 0) this.customers[idx] = d.customer;
                     if (body.action === 'done') this.showToast(r.notified ? this.t('rhythmDoneNotified') : this.t('rhythmDone'));
-                } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
+                } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; d.busy = ''; }
             },
             async saveFlowers() {
-                const d = this.detail; if (d.saving) return; d.saving = true; d.error = '';
+                const d = this.detail; if (d.saving) return;
+                // Off stays off: the handler ties the home to a flower shop on every post, also an unticked one
+                if (!d.flowersForm.auto && !d.customer.flowers?.auto) return this.leaveDetailView();
+                d.saving = true; d.error = '';
                 try {
                     const res = await this.api('/api/haldus/customers/flowers', { method: 'POST', body: JSON.stringify({ orderId: d.customer.id, ...d.flowersForm }) });
                     const r = await this.okJson(res);
-                    d.editFlowers = false;
+                    d.customer.flowers = { ...d.flowersForm, ...r.flowers };
+                    this.leaveDetailView();
                     this.showToast(r.flowers.auto ? this.t('flowersOn', { shop: r.floristName || this.t('floristWord') }) : this.t('flowersOff'));
-                    await this.loadData(this.range.from, this.range.to);
+                    this.loadData(this.range.from, this.range.to);
                 } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
             },
             async saveContacts() {
@@ -3529,19 +3547,20 @@
                 try {
                     const res = await this.api('/api/haldus/customers/update', { method: 'POST', body: JSON.stringify({ orderId: d.customer.id, contacts: d.contactsForm.filter((c) => c.name || c.email).map(({ _k, ...c }) => c) }) });
                     const r = await this.okJson(res);
-                    d.editContacts = false; d.contactsForm = JSON.parse(JSON.stringify(r.customer.contacts || [])).map((ct) => ({ _k: this.rowKey(), ...ct }));
-                    this.showToast(this.t('contactsSaved'));
-                    await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.showToast(this.caughtText(e)); } finally { d.saving = false; }
+                    if (r.customer) Object.assign(d.customer, { contacts: r.customer.contacts, providerNotes: r.customer.providerNotes });
+                    this.leaveDetailView(); this.showToast(this.t('saved'));
+                    this.loadData(this.range.from, this.range.to);
+                } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
             },
             async saveNotes() {
-                const d = this.detail; if (d.saving) return; d.saving = true;
+                const d = this.detail; if (d.saving) return; d.saving = true; d.error = '';
                 try {
                     const res = await this.api('/api/haldus/customers/update', { method: 'POST', body: JSON.stringify({ orderId: d.customer.id, providerNotes: d.notes }) });
-                    await this.okJson(res);
-                    d.notesDirty = false; this.showToast(this.t('notesSaved'));
-                    await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.showToast(this.caughtText(e)); } finally { d.saving = false; }
+                    const r = await this.okJson(res);
+                    if (r.customer) Object.assign(d.customer, { contacts: r.customer.contacts, providerNotes: r.customer.providerNotes });
+                    this.leaveDetailView(); this.showToast(this.t('saved'));
+                    this.loadData(this.range.from, this.range.to);
+                } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
             },
             async resendPortal() {
                 if (this.detail.sendingLink) return; this.detail.sendingLink = true;
@@ -3558,7 +3577,7 @@
                 try {
                     const res = await this.api('/api/haldus/customers/archive', { method: 'POST', body: JSON.stringify({ orderId: d.customer.id }) });
                     await this.okJson(res);
-                    d.open = false; this.showToast(this.t('clientEndedToast'));
+                    d.saving = false; this.detailBack(); this.showToast(this.t('clientEndedToast'));
                     await this.loadData(this.range.from, this.range.to);
                 } catch (e) { this.showToast(this.caughtText(e)); } finally { d.saving = false; }
             },

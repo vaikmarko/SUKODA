@@ -1653,9 +1653,9 @@ module.exports = function createHaldus(deps) {
    */
   async function addAwayPeriod({ orderRef, order, input, provider, by }) {
     const s = core.sanitizeAwayPeriod(input, todayTallinnStr(0), order.awayPeriods);
-    // A home's period answers in Estonian as before: the desk's client card takes { et, en, ru } in slice 2c and the
-    // resident app in slice 3 of docs/plaanid/2026-12-03-uhtne-stiil.md (minu.html shows data.error as it comes)
-    if (s.error) return { error: s.error.et, status: 400 };
+    // The desk's client card reads { et, en, ru }. The resident app still shows data.error as it comes, so it keeps
+    // the Estonian string until slice 3 of docs/plaanid/2026-12-03-uhtne-stiil.md
+    if (s.error) return { error: by === 'provider' ? s.error : s.error.et, status: 400 };
     const period = { ...s.period, createdBy: by, createdAt: Timestamp.fromDate(new Date()) };
 
     const upcoming = await upcomingBookingsForOrder(orderRef.id);
