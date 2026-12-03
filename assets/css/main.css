@@ -1,8 +1,11 @@
 @import "tailwindcss";
 @import "./fonts.css";
-/* .claude/ (skills) and docs/ (plans, design prototypes) are not pages: scanned, their words would become CSS rules. */
+/* Skills, agent rules, plans, design prototypes and scripts are not pages: scanned, their words would become CSS rules. */
 @source not "../../.claude";
 @source not "../../docs";
+@source not "../../.cursor";
+@source not "../../*.md";
+@source not "../../scripts";
 
 @theme {
   --color-black: #141312;
