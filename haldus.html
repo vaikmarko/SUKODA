@@ -2055,7 +2055,8 @@
             },
 
             api(path, opts = {}) {
-                return fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token, ...(opts.headers || {}) } });
+                // A request that hangs ends after 20 seconds, so no button or dialog stays locked on a dead connection
+                return fetch(path, { signal: AbortSignal.timeout(20000), ...opts, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token, ...(opts.headers || {}) } });
             },
 
             async loadData(from, to) {
@@ -2711,7 +2712,7 @@
             },
             /** A caught error → one sentence: a lost connection is netFail, never the browser's English „Load failed“ */
             caughtText(e) {
-                return e instanceof TypeError ? this.t('netFail') : (e && e.message) || this.t('saveFailed');
+                return e instanceof TypeError || (e && (e.name === 'TimeoutError' || e.name === 'AbortError')) ? this.t('netFail') : (e && e.message) || this.t('saveFailed');
             },
             /** Konto row → its screen with the focus on the title; „‹ Konto“ → the list with the focus back on the row.
                 x-show reveals on the next animation frame, so the focus waits for that frame. */
@@ -3183,7 +3184,14 @@
                 clearTimeout(this.billingTimer);
                 let leaving = false;
                 try {
-                    const res = await this.api('/api/haldus/billing/checkout', { method: 'POST', body: JSON.stringify({ plan: p.id }) });
+                    // The server switches a paid plan only when told the provider said yes (CONFIRM_SWITCH): a desk whose
+                    // state is old asks here, after the server said there is a plan to switch
+                    const send = (confirm) => this.api('/api/haldus/billing/checkout', { method: 'POST', body: JSON.stringify({ plan: p.id, ...(confirm ? { confirm: true } : {}) }) });
+                    let res = await send(!!p.price && this.billing.hasSubscription);
+                    if (res.status === 409 && (await res.clone().json().catch(() => ({}))).code === 'CONFIRM_SWITCH') {
+                        if (!confirm(this.t('planSwitchAsk', { name, price: p.price }))) { await this.loadData(this.range.from, this.range.to); return; }
+                        res = await send(true);
+                    }
                     const d = await this.okJson(res, this.t('actionFailed'));
                     if (d.url) {
                         // Decision 1: locked until the payment page is there. A browser that restores the desk on the way back
@@ -3193,7 +3201,7 @@
                         this.billingTimer = setTimeout(() => { if (this.billingBusy === p.id) this.billingBusy = ''; }, 15000);
                         return;
                     }
-                    this.showToast(d.switched ? this.t('planSwitched', { name }) : d.scheduled ? this.t('planEnds') : this.t('saved'));
+                    this.showToast(d.switched ? this.t('planSwitched', { name }) : d.scheduled ? this.t('planEnds') : d.active ? this.t('planPaid') : this.t('saved'));
                     await this.loadData(this.range.from, this.range.to);
                 } catch (e) { this.billingError = this.caughtText(e); } finally { if (!leaving) this.billingBusy = ''; }
             },

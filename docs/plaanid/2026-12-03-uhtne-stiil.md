@@ -316,7 +316,13 @@ Teine `/review` enne väljasaatmist (3.12.2026) leidis veel neli viga. Kõik on 
 
 Tegemata jäi: kui päring ise jääb rippuma, on aken lukus, kuni brauser päringu katkestab (töölaua päringutel ei ole ajapiiri). Käivitumise topeltpäring võib endiselt ühes kitsas järjekorras oma teenuse kaotada; selle lõpetab ainult `init` topeltkutse eemaldamine (vt „Ei ole selles osas“).
 
-**Lahtised küsimused Markole** (raha ja tekstid, koodis muutmata):
+**Marko otsus 3.12.2026: küsimused 1, 5 ja 6 ning päringute ajapiir parandatakse soovitatud kujul.**
+- Üks tasuline pakett koduhoidja kohta: enne makselehe avamist küsib server Stripe'ist, kas tellimus on juba olemas, ja võtab selle üle. Sama paketi lahtist makselehte kasutatakse uuesti, teise paketi oma suletakse.
+- Tasulise paketi vahetab server ainult kinnitatud päringuga (`confirm: true`). Vananenud seisuga töölaud saab vastuse `CONFIRM_SWITCH` ja küsib siis hinnaküsimuse.
+- Teise tellimuse lõppemine ei vii koduhoidjat enam tasuta paketile.
+- Paketi veateated on kolmes keeles. Töölaua päring katkeb 20 sekundi pärast ja ütleb „Ühendust ei ole…“.
+
+**Lahtised küsimused Markole** (raha ja tekstid, küsimused 2–4 on koodis muutmata):
 1. Kas server keeldub uuest makselehest, kui eelmine on veel lahti või makse on tehtud? Praegu saab koduhoidja pärast maksmist teise makselehe avada, kui Stripe'i kinnitus pole veel kohale jõudnud, sest Paketi vaade uueneb alles lehe laadimisel.
 2. Kas makseveaga Paketi rida viib kaardi uuendamiseni (Stripe'i kliendiportaal) või piisab lausest „proovime uuesti“?
 3. Kas makseleht avaneb koduhoidja keeles? Praegu on see alati eesti keeles.

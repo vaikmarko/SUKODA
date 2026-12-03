@@ -1217,6 +1217,32 @@ function planCards() {
   return SELF_SERVE_PLANS.map((id) => PROVIDER_PLANS[id]).map((p) => ({ id: p.id, name: p.name, names: p.names, price: p.price, homes: p.homes, blurb: p.blurb.et, blurbs: p.blurb }));
 }
 
+/**
+ * One paid plan per provider. The desk can ask for a payment page again before Stripe's webhook has reached us
+ * (a second tab, or back from the payment page), so checkout looks at Stripe first:
+ * a live plan subscription on the customer is taken over instead of buying a second one.
+ */
+function livePlanSubscription(subscriptions) {
+  return (subscriptions || []).find((s) => s && s.metadata && s.metadata.kind === 'provider_plan' && PLAN_ACTIVE_STATUSES.includes(s.status)) || null;
+}
+
+/** Open payment pages for a plan: the one for the same plan is used again, the others are closed before a new one opens */
+function openPlanCheckouts(sessions, planId) {
+  const open = (sessions || []).filter((s) => s && s.status === 'open' && s.metadata && s.metadata.kind === 'provider_plan');
+  const reuse = open.find((s) => s.metadata.plan === planId && s.url) || null;
+  return { reuse, expire: open.filter((s) => s !== reuse) };
+}
+
+/**
+ * A change on a subscription the provider's row does not point at must not end the plan: a duplicate that is
+ * cancelled at Stripe would otherwise put the desk on Free while the real one still bills.
+ */
+function subscriptionEndsPlan(provider, sub) {
+  const ended = ['canceled', 'incomplete_expired', 'unpaid'].includes(sub && sub.status);
+  if (!ended) return false;
+  return !provider.planSubscriptionId || provider.planSubscriptionId === sub.id;
+}
+
 /** The plan that counts right now: a paid plan only while Stripe says the subscription is alive */
 function paidPlan(provider) {
   const p = provider?.plan && PROVIDER_PLANS[provider.plan] ? provider.plan : 'free';
@@ -1998,6 +2024,9 @@ module.exports = {
   PLAN_ACTIVE_STATUSES,
   SELF_SERVE_PLANS,
   planCards,
+  livePlanSubscription,
+  openPlanCheckouts,
+  subscriptionEndsPlan,
   effectivePlan,
   grantUntil,
   referralReward,

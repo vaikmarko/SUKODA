@@ -1143,3 +1143,24 @@ test('a visit made by accepting an offer keeps a price: paid amount first, then 
   assert.equal(core.acceptedPrice({ proposal: { price: '' } }, ''), null, 'included in the home terms: no invented price');
   assert.equal(core.acceptedPrice(null, ''), null);
 });
+
+test('one paid plan per provider: checkout takes over a live subscription and reuses an open payment page', () => {
+  const plan = (id, status, kind = 'provider_plan') => ({ id, status, metadata: { kind, plan: 'pro' } });
+  assert.equal(core.livePlanSubscription([plan('a', 'canceled'), plan('b', 'active'), plan('c', 'active')]).id, 'b');
+  assert.equal(core.livePlanSubscription([plan('a', 'trialing')]).id, 'a');
+  assert.equal(core.livePlanSubscription([plan('a', 'past_due')]).id, 'a');
+  assert.equal(core.livePlanSubscription([plan('a', 'canceled'), plan('b', 'incomplete'), plan('c', 'active', 'other')]), null);
+  assert.equal(core.livePlanSubscription(undefined), null);
+  const page = (id, planId, status = 'open', kind = 'provider_plan') => ({ id, status, url: 'https://pay/' + id, metadata: { kind, plan: planId } });
+  const open = core.openPlanCheckouts([page('s1', 'studio'), page('s2', 'pro'), page('s3', 'pro', 'complete'), page('s4', 'pro', 'open', 'gift')], 'pro');
+  assert.equal(open.reuse.id, 's2');
+  assert.deepEqual(open.expire.map((s) => s.id), ['s1']);
+  assert.deepEqual(core.openPlanCheckouts([], 'pro'), { reuse: null, expire: [] });
+});
+
+test('only the subscription the provider is on can end the plan', () => {
+  assert.equal(core.subscriptionEndsPlan({ planSubscriptionId: 'a' }, { id: 'a', status: 'canceled' }), true);
+  assert.equal(core.subscriptionEndsPlan({ planSubscriptionId: 'a' }, { id: 'b', status: 'canceled' }), false, 'a duplicate being cancelled leaves the plan');
+  assert.equal(core.subscriptionEndsPlan({ planSubscriptionId: null }, { id: 'b', status: 'unpaid' }), true);
+  assert.equal(core.subscriptionEndsPlan({ planSubscriptionId: 'a' }, { id: 'a', status: 'active' }), false);
+});

@@ -550,3 +550,45 @@ test('the cancel-visit dialog opens up when the cancel is answered, not when the
   assert.deepEqual([d.msgModal.open, d.msgModal.saving, d.toasts], [false, false, [T.visitCancelled.et]]);
   assert.equal((html.match(/^ {24}await this\.loadData\(this\.range\.from, this\.range\.to\);$/gm) || []).length, 0, 'no dialog callback awaits the reload');
 });
+
+test('a desk with an old state asks the switch question when the server says there is a plan, and sends the yes', async () => {
+  const sent = []; let asked = 0;
+  const real = globalThis.confirm;
+  globalThis.confirm = () => { asked++; return true; };
+  try {
+    const need = { ok: false, status: 409, clone() { return this; }, json: async () => ({ code: 'CONFIRM_SWITCH', error: { et: 'x' } }) };
+    const d = desk({ billing: { hasSubscription: false }, billingBusy: '', billingError: '', range: {}, async loadData() {},
+      async api(path, o) { sent.push(JSON.parse(o.body)); return sent.length === 1 ? need : ok({ switched: true }); } });
+    await deskMethod('choosePlan').call(d, { id: 'studio', price: 39, names: { et: 'Stuudio' } });
+    assert.deepEqual([asked, sent], [1, [{ plan: 'studio' }, { plan: 'studio', confirm: true }]]);
+    assert.deepEqual([d.toasts.length, d.billingBusy], [1, '']);
+    // The desk that knows about the plan asks first and sends the yes at once
+    sent.length = 0;
+    d.billing.hasSubscription = true;
+    d.api = async (path, o) => { sent.push(JSON.parse(o.body)); return ok({ switched: true }); };
+    await deskMethod('choosePlan').call(d, { id: 'pro', price: 19 });
+    assert.deepEqual(sent, [{ plan: 'pro', confirm: true }]);
+    // A plan the provider already paid for in another tab: no second payment page, the plan is active
+    d.billing.hasSubscription = false; d.toasts.length = 0;
+    d.api = async () => ok({ active: true });
+    await deskMethod('choosePlan').call(d, { id: 'pro', price: 19 });
+    assert.deepEqual(d.toasts, [T.planPaid.et]);
+  } finally { globalThis.confirm = real; }
+});
+
+test('a request that hangs ends after 20 seconds and reads as a lost connection', () => {
+  assert.match(html, /return fetch\(path, \{ signal: AbortSignal\.timeout\(20000\), \.\.\.opts,/);
+  const d = desk();
+  assert.equal(d.caughtText(Object.assign(new Error('The operation timed out.'), { name: 'TimeoutError' })), T.netFail.et);
+  assert.equal(d.caughtText(new Error('Vali päev')), 'Vali päev');
+});
+
+test('the billing handlers answer their errors in three languages and switch a plan only on a confirmed request', () => {
+  const src = read('functions/haldus.js');
+  const checkout = src.match(/'POST \/api\/haldus\/billing\/checkout': async[\s\S]*?\n    \},/)[0];
+  const resume = src.match(/'POST \/api\/haldus\/billing\/resume': async[\s\S]*?\n    \},/)[0];
+  for (const h of [checkout, resume]) assert.doesNotMatch(h, /json\(\{ error: '(?!Unauthorized)/);
+  assert.match(checkout, /plan\.id !== provider\.plan && req\.body\?\.confirm !== true/);
+  assert.ok(checkout.indexOf('core.livePlanSubscription') < checkout.indexOf('checkout.sessions.create'), 'Stripe is asked for a live plan before a payment page opens');
+  assert.ok(checkout.indexOf('core.openPlanCheckouts') < checkout.indexOf('checkout.sessions.create'));
+});
