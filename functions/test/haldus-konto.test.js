@@ -719,7 +719,7 @@ async function addClient(reply, lang = 'et', form = {}) {
   const d = desk({
     lang, customerModal: { open: true, saving: false, error: '', existingWarning: '', upgrade: false, done: null, form: { ...clientForm(), ...form } },
     todayStr: '2030-01-01', range: {}, loads: 0, async loadData() { this.loads++; }, nextWeekday: () => '2030-01-08', durationForSize: () => 180,
-    whenMid: (v, time) => 'mid:' + v + (time ? ' ' + time : ''), $nextTick() {},
+    whenMid: (v, time) => 'mid:' + v + (time ? ' ' + time : ''), ticks: 0, $nextTick() { this.ticks++; },
     async api(path, o) { sent.push(JSON.parse(o.body)); if (reply instanceof Error) throw reply; return reply; },
   });
   await deskMethod('saveCustomer').call(d);
@@ -737,6 +737,11 @@ test('adding a client answers every failure in the desk\'s own language', async 
   // The server answers these in Estonian only; an English or Russian desk reads its own sentence
   const exists = await addClient(reply(409, { code: 'EXISTING_ORDER', error: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas.' }), 'en');
   assert.deepEqual([exists.m.existingWarning, exists.m.error], [T.clientExists.en, '']);
+  // A failure is scrolled into view: the form is longer than a phone screen
+  assert.equal(exists.d.ticks, 1);
+  assert.match(html, /getElementById\(m\.error \? 'add-client-error' : 'add-client-warn'\)\?\.scrollIntoView/);
+  assert.match(html, /id="add-client-warn" x-show="customerModal\.existingWarning"/);
+  assert.match(html, /id="add-client-error" x-show="customerModal\.error"/);
   const mine = await addClient(reply(409, { code: 'ALREADY_MINE', error: 'See klient on juba sinu nimekirjas' }), 'ru');
   assert.deepEqual([mine.m.error, mine.d.loads], [T.clientMine.ru, 1]);
   assert.equal((await addClient(reply(400, { error: 'E-posti aadress ei ole õige' }), 'en')).m.error, T.clientCheck.en);
@@ -821,4 +826,8 @@ test('the invite link lives under Kodud: its own screen, one link to it, nothing
   const d = desk({ activeTab: 'invite', $nextTick() {} });
   deskMethod('backToHomes').call(d);
   assert.equal(d.activeTab, 'customers');
+});
+
+test('the notifications offer shows on the three main tabs only, never above a sub-screen\'s back link', () => {
+  assert.match(html, /<section id="push-offer" hidden x-show="\['today', 'requests', 'customers'\]\.includes\(activeTab\)"/);
 });

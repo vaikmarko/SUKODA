@@ -190,7 +190,8 @@
             </nav>
 
             <main class="px-4 md:px-12 py-6 md:py-10">
-                <section id="push-offer" hidden class="border border-line bg-paper p-4 mb-6 max-w-xl">
+                <!-- Only on the three main tabs: on a sub-screen it would sit above the back link -->
+                <section id="push-offer" hidden x-show="['today', 'requests', 'customers'].includes(activeTab)" class="border border-line bg-paper p-4 mb-6 max-w-xl">
                     <p class="eyebrow" data-push-label></p>
                     <p class="text-sm text-muted font-sans font-light mt-2" data-push-lead></p>
                     <div class="grid grid-cols-2 gap-2.5 mt-4">
@@ -1053,11 +1054,11 @@
                             </div>
                         </div>
 
-                        <div x-show="customerModal.existingWarning" x-cloak class="p-sheet p-4 text-sm" role="alert">
+                        <div id="add-client-warn" x-show="customerModal.existingWarning" x-cloak class="p-sheet p-4 text-sm" role="alert">
                             <p class="mb-2" x-text="customerModal.existingWarning"></p>
                             <label class="flex items-center gap-2 min-h-11"><input type="checkbox" class="accent-black w-5 h-5" x-model="customerModal.form.force"> <span x-text="t('forceNew')"></span></label>
                         </div>
-                        <p x-show="customerModal.error" x-cloak class="text-sm text-err" x-text="customerModal.error" role="alert"></p>
+                        <p id="add-client-error" x-show="customerModal.error" x-cloak class="text-sm text-err" x-text="customerModal.error" role="alert"></p>
                         <button type="button" x-show="customerModal.upgrade" x-cloak @click="customerModal.open = false; activeTab = 'account'; openAccount('plan')" class="p-go-2" x-text="t('seePlans')"></button>
                         <div class="sticky bottom-0 bg-paper -mx-4 px-4 pt-3 pb-5 sm:static sm:mx-0 sm:px-0 sm:pb-0">
                             <button type="submit" :disabled="customerModal.saving" class="p-go is-wide" x-text="customerModal.saving ? t('adding') : t('addClientTitle')"></button>
@@ -3124,7 +3125,12 @@
                     m.saving = false;
                     this.$nextTick(() => document.getElementById('add-client-title')?.focus());
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { m.error = this.caughtText(e); } finally { m.saving = false; }
+                } catch (e) { m.error = this.caughtText(e); } finally {
+                    m.saving = false;
+                    // The form is longer than a phone screen: a failure is brought into view, not left below the fold.
+                    // x-show reveals on the next animation frame, so the scroll waits for that frame.
+                    if (m.error || m.existingWarning) this.$nextTick(() => requestAnimationFrame(() => document.getElementById(m.error ? 'add-client-error' : 'add-client-warn')?.scrollIntoView({ block: 'center' })));
+                }
             },
             openCustomerDetail(c) {
                 this.detail = { open: true, customer: c, inviteUrl: '', editSchedule: false, scheduleForm: {}, contactsForm: JSON.parse(JSON.stringify(c.contacts || [])).map((ct) => ({ _k: this.rowKey(), ...ct })), editContacts: false, notes: c.providerNotes || '', notesDirty: false, saving: false, error: '', editAway: false, awayForm: { from: '', to: '', note: '' }, editFlowers: false, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintAdding: false, maintForm: { name: '', intervalMonths: 6 } };

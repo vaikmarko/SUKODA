@@ -486,6 +486,7 @@ Tekstid sobivad nii, nagu tabelis. Kodu real on järgmine visiit ilma sõnata �
 
 #### Osa 1 ülevaatus
 Kaks ülevaatajat (õigsus ja testid; välimus ja keeled). Parandatud: lõpuekraani „Valmis“ vastab kohe, mitte alles pärast nimekirja laadimist; fookus ei kao, kui avanud nupp on vahepeal peidetud (esimese kliendi kaart); lõppenud koostööga kodu ei näita rütmi; QR-koodil on nimi ekraanilugejale; „Jaga linki“ on sõnade tabelis; test hoiab kogu päringu keha paigal. Uus salvestuskatse võtab maha eelmise katse „Vaata pakette“ nupu.
+Pärast Chrome'i testi (Marko 3.12.2026): „Lisa klient“ veateade kerib nähtavale, kui vorm saadeti ülaosast; teavituste pakkumise plokk on näha ainult kolmel põhivahelehel, mitte alamekraani tagasinupu kohal.
 Lahti jäi: iga 400-vastus ütleb „Kontrolli nime, e-posti aadressi ja aadressi“, ka siis, kui viga on teise pereliikme e-postis; eemaloleku kuupäev real on lühikujul kuni osani 2.
 
 #### Failid
