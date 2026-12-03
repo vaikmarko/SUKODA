@@ -76,7 +76,10 @@ function undeclared(src) {
 }
 
 test('index.js and haldus.js read no name that is not declared', (t) => {
-  try { require.resolve('acorn'); } catch (e) { t.skip('acorn is not installed'); return; }
+  // CI installs acorn (npm ci); a skip there would switch this guard off unnoticed.
+  try { require.resolve('acorn'); } catch (e) { if (process.env.CI) throw e; t.skip('acorn is not installed'); return; }
+  // A helper that finds nothing would let every file below pass.
+  assert.deepEqual(undeclared('const a = 1; function f(b) { return a + b + EMAIL_FROM; }'), ['EMAIL_FROM']);
   for (const file of ['functions/index.js', 'functions/haldus.js', 'functions/push.js']) {
     assert.deepEqual(undeclared(read(file)), [], `${file} reads undeclared names`);
   }
