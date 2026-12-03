@@ -60,7 +60,13 @@ function undeclared(src) {
     if (n.type === 'ClassDeclaration') bind(n.id);
     if (n.type === 'CatchClause') bind(n.param);
     if (n.type === 'Identifier') {
-      const isName = (parent.type === 'MemberExpression' && key === 'property' && !parent.computed)
+      // `typeof x` never throws, nor does `typeof x !== 'undefined' ? x : …` (shared code detecting the browser).
+      const test = parent.type === 'ConditionalExpression' && key === 'consequent' ? parent.test : null;
+      const guarded = (parent.type === 'UnaryExpression' && parent.operator === 'typeof')
+        || (test && test.type === 'BinaryExpression' && /^!==?$/.test(test.operator) && test.left.type === 'UnaryExpression'
+          && test.left.operator === 'typeof' && test.left.argument.name === n.name);
+      const isName = guarded
+        || (parent.type === 'MemberExpression' && key === 'property' && !parent.computed)
         || ((parent.type === 'Property' || parent.type === 'MethodDefinition' || parent.type === 'PropertyDefinition') && key === 'key' && !parent.computed)
         || /^(LabeledStatement|BreakStatement|ContinueStatement)$/.test(parent.type);
       if (!isName) read.add(n.name);
@@ -72,15 +78,24 @@ function undeclared(src) {
     }
   };
   walk(ast, {}, '');
-  return [...read].filter((name) => !declared.has(name) && !(name in globalThis)).sort();
+  // The global `crypto` is WebCrypto, without createHash: read undeclared, it means a deleted require('crypto').
+  return [...read]
+    .filter((name) => !declared.has(name) && (name === 'crypto' || !(name in globalThis)))
+    .sort();
 }
 
-test('index.js and haldus.js read no name that is not declared', (t) => {
+test('no function file reads a name that is not declared', (t) => {
   // CI installs acorn (npm ci); a skip there would switch this guard off unnoticed.
   try { require.resolve('acorn'); } catch (e) { if (process.env.CI) throw e; t.skip('acorn is not installed'); return; }
-  // A helper that finds nothing would let every file below pass.
-  assert.deepEqual(undeclared('const a = 1; function f(b) { return a + b + EMAIL_FROM; }'), ['EMAIL_FROM']);
-  for (const file of ['functions/index.js', 'functions/haldus.js', 'functions/push.js']) {
+  // The helper must still find both names and pass the guarded window; one that finds nothing lets every file pass.
+  const sample = 'const a = 1; function f(b) { return a + b + EMAIL_FROM + crypto.randomInt(9) + '
+    + '(typeof window !== "undefined" ? window : null); }';
+  assert.deepEqual(undeclared(sample), ['EMAIL_FROM', 'crypto']);
+  // The same files as `npm run check:syntax`.
+  const files = ['functions', 'functions/lib']
+    .flatMap((dir) => fs.readdirSync(path.join(root, dir)).filter((f) => f.endsWith('.js')).map((f) => `${dir}/${f}`));
+  assert.ok(files.length > 10);
+  for (const file of files) {
     assert.deepEqual(undeclared(read(file)), [], `${file} reads undeclared names`);
   }
 });
