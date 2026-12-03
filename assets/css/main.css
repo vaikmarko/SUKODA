@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "./fonts.css";
+/* .claude/ (skills) and docs/ (plans, design prototypes) are not pages: scanned, their words would become CSS rules. */
+@source not "../../.claude";
+@source not "../../docs";
 
 @theme {
   --color-black: #141312;

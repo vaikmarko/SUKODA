@@ -17,13 +17,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Node 22 as in production (firebase.json: runtime nodejs22).
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+          cache: npm
 
-      # Pure-logic tests and the UI lint need no dependencies; the syntax check
-      # of functions/*.js needs the functions node_modules for `require` resolution
-      # only at runtime, not for `node --check`, so nothing is installed here.
+      # The UI lint and `node --check` need no packages (the functions'
+      # node_modules matter only at runtime); npm test needs acorn, a root
+      # devDependency, for the undeclared-name test.
+      - run: npm ci
+
       - name: UI lint (drift ratchet)
         run: node scripts/ui-lint.js
 
@@ -41,7 +45,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
       - run: npm ci
       - name: Vite build
