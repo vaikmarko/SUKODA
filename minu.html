@@ -36,7 +36,7 @@
     </script>
     <script src="/push.js"></script>
     <script src="/assets/js/et-name.js?v=1"></script>
-    <script src="/assets/js/minu/kodu.js?v=24"></script>
+    <script src="/assets/js/minu/kodu.js?v=25"></script>
     <script type="module" src="/assets/js/minu/mount.js"></script>
     <script type="module" src="/assets/js/main.js"></script>
 </head>
@@ -471,7 +471,7 @@
         unless it is technical or one of the server's English defaults. */
     errText(e, fallback) {
         if (e && typeof e === 'object') return e[this.lang] || e.et || fallback;
-        if (e && typeof e === 'string' && e.length < 200 && !/exception|firestore|undefined|token|unauthorized|forbidden|server error|too many requests|not found|method not allowed|failed/i.test(e)) return e;
+        if (e && typeof e === 'string' && e.length < 200 && !/exception|firestore|undefined|token|unauthorized|forbidden|server error|too many requests|not found|method not allowed|failed|inactive home|invalid category|invalid preferreddate|unknown service|unknown action/i.test(e)) return e;
         return fallback;
     },
     // The rate limit answers in English, which errText leaves out, so a 429 says errMany
@@ -1003,10 +1003,6 @@
         if (id === 'windows') return this.t('addonWindows');
         return this.t('orderClean');
     },
-    addonText(id) {
-        const row = this.serviceById(id);
-        return (row && row.description) || '';
-    },
     plainMoney(text) {
         return String(text || '').trim();
     },
@@ -1478,11 +1474,6 @@
         const words = first.split(/\s+/);
         return words.length > 2 ? words.slice(0, 2).join(' ') : first;
     },
-    ctaLabel(service) {
-        const et = this.lang === 'et';
-        const k = service?.kind || 'visit';
-        return k === 'question' ? (et ? 'Küsi' : 'Ask') : k === 'issue' ? (et ? 'Teata' : 'Report') : (et ? 'Telli' : 'Order');
-    },
     get requestKind() { return this.requestService?.kind || 'visit'; },
     get requestPlaceholder() {
         const id = this.requestService?.id;
@@ -1499,72 +1490,6 @@
         const all = this.extras.timeWindows || [];
         const ownVisit = !service || service.id === 'extra-clean' || (service.category !== 'cleaning' && service.id !== 'flowers');
         return ownVisit ? all.filter((w) => w.id !== 'with-visit') : all;
-    },
-    get needGroups() {
-        const defs = [
-            { id: 'issue', title: this.t('groupWarranty'), ids: ['warranty-claim', 'systems-tuning', 'warranty-inspection'] },
-            { id: 'question', title: this.t('groupQuestion'), ids: ['home-manual', 'building-question'] },
-            { id: 'install', title: this.t('groupTechnician'), ids: ['hang-mount', 'curtains', 'assembly', 'appliance-install', 'lock', 'small-repairs', 'vent-filters', 'extra-works'] },
-            { id: 'with-visit', title: this.t('cleaning'), ids: ['extra-clean', 'deep-clean', 'windows', 'appliance-care', 'fridge-oven', 'laundry', 'linens', 'ironing', 'rugs', 'away-care', 'flowers', 'cleaning-note'] },
-            { id: 'garden', title: this.t('groupGarden'), ids: ['lawn', 'hedge', 'outdoor-wash', 'seasonal-garden'] },
-            { id: 'other', title: this.t('groupOther'), ids: ['other'] },
-        ];
-        const cat = this.extras.catalogue || [];
-        return defs.map((d) => {
-            const items = d.ids.map((id) => cat.find((x) => x.id === id)).filter((x) => x && this.isOrderable(x));
-            return { ...d, items };
-        }).filter((d) => d.items.length);
-    },
-    /** One list of what waits on the household: requests waiting on someone, upkeep due, a time pending. Confirmed visits live in the calendar. */
-    get attention() {
-        const out = [];
-        for (const r of this.awaitingRequests) {
-            const who = (this.showProvider && r.providerName) ? (' · ' + (r.status === 'declined' ? r.providerName : this.shortName(r.providerName))) : '';
-            out.push({
-                key: 'req-' + r.id,
-                title: r.serviceName + (r.note ? ' — ' + r.note : ''),
-                sub: (r.status === 'declined'
-                    ? (this.isNotCovered(r) ? this.t('notCoveredBody') : this.t('needsNewTime'))
-                    : this.t('sentOn', { date: this.listDate(r.createdAt) })) + who,
-                chip: this.requestStatusLabel(r.status, r),
-                go: () => this.openThread(r),
-            });
-        }
-        for (const b of this.upcomingBookings) {
-            if (!this.pendingRescheduleIds.includes(b.id)) continue;
-            out.push({
-                key: 'resch-' + b.id,
-                title: this.t('newTimePending', { what: this.visitLabel(b) }),
-                sub: this.whenLine(b.scheduledAt),
-                chip: this.t('pending'),
-                go: () => { this.activeTab = 'visits'; },
-            });
-        }
-        for (const it of this.maintHomeItems) {
-            if (it.state === 'ok') continue;
-            out.push({
-                key: 'maint-' + it.id,
-                title: it.name,
-                sub: this.dueLabel(it) + (it.doerName ? ' · ' + this.t('orderDoer', { name: it.doerName }) : ''),
-                chip: it.state === 'overdue' ? this.t('overdue') : this.t('dueSoon'),
-                go: () => { this.activeTab = 'mine'; this.$nextTick(() => document.getElementById('hooldus')?.scrollIntoView({ behavior: 'smooth', block: 'start' })); },
-            });
-        }
-        return out.slice(0, 6);
-    },
-    /** Four verbs on the overview. Everything else is one tab away. */
-    get quickActions() {
-        const et = this.lang === 'et';
-        const cat = this.extras.catalogue || [];
-        const svc = (id) => cat.find((x) => x.id === id);
-        const out = [];
-        const claim = svc('warranty-claim');
-        if (claim) out.push({ id: 'claim', category: 'warranty', tone: 'bg-accent/10 text-accent', icon: this.serviceIcon('warranty-claim'), title: et ? 'Teata puudusest' : 'Report a defect', sub: et ? 'Praod, uksed, vuugid, tehnosüsteemid — garantii korras.' : 'Cracks, doors, seals, systems — under warranty.', who: this.shortName(this.partnerNameFor(claim)) || (et ? 'Garantiimeeskond' : 'Warranty team'), cta: et ? 'Teata' : 'Report', go: () => this.openRequest(claim) });
-        const q = svc('building-question') || svc('home-manual');
-        if (q) out.push({ id: 'ask', category: q.category, tone: 'bg-cream text-black', icon: this.serviceIcon('home-manual'), title: et ? 'Küsi kodu või maja kohta' : 'Ask about the home', sub: et ? 'Juhend, parkimine, ühistu, dokument — vastame kirjalikult.' : 'Manual, parking, association, a document — answered in writing.', who: this.shortName(this.partnerNameFor(q)) || 'SUKODA', cta: et ? 'Küsi' : 'Ask', go: () => this.openRequest(q) });
-        out.push({ id: 'order', category: 'handyman', tone: 'bg-cream text-black', icon: this.serviceIcon('small-repairs'), title: et ? 'Telli teenus' : 'Order a service', sub: '', who: '', cta: et ? 'Vali' : 'Choose', go: () => { this.activeTab = 'extras'; } });
-        if (this.visitAddons.length && this.nextCleaning) out.push({ id: 'addon', category: 'cleaning', tone: 'bg-black text-paper', icon: 'M12 6v6m0 0v6m0-6h6m-6 0H6', title: et ? 'Lisa koristusvisiidile' : 'Add to the cleaning visit', sub: this.visitAddons.map((s) => s.name).slice(0, 3).join(', ') + (this.visitAddons.length > 3 ? (et ? ' ja muud' : ' and more') : '') + ' — ' + this.whenLine(this.nextCleaning.scheduledAt, false) + (et ? ' visiidi käigus.' : ' during the visit.'), who: this.order?.provider?.name || '', cta: et ? 'Vali' : 'Choose', go: () => this.openAddonChooser() });
-        return out.slice(0, 4);
     },
     // ---- Composition helpers (layout only; no new data) ----
     /** Developer white label: /api/me gives the name early, /api/me/extras adds the details (emergency line, picture) */
@@ -1604,16 +1529,6 @@
     },
     catalogueFor(catId) { return (this.extras.catalogue || []).filter((s) => s.category === catId); },
     get visibleCategories() { return (this.extras.categories || []).filter((c) => this.catalogueFor(c.id).length); },
-    categoryBlurb(catId) {
-        const et = this.lang === 'et';
-        return {
-            cleaning: et ? 'Kõik, mida kodu vahel lisaks vajab — samalt inimeselt, kes su kodu juba tunneb.' : 'What your home occasionally needs extra — from the person who already knows it.',
-            warranty: et ? 'Uue kodu garantii, tehnosüsteemid ja maja asjad — ehitaja meeskond, kes selle maja tunneb.' : 'Your new home\'s warranty, building systems and house matters — the builder\'s team that knows this building.',
-            flowers: et ? 'Hooajaline kimp koju või koos koristusvisiidiga.' : 'A seasonal bouquet, to your door or with a cleaning visit.',
-            handyman: et ? 'Pilt seina, filtrid, tilkuv kraan — täpselt ja jälgi jätmata.' : 'A picture on the wall, filters, a dripping tap — precise and clean.',
-            garden: et ? 'Muru, hekk, terrass ja hooajatööd õues.' : 'Lawn, hedge, terrace and seasonal work outdoors.',
-        }[catId] || '';
-    },
     // Extras that belong to the next cleaning visit rather than to a separate appointment
     get visitAddons() {
         const ids = ['appliance-care', 'linens', 'ironing', 'laundry', 'fridge-oven', 'rugs', 'flowers'];
@@ -2082,15 +1997,6 @@
         return (this.extras.away || []).some((p) => this.isAwayNow(p));
     },
 
-    getStatusColor(status) {
-        if (this.order?.pausedAt || this.awayNow) return 'text-amber-600 bg-amber-50';
-        const colors = {
-            paid: 'text-green-600 bg-green-50',
-            cancelling: 'text-amber-600 bg-amber-50',
-            cancelled: 'text-red-500 bg-red-50',
-        };
-        return colors[status] || 'text-gray-500 bg-gray-50';
-    },
 
     get upcomingBookings() {
         const now = new Date().toISOString();
@@ -2614,7 +2520,7 @@
                                         <button type="button" @click="presetAwayMonth(1)" class="p-link" x-text="t('awayNextMonth')"></button>
                                         <button type="button" @click="presetAwayMonth(0)" class="p-link" x-text="t('awayThisMonth')"></button>
                                     </div>
-                                    <button type="button" @click="addAway()" :disabled="awayProcessing || !awayFrom" class="p-go is-wide mt-5" x-text="awayProcessing && !awayRemoving ? t('marking') : t('awaySave')"></button>
+                                    <button type="button" @click="addAway()" :disabled="awayProcessing || !awayFrom" class="p-go-2 is-wide mt-5" x-text="awayProcessing && !awayRemoving ? t('marking') : t('awaySave')"></button>
                                     <p x-show="awayError" x-cloak class="text-sm text-err mt-3" x-text="awayError" role="alert"></p>
                                     <p x-show="awayDone" x-cloak class="text-sm mt-3" x-text="awayDone" role="status"></p>
                                 </div>
@@ -2641,7 +2547,7 @@
                                     <h2 class="p-h" x-text="t('pausedTitle')"></h2>
                                     <p class="text-sm text-muted font-sans font-light mt-4" x-text="t('pausedSince', { date: recordDate(order?.pausedAt) })"></p>
                                     <p class="text-sm text-muted font-sans font-light mt-2 mb-6" x-text="t('pausedBody')"></p>
-                                    <button type="button" @click="resumeSubscription()" :disabled="resumeProcessing" class="p-go is-wide" x-text="resumeProcessing ? t('resuming') : t('resumeBtn')"></button>
+                                    <button type="button" @click="resumeSubscription()" :disabled="resumeProcessing" class="p-go-2 is-wide" x-text="resumeProcessing ? t('resuming') : t('resumeBtn')"></button>
                                     <p x-show="pauseError" x-cloak class="text-sm text-err mt-3" x-text="pauseError" role="alert"></p>
                                 </div>
                             </div>

@@ -342,3 +342,25 @@ test('„Muu soov“ from the catalogue is left out where it cannot be sent: a c
   // And her named services never reach a home that is not hers (the server sends none)
   assert.deepEqual(app({ extras: { catalogue, provider: { ownServices: [] } } }).ownServiceRows, []);
 });
+
+test('the server\'s English default refusals never reach the screen: the screen says its own sentence instead', () => {
+  const vm = app({ lang: 'ru' });
+  for (const raw of ['Inactive home', 'Invalid category', 'Unknown service', 'Invalid preferredDate', 'Unknown action']) {
+    assert.equal(vm.errText(raw, 'oma lause'), 'oma lause', raw);
+  }
+  assert.equal(vm.errText('Vali kellaaeg.', 'oma lause'), 'Vali kellaaeg.', 'a sentence written for the person passes');
+});
+
+test('a busy button says its own verb, and the same action carries the same word', () => {
+  const minuJs = fs.readFileSync(path.join(root, 'assets/js/minu/minu.js'), 'utf8');
+  assert.match(minuJs, /x-text="handover\.busy \? t\('handingOver'\) : t\('handoverGo'\)"/);
+  assert.match(minuJs, /handingOver: \{ et: 'Annan üle…', en: 'Handing over…', ru: 'Передача…' \}/);
+  const lunasta = fs.readFileSync(path.join(root, 'lunasta.html'), 'utf8');
+  assert.match(lunasta, /x-text="state === 'sending' \? t\('opening'\) : t\('openMine'\)"/);
+  assert.match(lunasta, /opening: \{ et: 'Avan…', en: 'Opening…', ru: 'Открытие…' \}/);
+  assert.match(lunasta, /this\.error = this\.errText\(r\.data\.error, 'errFail'\)/, 'a refusal without a reason is not called a lost connection');
+  assert.doesNotMatch(lunasta, /Saadan…/);
+  // Ajad has one black button at most: „Telli koristus“. Marking away dates and resuming are secondary there.
+  assert.match(markup, /@click="addAway\(\)" :disabled="awayProcessing \|\| !awayFrom" class="p-go-2 is-wide mt-5"/);
+  assert.match(markup, /@click="resumeSubscription\(\)" :disabled="resumeProcessing" class="p-go-2 is-wide"/);
+});

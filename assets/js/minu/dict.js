@@ -23,7 +23,7 @@ export const dict = {
   awayNotePh: { et: 'Märkus koduhoidjale, kui vaja', en: 'A note for the housekeeper, if needed', ru: 'Заметка для специалиста по дому, если нужно' },
   awayNextMonth: { et: 'Terve järgmine kuu', en: 'All of next month', ru: 'Весь следующий месяц' },
   awayThisMonth: { et: 'Selle kuu lõpuni', en: 'Rest of this month', ru: 'До конца этого месяца' },
-  awaySave: { et: 'Märgi eemalolek', en: 'Save the away dates', ru: 'Отметить отъезд' },
+  awaySave: { et: 'Märgi eemalolek', en: 'Mark the away dates', ru: 'Отметить отъезд' },
   awaySaveFail: { et: 'Eemalolek ei salvestunud. Proovi uuesti.', en: 'The away dates were not saved. Try again.', ru: 'Отъезд не сохранился. Попробуйте снова.' },
   awaySavedNone: { et: 'Eemalolek on kirjas. Nendele päevadele koristust ei olnud, koduhoidja sai teate.', en: 'The away dates are saved. No clean fell on those days, the housekeeper has been told.', ru: 'Отъезд записан. На эти дни уборок не было, специалист по дому получил уведомление.' },
   awaySavedOne: { et: 'Eemalolek on kirjas. Üks koristus jäi ära, koduhoidja sai teate.', en: 'The away dates are saved. One clean was cancelled, the housekeeper has been told.', ru: 'Отъезд записан. Одна уборка отменена, специалист по дому получил уведомление.' },

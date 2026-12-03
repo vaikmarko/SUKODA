@@ -225,7 +225,7 @@ test('a busy button says its own verb, and „Salvestan…“ belongs to „Salv
     assert.ok(attr(hit[0], ':disabled'), click + ' can be pressed twice');
     return attr(hit[0], 'x-text');
   };
-  assert.equal(text(pane('handover'), 'submit'), "handover.busy ? t('telliSending') : t('handoverGo')");
+  assert.equal(text(pane('handover'), 'submit'), "handover.busy ? t('handingOver') : t('handoverGo')");
   assert.equal(text(pane('delete'), 'askDeleteCode()'), "del.busy ? t('telliSending') : t('deleteSendCode')");
   assert.equal(text(pane('delete'), 'submit'), "del.busy ? t('deleting') : t('deleteGo')");
   assert.equal(text(pane('away'), 'addAway()'), "awayProcessing && !awayRemoving ? t('marking') : t('awaySave')");

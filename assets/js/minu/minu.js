@@ -49,6 +49,7 @@ add({
   handoverTitle: { et: 'Anna kodu üle', en: 'Hand the home over', ru: 'Передать дом' },
   handoverBody: { et: 'Uus omanik saab e-kirjaga lingi. Sinu kontaktid, sissepääsu juhis ja küsimused kustutatakse. Dokumendid, hooldus ja visiidid jäävad uuele omanikule.', en: 'The new owner gets a link by e-mail. Your contacts, the access note and your questions are deleted. The documents, the upkeep and the visits stay with the new owner.', ru: 'Новый владелец получит ссылку по электронной почте. Ваши контакты, указание для входа и вопросы будут удалены. Документы, уход за домом и визиты перейдут к новому владельцу.' },
   handoverGo: { et: 'Anna üle', en: 'Hand over', ru: 'Передать' },
+  handingOver: { et: 'Annan üle…', en: 'Handing over…', ru: 'Передача…' },
   handoverSent: { et: 'Link on saadetud. See kodu on nüüd uue omaniku käes.', en: 'The link is sent. This home is now with the new owner.', ru: 'Ссылка отправлена. Дом теперь у нового владельца.' },
   handoverFail: { et: 'Link ei läinud teele. Kontrolli aadressi ja proovi uuesti.', en: 'The link did not go out. Check the address and try again.', ru: 'Ссылка не отправилась. Проверьте адрес и попробуйте снова.' },
   deleteTitle: { et: 'Kustuta konto', en: 'Delete the account', ru: 'Удалить аккаунт' },
@@ -499,7 +500,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                 </label>
                                 <p x-show="handover.error" x-cloak class="text-sm text-err mt-3" role="alert" x-text="handover.error"></p>
                                 <p x-show="handover.sent" x-cloak class="text-sm mt-3" role="status" x-text="t('handoverSent')"></p>
-                                <button type="submit" class="p-go is-wide mt-6" :disabled="handover.busy" x-text="handover.busy ? t('telliSending') : t('handoverGo')"></button>
+                                <button type="submit" class="p-go is-wide mt-6" :disabled="handover.busy" x-text="handover.busy ? t('handingOver') : t('handoverGo')"></button>
                             </form>
                         </div>
 

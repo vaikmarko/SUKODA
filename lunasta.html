@@ -74,7 +74,7 @@
                 </label>
 
                 <p x-show="error" x-cloak class="text-sm text-err mt-4" x-text="error" role="alert"></p>
-                <button type="submit" :disabled="state === 'sending'" class="p-go is-wide mt-6" x-text="state === 'sending' ? t('sending') : t('openMine')"></button>
+                <button type="submit" :disabled="state === 'sending'" class="p-go is-wide mt-6" x-text="state === 'sending' ? t('opening') : t('openMine')"></button>
                 <p class="text-center mt-2">
                     <button type="button" @click="reset()" class="p-link" x-text="t('otherCode')"></button>
                 </p>
@@ -138,7 +138,8 @@
                 codeLabel: { et: 'Kood', en: 'Code', ru: 'Код' },
                 open: { et: 'Ava kodu', en: 'Open my home', ru: 'Открыть дом' },
                 checking: { et: 'Kontrollin…', en: 'Checking…', ru: 'Проверка…' },
-                sending: { et: 'Saadan…', en: 'Sending…', ru: 'Отправка…' },
+                opening: { et: 'Avan…', en: 'Opening…', ru: 'Открытие…' },
+                errFail: { et: 'Kodu ei saanud avada. Proovi uuesti.', en: 'The home could not be opened. Try again.', ru: 'Не удалось открыть дом. Попробуйте ещё раз.' },
                 errEmpty: { et: 'Kirjuta kutsekood.', en: 'Enter the invite code.', ru: 'Введите код приглашения.' },
                 errNotFound: { et: 'Koodi ei leitud. Kontrolli tähti ja numbreid või kirjuta tere@sukoda.ee.', en: 'We could not find this code. Check the letters and numbers, or write to tere@sukoda.ee.', ru: 'Код не найден. Проверьте буквы и цифры или напишите на tere@sukoda.ee.' },
                 errMany: { et: 'Liiga palju katseid. Proovi mõne minuti pärast uuesti.', en: 'Too many attempts. Try again in a few minutes.', ru: 'Слишком много попыток. Попробуйте через несколько минут.' },
@@ -245,7 +246,7 @@
                     if (r.status === 429) { this.error = this.t('errMany'); this.state = 'invite'; return; }
                     if (r.ok) { this.doneEmail = r.data.email || this.form.email; this.state = 'done'; return; }
                     if (r.data.state && r.data.state !== 'invite' && r.data.state !== 'welcome' && r.data.state !== 'notfound') { this.state = r.data.state; return; }
-                    this.error = this.errText(r.data.error, 'errNet');
+                    this.error = this.errText(r.data.error, 'errFail');
                     this.state = 'invite';
                 } catch (e) {
                     this.error = this.t('errNet');

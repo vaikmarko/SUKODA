@@ -61,7 +61,7 @@ test('a reply the resident must act on comes before the visit', () => {
   }));
   assert.equal(card.kind, 'request');
   assert.equal(card.refId, 'r1');
-  assert.equal(card.action, 'Paku teine päev');
+  assert.equal(card.action, 'Paku teist aega');
 });
 
 test('the next visit is the card when nothing needs a decision', () => {
