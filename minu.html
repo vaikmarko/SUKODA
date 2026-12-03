@@ -185,7 +185,6 @@
     extras: { catalogue: [], timeWindows: [], requests: [], provider: null, florist: null, partners: [], brand: null, maxOpenRequests: 5, away: [] },
     extrasLoaded: false,
     requestService: null,
-    addonChooser: false,
     requestDate: '',
     quoteLine: '',
     requestWindow: 'any',
@@ -201,17 +200,8 @@
     telliWindow: 'morning',
     telliTiming: 'next',
     telliNote: '',
-    telliPhotoName: '',
     showPastOrders: false,
     showMoreExtras: false,
-    showExpandServices: false,
-    expandCategory: '',
-    connectTargetId: '',
-    connectNote: '',
-    connectBusy: false,
-    connectError: '',
-    connectSuccess: '',
-    partnerInvite: { name: '', email: '', busy: false, done: false, error: '' },
     upkeepOpen: false,
     telliAddons: { flowers: false, windows: false, linens: false, 'appliance-care': false },
     telliOpen: '',
@@ -613,14 +603,7 @@
         }
     },
 
-    /** Still live: waiting for a reply, needs a new day from the household, or confirmed and ahead */
-    get openRequests() {
-        return this.extras.requests.filter(r => ['requested', 'declined', 'confirmed'].includes(r.status));
-    },
     /** Waiting on someone — the partner (requested) or the household (declined). Confirmed ones live in the calendar. */
-    get awaitingRequests() {
-        return this.extras.requests.filter(r => r.status === 'requested' || r.status === 'declined');
-    },
     /** History: done, answered in writing, or withdrawn */
     get pastRequests() {
         return this.extras.requests.filter(r => ['completed', 'answered', 'cancelled'].includes(r.status));
@@ -644,7 +627,6 @@
     },
     openRequest(service) {
         this.viewRequest = null;
-        this.addonChooser = false;
         this.requestService = service;
         this.dialogOpened('request');
         this.requestDate = '';
@@ -662,7 +644,8 @@
     async refreshQuote() {
         this.quoteLine = '';
         const s = this.requestService;
-        if (!s || (s.kind || 'visit') !== 'visit') return;
+        // The housekeeper's own client settles with her directly (plan §3.3): no line about paying by card
+        if (!s || (s.kind || 'visit') !== 'visit' || this.showProvider) return;
         try {
             const res = await fetch('/api/me/requests/quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.token }, body: JSON.stringify({ serviceId: s.id }) });
             const data = await res.json();
@@ -699,14 +682,6 @@
         if (!Number.isFinite(n) || n < 0) return '';
         const text = Math.round(n * 100) % 100 === 0 ? String(Math.round(n)) : n.toFixed(2).replace('.', ',');
         return text + ' €';
-    },
-    get telliPriceLines() {
-        const q = this.telliQuote;
-        if (!q || !Array.isArray(q.lines) || !q.lines.length) return [this.t('priceOnReply')];
-        return q.lines.map((line) => {
-            const name = line.id === 'extra-clean' ? this.t('telliTitle') : (this.serviceById(line.id)?.name || '');
-            return line.hint ? name + ' · ' + line.hint : name;
-        }).filter(Boolean);
     },
     get cleanShelfPrice() {
         const row = this.serviceById('extra-clean');
@@ -769,78 +744,6 @@
     get telliConnectedPartnerServices() {
         const ids = ['babysitting', 'after-school', 'dog-walk', 'pet-sitting', 'hang-mount', 'assembly', 'lawn', 'hedge', 'outdoor-wash', 'seasonal-garden'];
         return ids.map((id) => this.serviceById(id)).filter((s) => s && this.isOrderable(s));
-    },
-    get expandableCategories() {
-        if (!this.showProvider) return [];
-        const cats = this.extras?.categories || {};
-        const connected = new Set((this.partners || []).map((p) => p.category));
-        const order = ['childcare', 'pets', 'handyman', 'garden', 'flowers', 'cleaning'];
-        return order
-            .filter((id) => !connected.has(id) && cats[id])
-            .map((id) => ({ id, label: cats[id] }));
-    },
-    directoryForCategory(catId) {
-        if (!catId) return [];
-        return (this.extras?.directory || []).filter((sp) => (sp.categories || []).includes(catId));
-    },
-    selectExpandCategory(catId) {
-        this.expandCategory = this.expandCategory === catId ? '' : catId;
-        this.connectTargetId = '';
-        this.connectNote = '';
-        this.connectError = '';
-        this.partnerInvite = { name: '', email: '', busy: false, done: false, error: '' };
-    },
-    async connectSpecialist(sp) {
-        if (!sp || !this.expandCategory || this.connectBusy) return;
-        this.connectBusy = true;
-        this.connectError = '';
-        this.connectSuccess = '';
-        try {
-            const res = await fetch('/api/me/providers/connect', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token },
-                body: JSON.stringify({ providerId: sp.id, category: this.expandCategory, note: this.connectNote.trim() }),
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(this.failText(res, data, this.t('telliFailed')));
-            await this.loadExtras();
-            this.connectSuccess = this.t('connectDoneMsg', { name: sp.name });
-            this.connectTargetId = '';
-            this.connectNote = '';
-            this.expandCategory = '';
-            this.showExpandServices = false;
-        } catch (e) {
-            this.connectError = this.caughtText(e, this.t('telliFailed'));
-        } finally {
-            this.connectBusy = false;
-        }
-    },
-    async inviteOwnSpecialist() {
-        if (!this.expandCategory || !this.partnerInvite.email || this.partnerInvite.busy) return;
-        this.partnerInvite.busy = true;
-        this.partnerInvite.error = '';
-        this.partnerInvite.done = false;
-        try {
-            const res = await fetch('/api/haldus/invite-partner', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token },
-                body: JSON.stringify({
-                    role: this.expandCategory,
-                    partnerName: this.partnerInvite.name.trim(),
-                    partnerEmail: this.partnerInvite.email.trim(),
-                }),
-            });
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(this.failText(res, data, this.t('telliFailed')));
-            if (data.linked) await this.loadExtras();
-            this.partnerInvite.done = true;
-            this.partnerInvite.name = '';
-            this.partnerInvite.email = '';
-        } catch (e) {
-            this.partnerInvite.error = this.caughtText(e, this.t('telliFailed'));
-        } finally {
-            this.partnerInvite.busy = false;
-        }
     },
     async disconnectPartner(p) {
         if (!p || !p.category) return;
@@ -935,7 +838,7 @@
     get cleanButtonText() {
         if (this.telliBusy) return this.t('telliSending');
         if (this.telliGathering) return this.t('wantIt');
-        if (this.telliQuote && this.telliQuote.cardRequired && this.telliSumAmount) return this.t('confirmPay', { amount: this.telliSumAmount });
+        if (!this.showProvider && this.telliQuote && this.telliQuote.cardRequired && this.telliSumAmount) return this.t('confirmPay', { amount: this.telliSumAmount });
         return this.t('confirmTime');
     },
     get flowerButtonText() {
@@ -956,9 +859,6 @@
     },
     flowerStep(delta) {
         this.flowerAmount = Math.min(500, Math.max(5, this.flowerSum + delta));
-    },
-    setTelliPanel(id) {
-        this.setTelliOpen(id);
     },
     openTelli(id) {
         if (id === 'clean') this.telliPay = false;
@@ -1028,14 +928,6 @@
     get nextCleanDay() {
         const visit = this.nextCleanVisit;
         return visit && visit.scheduledAt ? String(visit.scheduledAt).slice(0, 10) : '';
-    },
-    get canUseNextClean() {
-        if (!this.nextCleanDay) return false;
-        if (this.telliOpen === 'windows' || this.telliOpen === 'clean') return this.nextCleanDay >= this.telliDateMin;
-        return true;
-    },
-    useNextCleanDay() {
-        if (this.nextCleanDay) this.telliDate = this.nextCleanDay;
     },
     get telliWeekdays() {
         return this.t('weekDays').split(' ');
@@ -1140,11 +1032,6 @@
         const quota = row && row.terms && row.terms.quota;
         return quota ? String(quota) : '';
     },
-    onTelliPhoto(e) {
-        const file = e.target.files && e.target.files[0];
-        this.telliPhotoName = file ? file.name : '';
-        e.target.value = '';
-    },
     get nextCleanVisit() {
         return (this.upcomingBookings || []).find((b) => b.kind !== 'extra') || null;
     },
@@ -1169,7 +1056,7 @@
         const effectiveDate = isNote ? null : ((panel === 'clean' || panel === 'fix' || panel === 'warranty') ? this.telliDate : this.telliEffectiveDate);
         if (this.telliBusy || (!isNote && !this.telliGathering && !effectiveDate)) return;
         const words = (this.telliNote || '').trim();
-        if ((isNote || panel === 'other' || panel === 'fix' || panel === 'warranty') && words.length < 5 && !(panel === 'warranty' && this.telliPhotoName)) return;
+        if ((isNote || panel === 'other' || panel === 'fix' || panel === 'warranty') && words.length < 5) return;
         if (panel === 'flowers' && this.flowerMode === 'tone' && this.flowerChoice().length < 2) return;
         this.telliBusy = true;
         this.telliError = '';
@@ -1184,7 +1071,7 @@
             ? [rhythmBit, this.t('telliNoteOnce'), names.length ? this.t('telliNoteExtras', { list: names.join(', ') }) : '', flowerBit].filter(Boolean).join(' ')
             : panel === 'flowers'
                 ? [flowerBit, words].filter(Boolean).join(' ')
-                : [words, panel === 'warranty' && this.telliPhotoName ? this.t('photoAttached') : ''].filter(Boolean).join(' ');
+                : words;
         const serviceId = this.telliServiceId;
         const withNext = !isNote && this.canAttachToNextClean && this.telliTiming === 'next';
         try {
@@ -1219,7 +1106,6 @@
                     : (this.showProvider && this.providerFace ? this.t('telliSentNamed', { name: this.providerFace }) : this.t('telliSent')));
             this.telliAddons = { flowers: false, windows: false, linens: false, 'appliance-care': false };
             this.telliNote = '';
-            this.telliPhotoName = '';
             if (isNote) this.telliOpen = '';
             await this.loadExtras();
         } catch (e) {
@@ -1232,7 +1118,6 @@
         this.requestService = null;
         this.requestDone = null;
         this.feedbackVisit = null;
-        this.addonChooser = false;
         this.dialogClosed('request');
     },
     /** Sobib on the offer card: the visit is made on the server; a second tap changes nothing. */
@@ -1337,13 +1222,6 @@
         const label = s.priceLabel?.text || '';
         if (/^(arve|billed by)\b/i.test(label)) return (typeof s.priceHint === 'string' ? s.priceHint : '') || '';
         return label.replace(/\s·\s(arve|billed by)\s.+$/i, '');
-    },
-    askPartner(p) {
-        // Write here on a partner card: a written question to the builder team, a message to the housekeeper
-        const prefer = { warranty: ['home-manual'], building: ['building-question'], handyman: ['small-repairs'], cleaning: ['cleaning-note'], flowers: ['flowers'] }[p.category] || ['other'];
-        const cat = this.extras.catalogue || [];
-        const svc = prefer.map((id) => cat.find((s) => s.id === id)).find(Boolean) || cat.find((s) => s.category === p.category);
-        if (svc) this.openRequest(svc);
     },
     async sendThread() {
         const r = this.viewRequest;
@@ -1461,8 +1339,6 @@
         this.requestNote = item.name;
     },
 
-    // ---- Needs, not providers: how the owner reads the catalogue ----
-    get warrantyPartner() { return this.partners.find((p) => p.category === 'warranty') || null; },
     partnerNameFor(service) {
         if (!service) return '';
         const c = (this.extras.categories || []).find((x) => x.id === service.category);
@@ -1497,26 +1373,6 @@
         const a = this.order?.brand, b = this.extras.brand;
         return a || b ? { ...(a || {}), ...(b || {}) } : null;
     },
-    warrantyUntilLabel() {
-        const cat = (this.extras.categories || []).find((c) => c.id === 'warranty');
-        const d = cat?.terms?.until || this.brand?.warrantyUntil;
-        if (!d) return '';
-        return window.SUKODA_TIME.formatDate(String(d).slice(0, 10) + 'T12:00:00', this.locale(), { day: 'numeric', month: 'long', year: 'numeric' });
-    },
-    get handymanStanding() {
-        const cat = (this.extras.categories || []).find((c) => c.id === 'handyman');
-        return !!(cat?.terms?.included || cat?.terms?.quota);
-    },
-    get handymanQuota() {
-        const cat = (this.extras.categories || []).find((c) => c.id === 'handyman');
-        return cat?.terms?.quota || this.t('agreedShort');
-    },
-    openWarrantyClaim() {
-        const s = (this.extras.catalogue || []).find((x) => x.id === 'warranty-claim');
-        if (s) this.openRequest(s);
-    },
-    /** The housekeeper's next regular visit (extras like a warranty call are separate visits) */
-    get nextCleaning() { return this.upcomingBookings.find((b) => b.kind !== 'extra') || null; },
     /** One colour per role, used on avatars, chips and dots: housekeeper black · builder's team gold · handyman slate · florist rose · others stone */
     partnerDot(category) { return category === 'cleaning' ? 'bg-black' : category === 'warranty' ? 'bg-accent' : category === 'handyman' ? 'bg-muted' : category === 'flowers' ? 'bg-pink-300' : 'bg-muted-light'; },
     /** Everyone who comes to this home: server list when loaded, else the housekeeper/florist we already know */
@@ -1527,45 +1383,6 @@
         if (this.extras.florist) out.push({ category: 'flowers', label: this.t('flowers'), ...this.extras.florist });
         return out;
     },
-    catalogueFor(catId) { return (this.extras.catalogue || []).filter((s) => s.category === catId); },
-    get visibleCategories() { return (this.extras.categories || []).filter((c) => this.catalogueFor(c.id).length); },
-    // Extras that belong to the next cleaning visit rather than to a separate appointment
-    get visitAddons() {
-        const ids = ['appliance-care', 'linens', 'ironing', 'laundry', 'fridge-oven', 'rugs', 'flowers'];
-        return (this.extras.catalogue || []).filter((s) => ids.includes(s.id) && this.isOrderable(s) && !(s.id === 'flowers' && this.extras.flowers?.auto));
-    },
-    openAddonChooser() {
-        this.viewRequest = null;
-        this.requestDone = null;
-        this.requestService = null;
-        this.addonChooser = true;
-        this.requestError = '';
-    },
-    openWithVisit(service) {
-        this.openRequest(service);
-        this.requestWindow = 'with-visit';
-        const b = this.nextCleaning;
-        if (b) {
-            const d = window.SUKODA_TIME.getDateString(new Date(b.scheduledAt));
-            if (d >= this.minRequestDate) this.requestDate = d;
-        }
-    },
-    get upcomingByMonth() {
-        const groups = [];
-        for (const b of this.upcomingBookings) {
-            const key = window.SUKODA_TIME.getYearMonth(new Date(b.scheduledAt));
-            let g = groups.find((x) => x.key === key);
-            if (!g) {
-                g = { key, label: window.SUKODA_TIME.formatDate(b.scheduledAt, this.locale(), { month: 'long', year: 'numeric' }), items: [] };
-                groups.push(g);
-            }
-            g.items.push(b);
-        }
-        return groups;
-    },
-    dayNumber(iso) { return iso ? window.SUKODA_TIME.formatDate(iso, 'en-GB', { day: 'numeric' }) : ''; },
-    weekdayShort(iso) { return iso ? window.SUKODA_TIME.formatDate(iso, this.locale(), { weekday: 'short' }).replace('.', '') : ''; },
-    monthShort(iso) { return iso ? window.SUKODA_TIME.formatDate(iso, this.locale(), { month: 'short' }).replace('.', '') : ''; },
 
     // ---- Dokumendid ----
     async submitRequest() {
@@ -1633,34 +1450,6 @@
         return keys[status] ? this.t(keys[status]) : (status || '');
     },
     isNotCovered(r) { return !!r && r.status === 'declined' && (r.outcome === 'not_covered' || (!r.outcome && r.kind === 'issue')); },
-    serviceIcon(id) {
-        const icons = {
-            'deep-clean': 'M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z',
-            windows: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm8-1v16M4 12h16',
-            'fridge-oven': 'M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zm-1 7h14M9 6v2M9 13v3',
-            ironing: 'M4 17h16M6 17a5 5 0 015-5h7V9a2 2 0 00-2-2h-6M6 17c0-3 2-5 5-5',
-            linens: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1v-2zM4 21h16',
-            'away-care': 'M12 22V12m0 0c-3 0-6-2-6-6 4 0 6 2 6 6zm0 0c3 0 6-2 6-6-4 0-6 2-6 6z',
-            'appliance-care': 'M6 3h12a1 1 0 011 1v16a1 1 0 01-1 1H6a1 1 0 01-1-1V4a1 1 0 011-1zm-1 7h14M9 6v2M9 13v3',
-            flowers: 'M12 22s-4-2-4-6c0-2 1-3 2-4-1-1-2-2-2-4 0-4 4-6 4-6s4 2 4 6c0 2-1 3-2 4 1 1 2 2 2 4 0 4-4 6-4 6z',
-            'hang-mount': 'M4 6h16v10H4zM12 6V3m-2 0h4M8 21l4-5 4 5',
-            'vent-filters': 'M4 4h16v16H4zM4 9h16M4 14h16M9 4v16',
-            'small-repairs': 'M11 4a4 4 0 015.66 5.66l-1.42 1.41L20 15.83 17.83 18l-4.76-4.76-1.41 1.42A4 4 0 015.99 9H9V6H6a4 4 0 015-2z',
-            assembly: 'M5 10h14M5 10v9h14v-9M5 10l2-5h10l2 5M9 19v-4h6v4',
-            lawn: 'M4 20h16M6 20V12m4 8v-6m4 6V10m4 10v-7M6 12c0-3 3-4 3-4M14 10c0-3 3-4 3-4',
-            hedge: 'M6 20V10a6 6 0 0112 0v10M4 20h16M9 13h6',
-            'outdoor-wash': 'M4 20h16M4 16h16M4 12h16M12 4v4m-3-2l3 2 3-2',
-            'seasonal-garden': 'M12 3c-2 4-6 5-6 10a6 6 0 0012 0c0-5-4-6-6-10zm0 6v12',
-            other: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
-            // Garantii ja maja
-            'warranty-claim': 'M12 3l8 4v5c0 5-3.5 8.5-8 9-4.5-.5-8-4-8-9V7l8-4zm0 5v4m0 3h.01',
-            'warranty-inspection': 'M9 12l2 2 4-4M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z',
-            'systems-tuning': 'M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v3m0 12v3m9-9h-3M6 12H3m14.5-6.5l-2 2m-9 9l-2 2m11 0l-2-2m-9-9l-2-2',
-            'home-manual': 'M4 5a2 2 0 012-2h12a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm4 3h8M8 12h8M8 16h5',
-            'building-question': 'M4 21V5a1 1 0 011-1h9a1 1 0 011 1v16M4 21h16M15 9h4a1 1 0 011 1v11M8 8h2m-2 4h2m-2 4h2',
-        };
-        return icons[id] || icons.other;
-    },
 
     // The visit a confirmed request became — so the thread can offer 'Muuda aega' on the right booking
     bookingForRequest(r) {
@@ -2015,11 +1804,6 @@
     get lastVisit() {
         return this.pastBookings.find(b => b.status !== 'cancelled') || null;
     },
-    lastVisitLine(b) {
-        if (!b) return '';
-        const who = this.showProvider ? (b.providerName || this.order?.provider?.name || '') : '';
-        return [this.t('doneOn', { date: this.listDate(b.scheduledAt) }), this.visitLabel(b), who].filter(Boolean).join(' · ');
-    },
     greetText() {
         const name = this.cleanerFirst(null);
         if (!name) return this.t('greetBodyAny');
@@ -2190,16 +1974,7 @@
     listDate(v) { return v ? window.SUKODA_TIME.formatRecord(v, this.lang, { year: 'auto' }) : ''; },
     awayRange(p) { return this.listDate(p.from) + (p.to && p.to !== p.from ? ' – ' + this.listDate(p.to) : ''); },
 
-    /** A read-only fact for developer homes; a toggle for the household's own home */
-    get homeTypeText() { return this.homeTypeLabel(this.maintenance.homeType || this.homeProfile.homeType || ''); },
 
-    /** Only the top-most open layer closes on Esc */
-    closeTopLayer() {
-        if (this.rescheduleBookingId) return this.closeReschedule();
-        if (this.proposeBooking) return this.closePropose();
-        if (this.requestService || this.addonChooser) return this.closeRequest();
-        if (this.viewRequest) return this.closeThread();
-    },
 
     formatTime(iso) {
         if (!iso) return '';
@@ -2560,7 +2335,7 @@
             </main>
 
             <!-- Request form: three shapes — a visit (needs a time), an issue (describe first, time optional), a question (answered in writing) -->
-            <div x-show="requestService || addonChooser" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" role="dialog" aria-modal="true" aria-labelledby="request-modal-title" @click.self="closeRequest()" @keydown.escape.window="if (!viewRequest && !proposeBooking && !rescheduleBookingId) closeRequest()">
+            <div x-show="requestService" x-cloak x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" role="dialog" aria-modal="true" aria-labelledby="request-modal-title" @click.self="closeRequest()" @keydown.escape.window="if (!viewRequest && !proposeBooking && !rescheduleBookingId) closeRequest()">
                 <div class="bg-paper w-full sm:max-w-lg max-h-[92vh] overflow-y-auto border border-line p-6 md:p-8 shadow-lg" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 translate-y-4" x-transition:enter-end="opacity-100 translate-y-0">
 
                     <!-- Success -->
@@ -2581,24 +2356,6 @@
                     </div>
 
                     <!-- Form -->
-                    <div x-show="addonChooser && !requestService && !requestDone">
-                        <div class="flex justify-between items-start mb-6">
-                            <div class="min-w-0">
-                                <p class="eyebrow mb-2" x-text="t('withNextCleanHead')"></p>
-                                <h3 class="font-serif text-2xl font-light leading-tight" x-text="t('addToCleanTitle')"></h3>
-                            </div>
-                            <button type="button" @click="closeRequest()" :aria-label="t('docClose')" class="p-icon-btn"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg></button>
-                        </div>
-                        <p class="text-sm text-muted font-sans font-light mb-6 leading-relaxed" x-text="(nextCleaning ? whenLine(nextCleaning.scheduledAt) + '. ' : '') + t('addToCleanLead')"></p>
-                        <div class="border border-line divide-y divide-line">
-                            <template x-for="s in visitAddons" :key="'pick-' + s.id">
-                                <button type="button" @click="openWithVisit(s)" class="w-full text-left px-4 py-3.5 hover:bg-cream/40 transition-colors">
-                                    <span class="block font-sans text-sm" x-text="s.name"></span>
-                                </button>
-                            </template>
-                        </div>
-                    </div>
-
                     <div x-show="requestService && !requestDone">
                         <div class="flex justify-between items-start mb-6">
                             <div class="min-w-0">

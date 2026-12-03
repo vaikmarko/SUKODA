@@ -782,3 +782,23 @@ Jäi lahti, koos põhjusega:
 - Graafiku väljalülitamise teade ütleb „klient sai teate“ ka siis, kui kirja ei läinud; kliendi kaardi järgmised visiidid on vana kaardi kujul; viiel väljal on kohatäitetekst ilma sildita; vene kuu väljavõtte real on nimele vähe ruumi.
 - Elaniku lehel on veel kasutamata `awaitingRequests`, `serviceIcon`, `openAddonChooser` oma aknaga ja üheksa sõnastiku võtit.
 - Elanikul ei ole visiidi tühistamise akent; päise silt foto peal ja lillepoe roosa täpp ei ole tokenid.
+
+## Järeltöö 2 (3.12.2026, Marko: „tee korda kõik“)
+
+Tehtud, igaüks testiga:
+- **Koduhoidja enda klient ei näe kaardimakse juttu.** Koristuse ekraani nupp ütleb „Kinnita aeg“, mitte „Maksa 140 €“, ja soovi aknas ei ole rida „Enne tööd maksta …“. Server ei võtnud sellelt kodult kaardimakset ka enne; nüüd ei luba seda ka ekraan (§3.3). SUKODA kaudu tulnud kodul on makse sõnad alles.
+- **Telli lehe spetsialistide kataloog on eemaldatud.** See ei tekkinud kunagi (kood luges valet välja) ja koduhoidjate otsingut ei avata enne juristi vastust (`PLATVORMIPLAAN_2026.md` §3, otsus 2.12.2026). Server ei saada enam teiste koduhoidjate kaarte iga kodu vastuses. Kui otsing avatakse, tuleb jaotis „Lisa teine teenus sinu kodule“ tagasi omaette tööna; serveri ühendamise otspunktid on alles. Lause „Selle teenuse jaoks ei ole sinu kodul veel spetsialisti.“ ei saada enam inimest nimekirja, mida ei ole.
+- **Kasutamata kood on elaniku lehelt väljas:** 42 funktsiooni ja välja (koos kataloogi omadega), lisateenuse valiku aken, mida ükski nupp ei avanud, ja 38 sõnastiku võtit. Kaks testi hoiavad seda: lehe igal funktsioonil on kasutaja ja iga funktsioon, mida mall kutsub, on lehel olemas.
+- **Lillepoe salvestus.** Linnukeseta salvestus ei kirjuta kodule lillepoodi. Tühjaks tehtud „Märkus poele“ salvestub tühjana.
+- **Graafiku teade.** Server ütleb, kas kiri läks (`notified`). Kui ühtegi visiiti ette ei jäänud ja kirja ei läinud, ütleb töölaud „Graafik on salvestatud: 0 uut aega, 3 eemaldatud.“ ilma lauseta „Klient sai teate“.
+- **Lillede ja Koristuse alumine riba** on kleepuv (`.p-order-bar.is-flow`), mitte ekraani külge kinnitatud. Kui vorm mahub ekraanile, lõpetab riba vormi; kui vorm on pikem, püsib riba all nähtaval. Töölaua kolm riba jäid nagu olid.
+- **Siltideta väljad:** läbivaatus ei leidnud enam ühtegi välja, millel oleks ainult kohatäitetekst.
+
+Jäi lahti, koos põhjusega:
+- **Partneri lõpphind SUKODA kodus** ootab Marko otsust; praegu selliseid kodusid ei ole.
+- **Stripe'i makselehe kolm küsimust** (lõik 2a) puudutavad ainult koduhoidja tasulist paketti. Tasuta paketis ja koduhoidja enda kliendil makselehte ei ole. Küsimused ootavad, kuni keegi tasulise paketi võtab.
+- **Töölaua lüliti „Võtan uusi kliente“** salvestub, aga ei tee midagi enne, kui otsing avatakse, ja selle vihje „Nähtav sinu piirkonna peredele“ ei vasta tõele. Kas lüliti ja tutvustuse väli peita kuni otsingu avamiseni, on Marko otsus.
+- **Lillede väljalülitamine ei võta poodi kodu küljest ära:** varem seotud pood jääb ja elaniku lillesoov läheb edasi poele. Kas väljalülitamine peaks sideme kustutama, on Marko otsus (kes saab lillesoovi).
+- Kliendi kaardi järgmised visiidid on vana kaardi kujul; vene kuu väljavõtte real on nimele vähe ruumi; päise silt foto peal ja lillepoe roosa täpp ei ole tokenid. Need on kujunduse töö.
+- Elanikul ei ole visiidi tühistamise akent: see on uus võimalus, mitte viga.
+- `logoutAllDevices` on elaniku lehel kasutamata, aga serveris on selle otspunkt olemas; jäi alles, sest see on sisselogimise osa.

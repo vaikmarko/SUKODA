@@ -531,7 +531,7 @@
                                         <span class="p-row-meta" x-text="homeCountLine(home)"></span>
                                     </span>
                                     <span class="text-right shrink-0">
-                                        <span class="block font-medium" x-text="home.cents ? euroShort(home.cents) : t('agreedPrice')"></span>
+                                        <span class="block font-medium" x-text="home.cents ? euroShort(home.cents) : sumWord(home)"></span>
                                         <span x-show="home.orderId && isInvoiced(monthBlock.month, home.orderId)" class="block text-sm text-muted mt-0.5" x-text="t('invoiceSentDone')"></span>
                                         <button type="button" x-show="home.orderId && !isInvoiced(monthBlock.month, home.orderId)" class="p-link" @click="toggleInvoiceSent(monthBlock.month, home.orderId)" x-text="t('markInvoicedLong')"></button>
                                     </span>
@@ -1124,7 +1124,7 @@
                                 <div class="mb-4">
                                     <div class="flex items-baseline justify-between gap-4">
                                         <p class="text-sm" x-text="invoiceMonthLabel(block.month)"></p>
-                                        <p class="font-serif" x-text="block.cents ? euroLabel(block.cents) : t('agreedPrice')"></p>
+                                        <p class="font-serif" x-text="block.cents ? euroLabel(block.cents) : sumWord(block)"></p>
                                     </div>
                                     <template x-for="line in block.lines" :key="line.id">
                                         <p class="text-sm text-muted mt-1" x-text="invoiceLine(line)"></p>
@@ -1627,6 +1627,7 @@
             schedPreviewWeek: { et: 'Igal {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.', en: 'Every {dow} at {time}, from {from}. Times are created 45 days ahead.' },
             schedPreviewTwo: { et: 'Igal teisel {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.', en: 'Every other {dow} at {time}, from {from}. Times are created 45 days ahead.' },
             scheduleSavedN: { et: 'Graafik on salvestatud: {created} uut aega{removed}. Klient sai teate.', en: 'The schedule is saved: {created} new times{removed}. The client was notified.' },
+            scheduleSavedQuiet: { et: 'Graafik on salvestatud: {created} uut aega{removed}.', en: 'The schedule is saved: {created} new times{removed}.' },
             scheduleRemovedN: { et: ', {n} eemaldatud', en: ', {n} removed' },
             flowersTitle: { et: 'Lilled igal visiidil', en: 'Flowers at every visit' },
             flowersAuto: { et: 'Tellin igaks visiidiks värsked lilled ja toon lilled kaasa', en: 'I order fresh flowers for every visit and bring the flowers along' },
@@ -3253,7 +3254,8 @@
                     const r = await this.okJson(res);
                     if (r.schedule) d.customer.schedule = r.schedule;
                     this.leaveDetailView();
-                    this.showToast(this.t('scheduleSavedN', { created: r.created?.length || 0, removed: r.removed ? this.t('scheduleRemovedN', { n: r.removed }) : '' }));
+                    // The server says whether a mail went out: with no visit left ahead (the schedule switched off) the client got none
+                    this.showToast(this.t(r.notified === false ? 'scheduleSavedQuiet' : 'scheduleSavedN', { created: r.created?.length || 0, removed: r.removed ? this.t('scheduleRemovedN', { n: r.removed }) : '' }));
                     // Not awaited: this save ends before the next press, so its `finally` cannot free a later save
                     this.loadData(this.range.from, this.range.to);
                 } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
@@ -3357,7 +3359,7 @@
                     for (const line of (home.lines || [])) {
                         const date = this.dateOf(line.at);
                         const svc = line.name || this.t('svcSignCleaning');
-                        const eur = line.cents ? (line.cents / 100).toFixed(2).replace('.', ',') : '';
+                        const eur = line.cents ? (line.cents / 100).toFixed(2).replace('.', ',') : (line.included ? this.t('includedPrice') : '');
                         rows.push([block.month, home.customerName, date, svc, eur, sent].map(escCsv).join(';'));
                     }
                 }
@@ -3432,8 +3434,13 @@
             get addableRows() { return this.cleanerExtraRows.filter((ex) => !this.availForm.offeredExtras.includes(ex.id)); },
             invoiceLine(line) {
                 const name = line.name || this.t('svcSignCleaning');
-                const price = line.cents ? (line.price || this.euroLabel(line.cents)) : this.t('agreedPrice');
+                const price = line.cents ? (line.price || this.euroLabel(line.cents)) : this.t(line.included ? 'includedPrice' : 'agreedPrice');
                 return [this.listDate(line.at), name, price].filter(Boolean).join(' · ');
+            },
+            /** A home's month with no sum: "Hinnas sees" when every line is in her price, otherwise the price is still to agree */
+            sumWord(home) {
+                const lines = (home && home.lines) || [];
+                return this.t(lines.length && lines.every((l) => l.included) ? 'includedPrice' : 'agreedPrice');
             },
             homeInvoice(orderId) {
                 const out = [];
@@ -3572,7 +3579,7 @@
             },
             async saveFlowers() {
                 const d = this.detail; if (d.saving) return;
-                // Off stays off: the handler ties the home to a flower shop on every post, also an unticked one
+                // Off stays off: there is nothing to save
                 if (!d.flowersForm.auto && !d.customer.flowers?.auto) return this.leaveDetailView();
                 d.saving = true; d.error = '';
                 try {

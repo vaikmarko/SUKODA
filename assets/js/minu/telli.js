@@ -2,13 +2,10 @@ import { add } from './dict.js';
 
 add({
   tabServices: { et: 'Telli', en: 'Book', ru: 'Услуги' },
-  yoursTitle: { et: 'Sinu teenused', en: 'Your services', ru: 'Ваши услуги' },
   yoursEmpty: { et: 'Kinnitatud aega veel ei ole. Vali allpool teenus.', en: 'No time is confirmed yet. Choose a service below.', ru: 'Подтверждённого времени пока нет. Выберите услугу ниже.' },
-  addTitle: { et: 'Lisa juurde', en: 'Add more', ru: 'Добавить ещё' },
   orderClean: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка' },
   extraCleanRow: { et: 'Lisakoristus', en: 'Extra clean', ru: 'Дополнительная уборка' },
   orderFix: { et: 'Remondimees', en: 'Handyman', ru: 'Мастер' },
-  orderWarranty: { et: 'Garantii', en: 'Warranty', ru: 'Гарантия' },
   orderDay: { et: 'Päev', en: 'Day', ru: 'День' },
   orderTime: { et: 'Kellaaeg', en: 'Time of day', ru: 'Время дня' },
   orderMorning: { et: 'Hommik', en: 'Morning', ru: 'Утро' },
@@ -18,22 +15,6 @@ add({
   pickSeparateDay: { et: 'Eraldi päeval', en: 'Separate day', ru: 'В другой день' },
   moreExtrasShow: { et: 'Rohkem lisateenuseid', en: 'More extra services', ru: 'Ещё допуслуги' },
   moreExtrasHide: { et: 'Peida muud lisateenused', en: 'Hide extra services', ru: 'Скрыть допуслуги' },
-  expandHomeServices: { et: 'Lisa teine teenus sinu kodule', en: 'Add another service to your home', ru: 'Добавить другую услугу к дому' },
-  collapseHomeServices: { et: 'Peida teised teenused', en: 'Hide other services', ru: 'Скрыть другие услуги' },
-  otherServicesLead: { et: 'Vali vaba spetsialist või kutsu oma inimene.', en: 'Pick an open specialist or invite your own person.', ru: 'Выберите специалиста или пригласите своего.' },
-  trustHomesBadge: { et: 'Püsivalt {homes} kodus · {visits} tehtud visiiti', en: 'Active in {homes} homes · {visits} completed visits', ru: 'Работает в домах: {homes} · визитов: {visits}' },
-  trustNewBadge: { et: 'Uus platvormil', en: 'New on SUKODA', ru: 'Новый специалист' },
-  directDealNote: { et: 'Lepid aja ja arvelduse kokku otse valitud spetsialistiga.', en: 'You agree times and billing directly with your chosen specialist.', ru: 'Время и расчёт вы согласуете напрямую с выбранным специалистом.' },
-  pickSpecialistBtn: { et: 'Vali ja saada soov', en: 'Select and send a note', ru: 'Выбрать и написать' },
-  connectNoteLabel: { et: 'Kirjuta lühidalt, mida ja millal vajad', en: 'Write briefly what you need and when', ru: 'Коротко напишите, что и когда нужно' },
-  connectSendBtn: { et: 'Ühenda koduga ja saada', en: 'Connect to home and send', ru: 'Подключить к дому и отправить' },
-  connectDoneMsg: { et: '{name} on sinu koduga ühendatud ja sai sinu sõnumi.', en: '{name} is connected to your home and received your note.', ru: '{name} подключён(а) к вашему дому и получил(а) ваше сообщение.' },
-  inviteOwnHeading: { et: 'Kutsu oma tuttav spetsialist', en: 'Invite your own trusted person', ru: 'Пригласить своего специалиста' },
-  inviteOwnHint: { et: 'Saadame kutse — sisselogimisel ilmub ta sinu kodu juurde.', en: 'We send an invite — once signed in, they appear under your home.', ru: 'Отправим приглашение — после входа он появится у вашего дома.' },
-  inviteSendBtn: { et: 'Saada kutse', en: 'Send invite', ru: 'Отправить приглашение' },
-  inviteSentDone: { et: 'Kutse on saadetud. Kui spetsialist töölaua avab, ühendatakse ta sinu koduga.', en: 'Invite sent. Once they open their desk, they are connected to your home.', ru: 'Приглашение отправлено. Когда специалист откроет рабочий стол, он подключится к вашему дому.' },
-  noOpenSpecialists: { et: 'Selles valdkonnas ei ole praegu vabu spetsialiste nimekirjas. Kutsu allpool oma tuttav inimene.', en: 'No open specialists are listed in this category right now. Invite your own trusted person below.', ru: 'В этой категории пока нет специалистов. Пригласите своего ниже.' },
-  feedbackShortLead: { et: 'Tagasiside eelmise korra kohta või märkus järgmiseks visiidiks.', en: 'Feedback on the last visit or a note for the next one.', ru: 'Отзыв о прошлом визите или заметка к следующему.' },
   noteSentCleaner: { et: 'Sõnum on saadetud. Vastus tuleb siia, Sinu teenuste alla.', en: 'Your message is sent. The reply comes here, under Your services.', ru: 'Сообщение отправлено. Ответ придёт сюда, в раздел «Ваши услуги».' },
   addonFlowers: { et: 'Lilled', en: 'Flowers', ru: 'Цветы' },
   addonWindows: { et: 'Aknapesu', en: 'Window washing', ru: 'Мытьё окон' },
@@ -54,9 +35,6 @@ add({
   monthNext: { et: 'Järgmine', en: 'Next', ru: 'Вперёд' },
   weekDays: { et: 'E T K N R L P', en: 'Mo Tu We Th Fr Sa Su', ru: 'Пн Вт Ср Чт Пт Сб Вс' },
   cleanOnce: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка' },
-  fixLead: { et: 'Kirjuta, mida remondimees tegema peaks.', en: 'Write what the handyman should do.', ru: 'Напишите, что должен сделать мастер.' },
-  telliOn: { et: 'Lisatud', en: 'Added', ru: 'Добавлено' },
-  telliOff: { et: 'Lisa', en: 'Add', ru: 'Добавить' },
   orderNote: { et: 'Kirjeldus', en: 'Description', ru: 'Описание' },
   orderNotePhFix: { et: 'nt köögi kraan tilgub ja esiku lamp ei põle', en: 'e.g. the kitchen tap drips and the hall light does not work', ru: 'напр. капает кран на кухне и не горит лампа в прихожей' },
   confirmPay: { et: 'Maksa {amount}', en: 'Pay {amount}', ru: 'Оплатить {amount}' },
@@ -70,7 +48,6 @@ add({
   telliNoteExtras: { et: 'Lisad: {list}.', en: 'Extras: {list}.', ru: 'Дополнительно: {list}.' },
   telliHome: { et: 'Olen sel ajal kodus.', en: 'I will be home.', ru: 'Я буду дома.' },
   orderPast: { et: 'Varasemad', en: 'Earlier', ru: 'Ранее' },
-  photoAttached: { et: 'Foto on kaasas.', en: 'The photo is attached.', ru: 'Фото приложено.' },
   noted: { et: 'Huvi on kirjas. Seda teenust veel ei ole. Anname teada, kui see avaneb.', en: 'Your interest is noted. This service is not here yet. We will tell you when it opens.', ru: 'Интерес записан. Этой услуги пока нет. Мы сообщим, когда она появится.' },
   gatherLead: { et: 'Seda teenust veel ei ole. Kui soovid, paneme huvi kirja.', en: 'This service is not here yet. If you want it, we note your interest.', ru: 'Этой услуги пока нет. Если она вам нужна, мы запишем интерес.' },
   wantIt: { et: 'Soovin', en: 'I want this', ru: 'Хочу' },
@@ -240,53 +217,6 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                 ${offerRows('telliMoreExtras')}
             </div>
 
-            <div x-show="expandableCategories.length" x-cloak class="mt-10">
-                <button type="button" @click="showExpandServices = !showExpandServices; expandCategory = ''" class="p-link" :aria-expanded="showExpandServices" x-text="showExpandServices ? t('collapseHomeServices') : t('expandHomeServices')"></button>
-                <div x-show="showExpandServices" x-cloak class="mt-2 space-y-4">
-                    <p class="text-sm text-muted" x-text="t('otherServicesLead')"></p>
-                    <div class="flex flex-wrap gap-2">
-                        <template x-for="cat in expandableCategories" :key="cat.id">
-                            <button type="button" @click="selectExpandCategory(cat.id)" :class="expandCategory === cat.id ? 'is-on' : ''" :aria-pressed="expandCategory === cat.id" class="p-chip" x-text="cat.label"></button>
-                        </template>
-                    </div>
-                    <div x-show="expandCategory" x-cloak class="space-y-4">
-                        <div x-show="directoryForCategory(expandCategory).length" class="space-y-3">
-                            <p class="text-sm text-muted" x-text="t('directDealNote')"></p>
-                            <template x-for="sp in directoryForCategory(expandCategory)" :key="sp.id">
-                                <div class="p-sheet p-5">
-                                    <p class="font-serif text-xl" x-text="sp.name + (sp.businessName ? ' · ' + sp.businessName : '')"></p>
-                                    <p class="eyebrow mt-1" x-text="sp.activeHomes > 0 || sp.completedVisits > 0 ? t('trustHomesBadge', { homes: sp.activeHomes, visits: sp.completedVisits }) : t('trustNewBadge')"></p>
-                                    <p x-show="sp.area" class="text-sm text-muted mt-1" x-text="sp.area"></p>
-                                    <p x-show="sp.bio" class="text-sm mt-2" x-text="sp.bio"></p>
-                                    <p x-show="sp.priceNote" class="text-sm text-muted mt-2" x-text="sp.priceNote"></p>
-                                    <button type="button" x-show="connectTargetId !== sp.id" @click="connectTargetId = sp.id; connectNote = ''; connectError = ''" class="p-go-2 is-wide mt-5" x-text="t('pickSpecialistBtn')"></button>
-                                    <form x-show="connectTargetId === sp.id" x-cloak class="mt-4" @submit.prevent="connectSpecialist(sp)">
-                                        <label class="eyebrow" :for="'connect-note-' + sp.id" x-text="t('connectNoteLabel')"></label>
-                                        <textarea :id="'connect-note-' + sp.id" x-model="connectNote" rows="3" maxlength="500" required class="p-area"></textarea>
-                                        <p x-show="connectError" x-cloak class="text-sm text-err mt-3" role="alert" x-text="connectError"></p>
-                                        <div class="grid grid-cols-2 gap-2 mt-4">
-                                            <button type="submit" :disabled="connectBusy || connectNote.trim().length < 3" class="p-go is-sm" x-text="connectBusy ? t('telliSending') : t('connectSendBtn')"></button>
-                                            <button type="button" @click="connectTargetId = ''" class="p-go-2 is-sm" x-text="t('docCancel')"></button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </template>
-                        </div>
-                        <p x-show="!directoryForCategory(expandCategory).length" class="text-sm text-muted" x-text="t('noOpenSpecialists')"></p>
-                        <form x-show="!viewer || viewer.primary" class="p-sheet p-5 space-y-4" @submit.prevent="inviteOwnSpecialist()">
-                            <p class="eyebrow" x-text="t('inviteOwnHeading')"></p>
-                            <p class="text-sm text-muted" x-text="t('inviteOwnHint')"></p>
-                            <label class="block"><span class="eyebrow" x-text="t('nameLabel')"></span><input type="text" x-model="partnerInvite.name" maxlength="120" class="p-field"></label>
-                            <label class="block"><span class="eyebrow" x-text="t('emailLabel')"></span><input type="email" x-model="partnerInvite.email" required class="p-field"></label>
-                            <button type="submit" :disabled="partnerInvite.busy || !partnerInvite.email" class="p-go" x-text="partnerInvite.busy ? t('telliSending') : t('inviteSendBtn')"></button>
-                            <p x-show="partnerInvite.done" x-cloak class="text-sm" role="status" x-text="t('inviteSentDone')"></p>
-                            <p x-show="partnerInvite.error" x-cloak class="text-sm text-err" role="alert" x-text="partnerInvite.error"></p>
-                        </form>
-                    </div>
-                </div>
-            </div>
-            <p x-show="connectSuccess" x-cloak class="text-sm mt-4" role="status" x-text="connectSuccess"></p>
-
             <div x-show="pastRequests.length" x-cloak class="mt-8">
                 <button type="button" @click="showPastOrders = !showPastOrders" class="p-link" :aria-expanded="showPastOrders" x-text="showPastOrders ? t('hideIt') : t('orderPast')"></button>
                 <div x-show="showPastOrders" x-cloak class="p-rows mt-1">
@@ -351,7 +281,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                         </div>
                     </div>
                     <p x-show="!telliGathering && telliQuote && !telliQuote.unpriced && !telliQuote.cardRequired" x-cloak class="text-sm text-muted mt-3" x-text="t('giftCovers')"></p>
-                    <div class="p-order-bar">
+                    <div class="p-order-bar is-flow">
                         <div class="min-w-0">
                             <p class="p-order-price" x-show="cleanShownPrice" x-text="cleanShownPrice"></p>
                             <p class="text-sm text-muted mt-1" x-show="showProvider && providerFirstName" x-text="t('confirmsTime', { name: providerFirstName })"></p>
@@ -404,8 +334,8 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                         <textarea id="telli-note-extra" x-model="telliNote" :rows="telliOpen === 'other' ? 4 : 3" maxlength="500" :placeholder="telliExtraPlaceholder(telliOpen)" class="p-area"></textarea>
                         ${extraWhenFields}
                     </div>
-                    <!-- Lilled keeps the design's bottom bar; the other services have a textarea, so their form ends in its button -->
-                    <div :class="telliOpen === 'flowers' ? 'p-order-bar is-stack' : 'mt-6'">
+                    <!-- Lilled keeps the design's bottom bar, sticky because the tone field shares the screen; the other services end in their button -->
+                    <div :class="telliOpen === 'flowers' ? 'p-order-bar is-stack is-flow' : 'mt-6'">
                         <button type="submit" class="p-go is-wide" :disabled="telliBusy || (!telliGathering && (!telliEffectiveDate || (telliOpen === 'other' && (telliNote || '').trim().length < 5) || (telliOpen === 'flowers' && flowerMode === 'tone' && (flowerTone || '').trim().length < 2) || (telliQuote && telliQuote.unpriced && !showProvider)))" x-text="telliOpen === 'flowers' ? flowerButtonText : (telliBusy ? t('telliSending') : (telliGathering ? t('wantIt') : telliButtonLabel))"></button>
                         <p class="text-sm text-muted text-center mt-2.5" x-show="telliOpen === 'flowers' && showProvider && providerFirstName" x-text="t('confirmsFlowers', { name: providerFirstName })"></p>
                     </div>

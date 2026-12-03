@@ -364,3 +364,47 @@ test('a busy button says its own verb, and the same action carries the same word
   assert.match(markup, /@click="addAway\(\)" :disabled="awayProcessing \|\| !awayFrom" class="p-go-2 is-wide mt-5"/);
   assert.match(markup, /@click="resumeSubscription\(\)" :disabled="resumeProcessing" class="p-go-2 is-wide"/);
 });
+
+test('the housekeeper\'s own client is never told to pay by card: no „Maksa“ button, no line about paying before the work', async () => {
+  // Plan §3.3: her own client settles with her directly. The quote still says cardRequired for a priced service.
+  const quote = { priced: true, priceCents: 4500, residentCents: 4500, cardRequired: true, unpriced: false, lines: [{ id: 'extra-clean', cents: 4500, hint: '45 €' }] };
+  const home = (showProvider) => app({ extras: { showProvider, catalogue: [], requests: [] }, telliQuote: quote, telliOpen: 'clean', telliPay: true });
+  assert.equal(home(true).cleanButtonText, dict.confirmTime.et);
+  assert.equal(home(true).telliButtonLabel, dict.confirmOrder.et);
+  assert.equal(home(false).cleanButtonText, dict.confirmPay.et.replace('{amount}', '45 €'));
+  for (const [showProvider, calls, line] of [[true, 0, ''], [false, 1, dict.payBefore.et.replace('{amount}', '45,00 €')]]) {
+    const vm = home(showProvider);
+    vm.requestService = { id: 'windows', kind: 'visit' };
+    await withFetch(reply(200, quote), async (sent) => {
+      await vm.refreshQuote();
+      assert.equal(sent.length, calls, 'showProvider ' + showProvider);
+      assert.equal(vm.quoteLine, line);
+    });
+  }
+});
+
+test('Telli has no directory of other specialists and no page code that nothing calls', () => {
+  const telli = fs.readFileSync(path.join(root, 'assets/js/minu/telli.js'), 'utf8');
+  for (const gone of ['expandableCategories', 'directoryForCategory', 'connectSpecialist', 'inviteOwnSpecialist', '/api/me/providers/connect', 'addonChooser', 'serviceIcon', 'awaitingRequests']) {
+    assert.ok(!source.includes(gone) && !markup.includes(gone) && !telli.includes(gone), gone);
+  }
+  // The sentence for a service without a specialist no longer sends the resident to a list that is not there
+  for (const l of ['et', 'en', 'ru']) assert.doesNotMatch(dict.notOrderable[l], /Telli|Book|Услуги|kutsu|invite|приглас/, l);
+  // Every method and getter of the page is used somewhere: by the page, its modules or Alpine itself
+  const all = [source, markup, ...['dict.js', 'telli.js', 'minu.js', 'kodu.js', 'mount.js'].map((f) => fs.readFileSync(path.join(root, 'assets/js/minu', f), 'utf8'))].join('\n');
+  const idle = [...source.matchAll(/^ {4}(?:async |get )?(\w+)(?:\(|:)/gm)].map((m) => m[1]).filter((k) => all.split(new RegExp('(?<![\\w$])' + k + '(?![\\w$])')).length <= 2);
+  assert.deepEqual(idle, ['init', 'logoutAllDevices']);
+});
+
+test('every function a template calls is on the page: removing a method that only markup uses fails here', () => {
+  const pages = [markup, ...['telli.js', 'minu.js', 'kodu.js'].map((f) => fs.readFileSync(path.join(root, 'assets/js/minu', f), 'utf8'))].join('\n');
+  const members = new Set([...source.matchAll(/^ {4}(?:async |get )?(\w+)(?:\(|:)/gm)].map((m) => m[1]));
+  const called = new Set();
+  // Alpine attributes only: x-…, @event and :bound, in double quotes as the pages write them
+  for (const attr of pages.matchAll(/\s(?:x-[\w:.-]+|@[\w:.-]+|:[\w-]+)="([^"]*)"/g)) {
+    for (const call of attr[1].matchAll(/(?<![\w.$])([A-Za-z_]\w*)\(/g)) called.add(call[1]);
+  }
+  assert.ok(called.size > 80, 'template calls not read: ' + called.size);
+  const known = new Set(['if', 'String', 'Number', 'Boolean', 'Math', 'Date', 'confirm', 'setTimeout', 'requestAnimationFrame', 'encodeURIComponent']);
+  assert.deepEqual([...called].filter((name) => !members.has(name) && !known.has(name)).sort(), []);
+});

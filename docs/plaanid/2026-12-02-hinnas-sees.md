@@ -11,7 +11,7 @@ Mida testida: 1) Töölaud → Konto → Teenused ja hinnad: voodipesu vahetuse 
 
 ## Lõigud
 1. **Hinnakiri ja elaniku silt** (ehitatud ja emulaatoris kontrollitud 3.12.2026): väli, puhastus, elaniku silt ja hinnapakkumine, töölaua hinnakiri ja soovi kinnitamine.
-2. **Kuu kokkuvõte** (hiljem, Marko otsusel): kui märgitud teenus on eraldi visiit, on selle rida kuu kokkuvõttes „hind kokkuleppel“. Lõik 2 kirjutab sinna „Hinnas sees“:
+2. **Kuu kokkuvõte** ✅ Ehitatud 3.12.2026 („Lõik 2 ehitatud“ allpool): kui märgitud teenus on eraldi visiit, on selle rida kuu kokkuvõttes „hind kokkuleppel“. Lõik 2 kirjutab sinna „Hinnas sees“:
    - visiit saab välja `included`, nii märgitud hinnakirja rea kui märgitud oma teenuse puhul;
    - `invoiceSummary` ei loe seda hinnata reaks;
    - töölaua rida ja CSV näitavad `t('includedPrice')`.
@@ -185,6 +185,18 @@ Jaotise „Lahti, Marko otsustada“ punktid 1–5 on lahendatud nii:
 Lahti Markole: kuidas öeldakse elanikule partneri lõpphind SUKODA kodus, kui kaart võttis „alates“ hinna.
 
 Kontroll: `npm run check`; emulaatoris kinnitas töölaud soovi ja lisas visiidi mõlemas kodus (oma kodu sai „47 €“, SUKODA kodu makstud soov „45 €“, lisatud visiit hinnata, lilled „41 €“, korduv kinnitamine keeldus) ja kõik pandi tagasi. Punkt 6 (kuu kokkuvõte) on lõik 2.
+
+### Lõik 2 ehitatud (3.12.2026, Marko: „tee korda kõik“)
+
+- **Visiit kannab märget `included`.** Kui koduhoidja kinnitab soovi või lisab visiidi teenusele, mille ta on märkinud „Hinnas sees“ (hinnakirja rida või oma teenus), ja visiidil hinda ei ole, salvestab server visiidile `included: true` (`core.visitIncluded`). See kehtib ainult tema enda kliendi kodus ja ainult kodu koduhoidja enda linnukese kohta. Hinnaga visiit märget ei saa: enne linnukest tehtud soov hoiab hinda, mida klient tellides nägi (otsus 5).
+- **Kuu kokkuvõte.** `invoiceSummary` annab reale `included` ja ei loe seda hinnata reaks (`unpriced`). Töölaua rida, kliendi kaardi kuu ja CSV ütlevad „Hinnas sees“. Kodu summa kohal on „Hinnas sees“ ainult siis, kui kõik selle kuu read on hinnas sees; muidu jääb „hind kokkuleppel“.
+- Enne seda muudatust tehtud visiidid märget ei saa ja jäävad kokkuvõttes „hind kokkuleppel“.
+
+Kontroll: `npm run check`; emulaatoris kinnitas töölaud kolm soovi (märgitud rida, märgitud oma teenus, hinnaga aknapesu) ja lisas tehtud visiidi mõlemas kodus. Oma kodu visiit sai märke ja kuu rea „2. detsember · Triikimine · Hinnas sees“, SUKODA kodu visiit märget ei saanud, korduv kinnitamine keeldus ja kõik pandi tagasi.
+
+„Väljaspool skoopi“ kaks punkti on sama päeva järeltöös lahendatud: koduhoidja enda klient ei näe enam kaardimakse nuppu ega rida „Enne tööd maksta“, ja elaniku äpi spetsialistide kataloog on eemaldatud (`2026-12-03-uhtne-stiil.md`, „Järeltöö 2“).
+
+Ülevaatusest jäi kirja: märge loetakse kinnitamise hetke linnukese järgi. Kui koduhoidja võtab linnukese maha pärast soovi tegemist ja enne kinnitamist, ei saa visiit märget; vastupidi (linnuke lisati hiljem) saab. Kodu tingimustega (`order.terms`) hinnas sees teenus jääb kokkuvõttes „hind kokkuleppel“, sest see lõik käsitleb ainult koduhoidja enda linnukest.
 
 ### Failid
 `functions/lib/haldus-core.js`, `functions/haldus.js`, `functions/test/haldus-core.test.js`, `haldus.html`, `assets/js/haldus-ru.js`, `minu.html`, `assets/js/minu/dict.js`, `functions/test/minu-leht.test.js`, `functions/test/haldus-konto.test.js`. `PLATVORMIPLAAN_2026.md` §3.2: oma teenuse real väli `included`.

@@ -1445,7 +1445,7 @@ module.exports = function createHaldus(deps) {
     };
   }
 
-  async function createVisit({ order, orderId, provider, start, durationMin, note, customerNote, source, serviceId, price, scheduleOccurrence, requestId, status = 'scheduled', title }) {
+  async function createVisit({ order, orderId, provider, start, durationMin, note, customerNote, source, serviceId, price, scheduleOccurrence, requestId, status = 'scheduled', title, included }) {
     const end = new Date(start.getTime() + durationMin * 60000);
     const data = {
       ...bookingBase(order, orderId, provider),
@@ -1456,6 +1456,7 @@ module.exports = function createHaldus(deps) {
       serviceId: serviceId || null,
       ...(title ? { title: String(title).slice(0, 60) } : {}),
       price: price || null,
+      ...(included && !price ? { included: true } : {}),
       note: note || '',
       customerNote: customerNote || '',
       source,
@@ -2172,6 +2173,7 @@ module.exports = function createHaldus(deps) {
       note: note || '', customerNote: by === 'provider' ? (message || '') : '',
       source: 'request', serviceId: request.serviceId, price, requestId: reqRef.id,
       title: request.ownService?.name || '',
+      included: core.visitIncluded(order, provider, request, price),
     });
     // Flowers added to this clean: their own line at the same start, so the amount the client chose
     // reaches the month summary and the two-day reminder; Tehtud on the clean closes it too.
@@ -4087,6 +4089,7 @@ module.exports = function createHaldus(deps) {
           deletedOwnHome: b.deletedOwnHome === true,
           kind: b.kind || (b.serviceId ? 'extra' : 'regular'),
           price: b.price || null,
+          included: b.included === true,
           status: b.status,
           scheduledAt: tsToIso(b.scheduledAt),
           paymentCents: Number(b.payment?.providerCents) || 0,
@@ -4195,18 +4198,15 @@ module.exports = function createHaldus(deps) {
       if (auto && !(florist && providerReplyTo(florist))) return res.status(400).json({ error: 'Vali lillepood, kellel on e-posti aadress tellimuse jaoks' });
 
       const flowers = {
-        auto,
-        leadDays: FLOWER_LEAD_DAYS.includes(Number(b.leadDays)) ? Number(b.leadDays) : (order.flowers?.leadDays || 2),
-        pickup: 'partner',
-        note: str(b.note, 300) || (order.flowers?.note || ''),
-        budget: b.budget != null ? str(b.budget, 80) : (order.flowers?.budget || ''),
+        ...core.homeFlowers(order.flowers, b, FLOWER_LEAD_DAYS),
         setBy: 'provider',
         updatedAt: Timestamp.fromDate(new Date()),
       };
       const update = { flowers, updatedAt: FieldValue.serverTimestamp() };
-      if (florist) update.floristId = florist.id;
+      // An unticked save writes no shop: it must not route the home's flower wishes to a shop. A shop tied earlier stays.
+      if (auto && florist) update.floristId = florist.id;
       await ref.update(update);
-      if (florist && provider.defaultFloristId !== florist.id) await db.collection('providers').doc(provider.id).update({ defaultFloristId: florist.id, updatedAt: FieldValue.serverTimestamp() });
+      if (auto && florist && provider.defaultFloristId !== florist.id) await db.collection('providers').doc(provider.id).update({ defaultFloristId: florist.id, updatedAt: FieldValue.serverTimestamp() });
 
       res.status(200).json({ success: true, flowers: { auto, leadDays: flowers.leadDays, floristId: florist?.id || null }, floristName: florist?.businessName || florist?.name || null });
     },
@@ -4444,10 +4444,12 @@ module.exports = function createHaldus(deps) {
       }
 
       // One summary email listing everything upcoming (new + kept)
+      let notified = false;
       if (b.notify !== false && (created.length || removed)) {
         const all = await upcomingBookingsForOrder(ref.id);
         if (all.length) {
           await notifyOrder(fresh, scheduleEmail({ order: fresh, bookings: all, providerName: provider.name, lang: langOf(order) }), { replyTo: PORTAL_REPLY_TO });
+          notified = true;
         }
       }
       if (skipped.length) {
@@ -4459,6 +4461,7 @@ module.exports = function createHaldus(deps) {
         schedule: serializeSchedule(update.schedule),
         created: created.map((c) => serializeBooking(c.id, c)),
         removed,
+        notified,
         skippedHolidays: skipped,
       });
     },
@@ -4495,10 +4498,11 @@ module.exports = function createHaldus(deps) {
         if (conflicts.length && !b.force) return res.status(409).json({ error: conflictError(conflicts), code: 'CONFLICT', conflicts });
       }
 
+      const price = core.placedPrice(order, { serviceId }, str(b.price, 60), '', acc.role);
       const booking = await createVisit({
         order, orderId: ref.id, provider, start, durationMin,
         note: str(b.note, 500), customerNote: str(b.customerNote, 300),
-        source: 'provider', serviceId, price: core.placedPrice(order, { serviceId }, str(b.price, 60), '', acc.role),
+        source: 'provider', serviceId, price, included: core.visitIncluded(order, provider, { serviceId }, price),
         status: markCompleted ? 'completed' : 'scheduled',
       });
 
@@ -5442,37 +5446,6 @@ module.exports = function createHaldus(deps) {
     }
   }
 
-  /** Safe directory of providers who opted into `openForNewClients`, sorted by real home retention. */
-  async function loadDirectoryProviders() {
-    try {
-      const snap = await db.collection('providers').where('availability.openForNewClients', '==', true).limit(60).get();
-      if (snap.empty) return [];
-      const cards = [];
-      for (const doc of snap.docs) {
-        const p = { id: doc.id, ...doc.data() };
-        let stats = p.stats;
-        if (!stats || typeof stats.activeHomes !== 'number') {
-          const [orders, bSnap] = await Promise.all([
-            loadProviderOrders(doc.id),
-            db.collection('bookings').where('providerId', '==', doc.id).limit(200).get(),
-          ]);
-          stats = {
-            activeHomes: activeHomeCount(orders),
-            completedVisits: bSnap.docs.filter((b) => b.data().status === 'completed').length,
-          };
-          doc.ref.update({ stats }).catch(() => {});
-        }
-        const card = core.publicProviderCard(p, stats);
-        if (card) cards.push(card);
-      }
-      cards.sort((a, b) => (b.activeHomes - a.activeHomes) || (b.completedVisits - a.completedVisits) || a.name.localeCompare(b.name, 'et'));
-      return cards;
-    } catch (e) {
-      console.error('loadDirectoryProviders failed', e && e.message);
-      return [];
-    }
-  }
-
   const portalHandlers = {
     'GET /api/me/extras': async (req, res) => {
       const auth = await authenticateClient(req);
@@ -5480,11 +5453,10 @@ module.exports = function createHaldus(deps) {
       const { orderId, order } = auth;
       const lang = req.query?.lang && core.LANGS.includes(req.query.lang) ? req.query.lang : langOf(order);
       const showPrices = !(order.billing === 'provider' || order.source === 'manual');
-      const [provider, reqSnap, interestSnap, directory] = await Promise.all([
+      const [provider, reqSnap, interestSnap] = await Promise.all([
         loadProvider(order.providerId),
         db.collection('serviceRequests').where('orderId', '==', orderId).orderBy('createdAt', 'desc').limit(30).get(),
         db.collection('serviceInterests').where('orderId', '==', orderId).get(),
-        loadDirectoryProviders(),
       ]);
       try { await releaseOpenReschedules(reqSnap, order); } catch (e) { console.error('releaseOpenReschedules failed', e); }
       const florist = await loadProvider(floristIdFor(order, provider));
@@ -5513,7 +5485,6 @@ module.exports = function createHaldus(deps) {
       res.status(200).json({
         viewer: auth.viewer || null,
         partners,
-        directory,
         // Developer after-sales white label: who runs this home's portal (name + project), UI only
         brand: order.brand && order.brand.name ? {
           name: String(order.brand.name), project: String(order.brand.project || ''), tagline: String(order.brand.tagline || ''), warrantyUntil: String(order.brand.warrantyUntil || ''),

@@ -86,7 +86,7 @@ test('every button is a shared control of at least 44 px, and every choice says 
 test('every field is a boxed .p-field or .p-area, and the delete code is the one-field code entry', () => {
   for (const [file, html] of both) {
     const fields = [...tags(html, 'input'), ...tags(html, 'select'), ...tags(html, 'textarea')].filter((f) => attr(f, 'type') !== 'checkbox');
-    assert.ok(fields.length >= 8, file + ': fields not read');
+    assert.ok(fields.length >= 4, file + ': fields not read');
     for (const f of fields) {
       const want = f.startsWith('<textarea') ? 'p-area' : 'p-field';
       assert.ok(classes(f).includes(want), `${file}: a field outside the one look: ${short(f)}`);
@@ -250,14 +250,17 @@ test('the screens with a text field end in their button; only a screen without o
     for (const c of rule[1].matchAll(/\.([a-z][\w-]*)/g)) fixed.add(c[1]);
   }
   assert.ok(fixed.has('p-order-bar') && fixed.has('p-dock'), 'the fixed classes are not read from main.css');
-  const fixedIn = (html) => tags(html).flatMap((t) => [...classes(t), ...((attr(t, ':class') || '').match(/[a-z][\w-]*/g) || [])]).filter((c) => fixed.has(c));
+  // .is-flow turns the bar sticky: it ends the form and scrolls with it, so the keyboard cannot cover it
+  assert.match(css, /\.p-order-bar\.is-flow \{ position: sticky; left: auto; right: auto; margin: 1\.5rem -1\.5rem 0; \}/);
+  // On a wide screen the fixed bar is a card at the left edge; the sticky one stays in its form
+  assert.match(css, /\.p-order-bar\.is-flow \{ left: auto; width: auto; margin: 1\.5rem 0 0; \}/);
+  const names = (t) => [...classes(t), ...((attr(t, ':class') || '').match(/[a-z][\w-]*/g) || [])];
+  const fixedIn = (html) => tags(html).map(names).filter((n) => !n.includes('is-flow')).flat().filter((c) => fixed.has(c));
 
   const withArea = telliForms.filter((f) => f.includes('<textarea'));
-  assert.equal(withArea.length, 4, 'the connect form, Remondimees, Muu soov and the other services');
+  assert.equal(withArea.length, 3, 'Remondimees, Muu soov and the other services');
   for (const form of withArea) {
-    // Lilled shares its form with the other services: the bar is fixed only while the form shows Lilled, which has no textarea
-    const rest = form.replace(`<div :class="telliOpen === 'flowers' ? 'p-order-bar is-stack' : 'mt-6'">`, '<div>');
-    assert.deepEqual(fixedIn(rest), [], 'a fixed bar on a form with a textarea: ' + short(form));
+    assert.deepEqual(fixedIn(form), [], 'a fixed bar on a form with a textarea: ' + short(form));
     const submit = tags(form, 'button').filter((b) => attr(b, 'type') === 'submit');
     assert.equal(submit.length, 1);
     assert.ok(classes(submit[0]).includes('p-go'));
@@ -265,6 +268,10 @@ test('the screens with a text field end in their button; only a screen without o
   }
   const shared = withArea.find((f) => f.includes('p-order-bar'));
   assert.ok(shared, 'Lilled lost the design\'s bottom bar');
+  // Koristus and Lilled have the tone field on the screen: both bars are the sticky kind
+  const bars = tags(telli.html).filter((t) => names(t).includes('p-order-bar'));
+  assert.equal(bars.length, 2);
+  for (const bar of bars) assert.ok(names(bar).includes('is-flow'), short(bar));
   const area = shared.indexOf('<textarea');
   assert.ok(shared.lastIndexOf(`<div x-show="telliOpen !== 'flowers'">`, area) > shared.indexOf(`<div x-show="telliOpen === 'flowers'">`), 'the textarea is not shown with Lilled');
 
@@ -278,7 +285,7 @@ test('an error is said in the error colour and announced; nothing is red by hand
   for (const [file, html] of both) {
     assert.doesNotMatch(html, /text-red-/, file);
     const errors = tags(html, 'p').filter((p) => /(Error|\.error)$/.test(attr(p, 'x-text') || ''));
-    assert.ok(errors.length >= 4, file + ': error lines not read');
+    assert.ok(errors.length >= 2, file + ': error lines not read');
     for (const p of errors) {
       assert.ok(classes(p).includes('text-err'), `${file}: ${short(p)}`);
       assert.equal(attr(p, 'role'), 'alert', `${file}: ${short(p)}`);
@@ -292,7 +299,7 @@ test('an error is said in the error colour and announced; nothing is red by hand
 test('dates come from the page helpers, and no link starts with a plus', () => {
   for (const rel of Object.values(FILES)) assert.doesNotMatch(read(rel), /formatDateShort|formatDateLong|toLocaleDateString/, rel);
   for (const [file, words] of [['minu.js', minu.words], ['telli.js', telli.words]]) {
-    assert.ok(Object.keys(words).length > 80, file + ': dictionary not read');
+    assert.ok(Object.keys(words).length > 60, file + ': dictionary not read');
     for (const [k, row] of Object.entries(words)) {
       for (const lang of ['et', 'en', 'ru']) assert.doesNotMatch(row[lang], /^\s*\+/, `${file} ${k}.${lang}`);
     }
@@ -300,12 +307,10 @@ test('dates come from the page helpers, and no link starts with a plus', () => {
   assert.deepEqual(minu.words.addOwn, { et: 'Lisa oma rida', en: 'Add your own item', ru: 'Добавить свой пункт' });
   assert.deepEqual(minu.words.addPerson, { et: 'Lisa inimene', en: 'Add a person', ru: 'Добавить человека' });
   assert.deepEqual(telli.words.moreExtrasShow, { et: 'Rohkem lisateenuseid', en: 'More extra services', ru: 'Ещё допуслуги' });
-  assert.deepEqual(telli.words.expandHomeServices, { et: 'Lisa teine teenus sinu kodule', en: 'Add another service to your home', ru: 'Добавить другую услугу к дому' });
 });
 
 test('two actions side by side are a black one first and a white one second, both of the small size', () => {
   const pairs = [
-    [tags(telli.html.slice(telli.html.indexOf('connectSpecialist(sp)')), 'button').slice(0, 2), ["connectBusy ? t('telliSending') : t('connectSendBtn')", "t('docCancel')"]],
     [tags(pane('upkeep').slice(pane('upkeep').indexOf('x-show="maintAdding"')), 'button').slice(0, 2), ["t('addShort')", "t('docCancel')"]],
   ];
   for (const [[first, second], says] of pairs) {
@@ -327,11 +332,10 @@ test('two actions side by side are a black one first and a white one second, bot
   assert.equal(cls(pane('handover'), (b) => attr(b, 'type') === 'submit'), 'p-go is-wide mt-6');
   assert.equal(cls(pane('delete'), (b) => /askDeleteCode\(\)/.test(b)), 'p-go is-wide mt-6');
   assert.equal(cls(pane('delete'), (b) => attr(b, 'type') === 'submit'), 'p-go is-wide mt-6');
-  assert.equal(cls(telli.html, (b) => /connectTargetId = sp\.id/.test(b)), 'p-go-2 is-wide mt-5');
   for (const [html, key] of [[pane('notes'), 'edit'], [pane('people'), 'edit'], [pane('people'), 'addPerson'], [pane('upkeep'), 'doneWord'], [pane('upkeep'), 'addOwn'], [minu.html, 'logOut'], [telli.html, 'otherDay']]) {
     for (const b of tags(html, 'button').filter((t) => attr(t, 'x-text') === `t('${key}')`)) assert.ok(classes(b).includes('p-link'), key);
   }
-  for (const key of ['moreExtrasShow', 'expandHomeServices', 'orderPast']) {
+  for (const key of ['moreExtrasShow', 'orderPast']) {
     const link = tags(telli.html, 'button').filter((b) => (attr(b, 'x-text') || '').includes(`t('${key}')`));
     assert.equal(link.length, 1, key);
     assert.ok(classes(link[0]).includes('p-link'), key);

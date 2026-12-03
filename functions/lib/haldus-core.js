@@ -1466,7 +1466,7 @@ function invoiceSummary(rows, options) {
     const homes = byMonth.get(month);
     const key = row.orderId || row.customerName || 'home';
     if (!homes.has(key)) {
-      homes.set(key, { orderId: row.orderId || null, customerName: row.customerName || '', lines: [], cents: 0, unpriced: 0 });
+      homes.set(key, { orderId: row.orderId || null, customerName: row.customerName || '', lines: [], cents: 0, unpriced: 0, included: 0 });
     }
     const home = homes.get(key);
     if (row.customerName) home.customerName = row.customerName;
@@ -1478,8 +1478,11 @@ function invoiceSummary(rows, options) {
       kind: row.kind || 'regular',
       cents: cents || null,
       price: cents ? String(row.price).trim() : null,
+      // A visit for a service she ticked "Hinnas sees" has no price to agree on: it is not an unpriced line
+      included: !cents && row.included === true,
     });
     if (cents) home.cents += cents;
+    else if (row.included === true) home.included += 1;
     else home.unpriced += 1;
   }
   const order = months || [...byMonth.keys()].sort();
@@ -1721,6 +1724,22 @@ function ownServiceRequestPrice(order, row) {
   return String(row.price || '').trim();
 }
 
+/**
+ * A visit for a wish the home's own cleaner does inside her price: the row she ticked "Hinnas sees", or her own
+ * service with the tick. Such a visit carries no price and the month summary says "Hinnas sees" instead of
+ * "hind kokkuleppel". A visit with a price is never one: the price the client saw when ordering wins.
+ */
+function visitIncluded(order, provider, request, price) {
+  if (price || !order || !provider || !provider.id || order.providerId !== provider.id) return false;
+  const r = request || {};
+  if (r.ownService) {
+    if (!providerBroughtHome(order)) return false;
+    const row = sanitizeAvailability(provider.availability || {}).ownServices.find((x) => x.id === String(r.ownService.id || ''));
+    return !!row && row.included === true;
+  }
+  return cleanerIncludedFor(order, provider.availability, r.serviceId);
+}
+
 /** A catalogue description as the resident reads it: the sentence about the price is left out where the service is in the price */
 function serviceDescription(svc, lang, included) {
   const text = pick(svc?.description, lang) || '';
@@ -1813,6 +1832,23 @@ function flowerPrice(amount) {
   const n = Number(amount);
   if (!Number.isInteger(n) || n < 5 || n > 500) return null;
   return `${n} €`;
+}
+
+/**
+ * The home's standing flowers as the desk form saves them. A field the form sent is taken as sent, also an
+ * emptied one; a field it did not send (the Kodud switch sends no note or budget) keeps the stored value.
+ */
+function homeFlowers(stored, body, leadOptions) {
+  const was = stored || {};
+  const b = body || {};
+  const text = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
+  return {
+    auto: b.auto === true,
+    leadDays: (leadOptions || []).includes(Number(b.leadDays)) ? Number(b.leadDays) : (was.leadDays || 2),
+    pickup: 'partner',
+    note: b.note != null ? text(b.note, 300) : (was.note || ''),
+    budget: b.budget != null ? text(b.budget, 80) : (was.budget || ''),
+  };
 }
 
 /** The cleaner hears about a bouquet she buys herself this many days before the visit (Marko, Nov 2026: 3 is too early). */
@@ -2141,6 +2177,7 @@ module.exports = {
   residentPriceHint,
   residentProviderPrices,
   ownServiceRequestPrice,
+  visitIncluded,
   placedPrice,
   serviceDescription,
   cleanerIncludedLabel,
@@ -2152,6 +2189,7 @@ module.exports = {
   giftSpent,
   chargeBeforeDispatch,
   flowerPrice,
+  homeFlowers,
   FLOWER_REMINDER_DAYS,
   flowerReminderDue,
   homePaymentReady,

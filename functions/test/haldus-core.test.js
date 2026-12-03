@@ -1323,7 +1323,8 @@ test('the desk handlers store a price only through placedPrice', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
   const cut = (from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${from} … ${to}`); return src.slice(a, b); };
   const visit = cut("'POST /api/haldus/visits'", "'POST /api/haldus/visits/");
-  assert.match(visit, /price: core\.placedPrice\(order, \{ serviceId \}, str\(b\.price, 60\), '', acc\.role\)/);
+  assert.match(visit, /const price = core\.placedPrice\(order, \{ serviceId \}, str\(b\.price, 60\), '', acc\.role\);/);
+  assert.match(visit, /serviceId, price, included: core\.visitIncluded\(order, provider, \{ serviceId \}, price\),/);
   const confirm = cut("'POST /api/haldus/requests/confirm'", "'POST /api/haldus/requests/propose'");
   assert.match(confirm, /price: core\.placedPrice\(order, claim\.request, str\(b\.price, 60\), claim\.request\.payment\?\.residentCents \? euroLabel\(claim\.request\.payment\.residentCents\) : '', acc\.role\)/);
   const propose = cut("'POST /api/haldus/requests/propose'", "'POST /api/haldus/requests/message'");
@@ -1333,3 +1334,81 @@ test('the desk handlers store a price only through placedPrice', () => {
   assert.match(schedule, /if \(s\.schedule\.price && !core\.placedPrice\(order, null, s\.schedule\.price, '', acc\.role\)\) delete s\.schedule\.price;/);
   for (const part of [visit, confirm, propose]) assert.doesNotMatch(part, /price: str\(b\.price/);
 });
+
+// ------------------------------------------------------------
+// „Hinnas sees“ in the month summary (docs/plaanid/2026-12-02-hinnas-sees.md, lõik 2)
+// ------------------------------------------------------------
+
+test('a visit for a service she ticked is "included": only her own home, only without a price, only her own tick', () => {
+  const own = { providerId: 'p1', ownerKind: 'provider-invited' };
+  const suk = { providerId: 'p1', ownerKind: 'sukoda' };
+  const liis = { id: 'p1', availability: { includedExtras: ['ironing'], ownServices: [{ id: 'own-aaaaaa', name: 'Rõdu pesu', price: '23 €', included: true }, { id: 'own-bbbbbb', name: 'Koer', price: '10 €' }] } };
+  assert.equal(core.visitIncluded(own, liis, { serviceId: 'ironing' }, null), true);
+  assert.equal(core.visitIncluded(own, liis, { serviceId: 'windows' }, null), false, 'a row without the tick');
+  assert.equal(core.visitIncluded(own, liis, { serviceId: 'ironing' }, '31 €/h'), false, 'the price the client saw when ordering wins');
+  assert.equal(core.visitIncluded(suk, liis, { serviceId: 'ironing' }, null), false, 'a home that came through SUKODA pays the SUKODA price');
+  assert.equal(core.visitIncluded(own, liis, { serviceId: 'other', ownService: { id: 'own-aaaaaa' } }, null), true);
+  assert.equal(core.visitIncluded(own, liis, { serviceId: 'other', ownService: { id: 'own-bbbbbb' } }, null), false);
+  assert.equal(core.visitIncluded(suk, liis, { serviceId: 'other', ownService: { id: 'own-aaaaaa' } }, null), false);
+  // A partner of another trade in her home is not the one who ticked
+  assert.equal(core.visitIncluded(own, { id: 'p9', availability: { includedExtras: ['ironing'] } }, { serviceId: 'ironing' }, null), false);
+  assert.equal(core.visitIncluded(own, null, { serviceId: 'ironing' }, null), false);
+  // Her own service was deleted from the list after the wish was made: nothing says it is in the price
+  assert.equal(core.visitIncluded(own, { id: 'p1', availability: {} }, { serviceId: 'other', ownService: { id: 'own-aaaaaa' } }, null), false);
+});
+
+test('the month summary says an included visit is included, not a price still to agree', () => {
+  const row = (id, over) => ({ id, orderId: 'home-1', customerName: 'Mari', serviceName: 'Triikimine', kind: 'extra', price: null, status: 'completed', scheduledAt: `2026-12-0${id}T08:00:00.000Z`, ...over });
+  const { months } = core.invoiceSummary([row(1, { included: true }), row(2, {}), row(3, { price: '45 €', included: true }), { ...row(4, { included: true }), orderId: 'home-2', customerName: 'Jaan' }], { months: ['2026-12'] });
+  const [jaan, mari] = months[0].homes;
+  assert.deepEqual(mari.lines.map((l) => [l.included, l.cents]), [[true, null], [false, null], [false, 4500]]);
+  assert.deepEqual([mari.cents, mari.unpriced, mari.included], [4500, 1, 1]);
+  assert.deepEqual([jaan.cents, jaan.unpriced, jaan.included], [0, 0, 1], 'a home with only included visits has nothing left to agree');
+  assert.equal(months[0].cents, 4500);
+});
+
+test('the handlers mark the visit and hand the mark to the month summary', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
+  assert.match(src, /\.\.\.\(included && !price \? \{ included: true \} : \{\}\),/, 'createVisit stores the mark only on a visit without a price');
+  assert.match(src, /title: request\.ownService\?\.name \|\| '',\n\s+included: core\.visitIncluded\(order, provider, request, price\),/, 'confirming a wish and accepting an offer');
+  assert.match(src, /price: b\.price \|\| null,\n\s+included: b\.included === true,/, 'the month rows');
+  // The flowers line added to a clean carries the amount the client chose: it is never passed the mark
+  assert.match(src, /serviceId: 'flowers', price: request\.flowerPrice, requestId: reqRef\.id,\n\s+\}\);/);
+});
+
+// ------------------------------------------------------------
+// The home's standing flowers and the schedule's mail
+// ------------------------------------------------------------
+
+test('the flowers form: an emptied note is saved empty, a field that was not sent keeps its value', () => {
+  const stored = { auto: true, leadDays: 1, note: 'Vaas on 30 cm', budget: '30 €' };
+  assert.deepEqual(core.homeFlowers(stored, { auto: true, leadDays: 2, note: '', budget: '' }, [1, 2]), { auto: true, leadDays: 2, pickup: 'partner', note: '', budget: '' });
+  // The Kodud switch sends neither note nor budget
+  assert.deepEqual(core.homeFlowers(stored, { auto: true, leadDays: 2 }, [1, 2]), { auto: true, leadDays: 2, pickup: 'partner', note: 'Vaas on 30 cm', budget: '30 €' });
+  assert.deepEqual(core.homeFlowers(null, { auto: false, leadDays: 9, note: ' x '.repeat(200) }, [1, 2]).leadDays, 2);
+  assert.equal(core.homeFlowers(null, { note: 'a'.repeat(400) }, [1, 2]).note.length, 300);
+  assert.equal(core.homeFlowers(stored, {}, [1, 2]).auto, false);
+});
+
+test('an unticked flowers save writes no shop, and the schedule reply says whether a mail went out', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
+  const a = src.indexOf("'POST /api/haldus/customers/flowers'");
+  const flowers = src.slice(a, src.indexOf("'POST /api/haldus/customers'", a));
+  assert.match(flowers, /\.\.\.core\.homeFlowers\(order\.flowers, b, FLOWER_LEAD_DAYS\),/);
+  assert.match(flowers, /if \(auto && florist\) update\.floristId = florist\.id;/);
+  assert.match(flowers, /if \(auto && florist && provider\.defaultFloristId !== florist\.id\)/);
+  assert.doesNotMatch(flowers, /if \(florist\) update\.floristId/);
+  const b = src.indexOf("'POST /api/haldus/schedule'");
+  const schedule = src.slice(b, src.indexOf("'POST /api/haldus/visits'", b));
+  assert.match(schedule, /if \(all\.length\) \{\n\s+await notifyOrder\([^\n]+\n\s+notified = true;/);
+  assert.match(schedule, /removed,\n\s+notified,/);
+});
+
+test('the resident reply carries no cards of other specialists: the search is not open (PLATVORMIPLAAN §3, decided 2.12.2026)', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
+  const a = src.indexOf("'GET /api/me/extras'");
+  const extras = src.slice(a, src.indexOf("'POST /api/me/", a));
+  assert.ok(extras.length > 2000, 'handler not read');
+  assert.doesNotMatch(extras, /directory|publicProviderCard/);
+});
+

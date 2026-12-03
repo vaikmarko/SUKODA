@@ -65,7 +65,7 @@ const WORDS = [
   { word: ['Sobib', 'That works', 'Подходит'], desk: [], resident: ['proposalFits'] },
   { word: ['Paku teist aega', 'Suggest another time', 'Предложить другое время'], desk: ['proposeTime', 'proposeTitle'], resident: ['proposalOther', 'suggestDay', 'proposeTitle'] },
   { word: ['Muuda', 'Edit', 'Изменить'], desk: [], resident: ['edit'] },
-  { word: ['Lisa', 'Add', 'Добавить'], desk: ['add', 'addRow'], resident: ['addShort', 'telliOff'] },
+  { word: ['Lisa', 'Add', 'Добавить'], desk: ['add', 'addRow'], resident: ['addShort'] },
   { word: ['Eemalda', 'Remove', 'Удалить'], desk: ['remove'], resident: ['docRemove'] },
   { word: ['Kustuta lõplikult', 'Delete for good', 'Удалить окончательно'], desk: ['deleteGo'], resident: ['deleteGo'] },
   { word: ['Tühista', 'Cancel', 'Отменить'], desk: ['cancelVisitShort'], resident: [] },

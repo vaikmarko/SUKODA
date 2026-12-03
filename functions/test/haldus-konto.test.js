@@ -1342,3 +1342,32 @@ test('a toast says only what happened: no confirmation claimed with the tick off
     assert.ok(T.awaySavedNone[l] && !/\{n\}|teate|notified|уведомлён/.test(T.awaySavedNone[l]), `awaySavedNone.${l}`);
   }
 });
+
+test('the month says „Hinnas sees“ for a visit in her price: on the line, as the home\'s sum and in the CSV', () => {
+  const d = desk({ listDate: () => '3.12', euroLabel: (c) => (c / 100) + ' €' });
+  d.invoiceLine = deskMethod('invoiceLine');
+  d.sumWord = deskMethod('sumWord');
+  const inc = { at: '2026-12-03T08:00:00.000Z', name: 'Triikimine', cents: null, price: null, included: true };
+  const open = { ...inc, included: false };
+  assert.equal(d.invoiceLine(inc), '3.12 · Triikimine · Hinnas sees');
+  assert.equal(d.invoiceLine(open), '3.12 · Triikimine · hind kokkuleppel');
+  assert.equal(d.invoiceLine({ ...inc, cents: 4500, price: '45 €' }), '3.12 · Triikimine · 45 €');
+  assert.equal(d.sumWord({ lines: [inc, inc] }), 'Hinnas sees');
+  assert.equal(d.sumWord({ lines: [inc, open] }), 'hind kokkuleppel', 'one line still to agree keeps the old word');
+  assert.equal(d.sumWord({ lines: [] }), 'hind kokkuleppel');
+  d.lang = 'ru';
+  assert.equal(d.sumWord({ lines: [inc] }), 'Включено в цену');
+  // Both sums and the CSV go through the same words
+  assert.match(html, /x-text="home\.cents \? euroShort\(home\.cents\) : sumWord\(home\)"/);
+  assert.match(html, /x-text="block\.cents \? euroLabel\(block\.cents\) : sumWord\(block\)"/);
+  assert.match(html, /const eur = line\.cents \? \(line\.cents \/ 100\)\.toFixed\(2\)\.replace\('\.', ','\) : \(line\.included \? this\.t\('includedPrice'\) : ''\);/);
+});
+
+test('saving the schedule claims a mail only when the server sent one', () => {
+  assert.match(html, /this\.t\(r\.notified === false \? 'scheduleSavedQuiet' : 'scheduleSavedN', \{ created: /);
+  for (const l of ['et', 'en', 'ru']) {
+    assert.ok(T.scheduleSavedQuiet[l] && !/teate|notified|уведомлен/.test(T.scheduleSavedQuiet[l]), `scheduleSavedQuiet.${l}`);
+    // The same sentence without the claim
+    assert.ok(T.scheduleSavedN[l].startsWith(T.scheduleSavedQuiet[l]), `scheduleSavedN.${l}`);
+  }
+});

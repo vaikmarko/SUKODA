@@ -8,7 +8,6 @@ add({
   upkeepLead: { et: 'Kodu regulaarsed hooldustööd ja tähtajad.', en: 'Scheduled home upkeep and due dates.', ru: 'Регулярные работы по дому и сроки.' },
   keeperSees: { et: 'Nähtav ainult sinu koduhoidjale.', en: 'Visible only to your housekeeper.', ru: 'Видно только вашему специалисту по дому.' },
   edit: { et: 'Muuda', en: 'Edit', ru: 'Изменить' },
-  notFilled: { et: 'Täitmata: ', en: 'Not filled in: ', ru: 'Не заполнено: ' },
   save: { et: 'Salvesta', en: 'Save', ru: 'Сохранить' },
   saved: { et: 'Salvestatud', en: 'Saved', ru: 'Сохранено' },
   saveFailed: { et: 'Salvestamine ei õnnestunud. Proovi uuesti.', en: 'Saving did not work. Try again.', ru: 'Сохранить не удалось. Попробуйте снова.' },

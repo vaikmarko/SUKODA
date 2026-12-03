@@ -641,6 +641,9 @@ body {
   gap: 1rem;
 }
 .p-order-bar.is-stack { display: block; }
+/* On a screen with a field (Koristus, Lilled with the tone field) the bar ends the form and sticks to the bottom
+   while the form is longer than the screen: fixed, it would sit under the iOS keyboard (portal-html.mdc § Screens) */
+.p-order-bar.is-flow { position: sticky; left: auto; right: auto; margin: 1.5rem -1.5rem 0; }
 .p-order-price {
   font-family: var(--font-serif);
   font-weight: 500;
@@ -681,6 +684,7 @@ body {
 }
 @media (min-width: 768px) {
   .p-order-bar { left: 3rem; right: auto; width: min(36rem, calc(100vw - 6rem)); border-radius: 20px 20px 0 0; }
+  .p-order-bar.is-flow { left: auto; width: auto; margin: 1.5rem 0 0; }
 }
 
 @keyframes fadeIn {

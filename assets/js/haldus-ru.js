@@ -261,6 +261,7 @@ export const haldusRu = {
   schedPreviewWeek: 'Каждую неделю ({dow}) в {time}, начиная с {from}. Визиты создаются на 45 дней вперёд.',
   schedPreviewTwo: 'Раз в две недели ({dow}) в {time}, начиная с {from}. Визиты создаются на 45 дней вперёд.',
   scheduleSavedN: 'График сохранён: новых визитов {created}{removed}. Клиент получил уведомление.',
+  scheduleSavedQuiet: 'График сохранён: новых визитов {created}{removed}.',
   scheduleRemovedN: ', удалено {n}',
   flowersTitle: 'Цветы на каждом визите',
   flowersAuto: 'Заказываю свежие цветы к каждому визиту и приношу с собой',
