@@ -1,0 +1,305 @@
+/**
+ * The resident app page (minu.html): the entry screen, the shared error and date helpers, the dialogs' focus,
+ * and the one look of Kodu, the visits tab and the four dialogs (docs/plaanid/2026-12-03-uhtne-stiil.md, lõik 3).
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const root = path.join(__dirname, '../..');
+const html = fs.readFileSync(path.join(root, 'minu.html'), 'utf8');
+const start = html.indexOf('x-data="{') + 'x-data="'.length;
+const end = html.indexOf('"', start);
+const source = html.slice(start, end);
+const markup = html.slice(end);
+const NOW = new Date('2026-12-03T10:00:00Z'); // Thursday 12:00 in Tallinn
+
+// The dictionary as the browser merges it: kodu.js, then the modules
+const dict = {};
+for (const rel of ['public/assets/js/minu/kodu.js', 'assets/js/minu/dict.js', 'assets/js/minu/telli.js', 'assets/js/minu/minu.js']) {
+  for (const m of fs.readFileSync(path.join(root, rel), 'utf8').matchAll(/^\s+(\w+): \{ et: '((?:[^'\\]|\\.)*)', en: '((?:[^'\\]|\\.)*)', ru: '((?:[^'\\]|\\.)*)' \},?$/gm)) dict[m[1]] = { et: m[2], en: m[3], ru: m[4] };
+}
+
+/** The page object, built as Alpine builds it, on a fake window */
+function app(over) {
+  const store = {};
+  const win = { SUKODA_MINU: { dict }, scrollTo() {}, location: { assign() {} } };
+  const vm = new Function('window', 'localStorage', 'return (' + source + ');')(win, { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } });
+  return Object.assign(vm, { window: win, $nextTick: (f) => f(), $refs: {} }, over);
+}
+const tallinnDay = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Tallinn', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+async function timed(vm) {
+  const { formatUpcoming, formatRecord } = await import(pathToFileURL(path.join(root, 'assets/js/kuupaev.mjs')).href);
+  vm.window.SUKODA_TIME = {
+    formatUpcoming: (v, lang, o) => formatUpcoming(v, lang, { now: NOW, ...o }),
+    formatRecord: (v, lang, o) => formatRecord(v, lang, { now: NOW, ...o }),
+    getDateString: (d = NOW) => tallinnDay(d),
+    formatDate: (iso, locale, opts) => new Intl.DateTimeFormat(locale, { timeZone: 'Europe/Tallinn', ...opts }).format(new Date(iso)),
+  };
+  return vm;
+}
+const reply = (status, body) => ({ ok: status < 400, status, json: async () => { if (body === undefined) throw new SyntaxError('Unexpected token <'); return body; } });
+async function withFetch(answer, run) {
+  const real = globalThis.fetch;
+  const calls = [];
+  globalThis.fetch = async (url, init) => { calls.push([url, init && init.body ? JSON.parse(init.body) : null]); if (answer instanceof Error) throw answer; return answer; };
+  try { await run(calls); } finally { globalThis.fetch = real; }
+}
+
+test('the resident object defines every field and method once: a second definition silently replaces the first', () => {
+  const seen = {};
+  for (const line of source.split('\n')) {
+    const m = line.match(/^ {4}(?:async |get )?(\w+)(?:\(|:)/);
+    if (m) seen[m[1]] = (seen[m[1]] || 0) + 1;
+  }
+  assert.ok(Object.keys(seen).length > 200, 'object not read');
+  assert.deepEqual(Object.keys(seen).filter((k) => seen[k] > 1), []);
+});
+
+test('a server error is one plain sentence in the reader\'s language; a 429 says errMany', () => {
+  const vm = app({ lang: 'ru' });
+  assert.equal(vm.errText({ et: 'Vali kuupäev', en: 'Choose a date', ru: 'Выберите дату' }, 'fb'), 'Выберите дату');
+  assert.equal(vm.errText({ et: 'Vali kuupäev' }, 'fb'), 'Vali kuupäev');
+  assert.equal(vm.errText('Kuupäev on minevikus', 'fb'), 'Kuupäev on minevikus');
+  for (const tech of ['Unauthorized', 'Server error', 'Too many requests. Please try again later.', 'Not found', 'Reschedule failed', 'x'.repeat(200), '', undefined, 42]) assert.equal(vm.errText(tech, 'fb'), 'fb', String(tech));
+  assert.equal(vm.failText({ status: 429 }, { error: 'Too many requests' }, 'fb'), dict.errMany.ru);
+  assert.equal(vm.failText({ status: 400 }, { error: { et: 'a', en: 'b', ru: 'в' } }, 'fb'), 'в');
+  assert.equal(vm.failText({ status: 500 }, {}, 'fb'), 'fb');
+  // A 429 that carries the server's own sentence keeps it: „Sul on juba mitu vastuseta soovi…“ says why
+  const full = 'Sul on juba mitu vastuseta soovi. Oota vastust või tühista mõni soov.';
+  assert.equal(vm.failText({ status: 429 }, { error: full }, 'fb'), full);
+  assert.equal(vm.failText({ status: 429 }, { error: { et: 'a', en: 'b', ru: 'в' } }, 'fb'), 'в');
+  // Only a sentence the page threw itself is shown; a lost connection is netFail, the browser's own words never
+  assert.equal(vm.caughtText(new TypeError('Load failed'), 'fb'), dict.netFail.ru);
+  assert.equal(vm.caughtText(new SyntaxError('Unexpected token <'), 'fb'), 'fb');
+  assert.equal(vm.caughtText(new ReferenceError('x is not defined'), 'fb'), 'fb');
+  assert.equal(vm.caughtText(new Error('Vali kuupäev'), 'fb'), 'Vali kuupäev');
+});
+
+test('the sign-in form says errMany on a 429, loginFailed on another refusal and netFail without a connection', async () => {
+  const run = async (answer) => {
+    const vm = app({ loginEmail: ' Mari@Example.com ' });
+    let sent;
+    await withFetch(answer, async (calls) => { await vm.sendMagicLink(); sent = calls; });
+    assert.equal(vm.loginSending, false);
+    assert.deepEqual(sent, [['/api/magic-link', { email: 'mari@example.com' }]]);
+    return [vm.loginError, vm.loginSent];
+  };
+  assert.deepEqual(await run(reply(429, { error: 'Too many requests' })), [dict.errMany.et, false]);
+  assert.deepEqual(await run(reply(500, {})), [dict.loginFailed.et, false]);
+  assert.deepEqual(await run(new TypeError('Failed to fetch')), [dict.netFail.et, false]);
+  assert.deepEqual(await run(reply(200, { desk: true })), ['', true]);
+});
+
+test('an away period: the server\'s sentence comes in the reader\'s language, a reply that is not JSON is not „no connection“', async () => {
+  const run = async (answer, lang) => {
+    const vm = app({ lang, awayFrom: '2026-12-10', awayTo: '2026-12-12', token: 't', extras: { away: [] } });
+    await withFetch(answer, () => vm.addAway());
+    assert.equal(vm.awayProcessing, false);
+    return vm.awayError;
+  };
+  const clash = { et: 'Periood kattub olemasolevaga', en: 'The period overlaps an existing one', ru: 'Период пересекается с существующим' };
+  assert.equal(await run(reply(400, { error: clash }), 'ru'), clash.ru);
+  assert.equal(await run(reply(400, { error: clash }), 'en'), clash.en);
+  assert.equal(await run(reply(429, { error: 'Too many requests' }), 'et'), dict.errMany.et);
+  assert.equal(await run(reply(502), 'et'), dict.awaySaveFail.et);
+  assert.equal(await run(new TypeError('Load failed'), 'et'), dict.netFail.et);
+});
+
+test('removing an away period marks that one row busy, so „Eemalda“ says „Eemaldan…“ and the add button keeps its word', async () => {
+  const vm = app({ lang: 'et', token: 't', extras: { away: [{ id: 'a1' }, { id: 'a2' }] }, loadProfile: async () => {} });
+  const real = globalThis.confirm;
+  globalThis.confirm = () => true;
+  let during = null;
+  const answer = { ok: true, status: 200, json: async () => { during = [vm.awayProcessing, vm.awayRemoving]; return { awayPeriods: [{ id: 'a2' }] }; } };
+  try { await withFetch(answer, (calls) => vm.removeAway({ id: 'a1' }).then(() => assert.deepEqual(calls[0], ['/api/me/away/remove', { periodId: 'a1' }]))); } finally { globalThis.confirm = real; }
+  assert.deepEqual(during, [true, 'a1']);
+  assert.deepEqual([vm.awayProcessing, vm.awayRemoving], [false, '']);
+  assert.deepEqual(vm.extras.away, [{ id: 'a2' }]);
+
+  globalThis.confirm = () => true;
+  try { await withFetch(new TypeError('Load failed'), () => vm.removeAway({ id: 'a2' })); } finally { globalThis.confirm = real; }
+  assert.deepEqual([vm.awayProcessing, vm.awayRemoving, vm.awayError], [false, '', dict.netFail.et]);
+});
+
+test('changing a visit time never shows the time helper\'s English: a failure says rescheduleFail, a lost connection netFail', async () => {
+  const vm = app({ token: 't', rescheduleBookingId: 'b1', rescheduleDate: '2026-12-10', rescheduleTime: '9:00' });
+  vm.window.SUKODA_TIME = { tallinnDateTimeToIso() { throw new Error('Invalid date or time'); } };
+  await vm.confirmReschedule();
+  assert.equal(vm.rescheduleError, dict.rescheduleFail.et);
+  assert.equal(vm.rescheduleProcessing, false);
+  vm.window.SUKODA_TIME = { tallinnDateTimeToIso: () => '2026-12-10T07:00:00.000Z' };
+  await withFetch(new TypeError('Failed to fetch'), () => vm.confirmReschedule());
+  assert.equal(vm.rescheduleError, dict.netFail.et);
+});
+
+test('handing the home over, saving the people and changing a time say errMany on a 429 and netFail without a connection', async () => {
+  const limited = reply(429, { error: 'Too many requests. Please try again later.' });
+  const offline = new TypeError('Failed to fetch');
+  const h = app({ token: 't', viewer: { primary: true } });
+  await withFetch(limited, () => h.handOverHome());
+  assert.deepEqual([h.handover.error, h.handover.busy], [dict.errMany.et, false]);
+  await withFetch(reply(400, { error: 'confirm' }), () => h.handOverHome());
+  assert.equal(h.handover.error, dict.handoverFail.et);
+  await withFetch(offline, () => h.handOverHome());
+  assert.equal(h.handover.error, dict.netFail.et);
+  const c = app({ token: 't', contacts: [{ name: 'A', email: 'a@example.test' }] });
+  await withFetch(limited, () => c.saveContacts());
+  assert.deepEqual([c.contactsError, c.contactsSaving], [dict.errMany.et, false]);
+  await withFetch(offline, () => c.saveContacts());
+  assert.equal(c.contactsError, dict.netFail.et);
+  const r = app({ token: 't', rescheduleBookingId: 'b1', rescheduleDate: '2026-12-10', rescheduleTime: '10:00' });
+  r.window.SUKODA_TIME = { tallinnDateTimeToIso: () => '2026-12-10T08:00:00.000Z' };
+  await withFetch(limited, () => r.confirmReschedule());
+  assert.deepEqual([r.rescheduleError, r.rescheduleProcessing], [dict.errMany.et, false]);
+});
+
+test('a refusal reaches the line in the reader\'s language at each place that shows one', async () => {
+  const refused = reply(400, { error: { et: 'x', en: 'y', ru: 'z' } });
+  const vm = app({ token: 't', lang: 'en' });
+  const real = globalThis.confirm;
+  globalThis.confirm = () => true;
+  try { await withFetch(refused, () => vm.removeAway({ id: 'a2' })); } finally { globalThis.confirm = real; }
+  assert.equal(vm.awayError, 'y');
+});
+
+test('dates follow the two shapes of the rule in et, en and ru', async () => {
+  const et = await timed(app({ lang: 'et' }));
+  // Upcoming: homme, then weekday, day and month with the clock; a day string has no clock
+  assert.equal(et.whenLine('2026-12-04T08:00:00Z'), 'Homme 10:00');
+  assert.equal(et.whenLine('2026-12-11T12:00:00Z'), 'R 11. detsember 14:00');
+  assert.equal(et.whenMid('2026-12-11', false), 'R 11. detsember');
+  // Today is still upcoming, with or without a clock
+  assert.equal(et.whenLine('2026-12-03T06:00:00Z'), 'Täna 08:00');
+  assert.equal(et.whenLine('2026-12-03'), 'Täna');
+  assert.equal(et.whenLine('2027-01-08T08:00:00Z'), 'R 8. jaanuar 2027 10:00');
+  // A passed moment: day and month, the year only when it is not this year; a message stamp has the clock
+  assert.equal(et.whenLine('2026-12-02T12:32:00Z'), '2. detsember 14:32');
+  assert.equal(et.listDate('2026-12-02T12:32:00Z'), '2. detsember');
+  assert.equal(et.listDate('2025-11-24'), '24. november 2025');
+  assert.equal(et.formatMsgTime('2026-12-02T12:32:00Z'), '2. detsember 14:32');
+  assert.equal(et.recordDate('2026-03-14'), '14. märts 2026');
+  assert.equal(et.awayRange({ from: '2026-12-15', to: '2026-12-20' }), '15. detsember – 20. detsember');
+  assert.equal(et.awayRange({ from: '2026-12-15', to: '2026-12-15' }), '15. detsember');
+  // The Kodu card keeps the long weekday and drops this year
+  assert.equal(et.formatDate('2026-12-08T08:00:00Z'), 'teisipäev, 8. detsember');
+  assert.match(et.formatDate('2027-01-08T08:00:00Z'), /2027/);
+  assert.deepEqual([et.whenMid(''), et.listDate(null), et.recordDate(undefined), et.formatMsgTime('')], ['', '', '', '']);
+  // A value that is not a date leaves the place empty and does not take the card down with it
+  assert.deepEqual([et.whenMid('asap'), et.formatDate('2026-13-45')], ['', '']);
+  // A due month is the Tallinn month wherever the phone is: noon UTC, not the phone's noon
+  assert.match(source, /nextDueAt \+ 'T12:00:00Z'/);
+  const en = await timed(app({ lang: 'en' }));
+  assert.equal(en.whenLine('2026-12-11T12:00:00Z'), 'Fri 11 December 14:00');
+  assert.equal(en.listDate('2026-12-02'), '2 December');
+  const ru = await timed(app({ lang: 'ru' }));
+  assert.equal(ru.whenLine('2026-12-04T08:00:00Z'), 'Завтра 10:00');
+  assert.equal(ru.listDate('2026-12-02'), '2 декабря');
+  // No page-made date options are left outside the helpers
+  assert.doesNotMatch(html, /toLocaleDateString|formatDateShort|formatDateLong/);
+});
+
+test('the entry screen has one language control that names the language in itself and gives the focus back', () => {
+  const entry = markup.slice(markup.indexOf('Sisene.html'), markup.indexOf('STATE 2: LOGGED IN'));
+  assert.equal(entry.match(/class="p-lang"/g).length, 1);
+  assert.match(entry, /class="p-lang" x-ref="langBtn" @click="toggleEntryLang\(\)" :aria-expanded="langOpen" aria-controls="entry-langs" :aria-label="t\('langLabel'\) \+ ': ' \+ langName"/);
+  assert.match(entry, /id="entry-langs" x-show="langOpen" x-cloak[\s\S]*?<template x-for="l in langs"[\s\S]*?class="p-row" :lang="l\.code" :aria-pressed="lang === l\.code" @click="setPortalLang\(l\.code\); langOpen = false; \$refs\.langBtn\.focus\(\)"/);
+  assert.equal(entry.match(/setPortalLang\(/g).length, 1, 'no second set of language buttons');
+  assert.doesNotMatch(entry, />ET<|>EN<|>RU<|animate-spin|text-red-/);
+  // The form's own button sits on the action bar and says its verb while it works
+  assert.match(entry, /<div class="p-actbar" x-show="!loginSent">\s*<button type="submit" form="login-form" :disabled="loginSending \|\| !loginEmail" class="p-go is-wide" x-text="loginSending \? t\('telliSending'\) : t\('sendLink'\)">/);
+  const vm = app();
+  assert.deepEqual(['et', 'en', 'ru', 'xx'].map((l) => { vm.lang = l; return vm.langName; }), ['Eesti', 'English', 'Русский', 'Eesti']);
+  // On a phone the opened rows are scrolled above the sticky action bar
+  const scrolls = [];
+  const env = { document: globalThis.document, raf: globalThis.requestAnimationFrame };
+  globalThis.document = { documentElement: { scrollHeight: 900 } }; globalThis.requestAnimationFrame = (f) => f();
+  try {
+    vm.window.scrollTo = (o) => scrolls.push(o.top);
+    // The page calls the global scrollTo of its window
+    const realWindow = globalThis.window; globalThis.window = vm.window;
+    try { vm.toggleEntryLang(); vm.toggleEntryLang(); } finally { globalThis.window = realWindow; }
+    assert.deepEqual([vm.langOpen, scrolls], [false, [900]]);
+  } finally { globalThis.document = env.document; globalThis.requestAnimationFrame = env.raf; }
+});
+
+test('a dialog takes the focus to its title and gives it back to what opened it', () => {
+  for (const key of ['request', 'thread', 'propose', 'reschedule']) {
+    assert.match(markup, new RegExp(`id="${key}-modal-title" tabindex="-1"`), key);
+    assert.match(markup, new RegExp(`aria-labelledby="${key}-modal-title"`), key);
+  }
+  for (const [open, key] of [['openRequest', 'request'], ['openThread', 'thread'], ['openPropose', 'propose'], ['openReschedule', 'reschedule']]) {
+    assert.match(source, new RegExp(`${open}\\([^)]*\\) \\{[\\s\\S]{0,260}?this\\.dialogOpened\\('${key}'\\);`), open);
+  }
+  for (const [close, key] of [['closeRequest', 'request'], ['closeThread', 'thread'], ['closePropose', 'propose'], ['closeReschedule', 'reschedule']]) {
+    assert.match(source, new RegExp(`${close}\\(\\) \\{[^}]*this\\.dialogClosed\\('${key}'\\);`), close);
+  }
+  const focused = [];
+  const el = (id, shown = true) => ({ id, isConnected: true, getClientRects: () => (shown ? [1] : []), focus: () => focused.push(id) });
+  const env = { document: globalThis.document, raf: globalThis.requestAnimationFrame };
+  const title = el('thread-modal-title');
+  globalThis.requestAnimationFrame = (f) => f();
+  try {
+    const vm = app();
+    globalThis.document = { activeElement: el('row'), getElementById: (id) => (id === 'thread-modal-title' ? title : null) };
+    vm.dialogOpened('thread');
+    vm.dialogClosed('thread');
+    assert.deepEqual(focused, ['thread-modal-title', 'row']);
+    // An opener that is no longer on screen is left alone, and a second close does nothing
+    globalThis.document.activeElement = el('gone', false);
+    vm.dialogOpened('thread');
+    vm.dialogClosed('thread'); vm.dialogClosed('thread');
+    assert.deepEqual(focused, ['thread-modal-title', 'row', 'thread-modal-title']);
+  } finally { globalThis.document = env.document; globalThis.requestAnimationFrame = env.raf; }
+});
+
+test('Konto and Telli sub-screens move the focus to the title and back to the row', () => {
+  const focused = [];
+  const env = { document: globalThis.document, raf: globalThis.requestAnimationFrame, window: globalThis.window };
+  globalThis.requestAnimationFrame = (f) => f();
+  globalThis.document = { getElementById: (id) => ({ focus: () => focused.push(id) }) };
+  try {
+    const vm = app();
+    globalThis.window = vm.window;
+    vm.openMine('away');
+    assert.deepEqual([vm.minePane, focused], ['away', ['mine-title']]);
+    vm.closeMine();
+    assert.deepEqual([vm.minePane, focused], ['', ['mine-title', 'mine-row-away']]);
+  } finally { globalThis.document = env.document; globalThis.requestAnimationFrame = env.raf; globalThis.window = env.window; }
+  assert.match(source, /setTelliOpen\(id\) \{\n +const was = this\.telliOpen;\n +this\.telliOpen = this\.telliOpen === id \? '' : id;\n(?: +\/\/[^\n]*\n)* +this\.focusShown\(this\.telliOpen \? 'telli-title' : 'telli-row-' \+ was\);/);
+});
+
+test('the page keeps to the one look: no retired control, hand link, small icon button, raw colour or spinner in a button', () => {
+  assert.doesNotMatch(markup, /\bp-btn\b|\bp-btn-2\b|p-sheet-btn|underline underline-offset-4|text-red-|bg-green-50|border-\[#|bg-\[#/);
+  assert.doesNotMatch(markup, /<button[^>]*\bw-10 h-10\b/);
+  // Loading spinners stay only where a screen loads, never as a button's whole label
+  for (const m of markup.matchAll(/<button\b[\s\S]*?<\/button>/g)) assert.doesNotMatch(m[0], /animate-spin/);
+  // Every icon-only close button has its name, and the month arrows are the shared stepper
+  assert.equal(markup.match(/class="p-icon-btn"/g).length, markup.match(/:aria-label="t\('docClose'\)" class="p-icon-btn"/g).length);
+  assert.match(markup, /@click="reschedulePrevMonth\(\)" :aria-label="t\('monthPrev'\)" class="p-stepper-btn"/);
+  assert.match(markup, /@click="rescheduleNextMonth\(\)" :aria-label="t\('monthNext'\)" class="p-stepper-btn"/);
+  // An error is announced; none is plain red text
+  for (const name of ['loginError', 'awayError', 'pauseError', 'requestError', 'threadError', 'proposeError', 'rescheduleError', 'proposalError']) {
+    for (const m of markup.matchAll(new RegExp(`<p x-show="${name}"[^>]*>`, 'g'))) assert.match(m[0], /text-err[^>]*role="alert"/, name);
+  }
+  // The pressed button says its own verb
+  for (const pair of [["awayProcessing && !awayRemoving ? t('marking') : t('awaySave')"], ["awayRemoving === p.id ? t('removing') : t('docRemove')"], ["pauseProcessing ? t('pausing') : t('pauseBtn')"], ["resumeProcessing ? t('resuming') : t('resumeBtn')"], ["rescheduleProcessing ? t('confirming') : t('confirmWord')"], ["threadSending ? t('telliSending') : t('sendWord')"], ["proposeProcessing ? t('telliSending') : t('sendWord')"]]) assert.ok(markup.includes(pair[0]), pair[0]);
+  for (const key of ['confirming', 'pausing', 'resuming', 'removing', 'errMany', 'navMain']) assert.ok(dict[key] && dict[key].et && dict[key].en && dict[key].ru, key);
+  assert.doesNotMatch(markup, /aria-label="(Main|Mobile) navigation"/);
+});
+
+test('in a dialog the black button comes first, the away shortcuts are links on both screens and the push offer stays off sub-screens', () => {
+  // „Saada“ / „Kinnita“ before „Võta tagasi“ / „Loobu“, as on the desk and the Kodu card (portal-html.mdc, One look)
+  for (const [first, second] of [['threadSending ?', "t('withdraw')"], ['proposeProcessing ?', '@click="closePropose()" class="p-go-2'], ['@click="confirmReschedule()"', '@click="closeReschedule()" class="p-go-2']]) {
+    assert.ok(markup.indexOf(first) > 0 && markup.indexOf(first) < markup.indexOf(second), first);
+  }
+  // All four dialogs rise from the bottom on a phone
+  assert.equal((markup.match(/flex items-end sm:items-center justify-center sm:p-4 bg-black\/40" role="dialog"/g) || []).length, 4);
+  const minuJs = fs.readFileSync(path.join(root, 'assets/js/minu/minu.js'), 'utf8');
+  for (const src of [markup, minuJs]) assert.match(src, /presetAwayMonth\(1\)[^>]*class="p-link"|class="p-link"[^>]*presetAwayMonth\(1\)/);
+  assert.doesNotMatch(minuJs, /placeholder="nimi@/);
+  const offer = markup.slice(markup.indexOf('id="push-offer"') - 200, markup.indexOf('id="push-offer"'));
+  assert.match(offer, /x-show="!\(activeTab === 'extras' && telliOpen\) && !\(activeTab === 'mine' && minePane\)"/);
+});

@@ -16,9 +16,9 @@ add({
   orderAny: { et: 'Kogu päev', en: 'All day', ru: 'Весь день' },
   withNextVisitBtn: { et: 'Järgmise koristusega · {date}', en: 'With next clean · {date}', ru: 'Со следующей уборкой · {date}' },
   pickSeparateDay: { et: 'Eraldi päeval', en: 'Separate day', ru: 'В другой день' },
-  moreExtrasShow: { et: '+ Rohkem lisateenuseid', en: '+ More extra services', ru: '+ Ещё допуслуги' },
+  moreExtrasShow: { et: 'Rohkem lisateenuseid', en: 'More extra services', ru: 'Ещё допуслуги' },
   moreExtrasHide: { et: 'Peida muud lisateenused', en: 'Hide extra services', ru: 'Скрыть допуслуги' },
-  expandHomeServices: { et: '+ Lisa teine teenus sinu kodule', en: '+ Add another service to your home', ru: '+ Добавить другую услугу к дому' },
+  expandHomeServices: { et: 'Lisa teine teenus sinu kodule', en: 'Add another service to your home', ru: 'Добавить другую услугу к дому' },
   collapseHomeServices: { et: 'Peida teised teenused', en: 'Hide other services', ru: 'Скрыть другие услуги' },
   otherServicesLead: { et: 'Vali vaba spetsialist või kutsu oma inimene.', en: 'Pick an open specialist or invite your own person.', ru: 'Выберите специалиста или пригласите своего.' },
   trustHomesBadge: { et: 'Püsivalt {homes} kodus · {visits} tehtud visiiti', en: 'Active in {homes} homes · {visits} completed visits', ru: 'Работает в домах: {homes} · визитов: {visits}' },
@@ -109,17 +109,17 @@ const backIcon = `<svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="cu
 
 const choiceButtons = `
 <div class="grid grid-cols-2 gap-2 mt-2.5">
-    <button type="button" @click="flowerMode = 'season'" :class="flowerMode === 'season' ? 'is-on' : ''" class="p-seg" x-text="t('addonSeason')"></button>
-    <button type="button" @click="flowerMode = 'tone'" :class="flowerMode === 'tone' ? 'is-on' : ''" class="p-seg" x-text="t('addonTone')"></button>
+    <button type="button" @click="flowerMode = 'season'" :class="flowerMode === 'season' ? 'is-on' : ''" :aria-pressed="flowerMode === 'season'" class="p-seg" x-text="t('addonSeason')"></button>
+    <button type="button" @click="flowerMode = 'tone'" :class="flowerMode === 'tone' ? 'is-on' : ''" :aria-pressed="flowerMode === 'tone'" class="p-seg" x-text="t('addonTone')"></button>
 </div>
 <input x-show="flowerMode === 'tone'" x-cloak type="text" x-model="flowerTone" maxlength="200" :placeholder="t('flowerTonePh')" :aria-label="t('addonTone')" class="p-field">`;
 
 function dayFields() {
   return `
 <div class="mt-5">
-    <div class="flex items-baseline justify-between gap-3">
+    <div class="flex items-baseline justify-between gap-3 -mt-3 -mb-2">
         <p class="eyebrow" x-text="t('orderDay')"></p>
-        <button type="button" class="text-sm" @click="telliCalOpen = !telliCalOpen" x-text="t('otherDay')"></button>
+        <button type="button" class="p-link" :aria-expanded="telliCalOpen" @click="telliCalOpen = !telliCalOpen" x-text="t('otherDay')"></button>
     </div>
     <div class="grid grid-cols-5 gap-2 mt-2.5">
         <template x-for="day in telliSoonDays" :key="day.key">
@@ -129,19 +129,19 @@ function dayFields() {
             </button>
         </template>
     </div>
-    <p class="text-sm mt-2" x-show="telliDate && telliSoonDays.every(day => day.iso !== telliDate)" x-cloak x-text="formatDateShort(telliDate)"></p>
+    <p class="text-sm mt-2" x-show="telliDate && telliSoonDays.every(day => day.iso !== telliDate)" x-cloak x-text="whenLine(telliDate, false)"></p>
     <div class="mt-4" x-show="telliCalOpen" x-cloak>
         <div class="flex items-center justify-between gap-3">
-            <button type="button" class="text-sm" @click="shiftTelliMonth(-1)" x-text="t('monthPrev')"></button>
-            <p class="text-sm" x-text="telliMonthLabel"></p>
-            <button type="button" class="text-sm" @click="shiftTelliMonth(1)" x-text="t('monthNext')"></button>
+            <button type="button" class="p-stepper-btn" @click="shiftTelliMonth(-1)" :aria-label="t('monthPrev')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg></button>
+            <p class="text-sm" aria-live="polite" x-text="telliMonthLabel"></p>
+            <button type="button" class="p-stepper-btn" @click="shiftTelliMonth(1)" :aria-label="t('monthNext')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></button>
         </div>
         <div class="grid grid-cols-7 gap-1 mt-3">
             <template x-for="name in telliWeekdays" :key="name">
                 <span class="text-center eyebrow" x-text="name"></span>
             </template>
             <template x-for="cell in telliMonthCells" :key="cell.key">
-                <button type="button" class="p-day p-day-sm" :disabled="cell.disabled" @click="pickTelliDay(cell)" :class="cell.pad ? 'is-pad' : (cell.iso === telliDate ? 'is-on' : '')"><b x-text="cell.label"></b></button>
+                <button type="button" class="p-day p-day-sm" :disabled="cell.disabled" @click="pickTelliDay(cell)" :class="cell.pad ? 'is-pad' : (cell.iso === telliDate ? 'is-on' : '')" :aria-pressed="!cell.pad && cell.iso === telliDate"><b x-text="cell.label"></b></button>
             </template>
         </div>
     </div>
@@ -149,9 +149,9 @@ function dayFields() {
 <div class="mt-5">
     <p class="eyebrow" x-text="t('orderTime')"></p>
     <div class="grid grid-cols-3 gap-2 mt-2.5">
-        <button type="button" @click="telliWindow = 'morning'" :class="telliWindow === 'morning' ? 'is-on' : ''" class="p-seg" x-text="t('orderMorning')"></button>
-        <button type="button" @click="telliWindow = 'afternoon'" :class="telliWindow === 'afternoon' ? 'is-on' : ''" class="p-seg" x-text="t('orderAfternoon')"></button>
-        <button type="button" @click="telliWindow = 'any'" :class="telliWindow === 'any' ? 'is-on' : ''" class="p-seg" x-text="t('orderAny')"></button>
+        <button type="button" @click="telliWindow = 'morning'" :class="telliWindow === 'morning' ? 'is-on' : ''" :aria-pressed="telliWindow === 'morning'" class="p-seg" x-text="t('orderMorning')"></button>
+        <button type="button" @click="telliWindow = 'afternoon'" :class="telliWindow === 'afternoon' ? 'is-on' : ''" :aria-pressed="telliWindow === 'afternoon'" class="p-seg" x-text="t('orderAfternoon')"></button>
+        <button type="button" @click="telliWindow = 'any'" :class="telliWindow === 'any' ? 'is-on' : ''" :aria-pressed="telliWindow === 'any'" class="p-seg" x-text="t('orderAny')"></button>
     </div>
 </div>`;
 }
@@ -160,8 +160,8 @@ const whenFields = `<div x-show="!telliGathering">${dayFields()}</div>`;
 const extraWhenFields = `
 <div x-show="!telliGathering">
     <div x-show="canAttachToNextClean" class="grid grid-cols-2 gap-2 mt-2.5">
-        <button type="button" @click="selectTelliWithVisit()" :class="telliTiming === 'next' ? 'is-on' : ''" class="p-seg" x-text="t('withNextVisitBtn', { date: nextCleanShort })"></button>
-        <button type="button" @click="selectTelliSeparateDay()" :class="telliTiming === 'pick' ? 'is-on' : ''" class="p-seg" x-text="t('pickSeparateDay')"></button>
+        <button type="button" @click="selectTelliWithVisit()" :class="telliTiming === 'next' ? 'is-on' : ''" :aria-pressed="telliTiming === 'next'" class="p-seg" x-text="t('withNextVisitBtn', { date: nextCleanShort })"></button>
+        <button type="button" @click="selectTelliSeparateDay()" :class="telliTiming === 'pick' ? 'is-on' : ''" :aria-pressed="telliTiming === 'pick'" class="p-seg" x-text="t('pickSeparateDay')"></button>
     </div>
     <div x-show="!canAttachToNextClean || telliTiming === 'pick'">${dayFields()}</div>
 </div>`;
@@ -171,7 +171,7 @@ const gatherDone = `<p x-show="telliNoted" x-cloak class="text-sm mt-4" x-text="
 function offerRows(listExpr) {
   return `
 <template x-for="svc in ${listExpr}" :key="svc.id">
-    <button type="button" class="p-row" @click="setTelliOpen(svc.id)">
+    <button type="button" class="p-row" :id="'telli-row-' + svc.id" @click="setTelliOpen(svc.id)">
         <span class="min-w-0">
             <span class="p-row-name" x-text="svc.name"></span>
             <span class="p-row-meta" x-text="offerBlurb(svc.id)"></span>
@@ -206,7 +206,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
             <p x-show="extras.provider && extras.provider.priceNote" x-cloak class="text-sm text-muted mt-2" x-text="extras.provider && extras.provider.priceNote"></p>
             <div class="p-rows mt-2.5">
                 <template x-if="canOrderCleanRow">
-                    <button type="button" class="p-row" @click="openPaidClean()">
+                    <button type="button" class="p-row" id="telli-row-clean" @click="openPaidClean()">
                         <span class="min-w-0">
                             <span class="p-row-name" x-text="nextCleanVisit ? t('extraCleanRow') : t('cleanOnce')"></span>
                             <span class="p-row-meta" x-text="offerBlurb('extra-clean')"></span>
@@ -217,7 +217,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                 ${offerRows('telliPrimaryExtras')}
                 ${offerRows('telliConnectedPartnerServices')}
                 <template x-if="!showProvider || isOrderable(serviceById('small-repairs'))">
-                    <button type="button" class="p-row" @click="setTelliOpen('fix')">
+                    <button type="button" class="p-row" id="telli-row-fix" @click="setTelliOpen('fix')">
                         <span class="min-w-0">
                             <span class="p-row-name" x-text="t('orderFix')"></span>
                             <span class="p-row-meta" x-text="offerBlurb('small-repairs')"></span>
@@ -226,7 +226,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                     </button>
                 </template>
                 <template x-if="hasCleaner">
-                    <button type="button" class="p-row" @click="setTelliOpen('note')">
+                    <button type="button" class="p-row" id="telli-row-note" @click="setTelliOpen('note')">
                         <span class="min-w-0">
                             <span class="p-row-name" x-text="t('otherWish')"></span>
                             <span class="p-row-meta" x-text="offerBlurb('note')"></span>
@@ -235,18 +235,18 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                     </button>
                 </template>
             </div>
-            <button type="button" x-show="telliMoreExtras.length" class="text-sm mt-4 underline underline-offset-4" @click="showMoreExtras = !showMoreExtras" x-text="showMoreExtras ? t('moreExtrasHide') : t('moreExtrasShow')"></button>
-            <div x-show="showMoreExtras && telliMoreExtras.length" x-cloak class="p-rows mt-3">
+            <button type="button" x-show="telliMoreExtras.length" class="p-link mt-2" :aria-expanded="showMoreExtras" @click="showMoreExtras = !showMoreExtras" x-text="showMoreExtras ? t('moreExtrasHide') : t('moreExtrasShow')"></button>
+            <div x-show="showMoreExtras && telliMoreExtras.length" x-cloak class="p-rows mt-1">
                 ${offerRows('telliMoreExtras')}
             </div>
 
             <div x-show="expandableCategories.length" x-cloak class="mt-10">
-                <button type="button" @click="showExpandServices = !showExpandServices; expandCategory = ''" class="text-sm underline underline-offset-4" x-text="showExpandServices ? t('collapseHomeServices') : t('expandHomeServices')"></button>
-                <div x-show="showExpandServices" x-cloak class="mt-4 space-y-4">
+                <button type="button" @click="showExpandServices = !showExpandServices; expandCategory = ''" class="p-link" :aria-expanded="showExpandServices" x-text="showExpandServices ? t('collapseHomeServices') : t('expandHomeServices')"></button>
+                <div x-show="showExpandServices" x-cloak class="mt-2 space-y-4">
                     <p class="text-sm text-muted" x-text="t('otherServicesLead')"></p>
                     <div class="flex flex-wrap gap-2">
                         <template x-for="cat in expandableCategories" :key="cat.id">
-                            <button type="button" @click="selectExpandCategory(cat.id)" :class="expandCategory === cat.id ? 'is-on' : ''" class="p-seg px-4" x-text="cat.label"></button>
+                            <button type="button" @click="selectExpandCategory(cat.id)" :class="expandCategory === cat.id ? 'is-on' : ''" :aria-pressed="expandCategory === cat.id" class="p-chip" x-text="cat.label"></button>
                         </template>
                     </div>
                     <div x-show="expandCategory" x-cloak class="space-y-4">
@@ -255,18 +255,18 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                             <template x-for="sp in directoryForCategory(expandCategory)" :key="sp.id">
                                 <div class="p-sheet p-5">
                                     <p class="font-serif text-xl" x-text="sp.name + (sp.businessName ? ' · ' + sp.businessName : '')"></p>
-                                    <p class="eyebrow text-accent mt-1" x-text="sp.activeHomes > 0 || sp.completedVisits > 0 ? t('trustHomesBadge', { homes: sp.activeHomes, visits: sp.completedVisits }) : t('trustNewBadge')"></p>
+                                    <p class="eyebrow mt-1" x-text="sp.activeHomes > 0 || sp.completedVisits > 0 ? t('trustHomesBadge', { homes: sp.activeHomes, visits: sp.completedVisits }) : t('trustNewBadge')"></p>
                                     <p x-show="sp.area" class="text-sm text-muted mt-1" x-text="sp.area"></p>
                                     <p x-show="sp.bio" class="text-sm mt-2" x-text="sp.bio"></p>
                                     <p x-show="sp.priceNote" class="text-sm text-muted mt-2" x-text="sp.priceNote"></p>
-                                    <button type="button" x-show="connectTargetId !== sp.id" @click="connectTargetId = sp.id; connectNote = ''; connectError = ''" class="p-sheet-btn" x-text="t('pickSpecialistBtn')"></button>
-                                    <form x-show="connectTargetId === sp.id" x-cloak class="mt-4 space-y-3" @submit.prevent="connectSpecialist(sp)">
-                                        <label class="eyebrow" x-text="t('connectNoteLabel')"></label>
-                                        <textarea x-model="connectNote" rows="3" maxlength="500" required class="p-area"></textarea>
-                                        <p x-show="connectError" x-cloak class="text-sm text-accent" x-text="connectError"></p>
-                                        <div class="flex gap-3">
-                                            <button type="button" @click="connectTargetId = ''" class="p-sheet-btn" x-text="t('docCancel')"></button>
-                                            <button type="submit" :disabled="connectBusy || connectNote.trim().length < 3" class="p-go" x-text="connectBusy ? t('telliSending') : t('connectSendBtn')"></button>
+                                    <button type="button" x-show="connectTargetId !== sp.id" @click="connectTargetId = sp.id; connectNote = ''; connectError = ''" class="p-go-2 is-wide mt-5" x-text="t('pickSpecialistBtn')"></button>
+                                    <form x-show="connectTargetId === sp.id" x-cloak class="mt-4" @submit.prevent="connectSpecialist(sp)">
+                                        <label class="eyebrow" :for="'connect-note-' + sp.id" x-text="t('connectNoteLabel')"></label>
+                                        <textarea :id="'connect-note-' + sp.id" x-model="connectNote" rows="3" maxlength="500" required class="p-area"></textarea>
+                                        <p x-show="connectError" x-cloak class="text-sm text-err mt-3" role="alert" x-text="connectError"></p>
+                                        <div class="grid grid-cols-2 gap-2 mt-4">
+                                            <button type="submit" :disabled="connectBusy || connectNote.trim().length < 3" class="p-go is-sm" x-text="connectBusy ? t('telliSending') : t('connectSendBtn')"></button>
+                                            <button type="button" @click="connectTargetId = ''" class="p-go-2 is-sm" x-text="t('docCancel')"></button>
                                         </div>
                                     </form>
                                 </div>
@@ -279,17 +279,17 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                             <label class="block"><span class="eyebrow" x-text="t('nameLabel')"></span><input type="text" x-model="partnerInvite.name" maxlength="120" class="p-field"></label>
                             <label class="block"><span class="eyebrow" x-text="t('emailLabel')"></span><input type="email" x-model="partnerInvite.email" required class="p-field"></label>
                             <button type="submit" :disabled="partnerInvite.busy || !partnerInvite.email" class="p-go" x-text="partnerInvite.busy ? t('telliSending') : t('inviteSendBtn')"></button>
-                            <p x-show="partnerInvite.done" x-cloak class="text-sm" x-text="t('inviteSentDone')"></p>
-                            <p x-show="partnerInvite.error" x-cloak class="text-sm text-accent" x-text="partnerInvite.error"></p>
+                            <p x-show="partnerInvite.done" x-cloak class="text-sm" role="status" x-text="t('inviteSentDone')"></p>
+                            <p x-show="partnerInvite.error" x-cloak class="text-sm text-err" role="alert" x-text="partnerInvite.error"></p>
                         </form>
                     </div>
                 </div>
             </div>
-            <p x-show="connectSuccess" x-cloak class="text-sm mt-4" x-text="connectSuccess"></p>
+            <p x-show="connectSuccess" x-cloak class="text-sm mt-4" role="status" x-text="connectSuccess"></p>
 
             <div x-show="pastRequests.length" x-cloak class="mt-8">
-                <button type="button" @click="showPastOrders = !showPastOrders" class="eyebrow" x-text="showPastOrders ? t('hideIt') : t('orderPast')"></button>
-                <div x-show="showPastOrders" x-cloak class="p-rows mt-2.5">
+                <button type="button" @click="showPastOrders = !showPastOrders" class="p-link" :aria-expanded="showPastOrders" x-text="showPastOrders ? t('hideIt') : t('orderPast')"></button>
+                <div x-show="showPastOrders" x-cloak class="p-rows mt-1">
                     <template x-for="r in pastRequests" :key="r.id">
                         <button type="button" class="p-row" @click="openThread(r)">
                             <span class="p-row-name" x-text="r.serviceName"></span>
@@ -298,8 +298,8 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                     </template>
                 </div>
             </div>
-            <p x-show="telliDone && !telliGathering" x-cloak class="text-sm mt-4" x-text="telliDone"></p>
-            <p x-show="telliError" x-cloak class="text-sm text-accent mt-3" x-text="telliError"></p>
+            <p x-show="telliDone && !telliGathering" x-cloak class="text-sm mt-4" role="status" x-text="telliDone"></p>
+            <p x-show="telliError" x-cloak class="text-sm text-err mt-3" role="alert" x-text="telliError"></p>
         </div>
 
         <div x-show="telliOpen" x-cloak class="p-sub">
@@ -307,9 +307,9 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                 ${backIcon}
                 <span x-text="t('tabServices')"></span>
             </button>
-            <h1 class="p-sub-title" x-text="telliScreenTitle"></h1>
-            <p x-show="telliError" x-cloak class="text-sm text-accent mt-3" x-text="telliError"></p>
-            <p x-show="telliDone && !telliGathering" x-cloak class="text-sm mt-3" x-text="telliDone"></p>
+            <h1 class="p-sub-title" id="telli-title" tabindex="-1" x-text="telliScreenTitle"></h1>
+            <p x-show="telliError" x-cloak class="text-sm text-err mt-3" role="alert" x-text="telliError"></p>
+            <p x-show="telliDone && !telliGathering" x-cloak class="text-sm mt-3" role="status" x-text="telliDone"></p>
             <p x-show="telliQuote && telliQuote.unpriced && !showProvider && !telliGathering && telliOpen !== 'note'" x-cloak class="text-sm text-muted mt-3" x-text="t('noPrice')"></p>
 
             <form x-show="telliOpen === 'clean'" x-cloak @submit.prevent="submitTelli()">
@@ -323,10 +323,10 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                     </div>
                     <p class="eyebrow mt-5" x-show="!telliGathering && !includedCleanLine && !telliPay" x-text="t('rhythmLabel')"></p>
                     <div class="grid grid-cols-2 gap-2 mt-2.5" x-show="!telliGathering && !includedCleanLine && !telliPay">
-                        <button type="button" @click="telliRhythm = 'once'" :class="telliRhythm === 'once' ? 'is-on' : ''" class="p-seg" x-text="t('rhythmOnce')"></button>
-                        <button type="button" @click="telliRhythm = 'weekly'" :class="telliRhythm === 'weekly' ? 'is-on' : ''" class="p-seg" x-text="t('rhythmWeek')"></button>
-                        <button type="button" @click="telliRhythm = 'biweekly'" :class="telliRhythm === 'biweekly' ? 'is-on' : ''" class="p-seg" x-text="t('rhythmTwo')"></button>
-                        <button type="button" @click="telliRhythm = 'monthly'" :class="telliRhythm === 'monthly' ? 'is-on' : ''" class="p-seg" x-text="t('rhythmMonth')"></button>
+                        <button type="button" @click="telliRhythm = 'once'" :class="telliRhythm === 'once' ? 'is-on' : ''" :aria-pressed="telliRhythm === 'once'" class="p-seg" x-text="t('rhythmOnce')"></button>
+                        <button type="button" @click="telliRhythm = 'weekly'" :class="telliRhythm === 'weekly' ? 'is-on' : ''" :aria-pressed="telliRhythm === 'weekly'" class="p-seg" x-text="t('rhythmWeek')"></button>
+                        <button type="button" @click="telliRhythm = 'biweekly'" :class="telliRhythm === 'biweekly' ? 'is-on' : ''" :aria-pressed="telliRhythm === 'biweekly'" class="p-seg" x-text="t('rhythmTwo')"></button>
+                        <button type="button" @click="telliRhythm = 'monthly'" :class="telliRhythm === 'monthly' ? 'is-on' : ''" :aria-pressed="telliRhythm === 'monthly'" class="p-seg" x-text="t('rhythmMonth')"></button>
                     </div>
                     <p x-show="!telliGathering && telliQuote && !telliQuote.unpriced && !telliQuote.cardRequired && telliRhythm === 'once'" class="text-sm text-muted mt-3" x-text="t('giftCovers')"></p>
                     <p x-show="!telliGathering && telliRhythm !== 'once' && !telliPay && !includedCleanLine" x-cloak class="text-sm text-muted mt-3" x-text="t('rhythmHint')"></p>
@@ -368,7 +368,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                     <label class="eyebrow mt-5" for="telli-note-fix" x-text="t('orderNote')"></label>
                     <textarea id="telli-note-fix" x-model="telliNote" rows="4" maxlength="500" :placeholder="t('orderNotePhFix')" class="p-area"></textarea>
                     ${whenFields}
-                    <div class="p-order-bar is-stack">
+                    <div class="mt-6">
                         <button type="submit" class="p-go is-wide" :disabled="telliBusy || (telliNote || '').trim().length < 5 || (!telliGathering && (!telliDate || (telliQuote && telliQuote.unpriced && !showProvider)))" x-text="telliBusy ? t('telliSending') : (telliGathering ? t('wantIt') : telliButtonLabel)"></button>
                     </div>
                 </div>
@@ -378,7 +378,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
             <form x-show="telliOpen === 'note'" x-cloak @submit.prevent="submitTelli()">
                 <label class="eyebrow mt-5" for="telli-note-cleaner" x-text="t('noteMessage')"></label>
                 <textarea id="telli-note-cleaner" x-model="telliNote" rows="4" maxlength="500" :placeholder="t('phCleaningNote')" class="p-area"></textarea>
-                <div class="p-order-bar is-stack">
+                <div class="mt-6">
                     <button type="submit" class="p-go is-wide" :disabled="telliBusy || (telliNote || '').trim().length < 5" x-text="telliBusy ? t('telliSending') : t('sendWord')"></button>
                 </div>
             </form>
@@ -404,7 +404,8 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                         <textarea id="telli-note-extra" x-model="telliNote" :rows="telliOpen === 'other' ? 4 : 3" maxlength="500" :placeholder="telliExtraPlaceholder(telliOpen)" class="p-area"></textarea>
                         ${extraWhenFields}
                     </div>
-                    <div class="p-order-bar is-stack">
+                    <!-- Lilled keeps the design's bottom bar; the other services have a textarea, so their form ends in its button -->
+                    <div :class="telliOpen === 'flowers' ? 'p-order-bar is-stack' : 'mt-6'">
                         <button type="submit" class="p-go is-wide" :disabled="telliBusy || (!telliGathering && (!telliEffectiveDate || (telliOpen === 'other' && (telliNote || '').trim().length < 5) || (telliOpen === 'flowers' && flowerMode === 'tone' && (flowerTone || '').trim().length < 2) || (telliQuote && telliQuote.unpriced && !showProvider)))" x-text="telliOpen === 'flowers' ? flowerButtonText : (telliBusy ? t('telliSending') : (telliGathering ? t('wantIt') : telliButtonLabel))"></button>
                         <p class="text-sm text-muted text-center mt-2.5" x-show="telliOpen === 'flowers' && showProvider && providerFirstName" x-text="t('confirmsFlowers', { name: providerFirstName })"></p>
                     </div>

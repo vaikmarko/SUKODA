@@ -76,19 +76,19 @@ const WORDS = [
   { word: ['Kopeeri', 'Copy', 'Копировать'], desk: ['copyWord'], resident: ['copyWord'] },
   { word: ['Jaga linki', 'Share the link', 'Поделиться ссылкой'], desk: ['shareLink'], resident: [] },
   // A busy button says its own verb in progress
-  { word: ['Märgin…', 'Marking…', 'Отмечаю…'], desk: ['saving'], resident: [] },
+  { word: ['Märgin…', 'Marking…', 'Отмечаю…'], desk: ['saving'], resident: ['marking'] },
   { word: ['Pakun…', 'Suggesting…', 'Предлагаю…'], desk: ['proposing'], resident: [] },
   { word: ['Lisan…', 'Adding…', 'Добавляю…'], desk: ['adding'], resident: [] },
-  { word: ['Kustutan…', 'Deleting…', 'Удаление…'], desk: ['deleting'], resident: [] },
+  { word: ['Kustutan…', 'Deleting…', 'Удаление…'], desk: ['deleting'], resident: ['deleting'] },
   { word: ['Avan…', 'Opening…', 'Открытие…'], desk: ['opening'], resident: [] },
   { word: ['Vahetan…', 'Switching…', 'Смена тарифа…'], desk: ['switching'], resident: [] },
-  { word: ['Jätkan…', 'Resuming…', 'Возобновление…'], desk: ['resuming'], resident: [] },
-  { word: ['Eemaldan…', 'Removing…', 'Удаление…'], desk: ['removing'], resident: [] },
+  { word: ['Jätkan…', 'Resuming…', 'Возобновление…'], desk: ['resuming'], resident: ['resuming'] },
+  { word: ['Eemaldan…', 'Removing…', 'Удаление…'], desk: ['removing'], resident: ['removing'] },
   { word: ['Tühistan…', 'Cancelling…', 'Отмена визита…'], desk: ['cancellingVisit'], resident: [] },
-  // The common errors (rule 4). The resident's netFail follows in slice 3
+  // The common errors (rule 4)
   { word: ['Salvestamine ei õnnestunud. Proovi uuesti.', 'Saving did not work. Try again.', 'Сохранить не удалось. Попробуйте снова.'], desk: ['saveFailed'], resident: ['saveFailed'] },
-  { word: ['Ühendust ei ole. Kontrolli võrku ja proovi uuesti.', 'No connection. Check the network and try again.', 'Нет соединения. Проверьте сеть и попробуйте снова.'], desk: ['netFail'], resident: [] },
-  { word: ['Liiga palju katseid. Proovi mõne minuti pärast uuesti.', 'Too many attempts. Try again in a few minutes.', 'Слишком много попыток. Попробуйте через несколько минут.'], desk: ['errMany'], resident: [] },
+  { word: ['Ühendust ei ole. Kontrolli võrku ja proovi uuesti.', 'No connection. Check the network and try again.', 'Нет соединения. Проверьте сеть и попробуйте снова.'], desk: ['netFail'], resident: ['netFail'] },
+  { word: ['Liiga palju katseid. Proovi mõne minuti pärast uuesti.', 'Too many attempts. Try again in a few minutes.', 'Слишком много попыток. Попробуйте через несколько минут.'], desk: ['errMany'], resident: ['errMany'] },
 ];
 
 test('the same action carries the same word in both apps and all three languages', () => {
@@ -137,9 +137,8 @@ test('the working time button says „Salvesta“ and „Salvestan…“, the sa
 });
 
 test('only the screens not yet moved to the rule name the saved object or say „Paku uus“', () => {
-  // The client card (slice 2) and the resident's suggestion sheet (slice 3) still differ from „Salvesta“,
-  // „Salvestatud“ and „Paku teist aega“. The list may only shrink: a new entry is a decision, not a habit.
-  const LEFT = ['resident proposeTitle', 'resident suggestDay'];
+  // Every screen has moved to „Salvesta“, „Salvestatud“ and „Paku teist aega“. A new entry is a decision, not a habit.
+  const LEFT = [];
   const found = [];
   for (const [app, look] of [['desk', deskWords()], ['resident', residentWords()]]) {
     for (const k of look.keys) if (/^Salvesta (?!siiski)|on salvestatud\.$|^Paku uus/.test(look(k).et || '')) found.push(`${app} ${k}`);
@@ -150,8 +149,7 @@ test('only the screens not yet moved to the rule name the saved object or say �
 test('in English a time is suggested, never offered', () => {
   // Rule 6 (portal-html.mdc "Words"): „offer“ stays only for the services a provider offers
   const SERVICES = ['desk servicesEmpty', 'resident offersBy'];
-  // The resident's suggestion card moves in slice 3; the list may only shrink
-  const LEFT = ['resident proposalEyebrow', 'resident proposalEyebrowAny'];
+  const LEFT = [];
   const offer = /\boffer(s|ed|ing)?\b/i;
   const found = [];
   for (const [app, look] of [['desk', deskWords()], ['resident', residentWords()]]) {

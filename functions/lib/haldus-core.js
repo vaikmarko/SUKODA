@@ -1008,7 +1008,7 @@ const MAX_AWAY_DAYS = 180;
  * Returns { period } or { error }.
  */
 function sanitizeAwayPeriod(input, todayStr, existing = []) {
-  // The error is { et, en, ru }: the desk shows the provider's language, a home's period still answers in et (addAwayPeriod)
+  // The error is { et, en, ru }: the desk and the resident app each show the reader's language
   const noDates = { error: { et: 'Vali algus- ja lõppkuupäev', en: 'Choose the start and end date', ru: 'Выберите дату начала и окончания' } };
   if (!input || typeof input !== 'object') return noDates;
   const from = String(input.from || '');

@@ -542,14 +542,15 @@ test('the quiet save at sign-up keeps the own service in the form when the save 
   assert.deepEqual(d.toasts, []);
 });
 
-test('a home\'s away error stays an Estonian string for the resident app, the desk gets all three languages', () => {
+test('an away error reaches the desk and the resident app in all three languages', () => {
   const src = read('functions/haldus.js');
-  assert.match(src, /async function addAwayPeriod\([^)]*\) \{\n +const s = core\.sanitizeAwayPeriod\([^\n]+\n(?: +\/\/[^\n]*\n)* +if \(s\.error\) return \{ error: by === 'provider' \? s\.error : s\.error\.et, status: 400 \};/);
+  assert.match(src, /async function addAwayPeriod\([^)]*\) \{\n +const s = core\.sanitizeAwayPeriod\([^\n]+\n(?: +\/\/[^\n]*\n)* +if \(s\.error\) return \{ error: s\.error, status: 400 \};/);
   // The card's handler hands the answer on as it is, and only that handler says 'provider'
   assert.match(src, /addAwayPeriod\(\{ orderRef: acc\.ref, order: acc\.order, input: b, provider, by: 'provider' \}\);\n +if \(r\.error\) return res\.status\(r\.status \|\| 400\)\.json\(\{ error: r\.error \}\);/);
   assert.match(src, /async function applyProviderAway\([^)]*\) \{\n +const s = core\.sanitizeAwayPeriod\([^\n]+\n +if \(s\.error\) return \{ error: s\.error, status: 400 \};/);
-  // minu.html shows data.error as it comes; when it reads { et, en, ru } (slice 3) this line and the .et above go together
-  assert.match(read('minu.html'), /this\.awayError = data\.error \|\| this\.t\('awaySaveFail'\)/);
+  // The resident's handler hands it on too, and minu.html picks the language (failText → errText)
+  assert.match(src, /'POST \/api\/me\/away': async \(req, res\) => \{[\s\S]{0,700}?addAwayPeriod\(\{[^\n]*by: 'customer' \}\);\n +if \(r\.error\) return res\.status\(r\.status \|\| 400\)\.json\(\{ error: r\.error \}\);/);
+  assert.match(read('minu.html'), /this\.awayError = this\.failText\(res, data, this\.t\('awaySaveFail'\)\)/);
 });
 
 test('every { et, en } error a handler answers has ru, and the profile answers no bare string', () => {

@@ -18,12 +18,12 @@ Object.assign(dict, {
   unpaidFailedBody: { et: 'Pank ei kinnitanud makset. Kui oled makse uuesti teinud, kontrolli siin.', en: 'The bank did not confirm the payment. If you have paid again, check here.', ru: 'Банк не подтвердил оплату. Если вы оплатили снова, проверьте здесь.' },
   checkAgain: { et: 'Kontrolli uuesti', en: 'Check again', ru: 'Проверить снова' },
   notCoveredBody: { et: 'Probleem ei kuulu garantiisse. Ava vastus ja otsusta, mida edasi teha.', en: 'The problem is not under warranty. Open the reply and decide what to do next.', ru: 'Проблема не входит в гарантию. Откройте ответ и решите, что делать дальше.' },
-  needsNewTime: { et: 'Pakutud aeg ei sobinud. Paku uus päev.', en: 'The suggested time did not work. Suggest a new day.', ru: 'Предложенное время не подошло. Предложите другой день.' },
+  needsNewTime: { et: 'Pakutud aeg ei sobinud. Paku teine päev.', en: 'The suggested time did not work. Suggest another day.', ru: 'Предложенное время не подошло. Предложите другой день.' },
   openReply: { et: 'Ava vastus', en: 'Open the reply', ru: 'Открыть ответ' },
   openIt: { et: 'Ava', en: 'Open', ru: 'Открыть' },
-  suggestDay: { et: 'Paku uus päev', en: 'Suggest a new day', ru: 'Предложить другой день' },
-  proposalEyebrow: { et: '{name} pakub aega', en: '{name} offers a time', ru: '{name} предлагает время' },
-  proposalEyebrowAny: { et: 'Sulle pakutakse aega', en: 'A time is offered to you', ru: 'Вам предлагают время' },
+  suggestDay: { et: 'Paku teine päev', en: 'Suggest another day', ru: 'Предложить другой день' },
+  proposalEyebrow: { et: '{name} pakub aega', en: '{name} suggests a time', ru: '{name} предлагает время' },
+  proposalEyebrowAny: { et: 'Sulle pakutakse aega', en: 'A time is suggested for you', ru: 'Вам предлагают время' },
   proposalFits: { et: 'Sobib', en: 'That works', ru: 'Подходит' },
   proposalOther: { et: 'Paku teist aega', en: 'Suggest another time', ru: 'Предложить другое время' },
   proposalFailed: { et: 'Aega ei saanud kinnitada. Proovi uuesti.', en: 'The time could not be confirmed. Try again.', ru: 'Не удалось подтвердить время. Повторите попытку.' },
@@ -120,8 +120,11 @@ function awayCovers(away, day) {
 
 function awayRange(vm) {
   const list = (vm.extras && vm.extras.away) || [];
-  return list.map((p) => vm.formatDateShort(p.from) + (p.to && p.to !== p.from ? ' – ' + vm.formatDateShort(p.to) : '')).join(' · ');
+  return list.map((p) => vm.awayRange(p)).join(' · ');
 }
+
+/** A card title starts its line, so the weekday gets its capital (portal-html.mdc, Dates) */
+const capFirst = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
 function reqTitle(vm, r) {
   if (!r) return vm.t('replyTitle');
@@ -182,7 +185,7 @@ function pickNextThing(vm) {
       refId: offered.id,
       pending: false,
       eyebrow: who ? t('proposalEyebrow', { name: who }) : t('proposalEyebrowAny'),
-      title: vm.formatDate(offered.proposal.startAt) + ', ' + vm.formatTime(offered.proposal.startAt),
+      title: capFirst(vm.formatDate(offered.proposal.startAt)) + ', ' + vm.formatTime(offered.proposal.startAt),
       body: [reqTitle(vm, offered), offered.proposal.price || offered.price].filter(Boolean).join(' · '),
       action: t('proposalFits'),
       action2: t('proposalOther'),
@@ -234,7 +237,7 @@ function pickNextThing(vm) {
       refId: visit.id,
       pending: false,
       eyebrow: t('nextEyebrow'),
-      title: vm.formatDate(visit.scheduledAt),
+      title: capFirst(vm.formatDate(visit.scheduledAt)),
       body,
       away,
       action: t('reschedule'),

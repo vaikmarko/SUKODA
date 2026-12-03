@@ -10,7 +10,9 @@ export const dict = {
   loginNoHome: { et: 'Sul ei ole veel kodu SUKODA-s?', en: 'No home in SUKODA yet?', ru: 'У вас ещё нет дома в SUKODA?' },
   startHere: { et: 'Alusta siin', en: 'Start here', ru: 'Начать здесь' },
   loginFailed: { et: 'Linki ei õnnestunud saata. Kontrolli aadressi ja proovi uuesti.', en: 'The link could not be sent. Check the address and try again.', ru: 'Не удалось отправить ссылку. Проверьте адрес и попробуйте снова.' },
-  netFail: { et: 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.', en: 'There is no connection. Check the network and try again.', ru: 'Нет соединения. Проверьте сеть и попробуйте снова.' },
+  errMany: { et: 'Liiga palju katseid. Proovi mõne minuti pärast uuesti.', en: 'Too many attempts. Try again in a few minutes.', ru: 'Слишком много попыток. Попробуйте через несколько минут.' },
+  navMain: { et: 'Peamenüü', en: 'Main navigation', ru: 'Главное меню' },
+  netFail: { et: 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.', en: 'No connection. Check the network and try again.', ru: 'Нет соединения. Проверьте сеть и попробуйте снова.' },
 
   // ── Visits tab: away dates and the standing clean ──
   awayCardTitle: { et: 'Eemalolek', en: 'Away', ru: 'Отъезд' },
@@ -142,7 +144,7 @@ export const dict = {
   withdrawFail: { et: 'Tagasivõtmine ei õnnestunud. Proovi uuesti.', en: 'Withdrawing did not work. Try again.', ru: 'Отозвать не удалось. Попробуйте снова.' },
 
   // ── New time: suggest (provider confirms) or pick a free slot ──
-  proposeTitle: { et: 'Paku uus aeg', en: 'Suggest a new time', ru: 'Предложить новое время' },
+  proposeTitle: { et: 'Paku teist aega', en: 'Suggest another time', ru: 'Предложить другое время' },
   currentTime: { et: 'Praegune aeg: ', en: 'Current time: ', ru: 'Сейчас: ' },
   newDay: { et: 'Uus päev', en: 'New day', ru: 'Новый день' },
   noteLabel: { et: 'Märkus', en: 'Note', ru: 'Заметка' },
@@ -152,6 +154,10 @@ export const dict = {
   slotsFail: { et: 'Vabu aegu ei õnnestunud laadida. Sulge ja proovi uuesti.', en: 'The free times could not be loaded. Close and try again.', ru: 'Не удалось загрузить свободное время. Закройте и попробуйте снова.' },
   rescheduleFail: { et: 'Aja muutmine ei õnnestunud. Proovi uuesti.', en: 'Changing the time did not work. Try again.', ru: 'Изменить время не удалось. Попробуйте снова.' },
   freeTimes: { et: 'Vabad ajad', en: 'Free times', ru: 'Свободное время' },
+  confirming: { et: 'Kinnitan…', en: 'Confirming…', ru: 'Подтверждение…' },
+  pausing: { et: 'Peatan…', en: 'Pausing…', ru: 'Приостановка…' },
+  resuming: { et: 'Jätkan…', en: 'Resuming…', ru: 'Возобновление…' },
+  removing: { et: 'Eemaldan…', en: 'Removing…', ru: 'Удаление…' },
   confirmWord: { et: 'Kinnita', en: 'Confirm', ru: 'Подтвердить' },
 
   // ── Footer ──

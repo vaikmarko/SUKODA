@@ -27,7 +27,7 @@ function portal(over) {
     order: { status: 'paid', subscriptionStatus: 'active' },
     formatDate: () => 'teisipäev, 24. märts',
     formatTime: () => '14:00',
-    formatDateShort: (v) => v,
+    awayRange: (p) => p.from + (p.to && p.to !== p.from ? ' – ' + p.to : ''),
     visitLabel: () => 'Koristus',
     showProvider: true,
     isNotCovered: (r) => r.outcome === 'not_covered',
@@ -61,14 +61,14 @@ test('a reply the resident must act on comes before the visit', () => {
   }));
   assert.equal(card.kind, 'request');
   assert.equal(card.refId, 'r1');
-  assert.equal(card.action, 'Paku uus päev');
+  assert.equal(card.action, 'Paku teine päev');
 });
 
 test('the next visit is the card when nothing needs a decision', () => {
   const card = pickNextThing(portal({ upcomingBookings: [visit] }));
   assert.equal(card.kind, 'visit');
   assert.equal(card.pending, false);
-  assert.equal(card.title, 'teisipäev, 24. märts');
+  assert.equal(card.title, 'Teisipäev, 24. märts');
   assert.match(card.body, /Kristi/);
   assert.match(card.body, /muuda aega/);
   assert.equal(card.action, 'Muuda aega');

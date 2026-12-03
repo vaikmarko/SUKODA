@@ -134,8 +134,8 @@ Sinu 2.12 järjekorras (`docs/plaanid/2026-12-02-500-koduhoidjat.md:206–210`) 
    - **2a: Konto lõpuni.** ✅ Ehitatud 3.12.2026. Lõigu 1 ülevaatuse otsused töölaual ja serveris (1, 2, 3, 4, 5, 8, 9 ja 10) ning live-kontrolli kolm leidu. Plaan allpool.
    - **2b: Täna, Soovid, visiit ja vormid.** ✅ Ehitatud 3.12.2026. Plaan allpool. Siia tulevad kuupäevade abifunktsioonid ja nende ekraanide `e.message` kohad.
    - **2c: Kodud, kliendi kaart ja sisenemine.** Kliendi kutselink ja QR saavad kujunduse järgi Kodude alla oma ekraani „Kutselink“. Laiekraani päise keelevalik (`haldus.html:140–144`) kaob, kui Konto rida on kasutusel. Sisenemise kolm päringut saavad 429 korral `errMany`. Kliendi kaardi eemaloleku vead saavad inglise ja vene teksti: praegu tulevad need ainult eesti keeles, sest sama vastust näeb elanik, kelle eemaloleku vead muutuvad lõigus 3. Siia tulevad ka ülejäänud `e.message` kohad.
-3. **Elaniku äpp**: Kodu, Telli, Minu, dialoogid, sisenemine, logo ja 44 px ikoonnupud. Siia kuuluvad ka sõnade ühtlustamine („Paku uus aeg“ → „Paku teist aega“), sisenemise keelenupp ning lõigu 1 ülevaatuse otsuste 3, 4 ja 5 elaniku osa.
-4. **Lunasta, äpi kestad ja lõpp** (`public/app.html`, `public/too.html`, `public/app-shell.css`, ka `kaart.html:35` ja `404.html:33, 47`, mis kasutavad `.p-btn`-i, ning `public/app.js:257`, mis paneb klassi `.p-btn-2` skriptis ja jääb seetõttu lindi loendurist välja). Kui loendurid on nullis, kustutan vanad definitsioonid kolmest kohast: `main.css`, `haldus.html` `<style>` plokk (`:27–37`) ja `public/app-shell.css:227–268`. Seejärel on loendurid kõvad nullid.
+3. **Elaniku äpp** ✅ Ehitatud 3.12.2026: Kodu, Telli, Minu, dialoogid, sisenemine, logo ja 44 px ikoonnupud. Plaan allpool („Lõik 3: elaniku äpp“). Siia kuuluvad ka sõnade ühtlustamine („Paku uus aeg“ → „Paku teist aega“), sisenemise keelenupp ning lõigu 1 ülevaatuse otsuste 3, 4 ja 5 elaniku osa.
+4. **Lunasta, äpi kestad ja lõpp** ✅ Ehitatud 3.12.2026 (`public/app.html`, `public/too.html`, `public/app-shell.css`, ka `kaart.html:35` ja `404.html:33, 47`, mis kasutavad `.p-btn`-i, ning `public/app.js:257`, mis paneb klassi `.p-btn-2` skriptis ja jääb seetõttu lindi loendurist välja). Plaan allpool („Lõik 4“). Kui loendurid on nullis, kustutan vanad definitsioonid kolmest kohast: `main.css`, `haldus.html` `<style>` plokk (`:27–37`) ja `public/app-shell.css:227–268`. Seejärel on loendurid kõvad nullid.
 
 Iga lõik on oma commit. Iga lõik läbib `npm run check`, `/review` ja `/verify` ui-režiimis: 390 px ja laiekraan, et, en ja ru.
 
@@ -581,6 +581,146 @@ Mida testida: ava /haldus?alusta, vajuta „Mul on juba ligipääs. Logi sisse�
 
 #### Failid
 `haldus.html`, `assets/js/haldus-ru.js`, `assets/css/main.css` (`.p-lang`), `functions/test/haldus-konto.test.js`, `scripts/ui-lint.baseline.json`. Serverit ei muudeta. `PLATVORMIPLAAN_2026.md`: EI OLE VAJA.
+
+## Lõik 3: elaniku äpp
+
+Kaks osa ühes commitis, sest need jagavad sõnastikku ja eemaloleku vormi: osa 1 on leht ise (`minu.html`: sisenemine, Kodu, Ajad, neli dialoogi, ühised sõnad, vead ja kuupäevad), osa 2 on Konto ja Telli (`assets/js/minu/minu.js`, `telli.js`).
+
+### Osa 1: sisenemine, Kodu, Ajad ja dialoogid
+
+#### TL;DR
+🎯 Elaniku äpp näeb välja ja räägib nagu töölaud: samad nupud, väljad, sõnad, kuupäevad ja veateated.
+Selle pärast ei pea elanik enam ära arvama, mis on nupp ja mis tekst, ega lugema inglisekeelset veateadet.
+Mis puudus: sisenemisel oli kolm keelenuppu ET/EN/RU ja kaks logo, dialoogides vanad nupud ja allajoonitud väljad, kuupäevad kolmel eri kujul, serveri tekst jõudis ekraanile nii, nagu tuli.
+Mida teen: sisenemise ekraan on sama mis töölaual, Kodu, Ajad ja neli dialoogi kasutavad ühiseid klasse, kuupäevad tulevad kahest ühisest kujust, vead käivad läbi ühe abilise.
+Visuaalne mõju: suur. Nupud on ümarad ja 44 px kõrged, väljad kastis, dialoogi sulgemisnupp ühesugune, punane tekst on asendatud vea tooniga.
+Mida testida: ava /minu vigase lingiga (`/minu?token=x`), vali keeleks English; logi sisse, vajuta Kodus „Muuda aega“ ja „Kirjuta …“; ava Ajad ja vaata eemaloleku vormi.
+
+#### Mis muutub
+- **Sisenemine** (`Sisene.html`): üks logo, pealkiri, e-posti väli kastis, „Saada link“ nupuribal, töö ajal „Saadan…“. Üks keelenupp „Eesti“ avab kolm rida. 429 vastus ütleb „Liiga palju katseid…“. Päis kolme keelenupuga kadus. Vorm saadab endiselt lingi.
+- **Kodu**: „Muuda aega“ on teine nupp kaardi all. Pakkumise kaardil on „Sobib“ ja „Paku teist aega“ kõrvuti nagu töölaua soovikaardil. „Ava kalender“ on link.
+- **Ajad**: tulevad visiidid kujul „Homme 10:00“ ja „R 11. detsember 14:00“, tehtud visiidid „2. detsember“. Eemaloleku ja pausi vormid kasutavad ühiseid välju; nupp ütleb töö ajal oma tegusõna („Märgin…“, „Peatan…“, „Jätkan…“).
+- **Dialoogid** (soov, vestlus, „Paku teist aega“, aja muutmine): sulgemisnupp 44 px, valikud ühiste klassidega, väljad kastis, viga vea tooniga ja `role="alert"`. Avamisel läheb fookus pealkirjale ja sulgemisel tagasi sinna, kust dialoog avati. Aja muutmise „Kinnita“ ütleb töö ajal „Kinnitan…“, ketast enam ei ole.
+- **Sõnad**: „Paku uus aeg“ → „Paku teist aega“, „Paku uus päev“ → „Paku teine päev“; inglise keeles aega soovitatakse („suggests a time“), ei pakuta; `netFail` on inglise keeles sama mis töölaual; uus `errMany`.
+- **Vead**: `errText`, `failText` ja `caughtText` nagu töölaual. Serveri tekst tuleb lugeja keeles, tehniline või ingliskeelne vaikimisi vastus asendub lehe oma lausega, brauseri „Load failed“ ei jõua ekraanile. Vastus, mis ei ole JSON, ei ütle enam „Ühendust ei ole“.
+- **Eemaloleku viga** tuleb serverist kolmes keeles ka elanikule (`addAwayPeriod`), leht valib keele. Järjekord live'i minnes: enne hosting, siis `functions:portalExtrasApi` (elaniku `/api/me/away`) ja `functions:haldusApi` (töölaua kaart); vastupidi näeks vana leht teksti asemel objekti.
+- **Kuupäevad**: `whenLine`, `whenMid`, `listDate`, `recordDate`, `awayRange` nagu töölaual. Kodu kaart ja soovi lause jätavad pika nädalapäeva („teisipäev, 8. detsember“), aasta ainult siis, kui see ei ole tänavune.
+- **Kood**: neli kasutamata abilist, kus keel oli käsitsi valitud (`cardPriceLabel`, `requestRhythmChange`, `getSizeName`, `getStatusLabel`), on kustutatud. Kaks korda defineeritud `partners` on üks: jõus oli alati teine definitsioon.
+
+#### Testid
+`functions/test/minu-leht.test.js`: leht ehitatakse nii, nagu Alpine selle ehitab, ja meetodid jooksevad võltsakna peal.
+- Iga väli ja meetod on defineeritud üks kord (leidis kohe `partners` ja minu enda `langName` kordused).
+- `errText`, `failText`, `caughtText`: objekt lugeja keeles, tehniline string asendub, 429 on `errMany`, `TypeError` on `netFail`, muu brauseri viga ei jõua ekraanile.
+- Sisenemine 429, 500, ühenduseta ja õnnestumisel; eemaloleku viga kolmes keeles ja vastus, mis ei ole JSON.
+- Kuupäevad päris `kuupaev.mjs` peal et, en ja ru.
+- Üks keelenupp, keele nimi oma keeles, fookus tagasi nupule; dialoogide fookus sinna ja tagasi; Konto ja Telli alamekraani fookus.
+- Lehel ei ole vana nuppu, käsitsi linki, 40 px ikoonnuppu, toorest värvi ega ketast nupu sees; iga viga on `text-err` ja `role="alert"`.
+`functions/test/ui-words.test.js`: „Paku uus“ ja „offer“ erandite nimekirjad on tühjad, elaniku `netFail` ja `errMany` on sõnade tabelis. `haldus-konto.test.js`: eemaloleku viga on mõlemale objekt.
+
+#### Osa 1 otsused (Claude 3.12.2026, Marko vaatab lõpus üle)
+1. „Paku uus päev“ → „Paku teine päev“ / "Suggest another day"; lause „Pakutud aeg ei sobinud. Paku teine päev.“
+2. Inglise keeles „{name} suggests a time“ ja „A time is suggested for you“.
+3. Sisenemise töö ajal on nupul „Saadan…“ (enne oli ketas ilma tekstita).
+4. Kodu kaart ja soovi lause jätavad pika nädalapäeva nagu joonisel `Main.html`; nimekirjad kasutavad reegli lühikest kuju.
+5. Soovi dialoogis on selgitav lause nupu kohal ja nupp terve laiusega (enne olid kõrvuti).
+6. Ligipääsu kolm valikut on ümarad valikunupud (`.p-chip.is-wrap`), kiireloomulisus ja kellaaeg `.p-seg`.
+7. Eemaloleku vormis on „alates“ ja „kuni“ üksteise all: kõrvuti lõikas 375 px laius kuupäeva ära. „Järgmine kuu“ ja „See kuu“ on lingid nagu Konto all, sest need täidavad kuupäevad ega ole valik, mis jääb sisse.
+8. Käsitöölise täpp on hall (`muted`) ja „muu“ täpp helehall, sest nende toonide jaoks märki ei ole. Lillepoe roosa jäi.
+9. Jaluse ja päise logo on ühine `.w-logo` (jaluses varasemast veidi suurem).
+10. Menüüde nimi ekraanilugejale on kolmes keeles („Peamenüü“), enne oli ainult inglise keeles.
+
+#### Failid
+`minu.html`, `assets/js/minu/dict.js`, `assets/js/minu/kodu.js` ja selle koopia `public/assets/js/minu/kodu.js`, `assets/js/minu/kodu.test.mjs`, `functions/haldus.js` (üks rida `addAwayPeriod`-is), `functions/lib/haldus-core.js` (kommentaar), `functions/test/minu-leht.test.js` (uus), `functions/test/ui-words.test.js`, `functions/test/haldus-konto.test.js`, `scripts/ui-lint.baseline.json`. `PLATVORMIPLAAN_2026.md`: EI OLE VAJA.
+
+### Osa 2: Konto ja Telli
+
+#### TL;DR
+🎯 Konto ja Telli näevad välja nagu töölaua Konto: read, kastis väljad, ühised nupud ja lingid.
+Selle pärast ei pea elanik enam otsima, kus on nupp: iga ekraan lõpeb ühe musta nupuga ja kõrvaltegevused on allajoonitud lingid.
+Mis puudus: Konto alamekraanidel olid vanad kandilised kaardid teise pealkirjaga, 22 vana nuppu ja kolm käsitsi linki; Telli vormides olid tekstinupud ilma puutealata ja punane tekst vea asemel.
+Mida teen: kõik nupud, lingid, väljad ja valikud saavad ühised klassid; „‹ Konto“ ja „‹ Telli“ viivad fookuse tagasi reale, kust tuldi; tekstikastiga vormide nupp on vormi lõpus, mitte ekraani alaserva kinnitatud.
+Visuaalne mõju: suur. Konto alamekraanid on üheveerulised ka laiekraanil.
+Mida testida: ava Konto → Hooldus ja vajuta rida; Konto → Juhised koduhoidjale → „Muuda“; Telli → mõni lisateenus → „Eraldi päeval“ → „Muu päev“.
+
+#### Mis muutub
+- **Konto nimekiri**: „Keel“ näitab keelt selle enda nimega. „Ava see kodu“ on valge nupp, „Logi välja“ on link.
+- **Kokkulepe**: Rütm ja Hind on read, mida ei saa vajutada. „Kirjuta {nimi}, kui midagi muutub“ on valge nupp.
+- **Olen eemal**: perioodid on read lingiga „Eemalda“, mis ütleb töö ajal „Eemaldan…“; lisamise nupp ütleb „Märgin…“.
+- **Keel**: kolm rida (Eesti, English, Русский), valitul on linnuke.
+- **Juhised koduhoidjale**: vaade on kaart lingiga „Muuda“; vormis on kastis väljad, lai „Salvesta“ ja link „Loobu“. „Salvestatud“ on nüüd näha (enne oli see vormi sees, mille salvestamine peitis).
+- **Hooldus**: avaneb kohe, ilma „Ava/Peida“ nuputa. Rea all on valik „Kui tihti“ ja lingid „Tehtud“, „Muu kuupäev“, „Telli“, „Teeb {nimi}“, „Eemalda“. Hilinenud tähtaeg on vea tooniga.
+- **Pere**: omanik ja liikmed on kaardid kastis väljadega; „Lisa inimene“ ja „Muuda“ on lingid, „Salvesta“ on lai must nupp.
+- **Anna kodu üle** ja **Kustuta konto** avanevad kohe; nupud ütlevad „Saadan…“ ja „Kustutan…“; kood on suur keskel väli.
+- **Telli**: „Rohkem lisateenuseid“, „Lisa teine teenus sinu kodule“ ja „Varasemad“ on lingid (plussmärk kadus). „Muu päev“ on 44 px link, kuu nooled on 48 px ikoonnupud. Iga valik ütleb ekraanilugejale, kas see on valitud.
+- **Alumine riba**: Remondimees, „Muu soov“ ja tekstikastiga lisateenused lõpevad oma nupuga (lõigu 1 otsus 6). Lilled ja Koristus jätavad kujunduse alumise riba.
+
+#### Testid
+`functions/test/minu-konto-telli.test.js` (14 testi) ehitab mõlemad mallid nii, nagu brauser neid näeb, ja loeb silte: vanu klasse ega käsitsi linke ei ole (lindi enda `run()`), iga nupp kannab ühist klassi, iga valik `aria-pressed`-i, väljad on kastis, `mine-row-<pane>` ja `telli-row-<id>` on olemas, töötav nupp ütleb oma tegusõna, tekstikastiga vormis ei ole kinnitatud riba, viga on `text-err` ja `role="alert"`. `minu-leht.test.js`: eemaloleku eemaldamine märgib töötavaks ainult selle rea.
+
+#### Osa 2 otsused (Claude 3.12.2026, Marko vaatab lõpus üle)
+1. Kõik Konto ja Telli veateated on vea tooniga (enne pruunid), kinnitused jäävad mustaks.
+2. Tekstid: „+ Rohkem lisateenuseid“ → „Rohkem lisateenuseid“, „+ Lisa teine teenus sinu kodule“ → „Lisa teine teenus sinu kodule“, „+ Lisa oma rida“ → „Lisa oma rida“, „+ Lisa inimene“ → „Lisa inimene“. Link ei vaja plussi.
+3. Uued töötavad sõnad töölaua järgi: „Kustutan…“, „Märgin…“, „Eemaldan…“.
+4. Konto alamekraanid on üheveerulised ka laiekraanil (enne oli osa paane kitsas parempoolses veerus).
+5. Soovitamise ekraanil on „Kopeeri“ valge nupp nagu töölaual.
+6. Juhiste, Hoolduse ja Pere selgitav rida on 14 px nagu teistel Konto ekraanidel (enne 12 px).
+7. Spetsialisti ühendamise vormis on must „Ühenda koduga ja saada“ esimene ja valge „Loobu“ teine.
+
+#### Failid
+`assets/js/minu/minu.js`, `assets/js/minu/telli.js`, `functions/test/minu-konto-telli.test.js` (uus); `minu.html` ja `dict.js` saavad `awayRemoving` ja sõna „Eemaldan…“.
+
+### Lõigu 3 ülevaatus (3.12.2026)
+Kolm ülevaatajat (korrektsus ja andmed; kujundus ja keeled; testid ja live'i minek). Tõsist viga ei leitud. Parandatud:
+- Aja muutmise aken ei näita enam abifunktsiooni ingliskeelset veateadet; vigane kuupäev jätab koha tühjaks ega võta kaarti maha; hoolduse kuu on Tallinna kuu, olgu telefon mis ajavööndis tahes.
+- Kolmes dialoogis (soovi vestlus, „Paku teist aega“, aja muutmine) on must nupp ees ja valge taga, nagu töölaual ja Kodu kaardil. Aja muutmise aken tõuseb telefonis alt nagu teised kolm.
+- „Terve järgmine kuu“ ja „Selle kuu lõpuni“ on mõlemal ekraanil lingid (otsus 7).
+- Kodu kaardi pealkiri algab suure tähega („Teisipäev, 8. detsember“).
+- Teavituste pakkumine ei ole enam alamekraanil tagasinupu kohal (sama mis töölaual).
+- Pere e-posti väljal pole eestikeelset näidist.
+- Kodu üleandmine, pere salvestamine ja pakutud ajaga nõustumine ütlevad katkenud ühenduse korral „Ühendust ei ole…“.
+- Testid: 429 kolmes käsitsi kirjutatud kohas, serveri oma lause 429 vastuses, tänane päev kuupäeva kujus, eemaloleku eemaldamise keeldumine lugeja keeles, elaniku eemaloleku marsruut on testis nimega kinni.
+
+Lahti (Marko):
+- Lilled ja Koristus (lilledega) hoiavad alumist kinnitatud riba, kuigi ekraanil võib olla tooni tekstiväli. Reegel ütleb, et väljadega ekraanil riba kinnitatud ei ole.
+- Ajad ekraanil võib korraga olla kaks või kolm musta nuppu („Telli koristus“, „Märgi eemalolek“, „Jätka“); Telli ekraanil kaks, kui spetsialisti vorm on lahti.
+- „Anna üle“ ütleb töö ajal „Saadan…“; „Paku teine päev“ ja „Paku teist aega“ on eri käändes; inglise keeles on eemaloleku nupp „Save the away dates“, töö ajal „Marking…“.
+- Jaluse logo on nüüd 30 px (telefonis 24 px), enne 18 px.
+- Serveri viis ingliskeelset vaikelauset („Inactive home“, „Invalid category“, „Unknown service“, „Invalid preferredDate“, „Unknown action“) pääsevad veel ekraanile; need olid nii ka enne.
+
+## Lõik 4: lunasta, äpi kestad ja vanade klasside lõpp
+
+### TL;DR
+🎯 Sisenemine näeb igal pool välja ühtemoodi ja vanu nuppe ei ole enam üheski failis.
+Selle pärast ei pea koduhoidja ega elanik enam nägema „Kood ei sobi“, kui tegelikult on katseid liiga palju või ühendus kadunud.
+Mis puudus: kestades `/app` ja `/too` olid kolm keelenuppu ET/EN/RU ja vanad nupuklassid, 429 vastus ja katkenud ühendus andsid vale teate; lunastamisel olid kolm keelenuppu ja käsitsi lingid; `kaart.html` ja `404.html` hoidsid vanu nuppe elus.
+Mida teen: kestad ja lunasta saavad ühe keelenupu, ühised nupud ja lingid, õiged veateated; `kaart.html` ja `404.html` saavad veebilehe nupud; seejärel kustutan vanad definitsioonid.
+Visuaalne mõju: väike. Kestas on „Hiljem“ valge 48 px nupp, veatekst on vea tooniga, keelenupp näitab „Eesti“.
+Mida testida: ava /too väljalogituna, vajuta „Eesti“ ja vali English; ava /lunasta ja tee sama.
+
+### Mis muutub
+- **Kestad** (`public/app.html`, `public/too.html`, `public/app-shell.css`, `public/app.js`): üks keelenupp avab kolm rida, valik sulgeb need ja fookus läheb nupule tagasi. `.p-btn` → `.p-go`, `.p-btn-2` → `.p-go-2`, `.link` → `.p-link`, samade mõõtudega mis `main.css`-is. Veatekst on vea tooniga ja `role="alert"`. 429 vastus ütleb „Liiga palju katseid…“, katkenud ühendus „Ühendust ei ole…“; serveri oma kolmekeelne lause jääb. Töötav nupp ütleb „Saadan…“ ja „Kontrollin…“ (enne ilma punktideta, vene keeles teise sõnaga).
+- **Teenusetöötaja** (`public/sw.js`): vahemälu nimi `v14` → `v15`, et paigaldatud äpp võtaks uue kesta. Vana vahemälus kest töötab uue skriptiga edasi (skript ei eelda uut keelenuppu).
+- **Lunasta**: üks keelenupp nagu töölaua sisenemisel; kaheksa käsitsi linki on `.p-link` või lause sees `.p-text-link`; „Sisesta teine kood“ on nüüd allajoonitud link nagu teised. Ühenduse veateade on sama mis mõlemas äpis.
+- **`kaart.html`, `404.html`**: kolm `.p-btn`-i on veebilehe `.w-btn` ja päise `.w-nv w-login`; 404 logo on `.w-logo`.
+- **Vanad definitsioonid**: `main.css`-ist kaovad `.p-btn`, `.p-btn-wrap`, `.p-btn-2`, `.p-btn-sm`, `.p-cta` ja `.p-sheet-btn`. Lindi loendurid `oldControl`, `oldField`, `handLink`, `handLogo` ja `smallIcon` on kõigis failides nullis.
+
+### Testid
+`functions/test/kest.test.js` käivitab `public/app.js` päris märgistuse id-de peal: üks keelenupp mõlemas kestas (avamine, valik, fookus, ekraan vahetab keelt), 429 mõlemas sammus, katkenud ühendus mõlemas sammus, serveri oma lause lugeja keeles, õige kood viib õigesse äppi, nupuklassid ja vea toon, kaks kesta erinevad ainult töölaua nime poolest. Lunasta: üks keelenupp, ühised lingid, ühenduse teade on sama mis elaniku äpis.
+
+### Otsused (Claude 3.12.2026, Marko vaatab lõpus üle)
+1. Kesta „Hiljem“ on valge 48 px nupp nagu igal pool (enne musta raamiga 56 px).
+2. Kesta ülaosas jääb silt „SUKODA“ / „Töölaud“. Kujunduses `Sisene.html` on seal logo; logo võtaks `/too` ekraanilt sõna „Töölaud“. Küsimus Markole.
+3. Lunasta ühenduse teade on „Ühendust ei ole. Kontrolli võrku ja proovi uuesti.“ (enne „Ühendus katkes. Proovi uuesti.“).
+4. `404.html` päise „Sisene“ on veebilehe nupp nagu avalehel ja telefonis peidus, nagu algselt mõeldud (vana klass pidi selle telefonis peitma, aga ei peitnud, ja päis oli 390 px laiuses täis). Telefonis viib edasi link „Minu kodu“.
+5. `kaart.html` ja `404.html` kasutavad veebilehe nuppu `.w-btn`, mitte äpi `.p-go`-d, sest need on veebilehed.
+
+### Failid
+`lunasta.html`, `public/app.html`, `public/too.html`, `public/app.js`, `public/app-shell.css`, `public/sw.js`, `kaart.html`, `404.html`, `assets/css/main.css`, `functions/test/kest.test.js` (uus), `scripts/ui-lint.baseline.json`, `.cursor/rules/portal-html.mdc` (vanade klasside loend), `PLATVORMIPLAAN_2026.md` rida 222 (üks hääl on `.p-go`, mitte `.p-btn`).
+
+### Lõigu 4 ülevaatus (3.12.2026)
+Samad kolm ülevaatajat. Parandatud: kesta link saab klaviatuuriga liikudes sama fookusraami nagu nupud; kaks uut testi (429 koos serveri oma lausega jätab lause alles; vahemälust tulnud eilne kest käivitub tänase skriptiga). Vanad nupuklassid on `main.css`-ist kustutatud ning reeglifail, `PLATVORMIPLAAN_2026.md` rida 222 ja oskus `design-visual-review` nimetavad ainult uusi.
+
+Lahti (Marko): kesta ülaosa silt või logo (otsus 2); lunasta ütleb serveri põhjuseta keeldumise korral „Ühendust ei ole…“; lunasta „Ava oma kodu“ ütleb töö ajal „Saadan…“.
 
 ## Otsused
 
