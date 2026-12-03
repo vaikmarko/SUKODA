@@ -1226,7 +1226,7 @@ function pricingDesk(extra = {}) {
     termsFor() { return null; },
     ...extra,
   });
-  for (const name of ['customerOf', 'termsIncluded', 'priceIncluded', 'listPriceFor', 'syncVisitPrice', 'requestPriceShown', 'requestPriceSent']) d[name] = deskMethod(name);
+  for (const name of ['customerOf', 'termsIncluded', 'priceIncluded', 'priceApplies', 'listPriceFor', 'syncVisitPrice', 'requestPriceShown', 'requestPriceSent', 'ownClientOrder', 'ownClientRequest', 'clientSource']) d[name] = deskMethod(name);
   return d;
 }
 
@@ -1285,13 +1285,38 @@ test('her list price is pre-filled only for her own client; a home that came thr
   assert.equal(d.visitModal.price, '');
 });
 
+test('the price field is offered only where her price counts: her own client\'s home, and flowers anywhere', () => {
+  const d = pricingDesk();
+  assert.equal(d.priceApplies({ orderId: 'own' }, 'windows'), true);
+  assert.equal(d.priceApplies({ orderId: 'suk' }, 'windows'), false, 'the card took SUKODA\'s price there and the server drops a second one');
+  assert.equal(d.priceApplies({ orderId: 'suk' }, 'flowers'), true);
+  assert.equal(d.priceApplies({ orderId: '' }, 'windows'), true, '„Lisa visiit“ before a client is chosen');
+  assert.equal(d.priceApplies(null, undefined), true, 'the closed confirm window');
+  assert.match(html, /<div x-show="confirmModal\.request\?\.type !== 'reschedule' && !priceIncluded\(confirmModal\.request\) && priceApplies\(confirmModal\.request, confirmModal\.request\?\.serviceId\)">\s*<label class="eyebrow" for="confirm-price"/);
+  assert.match(html, /<div x-show="!visitModal\.bookingId && priceApplies\(visitModal, visitModal\.serviceId\)" class="mt-6">\s*<label class="eyebrow" for="visit-price"/);
+  // One rule for "her own client" on the desk: the server's ownHome, for the hint, the label and the month row alike
+  assert.equal(d.ownClientOrder('own'), true);
+  assert.equal(d.ownClientOrder('suk'), false);
+  assert.equal(d.ownClientRequest({ orderId: 'own' }), true);
+  assert.equal(d.clientSource({ ownHome: true }), T.ownClient.et);
+  assert.equal(d.clientSource({ ownHome: false, source: 'manual' }), T.sukodaClient.et);
+  const hasOwn = deskMethod('hasOwnClients');
+  assert.equal(hasOwn.call({ customers: [{ ownHome: false, billing: 'provider', source: 'manual' }] }), false);
+  assert.equal(hasOwn.call({ customers: [{ ownHome: true }] }), true);
+  assert.doesNotMatch(html.slice(html.indexOf('get hasOwnClients()'), html.indexOf('euroLabel(cents)')), /billing|source/);
+});
+
 test('her own service row has the „Hinnas sees“ tick under its name, the price field hides when ticked and the lead says whom it is for', async () => {
   const rows = html.slice(html.indexOf('x-for="(own, i) in availForm.ownServices"'), html.indexOf("x-show=\"!offeredRows.length && !(availForm.ownServices || []).length\""));
   assert.match(rows, /<input type="checkbox" class="mt-1 accent-black" x-model="own\.included" :aria-label="\(own\.name \|\| t\('ownServicePh'\)\) \+ ': ' \+ t\('includedPrice'\)">/);
   assert.match(rows, /<input x-show="!own\.included" type="text" maxlength="40" class="h-price-in"/);
-  assert.match(T.servicesLead.et, /märgi see „Hinnas sees“\. See kehtib sinu enda klientidele\.$/);
-  assert.match(T.servicesLead.en, /This applies to your own clients\.$/);
-  assert.match(T.servicesLead.ru, /Это действует для ваших собственных клиентов\.$/);
+  assert.match(T.servicesLead.et, /märgi see „Hinnas sees“\. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele\.$/);
+  assert.match(T.servicesLead.en, /Prices and “Included in the price” apply to your own clients\.$/);
+  // No text promises that every client sees her prices: a home that came through SUKODA sees SUKODA's
+  assert.equal(T.servicesEmpty.et, 'Lisa teenused, mida pakud. Sinu enda klient näeb neid koos hinnaga.');
+  assert.equal(T.priceNoteLabel.et, 'Hinnad (sinu klient näeb)');
+  for (const key of ['servicesEmpty', 'priceNoteLabel']) for (const l of ['en', 'ru']) assert.match(T[key][l], /[Yy]our|[Вв]аши/, `${key}.${l}`);
+  assert.match(T.servicesLead.ru, /Цены и «Включено в цену» действуют для ваших собственных клиентов\.$/);
   // The save sends the row with its tick, and a saved row comes back into the form with it
   const d = desk({ provider: { availability: { ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }] } } });
   assert.deepEqual(d.availFormFrom(d.provider.availability).ownServices, [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }]);

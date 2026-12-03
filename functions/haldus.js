@@ -4496,7 +4496,7 @@ module.exports = function createHaldus(deps) {
       const booking = await createVisit({
         order, orderId: ref.id, provider, start, durationMin,
         note: str(b.note, 500), customerNote: str(b.customerNote, 300),
-        source: 'provider', serviceId, price: str(b.price, 60) || null,
+        source: 'provider', serviceId, price: core.placedPrice(order, { serviceId }, str(b.price, 60), ''),
         status: markCompleted ? 'completed' : 'scheduled',
       });
 
@@ -4666,7 +4666,8 @@ module.exports = function createHaldus(deps) {
       try {
         result = await placeRequest({
           provider, order, reqRef, request: claim.request, start, durationMin: b.durationMin,
-          price: str(b.price, 60) || null, message: str(b.message, 300), note: str(b.note, 500), force: b.force === true,
+          price: core.placedPrice(order, claim.request, str(b.price, 60), claim.request.payment?.residentCents ? euroLabel(claim.request.payment.residentCents) : ''),
+          message: str(b.message, 300), note: str(b.note, 500), force: b.force === true,
         });
       } catch (e) {
         await releaseRequest(reqRef).catch(() => {});
@@ -4715,7 +4716,7 @@ module.exports = function createHaldus(deps) {
       const homeLang = langOf(order);
       const when = `${formatWhen(start, homeLang)}, ${formatTime(start)}`;
       await releaseRequest(reqRef, {
-        proposal: { ...clean.proposal, startAt: start.toISOString(), at: new Date().toISOString() },
+        proposal: { ...clean.proposal, price: core.placedPrice(order, request, clean.proposal.price, '') || '', startAt: start.toISOString(), at: new Date().toISOString() },
         ...(message ? { providerMessage: message } : {}), updatedAt: FieldValue.serverTimestamp(),
       });
       const text = `${core.pick({ et: 'Pakun uut aega', en: 'I suggest a new time', ru: 'Предлагаю время' }, homeLang)}: ${when}${message ? `\n${message}` : ''}`;

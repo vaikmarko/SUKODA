@@ -1166,7 +1166,7 @@ test('her prices reach only a home she brought; a ticked own service never sends
   // A home that came through SUKODA or a developer pays the SUKODA price by card: none of her prices go there
   for (const order of [{ ownerKind: 'sukoda' }, { ownerKind: 'developer' }, { brand: { name: 'Arco' }, billing: 'provider', source: 'manual' }, {}]) {
     const out = core.residentProviderPrices(order, av, 'et');
-    assert.deepEqual(out, { priceNote: '', extraPrices: {}, ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '' }, { id: 'own-xy34xy', name: 'Rõdu pesu', price: '' }, { id: 'own-qq11qq', name: 'Lillede kastmine', price: '' }] });
+    assert.deepEqual(out, { priceNote: '', extraPrices: {}, ownServices: [] }, 'the services she named cannot be ordered there, so they are not listed');
     assert.doesNotMatch(JSON.stringify(out), /€/);
   }
   // A provider document from before these fields
@@ -1290,4 +1290,36 @@ test('the resident API takes her prices only through the home-aware helpers', ()
   const wish = cut("'POST /api/me/requests'", "'POST /api/me/requests/reschedule'");
   assert.match(wish, /core\.ownServiceRequestPrice\(order, ownService\)/);
   assert.doesNotMatch(wish, /ownService\.price/);
+});
+
+test('a visit she places carries her typed price only in her own client\'s home; a SUKODA home says what the card took', () => {
+  const own = { ownerKind: 'provider-invited' };
+  const suk = { ownerKind: 'sukoda' };
+  const paid = { serviceId: 'windows', payment: { status: 'paid', residentCents: 4500 } };
+  // Her own client: what she typed, or nothing
+  assert.equal(core.placedPrice(own, { serviceId: 'windows' }, ' 47 € ', ''), '47 €');
+  assert.equal(core.placedPrice(own, { serviceId: 'windows' }, '', ''), null);
+  assert.equal(core.placedPrice({ createdBy: 'provider:p1' }, { serviceId: 'other' }, '20 €', ''), '20 €', 'a home from before ownerKind');
+  // A home that came through SUKODA or a developer: never her typed price
+  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '47 €', ''), null);
+  assert.equal(core.placedPrice({ ownerKind: 'developer' }, { serviceId: 'windows' }, '47 €', ''), null);
+  assert.equal(core.placedPrice({}, null, '47 €', ''), null);
+  // A wish the card paid for says the paid amount, whatever a stale desk page sent
+  assert.equal(core.placedPrice(suk, paid, '47 €', '45 €'), '45 €');
+  assert.equal(core.placedPrice(suk, paid, '', '45 €'), '45 €');
+  assert.equal(core.placedPrice(suk, { ...paid, payment: { status: 'pending', residentCents: 4500 } }, '47 €', '45 €'), null, 'an unpaid checkout is not a price');
+  // Flowers are hers in every home: she buys and bills them, the card never takes them
+  assert.equal(core.placedPrice(suk, { serviceId: 'flowers' }, '40 €', ''), '40 €');
+});
+
+test('the desk handlers store a price only through placedPrice', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
+  const cut = (from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${from} … ${to}`); return src.slice(a, b); };
+  const visit = cut("'POST /api/haldus/visits'", "'POST /api/haldus/visits/");
+  assert.match(visit, /price: core\.placedPrice\(order, \{ serviceId \}, str\(b\.price, 60\), ''\)/);
+  const confirm = cut("'POST /api/haldus/requests/confirm'", "'POST /api/haldus/requests/propose'");
+  assert.match(confirm, /price: core\.placedPrice\(order, claim\.request, str\(b\.price, 60\), claim\.request\.payment\?\.residentCents \? euroLabel\(claim\.request\.payment\.residentCents\) : ''\)/);
+  const propose = cut("'POST /api/haldus/requests/propose'", "'POST /api/haldus/requests/message'");
+  assert.match(propose, /price: core\.placedPrice\(order, request, clean\.proposal\.price, ''\) \|\| ''/);
+  for (const part of [visit, confirm, propose]) assert.doesNotMatch(part, /price: str\(b\.price/);
 });

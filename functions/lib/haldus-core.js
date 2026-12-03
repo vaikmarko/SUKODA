@@ -1689,6 +1689,7 @@ function residentPriceHint(order, availability, svc, lang, showPrices) {
 /**
  * What a resident receives of the cleaner's own pricing: her price line, her catalogue prices and the services she named.
  * Only a home she brought gets prices; a ticked own service gets the "Hinnas sees" label instead of its stored price.
+ * The services she named are hers to sell to her own clients: a home that came through SUKODA cannot order them, so it is not shown them.
  */
 function residentProviderPrices(order, availability, lang) {
   const mine = providerBroughtHome(order);
@@ -1696,10 +1697,21 @@ function residentProviderPrices(order, availability, lang) {
   return {
     priceNote: mine ? String(availability?.priceNote || '') : '',
     extraPrices: Object.fromEntries(Object.keys(residentExtraPrices(availability)).map((id) => [id, cleanerPriceFor(order, availability, id)]).filter(([, price]) => price)),
-    ownServices: rows.map((o) => (mine && o.included === true
+    ownServices: !mine ? [] : rows.map((o) => (o.included === true
       ? { id: o.id, name: o.name, price: '', priceLabel: { text: pick(INCLUDED_LABEL, lang), included: true } }
-      : { id: o.id, name: o.name, price: mine ? String(o.price || '') : '' })),
+      : { id: o.id, name: o.name, price: String(o.price || '') })),
   };
+}
+
+/**
+ * The price a visit carries when the cleaner places it (confirm, „Lisa visiit“, an offer). What she typed counts in her own
+ * client's home, and for flowers anywhere, because she buys and bills them herself. In a home that came through SUKODA the
+ * card took SUKODA's price, so the visit says what was paid and never a second price.
+ */
+function placedPrice(order, request, typed, paidLabel) {
+  const r = request || {};
+  if (providerBroughtHome(order) || r.serviceId === 'flowers') return String(typed || '').trim() || null;
+  return r.payment && r.payment.status === 'paid' && paidLabel ? paidLabel : null;
 }
 
 /** The price a wish for her own service carries: hers, in a home she brought, unless the row is "Hinnas sees" */
@@ -2128,6 +2140,7 @@ module.exports = {
   residentPriceHint,
   residentProviderPrices,
   ownServiceRequestPrice,
+  placedPrice,
   serviceDescription,
   cleanerIncludedLabel,
   residentExtraPrices,

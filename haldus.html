@@ -911,7 +911,7 @@
                                 </select>
                             </div>
                         </div>
-                        <div x-show="!visitModal.bookingId" class="mt-6">
+                        <div x-show="!visitModal.bookingId && priceApplies(visitModal, visitModal.serviceId)" class="mt-6">
                             <label class="eyebrow" for="visit-price" x-text="t('priceClientOpt')"></label>
                             <input id="visit-price" type="text" x-model="visitModal.price" placeholder="45 €" class="p-field">
                             <p x-show="ownClientOrder(visitModal.orderId)" class="text-sm text-muted mt-2" x-text="t('priceToInvoice')"></p>
@@ -1313,7 +1313,7 @@
                         </div>
                         <div class="grid grid-cols-2 gap-3 mt-6">
                             <div><label class="eyebrow" for="confirm-dur" x-text="t('durationLabel')"></label><select id="confirm-dur" x-model.number="confirmModal.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select></div>
-                            <div x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request)">
+                            <div x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request) && priceApplies(confirmModal.request, confirmModal.request?.serviceId)">
                                 <label class="eyebrow" for="confirm-price" x-text="t('priceLabel')"></label>
                                 <input id="confirm-price" type="text" x-model="confirmModal.price" placeholder="45 €" class="p-field">
                             </div>
@@ -1452,8 +1452,8 @@
             markInvoicedLong: { et: 'Märgi arve saadetuks', en: 'Mark as invoiced' },
             downloadStatement: { et: 'Laadi väljavõte alla', en: 'Download the statement' },
             servicesTitle: { et: 'Teenused ja hinnad', en: 'Services and prices' },
-            servicesLead: { et: 'Klient näeb neid oma äpis. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi see „Hinnas sees“. See kehtib sinu enda klientidele.', en: 'Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”. This applies to your own clients.' },
-            servicesEmpty: { et: 'Lisa teenused, mida pakud. Klient näeb neid koos hinnaga.', en: 'Add the services you offer. The client sees them with the price.' },
+            servicesLead: { et: 'Klient näeb neid oma äpis. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi see „Hinnas sees“. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.', en: 'Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”. Prices and “Included in the price” apply to your own clients.' },
+            servicesEmpty: { et: 'Lisa teenused, mida pakud. Sinu enda klient näeb neid koos hinnaga.', en: 'Add the services you offer. Your own clients see them with the price.' },
             addService: { et: 'Lisa teenus', en: 'Add a service' },
             ownServiceRow: { et: 'Oma teenus', en: 'Your own service' },
             ownServiceHint: { et: 'nimi ja hind', en: 'name and price' },
@@ -1849,7 +1849,7 @@
             maxPerDayLabel: { et: 'Kodusid päevas kuni', en: 'Homes per day, at most' },
             leadLabel: { et: 'Etteteatamine (päevi)', en: 'Notice (days)' },
             districtsLabel: { et: 'Linnaosad', en: 'Districts' },
-            priceNoteLabel: { et: 'Hinnad (klient näeb)', en: 'Prices (the client sees)' },
+            priceNoteLabel: { et: 'Hinnad (sinu klient näeb)', en: 'Prices (your clients see)' },
             priceNotePh: { et: '1–2 tuba 45 €, 3 tuba 60 €, aknad 25 €', en: '1–2 rooms 45 €, 3 rooms 60 €, windows 25 €' },
             extrasOfferTitle: { et: 'Lisateenused ja hinnad', en: 'Extra services and prices' },
             extrasOfferLead: { et: 'Märgi lisateenused, mida sinu kliendid saavad äpis tellida, ja kirjuta soovi korral oma hind.', en: 'Tick the extra services your clients can order in the app, and write your price if you wish.' },
@@ -2396,6 +2396,11 @@
                 if (!serviceId || (this.provider?.availability?.includedExtras || []).includes(serviceId)) return '';
                 if (serviceId !== 'flowers' && !this.customerOf(b)?.ownHome) return '';
                 return this.availForm?.extraPrices?.[serviceId] || '';
+            },
+            /** Whether a price she types counts in this home: her own client's, and flowers anywhere. A home that came through SUKODA
+                paid SUKODA's price by card, and the server drops a second one, so the field is not offered there. */
+            priceApplies(b, serviceId) {
+                return serviceId === 'flowers' || !b || !b.orderId || !!this.customerOf(b)?.ownHome;
             },
             /** „Lisa visiit“: the list price fills an empty field, and leaves it again when the client changes to a home it does not count in */
             syncVisitPrice() {
@@ -3197,7 +3202,7 @@
             clientSource(c) {
                 if (!c) return '';
                 if (c.brand) return [c.brand.project, c.brand.name].filter(Boolean).join(' · ') || this.t('sukodaClient');
-                return c.source === 'manual' ? this.t('ownClient') : this.t('sukodaClient');
+                return c.ownHome ? this.t('ownClient') : this.t('sukodaClient');
             },
             maintName(it) {
                 if (!it) return '';
@@ -3311,11 +3316,11 @@
                 } catch (e) { this.earnedCents = 0; }
             },
             get hasOwnClients() {
-                return (this.customers || []).some((c) => c.billing === 'provider' || c.source === 'manual');
+                return (this.customers || []).some((c) => c.ownHome);
             },
             ownClientOrder(orderId) {
                 const c = (this.customers || []).find((x) => x.id === orderId);
-                return !!(c && (c.billing === 'provider' || c.source === 'manual'));
+                return !!(c && c.ownHome);
             },
             ownClientRequest(request) { return !!(request && this.ownClientOrder(request.orderId)); },
             euroLabel(cents) {

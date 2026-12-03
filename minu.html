@@ -762,7 +762,9 @@
     },
     get telliMoreExtras() {
         const ids = ['linens', 'ironing', 'laundry', 'rugs', 'away-care', 'other'];
-        return ids.map((id) => this.serviceById(id)).filter((s) => s && (!this.showProvider || this.isOrderable(s)));
+        // „Muu soov“ from the catalogue has no price, and a home that pays by card cannot send an unpriced wish:
+        // there the row „Muu soov“ to the cleaner (a written question) is the way, so this one is left out.
+        return ids.map((id) => this.serviceById(id)).filter((s) => s && (!this.showProvider || this.isOrderable(s)) && !(s.id === 'other' && !this.showProvider && this.hasCleaner));
     },
     get telliConnectedPartnerServices() {
         const ids = ['babysitting', 'after-school', 'dog-walk', 'pet-sitting', 'hang-mount', 'assembly', 'lawn', 'hedge', 'outdoor-wash', 'seasonal-garden'];

@@ -169,6 +169,16 @@ Plaani vaatas üle üks vastaspoole agent, koodi kolm läätse (õigsus ja andme
 - **Raha:** `quoteForOrder`, `core.orderQuote`, `splitVisitPayment`, `chargeBeforeDispatch` ja Stripe'i osa on muutmata ning nende sisendid samuti. Koduhoidja hind on näha täpselt seal, kus kaarti ei võeta.
 - **Jäi Markole:** kõik punktid eespool jaotises „Lahti, Marko otsustada“.
 
+### Lõigu 3 järeltöö (3.12.2026, Marko: „tee kõik korda“, soovitatud variandid)
+Jaotise „Lahti, Marko otsustada“ punktid 1–5 on lahendatud nii:
+1. **Koduhoidja oma teenust SUKODA kodu ei näe.** Seda ei saanud seal tellida; `core.residentProviderPrices` saadab oma teenused ainult tema enda kliendi kodule. Samal põhjusel jääb SUKODA kodus, kus on koduhoidja, välja kataloogi rida „Muu soov“ (hinnata soovi server kaardiga maksvalt kodult vastu ei võta); kirjalik „Muu soov“ koduhoidjale jääb.
+2. **SUKODA kodu visiidile koduhoidja kirjutatud hind ei lähe.** Uus `core.placedPrice(order, request, typed, paidLabel)`: tema enda kliendi kodus ja lillede puhul läheb visiidile see, mis ta kirjutas; SUKODA kodus läheb kaardiga makstud soovi visiidile makstud summa ja muul juhul hinda ei ole. Seda kasutavad soovi kinnitamine, „Lisa visiit“ ja aja pakkumine. Töölaud ei näita SUKODA kodus hinnalahtrit (`priceApplies`).
+3. **Vanu tervituskaardi kodusid ei ole.** Tootmisandmetest (ainult lugedes) selgus, et kõik käsitsi loodud kodud on koduhoidja enda kliendid. Koodi ei muudetud.
+4. **Töölaua tekstid** ütlevad nüüd, kelle kohta hind käib: juhtlause lõpp „Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.“, tühi seis „Sinu enda klient näeb neid koos hinnaga.“, silt „Hinnad (sinu klient näeb)“; inglise ja vene keeles sama.
+5. **Töölaual on üks „enda kliendi“ reegel:** vihje „Hind läheb kuu kokkuvõttesse“, silt „Sinu klient“ ja Kuu rida käivad kõik serveri välja `ownHome` järgi.
+
+Kontroll: `npm run check`; emulaatoris kinnitas töölaud soovi ja lisas visiidi mõlemas kodus (oma kodu sai „47 €“, SUKODA kodu makstud soov „45 €“, lisatud visiit hinnata, lilled „41 €“, korduv kinnitamine keeldus) ja kõik pandi tagasi. Punkt 6 (kuu kokkuvõte) on lõik 2.
+
 ### Failid
 `functions/lib/haldus-core.js`, `functions/haldus.js`, `functions/test/haldus-core.test.js`, `haldus.html`, `assets/js/haldus-ru.js`, `minu.html`, `assets/js/minu/dict.js`, `functions/test/minu-leht.test.js`, `functions/test/haldus-konto.test.js`. `PLATVORMIPLAAN_2026.md` §3.2: oma teenuse real väli `included`.
 

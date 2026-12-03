@@ -329,3 +329,16 @@ test('her own service shows the server\'s „Hinnas sees“ label, else her pric
   assert.equal(dict.footVisitIncluded.et, 'Lõplik aeg kinnitatakse vastuses. Vastus tuleb siia.');
   for (const lang of ['et', 'en', 'ru']) assert.doesNotMatch(dict.footVisitIncluded[lang], /hind|price|цена/i, lang);
 });
+
+test('„Muu soov“ from the catalogue is left out where it cannot be sent: a card-paying home that has a cleaner', () => {
+  const catalogue = [{ id: 'linens', category: 'cleaning' }, { id: 'other', category: 'cleaning' }];
+  const ids = (extras, over = {}) => app({ extras: { catalogue, categories: [], ...extras }, isOrderable: () => true, ...over }).telliMoreExtras.map((s) => s.id);
+  // A home that came through SUKODA and has a cleaner: an unpriced wish is refused there, the written „Muu soov“ row is the way
+  assert.deepEqual(ids({ showProvider: false, provider: { name: 'Liis' } }), ['linens']);
+  // No cleaner yet: the wish is kept as interest, so the row stays
+  assert.deepEqual(ids({ showProvider: false }, { order: {} }), ['linens', 'other']);
+  // Her own client: she prices it herself
+  assert.deepEqual(ids({ showProvider: true, provider: { name: 'Liis' } }), ['linens', 'other']);
+  // And her named services never reach a home that is not hers (the server sends none)
+  assert.deepEqual(app({ extras: { catalogue, provider: { ownServices: [] } } }).ownServiceRows, []);
+});
