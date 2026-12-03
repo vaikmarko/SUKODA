@@ -8,6 +8,21 @@ const assert = require('node:assert/strict');
 const path = require('path');
 const crypto = require('crypto');
 const TREE = path.join(__dirname, '..');
+
+// CI runs the tests without the functions' node_modules (.github/workflows/ci.yml), so the one package haldus.js
+// loads at start is replaced there by the few values these handlers write. Locally the real package is used.
+try { require.resolve('firebase-admin/firestore', { paths: [TREE] }); } catch (_) {
+  const Module = require('module');
+  const load = Module._load;
+  const stamp = (ms) => ({ toMillis: () => ms, toDate: () => new Date(ms) });
+  Module._load = function (request, ...rest) {
+    if (request !== 'firebase-admin/firestore') return load.call(this, request, ...rest);
+    return {
+      Timestamp: { fromMillis: stamp, fromDate: (d) => stamp(d.getTime()), now: () => stamp(Date.now()) },
+      FieldValue: { serverTimestamp: () => stamp(Date.now()), delete: () => undefined, increment: (n) => n },
+    };
+  };
+}
 const createHaldus = require(path.join(TREE, 'haldus.js'));
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
