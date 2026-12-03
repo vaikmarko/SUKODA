@@ -879,6 +879,18 @@ function generateOccurrences(schedule, fromDateStr, toDateStr_) {
   return out;
 }
 
+/**
+ * First date whose visits a schedule sync must read when it creates dates from `fromDateStr` on.
+ * A generated visit exists at most `horizonDays` before its date and can only move to a future time,
+ * so a visit that starts earlier can neither stand for a date in the window nor be a live visit on one.
+ * `horizonDays` must be the longest horizon any existing visit was created with.
+ */
+function scheduleReadFrom(fromDateStr, horizonDays) {
+  const from = parseDateStr(fromDateStr);
+  if (!from || !Number.isInteger(horizonDays) || horizonDays < 0) return null;
+  return toDateStr(addDays(from, -horizonDays));
+}
+
 /** nth (1..5) weekday (0=Sun) of a month; falls back to the last one if the month has no 5th */
 function nthWeekdayOfMonth(year, month, weekday, nth) {
   const first = new Date(Date.UTC(year, month, 1, 12));
@@ -2105,6 +2117,7 @@ module.exports = {
   addDays,
   sanitizeSchedule,
   generateOccurrences,
+  scheduleReadFrom,
   nthWeekdayOfMonth,
   estonianHolidays,
   holidayName,
