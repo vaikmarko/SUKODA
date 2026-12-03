@@ -7,6 +7,7 @@ const CODE = /^(?:SK-)?[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
 
 const T = {
   print: { et: 'Prindi', en: 'Print', ru: 'Печать' },
+  langLabel: { et: 'Keel', en: 'Language', ru: 'Язык' },
   missing: {
     et: 'Kaardil pole koodi.',
     en: 'This card has no code.',
@@ -38,9 +39,6 @@ function cardApp() {
     t(key) {
       const row = T[key] || {};
       return row[this.lang] || row.et || key;
-    },
-    langClass(code) {
-      return this.lang === code ? 'text-black' : 'text-muted';
     },
     print() {
       window.print();

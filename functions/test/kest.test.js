@@ -261,3 +261,36 @@ test('the redeem page names a lost connection with the words of both apps', () =
     assert.equal(app.t('errNet'), row[i + 1], lang);
   }
 });
+
+test('both shells open with the wordmark, and the desk shell says under it what it is', () => {
+  assert.match(read('public/app.html'), /<main class="shell">\s*<p class="w-logo">SUKODA<\/p>\s*<h1 class="p-h" id="title">/);
+  assert.match(read('public/too.html'), /<main class="shell">\s*<p class="w-logo">SUKODA<\/p><p class="eyebrow">Töölaud<\/p>\s*<h1 class="p-h" id="title">/);
+  const css = read('public/app-shell.css');
+  assert.match(css, /\.w-logo \{[^}]*font-size: 30px;[^}]*letter-spacing: 0\.08em;[^}]*font-weight: 300;/);
+  // The weights the shared classes ask for have a face each, as in the two apps; no new file is downloaded for them
+  for (const [family, weight] of [['"Cormorant Garamond"', 300], ['"Cormorant Garamond"', 500], ['Inter', 500]]) {
+    assert.ok(css.includes(`font-family: ${family};\n  font-style: normal;\n  font-weight: ${weight};`), `${family} ${weight}`);
+  }
+  assert.deepEqual([...new Set([...css.matchAll(/url\("\/fonts\/([^"]+)"\)/g)].map((m) => m[1]))].sort(), fs.readdirSync(path.join(root, 'public/fonts')).sort());
+});
+
+test('a changed shell file comes with a new service worker cache name', () => {
+  // The installed app keeps serving the old shell until the cache name changes. When a shell file changes, bump CACHE in
+  // public/sw.js and write the new pair here.
+  const pinned = { cache: 'sukoda-shell-v16', hash: '7db3d313d75a5e06' };
+  const files = ['public/app.html', 'public/too.html', 'public/app.js', 'public/push.js', 'public/app-shell.css'];
+  const hash = require('crypto').createHash('sha256').update(Buffer.concat(files.map((f) => fs.readFileSync(path.join(root, f))))).digest('hex').slice(0, 16);
+  const cache = read('public/sw.js').match(/var CACHE = '([^']+)'/)[1];
+  if (hash !== pinned.hash) assert.notEqual(cache, pinned.cache, 'a shell file changed: bump CACHE in public/sw.js');
+  assert.deepEqual({ cache, hash }, pinned, 'write the new cache name and hash into this test');
+});
+
+test('the 404 page and the printed card have one language button, as the landing page does', () => {
+  for (const page of ['404.html', 'kaart.html']) {
+    const html = read(page);
+    assert.doesNotMatch(html, />ET<\/button>|>EN<\/button>|>RU<\/button>/, page);
+    assert.match(html, /<button type="button" class="w-nv w-lang-btn" @click="open = !open" :aria-expanded="open" :aria-label="t\('langLabel'\)">/, page);
+    for (const name of ['Eesti', 'English', 'Русский']) assert.ok(html.includes(`>${name}</button>`), `${page} ${name}`);
+  }
+  assert.match(read('assets/js/kaart.js'), /langLabel: \{ et: 'Keel', en: 'Language', ru: 'Язык' \}/);
+});

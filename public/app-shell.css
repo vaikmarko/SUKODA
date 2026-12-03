@@ -16,6 +16,32 @@
   src: url("/fonts/inter-400.woff2") format("woff2");
 }
 
+/* The weights the shared classes ask for (logo 300, title 500, buttons 500 and up), declared as in assets/css/fonts.css:
+   the files hold every weight, so these add no download. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/inter-400.woff2") format("woff2");
+}
+
 /* Cyrillic: without these, Russian text falls back to Georgia and the system sans.
    The face declared last is checked first, so Cyrillic letters come from here and Latin ones from above. */
 @font-face {
@@ -33,6 +59,24 @@
   font-weight: 400;
   font-display: swap;
   src: url("/fonts/inter-400-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-cyrillic.woff2") format("woff2");
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
 }
 
@@ -80,6 +124,21 @@ html.js:not(.stay) .shell {
 .shell {
   width: 100%;
   max-width: 22rem;
+}
+
+/* The wordmark, as on the sign-in screens of the two apps (main.css .w-logo) */
+.w-logo {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 30px;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  font-weight: 300;
+  color: var(--color-black);
+}
+
+.w-logo + .eyebrow {
+  margin-top: 0.75rem;
 }
 
 .eyebrow {

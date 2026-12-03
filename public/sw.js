@@ -4,7 +4,7 @@
    Push näitab teate ja avab selle aadressi. */
 'use strict';
 
-var CACHE = 'sukoda-shell-v15';
+var CACHE = 'sukoda-shell-v16';
 
 var PRECACHE = [
   '/app.html',
