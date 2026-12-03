@@ -171,7 +171,7 @@
                 </div>
             </div>
 
-            <nav class="p-dock" :class="['account', 'calendar', 'visit', 'done', 'month', 'services', 'addClient', 'propose'].includes(activeTab) ? 'is-away' : ''" :aria-label="t('deskWord')">
+            <nav class="p-dock" :class="['account', 'calendar', 'visit', 'done', 'month', 'services', 'invite', 'propose'].includes(activeTab) ? 'is-away' : ''" :aria-label="t('deskWord')">
                 <button type="button" class="p-dock-btn" :class="activeTab === 'today' ? 'is-active' : ''" :aria-current="activeTab === 'today' ? 'page' : null" @click="activeTab = 'today'; window.scrollTo({ top: 0, behavior: 'smooth' })">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path stroke-linecap="round" d="M4 10h16M8 3v4M16 3v4"/></svg>
                     <span x-text="t('tabToday')"></span>
@@ -211,7 +211,7 @@
                             <p class="font-serif text-3xl leading-tight" x-text="t('firstClientTitle')"></p>
                             <p class="text-muted mt-3 leading-relaxed" x-text="t('firstClientLead')"></p>
                             <button type="button" @click="openCustomerModal()" class="p-go is-wide mt-6" x-text="t('addClient')"></button>
-                            <button type="button" x-show="provider?.inviteUrl" @click="shareInvite(provider.inviteUrl)" class="p-go-2 is-wide mt-2.5" x-text="t('shareInviteBtn')"></button>
+                            <button type="button" x-show="provider?.inviteUrl" @click="openView('invite')" class="p-go-2 is-wide mt-2.5" x-text="t('shareInviteBtn')"></button>
                         </div>
                         <div x-show="customers.length > 0 && todayVisits.length === 0" class="border border-line bg-cream/40 p-8 text-center">
                             <p class="text-sm text-muted font-sans" x-text="t('todayEmpty')"></p>
@@ -391,31 +391,43 @@
 
                 <!-- ─────────── KLIENDID ─────────── -->
                 <div x-show="activeTab === 'customers'">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-                        <input type="text" x-model="customerSearch" :placeholder="t('searchHomes')" :aria-label="t('searchHomes')" class="h-input font-sans sm:max-w-xs">
-                        <div class="flex flex-wrap gap-2" x-show="filteredCustomers.length || customerSearch">
-                            <button type="button" x-show="provider?.inviteUrl" @click="shareInvite(provider.inviteUrl)" class="p-btn-2" x-text="t('shareInviteBtn')"></button>
-                            <button type="button" @click="openCustomerModal()" class="p-btn" x-text="t('addClient')"></button>
+                    <!-- docs/disain/ekraanid/Kodud.html -->
+                    <div class="max-w-xl">
+                        <input type="text" x-show="customers.length" x-model="customerSearch" :placeholder="t('searchHomes')" :aria-label="t('searchHomes')" class="p-field">
+                        <p x-show="filteredCustomers.length === 0" class="text-muted" :class="customers.length ? 'mt-5' : ''" x-text="customerSearch ? t('homesNoMatch') : t('homesEmpty')"></p>
+                        <div class="p-rows mt-3.5" x-show="filteredCustomers.length">
+                            <template x-for="c in filteredCustomers" :key="c.id">
+                                <button type="button" class="p-row" @click="openCustomerDetail(c)">
+                                    <span class="min-w-0">
+                                        <span class="p-row-name truncate" x-text="c.name"></span>
+                                        <span class="p-row-meta truncate" x-text="c.address"></span>
+                                        <span class="p-row-meta" x-show="homeWhen(c)" x-text="homeWhen(c)"></span>
+                                    </span>
+                                    <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                                </button>
+                            </template>
                         </div>
+                        <button type="button" @click="openCustomerModal()" class="p-go is-wide mt-3.5" x-text="t('addClient')"></button>
+                        <div class="text-center mt-1"><button type="button" id="homes-invite-link" x-show="provider?.inviteUrl" @click="openView('invite')" class="p-link" x-text="t('inviteRow')"></button></div>
                     </div>
-                    <div x-show="filteredCustomers.length === 0" class="bg-cream/40 border border-line p-10 text-center">
-                        <p class="font-serif text-xl font-light mb-2" x-text="customerSearch ? t('homesNoMatch') : t('homesEmpty')"></p>
-                        <p class="text-sm text-muted font-sans font-light" x-show="!customerSearch" x-text="t('homesEmptyAdd')"></p>
-                        <div class="flex flex-wrap justify-center gap-3 mt-6" x-show="!customerSearch">
-                            <button type="button" @click="openCustomerModal()" class="p-btn" x-text="t('addClient')"></button>
-                            <button type="button" x-show="provider?.inviteUrl" @click="shareInvite(provider.inviteUrl)" class="p-btn-2" x-text="t('shareInviteBtn')"></button>
+                </div>
+
+                <!-- ─────────── KUTSELINK (docs/disain/ekraanid/Kutselink.html) ─────────── -->
+                <div x-show="activeTab === 'invite'" x-cloak>
+                    <div class="max-w-xl pb-28">
+                        <button type="button" class="p-back" @click="backToHomes()"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabHomes')"></span></button>
+                        <h1 class="p-sub-title" id="acc-invite-title" tabindex="-1" x-text="t('inviteTitle')"></h1>
+                        <p class="text-muted mt-2" x-text="t('inviteLead')"></p>
+                        <div class="p-sheet mt-5 p-6 flex flex-col items-center text-center">
+                            <div class="w-56 h-56 bg-white" role="img" :aria-label="t('inviteTitle')" x-html="inviteQrSvg()"></div>
+                            <p class="text-muted mt-3.5" x-text="t('scanQrHint')"></p>
                         </div>
-                    </div>
-                    <div class="grid md:grid-cols-2 gap-3">
-                        <template x-for="c in filteredCustomers" :key="c.id">
-                            <button type="button" @click="openCustomerDetail(c)" class="p-sheet p-5 text-left w-full">
-                                <p class="eyebrow mb-1" x-text="clientSource(c)"></p>
-                                <p class="font-serif text-lg font-light truncate" x-text="c.name"></p>
-                                <p class="text-sm text-muted font-sans font-light truncate" x-text="c.address"></p>
-                                <p class="text-sm font-sans font-light mt-3" x-text="homeWhen(c)"></p>
-                                <p class="text-xs text-muted font-sans font-light mt-1" x-show="serviceLine(c)" x-text="serviceLine(c)"></p>
-                            </button>
-                        </template>
+                        <div class="p-sheet mt-3.5 py-1.5 pl-5 pr-1.5 flex items-center justify-between gap-3">
+                            <span class="min-w-0 truncate select-all" x-text="(provider?.inviteUrl || '').replace(/^https?:\/\//, '')"></span>
+                            <button type="button" class="p-go-2 shrink-0" @click="copyInvite(provider.inviteUrl)" x-text="t('copyWord')"></button>
+                        </div>
+                        <p class="text-sm text-muted text-center mt-2" x-show="provider?.inviteCode" x-text="provider?.inviteCode"></p>
+                        <button type="button" class="p-go is-wide mt-6" @click="shareInvite(provider.inviteUrl)" x-text="t('shareLink')"></button>
                     </div>
                 </div>
 
@@ -680,26 +692,6 @@
                             </button>
                         </div>
 
-                        <!-- The client invite link and QR code; they move under Kodud in style slice 2 (docs/disain Kutselink) -->
-                        <div x-show="provider?.inviteUrl" class="p-sheet p-5 mt-3 space-y-4">
-                            <div class="flex flex-wrap items-start justify-between gap-3">
-                                <div>
-                                    <p class="eyebrow mb-1" x-text="t('digitalInviteTitle')"></p>
-                                    <p class="text-sm text-muted" x-text="t('digitalInviteLead')"></p>
-                                </div>
-                                <p class="p-row-meta" x-text="provider?.inviteCode"></p>
-                            </div>
-                            <div class="grid grid-cols-2 gap-3">
-                                <button type="button" @click="shareInvite(provider.inviteUrl)" class="p-go is-sm" x-text="t('shareInviteBtn')"></button>
-                                <button type="button" @click="showInviteQr = !showInviteQr" class="p-go-2 is-sm" x-text="showInviteQr ? t('hideQr') : t('showQr')"></button>
-                            </div>
-                            <div x-show="showInviteQr" x-cloak class="pt-4 border-t border-line flex flex-col items-center text-center">
-                                <div class="w-48 h-48 bg-white p-2 border border-line" x-html="inviteQrSvg()"></div>
-                                <p class="font-serif text-xl font-light tracking-widest mt-3" x-text="provider?.inviteCode"></p>
-                                <p class="text-xs text-muted font-sans font-light mt-1" x-text="t('scanQrHint')"></p>
-                                <input type="text" readonly class="p-field text-center max-w-sm" :value="provider?.inviteUrl || ''" @focus="$event.target.select()" :aria-label="t('digitalInviteTitle')">
-                            </div>
-                        </div>
                         <button type="button" class="p-link mt-3" @click="logout()" x-text="t('logOut')"></button>
                     </div>
 
@@ -844,7 +836,7 @@
                             <span class="min-w-0 truncate select-all" x-text="(colleagueUrl || '').replace(/^https?:\/\//, '')"></span>
                             <button type="button" class="p-go-2 shrink-0" @click="copyInvite(colleagueUrl, 'colleagueCopied')" x-text="t('copyWord')"></button>
                         </div>
-                        <button type="button" class="p-go is-wide mt-6" @click="shareInvite(colleagueUrl, 'colleagueCopied')" x-text="t('colleagueShare')"></button>
+                        <button type="button" class="p-go is-wide mt-6" @click="shareInvite(colleagueUrl, 'colleagueCopied')" x-text="t('shareLink')"></button>
                         <div class="p-rows mt-6" x-show="colleagues.length">
                             <template x-for="(c, i) in colleagues" :key="i">
                                 <div class="p-line h-pad">
@@ -948,30 +940,26 @@
 
             <!-- ═══════════════ CUSTOMER MODAL (create) ═══════════════ -->
             <!-- Lisa klient: a full screen on the phone (docs/disain/ekraanid/LisaKlient.html), a dialog on desktop -->
-            <div x-show="customerModal.open" x-cloak class="fixed inset-0 z-[100] overflow-y-auto bg-paper sm:bg-black/40 sm:flex sm:items-center sm:justify-center sm:p-4" @click.self="customerModal.open = false" @keydown.escape.window="customerModal.open = false">
+            <div x-show="customerModal.open" x-cloak class="fixed inset-0 z-[100] overflow-y-auto bg-paper sm:bg-black/40 sm:flex sm:items-center sm:justify-center sm:p-4" @click.self="closeForm('customerModal')" @keydown.escape.window="if (customerModal.open) { $event.preventDefault(); closeForm('customerModal'); }">
                 <div class="bg-paper w-full min-h-full sm:min-h-0 sm:max-w-xl sm:max-h-[92vh] sm:overflow-y-auto sm:border sm:border-line px-4 pt-8 sm:p-8 sm:shadow-lg" role="dialog" aria-modal="true" aria-labelledby="add-client-title">
-                    <button type="button" class="p-back" @click="customerModal.open = false"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabHomes')"></span></button>
-                    <h3 id="add-client-title" class="p-sub-title mb-6" x-text="customerModal.done ? t('addedTitle', { name: customerModal.done.name }) : t('addClientTitle')"></h3>
+                    <button type="button" class="p-back" @click="closeForm('customerModal')" :disabled="customerModal.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="clientBack()"></span></button>
+                    <h3 id="add-client-title" tabindex="-1" class="p-sub-title mb-6" x-text="customerModal.done ? t('addedTitle', { name: customerModal.done.name }) : t('addClientTitle')"></h3>
 
                     <div x-show="customerModal.done" x-cloak class="space-y-5 font-sans">
-                        <p class="text-sm font-light" x-text="customerModal.done && customerModal.done.when ? t('addedWhen', { when: customerModal.done.when }) : ''"></p>
-                        <p class="text-sm text-muted font-light" x-text="customerModal.done && customerModal.done.welcomeSent ? t('addedMail', { email: customerModal.done.email }) : t('addedNoMail')"></p>
-                        <p x-show="customerModal.done && customerModal.done.missed" class="text-sm text-muted font-light" x-text="t('addedMissed')"></p>
-                        <label class="block" x-show="customerModal.done && customerModal.done.inviteUrl">
-                            <span class="h-label" x-text="t('appLink')"></span>
-                            <input type="text" readonly class="h-input" :value="customerModal.done ? customerModal.done.inviteUrl : ''" @focus="$event.target.select()">
-                        </label>
-                        <div class="flex gap-3 pt-2">
-                            <button type="button" x-show="customerModal.done && customerModal.done.inviteUrl" @click="copyInvite(customerModal.done.inviteUrl)" class="p-btn flex-1" x-text="t('copyLink')"></button>
-                            <button type="button" @click="customerModal.open = false" :class="customerModal.done && customerModal.done.inviteUrl ? 'p-btn-2' : 'p-btn flex-1'" x-text="t('doneClose')"></button>
+                        <p x-text="customerModal.done && customerModal.done.when ? t('addedWhen', { when: customerModal.done.when }) : ''"></p>
+                        <p class="text-muted" x-text="customerModal.done && customerModal.done.welcomeSent ? t('addedMail', { email: customerModal.done.email }) : t('addedNoMail')"></p>
+                        <p x-show="customerModal.done && customerModal.done.missed" class="text-muted" x-text="t('addedMissed')"></p>
+                        <div x-show="customerModal.done && customerModal.done.inviteUrl">
+                            <p class="eyebrow" x-text="t('appLink')"></p>
+                            <div class="p-sheet mt-2 py-1.5 pl-5 pr-1.5 flex items-center justify-between gap-3">
+                                <span class="min-w-0 truncate select-all" x-text="customerModal.done ? (customerModal.done.inviteUrl || '').replace(/^https?:\/\//, '') : ''"></span>
+                                <button type="button" class="p-go-2 shrink-0" @click="copyInvite(customerModal.done.inviteUrl)" x-text="t('copyWord')"></button>
+                            </div>
                         </div>
+                        <button type="button" @click="closeForm('customerModal')" class="p-go is-wide" x-text="t('doneClose')"></button>
                     </div>
 
                     <form x-show="!customerModal.done" @submit.prevent="saveCustomer()" class="space-y-5 font-sans">
-                        <div x-show="provider?.inviteUrl" class="bg-cream/60 border border-line p-4 flex flex-wrap items-center justify-between gap-3">
-                            <p class="text-xs text-muted font-light" x-text="t('quickInviteBanner')"></p>
-                            <button type="button" @click="shareInvite(provider.inviteUrl)" class="p-btn-2 p-btn-sm shrink-0" x-text="t('shareInviteBtn')"></button>
-                        </div>
                         <div>
                             <label class="eyebrow" for="add-client-name" x-text="t('nameReq')"></label>
                             <input id="add-client-name" type="text" x-model="customerModal.form.name" required class="p-field" :placeholder="t('namePh')" autocomplete="name">
@@ -998,81 +986,81 @@
                         </div>
 
                         <div>
-                            <p class="h-label" x-text="t('sizeLabel')"></p>
-                            <div class="flex flex-wrap gap-2">
+                            <p class="eyebrow" x-text="t('sizeLabel')"></p>
+                            <div class="flex flex-wrap gap-2 mt-2.5">
                                 <template x-for="s in sizeChoices" :key="s.id">
-                                    <button type="button" @click="customerModal.form.size = s.id" class="min-h-11 px-3 border text-sm font-light" :class="customerModal.form.size === s.id ? 'bg-black text-paper border-black' : 'border-line text-black'" :aria-pressed="customerModal.form.size === s.id" x-text="t(s.key)"></button>
+                                    <button type="button" @click="customerModal.form.size = s.id" class="p-chip" :class="customerModal.form.size === s.id ? 'is-on' : ''" :aria-pressed="customerModal.form.size === s.id" x-text="t(s.key)"></button>
                                 </template>
                             </div>
                         </div>
 
                         <div x-show="customerModal.form.frequency !== 'none' && customerModal.form.frequency !== 'once'">
-                            <p class="h-label" x-text="t('dayLabel')"></p>
-                            <div class="flex flex-wrap gap-2">
+                            <p class="eyebrow" x-text="t('dayLabel')"></p>
+                            <div class="flex flex-wrap gap-2 mt-2.5">
                                 <template x-for="d in weekdayChoices" :key="d.n">
-                                    <button type="button" @click="customerModal.form.weekday = d.n" class="min-h-11 min-w-11 px-3 border text-sm font-light" :class="customerModal.form.weekday === d.n ? 'bg-black text-paper border-black' : 'border-line text-black'" :aria-pressed="customerModal.form.weekday === d.n" x-text="d.label"></button>
+                                    <button type="button" @click="customerModal.form.weekday = d.n" class="p-chip" :class="customerModal.form.weekday === d.n ? 'is-on' : ''" :aria-pressed="customerModal.form.weekday === d.n" x-text="d.label"></button>
                                 </template>
                             </div>
                         </div>
 
                         <div x-show="customerModal.form.frequency === 'once'" x-cloak>
-                            <label class="h-label" x-text="t('dateLabel')"></label>
-                            <input type="date" x-model="customerModal.form.oneOffDate" :required="customerModal.form.frequency === 'once'" class="h-input">
+                            <label class="eyebrow" for="add-client-date" x-text="t('dateLabel')"></label>
+                            <input id="add-client-date" type="date" x-model="customerModal.form.oneOffDate" :required="customerModal.form.frequency === 'once'" class="p-field">
                         </div>
 
                         <div x-show="customerModal.form.frequency !== 'none'">
-                            <p class="h-label" x-text="t('timeLabel')"></p>
-                            <div class="flex flex-wrap gap-2">
+                            <p class="eyebrow" x-text="t('timeLabel')"></p>
+                            <div class="flex flex-wrap gap-2 mt-2.5">
                                 <template x-for="tm in hourChoices" :key="tm">
-                                    <button type="button" @click="customerModal.form.time = tm" class="min-h-11 px-3 border text-sm font-light" :class="customerModal.form.time === tm ? 'bg-black text-paper border-black' : 'border-line text-black'" :aria-pressed="customerModal.form.time === tm" x-text="tm"></button>
+                                    <button type="button" @click="customerModal.form.time = tm" class="p-chip" :class="customerModal.form.time === tm ? 'is-on' : ''" :aria-pressed="customerModal.form.time === tm" x-text="tm"></button>
                                 </template>
                             </div>
                         </div>
 
                         <div x-show="customerModal.form.frequency !== 'none'" class="grid sm:grid-cols-2 gap-4 items-end">
                             <div>
-                                <label class="h-label" x-text="t('visitPriceOpt')"></label>
-                                <input type="text" x-model="customerModal.form.price" maxlength="40" placeholder="65 €" class="h-input">
+                                <label class="eyebrow" for="add-client-price" x-text="t('visitPriceOpt')"></label>
+                                <input id="add-client-price" type="text" x-model="customerModal.form.price" maxlength="40" placeholder="65 €" class="p-field">
                             </div>
-                            <p class="text-xs text-muted font-light pb-2" x-text="firstVisitLine()"></p>
+                            <p class="text-sm text-muted pb-2" x-text="firstVisitLine()"></p>
                         </div>
 
                         <!-- Optional details collapsed so adding a client takes 15 seconds -->
                         <div class="pt-1">
-                            <button type="button" @click="customerModal.moreOpen = !customerModal.moreOpen" class="text-xs font-sans text-muted hover:text-black underline underline-offset-4" x-text="customerModal.moreOpen ? t('lessOptions') : t('moreOptions')"></button>
+                            <button type="button" @click="customerModal.moreOpen = !customerModal.moreOpen" class="p-link" x-text="customerModal.moreOpen ? t('lessOptions') : t('moreOptions')"></button>
                             <div x-show="customerModal.moreOpen" x-cloak class="mt-4 pt-4 border-t border-line space-y-5">
                                 <div>
-                                    <button type="button" x-show="!customerModal.form.showContact2" @click="customerModal.form.showContact2 = true" class="h-link h-link-accent" x-text="t('addFamilyMember')"></button>
-                                    <div x-show="customerModal.form.showContact2" x-cloak class="space-y-3 border border-line bg-white p-4">
+                                    <button type="button" x-show="!customerModal.form.showContact2" @click="customerModal.form.showContact2 = true" class="p-link" x-text="t('addFamilyMember')"></button>
+                                    <div x-show="customerModal.form.showContact2" x-cloak class="space-y-3">
                                         <div class="flex items-center justify-between">
-                                            <p class="h-label mb-0" x-text="t('familyMemberTitle')"></p>
-                                            <button type="button" @click="customerModal.form.showContact2 = false; customerModal.form.contact2 = { name: '', email: '' }" class="text-xs text-muted hover:text-black" x-text="t('remove')"></button>
+                                            <p class="eyebrow" x-text="t('familyMemberTitle')"></p>
+                                            <button type="button" @click="customerModal.form.showContact2 = false; customerModal.form.contact2 = { name: '', email: '' }" class="p-link" x-text="t('remove')"></button>
                                         </div>
                                         <div class="grid sm:grid-cols-2 gap-4">
-                                            <div><label class="h-label" x-text="t('nameLabel')"></label><input type="text" x-model="customerModal.form.contact2.name" class="h-input"></div>
-                                            <div><label class="h-label" x-text="t('emailLabel')"></label><input type="email" x-model="customerModal.form.contact2.email" class="h-input"></div>
+                                            <div><label class="eyebrow" for="add-client-name2" x-text="t('nameLabel')"></label><input id="add-client-name2" type="text" x-model="customerModal.form.contact2.name" class="p-field"></div>
+                                            <div><label class="eyebrow" for="add-client-email2" x-text="t('emailLabel')"></label><input id="add-client-email2" type="email" x-model="customerModal.form.contact2.email" class="p-field"></div>
                                         </div>
                                     </div>
                                 </div>
                                 <div x-show="isCleaningProvider && offerServices.length">
-                                    <p class="h-label mb-2" x-text="t('whatLabel')"></p>
-                                    <div class="flex flex-wrap gap-2">
+                                    <p class="eyebrow" x-text="t('whatLabel')"></p>
+                                    <div class="flex flex-wrap gap-2 mt-2.5">
                                         <template x-for="s in offerServices" :key="s.id">
-                                            <button type="button" @click="toggleService(s.id)" class="min-h-11 px-3 border text-sm font-light" :class="customerModal.form.services.includes(s.id) ? 'bg-black text-paper border-black' : 'border-line text-black'" :aria-pressed="customerModal.form.services.includes(s.id)" x-text="s.label"></button>
+                                            <button type="button" @click="toggleService(s.id)" class="p-chip" :class="customerModal.form.services.includes(s.id) ? 'is-on' : ''" :aria-pressed="customerModal.form.services.includes(s.id)" x-text="s.label"></button>
                                         </template>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div x-show="customerModal.existingWarning" x-cloak class="bg-cream border border-line p-4 text-sm">
+                        <div x-show="customerModal.existingWarning" x-cloak class="p-sheet p-4 text-sm" role="alert">
                             <p class="mb-2" x-text="customerModal.existingWarning"></p>
-                            <label class="flex items-center gap-2"><input type="checkbox" x-model="customerModal.form.force"> <span x-text="t('forceNew')"></span></label>
+                            <label class="flex items-center gap-2 min-h-11"><input type="checkbox" class="accent-black w-5 h-5" x-model="customerModal.form.force"> <span x-text="t('forceNew')"></span></label>
                         </div>
-                        <p x-show="customerModal.error" x-cloak class="text-sm text-accent font-light" x-text="customerModal.error" role="alert"></p>
-                        <button type="button" x-show="customerModal.upgrade" x-cloak @click="customerModal.open = false; activeTab = 'account'; openAccount('plan')" class="p-btn-2" x-text="t('seePlans')"></button>
+                        <p x-show="customerModal.error" x-cloak class="text-sm text-err" x-text="customerModal.error" role="alert"></p>
+                        <button type="button" x-show="customerModal.upgrade" x-cloak @click="customerModal.open = false; activeTab = 'account'; openAccount('plan')" class="p-go-2" x-text="t('seePlans')"></button>
                         <div class="sticky bottom-0 bg-paper -mx-4 px-4 pt-3 pb-5 sm:static sm:mx-0 sm:px-0 sm:pb-0">
-                            <button type="submit" :disabled="customerModal.saving" class="p-go is-wide" x-text="customerModal.saving ? t('savingProfile') : t('addClientTitle')"></button>
+                            <button type="submit" :disabled="customerModal.saving" class="p-go is-wide" x-text="customerModal.saving ? t('adding') : t('addClientTitle')"></button>
                         </div>
                     </form>
                 </div>
@@ -1562,13 +1550,15 @@
             cleanPriceOpt: { et: 'Koristuse hind (valikuline)', en: 'Cleaning price (optional)' },
             visitPriceOpt: { et: 'Visiidi hind (valikuline)', en: 'Visit price (optional)' },
             schedFlex: { et: 'Kokkuleppel (lisan ajad ise)', en: 'On request (add times manually)' },
-            quickInviteBanner: { et: 'Või jaga kutselinki — klient täidab andmed ise.', en: 'Or share your invite link — the client fills in their details.' },
             shareInviteBtn: { et: 'Jaga kutselinki', en: 'Share invite link' },
-            digitalInviteTitle: { et: 'Sinu kutselink ja QR-kood', en: 'Your invite link and QR code' },
-            digitalInviteLead: { et: 'Jaga linki sõnumiga või näita QR-koodi telefoni ekraanilt.', en: 'Share the link in a message or show the QR code on your screen.' },
-            showQr: { et: 'Näita QR-koodi', en: 'Show QR code' },
-            hideQr: { et: 'Peida QR-kood', en: 'Hide QR code' },
-            scanQrHint: { et: 'Klient suunab telefoni kaamera ekraanile ja avab oma kodu.', en: 'The client points their phone camera at the screen to open their home.' },
+            scanQrHint: { et: 'Näita seda kliendile telefoni ekraanilt.', en: 'Show this to the client on your phone screen.' },
+            inviteRow: { et: 'Jaga kutselinki või QR-koodi', en: 'Share the invite link or QR code' },
+            inviteTitle: { et: 'Kutselink', en: 'Invite link' },
+            inviteLead: { et: 'Klient avab lingi, kirjutab oma andmed ja ilmub sinu kodude alla.', en: 'The client opens the link, fills in their details and appears under your homes.' },
+            adding: { et: 'Lisan…', en: 'Adding…' },
+            clientExists: { et: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas. Kui see on uus klient, märgi „Jah, lisa uue kliendina“ ja vajuta uuesti „Lisa klient“.', en: 'A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again.' },
+            clientMine: { et: 'See klient on juba sinu kodude all.', en: 'This client is already under your homes.' },
+            clientCheck: { et: 'Kontrolli nime, e-posti aadressi ja aadressi.', en: 'Check the name, e-mail address and address.' },
             exportCsv: { et: 'Laadi tabel alla (CSV)', en: 'Download CSV' },
             markInvoiced: { et: 'Märgi saadetuks', en: 'Mark invoiced' },
             invoiceSentDone: { et: 'Arve saadetud', en: 'Invoiced' },
@@ -1610,10 +1600,8 @@
             needsTime: { et: 'Graafik puudub. Ava kodu ja pane päev paika.', en: 'No schedule yet. Open the home and set a day.' },
             homesEmpty: { et: 'Sul pole veel ühtki kodu', en: 'You have no homes yet' },
             homesNoMatch: { et: 'Sellise nime või aadressiga kodu ei ole', en: 'No home matches that name or address' },
-            homesEmptyAdd: { et: 'Lisa kliendi nimi, aadress ja päev. Klient saab lingi ja avab äpi.', en: 'Add the client’s name, address and day. The client gets a link and opens the app.' },
             ownClient: { et: 'Sinu klient', en: 'Your client' },
             sukodaClient: { et: 'SUKODA klient', en: 'SUKODA client' },
-            nextVisit: { et: 'Järgmine', en: 'Next' },
             archived: { et: 'Koostöö lõppenud', en: 'Ended' },
             noSchedule: { et: 'Graafikut pole. Lisa visiidid ükshaaval.', en: 'No schedule. Add visits one by one.' },
             schedWeek: { et: 'Iga nädal', en: 'Every week' },
@@ -1823,7 +1811,7 @@
             colleagueSub: { et: 'Kuu tasuta mõlemale', en: 'A free month for both of you' },
             colleagueLead: { et: 'Tead koduhoidjat, kes peab aegu märkmikus? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.', en: 'Know a housekeeper who keeps times in a notebook? Send them the link. Their clients and prices stay their own.' },
             colleagueGift: { et: 'Kui kolleeg lisab oma esimese kliendi, saate mõlemad ühe kuu Standardit tasuta.', en: 'When your colleague adds their first client, you both get a month of Standard free.' },
-            colleagueShare: { et: 'Jaga linki', en: 'Share the link' },
+            shareLink: { et: 'Jaga linki', en: 'Share the link' },
             colleagueCopied: { et: 'Link on kopeeritud. Saada see kolleegile.', en: 'The link is copied. Send it to your colleague.' },
             colleagueWaiting: { et: 'Ootab esimest klienti', en: 'Waiting for a first client' },
             colleagueRewarded: { et: 'Liitus · kuu teenitud', en: 'Joined · month earned' },
@@ -1931,7 +1919,7 @@
             authenticated: false,
             loading: true,
             loginEmail: '', loginSending: false, loginSent: false, loginPortal: false, loginError: '',
-            signupCodeMode: false, signupCode: '', showInviteQr: false,
+            signupCodeMode: false, signupCode: '',
             globalError: '', toast: '', refreshing: false,
 
             provider: null, customers: [], bookings: [], requests: [], invoice: { months: [] }, catalogue: [], florists: [], maintenanceCatalogue: [],
@@ -2448,25 +2436,19 @@
                 const keys = { warranty: 'routeWarranty', handyman: 'roleHandyman', childcare: 'roleChildcare', pets: 'rolePets', building: 'roleBuilding', flowers: 'roleFlowers', garden: 'roleGarden', cleaning: 'roleCleaning' };
                 return keys[role] ? this.t(keys[role]) : '';
             },
+            /** The second line of a home's row: the next visit, or the rhythm when no visit is in the loaded range */
             homeWhen(c) {
                 const parts = [];
                 if (c.role && c.role !== 'cleaning') parts.push(this.roleLabel(c.role));
                 const next = this.nextVisitFor(c.id);
-                if (next) parts.push(this.t('nextVisit') + ' ' + this.fmtDateShort(next.scheduledAt) + ' ' + this.fmtTime(next.scheduledAt));
+                const freqKey = c.status === 'paid' && c.schedule && c.schedule.active !== false ? { weekly: 'schedWeek', biweekly: 'schedTwo', monthly: 'schedMonth' }[c.schedule.frequency] : '';
+                if (next) parts.push(this.whenMid(next.scheduledAt));
+                else if (freqKey) parts.push(this.t(freqKey).toLocaleLowerCase());
                 else if (c.role === 'cleaning' && c.status === 'paid') parts.push(this.t('needsTime'));
                 if (c.status !== 'paid') parts.push(this.t('archived'));
                 const away = this.awayLabel(c);
                 if (away) parts.push(away);
-                return parts.filter(Boolean).join(' · ');
-            },
-            serviceLine(c) {
-                if (!c || c.role !== 'cleaning') return '';
-                const bits = [];
-                if (c.flowers && c.flowers.auto) bits.push(this.t('svcFlowers'));
-                for (const it of (c.maintenance || [])) {
-                    if (it.doneBy === 'provider') bits.push(this.maintName(it));
-                }
-                return bits.join(' · ');
+                return this.capFirst(parts.filter(Boolean).join(' · '));
             },
             // Decision 13 of docs/plaanid/2026-12-02-500-koduhoidjat.md: plan names and blurbs come in three languages
             inLang(texts, fallback) { return (texts && (texts[this.lang] || texts.et)) || fallback || ''; },
@@ -2567,7 +2549,9 @@
             },
             focusOpener() {
                 const el = formOpener; formOpener = null;
-                if (el && el.isConnected) el.focus();
+                // An opener that has since been hidden (the first-day card after the first client) hands over to the dock
+                if (el && el.isConnected && el.getClientRects().length) el.focus();
+                else if (el) document.querySelector('.p-dock-btn.is-active')?.focus();
             },
             /** „‹ Täna“, „‹ Kalender“ or the client whose card the visit form was opened from */
             formBack() { return this.detail.open ? (this.detail.customer?.name || this.t('tabHomes')) : this.t(this.activeTab === 'calendar' ? 'tabCalendar' : 'tabToday'); },
@@ -2769,6 +2753,10 @@
                 this.activeTab = 'account'; this.accountOpen = '';
                 this.$nextTick(() => requestAnimationFrame(() => document.getElementById('acc-row-' + tab)?.focus()));
             },
+            backToHomes() {
+                this.activeTab = 'customers';
+                this.$nextTick(() => requestAnimationFrame(() => document.getElementById('homes-invite-link')?.focus()));
+            },
             setLang(code) {
                 this.lang = (code === 'en' || code === 'ru') ? code : 'et';
                 try { localStorage.setItem('sukoda_lang', this.lang); } catch (e) { /* private mode */ }
@@ -2962,7 +2950,10 @@
             // ---------- customers ----------
             openCustomerModal() {
                 this.customerModal = { open: true, moreOpen: false, saving: false, error: '', existingWarning: '', upgrade: false, done: null, form: this.blankCustomerForm() };
+                this.focusForm('add-client-title');
             },
+            /** „‹ Täna“ when the form was opened from the first-day card, else „‹ Kodud“ */
+            clientBack() { return this.t(this.activeTab === 'today' ? 'tabToday' : 'tabHomes'); },
             blankCustomerForm() {
                 const days = Array.isArray(this.availForm?.days) && this.availForm.days.length ? this.availForm.days : [1, 2, 3, 4, 5];
                 const weekday = days.includes(2) ? 2 : days[0];
@@ -3079,7 +3070,7 @@
             rowKey() { return Math.random().toString(36).slice(2, 10); },
             async saveCustomer() {
                 const m = this.customerModal; if (m.saving) return;
-                m.saving = true; m.error = '';
+                m.saving = true; m.error = ''; m.upgrade = false;
                 const f = m.form;
                 const isOnce = f.frequency === 'once';
                 const hasSchedule = f.frequency && f.frequency !== 'none' && !isOnce;
@@ -3089,17 +3080,21 @@
                     contacts.push({ name: f.contact2.name, email: f.contact2.email, notify: true });
                 }
                 const body = {
-                    name: f.name, email: f.email, phone: f.phone, address: f.address, size: f.size,
+                    name: String(f.name || '').trim(), email: f.email, phone: f.phone, address: String(f.address || '').trim(), size: f.size,
                     sendWelcome: true, force: f.force, contacts,
                     ...(hasSchedule ? { schedule: { frequency: f.frequency, anchorDate: anchor, time: f.time, durationMin: this.durationForSize(f.size), price: f.price || '' } } : {}),
                     ...(isOnce && f.oneOffDate ? { oneOffVisit: { date: f.oneOffDate, time: f.time, price: f.price || '' } } : {}),
                 };
                 try {
                     const res = await this.api('/api/haldus/customers', { method: 'POST', body: JSON.stringify(body) });
-                    const d = await res.json();
-                    if (res.status === 409 && d.code === 'EXISTING_ORDER') { m.existingWarning = typeof d.error === 'string' ? d.error : this.t('saveFailed'); return; }
+                    const d = await res.json().catch(() => ({}));
+                    if (res.status === 401) { this.logout(); return; }
+                    if (res.status === 409 && d.code === 'EXISTING_ORDER') { m.existingWarning = this.t('clientExists'); return; }
+                    if (res.status === 409 && d.code === 'ALREADY_MINE') { m.error = this.t('clientMine'); await this.loadData(this.range.from, this.range.to); return; }
                     if (res.status === 402) { m.error = this.errText(d); m.upgrade = !!d.upgrade; return; }
-                    if (!res.ok) throw new Error(typeof d.error === 'string' ? d.error : this.t('saveFailed'));
+                    // Every 400 on this route answers in Estonian only (functions/haldus.js createHome), so the desk says its own sentence
+                    if (res.status === 400 && typeof d.error === 'string') { m.error = this.t('clientCheck'); return; }
+                    if (!res.ok) { m.error = this.failText(res, d); return; }
                     const orderId = d.customer && d.customer.id;
                     let missed = false;
                     if (orderId) {
@@ -3122,9 +3117,12 @@
                     }
                     const first = (d.createdVisits || [])[0];
                     const when = first && first.scheduledAt
-                        ? (this.fmtDateLong(first.scheduledAt) + ' ' + this.t('atTime') + ' ' + this.fmtTime(first.scheduledAt))
-                        : (hasSchedule ? (this.fmtDateLong(anchor) + ' ' + this.t('atTime') + ' ' + f.time) : '');
+                        ? this.whenMid(first.scheduledAt)
+                        : (hasSchedule ? this.whenMid(anchor, f.time) : '');
                     m.done = { name: f.name, email: f.email, when, inviteUrl: d.inviteUrl || '', welcomeSent: !!d.welcomeSent, missed };
+                    // The client is saved: „Valmis“ answers at once, the list reloads behind it
+                    m.saving = false;
+                    this.$nextTick(() => document.getElementById('add-client-title')?.focus());
                     await this.loadData(this.range.from, this.range.to);
                 } catch (e) { m.error = this.caughtText(e); } finally { m.saving = false; }
             },

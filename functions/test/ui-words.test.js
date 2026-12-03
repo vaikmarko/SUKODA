@@ -74,9 +74,11 @@ const WORDS = [
   { word: ['Loobu', 'Keep the visit', 'Оставить визит'], desk: ['keepVisit'], resident: [] },
   { word: ['Saada', 'Send', 'Отправить'], desk: ['send'], resident: ['sendWord'] },
   { word: ['Kopeeri', 'Copy', 'Копировать'], desk: ['copyWord'], resident: ['copyWord'] },
+  { word: ['Jaga linki', 'Share the link', 'Поделиться ссылкой'], desk: ['shareLink'], resident: [] },
   // A busy button says its own verb in progress
   { word: ['Märgin…', 'Marking…', 'Отмечаю…'], desk: ['saving'], resident: [] },
   { word: ['Pakun…', 'Suggesting…', 'Предлагаю…'], desk: ['proposing'], resident: [] },
+  { word: ['Lisan…', 'Adding…', 'Добавляю…'], desk: ['adding'], resident: [] },
   { word: ['Kustutan…', 'Deleting…', 'Удаление…'], desk: ['deleting'], resident: [] },
   { word: ['Avan…', 'Opening…', 'Открытие…'], desk: ['opening'], resident: [] },
   { word: ['Vahetan…', 'Switching…', 'Смена тарифа…'], desk: ['switching'], resident: [] },

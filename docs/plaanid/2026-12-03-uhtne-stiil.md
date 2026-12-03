@@ -408,6 +408,89 @@ Marko vastas 3.12.2026 kõigile neljale küsimusele soovitatud variandiga:
 Kaks ülevaatajat (õigsus ja testid; välimus ja keeled) teravaid vigu ei leidnud. Parandatud: visiidikaardil ja sõnumi ajatemplil on kuupäev rea sees väikese tähega; pärast salvestamist läheb fookus tagasi avajale; kalendri püha täpp on sama punane mis püha nimi; „Paku siiski“ linnuke on must; pakkumise kellaaeg jääb alles ka pärast selle päeva möödumist. Juurde tulid testid töölaua kuupäevameetoditele, „Pakun…“ nupule ja vormide sulgemisele.
 Lahti jäi: „Ei saanud sisse“ vajutusel ütleb must „Tehtud“ nupp „Märgin…“ (oli nii ka enne; vajab oma töösõna); alumine riba on laial ekraanil sisust 40 px vasakul nagu Kuu ja Teenuste ekraanil; Täna, Kalendri ja Soovide kandilised kaardid ja `h-chip` märgid ei ole reegli keelatud klassid ja jäid puutumata; teade „Klient sai kinnituse“ ilmub ka siis, kui teavitamise linnuke on maas.
 
+## Lõik 2c: Kodud, kliendi kaart ja sisenemine
+
+Kolm osa, iga osa on oma commit; pushi ja deploy küsin pärast iga osa.
+
+1. **Kodud, Kutselink ja „Lisa klient“.** ✅ Ehitatud 3.12.2026. Plaan allpool.
+2. **Kliendi kaart** alamekraanina: „‹ Kodud“, read nagu kujunduses `TegijaKodu.html`; Graafik, Lilled, Kodu rütm, Eemalolek, Teavituste saajad ja Märkmed on read, mis avavad oma vormiekraani. Midagi ei kao ja päringud ei muutu. Siia tulevad eemaloleku vead kolmes keeles ja ülejäänud `e.message` kohad.
+3. **Sisenemine**: vorm saadab endiselt lingi; reegli klassid, üks keelevalik, 429 korral `errMany`, laiekraani päise keelenupud kaovad. Koodiga sisenemine on eraldi töö.
+
+### Lõigu 2c otsused (Marko 3.12.2026)
+- **Kliendi kaart:** alamekraan, kõik jääb alles.
+- **Kodud:** nagu kujunduses: ridade nimekiri, „Lisa klient“ nimekirja all, Kutselink omaette ekraanina Kodude all (Kontolt kaob); real on aadress ja järgmine visiit või rütm, eemalolek jääb näha.
+- **Sisenemine:** ainult välimus ja vead.
+- **Rütm:** push ja deploy iga osa järel.
+
+### Osa 1: Kodud, Kutselink ja „Lisa klient“
+
+#### TL;DR
+🎯 Koduhoidja kodude nimekiri, kutselink ja kliendi lisamine on sama välimusega nagu Konto ja kujundus.
+Selle pärast ei pea koduhoidja enam otsima kutselinki ja QR-koodi Konto alt ega lugema kliendi lisamise viga eesti keeles, kui tema töölaud on inglise või vene keeles.
+Mis puudub või on katki: Kodud on vanade nuppude ja kaartide võrguga; kutselink on Konto all peidus ja QR tuleb eraldi avada; „Lisa klient“ on pooleldi vanas välimuses, selle saab sulgeda salvestamise ajal ning JSON-ita vastus, 401 ja 429 jäävad õige lauseta.
+Mida teen: Kodud saab otsinguvälja, ridade nimekirja ja selle alla „Lisa klient“ ning lingi „Jaga kutselinki või QR-koodi“; Kutselink on Kodude alamekraan (QR kohe näha, link ja „Kopeeri“, „Jaga linki“); „Lisa klient“ saab reegli klassid ja vead lähevad läbi `failText` ja `caughtText`.
+Visuaalne mõju: Kodud on üks valge ridade kast nagu Konto; kutselingi plokk kaob Kontolt; „Lisa klient“ väljad ja valikud on nagu visiidi vormis.
+Mida testida: ava Kodud ja otsi nime järgi; ava „Jaga kutselinki või QR-koodi“ ja kopeeri link; lisa demokontol klient ja vaata lõpuekraani.
+🚨 Sinu otsus: uued tekstid ja kolm väikest muudatust (allpool „Küsimused“).
+
+#### Kodud (`activeTab === 'customers'`, `haldus.html:393–420`)
+- Veerg `max-w-xl`. Otsing on `.p-field` (`aria-label` jääb), näha siis, kui kodusid on.
+- Nimekiri on `.p-rows`, iga kodu `.p-row` nupp (`openCustomerDetail(c)` ei muutu): `.p-row-name` nimi, `.p-row-meta` aadress, teine `.p-row-meta` ainult siis, kui `homeWhen(c)` midagi ütleb, paremal `.p-chev`.
+- `homeWhen(c)` osad, vahel „ · “: tegija roll, kui kodu pole koristuse oma; järgmine visiit `whenLine` kujul rea alguses ja `whenMid` kujul rolli järel (sõna „Järgmine“ jääb ära); kui laetud vahemikus visiiti pole, aga graafik kehtib (`c.schedule && c.schedule.active !== false`), siis rütm samast võtmekaardist, mida kasutab `scheduleLabel` (praegu ütles rida sel juhul ekslikult „Graafik puudub“); muidu `needsTime`; „arhiivis“; `awayLabel(c)`. `awayLabel` on kliendi kaardiga ühine ja jääb lühikese kuupäevaga osani 2.
+- Otsing on näha `customers.length` järgi, mitte filtri järgi, muidu kaoks ta tulemuseta otsingul. „Lisa klient“ ja `#homes-invite-link` on kirjas üks kord, nimekirja all ja tühja seisu harudest väljas.
+- Allika silt (`clientSource`) ja lisateenuste rida (`serviceLine`) jäävad nimekirjast välja, sest kujunduses on real nimi ja üks metarida; mõlemad on kliendi kaardil. Meetod `serviceLine` kustub (ainus kasutaja oli see rida).
+- Nimekirja all `.p-go.is-wide` „Lisa klient“ ja keskel `.p-link` „Jaga kutselinki või QR-koodi“ (`id="homes-invite-link"`, näha, kui `provider.inviteUrl` on olemas) → `openView('invite')`.
+- Tühi seis on üks lause (`homesEmpty` või otsingu korral `homesNoMatch`) ja samad kaks tegevust; võti `homesEmptyAdd` kustub. Kaks tegevust tühjas seisus järgib kinnitatud kujundust `TegijaTyhi.html`.
+
+#### Kutselink (`activeTab === 'invite'`, uus)
+- Sama muster nagu Kuu ja Teenused: `openView('invite')` viib fookuse pealkirjale `#acc-invite-title`; `.p-back` „Kodud“ viib tagasi (`activeTab = 'customers'`, fookus lingile `#homes-invite-link`). `'invite'` läheb doki `is-away` loendisse, surnud `'addClient'` tuleb sealt ära.
+- `.p-sub-title` „Kutselink“, lause, `.p-sheet` QR-koodiga (`inviteQrSvg()`, kohe näha) ja vihjega, `.p-sheet` rida lingi ja `.p-go-2` „Kopeeri“ nupuga (`copyInvite`), `.p-go.is-wide` „Jaga linki“ (`shareInvite`) sisu voos, mitte alumisel ribal: kuju on sama mis juba ehitatud „Kutsu kolleeg“ ekraanil (`haldus.html:836–847`). Kutsekood jääb lingi alla ühe väikese reana, sest elanik võib selle käsitsi sisestada.
+- Tagasi minnes kasutab fookus sama `$nextTick` + `requestAnimationFrame` järjekorda nagu `backToAccount`.
+- Tänase esimese päeva kaardi „Jaga kutselinki“ (`haldus.html:214`) avab sama ekraani (`openView('invite')`), nagu kujunduses `TegijaTyhi.html`.
+- Konto plokk (`683–702`) kustub koos olekuga `showInviteQr`. `COPY`-st ja `haldus-ru.js`-ist kustuvad samas commitis (`ru-strings.test.js:43`): `digitalInviteTitle`, `digitalInviteLead`, `showQr`, `hideQr`, `quickInviteBanner`, `homesEmptyAdd`. „Jaga linki“ on üks võti: `colleagueShare` saab nimeks `shareLink` ja seda kasutavad mõlemad ekraanid.
+
+#### „Lisa klient“ (`customerModal`, `951–1079`)
+- Pealkiri saab `tabindex="-1"`; `openCustomerModal()` lõpeb `focusForm('add-client-title')` kutsega; taust, `.p-back` (`:disabled="customerModal.saving"`) ja „Valmis“ kutsuvad `closeForm('customerModal')`; Escape on `if (customerModal.open) { $event.preventDefault(); closeForm('customerModal'); }`. Pärast salvestamist läheb fookus pealkirjale, mis ütleb nüüd „{name} on lisatud“. Salvestusnupp jääb olemasolevale kleepuvale ribale. Tagasinupu silt tuleb meetodist `clientBack()`: „Täna“, kui `activeTab === 'today'`, muidu „Kodud“.
+- Lõpuekraani kuupäev (`done.when`) läheb `whenMid` kaudu; `firstVisitLine` jääb pika nädalapäevaga lauseks nagu soovide laused lõigus 2b.
+- Klassid: sildid `.eyebrow`, kuupäev ja hind `.p-field`, suurus, nädalapäev, kell ja lisateenused `.p-chip` + `is-on` (ka nädalapäev: `.p-day` on kalendripäeva kast), „Rohkem valikuid“, „Lisa teine pereliige“ ja „Eemalda“ `.p-link`, märkeruut `accent-black`, viga `text-err`, „Vaata pakette“ `.p-go-2`. Lõpuekraan: `.eyebrow` „Kliendi link“ (`appLink`), link `.p-sheet` real koos „Kopeeri“ nupuga (`copyWord`), „Valmis“ (`doneClose`) on `.p-go.is-wide`.
+- Kutselingi riba vormi alguses kaob (kujunduses seda pole; link on Kodude all).
+- `saveCustomer`: nimi ja aadress saadetakse tühikuteta servadega; `res.json().catch(() => ({}))`; 401 → `logout()`; 409 `EXISTING_ORDER` ja `ALREADY_MINE` saavad teksti töölaua sõnastikust koodi järgi ning `ALREADY_MINE` laeb nimekirja uuesti; 400, mille `error` on sõne, näitab `clientCheck` lauset, mitte serveri teksti, sest selle tee kõik 400-vastused on ainult eesti keeles (`haldus.js:2482–2525`, `haldus-core.js:638–649`, `803–817`; serverit ei muudeta); muu viga `failText(res, d)`; rida `res.status === 402) { … m.upgrade = !!d.upgrade` jääb sõna-sõnalt (test `minu-strings.test.js:237`). Päringu keha ei muutu.
+- Töösõna nupul on „Lisan…“.
+
+#### Tekstid (et / en / ru)
+| Võti | et | en | ru |
+|---|---|---|---|
+| `inviteRow` | Jaga kutselinki või QR-koodi | Share the invite link or QR code | Поделиться ссылкой или QR-кодом |
+| `inviteTitle` | Kutselink | Invite link | Ссылка-приглашение |
+| `inviteLead` | Klient avab lingi, kirjutab oma andmed ja ilmub sinu kodude alla. | The client opens the link, fills in their details and appears under your homes. | Клиент открывает ссылку, вводит свои данные и появляется в списке ваших домов. |
+| `scanQrHint` (muutub) | Näita seda kliendile telefoni ekraanilt. | Show this to the client on your phone screen. | Покажите это клиенту с экрана телефона. |
+| `shareLink` (endine `colleagueShare`) | Jaga linki | Share the link | Поделиться ссылкой |
+| `adding` | Lisan… | Adding… | Добавляю… |
+| `clientExists` | Selle e-posti aadressiga kodu on SUKODA-s juba olemas. Kui see on uus klient, märgi „Jah, lisa uue kliendina“ ja vajuta uuesti „Lisa klient“. | A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again. | Дом с такой эл. почтой уже есть в SUKODA. Если это новый клиент, отметьте «Да, добавить как нового клиента» и нажмите «Добавить клиента» ещё раз. |
+| `clientCheck` | Kontrolli nime, e-posti aadressi ja aadressi. | Check the name, e-mail address and address. | Проверьте имя, эл. почту и адрес. |
+| `clientMine` | See klient on juba sinu kodude all. | This client is already under your homes. | Этот клиент уже есть в списке ваших домов. |
+
+Eestikeelsed neli esimest tulevad kinnitatud kujundusest. „Lisan…“ läheb `portal-html.mdc` reegli 3 loendisse ja `ui-words.test.js` tabelisse.
+
+#### Testid
+- `haldus-konto.test.js`: `saveCustomer` JSON-ita vastusega annab `saveFailed`; 429 annab `errMany`; 401 kutsub `logout`; `EXISTING_ORDER` paneb `existingWarning` töölaua keeles; `ALREADY_MINE` annab `clientMine` ja kutsub `loadData`; 400 eestikeelse sõnega annab inglise töölaual `clientCheck`; 402 paneb endiselt `m.upgrade`; `clientBack()` ütleb „Täna“ või „Kodud“; `done.when` on `whenMid` kujul; märgistuses on `id="add-client-title" tabindex="-1"`, Escape algab `if (customerModal.open)`, doki loendis on `'invite'` ja pole `'addClient'`, `id="homes-invite-link"` esineb üks kord; `closeForm('customerModal')` ei sulge salvestamise ajal; `homeWhen` näitab järgmist visiiti `whenMid` kujul, rütmi, kui visiiti pole, ja eemalolekut; märgistuses on Kutselink Kodude all ja Kontol seda pole; nupp ütleb töö ajal „Lisan…“.
+- `ui-words.test.js`: rida „Lisan…“.
+- `npm run lint:ui`: `haldus.html` vana nupu ja vana välja loendurid langevad.
+- `/verify` ui: Kodud, Kutselink ja „Lisa klient“ 390 ja 1280 px, et, en, ru; emulaatoris kliendi lisamine demokontol, seis enne ja pärast, kordus sama e-postiga annab hoiatuse.
+
+#### Plaani ülevaatus 3.12.2026
+Sõltumatu ülevaataja leidis üheksa lünka; kõik on ülal sisse kirjutatud: eestikeelsed 400-vastused, rea rütmi allikas ja ekslik „Graafik puudub“, kustuvate võtmete vene read, fookus ja Escape „Lisa klient“ vormil, lõpuekraani kuupäev, „Jaga linki“ üks võti, puuduvad testid.
+
+#### Osa 1 otsused (Marko 3.12.2026)
+Tekstid sobivad nii, nagu tabelis. Kodu real on järgmine visiit ilma sõnata „Järgmine“. Allika silt ja lisateenuste rida jäävad nimekirjast välja. Kutselingi riba kaob vormist ja Tänase „Jaga kutselinki“ avab Kutselingi ekraani.
+
+#### Osa 1 ülevaatus
+Kaks ülevaatajat (õigsus ja testid; välimus ja keeled). Parandatud: lõpuekraani „Valmis“ vastab kohe, mitte alles pärast nimekirja laadimist; fookus ei kao, kui avanud nupp on vahepeal peidetud (esimese kliendi kaart); lõppenud koostööga kodu ei näita rütmi; QR-koodil on nimi ekraanilugejale; „Jaga linki“ on sõnade tabelis; test hoiab kogu päringu keha paigal. Uus salvestuskatse võtab maha eelmise katse „Vaata pakette“ nupu.
+Lahti jäi: iga 400-vastus ütleb „Kontrolli nime, e-posti aadressi ja aadressi“, ka siis, kui viga on teise pereliikme e-postis; eemaloleku kuupäev real on lühikujul kuni osani 2.
+
+#### Failid
+`haldus.html`, `assets/js/haldus-ru.js`, `functions/test/haldus-konto.test.js`, `functions/test/ui-words.test.js`, `.cursor/rules/portal-html.mdc` (ainult „Lisan…“), `scripts/ui-lint.baseline.json` (lint kirjutab ise). Serverit ei muudeta. `PLATVORMIPLAAN_2026.md`: EI OLE VAJA.
+
 ## Otsused
 
 Marko vastas 3.12.2026:

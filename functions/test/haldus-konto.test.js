@@ -710,3 +710,115 @@ test('a form screen stays open while it saves, closes after a saved visit, and i
   assert.equal(back.call(desk({ detail: { open: false }, activeTab: 'calendar' })), T.tabCalendar.et);
   assert.equal(back.call(desk({ detail: { open: false }, activeTab: 'today' })), T.tabToday.et);
 });
+
+/* ── Slice 2c part 1: Kodud, Kutselink and „Lisa klient“ ── */
+
+const clientForm = () => ({ name: ' Mari Maasikas ', email: 'mari@example.com', phone: '', address: ' Pirita tee 12 ', size: 'medium', frequency: 'biweekly', weekday: 2, oneOffDate: '', time: '10:00', price: '', services: [], showContact2: false, contact2: { name: '', email: '' }, force: false });
+async function addClient(reply, lang = 'et', form = {}) {
+  const sent = [];
+  const d = desk({
+    lang, customerModal: { open: true, saving: false, error: '', existingWarning: '', upgrade: false, done: null, form: { ...clientForm(), ...form } },
+    todayStr: '2030-01-01', range: {}, loads: 0, async loadData() { this.loads++; }, nextWeekday: () => '2030-01-08', durationForSize: () => 180,
+    whenMid: (v, time) => 'mid:' + v + (time ? ' ' + time : ''), $nextTick() {},
+    async api(path, o) { sent.push(JSON.parse(o.body)); if (reply instanceof Error) throw reply; return reply; },
+  });
+  await deskMethod('saveCustomer').call(d);
+  return { d, m: d.customerModal, sent };
+}
+const reply = (status, body) => ({ ok: status < 400, status, json: async () => body });
+
+test('adding a client answers every failure in the desk\'s own language', async () => {
+  const notJson = { ok: false, status: 502, json: async () => { throw new SyntaxError('Unexpected token <'); } };
+  assert.equal((await addClient(notJson)).m.error, T.saveFailed.et);
+  assert.equal((await addClient(reply(429, { error: 'Too many requests' }))).m.error, T.errMany.et);
+  assert.equal((await addClient(new TypeError('Load failed'))).m.error, T.netFail.et);
+  const out = await addClient(reply(401, { error: 'Unauthorized' }));
+  assert.deepEqual([out.d.loggedOut, out.m.saving], [true, false]);
+  // The server answers these in Estonian only; an English or Russian desk reads its own sentence
+  const exists = await addClient(reply(409, { code: 'EXISTING_ORDER', error: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas.' }), 'en');
+  assert.deepEqual([exists.m.existingWarning, exists.m.error], [T.clientExists.en, '']);
+  const mine = await addClient(reply(409, { code: 'ALREADY_MINE', error: 'See klient on juba sinu nimekirjas' }), 'ru');
+  assert.deepEqual([mine.m.error, mine.d.loads], [T.clientMine.ru, 1]);
+  assert.equal((await addClient(reply(400, { error: 'E-posti aadress ei ole õige' }), 'en')).m.error, T.clientCheck.en);
+  const full = await addClient(reply(402, { error: { et: 'Piir on täis', en: 'The limit is reached' }, upgrade: true }), 'en');
+  assert.deepEqual([full.m.error, full.m.upgrade], ['The limit is reached', true]);
+});
+
+test('a saved client is sent trimmed and the last screen writes the first visit like every other date', async () => {
+  const { m, sent, d } = await addClient(reply(200, { customer: { id: 'o9' }, createdVisits: [{ scheduledAt: '2030-01-08T08:00:00Z' }], inviteUrl: 'https://sukoda.ee/k/x', welcomeSent: true }));
+  // The server reads exactly this body (functions/haldus.js createHome); only the name and address lose their outer spaces
+  assert.deepEqual(sent[0], { name: 'Mari Maasikas', email: 'mari@example.com', phone: '', address: 'Pirita tee 12', size: 'medium', sendWelcome: true, force: false, contacts: [],
+    schedule: { frequency: 'biweekly', anchorDate: '2030-01-08', time: '10:00', durationMin: 180, price: '' } });
+  const once = await addClient(reply(200, { customer: { id: 'o9' } }), 'et', { frequency: 'once', oneOffDate: '2030-02-01', force: true, price: '65 €', showContact2: true, contact2: { name: 'Jaan', email: 'jaan@example.com' } });
+  assert.deepEqual(once.sent[0], { name: 'Mari Maasikas', email: 'mari@example.com', phone: '', address: 'Pirita tee 12', size: 'medium', sendWelcome: true, force: true,
+    contacts: [{ name: 'Jaan', email: 'jaan@example.com', notify: true }], oneOffVisit: { date: '2030-02-01', time: '10:00', price: '65 €' } });
+  assert.equal(m.saving, false);
+  assert.deepEqual([m.done.when, m.done.welcomeSent, m.error, d.loads], ['mid:2030-01-08T08:00:00Z', true, '', 1]);
+  const noVisit = await addClient(reply(200, { customer: { id: 'o9' }, createdVisits: [] }));
+  assert.equal(noVisit.m.done.when, 'mid:2030-01-08 10:00');
+});
+
+test('„Lisa klient“ stays open while it saves, says „Lisan…“, and names where its back link leads', () => {
+  const busy = desk({ customerModal: { open: true, saving: true }, focusOpener() {} });
+  deskMethod('closeForm').call(busy, 'customerModal');
+  assert.equal(busy.customerModal.open, true);
+  const at = html.indexOf('x-show="customerModal.open"');
+  const form = html.slice(at, html.indexOf('CUSTOMER DETAIL', at));
+  assert.match(form, /@click\.self="closeForm\('customerModal'\)" @keydown\.escape\.window="if \(customerModal\.open\) \{ \$event\.preventDefault\(\); closeForm\('customerModal'\); \}"/);
+  assert.match(form, /class="p-back" @click="closeForm\('customerModal'\)" :disabled="customerModal\.saving"/);
+  assert.match(form, /id="add-client-title" tabindex="-1"/);
+  assert.match(form, /x-text="customerModal\.saving \? t\('adding'\) : t\('addClientTitle'\)"/);
+  assert.doesNotMatch(form, /shareInvite|h-label|h-input|p-btn/);
+  assert.deepEqual([T.adding.et, T.adding.en, T.adding.ru], ['Lisan…', 'Adding…', 'Добавляю…']);
+  const opened = desk({ blankCustomerForm: () => ({}), focusForm(id) { this.focused = id; } });
+  deskMethod('openCustomerModal').call(opened);
+  assert.deepEqual([opened.customerModal.open, opened.focused], [true, 'add-client-title']);
+  const back = deskMethod('clientBack');
+  assert.equal(back.call(desk({ activeTab: 'today' })), T.tabToday.et);
+  assert.equal(back.call(desk({ activeTab: 'customers' })), T.tabHomes.et);
+});
+
+test('a home\'s row says the next visit, else the rhythm, and keeps the away period', async () => {
+  const realT = globalThis.T;
+  try {
+    const { d, time } = await dateDesk('et', '2026-12-03');
+    globalThis.T = () => time;
+    d.homeWhen = deskMethod('homeWhen');
+    d.roleLabel = () => 'Aknapesu';
+    d.awayLabel = (c) => (c.away ? 'Eemal kuni 12. dets' : '');
+    d.nextVisitFor = (id) => (id === 'next' ? { scheduledAt: '2026-12-04T08:00:00Z' } : null);
+    const home = (o) => ({ id: 'x', role: 'cleaning', status: 'paid', ...o });
+    assert.equal(d.homeWhen(home({ id: 'next' })), 'Homme 10:00');
+    assert.equal(d.homeWhen(home({ id: 'next', away: true })), 'Homme 10:00 · Eemal kuni 12. dets');
+    assert.equal(d.homeWhen(home({ id: 'next', role: 'windows' })), 'Aknapesu · homme 10:00');
+    // No visit in the loaded range is not a missing schedule
+    assert.equal(d.homeWhen(home({ schedule: { frequency: 'biweekly' } })), T.schedTwo.et);
+    assert.equal(d.homeWhen(home({ schedule: { frequency: 'weekly', active: false } })), T.needsTime.et);
+    assert.equal(d.homeWhen(home({ status: 'cancelled', schedule: { frequency: 'monthly' } })), T.archived.et);
+  } finally { globalThis.T = realT; }
+});
+
+test('the invite link lives under Kodud: its own screen, one link to it, nothing left on Konto', () => {
+  const dock = html.match(/class="p-dock" :class="\[([^\]]*)\]/)[1];
+  assert.match(dock, /'invite'/);
+  assert.doesNotMatch(dock, /'addClient'/);
+  assert.equal(html.split('id="homes-invite-link"').length - 1, 1);
+  const at = html.indexOf('x-show="activeTab === \'invite\'"');
+  const screen = html.slice(at, html.indexOf('SOOVID', at));
+  assert.match(screen, /class="p-back" @click="backToHomes\(\)"/);
+  assert.match(screen, /id="acc-invite-title" tabindex="-1" x-text="t\('inviteTitle'\)"/);
+  assert.match(screen, /x-html="inviteQrSvg\(\)"/);
+  assert.match(screen, /@click="copyInvite\(provider\.inviteUrl\)" x-text="t\('copyWord'\)"/);
+  assert.match(screen, /@click="shareInvite\(provider\.inviteUrl\)" x-text="t\('shareLink'\)"/);
+  const homes = html.slice(html.indexOf('x-show="activeTab === \'customers\'"'), at);
+  assert.match(homes, /class="p-row" @click="openCustomerDetail\(c\)"/);
+  assert.match(homes, /@click="openCustomerModal\(\)" class="p-go is-wide/);
+  assert.match(homes, /id="homes-invite-link"[^>]*@click="openView\('invite'\)"/);
+  assert.match(html, /@click="openView\('invite'\)" class="p-go-2 is-wide mt-2\.5" x-text="t\('shareInviteBtn'\)"/);
+  assert.equal(screen.split('class="p-go ').length - 1, 1, 'one primary action');
+  assert.equal(html.split('inviteQrSvg()"').length - 1, 1, 'the QR is drawn in one place');
+  assert.doesNotMatch(html, /showInviteQr|digitalInvite/);
+  const d = desk({ activeTab: 'invite', $nextTick() {} });
+  deskMethod('backToHomes').call(d);
+  assert.equal(d.activeTab, 'customers');
+});
