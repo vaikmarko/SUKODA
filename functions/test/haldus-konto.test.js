@@ -576,8 +576,8 @@ test('a desk with an old state asks the switch question when the server says the
   } finally { globalThis.confirm = real; }
 });
 
-test('a request that hangs ends after 20 seconds and reads as a lost connection', () => {
-  assert.match(html, /return fetch\(path, \{ signal: AbortSignal\.timeout\(20000\), \.\.\.opts,/);
+test('a request that hangs ends after 45 seconds and reads as a lost connection', () => {
+  assert.match(html, /return fetch\(path, \{ signal: AbortSignal\.timeout\(45000\), \.\.\.opts,/);
   const d = desk();
   assert.equal(d.caughtText(Object.assign(new Error('The operation timed out.'), { name: 'TimeoutError' })), T.netFail.et);
   assert.equal(d.caughtText(new Error('Vali päev')), 'Vali päev');
@@ -591,4 +591,16 @@ test('the billing handlers answer their errors in three languages and switch a p
   assert.match(checkout, /plan\.id !== provider\.plan && req\.body\?\.confirm !== true/);
   assert.ok(checkout.indexOf('core.livePlanSubscription') < checkout.indexOf('checkout.sessions.create'), 'Stripe is asked for a live plan before a payment page opens');
   assert.ok(checkout.indexOf('core.openPlanCheckouts') < checkout.indexOf('checkout.sessions.create'));
+});
+
+test('a no to the switch question sends nothing more and frees the plan buttons', async () => {
+  const sent = [];
+  const real = globalThis.confirm;
+  globalThis.confirm = () => false;
+  try {
+    const need = { ok: false, status: 409, clone() { return this; }, json: async () => ({ code: 'CONFIRM_SWITCH', error: { et: 'x' } }) };
+    const d = desk({ billing: { hasSubscription: false }, billingBusy: '', billingError: '', range: {}, async loadData() {}, async api(path, o) { sent.push(JSON.parse(o.body)); return need; } });
+    await deskMethod('choosePlan').call(d, { id: 'studio', price: 39 });
+    assert.deepEqual([sent, d.billingBusy, d.billingError, d.toasts], [[{ plan: 'studio' }], '', '', []]);
+  } finally { globalThis.confirm = real; }
 });

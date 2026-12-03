@@ -2055,8 +2055,9 @@
             },
 
             api(path, opts = {}) {
-                // A request that hangs ends after 20 seconds, so no button or dialog stays locked on a dead connection
-                return fetch(path, { signal: AbortSignal.timeout(20000), ...opts, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token, ...(opts.headers || {}) } });
+                // A request that hangs ends after 20 seconds, so no button or dialog stays locked on a dead connection.
+                // 45 seconds: a save that sends mail can take a while, and the function itself gives up at 60
+                return fetch(path, { signal: AbortSignal.timeout(45000), ...opts, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token, ...(opts.headers || {}) } });
             },
 
             async loadData(from, to) {
@@ -2561,7 +2562,7 @@
                     v.open = false;
                     this.showToast(v.bookingId ? this.t('visitMoved') : (isPast ? this.t('visitAddedDone') : this.t('visitAdded')));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { v.error = e.message || this.t('saveFailed'); } finally { v.saving = false; }
+                } catch (e) { v.error = this.caughtText(e); } finally { v.saving = false; }
             },
             async completeVisit(b, note, quiet) {
                 if (!b || this.todaySavingId) return;
@@ -3094,7 +3095,7 @@
                         : (hasSchedule ? (this.fmtDateLong(anchor) + ' ' + this.t('atTime') + ' ' + f.time) : '');
                     m.done = { name: f.name, email: f.email, when, inviteUrl: d.inviteUrl || '', welcomeSent: !!d.welcomeSent, missed };
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { m.error = e.message; } finally { m.saving = false; }
+                } catch (e) { m.error = this.caughtText(e); } finally { m.saving = false; }
             },
             openCustomerDetail(c) {
                 this.detail = { open: true, customer: c, inviteUrl: '', editSchedule: false, scheduleForm: {}, contactsForm: JSON.parse(JSON.stringify(c.contacts || [])).map((ct) => ({ _k: this.rowKey(), ...ct })), editContacts: false, notes: c.providerNotes || '', notesDirty: false, saving: false, error: '', editAway: false, awayForm: { from: '', to: '', note: '' }, editFlowers: false, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintAdding: false, maintForm: { name: '', intervalMonths: 6 } };
@@ -3141,7 +3142,7 @@
                     this.detail.editAway = false;
                     this.showToast(this.t('awaySavedN', { n: d.cancelled?.length || 0 }));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.detail.error = e.message; } finally { this.detail.saving = false; }
+                } catch (e) { this.detail.error = this.caughtText(e); } finally { this.detail.saving = false; }
             },
             async removeCustomerAway(p) {
                 if (!confirm(this.t('removeAwayAsk'))) return;
@@ -3151,7 +3152,7 @@
                     const d = await this.okJson(res);
                     this.showToast(this.t('awayRemovedN', { n: d.restored || 0 }));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.detail.error = e.message; } finally { this.detail.saving = false; }
+                } catch (e) { this.detail.error = this.caughtText(e); } finally { this.detail.saving = false; }
             },
             async saveSchedule() {
                 const d = this.detail; if (d.saving) return; d.saving = true; d.error = '';
@@ -3161,7 +3162,7 @@
                     d.editSchedule = false;
                     this.showToast(this.t('scheduleSavedN', { created: r.created?.length || 0, removed: r.removed ? this.t('scheduleRemovedN', { n: r.removed }) : '' }));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { d.error = e.message; } finally { d.saving = false; }
+                } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
             },
             flowersLabel(c) {
                 if (!c?.flowers?.auto) return this.t('flowersNo');
@@ -3256,7 +3257,7 @@
                     const res = await this.api('/api/haldus/invoices/mark', { method: 'POST', body: JSON.stringify({ month, orderId }) });
                     const d = await this.okJson(res, this.t('saveFailed'));
                     if (this.provider && d.invoicedMonths) this.provider.invoicedMonths = d.invoicedMonths;
-                } catch (e) { this.showToast(e.message); }
+                } catch (e) { this.showToast(this.caughtText(e)); }
             },
             downloadInvoiceCsv(block) {
                 if (!block || !Array.isArray(block.homes)) return;
@@ -3476,7 +3477,7 @@
                     d.customer = { ...d.customer, maintenance: r.maintenance };
                     const idx = this.customers.findIndex((c) => c.id === d.customer.id); if (idx >= 0) this.customers[idx] = d.customer;
                     if (body.action === 'done') this.showToast(r.notified ? this.t('rhythmDoneNotified') : this.t('rhythmDone'));
-                } catch (e) { d.error = e.message; } finally { d.saving = false; }
+                } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
             },
             async saveFlowers() {
                 const d = this.detail; if (d.saving) return; d.saving = true; d.error = '';
@@ -3486,7 +3487,7 @@
                     d.editFlowers = false;
                     this.showToast(r.flowers.auto ? this.t('flowersOn', { shop: r.floristName || this.t('floristWord') }) : this.t('flowersOff'));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { d.error = e.message; } finally { d.saving = false; }
+                } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
             },
             async saveContacts() {
                 const d = this.detail; if (d.saving) return; d.saving = true; d.error = '';
@@ -3496,7 +3497,7 @@
                     d.editContacts = false; d.contactsForm = JSON.parse(JSON.stringify(r.customer.contacts || [])).map((ct) => ({ _k: this.rowKey(), ...ct }));
                     this.showToast(this.t('contactsSaved'));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.showToast(e.message); } finally { d.saving = false; }
+                } catch (e) { this.showToast(this.caughtText(e)); } finally { d.saving = false; }
             },
             async saveNotes() {
                 const d = this.detail; if (d.saving) return; d.saving = true;
@@ -3505,7 +3506,7 @@
                     await this.okJson(res);
                     d.notesDirty = false; this.showToast(this.t('notesSaved'));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.showToast(e.message); } finally { d.saving = false; }
+                } catch (e) { this.showToast(this.caughtText(e)); } finally { d.saving = false; }
             },
             async resendPortal() {
                 if (this.detail.sendingLink) return; this.detail.sendingLink = true;
@@ -3514,7 +3515,7 @@
                     const d = await this.okJson(res, this.t('sendFailed'));
                     this.detail.inviteUrl = d.inviteUrl || '';
                     this.showToast(this.t('linkResent', { email: this.detail.customer.email || '' }));
-                } catch (e) { this.showToast(e.message); } finally { this.detail.sendingLink = false; }
+                } catch (e) { this.showToast(this.caughtText(e)); } finally { this.detail.sendingLink = false; }
             },
             async archiveCustomer() {
                 if (!confirm(this.t('endClientAsk', { name: this.detail.customer.name }))) return;
@@ -3524,7 +3525,7 @@
                     await this.okJson(res);
                     d.open = false; this.showToast(this.t('clientEndedToast'));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.showToast(e.message); } finally { d.saving = false; }
+                } catch (e) { this.showToast(this.caughtText(e)); } finally { d.saving = false; }
             },
 
             // ---------- requests ----------
@@ -3569,7 +3570,7 @@
                     if (!res.ok) throw new Error(this.errText(d, this.t('actionFailed')));
                     m.open = false; this.showToast(this.t('confirmedToast'));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { m.error = e.message; } finally { m.saving = false; }
+                } catch (e) { m.error = this.caughtText(e); } finally { m.saving = false; }
             },
             /** The next ten days from tomorrow; an offer for today would give the client no time to answer */
             get proposeDays() {
@@ -3607,7 +3608,7 @@
                     this.showToast(this.t('proposedToast'));
                     this.activeTab = 'requests';
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { m.error = e.message; } finally { m.saving = false; }
+                } catch (e) { m.error = this.caughtText(e); } finally { m.saving = false; }
             },
             replyRequest(r) {
                 this.openMsgModal({

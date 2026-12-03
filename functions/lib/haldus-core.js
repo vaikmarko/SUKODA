@@ -1226,20 +1226,22 @@ function livePlanSubscription(subscriptions) {
   return (subscriptions || []).find((s) => s && s.metadata && s.metadata.kind === 'provider_plan' && PLAN_ACTIVE_STATUSES.includes(s.status)) || null;
 }
 
-/** Open payment pages for a plan: the one for the same plan is used again, the others are closed before a new one opens */
-function openPlanCheckouts(sessions, planId) {
+/** Open payment pages for a plan: the one for the same plan and terms is used again, the others are closed before a new one opens */
+function openPlanCheckouts(sessions, planId, terms) {
   const open = (sessions || []).filter((s) => s && s.status === 'open' && s.metadata && s.metadata.kind === 'provider_plan');
-  const reuse = open.find((s) => s.metadata.plan === planId && s.url) || null;
+  // `terms` is the price and the free month the page was opened with: a page with other terms would charge the wrong thing
+  const reuse = open.find((s) => s.metadata.plan === planId && s.metadata.terms === terms && s.url) || null;
   return { reuse, expire: open.filter((s) => s !== reuse) };
 }
+
+function subscriptionEnded(sub) { return ['canceled', 'incomplete_expired', 'unpaid'].includes(sub && sub.status); }
 
 /**
  * A change on a subscription the provider's row does not point at must not end the plan: a duplicate that is
  * cancelled at Stripe would otherwise put the desk on Free while the real one still bills.
  */
 function subscriptionEndsPlan(provider, sub) {
-  const ended = ['canceled', 'incomplete_expired', 'unpaid'].includes(sub && sub.status);
-  if (!ended) return false;
+  if (!subscriptionEnded(sub)) return false;
   return !provider.planSubscriptionId || provider.planSubscriptionId === sub.id;
 }
 
@@ -2027,6 +2029,7 @@ module.exports = {
   livePlanSubscription,
   openPlanCheckouts,
   subscriptionEndsPlan,
+  subscriptionEnded,
   effectivePlan,
   grantUntil,
   referralReward,

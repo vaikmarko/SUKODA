@@ -2423,9 +2423,15 @@ module.exports = function createHaldus(deps) {
       const provider = await providerBySubscription(sub);
       if (!provider) return;
       const ref = db.collection('providers').doc(provider.id);
-      // The row follows one subscription: news about another one (a duplicate being cancelled) changes nothing
-      if (provider.planSubscriptionId && provider.planSubscriptionId !== sub.id && core.PLAN_ACTIVE_STATUSES.includes(provider.planStatus)) return;
+      // The row follows one subscription: news about another one (a duplicate renewing or ending) changes nothing
+      if (provider.planSubscriptionId && provider.planSubscriptionId !== sub.id && (core.PLAN_ACTIVE_STATUSES.includes(provider.planStatus) || core.subscriptionEnded(sub))) return;
       if (core.subscriptionEndsPlan(provider, sub)) {
+        // A provider who still has another live plan subscription at Stripe (bought twice before 3.12.2026) keeps the
+        // plan and follows that one: no Free, no „plan ended“ mail while a subscription still bills
+        if (provider.stripeCustomerId) {
+          const other = core.livePlanSubscription(((await getStripe().subscriptions.list({ customer: provider.stripeCustomerId, status: 'all', limit: 20 })).data || []).filter((s) => s.id !== sub.id));
+          if (other) { await ref.update({ plan: subscriptionPlanId(other), ...subscriptionFields(other), updatedAt: FieldValue.serverTimestamp() }); return; }
+        }
         await ref.update({ plan: 'free', planStatus: sub.status, planCancelAtPeriodEnd: false, planSubscriptionId: null, updatedAt: FieldValue.serverTimestamp() });
         if (core.PLAN_ACTIVE_STATUSES.includes(provider.planStatus)) {
           try { await sendEmail({ to: providerReplyTo(provider) || provider.email, ...planEndedEmail({ provider }) }); } catch (e) { console.error('plan ended mail failed', e); }
@@ -3523,15 +3529,20 @@ module.exports = function createHaldus(deps) {
       let live = provider.planSubscriptionId && core.PLAN_ACTIVE_STATUSES.includes(provider.planStatus);
       // One paid plan per provider (core.livePlanSubscription): a subscription Stripe already has, but whose webhook
       // has not reached the row yet, is taken over here, so a second payment page never buys a second one
-      if (!live && provider.stripeCustomerId) {
+      const takeOver = async () => {
+        if (!provider.stripeCustomerId) return false;
         const found = core.livePlanSubscription((await stripe.subscriptions.list({ customer: provider.stripeCustomerId, status: 'all', limit: 20 })).data);
-        if (found) {
-          const fields = { plan: subscriptionPlanId(found), ...subscriptionFields(found) };
-          await db.collection('providers').doc(provider.id).update({ ...fields, updatedAt: FieldValue.serverTimestamp() });
-          Object.assign(provider, fields);
-          live = true;
-          if (plan.id === provider.plan) return res.status(200).json({ success: true, active: true, plan: plan.id });
-        }
+        if (!found) return false;
+        const fields = { plan: subscriptionPlanId(found), ...subscriptionFields(found) };
+        await db.collection('providers').doc(provider.id).update({ ...fields, updatedAt: FieldValue.serverTimestamp() });
+        Object.assign(provider, fields);
+        return true;
+      };
+      // `active` tells the desk to say the payment went through; a plan that is past due or ending gets the plain „Salvestatud“
+      const sameAnswer = () => ({ success: true, active: ['active', 'trialing'].includes(provider.planStatus) && !provider.planCancelAtPeriodEnd, plan: plan.id });
+      if (!live && await takeOver()) {
+        live = true;
+        if (plan.id === provider.plan) return res.status(200).json(sameAnswer());
       }
       if (plan.id === 'free') {
         if (!live) return res.status(200).json({ success: true, plan: 'free' });
@@ -3559,10 +3570,16 @@ module.exports = function createHaldus(deps) {
       // A free month already won is not paid twice: the first charge waits until it ends. Stripe wants 48 h ahead at least.
       const grantEnd = core.parseDateStr(core.grantUntil(provider));
       const trialEnd = grantEnd && grantEnd.getTime() - Date.now() > 48 * 3600 * 1000 ? Math.floor(core.addDays(grantEnd, 1).getTime() / 1000) : null;
-      // A payment page for the same plan that is still open is used again; one for another plan is closed first
-      const open = core.openPlanCheckouts((await stripe.checkout.sessions.list({ customer, status: 'open', limit: 20 })).data, plan.id);
+      // A payment page for the same plan and terms that is still open is used again; any other is closed first.
+      // If one cannot be closed it may be the page being paid right now, so no second page opens next to it
+      const terms = `${price.id}|${trialEnd || ''}`;
+      const open = core.openPlanCheckouts((await stripe.checkout.sessions.list({ customer, status: 'open', limit: 20 })).data, plan.id, terms);
       for (const old of open.expire) {
-        try { await stripe.checkout.sessions.expire(old.id); } catch (e) { console.error('plan checkout expire failed', e.message); }
+        try { await stripe.checkout.sessions.expire(old.id); } catch (e) {
+          console.error('plan checkout expire failed', e.message);
+          if (await takeOver() && plan.id === provider.plan) return res.status(200).json(sameAnswer());
+          return res.status(409).json({ error: { et: 'Eelmine makseleht on veel lahti. Proovi minuti pärast uuesti.', en: 'The previous payment page is still open. Try again in a minute.', ru: 'Предыдущая страница оплаты ещё открыта. Попробуйте через минуту.' } });
+        }
       }
       if (open.reuse) return res.status(200).json({ success: true, url: open.reuse.url });
       const session = await stripe.checkout.sessions.create({
@@ -3571,7 +3588,7 @@ module.exports = function createHaldus(deps) {
         allow_promotion_codes: true,
         success_url: `${HALDUS_URL}?tab=account&billing=success`,
         cancel_url: `${HALDUS_URL}?tab=account&billing=cancel`,
-        metadata: { kind: 'provider_plan', providerId: provider.id, plan: plan.id },
+        metadata: { kind: 'provider_plan', providerId: provider.id, plan: plan.id, terms },
         subscription_data: { metadata: { kind: 'provider_plan', providerId: provider.id, plan: plan.id }, ...(trialEnd ? { trial_end: trialEnd } : {}) },
       });
       res.status(200).json({ success: true, url: session.url });

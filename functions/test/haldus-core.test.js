@@ -1151,10 +1151,10 @@ test('one paid plan per provider: checkout takes over a live subscription and re
   assert.equal(core.livePlanSubscription([plan('a', 'past_due')]).id, 'a');
   assert.equal(core.livePlanSubscription([plan('a', 'canceled'), plan('b', 'incomplete'), plan('c', 'active', 'other')]), null);
   assert.equal(core.livePlanSubscription(undefined), null);
-  const page = (id, planId, status = 'open', kind = 'provider_plan') => ({ id, status, url: 'https://pay/' + id, metadata: { kind, plan: planId } });
-  const open = core.openPlanCheckouts([page('s1', 'studio'), page('s2', 'pro'), page('s3', 'pro', 'complete'), page('s4', 'pro', 'open', 'gift')], 'pro');
+  const page = (id, planId, status = 'open', kind = 'provider_plan', terms = 't') => ({ id, status, url: 'https://pay/' + id, metadata: { kind, plan: planId, terms } });
+  const open = core.openPlanCheckouts([page('s1', 'studio'), page('s2', 'pro'), page('s3', 'pro', 'complete'), page('s4', 'pro', 'open', 'gift'), page('s5', 'pro', 'open', 'provider_plan', 'old')], 'pro', 't');
   assert.equal(open.reuse.id, 's2');
-  assert.deepEqual(open.expire.map((s) => s.id), ['s1']);
+  assert.deepEqual(open.expire.map((s) => s.id), ['s1', 's5'], 'a page opened with other terms is closed, not reused');
   assert.deepEqual(core.openPlanCheckouts([], 'pro'), { reuse: null, expire: [] });
 });
 
