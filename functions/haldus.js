@@ -1487,7 +1487,13 @@ module.exports = function createHaldus(deps) {
     const occurrences = core.generateOccurrences(schedule, from, to);
     if (occurrences.length === 0) return { created: [], skipped: [] };
 
-    const existingSnap = await db.collection('bookings').where('orderId', '==', orderId).get();
+    // Only visits that can still block a date in from..to; the home's older history cannot (core.scheduleReadFrom).
+    // No upper bound: a visit moved past `to` still holds the date it was generated for.
+    const readFrom = new Date(tallinnLocalDateTimeToISOString(core.scheduleReadFrom(from, SCHEDULE_HORIZON_DAYS), '00:00'));
+    const existingSnap = await db.collection('bookings')
+      .where('orderId', '==', orderId)
+      .where('scheduledAt', '>=', Timestamp.fromDate(readFrom))
+      .get();
     const have = new Set();
     for (const d of existingSnap.docs) {
       const b = d.data();
@@ -6443,12 +6449,18 @@ module.exports = function createHaldus(deps) {
   }
 
   const generateScheduledVisits = functions
-    .runWith({ secrets: SECRETS }).region('europe-west1')
+    // 540 s is the 1st-gen maximum: the loop grows with the number of homes, and the default 60 s would cut it and the digest after it.
+    .runWith({ secrets: SECRETS, timeoutSeconds: 540 }).region('europe-west1')
     .pubsub.schedule('0 7 * * *')
     .timeZone('Europe/Tallinn')
     .onRun(async () => {
-      const snap = await db.collection('orders').where('schedule.active', '==', true).get();
       const providerCache = {};
+      // The push counts today's visits and the loop adds visits from tomorrow on, so they run side by side:
+      // a slow loop cannot hold back the 07:00 push, and a hung push endpoint cannot hold back the loop.
+      // Started before the homes are read, it does not widen the gap between reading a home and syncing it.
+      const morning = sendMorningPushes(providerCache)
+        .catch((e) => console.error('generateScheduledVisits: morning push failed', e));
+      const snap = await db.collection('orders').where('schedule.active', '==', true).get();
       const digest = {}; // providerId → skipped[]
       if (snap.empty) console.log('generateScheduledVisits: nothing to do');
       for (const doc of snap.docs) {
@@ -6480,11 +6492,7 @@ module.exports = function createHaldus(deps) {
         await sendEmail({ to: providerReplyTo(provider) || provider.email, ...providerDigestEmail({ provider, skipped: fresh }) });
         await db.collection('providers').doc(providerId).update({ holidayNoticesSent: [...seen, ...fresh.map((s) => s.date)].slice(-50) });
       }
-      try {
-        await sendMorningPushes(providerCache);
-      } catch (e) {
-        console.error('generateScheduledVisits: morning push failed', e);
-      }
+      await morning;
       return null;
     });
 

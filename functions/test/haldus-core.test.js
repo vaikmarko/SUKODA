@@ -255,6 +255,28 @@ test('occurrences: inactive schedule, inverted window and dates before the ancho
   assert.deepEqual(core.generateOccurrences(s, '2026-08-01', '2026-08-31'), [], 'nothing before the anchor');
 });
 
+test('scheduleReadFrom goes back one horizon from the first date the sync may create', () => {
+  assert.equal(core.scheduleReadFrom('2026-12-04', 45), '2026-10-20');
+  assert.equal(core.scheduleReadFrom('2027-01-10', 45), '2026-11-26', 'across the year end');
+  assert.equal(core.scheduleReadFrom('2028-04-14', 45), '2028-02-29', 'leap day');
+  assert.equal(core.scheduleReadFrom('2026-02-30', 45), null);
+  assert.equal(core.scheduleReadFrom('2026-12-04'), null, 'no horizon, no window');
+});
+
+test('a generated visit moved as early as allowed stays in the read window of every later sync', () => {
+  const H = 45;
+  const day = (s, n) => core.toDateStr(core.addDays(core.parseDateStr(s), n));
+  for (const created of ['2026-12-03', '2027-03-28', '2028-02-15']) {
+    // The sync on `created` makes dates up to created + H; that farthest visit is moved to `created` itself.
+    const date = day(created, H);
+    // Every later sync whose window (tomorrow .. today + H) holds `date` must still read the moved visit.
+    for (let k = 1; k <= H; k += 1) {
+      const today = day(date, -k);
+      assert.ok(created >= core.scheduleReadFrom(day(today, 1), H), `${date} seen from ${today}`);
+    }
+  }
+});
+
 test('nthWeekdayOfMonth falls back to the last such weekday when the month has no 5th', () => {
   // 5th Tuesday of September 2026 does not exist (Tuesdays: 1, 8, 15, 22, 29 — it does) → use October: Tuesdays 6, 13, 20, 27
   assert.equal(core.toDateStr(core.nthWeekdayOfMonth(2026, 9, 2, 5)), '2026-10-27');
@@ -309,6 +331,29 @@ test('07:00 cron sends morning push to the provider and does not put a door code
   assert.match(job, /sendMorningPushes\(providerCache\)/);
   assert.match(job, /audience: 'provider'/);
   assert.doesNotMatch(job, /access|uksekood|homeProfile/i);
+});
+
+// The cron's reads and order need Firestore, so the source shape is pinned here and the run is /verify's.
+test('07:00 cron reads only visits that can still block a date and does not make the push wait for the loop', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '../haldus.js'), 'utf8');
+  const cut = (from, to) => {
+    const a = src.indexOf(from);
+    const b = src.indexOf(to, a);
+    assert.ok(a > 0 && b > a, `${from} … ${to}`);
+    return src.slice(a, b);
+  };
+  const sync = cut('async function syncSchedule', 'async function rescheduleVisit');
+  assert.match(sync, /core\.scheduleReadFrom\(from, SCHEDULE_HORIZON_DAYS\)/);
+  assert.match(sync, /\.where\('orderId', '==', orderId\)\s*\.where\('scheduledAt', '>=',/);
+  assert.doesNotMatch(sync, /\.where\('orderId', '==', orderId\)\.get\(\)/, 'the whole history of the home');
+  assert.doesNotMatch(sync, /'scheduledAt', '<'/, 'a visit moved past the window still holds its date');
+  const cron = cut('const generateScheduledVisits = functions', 'const sendFlowerOrdersJob');
+  assert.match(cron, /timeoutSeconds: 540/);
+  const push = cron.indexOf('sendMorningPushes(providerCache)');
+  assert.ok(push > 0 && push < cron.indexOf("db.collection('orders')"), 'the push starts before the homes are read');
+  assert.ok(cron.indexOf('await morning') > cron.indexOf('for (const [providerId, skipped] of Object.entries(digest))'), 'the push is awaited only after the digest');
 });
 
 // ------------------------------------------------------------
