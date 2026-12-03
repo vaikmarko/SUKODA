@@ -12,7 +12,7 @@ $ARGUMENTS
 
 ## Step 0: Authority
 
-Read `assets/css/main.css` (`@theme` tokens, `.p-h`, `.eyebrow`, `.p-btn*`, `.p-cta`, `.p-have`) and `.cursor/rules/portal-html.mdc`. Note the last commit of `main.css`:
+Read `assets/css/main.css` (`@theme` tokens, `.p-h`, `.eyebrow`, `.p-go`, `.p-go-2`, `.p-link`, `.p-row`, `.p-have`), `.cursor/rules/portal-html.mdc` ("One look", "Words", "Dates") and the approved design in `docs/disain/`. Note the last commit of `main.css`:
 
 ```bash
 cd "$(git rev-parse --show-toplevel)" && git log --format='%h %ai' -1 -- assets/css/main.css
@@ -47,7 +47,7 @@ Open each portal page with the demo account (`/minu`, `/haldus`, `/lunasta`). Fo
 - What is the **first** thing the eye lands on? Is it the next thing the person must do?
 - Count numbers on screen that the person does not act on (counters, stats). Each one is a finding.
 - Find sentences that explain the product instead of telling the person what to do. Each one is a finding.
-- Is there more than one `.p-btn` per card?
+- Is there more than one `.p-go` per screen or sheet? Does the same action carry another word than the words table in `portal-html.mdc`?
 - Tables on the resident side? Cards on the desk where a table would scan better?
 - Menus that contain descriptions instead of names?
 

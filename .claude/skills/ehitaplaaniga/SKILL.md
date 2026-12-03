@@ -119,7 +119,7 @@ While building:
   logic gets a regression test;
 - handlers follow `.cursor/rules/functions.mdc`: auth first, every query scoped to the caller,
   integer cents, idempotent where the UI can double-submit, dates through the core helpers;
-- screens follow `.cursor/rules/portal-html.mdc`: tokens and the three voices only; new strings go
+- screens follow `.cursor/rules/portal-html.mdc`: the "One look" classes, tokens and "Words" only; new strings go
   into `T` in et, en and ru; when you touch a screen, migrate its ternaries to `T` in the same change;
 - Estonian strings go through `/kirjuta`;
 - nothing is deployed here and Firestore rules are not touched.

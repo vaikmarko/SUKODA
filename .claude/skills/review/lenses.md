@@ -94,17 +94,19 @@ Check the diff against `portal-html.mdc` and the plan's "Standard":
   is a finding); nothing to hunt for (the two key journeys in at most 4 taps, no back button); calm
   (at most 3 font sizes and 2 text colours besides black); it removes a chore (the "no longer has to"
   sentence can be written); it just works (no technical error on screen, nothing typed is lost).
-- **Three voices only:** `.p-h`, `.eyebrow`, `.p-btn` / `.p-btn-2` / `.p-btn-sm` / `.p-cta`; one
-  primary button per card; tokens only, no raw hex, no `text-[Npx]`.
+- **One look** (`portal-html.mdc`, from the approved `docs/disain/`): `.p-go` / `.p-go-2` / `.p-link` /
+  `.p-row` / `.p-back`, titles `.p-home-title` / `.p-sub-title` / `.p-h`, labels `.eyebrow`; one `.p-go`
+  per screen or sheet; the same action carries the word in the words table; no retired class
+  (`npm run lint:ui`); tokens only, no raw hex, no `text-[Npx]`.
 - **Density:** no counters or stats for the resident, no marketing copy inside `/minu`, `/haldus`,
   `/lunasta`; an empty state is one sentence and one action; cards for the resident, tables only on
   the desk.
-- **Three languages:** every user-visible string on the resident side (placeholders, `aria-label`,
+- **Three languages:** every user-visible string in both apps (placeholders, `aria-label`,
   `title`, empty states, error toasts included) exists in et, en and ru through `T` and `t()`; no new
   inline ternary; a touched screen has its ternaries migrated. Backend text objects are
   `{ et, en, ru }` picked with `pick(obj, lang)`.
 - **Voice:** Estonian sina-form (check against `.claude/skills/kirjuta/SKILL.md`), English plain,
-  Russian «вы»; no exclamation marks, no emoji; dates with the year, `HH:MM`, `229 €`.
+  Russian «вы»; no exclamation marks, no emoji; dates as in `portal-html.mdc` "Dates", `HH:MM`, `229 €`.
 - **Communication happens in the app:** a reply, a status or a reschedule lives on the card in the
   portal; e-mail and push only say there is something new and link to the card.
 - **Accessibility and states:** dialogs with `role="dialog"`, `aria-modal`, Escape and focus return;

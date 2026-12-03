@@ -1,6 +1,6 @@
 ---
 description: Portal and landing pages (Alpine + Tailwind v4) — design voice, tokens, ET/EN/RU parity, copy rules, information density
-globs: *.html,assets/css/*.css,assets/js/*.js
+globs: *.html,assets/css/*.css,assets/js/*.js,assets/js/minu/*.js,public/*.html,public/app-shell.css
 alwaysApply: false
 ---
 
@@ -21,16 +21,73 @@ SUKODA must be a simple, logical, beautiful, modern app that makes a resident an
 
 Before deploying any screen ask: can it be simpler without losing anything needed? Would a cleaner in another country understand it without a manual? Could Cristelle use it with gloves on in a stairwell? Three yeses or it is not done. Reference points are Apple Wallet and the Airbnb host app — then do less.
 
-## Voice (why yesterday's fixes were needed)
+## One look: the approved design
 
-The portal was rebuilt on 21.09 because pages had drifted: five different eyebrow sizes, a stat counter here, a marketing sentence there, a table where a card belonged. These rules keep it from drifting back.
+How the app looks is decided in `docs/disain/` (approved 23.11.2026; the canvas wins over the folder). This section turns it into classes. It covers the app: `minu.html` and `assets/js/minu/*`, `haldus.html`, `lunasta.html`, `public/app.html`, `public/too.html`. The web pages (`index.html`, `koduomanikule.html`, `kaart.html`) keep their own web voice.
 
-Three voices only, per `main.css`:
-1. **Section title** — `.p-h` (serif, black). Optional number `.p-num`.
-2. **Label** — `.eyebrow` (11px caps, muted). Never hand-write `text-[10px] uppercase tracking-[0.1Nem]` again; use the class.
-3. **Action** — `.p-btn` (primary, one per card), `.p-btn-2` (secondary), `.p-btn-sm` (inline), `.p-cta` (inside a clickable catalogue card).
+**Screens.** A main screen (a dock target) has a big serif title and the dock, no back link. A sub-screen has `.p-back` top left naming the screen it returns to („‹ Konto“, never „Tagasi“), a `.p-sub-title` and no dock. A form with more than one field is a sub-screen, never a block that opens in place. Its primary button ends the form; it is not pinned to the bottom, where the iOS keyboard covers it.
 
-Body text: `text-sm` (14px) for content, `text-xs` (12px) for meta. Serif headings: `font-serif text-lg | text-xl | text-2xl | text-3xl`. Nothing else. No `text-[13px]`, no `font-medium` sprinkled on body text to "make it pop".
+| Role | Class | Look |
+|---|---|---|
+| Primary action, one per screen or sheet | `.p-go`, `.is-wide` at the end of a form | black, 56 px, radius 16, 16 px semibold |
+| Secondary action | `.p-go-2`, `.is-wide` | white, `line-strong` border, 48 px, radius 14, 15 px |
+| Two actions side by side | `.p-go.is-sm` first, `.p-go-2.is-sm` second (design `Soovid`) | both at least 48 px, radius 14, 15 px; a long label wraps inside |
+| Quiet action („Ei saanud sisse“, „Saada uus kood“) | `.p-link` | black, underlined, 15 px, 44 px tall |
+| Link inside a sentence | `.p-text-link` | underlined, no minimum height |
+| Back | `.p-back` | 15 px with a chevron, top left |
+| Anything to open or set: menus, Konto, clients, services | `.p-rows` > `.p-row` with `.p-row-name`, `.p-row-meta`, `.p-row-side`, `.p-chev` | white card, radius 20; name 16 px, meta 14 px muted, value 15 px muted |
+| A choice | `.p-seg`, `.p-day`, `.p-chip`, `.p-switch`, an `accent-black` checkbox | the chosen one is filled black |
+| Text input | `.p-field`, `.p-area`, labelled with `.eyebrow` | boxed, 52 px, radius 14 |
+| Icon-only button (close, account) | `.p-icon-btn` | 44 px cream circle, `aria-label` in three languages |
+| Dock, both apps | `.p-dock` > `.p-dock-btn`, page padding `.p-has-dock` | cream, the active one black |
+| Titles and labels | `.p-home-title` on a main screen, `.p-sub-title` on a sub-screen, `.p-h` for a section, `.eyebrow` for a label | |
+| Logo | `.w-logo` | |
+
+1. No caps on a button or a link. Caps belong to `.eyebrow` and the dock label.
+2. One `.p-go` per screen or sheet. Everything else is `.p-go-2`, `.p-link` or a row.
+3. A row's side value wraps inside the row and shares it with the name, so neither is cut off. (The design's `.r` does not wrap; Russian needs it.)
+4. A switch that belongs to a row sits on its right. A tick sits on its own line under the name, at the row's text size.
+5. A dialog (sheet) holds one short task: a title, at most one field, then the action and „Loobu“. A form with more fields is a sub-screen.
+6. Retired and counted by `npm run lint:ui` (the count may only fall, then the class is deleted): `.p-btn`, `.p-btn-2`, `.p-btn-sm`, `.p-cta`, `.h-link`, `.h-link-accent`, `.h-wish-btn`, `.p-sheet-btn`, `.h-dock`, `.h-dock-btn`, `.h-has-dock`, `.h-account` (now `.p-icon-btn`), `.h-label`, `.h-input`, `.h-select`, hand-rolled links (`underline underline-offset-4`), hand-set logos (`tracking-[0.08em]`), 40 px icon buttons (`w-10 h-10`).
+
+## Words: one word per action, in both apps
+
+| Action | et | en | ru |
+|---|---|---|---|
+| Save a form | Salvesta | Save | Сохранить |
+| While saving | Salvestan… | Saving… | Сохранение… |
+| The toast after any save | Salvestatud | Saved | Сохранено |
+| Leave without saving | Loobu | Cancel | Отмена |
+| Close something read-only | Sulge | Close | Закрыть |
+| Finish a step | Valmis | Done | Готово |
+| The provider confirms a wish | Kinnita | Confirm | Подтвердить |
+| The resident accepts a suggested time | Sobib | That works | Подходит |
+| Suggest another time | Paku teist aega | Suggest another time | Предложить другое время |
+| Edit | Muuda | Edit | Изменить |
+| Add | Lisa <noun> | Add <noun> | Добавить <noun> |
+| Remove from a list | Eemalda | Remove | Удалить |
+| Delete for good | Kustuta | Delete | Удалить |
+| Cancel a visit or an order | Tühista; its dialog „Tühista visiit“ | Cancel; its dialog „Cancel visit“ | Отменить; its dialog «Отменить визит» |
+| Send | Saada | Send | Отправить |
+| Copy a link | Kopeeri | Copy | Копировать |
+
+1. A button is a verb and at most one noun. The title says what is saved: „Salvesta“, never „Salvesta tööaeg ja teenused“.
+2. „Tühista“ only cancels a visit or an order. A dialog is left with „Loobu“ and its own action names the object („Tühista visiit“), so no dialog offers two buttons with the same word.
+3. A busy button says its own verb in progress („Salvestan…“, „Kustutan…“, „Märgin…“), never „…“ alone, and keeps its width.
+4. An error says what failed and what to do next („Salvestamine ei õnnestunud. Proovi uuesti.“). Never `e.message`: a lost connection says „Ühendust ei ole. Kontrolli võrku ja proovi uuesti.“ (`netFail`, in both apps).
+5. `functions/test/ui-words.test.js` keeps these words the same in the desk and the resident app and in all three languages.
+
+## Dates
+
+- Upcoming (visits, wishes, offers): „Täna 10:00“, „Homme 10:00“, then „R 11. detsember 14:00“; the year only when it is not this year. A range: „10:00–13:00“.
+- Records (history, documents, the month statement): „14. märts 2026“.
+- Times `HH:MM`, money `229 €` in every language.
+- Both forms come from `SUKODA_TIME` (`assets/js/main.js`), never from a page's own `toLocaleDateString` options.
+
+## Language switch
+
+- A language is always named in itself: Eesti, English, Русский.
+- Entry screens (Sisene, Kood, lunasta, the app shells) have one language control that shows the current language and opens the three. Inside the app the language is the Konto row „Keel · Eesti ›“, which opens the three as rows.
 
 ## Tokens only
 
@@ -45,12 +102,12 @@ Body text: `text-sm` (14px) for content, `text-xs` (12px) for meta. Serif headin
 - Every sentence answers "mida ma nüüd teen?" or "mis juhtub järgmisena?". If it answers neither, remove it.
 - Empty state = one sentence + one action. Not an illustration, not a paragraph.
 - Cards, not tables, for the resident. Tables only on the desk (`haldus.html`) where the provider scans many rows.
-- One primary `.p-btn` per card. Secondary actions are `.p-btn-2` or a text link.
+- One `.p-go` per screen or sheet. Secondary actions are `.p-go-2`, `.p-link` or a row.
 - Static catalogue text does not go into menus. A menu item is a name and, at most, one short line.
 
 ## Three languages: et · en · ru
 
-Residents speak Estonian, English and Russian. Every user-visible string on the resident side (`minu.html`, `lunasta.html`, `index.html`) exists in all three. The desk (`haldus.html`) is et + en now, ru when a provider needs it.
+Residents speak Estonian, English and Russian. Every user-visible string on the resident side (`minu.html`, `lunasta.html`, `index.html`) and on the desk (`haldus.html`, Russian in `assets/js/haldus-ru.js`) exists in all three.
 
 **The inline ternary does not scale to three languages.** 589 `lang === 'et' ? … : …` exist today; they are frozen (the lint counts them per file and the count may only fall). New strings go through a per-page dictionary:
 
@@ -77,7 +134,7 @@ t(key, vars) { const s = (this.T[key] || {})[this.lang] || (this.T[key] || {}).e
 - When a sprint touches a screen, migrate that screen's ternaries to `T` in the same change — no separate "i18n sprint".
 - Language switch: `lang` in `x-data`, persisted in `localStorage.sukoda_lang`, values `et | en | ru`. The switcher shows three options. The backend stores the resident's choice on the order (`order.lang`) so e-mails and push arrive in the same language as the screen.
 - Placeholders, `aria-label`, `title`, button text, empty states and error toasts are user-visible strings.
-- Voice: Estonian sina-form; English plain, no marketing; Russian «вы» form, neutral, no diminutives. No exclamation marks, no emoji in any language. Dates with the year (`12.03.2026`), times `HH:MM`, money `229 €` in every language.
+- Voice: Estonian sina-form; English plain, no marketing; Russian «вы» form, neutral, no diminutives. No exclamation marks, no emoji in any language. Dates, times and money as in "Dates" above.
 - Never show `err.message` from `fetch` raw. Backend errors come as `{ error: { et, en, ru } }` or a code the page maps through `T` (see `functions.mdc`). Legacy handlers that still return a single Estonian string are shown as-is until that handler is touched.
 
 ## Communication happens in the app
@@ -89,14 +146,14 @@ A message thread, a request status, a reschedule — the content lives on the ca
 - Dialogs: `role="dialog"`, `aria-modal="true"`, labelled title, Escape closes, focus returns to the trigger.
 - Icon-only buttons have `aria-label` (all three languages).
 - Every async action has a disabled/loading state (`:disabled="saving"`) and a failure path the user can act on. "Midagi läks valesti" alone is forbidden — say what to do next.
-- Touch targets ≥ 44px on the portal; `.p-btn` is 44px by design.
+- Touch targets ≥ 44px: every control class in "One look" is at least 44px, `.p-switch` through an invisible hit area. The one exception is `.p-text-link` inside a sentence.
 
 ## Alpine conventions
 
 - One `x-data` per page (`portal()` / `desk()`), state in that object; no globals.
 - API calls through one helper (`api(path, body)`) that attaches the session token and normalises errors.
 - Show the page only after the first load resolves (`x-cloak` + `loaded` flag). No flash of empty tabs — the 21.09 "5 seconds before content" complaint came from this.
-- Dates and money through the shared helpers in the page, not inline `toLocaleDateString` with ad-hoc options.
+- Dates and money through `SUKODA_TIME` and the page's shared helpers, not inline `toLocaleDateString` with ad-hoc options.
 
 ## Pattern rule
 

@@ -81,8 +81,8 @@ goes through `/ehitaplaaniga`.
 1. **Brief:** who and in what moment, the job in order, what the platform does by itself, the states
    every variant covers (first time, waiting, something arrives, a failure, return mid-way, offline),
    real-shaped sample data in the three languages with long names, and the constraints from
-   `.cursor/rules/portal-html.mdc`: the six points of the standard, three voices (`.p-h`, `.eyebrow`,
-   `.p-btn`), tokens from `assets/css/main.css` only, one primary action per card, no counters or
+   `.cursor/rules/portal-html.mdc`: the six points of the standard, the approved design's classes (`.p-go`,
+   `.p-go-2`, `.p-link`, `.p-row`, titles and `.eyebrow`), tokens from `assets/css/main.css` only, one `.p-go` per screen or sheet, no counters or
    marketing copy in the portal, at most 4 taps for the two key journeys. Then N variants, each on a
    named different principle. When rethinking an existing screen, the variant-makers do not see its
    code.

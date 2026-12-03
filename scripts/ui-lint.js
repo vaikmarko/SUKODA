@@ -17,6 +17,14 @@
  *   ternary    inline lang === 'et' ? … : … — binary, cannot carry ru; new strings use T + t() (ratchet)
  *   etOnlyCore { et: '…' } without en: in functions/lib/haldus-core.js (hard zero)
  *   noRuCore   et: '…', en: '…' without ru: in haldus-core.js — two languages where three are needed (ratchet)
+ *
+ * The app's one look (portal-html.mdc "One look"), counted inside class values only, so a stylesheet,
+ * a comment or the class's own definition never counts:
+ *   oldControl retired buttons, links, docks and the account circle (.p-btn*, .h-link*, .p-sheet-btn …)
+ *   oldField   the desk's underlined fields (.h-label, .h-input, .h-select) instead of .p-field + .eyebrow
+ *   handLink   a hand-rolled underlined link instead of .p-link / .p-text-link
+ *   handLogo   a hand-set serif logo instead of .w-logo
+ *   smallIcon  a 40 px icon button (w-10 h-10); touch targets are 44 px
  */
 const fs = require('fs');
 const path = require('path');
@@ -25,6 +33,10 @@ const ROOT = path.join(__dirname, '..');
 const BASELINE = path.join(__dirname, 'ui-lint.baseline.json');
 const PAGES = ['index.html', 'koduomanikule.html', 'minu.html', 'haldus.html', 'lunasta.html', 'kaart.html', 'admin.html'];
 const CORE = 'functions/lib/haldus-core.js';
+// The app: the resident app (half of it is markup in assets/js/minu/*.js), the desk, the redeem page and the store shells.
+// kaart.html and 404.html are web pages, but they borrow the retired buttons, so the classes cannot be deleted before them.
+const APP = ['minu.html', 'haldus.html', 'lunasta.html', 'public/app.html', 'public/too.html', 'kaart.html', '404.html',
+  ...fs.readdirSync(path.join(ROOT, 'assets/js/minu')).filter((f) => f.endsWith('.js')).map((f) => `assets/js/minu/${f}`)];
 
 const CHECKS = {
   hex: { files: PAGES, re: /#[0-9A-Fa-f]{6}\b/g, hint: 'use a token from assets/css/main.css (border-line, border-line-strong, text-muted-light)' },
@@ -34,6 +46,11 @@ const CHECKS = {
   ternary: { files: PAGES, re: /lang === 'et' \?/g, hint: "new strings go through T = { key: { et, en, ru } } and t('key') — see portal-html.mdc" },
   etOnlyCore: { files: [CORE], re: /\{\s*et:\s*'[^']*'\s*\}/g, hint: 'add en: next to et:' },
   noRuCore: { files: [CORE], re: /et:\s*'[^']*',\s*en:\s*'[^']*'(?!,\s*ru:)/g, hint: 'add ru: next to en: — three languages on the resident side' },
+  oldControl: { files: APP, classes: true, re: /(?<![\w-])(?:p-btn-2|p-btn-sm|p-btn-wrap|p-btn|p-cta|h-link-accent|h-link|h-wish-btn|p-sheet-btn|h-dock-btn|h-has-dock|h-dock|h-account)(?![\w-])/g, hint: 'use .p-go, .p-go-2, .p-link, .p-dock or .p-icon-btn (portal-html.mdc "One look")' },
+  oldField: { files: APP, classes: true, re: /(?<![\w-])(?:h-label|h-input|h-select)(?![\w-])/g, hint: 'use .p-field or .p-area with an .eyebrow label' },
+  handLink: { files: APP, classes: true, re: /\bunderline underline-offset-4\b/g, hint: 'use .p-link for an action or .p-text-link inside a sentence' },
+  handLogo: { files: APP, classes: true, re: /tracking-\[0\.08em\]/g, hint: 'use .w-logo' },
+  smallIcon: { files: APP, re: /<button\b[^>]*\bw-10 h-10\b/g, hint: 'icon buttons are 44 px: .p-icon-btn' },
 };
 
 function read(rel) {
@@ -43,6 +60,15 @@ function read(rel) {
 
 function lineOf(text, index) {
   return text.slice(0, index).split('\n').length;
+}
+
+/** Every class value with its offset: class="…", :class="…" and x-bind:class="…", also inside JS template strings */
+function classValues(text) {
+  const out = [];
+  const re = /(?:^|[^\w:-])(?:x-bind:class|:class|class)="([^"]*)"/g;
+  let m;
+  while ((m = re.exec(text))) out.push({ value: m[1], index: m.index + m[0].length - m[1].length - 1 });
+  return out;
 }
 
 /** → { check: { file: count } }, plus matches[check][file] = ['file:line  snippet', …] */
@@ -59,9 +85,12 @@ function run() {
       let m;
       let n = 0;
       const list = [];
-      while ((m = re.exec(text))) {
-        n++;
-        list.push(`${rel}:${lineOf(text, m.index)}  ${m[0].slice(0, 70)}`);
+      for (const span of check.classes ? classValues(text) : [{ value: text, index: 0 }]) {
+        re.lastIndex = 0;
+        while ((m = re.exec(span.value))) {
+          n++;
+          list.push(`${rel}:${lineOf(text, span.index + m.index)}  ${m[0].slice(0, 70)}`);
+        }
       }
       if (n) { counts[name][rel] = n; matches[name][rel] = list; }
     }
@@ -120,4 +149,5 @@ function main() {
   console.log('ui-lint: ok');
 }
 
-main();
+if (require.main === module) main();
+module.exports = { run, CHECKS };

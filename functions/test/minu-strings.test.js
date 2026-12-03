@@ -169,8 +169,67 @@ test('desk errText shows the server sentence in the desk language, else the fall
   assert.equal(errText.call(desk('et'), { error: 'Kood on vale. Proovi uuesti.' }, 'fb'), 'Kood on vale. Proovi uuesti.');
   assert.equal(errText.call(desk('ru'), { error: { et: 'a', en: 'b', ru: 'в' } }, 'fb'), 'в');
   assert.equal(errText.call(desk('en'), {}, 'fb'), 'fb');
+  // The server's English defaults (functions/haldus.js, lib/config.js) never reach an Estonian or Russian reader
+  assert.equal(errText.call(desk('et'), { error: 'Server error' }, 'fb'), 'fb');
+  assert.equal(errText.call(desk('ru'), { error: 'Too many requests. Please try again later.' }, 'fb'), 'fb');
   // Every caller hands over the whole response body, never body.error (the account deletion bug)
   assert.doesNotMatch(html, /errText\([^,)]*\.error\b/);
+});
+
+/** A desk method as the page defines it, built in this realm so that `instanceof TypeError` sees the same TypeError */
+function deskMethod(html, name) {
+  const m = html.match(new RegExp('^ {12}(async )?' + name + '\\(([\\w, ]*)\\) \\{\\n([\\s\\S]*?)\\n {12}\\},', 'm'));
+  assert.ok(m, name + ' not found');
+  const Fn = m[1] ? (async () => {}).constructor : Function;
+  return new Fn(...m[2].split(',').map((s) => s.trim()).filter(Boolean), m[3]);
+}
+
+test('desk caughtText: a lost connection is netFail, a server sentence stays, an empty error is saveFailed', () => {
+  const caughtText = deskMethod(read('haldus.html'), 'caughtText');
+  const desk = { t: (k) => `t:${k}` };
+  assert.equal(caughtText.call(desk, new TypeError('Load failed')), 't:netFail');
+  assert.equal(caughtText.call(desk, new Error('Server sentence')), 'Server sentence');
+  assert.equal(caughtText.call(desk, new Error('')), 't:saveFailed');
+});
+
+test('the desk switch „Võtan uusi kliente“ turns back and says why when the save fails', async () => {
+  const html = read('haldus.html');
+  assert.match(html, /class="p-switch"[^>]*@click="toggleNewClients\(\)"/);
+  const toggle = deskMethod(html, 'toggleNewClients');
+  const desk = (fail) => ({
+    availForm: { openForNewClients: true }, availError: '', toasts: [],
+    showToast(s) { this.toasts.push(s); },
+    async saveAvailability() { if (fail) this.availError = 'net'; },
+  });
+  const failed = desk(true);
+  await toggle.call(failed);
+  assert.equal(failed.availForm.openForNewClients, true);
+  assert.deepEqual(failed.toasts, ['net']);
+  assert.equal(failed.availError, '', 'the working time screen shows no stale error later');
+  const saved = desk(false);
+  await toggle.call(saved);
+  assert.equal(saved.availForm.openForNewClients, false);
+});
+
+test('the desk „Saada uus kood“ waits the minute the server needs and clears the old code', async (t) => {
+  // Within a minute functions/haldus.js delete-code answers „sent“ without sending, so a press then would mislead
+  const html = read('haldus.html');
+  assert.match(html, /:disabled="!!del\.busy \|\| del\.wait" @click="askDeleteCode\(\)"/);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: true, json: async () => ({ sent: true, email: 'resident@example.test' }) });
+  try {
+    const desk = { token: 'x', del: { step: 'code', code: '123456', email: '', busy: '', error: '', wait: false }, t: (k) => k };
+    await deskMethod(html, 'askDeleteCode').call(desk);
+    assert.equal(desk.del.code, '');
+    assert.equal(desk.del.wait, true);
+    t.mock.timers.tick(59999);
+    assert.equal(desk.del.wait, true);
+    t.mock.timers.tick(1);
+    assert.equal(desk.del.wait, false);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
 });
 
 test('the desk follows the server at the home limit', () => {

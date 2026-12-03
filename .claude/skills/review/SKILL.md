@@ -41,7 +41,7 @@ Nothing else about intent reaches them.
 | Syntax | `npm run check:syntax` | 🚨 |
 | Tests | `npm test` | a failure 🚨 |
 | Baseline | `git diff origin/main -- scripts/ui-lint.baseline.json` shows a count that rose | 🚨, the baseline only tightens |
-| Three languages | a new `T` key or `{ et, en }` object without all of `et`, `en`, `ru` on the resident side | ⚠️ |
+| Three languages | a new `T` key or `{ et, en }` object without all of `et`, `en`, `ru` in either app | ⚠️ |
 | Secrets | grep the added lines for keys, tokens, Stripe ids, `.env` values | 🚨 |
 | Raw errors | grep the added lines for `err.message` shown on screen or returned to the client | ⚠️ |
 | Date strings | grep the added lines for `new Date(` on a `YYYY-MM-DD` string | ⚠️ (`functions.mdc` § Scheduling) |

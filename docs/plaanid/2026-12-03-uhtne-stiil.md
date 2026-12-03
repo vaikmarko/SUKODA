@@ -1,0 +1,249 @@
+# Üks välimus kogu äpis: igal ekraanil samad nupud, lingid, read ja sõnad
+
+## TL;DR
+🎯 Elanik ja koduhoidja näevad igal ekraanil sama nuppu, sama linki, sama menüürida ja sama tegevuse jaoks alati sama sõna.
+Selle pärast ei pea elanik ega koduhoidja enam igal ekraanil uuesti välja mõtlema, mis on nupp, mis on link ja mida sõna tähendab.
+Mis puudub või on katki: 23.11.2026 kinnitatud kujundus (`docs/disain/`) on koodis pooleli. Uued ekraanid on uue välimusega: Kodu, Telli, Teenused ja hinnad ning Konto ülemine osa. Vanad ekraanid kasutavad veel suurtähtedes nuppe ja linke: Konto alumine osa, dialoogid, kliendi kaart ja elaniku Minu. Reeglifail `portal-html.mdc` kirjeldab endiselt vana välimust, nii et iga uus ekraan rikub reeglit ja iga vana järgib seda. Lint ei loe faile `assets/js/minu/*.js`, kus on pool elaniku äpist.
+Mida teen: kirjutan reeglid kinnitatud kujunduse järgi ümber. Lint saab vanade klasside loendurid, mis võivad ainult langeda, ja uus test hoiab mõlemas äpis sama sõna. Seejärel viin ekraanid üle neljas lõigus: töölaua Konto, ülejäänud töölaud, elaniku äpp ning lõpuks lunasta ja äpi kestad.
+Visuaalne mõju: suurtähtedes harvendatud nupud ja lingid kaovad. Igal pool on must ümar põhinupp, valge teisene nupp, allajoonitud vaikne link ja noolega read. Töölaua Konto kuus lahtikäivat plokki saavad eraldi vaadeteks, nagu kujunduses on „Teenused ja hinnad“.
+Mida testida: ava töölaua Konto telefonis (390 px) kolmes keeles. Iga rida avab oma vaate, „‹ Konto“ viib tagasi ja „Salvesta“ salvestab.
+🚨 Sinu otsus: reeglid koos muutuvate ja uute tekstidega, kuupäevade kuju ning kas stiili lõik 1 tuleb enne 2.12 järjekorra P2 parandusi.
+
+## Audit 3.12.2026
+
+Loendatud klassinimede järgi (`class="…"`) 3.12.2026.
+
+| Fail | Vanad nupud `.p-btn` `.p-btn-2` `.p-btn-sm` | Vanad lingid `.h-link` `.h-link-accent` | Käsitsi allajoonitud link | Uued nupud `.p-go` `.p-sheet-btn` | Lahtikäiv plokk vana menüüna |
+|---|---|---|---|---|---|
+| `haldus.html` | 49 | 33 | 8 | 20 | 6 (Konto) |
+| `minu.html` | 17 | 0 | 5 | 2 | 1 |
+| `assets/js/minu/minu.js` | 20 | 0 | 2 | 4 | 1 |
+| `assets/js/minu/telli.js` | 0 | 0 | 2 | 8 | 0 |
+| `lunasta.html` | 0 | 0 | 8 | 3 | 0 |
+| `public/app.html`, `public/too.html` | 4 | 0 | 0 | 0 | 0 |
+
+Muud leiud:
+- **Keelevalik on kuuel kujul.** Töölaua sisselogimisel on täisnimed, laiekraani päises „ET EN RU“ 12 px kirjaga ja Kontos „ET EN RU“ 16 px kirjaga. Elaniku päises on „ET EN RU“, lunastamisel täisnimed ja äpi kestas „ET EN RU“. Kujunduses on kaks kuju: sisenemisel üks keelenupp ja äpis Konto rida „Keel · Eesti ›“.
+- **Logo on viiel kujul.** `.w-logo` on kolmes kohas. Elaniku äpis on neli käsitsi seatud serif-logo (`minu.html:2304, 2319, 2399, 3007`).
+- **Kuupäevi vormindab töölaual seitse ja elanikul kolm abifunktsiooni, nimed on vastupidised.** Töölaua `fmtDateLong` annab „neljapäev, 4. detsember“, elaniku `formatDateLong` annab „4. dets 2026“. Reeglifail nõuab kuju „12.03.2026“, kujundus näitab „R 11. detsember 14:00“ ja „Täna · 10:00–13:00“. Töölaua päeva pealkiri on 2.12 commitist `4328f0a` alates „Kolmapäev, 2. detsember“.
+- **Sama tegevus kannab eri sõnu.** „Paku teist aega“, „Paku uus aeg“ ja „Paku uus päev“ tähendavad sama. Inglise keeles on kõrvuti „Offer another time“ ja „Suggest another time“. Salvestusnupud on „Salvesta graafik“, „Salvesta saajad“, „Salvesta märkmed“ ja „Salvesta tööaeg ja teenused“. Pärast hindade salvestamist ja lülitit „Võtan uusi kliente“ tuleb teade „Tööaeg on salvestatud.“. Töölaua „Tehtud“ nupu töötav olek on vene keeles „Сохранение…“, kuigi eesti keeles on see „Märgin…“. Töölaua jaluses on tõlkimata „SUKODA Töölaud“.
+- **Ilma võrguta näitab töölaud brauseri ingliskeelset viga.** `e.message` jõuab ekraanile 21 kohas: `haldus.html:2218, 2569, 2694, 2892, 3065, 3112, 3122, 3132, 3156, 3165, 3208, 3354, 3363, 3389, 3399, 3409, 3418, 3427, 3437, 3482, 3520`. Serveri vead tulevad `okJson` → `errText` kaudu õiges keeles. Lekib katkenud ühenduse `TypeError` („Load failed“).
+- **Ikoonnupud.** Töölaua sulgemisnupp on 44 px. Elanikul on seitse 40 px nuppu (`minu.html`, ka kuu nooled `:2954, 2958`). Reegel nõuab vähemalt 44 px.
+- **Kaks nime ühele asjale.** `.h-dock`, `.h-dock-btn` ja `.h-has-dock` on igas omaduses samad mis `.p-dock`, `.p-dock-btn` ja `.p-has-dock` (`main.css:233–277` ja `316–372`). Töölaua väljad `.h-input` ja `.h-label` (`haldus.html:27–31`, Konto plokis 33 kasutust) on teised kui kujunduse kastiga väljad (`LisaKlient`).
+- **Vene keel.** Rea paremal olev väärtus ei murdu (`.p-row-side { white-space: nowrap }`) ja surub nime kokku.
+
+## Reeglid
+
+See tekst asendab faili `.cursor/rules/portal-html.mdc` jaotise „Voice“ (read 24–33). Lisaks muutuvad samas failis read 48 ja 92 (vanad klassinimed) ja rida 53 („the desk is et + en now“, kuigi `minu-strings.test.js:120–128` nõuab töölaual juba vene keelt). Esipäise `globs` saab juurde `public/*.html,public/app-shell.css,assets/js/minu/*.js`. Sama vana lause on failis `.cursor/rules/sukoda.mdc:47–48`. Kuupäevade lõik oleneb sinu vastusest.
+
+```markdown
+## One look: the approved design
+
+How the app looks is decided in `docs/disain/` (approved 23.11.2026; the canvas wins over the
+folder). This section turns it into classes. It covers the app: `minu.html` and `assets/js/minu/*`,
+`haldus.html`, `lunasta.html`, `public/app.html`, `public/too.html`. The web pages (`index.html`,
+`koduomanikule.html`, `kaart.html`) keep their own web voice.
+
+**Screens.** A main screen (a dock target) has a big serif title and the dock, no back link. A
+sub-screen has `.p-back` top left naming the screen it returns to („‹ Konto“, never „Tagasi“), a
+`.p-sub-title` and no dock. A form with more than one field is a sub-screen, never a block that
+opens in place. Its primary button ends the form; it is not pinned to the bottom, where the iOS
+keyboard covers it.
+
+| Role | Class | Look |
+|---|---|---|
+| Primary action, one per screen or sheet | `.p-go`, `.is-wide` at the end of a form | black, 56 px, radius 16, 16 px semibold |
+| Secondary action | `.p-go-2`, `.is-wide` | white, `line-strong` border, 48 px, radius 14, 15 px |
+| Two actions side by side | `.p-go.is-sm` first, `.p-go-2.is-sm` second (design `Soovid`) | both at least 48 px, radius 14, 15 px; a long label wraps inside |
+| Quiet action („Ei saanud sisse“, „Saada uus kood“) | `.p-link` | black, underlined, 15 px, 44 px tall |
+| Link inside a sentence | `.p-text-link` | underlined, no minimum height |
+| Back | `.p-back` | 15 px with a chevron, top left |
+| Anything to open or set: menus, Konto, clients, services | `.p-rows` > `.p-row` with `.p-row-name`, `.p-row-meta`, `.p-row-side`, `.p-chev` | white card, radius 20; name 16 px, meta 14 px muted, value 15 px muted |
+| A choice | `.p-seg`, `.p-day`, `.p-chip`, `.p-switch`, an `accent-black` checkbox | the chosen one is filled black |
+| Text input | `.p-field`, `.p-area`, labelled with `.eyebrow` | boxed, 52 px, radius 14 |
+| Icon-only button (close, account) | `.p-icon-btn` | 44 px cream circle, `aria-label` in three languages |
+| Dock, both apps | `.p-dock` > `.p-dock-btn`, page padding `.p-has-dock` | cream, the active one black |
+| Titles and labels | `.p-home-title` on a main screen, `.p-sub-title` on a sub-screen, `.p-h` for a section, `.eyebrow` for a label | |
+| Logo | `.w-logo` | |
+
+1. No caps on a button or a link. Caps belong to `.eyebrow` and the dock label.
+2. One `.p-go` per screen or sheet. Everything else is `.p-go-2`, `.p-link` or a row.
+3. A row's side value wraps inside the row and shares it with the name, so neither is cut off.
+   (The design's `.r` does not wrap; Russian needs it.)
+4. A switch that belongs to a row sits on its right. A tick sits on its own line under the name,
+   at the row's text size.
+5. A dialog (sheet) holds one short task: a title, at most one field, then the action and
+   „Loobu“. A form with more fields is a sub-screen.
+6. Retired and counted by `npm run lint:ui` (the count may only fall, then the class is deleted):
+   `.p-btn`, `.p-btn-2`, `.p-btn-sm`, `.p-cta`, `.h-link`, `.h-link-accent`, `.h-wish-btn`,
+   `.p-sheet-btn`, `.h-dock`, `.h-dock-btn`, `.h-has-dock`, `.h-account` (now `.p-icon-btn`),
+   `.h-label`, `.h-input`, `.h-select`, hand-rolled links (`underline underline-offset-4`),
+   hand-set logos (`tracking-[0.08em]`), 40 px icon buttons (`w-10 h-10`).
+
+## Words: one word per action, in both apps
+
+| Action | et | en | ru |
+|---|---|---|---|
+| Save a form | Salvesta | Save | Сохранить |
+| While saving | Salvestan… | Saving… | Сохранение… |
+| The toast after any save | Salvestatud | Saved | Сохранено |
+| Leave without saving | Loobu | Cancel | Отмена |
+| Close something read-only | Sulge | Close | Закрыть |
+| Finish a step | Valmis | Done | Готово |
+| The provider confirms a wish | Kinnita | Confirm | Подтвердить |
+| The resident accepts a suggested time | Sobib | That works | Подходит |
+| Suggest another time | Paku teist aega | Suggest another time | Предложить другое время |
+| Edit | Muuda | Edit | Изменить |
+| Add | Lisa <noun> | Add <noun> | Добавить <noun> |
+| Remove from a list | Eemalda | Remove | Удалить |
+| Delete for good | Kustuta | Delete | Удалить |
+| Cancel a visit or an order | Tühista; its dialog „Tühista visiit“ | Cancel; its dialog „Cancel visit“ | Отменить; its dialog «Отменить визит» |
+| Send | Saada | Send | Отправить |
+| Copy a link | Kopeeri | Copy | Копировать |
+
+1. A button is a verb and at most one noun. The title says what is saved: „Salvesta“, never
+   „Salvesta tööaeg ja teenused“.
+2. „Tühista“ only cancels a visit or an order. A dialog is left with „Loobu“ and its own action
+   names the object („Tühista visiit“), so no dialog offers two buttons with the same word.
+3. A busy button says its own verb in progress („Salvestan…“, „Kustutan…“, „Märgin…“), never „…“
+   alone, and keeps its width.
+4. An error says what failed and what to do next („Salvestamine ei õnnestunud. Proovi uuesti.“).
+   Never `e.message`: a lost connection says „Ühendust ei ole. Kontrolli võrku ja proovi uuesti.“
+   (`netFail`, in both apps).
+5. `functions/test/ui-words.test.js` keeps these words the same in the desk and the resident app
+   and in all three languages.
+
+## Language
+
+- A language is always named in itself: Eesti, English, Русский.
+- Entry screens (Sisene, Kood, lunasta, the app shells) have one language control that shows the
+  current language and opens the three. Inside the app the language is the Konto row
+  „Keel · Eesti ›“, which opens the three as rows.
+```
+
+**Kuupäevad (sinu vastus otsustab).** Soovitan kujundust: tulevased ajad „Täna 10:00“, „Homme 10:00“ ja „R 11. detsember 14:00“, aasta ainult siis, kui see ei ole käesolev; ajalugu, dokumendid ja kuu kokkuvõte kujul „14. märts 2026“. Mõlemad tulevad `SUKODA_TIME` (`assets/js/main.js:134`) kahest abifunktsioonist, mitte lehe enda valikutest. Teine võimalus on jätta praegune reegel „12.03.2026“ kõikjale.
+
+## Järjekord 500 koduhoidja plaaniga
+
+Sinu 2.12 järjekorras (`docs/plaanid/2026-12-02-500-koduhoidjat.md:206–210`) on järgmine samm P2 kiired parandused, „Saada uus kood“ (otsus 12) ja paketi nimed inglise ja vene keeles (otsus 13). Lõik 1 ehitab ümber samad Konto plokid: Kustuta konto (`haldus.html:878–895`) ja Pakett (`:811–851`). Et samu ridu ei muudetaks kaks korda, võtab lõik 1 endasse lingi „Saada uus kood“. Link kutsub uuesti `askDeleteCode()`, ja server teeb minuti jooksul uue koodi asemel sama vastuse (`functions/haldus.js:3697`), nii et serverit muuta ei ole vaja. Paketi nimed tulevad serverist (`functions/haldus.js:2306` saadab ainult `blurb.et`) ja jäävad P2 juurde.
+
+## Lõigud
+
+1. **Reeglid, ühised klassid, kontroll ja töölaua Konto.** ✅ Ehitatud 3.12.2026. Reeglid ja lint tulevad enne ekraane, sest muidu saab vana klassi tagasi lisada. Konto on esimene, sest seal on uus ja vana välimus kõige teravamalt kõrvuti.
+2. **Ülejäänud töölaud**: Täna, Soovid, Kodud, kliendi kaart, visiit, dialoogid ja sisenemine. Kliendi kutselink ja QR saavad kujunduse järgi Kodude alla oma ekraani „Kutselink“. Laiekraani päise keelevalik (`haldus.html:140–144`) kaob, kui Konto rida on kasutusel. Ülejäänud 15 `e.message` kohta ja kuupäevade abifunktsioonid tulevad siia. Vajab lõigust 1 klasse ja `netFail` võtit.
+3. **Elaniku äpp**: Kodu, Telli, Minu, dialoogid, sisenemine, logo ja 44 px ikoonnupud. Siia kuuluvad ka sõnade ühtlustamine („Paku uus aeg“ → „Paku teist aega“) ja sisenemise keelenupp.
+4. **Lunasta, äpi kestad ja lõpp** (`public/app.html`, `public/too.html`, `public/app-shell.css`, ka `kaart.html:35` ja `404.html:33, 47`, mis kasutavad `.p-btn`-i, ning `public/app.js:257`, mis paneb klassi `.p-btn-2` skriptis ja jääb seetõttu lindi loendurist välja). Kui loendurid on nullis, kustutan vanad definitsioonid kolmest kohast: `main.css`, `haldus.html` `<style>` plokk (`:27–37`) ja `public/app-shell.css:227–268`. Seejärel on loendurid kõvad nullid.
+
+Iga lõik on oma commit. Iga lõik läbib `npm run check`, `/review` ja `/verify` ui-režiimis: 390 px ja laiekraan, et, en ja ru.
+
+## Tehniline plaan (lõik 1)
+
+**Reeglid.** `.cursor/rules/portal-html.mdc` saab ülaltoodud teksti, `.cursor/rules/sukoda.mdc:47–48` uued klassinimed ja töölaua kolm keelt. Samas commitis muutuvad oskuste read, mis nimetavad vanu klasse: `.claude/skills/review/lenses.md:97, 107`, `.claude/skills/design-review/SKILL.md:15, 50`, `.claude/skills/brainstorm/SKILL.md:85`. Rida `.claude/skills/kirjuta/SKILL.md:98` muutub kuupäevaotsuse järgi. Haru `claude/wizardly-mendel-e12847` (PR #2) neid faile ei puuduta.
+
+**Klassid** (`assets/css/main.css`, uued plokid `.p-go` kõrval):
+- `.p-go-2`: valge taust, `--color-line-strong` raam, 3rem, raadius 14px, 0.9375rem / 500. Sama `display`, `cursor` ja `:disabled` nagu `.p-go`.
+- `.p-go.is-sm`, `.p-go-2.is-sm`: `min-height: 3rem`, `height: auto`, `white-space: normal`, raadius 14px, 0.9375rem, et vene tekst murduks nupu sees. Asendab `.h-wish-btn` mõõdud.
+- `.p-link`: `inline-flex`, `min-height: 2.75rem`, 0.9375rem, must, `text-decoration: underline`, `text-underline-offset: 4px`, `:disabled` opacity 0.45. `.p-text-link`: ainult allajoon ja 4px vahe.
+- `.h-account` (`main.css:361–371`) on juba 44 px kreemjas ring. See saab nimeks `.p-icon-btn` (`haldus.html:146, 155`), uut klassi ei tule.
+- `.p-row-side`: `white-space: normal`, `text-align: right`, `flex-shrink: 0` ja `max-width: 65%`. Väärtus hoiab oma laiuse, nii et hind („45 €“, „от 45 €“) ei murdu pika kirjelduse kõrval. Kui väärtus on laiem kui 65 % reast, murdub see rea sees, ja pikk venekeelne tekst vajab just seda. Piir on 65 %, sest kujunduse enda väärtus „Tasuta · kuni 3 kodu“ võtab telefonis üle poole rea, ja nimele jääb ülejäänud osa. Üldist sõnamurdmist nimele ei tule, sest see murdis vene „Пригласить“ keset sõna; ainult kolleegi nimi saab `break-words`, et väga pikk nimi ei jookseks väärtuse alla. Ilma `flex-shrink: 0`-ta murdus Telli hind vene keeles kahele reale, „45“ ja „€“ eri ridadele (kontrollimisel leitud). Kõik praegused külgväärtused on tekst ja nool, lülitit ega välja seal ei ole (`haldus.html:603–640`, `minu.js:140–227`, `telli.js:179–234`).
+- `.h-dock`, `.h-dock-btn` ja `.h-has-dock` kaovad. Töölaud kasutab `.p-dock`, `.p-dock-btn` ja `.p-has-dock` (`haldus.html:131, 174`).
+
+**Lint** (`scripts/ui-lint.js`). Uued kontrollid loevad ainult klassi väärtusi (`class="…"`, `:class="…"` ja JS-i mallide `class="…"`), mitte kogu teksti, sest muidu loeb `oldControl` kaasa `haldus.html` `<style>` ploki (`:32–37`) ega jõua kunagi nulli. Failid on `minu.html`, `haldus.html`, `lunasta.html`, `assets/js/minu/*.js` (`readdirSync`, sest `CHECKS.files` on staatiline loend), `public/app.html`, `public/too.html`, `kaart.html` ja `404.html`.
+- `oldControl`: `\b(p-btn-2|p-btn-sm|p-btn|p-cta|h-link-accent|h-link|h-wish-btn|p-sheet-btn|h-dock-btn|h-has-dock|h-dock|h-account)\b`;
+- `oldField`: `\b(h-label|h-input|h-select)\b`;
+- `handLink`: `underline underline-offset-4` väljaspool `.p-link` ja `.p-text-link`;
+- `handLogo`: `tracking-\[0\.08em\]`;
+- `smallIcon`: `<button` koos `w-10 h-10`.
+
+Uus võti, mida baseline'is pole, kukutab buildi (`ui-lint.js:91–104`), ja iga langus kirjutab faili kohe üle (`:119`). Seepärast mõõdan tänased arvud enne `haldus.html` muutmist ja kirjutan need käsitsi uute võtmete alla. Olemasolevad võtmed ei muutu ja `--update` ei jookse. Ülevaatuse simulatsioon andis: `oldControl` haldus 96, minu.html 18, minu.js 22, telli.js 2, app.html 2, too.html 2; `oldField` haldus 118; `handLink` haldus 14, minu.html 6, minu.js 3, telli.js 2, lunasta 8; `handLogo` minu.html 4, haldus 1; `smallIcon` minu.html 7. Pärast lõiku 1 peab `haldus.html` arv `oldControl`, `oldField` ja `handLink` all langema.
+
+**Sõnade test** (`functions/test/ui-words.test.js`) laadib sõnastikud nagu `minu-strings.test.js` (`:63–78` elanik, `:104–118` töölaud ja `haldus-ru.js`). Sama tegevus kannab eri võtit ja sama võti võib tähendada eri asja (`proposeTitle` on töölaual „Paku teist aega“, elanikul „Paku uus aeg“), seepärast võrdleb test paaride tabelit:
+
+| Tegevus | Töölaud | Elanik |
+|---|---|---|
+| Salvesta | `save` | `save` |
+| Salvestan… | `savingProfile` | `docSaving` |
+| Salvestatud | `saved` | `saved` |
+| Loobu | `cancel` | `docCancel` |
+| Sulge | `close` | `docClose` |
+| Kinnita | `confirmShort`, `confirmNotify` | `confirmWord` |
+| Paku teist aega | `proposeTime`, `proposeTitle` | `proposalOther` |
+| Muuda | `edit` | `edit` |
+| Lisa | `add`, `addRow` | `addShort`, `telliOff` |
+| Eemalda | `remove` | `docRemove` |
+| Tühista | `cancelVisitShort` | – |
+| Saada | `send` | `sendWord` |
+| Kopeeri | `copyWord` | `copyWord` |
+
+„Valmis“ (`doneClose`), „Märgin…“ ja „Kustutan…“ on ainult töölaual, „Sobib“ (`proposalFits`) ainult elanikul; neid võrdleb test reegli tabeliga. Testi nimi ütleb väite: „the same action carries the same word in both apps and all three languages“. Inglise „Offer another time“ (`proposeTime`, `proposeTitle`) sai lõigus 1 sõnaks „Suggest another time“ (otsus 1). Teine test käivitab töölaua enda `saveAvailability()` ja kontrollib nupu sõnu „Salvesta“ ja „Salvestan…“, teadet „Salvestatud“ ning katkenud ühenduse lauset. Kolmas test hoiab loendit võtmetest, mis nimetavad veel salvestatavat asja või ütlevad „Paku uus“: kliendi kaart (lõik 2) ja elaniku aja pakkumine (lõik 3). Loend tohib ainult lüheneda.
+
+**Töölaua Konto** (`haldus.html`, Konto plokk umbes read 620–900, Teenused ja hinnad 573–616):
+- Kuus lahtikäivat plokki (`accountOpen`: work, away, profile, plan, colleague, delete) saavad alamekraanideks. Olek jääb muutujasse `accountOpen`, nagu elaniku äpis `minePane` (`minu.html:2436`): `activeTab` jääb väärtusele `'account'`, Konto loendil on `x-show="!accountOpen"` ja igal alamekraanil `x-show="accountOpen === 'work'"` jne. Nii jääb dokk peidetuks (`:174`), arved ja teenitud summa laaditakse nagu praegu (`:2049`, `:2104`), laiekraanil jääb Konto sakk aktiivseks (`:165`) ja paketi piiri nupp „Vaata pakette“ (`:1089`) avab Paketi vaate ilma muudatuseta. Väljaspool Konto plokki muutub kaks asja. Iga Konto avamine (`:146`, `:155`, `:165`, „‹ Konto“ `:507` ja `:573`) paneb `accountOpen = ''`. `afterEntry` (`:2209`, `:2218`) paneb `accountOpen = 'plan'`, et pakett ja `billingError` (`:840`) oleksid nähtavad. Rida avab vaate käsuga `accountOpen = 'work'; window.scrollTo({ top: 0 })`. Fookus läheb alamekraani pealkirjale (`tabindex="-1"`) ja „‹ Konto“ viib fookuse tagasi reale, millelt alustati.
+- Igal alamekraanil on `.p-back` „‹ Konto“ ja pealkiri `.p-sub-title` olemasoleva võtmega (`workTitle`, `awayTitle`, `myDetails`, `planLabel`, `colleagueTitle`, `deleteTitle`, `langLabel`). Väljad on `.p-field`, sildid `.eyebrow`, nagu kujunduses `LisaKlient`. Põhinupp on vormi lõpus (`.p-go is-wide mt-6`).
+
+| Vaade | Põhinupp | Muu |
+|---|---|---|
+| Tööajad | „Salvesta“, `saveAvailability()` | tööpäevad on seitse `.p-day.p-day-sm` nuppu ühes reas nagu elaniku kalendris (`telli.js:144`), sest `.p-chip`-id murdusid telefonis kahele reale |
+| Puhkus või eemalolek | „Märgi eemalolek“, `saveProviderAway()` (liigutab visiidid ja teatab klientidele, seega jääb oma tekst) | perioodi „Eemalda“ on `.p-link` |
+| Minu andmed | „Salvesta“, `saveProfile()` | |
+| Pakett | ühtegi `.p-go`-d ei ole: iga paketi „Vali“ on `.p-go-2 is-wide` (paketid on ühes veerus), praegune pakett ilma nuputa | poe rakenduses ostunuppe ei ole (`billing.plans` on tühi, `functions/haldus.js:2304–2306`) |
+| Kutsu kolleeg | „Jaga linki“ (kujundus `KutsuKolleeg`) | juhtlause, must kingikaart (`colleagueGift`), lingirida nupuga „Kopeeri“, kolleegide read olekuga, QR-koodi ei ole |
+| Kustuta konto | „Saada kinnituskood“, siis „Kustuta lõplikult“ | koodi sammus `.p-link` „Saada uus kood“, töötav nupp ütleb „Kustutan…“ |
+| Keel | ühtegi nuppu ei ole | kolm rida keelte enda nimedega, valitud real `aria-pressed`, valik kutsub sama `setLang()` |
+
+- Konto loend jääb kujunduse `TegijaKonto` järjekorda. Read, mida kujunduses pole („Puhkus või eemalolek“, „Minu andmed“, „Kustuta konto“), lähevad teise kaardi lõppu nagu elaniku Minu reas „Olen eemal“, „Kustuta konto“ viimasena enne „Logi välja“. „Teenitud“ kaart (`:681–684`, tehtud visiitide summa) saab reaks „Teenitud · 120 €“, nagu „Novembri kokkuvõte“.
+- Kliendi kutselink ja QR-kood (`:660–679`) jäävad lõigus 1 Kontosse ja vahetavad ainult klassid: `.p-go` „Jaga kutselinki“, `.p-go-2` „Näita QR-koodi“, kood `.p-row-meta` kirjaga.
+- Teenused ja hinnad: `.p-sheet-btn` → `.p-go-2 is-wide`, vahelejätmise link (`:615`) → `.p-link`. „Hinnas sees“ linnuke jääb nime alla (sinu otsus 1, 2.12) ja saab reegli 4 järgi rea kirja suuruse 16 px.
+- Võrgu viga: üks abifunktsioon (`caughtText`) muudab `TypeError`-i tekstiks `t('netFail')` kuues lõigu 1 kohas (`:2218, 2694, 3156, 3165, 3354, 3363`). `netFail` oli mõlemas äpis juba olemas („Ühendust ei ole. Kontrolli võrku ja proovi uuesti.“), seega jääb see tekst ja reegel 4 viitab nüüd sellele (ehitamisel leitud).
+- Uued nähtavad tekstid: „Kopeeri“ (`copyWord`, sama nimi nagu elanikul), kolleegi lingi kopeerimise teade (`colleagueCopied`), „Kustutan…“ (`deleting`) ja „Saada uus kood“ (`resendCode`). Praegune teade `copied` (`:1618`) ütleb „Saada link kliendile“ ka kolleegi lingi puhul, seepärast tuleb kolleegile oma teade. Kasutuseta jäävad võtmed `saveAvail`, `availSaved` ja `colleagueShareShort` kustutan nii `haldus.html`-ist kui ka `haldus-ru.js`-ist. `hideQr` jääb, sest QR-koodi nupp jääb lõigus 1 Kontosse.
+- Ehitamisel lisandus reeglite järgi: „Märgi eemalolek“ ütleb töötades „Märgin…“ (reegel 3, olemasolev võti `saving`), Minu andmete salvestus näitab teadet „Salvestatud“ nagu teised vaated (sõnade tabel) ja koodi uuesti saatmise ajal ütleb link „Saadan…“, mitte kustutamisnupp „Kustutan…“ (`del.busy` nimetab käimasoleva sammu). Fookus ootab järgmist kaadrit, sest `x-show` näitab vaadet alles siis.
+- Ülevaatusel lisandus: lüliti „Võtan uusi kliente“ pöördub tagasi, kui salvestus ebaõnnestub, ja teade ütleb põhjuse. „Saada uus kood“ on pärast saatmist minut lukus, sest server saadab uue koodi alles minuti pärast, ja vana sisestatud kood kustub. Puhkuse „Eemalda“ on eemaldamise ajal lukus ja vana salvestamise rida kaob. Tööpäevade nupud ütlevad ekraanilugejale päeva täisnime, sest „T“ on nii teisipäev kui ka neljapäev. Serveri ingliskeelsete vaikelausete („Server error“, „Too many requests…“) asemel näeb tegija lauset oma keeles. Kolleegi pikk nimi murdub teisele reale. Lüliti puutepind on nähtamatu servaga 44 px.
+
+**Andmed ja server.** Firestore'i välju, käsitlejaid, kirju ega tõukeid see lõik ei muuda. Server muutub ainult uue testi võrra.
+
+**Failid, mida lõik 1 tohib puutuda:** `.cursor/rules/portal-html.mdc`, `.cursor/rules/sukoda.mdc`, kolm oskuse faili ülal, `assets/css/main.css`, `scripts/ui-lint.js`, `scripts/ui-lint.baseline.json`, `functions/test/ui-words.test.js`, `haldus.html` (Konto, Teenused ja hinnad, `:131, 146, 155, 165, 174, 507, 573, 1089, 2209, 2218`, `<style>` plokk), `assets/js/haldus-ru.js` (uued ja kustutatud võtmed), see plaan.
+
+**Kuidas kontrollin:**
+- `npm run check`: kõik testid ja lint on rohelised, `haldus.html` arv langeb `oldControl`, `oldField` ja `handLink` all.
+- `/verify` ui: töölaua Konto 390 px ja 1280 px laiusel et, en ja ru keeles. Iga rida avab alamekraani, „‹ Konto“ viib tagasi, „Salvesta“ salvestab sama päringuga nagu enne (võrgupäringu keha on sama), vene rida ei suru nime kokku. `.p-row-side` on ühine, seega vaatan vene keeles 390 px laiusel üle ka elaniku Telli ja Minu read.
+- 390 px: üheski Konto alamekraanis pole dokki, laiekraanil jääb Konto sakk aktiivseks.
+- Lisa klient paketi piiril (402) → „Vaata pakette“ avab Paketi vaate ja arved.
+- `?tab=account&billing=success` avab Konto loendi ja teate.
+- Poe päisega (`X-Sukoda-App: ios`) pole Paketi vaates ostunuppe.
+- Võrk maas: Tööaja, Minu andmete ja Paketi salvestus näitab `netFail` teksti.
+- Fookus: avamisel on fookus pealkirjal, tagasi tulles real. Escape ei ole siin nõue, sest alamekraan ei ole dialoog.
+- Võtan uusi kliente: lüliti salvestab kohe. Võrk maas: lüliti pöördub tagasi ja teade ütleb `netFail` teksti.
+- Puhkus: periood lisandub ja kaob nupuga „Eemalda“, eemaldamise ajal on nupp lukus. Vaadet uuesti avades vana salvestamise rida ei ole. Võrk maas: lisamine näitab `netFail` teksti.
+- Kustuta konto emulaatoris visatava kontoga: kood tuleb kirjaga, „Saada uus kood“ on minut lukus, vale kood annab vea ja õige kood kustutab konto.
+- Kutsu kolleeg: „Kopeeri“ annab teate, lingi rida valib puudutusega kogu lingi ja pikk nimi murdub.
+- Keel: kolm rida keelte enda nimedega, valik vahetab kogu töölaua keele kohe.
+- `/verify` data: üks salvestus emulaatoris enne ja pärast. Dokument `providers/{id}.availability` muutub samamoodi nagu vana vormiga.
+
+## Otsused
+
+Marko vastas 3.12.2026:
+1. **Reeglid koos tekstidega on kinnitatud.** Reeglid ja sõnade tabel lähevad faili `portal-html.mdc`. Muutuvad tekstid on „Salvesta“ (objektiga salvestusnuppude asemel), „Salvestatud“ (teate „Tööaeg on salvestatud.“ asemel), „Paku teist aega“, inglise „Suggest another time“ ja vene „Отмечаю…“. Uued tekstid on „Kopeeri“, „Kustutan…“, „Saada uus kood“ ja kolleegi kopeerimise teade; `netFail` oli juba olemas. Põhjus: sama tegevus kannab kõikjal sama sõna.
+2. **Kuupäevad on nagu kujunduses.** „Täna 10:00“, „Homme 10:00“, „R 11. detsember 14:00“, aasta ainult siis, kui see ei ole käesolev; ajalugu ja dokumendid „14. märts 2026“. Reegel „12.03.2026“ kaob. Abifunktsioonid tulevad lõigus 2.
+3. **Stiil enne P2-te.** Lõik 1 tuleb kohe ja „Saada uus kood“ tuleb selle sisse. P2 kiired parandused ja paketi nimed tulevad kohe järel.
+4. **„Hinnas sees“ kolm lahtist asja parandatakse kõik** (kirjas plaanis `2026-12-02-hinnas-sees.md`). See on eraldi lõik, mitte stiili osa.
+
+### Ootavad vastust (lõigu 1 ülevaatus 3.12.2026)
+
+1. Paketi nupu töötav sõna („Avan…“, „Vahetan…“, „Jätkan…“) ainult vajutatud nupul, kuni Stripe'i leht avaneb.
+2. Pakett makse ebaõnnestumisel (`past_due`): rida „makse ei õnnestunud, proovime uuesti“ ainult siis.
+3. Inglise „Suggest“ ka ülejäänud pakkumise tekstides („Suggest: {when}“ jne).
+4. Üks `netFail` ja `saveFailed` sõnastus mõlemas äpis ja kolmes keeles.
+5. Inglise ja vene „Cancel“ dialoogis, kus on ka „Tühista“: „Keep the visit“ ja «Оставить визит».
+6. Ekraanide reegel ja kujunduse kinnitatud nupuriba: reegel lubab kleepuva riba, aga mitte fikseeritud riba vormis, kus on väljad.
+7. Lõpliku kustutamise sõna: „Kustuta lõplikult“ (praegu) või tabeli „Kustuta“.
+8. Salvestamata muudatused „‹ Konto“ vajutamisel: lüliti salvestab ainult iseennast ja tagasiminek jätab muudatused kõrvale.
+9. Töölaua 429 lause: „Liiga palju katseid. Proovi mõne minuti pärast uuesti.“ nagu lunastamisel.
+10. „Eemalda“ töötav sõna „Eemaldan…“.
+
+## Väljaspool skoopi
+
+- Veebilehed (`index.html`, `koduomanikule.html`, `kaart.html`) ja `admin.html` jäävad oma kujundusega. `kaart.html` ja `404.html` vahetavad lõigus 4 ainult oma kolm `.p-btn`-i.
+- Haru `claude/wizardly-mendel-e12847` (PR #2) muudab `PLATVORMIPLAAN_2026.md:222`, kus üks hääl on „`.p-h` / `.eyebrow` / `.p-btn`“. Pärast lõiku 1 on plaan ja reeglifail selles reas vastuolus. Rea 222 parandan pärast haru liitmist, et vältida konflikti. Haru lisab ka oskuse `design-visual-review`, mille `probe.js:10–14, 152` tunneb ainult `.p-btn`, `.p-btn-2` ja `.p-go` klasse. Kes liidab teisena, lisab sinna `.p-go-2`, `.p-link` ja `.p-icon-btn`.
+- Standardi punkt „≤ 3 font sizes“ ja kujunduse suurused 16, 15, 14 ja 11 px lähevad lahku. Reegel loeb käsitsi valitud suurusi, klassi oma suurus on kujunduse otsus.
+- Kirjade kuupäevad (`formatWhen` failis `functions/haldus.js`) viin kooskõlla pärast kuupäevaotsust, eraldi muudatusena.
+- Konto rida „Teavitused“ (kujunduses „Teavitused · Sees“) vajab oma plaani, sest töölaual pole praegu teavituste seadeid.

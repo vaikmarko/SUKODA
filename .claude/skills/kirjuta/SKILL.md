@@ -95,7 +95,8 @@ registered at user scope with `claude mcp add estonian --scope user`.)
 - **Phrasal verbs:** the particle at the end by default; next to the verb only when the object is
   heavy.
 - **Compounds are one word:** koduhooldus, kinkekaart, lisateenus, garantiikiri, töölaud.
-- **Dates, times and money** as the portal shows them: *12.03.2026* with the year, *10:30*, *229 €*
+- **Dates, times and money** as the portal shows them: upcoming *Täna 10:00*, *R 11. detsember 14:00*
+  (the year only when it is not this year), records *14. märts 2026*, *10:30*, *229 €*
   with a space before the euro sign, a non-breaking space between thousands, a decimal comma.
 - **Abbreviations take a hyphen before the ending:** PDF-i, QR-kood, OÜ-le.
 - **Brand:** SUKODA in capitals; endings take a hyphen (SUKODA-st, SUKODA-le), or rephrase so the
