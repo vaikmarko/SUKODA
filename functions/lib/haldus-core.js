@@ -954,6 +954,51 @@ function holidayName(dateStr) {
   return holidayCache[year][dateStr] || null;
 }
 
+// ---- Holiday digest: which skipped schedule dates the provider was already mailed (docs/plaanid/2026-12-03-pyhade-kiri.md) ----
+// One key per home and date, so one home's notice never silences another home's same date. A bare date from before
+// the keys named the home covers nothing (Marko 3.12.2026: one corrected digest after the deploy). An item without
+// orderId is mailed but never remembered, so a lost id shows up as a repeat instead of a home left untold.
+const SKIP_NOTICE_KEY = /^(\d{4}-\d{2}-\d{2})\|./;
+function skipNoticeKey(item) {
+  return item && item.date && item.orderId ? `${item.date}|${item.orderId}` : null;
+}
+
+/** The skipped dates in `items` the provider has not been mailed yet, each home's date once, in the given order. */
+function unsentSkips(items, sent) {
+  const seen = new Set(Array.isArray(sent) ? sent : []);
+  const out = [];
+  for (const item of Array.isArray(items) ? items : []) {
+    const key = skipNoticeKey(item);
+    if (key && seen.has(key)) continue;
+    if (key) seen.add(key);
+    out.push(item);
+  }
+  return out;
+}
+
+/** `holidayNoticesSent` after mailing `items`: keys from `today` on, each once. Skips start tomorrow, so a past key is never needed again. */
+function skipNoticesAfter(sent, items, today) {
+  const keys = [...(Array.isArray(sent) ? sent : []), ...(Array.isArray(items) ? items : []).map(skipNoticeKey)];
+  const out = new Set();
+  for (const key of keys) {
+    const m = typeof key === 'string' ? SKIP_NOTICE_KEY.exec(key) : null;
+    if (m && m[1] >= today) out.add(key);
+  }
+  return [...out];
+}
+
+/** Skipped dates by why they were skipped, each group by date, time and name. Anything not a holiday is a taken time. */
+function skipsByReason(items) {
+  const byWhen = (a, b) => String(a.date).localeCompare(String(b.date))
+    || String(a.time || '').localeCompare(String(b.time || ''))
+    || String(a.customerName || '').localeCompare(String(b.customerName || ''));
+  const list = (Array.isArray(items) ? items : []).filter(Boolean);
+  return {
+    holiday: list.filter((s) => s.reason === 'holiday').sort(byWhen),
+    taken: list.filter((s) => s.reason !== 'holiday').sort(byWhen),
+  };
+}
+
 const LIVE_VISIT = new Set(['scheduled', 'confirmed']);
 
 /**
@@ -2153,6 +2198,9 @@ module.exports = {
   nthWeekdayOfMonth,
   estonianHolidays,
   holidayName,
+  unsentSkips,
+  skipNoticesAfter,
+  skipsByReason,
   morningRecipients,
   ORDER_SIZES,
   SIZE_DEFAULT_DURATION,

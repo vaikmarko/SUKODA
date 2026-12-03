@@ -494,11 +494,13 @@ async function handleSubscriptionCancelled(subscription) {
 
 const EMAIL_FROM = 'SUKODA <tere@sukoda.ee>';
 
+// Returns true when the mail went (or was kept in `mail` where Resend is not configured), false when it did not:
+// the holiday digest remembers its dates only after a mail that went (docs/plaanid/2026-12-03-pyhade-kiri.md)
 async function sendEmail({ to, subject, html, replyTo, from }) {
   // Validate recipient email
   if (!to || typeof to !== 'string' || !to.includes('@')) {
     console.error('sendEmail: invalid or missing recipient:', to);
-    return;
+    return false;
   }
   // White-label sender name (e.g. "Arco Vara järelteenindus <tere@sukoda.ee>") — the address stays on our verified domain
   const fromHeader = from && /<tere@sukoda\.ee>$/.test(from) ? from : EMAIL_FROM;
@@ -511,7 +513,7 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
       replyTo: replyTo || null,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
-    return;
+    return true;
   }
 
   try {
@@ -533,8 +535,10 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
         error: error.message,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
+      return false;
     } else {
       console.log('Email sent:', data?.id);
+      return true;
     }
   } catch (error) {
     console.error('Email send error:', error);
@@ -546,6 +550,7 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
       error: error.message,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
+    return false;
   }
 }
 
