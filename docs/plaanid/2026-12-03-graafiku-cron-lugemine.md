@@ -29,7 +29,7 @@ Hulka kasutatakse ainult vahemikus `from`…`to`. Muud ülesannet päringul pole
     Seega algab kuupäeva D visiit kõige varem päeval D − 45 ≥ `from` − 45.
 - Päring on `orderId == kodu` ja `scheduledAt >= from − 45 päeva (Tallinna kesköö)`, ülemise piirita. Kahe aasta vanuse iganädalase kodu kohta tuleb umbes 11 dokumenti umbes 110 asemel ja see arv ei kasva kodu vanusega.
 - Indeks `bookings (orderId ASC, scheduledAt ASC)` on nii `firestore.indexes.json`-is kui ka tootmises olekus READY (kontrollitud 3.12 ainult lugedes). Sama kuju kasutavad `findHomeConflicts` ja `upcomingBookingsForOrder`. Uut indeksit ega selle paigaldust pole vaja. Emulaator indekseid ei kontrolli, nii et see tootmise kontroll on ainus tõend.
-- Kood näitab, mida saab kirjutada, mitte seda, mis on salvestatud (näiteks konsoolis tehtud parandused). Seda kontrolli see sessioon tootmises ei tee, vt Marko käik.
+- Kood näitab, mida saab kirjutada, mitte seda, mis on salvestatud (näiteks konsoolis tehtud parandused). Seda see sessioon tootmises ei kontrolli: see on paigalduse eel üks lugemine, vt „Paigaldus“.
 
 **Puhas loogika (`functions/lib/haldus-core.js`).** `scheduleReadFrom(fromDateStr, horizonDays)` annab `YYYY-MM-DD`, mis on `horizonDays` päeva enne `from`-i; vigase sisendi korral `null`. Kommentaar ütleb, miks piir hoiab ja et `horizonDays` peab olema pikim horisont, millega olemasolevad visiidid loodi. `syncSchedule` annab sisse `todayTallinnStr(1)` ja konstandi 45, nii et `null` ei saa tekkida; kui keegi konstandi rikub, kukub sünkroon valjult läbi, mitte ei loe vaikselt kogu ajalugu.
 
@@ -45,11 +45,13 @@ Hulka kasutatakse ainult vahemikus `from`…`to`. Muud ülesannet päringul pole
 - Pühade kokkuvõte jääb tsükli järele, sest see vajab tsükli tulemust. Ajalõpu korral see ei kao: `holidayNoticesSent` kirjutatakse alles pärast saatmist, nii et järgmine hommik saadab sama kuupäeva uuesti, kuni see on aknas. Tsükli ajapiirangut (lõpetada näiteks 7 minuti järel) kaalusin ja jätsin ära: see kaitseks ainult kirja, mis parandab end ise, ning tooks juurde koodiharu, mida ei saa kontrollida.
 
 **Testid (`functions/test/haldus-core.test.js`).**
-- „scheduleReadFrom goes back one horizon…“: 2026-12-04 → 2026-10-20, aastavahetus, liigaasta, `'2026-02-30'` ja puuduv horisont → `null`.
+- „scheduleReadFrom goes back one horizon…“: 2026-12-04 → 2026-10-20, aastavahetus, liigaasta; `'2026-02-30'`, puuduv ja negatiivne horisont → `null`.
 - „a generated visit moved as early as allowed stays in the read window of every later sync“: kuupäev D, loomine päeval D − 45, nihe samale päevale; iga päeva T jaoks, mille aknas D on, peab nihutatud päev olema ≥ `scheduleReadFrom`. Kui piir on päevagi hilisem, kukub test läbi (kontrollitud mutatsiooniga).
 - Lähtekoodi test nagu olemasolev 07:00 test, kirjutatakse enne koodi ja näidatakse punasena:
-  - lõik `async function syncSchedule` … `async function rescheduleVisit`: päringus on `scheduleReadFrom` ja `'scheduledAt', '>='`, pole piiramata `where('orderId', '==', orderId).get()`-i ega ülemist piiri `'scheduledAt', '<'`;
-  - lõik `const generateScheduledVisits = functions` … `const sendFlowerOrdersJob`: `timeoutSeconds: 540` ja `sendMorningPushes(providerCache)` kutse on enne `db.collection('orders')`-i ning `await morning` pärast kokkuvõtte tsüklit.
+  - lõik `async function syncSchedule` … `async function rescheduleVisit`: piir on `tallinnLocalDateTimeToISOString(core.scheduleReadFrom(from, SCHEDULE_HORIZON_DAYS), '00:00')`, päringus on `'scheduledAt', '>='`, pole piiramata `where('orderId', '==', orderId).get()`-i ega ülemist piiri `<` või `<=`;
+  - piiri eeldused: `rescheduleVisit` keeldub mineviku ajast ja `SCHEDULE_HORIZON_DAYS` on vähemalt 45;
+  - lõik `const generateScheduledVisits = functions` … `const sendFlowerOrdersJob`: `timeoutSeconds: 540`, teade käivitub kujul `const morning = sendMorningPushes(providerCache).catch(…)` enne `db.collection('orders')`-i ja `await morning` on pärast kokkuvõtte tsüklit.
+- Ülevaatus proovis 14 mutatsiooni (näiteks UTC kesköö, ülemine piir `<=`, teade ootab tsüklit, mineviku aja kontroll eemaldatud). Iga mutatsiooni korral kukub mõni test läbi.
 
 **/verify (data, emulaator).**
 - Firestore'i emulaator demoprojektiga `demo-sukoda` eraldi portidel, Java 17-ga (vaikimisi Java 8 ei käivita emulaatorit). Töö käivitab skript üks kord päris ekspordi kaudu (`generateScheduledVisits.run()`). Skript keeldub töötamast, kui `FIRESTORE_EMULATOR_HOST` puudub, projekt ei alga `demo-`-ga või `RESEND_API_KEY` on seatud; kirjad jäävad emulaatori `mail` kollektsiooni. `push.send` ja `push.deliver` asendab salvestaja, nii et välja ei lähe ühtki teadet.
@@ -70,6 +72,8 @@ Hulka kasutatakse ainult vahemikus `from`…`to`. Muud ülesannet päringul pole
 **Paigaldus on Marko otsus.** `syncSchedule` on neljas funktsioonis: `generateScheduledVisits`, `haldusApi`, `portalExtrasApi` ja `lunastaApi`.
 - Soovitus: `firebase deploy --only functions:generateScheduledVisits`. Kolm teist saavad sama lugemise oma järgmise paigaldusega; käitumine on sama, nii et eraldi teadet pole vaja.
 - Teine võimalus: kõik neli korraga.
+- `firebase deploy --only …` ei käivita `npm run check`-i, nii et see käib enne. Pärast paigaldust vaata järgmise hommiku 07:00 järel `firebase functions:log --only generateScheduledVisits`.
+- Enne paigaldust soovi korral üks lugemine tootmises (kliendiandmed, seega ainult Marko loal): broneeringud, mille `scheduleOccurrence` on homme või hiljem. Igaühe `scheduledAt` peab olema Timestamp ja selle Tallinna kuupäev vähemalt `scheduleOccurrence` − 45 päeva. Kui mõni ei vasta, jääb see visiit uuest päringust välja ja töö loob selle kuupäeva uuesti.
 
 **Plaanidokument.** EI OLE VAJA: toote käitumine ei muutu.
 

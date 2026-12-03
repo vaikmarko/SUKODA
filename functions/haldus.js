@@ -40,6 +40,8 @@ module.exports = function createHaldus(deps) {
   const SITE = 'https://sukoda.ee';
   const HALDUS_URL = `${SITE}/haldus`;
   const PORTAL_URL = `${SITE}/minu`;
+  // Only ever raise it: syncSchedule reads visits back to one horizon before tomorrow (core.scheduleReadFrom),
+  // so a shorter horizon would miss visits created with the longer one and create their dates again.
   const SCHEDULE_HORIZON_DAYS = 45;
   const MAX_OPEN_REQUESTS = 5;
   const TOKEN_DAYS = core.SESSION_DAYS;

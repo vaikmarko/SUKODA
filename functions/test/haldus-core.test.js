@@ -261,6 +261,7 @@ test('scheduleReadFrom goes back one horizon from the first date the sync may cr
   assert.equal(core.scheduleReadFrom('2028-04-14', 45), '2028-02-29', 'leap day');
   assert.equal(core.scheduleReadFrom('2026-02-30', 45), null);
   assert.equal(core.scheduleReadFrom('2026-12-04'), null, 'no horizon, no window');
+  assert.equal(core.scheduleReadFrom('2026-12-04', -1), null, 'negative horizon');
 });
 
 test('a generated visit moved as early as allowed stays in the read window of every later sync', () => {
@@ -345,15 +346,21 @@ test('07:00 cron reads only visits that can still block a date and does not make
     return src.slice(a, b);
   };
   const sync = cut('async function syncSchedule', 'async function rescheduleVisit');
-  assert.match(sync, /core\.scheduleReadFrom\(from, SCHEDULE_HORIZON_DAYS\)/);
+  assert.match(sync, /tallinnLocalDateTimeToISOString\(core\.scheduleReadFrom\(from, SCHEDULE_HORIZON_DAYS\), '00:00'\)/, 'Tallinn midnight, not UTC');
   assert.match(sync, /\.where\('orderId', '==', orderId\)\s*\.where\('scheduledAt', '>=',/);
   assert.doesNotMatch(sync, /\.where\('orderId', '==', orderId\)\.get\(\)/, 'the whole history of the home');
-  assert.doesNotMatch(sync, /'scheduledAt', '<'/, 'a visit moved past the window still holds its date');
+  assert.doesNotMatch(sync, /'scheduledAt', '<=?'/, 'a visit moved past the window still holds its date');
+  // The bound holds only because a visit moves forward: every provider move goes through rescheduleVisit, which refuses a past time.
+  assert.match(cut('async function rescheduleVisit', 'async function releaseVisitForNewTime'), /if \(start < new Date\(\)\) return/);
+  // ...and because the horizon never shrinks: a shorter one would leave visits created with the longer one below the bound.
+  assert.ok(Number((src.match(/const SCHEDULE_HORIZON_DAYS = (\d+);/) || [])[1]) >= 45, 'the horizon is only ever raised');
   const cron = cut('const generateScheduledVisits = functions', 'const sendFlowerOrdersJob');
   assert.match(cron, /timeoutSeconds: 540/);
+  assert.match(cron, /const morning = sendMorningPushes\(providerCache\)\s*\.catch\(/, 'started, not awaited, and caught');
   const push = cron.indexOf('sendMorningPushes(providerCache)');
   assert.ok(push > 0 && push < cron.indexOf("db.collection('orders')"), 'the push starts before the homes are read');
-  assert.ok(cron.indexOf('await morning') > cron.indexOf('for (const [providerId, skipped] of Object.entries(digest))'), 'the push is awaited only after the digest');
+  const digestAt = cron.indexOf('Object.entries(digest)');
+  assert.ok(digestAt > 0 && cron.indexOf('await morning') > digestAt, 'the push is awaited only after the digest');
 });
 
 // ------------------------------------------------------------
