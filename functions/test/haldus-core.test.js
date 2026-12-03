@@ -361,6 +361,11 @@ test('07:00 cron reads only visits that can still block a date and does not make
   assert.ok(push > 0 && push < cron.indexOf("db.collection('orders')"), 'the push starts before the homes are read');
   const digestAt = cron.indexOf('Object.entries(digest)');
   assert.ok(digestAt > 0 && cron.indexOf('await morning') > digestAt, 'the push is awaited only after the digest');
+  // 540 s lets a long loop reach a home minutes after the list was read: a schedule saved or switched off meanwhile must win.
+  const loop = cron.slice(cron.indexOf('for (const doc of snap.docs)'), digestAt);
+  const reread = loop.indexOf('await doc.ref.get()');
+  assert.ok(reread > 0 && reread < loop.indexOf('syncSchedule('), 'each home is read again right before its sync');
+  assert.doesNotMatch(loop, /doc\.data\(\)/, 'not the home as it was when the list was read');
 });
 
 // ------------------------------------------------------------

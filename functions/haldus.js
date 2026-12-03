@@ -6459,16 +6459,17 @@ module.exports = function createHaldus(deps) {
       const providerCache = {};
       // The push counts today's visits and the loop adds visits from tomorrow on, so they run side by side:
       // a slow loop cannot hold back the 07:00 push, and a hung push endpoint cannot hold back the loop.
-      // Started before the homes are read, it does not widen the gap between reading a home and syncing it.
       const morning = sendMorningPushes(providerCache)
         .catch((e) => console.error('generateScheduledVisits: morning push failed', e));
       const snap = await db.collection('orders').where('schedule.active', '==', true).get();
       const digest = {}; // providerId → skipped[]
       if (snap.empty) console.log('generateScheduledVisits: nothing to do');
       for (const doc of snap.docs) {
-        const order = doc.data();
-        if (order.status !== 'paid' || order.pausedAt) continue;
+        if (doc.get('status') !== 'paid' || doc.get('pausedAt')) continue;
         try {
+          // A long run reaches a home minutes after the list was read: a schedule saved or switched off meanwhile must win.
+          const order = (await doc.ref.get()).data();
+          if (!order) continue;
           const schedProviderId = order.schedule?.providerId || order.providerId || null;
           if (schedProviderId && !providerCache[schedProviderId]) providerCache[schedProviderId] = await loadProvider(schedProviderId);
           const provider = providerCache[schedProviderId] || null;
