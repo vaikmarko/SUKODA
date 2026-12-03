@@ -17,6 +17,7 @@ Mida testida: 1) Töölaud → Konto → Teenused ja hinnad: voodipesu vahetuse 
    - töölaua rida ja CSV näitavad `t('includedPrice')`.
 
    Lõik 1 ei vaja lõiku 2.
+3. **Lahtised asjad lõigu 1 ülevaatusest** (Marko otsused 5–7, 3.12.2026): hinnalause ja soovi akna jalus, linnuke oma teenustel koos juhtlausega ning SUKODA kodu hind. Punkt 7 on raha: läbib `/review` ja `/verify` data-režiimis. Tuleb pärast ühtse stiili lõiku 1.
 
 ## Tehniline plaan (lõik 1)
 
@@ -100,13 +101,16 @@ Marko, 2.12.2026:
    - Töölaua juhtlause lõppu tuleb „Kui teed midagi igal visiidil, märgi see „Hinnas sees“.“ (en „If you do something at every visit, mark it “Included in the price”.“, ru „Если вы делаете что-то при каждом визите, отметьте «Включено в цену».“).
    - Elaniku soovi aknas pole „Hinnas sees“ all enam lauset „Hinna ütleme enne tööd…“. See kehtib ka admini tingimustega kodus: `minu.html` `requestPriceBlurb` annab hinnas sees teenusele tühja.
    - Kokkulepe paani silt jääb, nagu on.
-4. **Konto lehe ühtlustamise asemel tuleb ühtne stiil kogu rakenduses.** Lingid, menüüd, read ja nuppude tekstid peavad olema igal lehel sama loogikaga, ja selle jaoks on vaja kindlaid reegleid. See on eraldi töö, mitte selle plaani lõik.
+4. **Konto lehe ühtlustamise asemel tuleb ühtne stiil kogu rakenduses.** Lingid, menüüd, read ja nuppude tekstid peavad olema igal lehel sama loogikaga, ja selle jaoks on vaja kindlaid reegleid. See on eraldi töö, mitte selle plaani lõik (`2026-12-03-uhtne-stiil.md`).
+
+Marko, 3.12.2026, lõigu 1 ülevaatuse kolm lahtist asja (kõik soovitatud kujul):
+5. **Hinnalause kaob seal, kus teenus on hinnas sees.** Triikimise ja pesupesemise „Hind tunni järgi.“ ning vaipade „Hind sõltub suurusest ja materjalist.“ ei ole „Hinnas sees“ teenuse juures. Soovi akna all on hinnas sees teenusel „Lõplik aeg kinnitatakse vastuses. Vastus tuleb siia.“.
+6. **Linnuke tuleb ka koduhoidja oma teenustele** (`ownServices`). Töölaua juhtlause lõppu tuleb „See kehtib sinu enda klientidele.“.
+7. **SUKODA kaudu tulnud kodus näeb elanik SUKODA hinda, mille kaart võtab**, mitte koduhoidja kirjutatud hinda. Koduhoidja enda hind kehtib tema enda klientidele.
 
 ## Väljaspool skoopi
 - Koduhoidja enda kliendid näevad praegu iga hinnaga teenuse juures „Enne tööd maksta … €“ ja koristuse ekraanil maksenuppu, kuigi kaardimakset ei võeta (`minu.html:631`, `:890`). See on vastuolus §3.3-ga. See lõik parandab selle ainult märgitud teenustel. Üldine parandus on eraldi töö.
 - /verify skill käivitab emulaatori kõrval `scripts/seed-demo-account.js`-i, mis kirjutab tootmisse (`.claude/skills/verify/SKILL.md:52`).
-- Koduhoidja enda nimetatud teenused (`ownServices`), sest nende hind on vaba tekst.
 - `minu.html` `cardPriceLabel` kirjutab vene keeles inglise teksti, aga seda funktsiooni ei kutsu keegi.
 - Konto lehe ühtlustamine on eraldi töö pärast seda lõiku.
-- SUKODA kodus näeb elanik märkimata rea juures koduhoidja kirjutatud hinda, aga kaart võetakse SUKODA juhthinna järgi (`priceLabelFor` ja `orderQuote`). Märgitud real näeb ta nüüd juhthinda, mis kaardimaksega klapib. Märkimata ridade lahknevus on vana viga ja rahaotsus.
-- Töölaua juhtlause ei ütle, et „Hinnas sees“ kehtib ainult koduhoidja enda klientidele. SUKODA kaudu tulnud kodus maksab klient endiselt SUKODA hinnakirja järgi. Kas lause vajab täpsustust, otsustab Marko.
+- Oma teenuste linnuke, SUKODA kodu hind ja juhtlause täpsustus on nüüd lõik 3 (otsused 5–7).
