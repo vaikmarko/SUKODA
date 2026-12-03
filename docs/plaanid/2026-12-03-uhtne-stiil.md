@@ -130,7 +130,10 @@ Sinu 2.12 järjekorras (`docs/plaanid/2026-12-02-500-koduhoidjat.md:206–210`) 
 ## Lõigud
 
 1. **Reeglid, ühised klassid, kontroll ja töölaua Konto.** ✅ Ehitatud 3.12.2026. Reeglid ja lint tulevad enne ekraane, sest muidu saab vana klassi tagasi lisada. Konto on esimene, sest seal on uus ja vana välimus kõige teravamalt kõrvuti.
-2. **Ülejäänud töölaud**: Täna, Soovid, Kodud, kliendi kaart, visiit, dialoogid ja sisenemine. Kliendi kutselink ja QR saavad kujunduse järgi Kodude alla oma ekraani „Kutselink“. Laiekraani päise keelevalik (`haldus.html:140–144`) kaob, kui Konto rida on kasutusel. Ülejäänud 15 `e.message` kohta ja kuupäevade abifunktsioonid tulevad siia. Esimesena tulevad lõigu 1 ülevaatuse otsused Konto vaadetes (1, 2, 8, 9 ja 10) ning otsuste 3, 4 ja 5 töölaua osa. Vajab lõigust 1 klasse ja `netFail` võtit.
+2. **Ülejäänud töölaud**, kolmes osas, iga osa on oma commit. Vajab lõigust 1 klasse ja `netFail` võtit.
+   - **2a: Konto lõpuni.** ✅ Ehitatud 3.12.2026. Lõigu 1 ülevaatuse otsused töölaual ja serveris (1, 2, 3, 4, 5, 8, 9 ja 10) ning live-kontrolli kolm leidu. Plaan allpool.
+   - **2b: Täna, Soovid, visiit ja dialoogid.** Siia tulevad kuupäevade abifunktsioonid ja nende ekraanide `e.message` kohad.
+   - **2c: Kodud, kliendi kaart ja sisenemine.** Kliendi kutselink ja QR saavad kujunduse järgi Kodude alla oma ekraani „Kutselink“. Laiekraani päise keelevalik (`haldus.html:140–144`) kaob, kui Konto rida on kasutusel. Sisenemise kolm päringut saavad 429 korral `errMany`. Kliendi kaardi eemaloleku vead saavad inglise ja vene teksti: praegu tulevad need ainult eesti keeles, sest sama vastust näeb elanik, kelle eemaloleku vead muutuvad lõigus 3. Siia tulevad ka ülejäänud `e.message` kohad.
 3. **Elaniku äpp**: Kodu, Telli, Minu, dialoogid, sisenemine, logo ja 44 px ikoonnupud. Siia kuuluvad ka sõnade ühtlustamine („Paku uus aeg“ → „Paku teist aega“), sisenemise keelenupp ning lõigu 1 ülevaatuse otsuste 3, 4 ja 5 elaniku osa.
 4. **Lunasta, äpi kestad ja lõpp** (`public/app.html`, `public/too.html`, `public/app-shell.css`, ka `kaart.html:35` ja `404.html:33, 47`, mis kasutavad `.p-btn`-i, ning `public/app.js:257`, mis paneb klassi `.p-btn-2` skriptis ja jääb seetõttu lindi loendurist välja). Kui loendurid on nullis, kustutan vanad definitsioonid kolmest kohast: `main.css`, `haldus.html` `<style>` plokk (`:27–37`) ja `public/app-shell.css:227–268`. Seejärel on loendurid kõvad nullid.
 
@@ -219,6 +222,98 @@ Uus võti, mida baseline'is pole, kukutab buildi (`ui-lint.js:91–104`), ja iga
 - Keel: kolm rida keelte enda nimedega, valik vahetab kogu töölaua keele kohe.
 - `/verify` data: üks salvestus emulaatoris enne ja pärast. Dokument `providers/{id}.availability` muutub samamoodi nagu vana vormiga.
 
+## Lõik 2a: Konto lõpuni
+
+### TL;DR
+🎯 Töölaua Konto käitub igas vaates ühtemoodi ja räägib koduhoidja keeles, ka paketi ja makse juures.
+Selle pärast ei pea koduhoidja enam arvama, kas maksenupp töötab, ega kartma, et lüliti salvestab muudatused, millest ta loobus.
+Mis puudub või on katki: lõigu 1 ülevaatuse kaheksa otsust on töölaual tegemata. Live-kontroll leidis veel kolm viga: „‹ Konto“ ei vii fookust reale tagasi, kui koduhoidja tuleb vaatest „Teenused ja hinnad“ või kuu kokkuvõttest, vene keeles on „3 / 3 домов“ ning paketi nimi on inglise ja vene vaates eesti keeles („Tasuta“). Plaani ülevaatus leidis lisaks, et lüliti võib pooleli jäänud salvestuse tagasi pöörata ja et Konto serveri veateated on ainult eesti keeles.
+Mida teen: ainult vajutatud paketinupp ütleb, mida ta teeb, ja kõik paketinupud on lukus, kuni makseleht avaneb. Konto paketi real on näha, kui makse ei õnnestunud. Inglise keeles pakutakse aega sõnaga „Suggest“. Veateated, visiidi tühistamise aken ja „Eemaldan…“ on reegli järgi. Tööaja või teenuste vaatest lahkudes jäävad salvestamata muudatused kõrvale. Kui salvestus on lahkudes veel pooleli, jääb kehtima selle tulemus. Paketi nimed ja kirjeldused tulevad serverist kolmes keeles.
+Visuaalne mõju: välimus jääb samaks. Muutuvad nuppude töötavad sõnad, Konto paketi rida makse ebaõnnestumisel, mõni ingliskeelne lause ning paketi nimed inglise ja vene keeles.
+Mida testida: (1) Konto → Pakett → tasuline pakett: „Avan…“ on ainult sellel nupul ja ükski paketinupp ei ole vajutatav, kuni makseleht avaneb; makselehelt tagasi tulles saab nuppe jälle vajutada, ka iPhone'i kodukuva äpis. (2) Muuda tööaega, vajuta „‹ Konto“ ja lülita „Võtan uusi kliente“: real on salvestatud tööaeg ja salvestub ainult lüliti. (3) Vene keeles on Konto paketi real „Бесплатно · 3 / 3 дома“.
+🚨 Sinu otsus: tekstid kolmes keeles (tabel „Tekstid“), makseveaga paketirea kuju, kas „Teenused ja hinnad“ jätab salvestamata muudatused kõrvale nagu Tööaeg ja kas Konto serveri veateated saavad kohe inglise ja vene teksti.
+
+### Tehniline plaan (lõik 2a)
+
+Failid: `haldus.html`, `assets/js/haldus-ru.js`, `functions/lib/haldus-core.js`, `functions/haldus.js`, `functions/push.js`, uus `functions/test/haldus-konto.test.js` (töölaua meetodid), `functions/test/ui-words.test.js` (sõnad), `functions/test/haldus-core.test.js`, `.cursor/rules/portal-html.mdc` (reegel 3) ja see plaan. Server ja leht ei sõltu teineteisest: vanad väljad jäävad alles, nii et pole vahet, kumb enne välja läheb.
+
+1. **Paketinupud (otsus 1).** `billingBusy` on `''`, paketi id või `'resume'`. `planButton(p)` annab töötava sõna ainult siis, kui `billingBusy === p.id`: makselehe avamisel „Avan…“ (`opening`, sama võti mis sisenemise nupul), tellimuse vahetamisel ja tasuta paketile minekul „Vahetan…“ (`switching`). Jätkamise nupp ütleb „Jätkan…“ (`resuming`). Kõik paketinupud on `:disabled="!!billingBusy"` ja `resumePlan` saab sama kaitse kui `choosePlan`. Kui `location.href` on makselehele seatud, jäävad nupud lukku. Lukk avaneb kahel moel. Kui brauser taastab makselehelt tagasi tulles lehe, tuleb `pageshow` ja see avab luku (`<body @pageshow.window="billingBusy = ''">`). iPhone'i kodukuva äpp (`public/manifest-desk.webmanifest`, `display: standalone`) avab makselehe töölaua peal eraldi aknas ja töölaud jääb alles, nii et `pageshow` ei tule: siis avab luku 15 sekundi pärast taimer, kui sama nupp on veel lukus. Test: töötav sõna on ainult vajutatud kaardil; makselehe URL jätab luku alles ja 15 sekundi pärast on see lahti; viga avab luku kohe.
+2. **Konto paketi rida (otsus 2).** Uus `planRowText()`: kui makse ei õnnestunud (`past_due`), on real ainult „Makse ei õnnestunud, proovime uuesti“ (`capFirst(t('pastDue'))`). Muul ajal on real nimi ja kodude arv. Värv jääb halliks nagu iga rea väärtusel (`.p-row-side`). Test: mõlemad olekud.
+3. **Paketi nimed ja kirjeldused (leid 3; 500 koduhoidja plaani otsus 13).** `PROVIDER_PLANS` saab `names: { et, en, ru }` nagu avalehel (`index.html:514–519`). Eestikeelne `name` jääb kirjade, Stripe'i toote nime ja `planCapMessage` jaoks. Uus `core.planCards()` annab kaardid, kus on `names` ja `blurbs` kolmes keeles ning vanad väljad `name` ja `blurb` eesti keeles. Nii töötab ka enne hostingut laaditud leht. `billingView` saadab `planNames` ja `plans: inStore ? [] : core.planCards()`. Töölaud valib keele uue abifunktsiooniga `inLang(texts, fallback)`. Seda kasutavad Konto rida, Paketi vaade, kaardi nimi ja kirjeldus ning vahetamise küsimus ja teade. Vene `planSwitchAsk` saab kuju «Перейти на тариф «{name}», …», sest «на Студия» oleks vales käändes. Test (`haldus-core.test.js`): nimed on kolmes keeles samad mis avalehel; kaardil on kolm keelt ja vanad väljad eesti keeles.
+4. **Vene arvsõna (leid 2).** `planHomes()` kasutab `countWord(n, 'home')`, mis valib sõna viimase arvu järgi: „3 / 3 дома“, „3 / 20 домов“, Stuudios „21 дом“. Võti `homesWord` kaob COPY-st ja failist `haldus-ru.js`. Test: et, en ja ru piiriga ja ilma.
+5. **„Suggest“ (otsus 3).** Tekstid on tabelis allpool: kuus töölaua võtit ja neli serveri lauset (`functions/haldus.js:343` elaniku kiri pärast puudusest teatamist, `:4668` sõnum kliendile, `:6168` `PROPOSAL_GONE`, `functions/push.js:95`). Uus test „in English a time is suggested, never offered“ loeb töölaua ja elaniku ingliskeelseid tekste ning serveri stringe. „Offer“ on lubatud ainult teenuste kohta (`servicesEmpty`, elaniku `offersBy`). Elaniku kaks pealkirja (`proposalEyebrow`, `proposalEyebrowAny`) on lõigu 3 nimekirjas, mis võib ainult lüheneda.
+6. **Veateated (otsused 4 ja 9).** `saveFailed` saab reegli inglise ja vene lause. Uus `errMany` võtab sõnad lunastamise lehelt. Uus `failText(res, d, fallback)` annab 429 korral `errText(d, t('errMany'))`, muidu `errText(d, fallback)`: serveri piirang vastab inglise keeles ja `errText` jätab selle välja, aga serveri enda kolmekeelne lause jääb. `failText`-i kasutavad `okJson` ja kolm Konto päringut, mis `okJson`-it ei kasuta: kustutamise kood (piirang on viis korda viie minuti jooksul), konto kustutamine ja eemaloleku märkimine. Neis kolmes vahetub ainult `errText` → `failText`. Sõnade testi tulevad read `saveFailed` (töölaud ja elanik), `netFail` ja `errMany` (töölaud). Test: `okJson` ja `askDeleteCode` annavad 429 korral `errMany`.
+7. **Visiidi tühistamise aken (otsus 5, reegel 2).** `openMsgModal` saab parameetrid `dismiss` (vaikimisi `cancel`) ja `busy` (vaikimisi `sending`), aken näitab neid. `cancelVisit` annab `keepVisit` ja `cancellingVisit`. Teised aknad (vastus, sõnum, keeldumine) jäävad „Loobu“ ja „Saadan…“ juurde. Akna viga tuleb `caughtText`-ist, mitte `e.message`-ist. `cancelVisitTitle` saab inglise keeles reegli tabeli kuju „Cancel visit“ ja tuleb sõnade testi. Test: `cancelVisit` annab aknale need sõnad (`openMsgModal` asemel on test-asendus); `openMsgModal` võetakse lehelt abifunktsiooniga, mis lubab lahtivõetud parameetrit, ja ühenduse katkemisel on akna viga `netFail`.
+8. **Lüliti ja vormid (otsus 8).** Reegel: väljaspool Tööaega ja „Teenused ja hinnad“ on `availForm` alati viimane salvestatud seis, vaate sees on see koduhoidja mustand. Server asendab salvestamisel kogu `availability` (`haldus-core.js:1599–1601`), nii et parandus on kliendis.
+   - `loadData` vormi täitmine liigub meetodisse `availFormFrom(av)`. Ilma salvestatud seisuta annab see samad vaikeväärtused nagu praegu.
+   - Uus getter `availFormOpen` ütleb, kas Tööaeg või „Teenused ja hinnad“ on lahti. `init` jälgib seda `$watch`-iga ja kutsub `resetAvailDraft()`: kui vaade on kinni ja salvestus ei käi, täitub `availForm` salvestatud seisust. Nii on iga lahkumise tee sama: „‹ Konto“, dokk, päise nupp ja hinnasammu „Jäta vahele“.
+   - `saveAvailability` jätab meelde, kas see algas vaates. Kui vaade suleti salvestuse ajal, täidab see lõpus vormi uue salvestatud seisuga. Kui salvestus ebaõnnestus, näitab see vea teatena, sest vaate vearida on peidus.
+   - Lüliti ja liitumise vaikne salvestus algavad väljaspool vaadet ja töötavad nagu praegu.
+   - Alpine 3.15 kutsub jälgijat ainult siis, kui tõeväärtus muutub. `init` jookseb kaks korda (vt „Ei ole selles osas“), aga `resetAvailDraft` annab mõlemal korral sama tulemuse.
+   Test: `resetAvailDraft` kolmes olekus (kinni ja vaba → salvestatud seis; lahti → mustand jääb; salvestus käib → mustand jääb); salvestus, mille ajal vaade suleti, lõpeb vastuse seisuga ja lüliti saadab uue tööaja; ebaõnnestunud salvestus pärast sulgemist annab teate ja salvestatud seisu; `availFormFrom` salvestatud seisust ja tühjast.
+9. **„Eemaldan…“ (otsus 10).** `providerAway.removing` on eemaldatava perioodi id ja „Eemaldan…“ on ainult selle rea nupul. Lisamine ja eemaldamine kirjutavad serveris sama nimekirja ilma tehinguta, nii et kumbki ootab teist: „Eemalda“ ja „Märgi eemalolek“ on lukus, kui `providerAway.busy || providerAway.removing`. Test: päringu ajal on `removing` selle perioodi id, pärast tühi; mõlemad nupud kontrollivad mõlemat olekut.
+10. **Fookus (leid 1).** Uued `openView(tab)` ja `backToAccount(tab)` teevad vaadetega sama, mida `openAccount` ja `closeAccount` paneelidega: rida viib fookuse vaate pealkirjale ja „‹ Konto“ viib fookuse reale tagasi. Kuu rida jätab alles `monthIndex = -1`, nii et rida avab alati jooksva kuu. Read saavad id-d `acc-row-month` ja `acc-row-services`, pealkirjad `acc-month-title` ja `acc-services-title` koos `tabindex="-1"`. Test: mõlemad tagasilingid kutsuvad `backToAccount`, kuu rida nullib `monthIndex` ja id-d on olemas.
+11. **Reegel.** `portal-html.mdc` reegli 3 loetellu tulevad „Avan…“, „Vahetan…“, „Jätkan…“ ja „Tühistan…“. Testi `WORDS` saab kõik uued töötavad sõnad kolmes keeles, nagu „Märgin…“ ja „Kustutan…“.
+12. **Konto serveri veateated kolmes keeles (lõigu 2a otsus 4).** `sanitizeAwayPeriod` annab vea kujul `{ et, en, ru }`. `applyProviderAway` saadab selle töölauale edasi, `addAwayPeriod` saadab ainult `.et`, nii et elaniku vaade jääb lõiguni 3 samaks. Profiili kaks viga saavad kuju `{ et, en, ru }`. Töölaud loeb neid juba (`errText`). Tekstid on teises tabelis. Test (`haldus-core.test.js`): iga eemaloleku viga on kolmes keeles.
+
+**Tekstid** (🚨 sinu otsus; kursiivis olemasolev):
+
+| Kus | et | en | ru |
+|---|---|---|---|
+| Makselehe avamine | *Avan…* | *Opening…* | *Открытие…* |
+| Paketi vahetamine | Vahetan… | Switching… | Смена тарифа… |
+| Tasuta paketile minek (lõpeb perioodi lõpus) | Vahetan… | Switching… | Смена тарифа… |
+| Paketi jätkamine | Jätkan… | Resuming… | Возобновление… |
+| Eemaldamine | Eemaldan… | Removing… | Удаление… |
+| Visiidi tühistamine | Tühistan… | Cancelling… | Отмена визита… |
+| Tühistamise akna loobumine (reegel 2) | *Loobu* | Keep the visit | Оставить визит |
+| Tühistamise akna pealkiri ja nupp (reegli tabel) | *Tühista visiit* | Cancel visit | *Отменить визит* |
+| 429 (reegli tabel) | Liiga palju katseid. Proovi mõne minuti pärast uuesti. | Too many attempts. Try again in a few minutes. | Слишком много попыток. Попробуйте через несколько минут. |
+| Konto paketi rida, `past_due` | *Makse ei õnnestunud, proovime uuesti* | *Payment failed, we will try again* | *Оплата не прошла, повторим попытку* |
+| Paketi nimed (otsus 13) | *Tasuta, Standard, Stuudio* | Free, Standard, Studio | Бесплатно, Стандарт, Студия |
+| Paketi vahetamise küsimus | *ei muutu* | *ei muutu* | Перейти на тариф «{name}», {price} €/мес.? Разница за текущий период пересчитается пропорционально. |
+| `proposeSend`, `proposeAnyway`, `proposedLine` (reegel 6) | *ei muutu* | Suggest: {when} · Suggest anyway · Suggested: {when} | *ei muutu* |
+| `proposedToast` | *ei muutu* | The suggestion is sent. The client was notified. | *ei muutu* |
+| `proposeEdit` | *ei muutu* | Change the suggestion | *ei muutu* |
+| `cancelVisitPh` | *ei muutu* | I am ill. I will suggest a new time tomorrow. | *ei muutu* |
+| Kiri pärast puudusest teatamist | *ei muutu* | … usually suggests an inspection time within 2 working days. · We usually suggest an inspection time within 2 working days. | *ei muutu* |
+| Sõnum kliendile uue aja kohta | *ei muutu* | I suggest a new time: {when} | *ei muutu* |
+| Aeg ei kehti enam (`PROPOSAL_GONE`) | *ei muutu* | This suggested time is no longer open. Write on the request which time suits you. | *ei muutu* |
+| Tõuge koduhoidjale puudusest | *ei muutu* | {name} described a defect. Suggest an inspection time on the desk or reply in writing. | *ei muutu* |
+
+**Konto serveri veateated** (punkt 12; eesti tekst ei muutu):
+
+| et | en | ru |
+|---|---|---|
+| Vali algus- ja lõppkuupäev | Choose the start and end date | Выберите дату начала и окончания |
+| Lõppkuupäev ei saa olla enne algust | The end date cannot be before the start | Дата окончания не может быть раньше начала |
+| See aeg on juba möödas | This time has already passed | Это время уже прошло |
+| Eemalolek võib kesta kuni 180 päeva | An away period can last up to 180 days | Отсутствие может длиться до 180 дней |
+| Korraga võib kirjas olla kuni 6 eemalolekut | You can have up to 6 away periods at a time | Одновременно можно указать до 6 периодов отсутствия |
+| See aeg kattub teise eemalolekuga | This time overlaps another away period | Это время пересекается с другим периодом отсутствия |
+| Nimi on kohustuslik | Name is required | Укажите имя |
+| Teavituste e-posti aadress ei ole õige | The notification e-mail address is not valid | Адрес почты для уведомлений указан неверно |
+
+**Deploy** (`/shipit` ajal, sinu jah-sõnaga): `functions:haldusApi` (paketi nimed, sõnum kliendile, punkt 12) ja `functions:portalExtrasApi` (`PROPOSAL_GONE` ja kiri pärast puudusest teatamist), siis hosting. Faili `push.js` tekst läheb mõlemaga kaasa, aga praegu ükski kutsuja seda ei saada: `push.message` saab pealkirja ja sisu kaasa. `processStripeWebhookEvent` kasutab sama kirja ainult tasulise soovi korral, puudusest teatamine sinna ei jõua.
+
+**`/verify`:** ui 390 px ja laiekraanil, et/en/ru, demokontoga emulaatoris: paketinupud (töötav sõna, lukk, `pageshow` ja taimer), Konto paketi rida `past_due` andmetega, aeglase võrguga „Salvesta“ → kohe „‹ Konto“ → lüliti (päringus on uus tööaeg), lüliti pärast loobutud muudatust, tühistamise aken, „Eemaldan…“ koos lisamise lukuga, 429 kustutamise koodil ja fookus. data: `GET /api/haldus/me` vastuses on `planNames` ja `plans[].names` kolmes keeles ning vanad väljad. iPhone'i kodukuva äpi makseakent ei saa ma siin proovida: see on sinu telefoni test.
+
+**Ei ole selles osas:** sisenemise 429 (osa 2c), dialoogide `text-red-500` (osa 2b), elaniku „offer“ (lõik 3). Eemaloleku lisamine ja eemaldamine vajavad serveris tehingut (praegu kaitseb ainult töölaua lukk); see on eraldi parandus. `init` jookseb kaks korda, sest Alpine kutsub selle ise ja `<body x-init="init()">` kutsub uuesti: laadimisel tuleb kaks `/api/haldus/me` päringut ja jälgijad registreeritakse kaks korda. See on eraldi parandus, sest muudab kogu töölaua käivitumist.
+
+### Lõigu 2a ülevaatus
+
+`/review` leidis neli viga. Kõik on parandatud ja igaühel on test:
+- Kui lüliti „Võtan uusi kliente“ salvestus veel käis ja koduhoidja muutis samal ajal tööaega ning lahkus vaatest, jäi loobutud muudatus vormi alles ja järgmine lülitus salvestas selle. Nüüd jääb pärast salvestust vormi salvestatud seis.
+- Vaatest lahkudes jäi alles veateade muudatuse kohta, millest koduhoidja loobus. Nüüd kaob viga koos mustandiga.
+- Visiidi tühistamise akna sai sulgeda, kui tühistamine veel käis. Nüüd on „Loobu“, sulgemise nupp, Escape ja klõps akna kõrvale lukus, kuni server vastab.
+- Konto vaate pealkiri sai fookusega rõnga, kuigi see ei ole nupp. Nüüd on pealkiri ilma rõngata.
+
+**Lahtised küsimused Markole** (raha ja tekstid, koodis muutmata):
+1. Kas server keeldub uuest makselehest, kui eelmine on veel lahti või makse on tehtud? Praegu saab koduhoidja pärast maksmist teise makselehe avada, kui Stripe'i kinnitus pole veel kohale jõudnud, sest Paketi vaade uueneb alles lehe laadimisel.
+2. Kas makseveaga Paketi rida viib kaardi uuendamiseni (Stripe'i kliendiportaal) või piisab lausest „proovime uuesti“?
+3. Kas makseleht avaneb koduhoidja keeles? Praegu on see alati eesti keeles.
+4. Kas kodude piiri teade nimetab inglise ja vene keeles paketti nagu eesti keeles?
+
 ## Otsused
 
 Marko vastas 3.12.2026:
@@ -241,6 +336,14 @@ Marko kinnitas 3.12.2026 kõik kümme soovitust. Reeglid (`portal-html.mdc`) muu
 8. **Lüliti „Võtan uusi kliente“ salvestab ainult iseennast ja „‹ Konto“ jätab tööaja vormi salvestamata muudatused kõrvale.** Vorm avaneb järgmisel korral salvestatud seisuga. Praegu salvestab lüliti kogu vormi, ka muudatused, millest tegija tagasi minnes loobus. Lõik 2.
 9. **Liiga paljude katsete korral (HTTP 429) ütleb töölaud „Liiga palju katseid. Proovi mõne minuti pärast uuesti.“** nagu lunastamisel (`errMany`). Lõik 2.
 10. **Töötav „Eemalda“ ütleb „Eemaldan…“.** Lõik 2.
+
+### Lõigu 2a otsused
+
+Marko vastas 3.12.2026 kõigile neljale küsimusele soovitatud variandiga:
+1. **Tabeli „Tekstid“ tekstid on kinnitatud**, ka „Vahetan…“ tasuta paketile minekul ja vene «Смена тарифа…».
+2. **Makseveaga Konto paketi real on ainult lause „Makse ei õnnestunud, proovime uuesti“, hallina** nagu iga rea väärtus. Põhjus: reegel ja lühike rida.
+3. **„Teenused ja hinnad“ ning liitumise hinnasamm jätavad lahkudes salvestamata muudatused kõrvale nagu Tööaeg.** Põhjus: see on sama vorm, nii et muidu salvestaks Tööaja „Salvesta“ või lüliti ka hinnad, millest koduhoidja loobus.
+4. **Konto kaheksa serveri veateadet saavad inglise ja vene teksti 2a-s** teise tabeli järgi. Elanik näeb eemaloleku vigu lõiguni 3 eesti keeles nagu praegu.
 
 ## Väljaspool skoopi
 

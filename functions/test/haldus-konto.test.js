@@ -1,0 +1,388 @@
+/**
+ * The desk's Konto after slice 2a (docs/plaanid/2026-12-03-uhtne-stiil.md, "Lõik 2a: Konto lõpuni"): the plan buttons,
+ * the plan row, the forms that drop a draft, away periods, the cancel-visit dialog and focus.
+ * The methods are taken from haldus.html as the page defines them and run on a small fake desk.
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const root = path.join(__dirname, '../..');
+const html = fs.readFileSync(path.join(root, 'haldus.html'), 'utf8');
+
+/** A desk method or getter as the page writes it, on one line or many; a destructured parameter stays as written */
+function deskMethod(name) {
+  const m = html.match(new RegExp('^ {12}(async |get )?' + name + '\\(([^)]*)\\) \\{(?:\\n([\\s\\S]*?)\\n {12}| (.*) )\\},$', 'm'));
+  assert.ok(m, name + ' not found');
+  const Fn = m[1] === 'async ' ? (async () => {}).constructor : Function;
+  return new Fn(m[2], m[3] ?? m[4]);
+}
+
+/** COPY with the Russian merged in, as init() builds this.T */
+const T = (() => {
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(html.slice(html.indexOf('const COPY = {'), html.indexOf('const MONTHS =')).replace('const COPY =', 'this.COPY ='), sandbox);
+  vm.runInContext(fs.readFileSync(path.join(root, 'assets/js/haldus-ru.js'), 'utf8')
+    .replace(/^export\s+const\s+haldusRu\s*=/m, 'this.RU =')
+    .replace(/if\s*\(typeof window[\s\S]*$/m, ''), sandbox);
+  for (const [k, v] of Object.entries(sandbox.RU)) if (sandbox.COPY[k]) sandbox.COPY[k].ru = v;
+  return sandbox.COPY;
+})();
+
+const METHODS = ['t', 'capFirst', 'countWord', 'inLang', 'planHomes', 'planRowText', 'planButton', 'errText', 'failText', 'okJson', 'caughtText', 'availFormFrom', 'resetAvailDraft'];
+
+/** A fake desk with the real word and error methods; `extra` adds state and stubs, getters included */
+function desk(extra = {}) {
+  const d = { lang: 'et', T, toasts: [], showToast(s) { this.toasts.push(s); }, logout() { this.loggedOut = true; } };
+  for (const name of METHODS) d[name] = deskMethod(name);
+  return Object.defineProperties(d, Object.getOwnPropertyDescriptors(extra));
+}
+
+/** The availability forms decide on the page's own getter */
+function withForm(d) {
+  Object.defineProperty(d, 'availFormOpen', { get: deskMethod('availFormOpen') });
+  d.saveAvailability = deskMethod('saveAvailability');
+  d.toggleNewClients = deskMethod('toggleNewClients');
+  return d;
+}
+
+/** The watcher init() puts on availFormOpen, run as the page writes it */
+function onFormToggle(d) {
+  const m = html.match(/this\.\$watch\('availFormOpen', \((\w*)\) => \{ (.*) \}\);/);
+  assert.ok(m, 'the availFormOpen watcher is not found');
+  return new Function(m[1], m[2]).call(d, d.availFormOpen);
+}
+
+const ok = (body) => ({ ok: true, status: 200, json: async () => body });
+
+test('only the pressed plan button says what it is doing, and every plan button waits for it', () => {
+  // Decision 1: „Avan…“ opens the payment page, „Vahetan…“ switches or goes free, „Jätkan…“ resumes
+  const cards = [{ id: 'free', price: 0 }, { id: 'pro', price: 19 }, { id: 'studio', price: 39 }];
+  const d = desk({ billing: { hasSubscription: false, cancelAtPeriodEnd: false }, billingBusy: 'pro' });
+  assert.deepEqual(cards.map((p) => d.planButton(p)), ['Mine tasuta paketile', 'Avan…', 'Vali']);
+  d.billing.hasSubscription = true;
+  assert.equal(d.planButton(cards[1]), 'Vahetan…');
+  d.billingBusy = 'free';
+  assert.equal(d.planButton(cards[0]), 'Vahetan…');
+  const pane = html.slice(html.indexOf(`x-show="accountOpen === 'plan'"`));
+  // One tag per line; an x-show may hold „>“ (p.price > 0)
+  const buttons = pane.slice(0, pane.indexOf('</template>')).match(/<button[^\n]*?@click="(?:choosePlan\(p\)|resumePlan\(\))"[^\n]*/g);
+  assert.equal(buttons.length, 2);
+  for (const b of buttons) assert.match(b, /:disabled="!!billingBusy"/);
+  assert.match(buttons[1], /x-text="billingBusy === 'resume' \? t\('resuming'\) : t\('resumePlan'\)"/);
+  // A browser that restores the desk on the way back from Stripe frees the buttons
+  assert.match(html, /<body [^>]*@pageshow\.window="billingBusy = ''"/);
+});
+
+test('a payment page keeps the plan buttons locked until it is there, 15 seconds at most', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const real = { location: globalThis.location, confirm: globalThis.confirm };
+  globalThis.location = { href: '' };
+  globalThis.confirm = () => true;
+  try {
+    const choose = deskMethod('choosePlan');
+    const going = desk({ billing: { hasSubscription: false }, billingBusy: '', billingError: '', range: {}, async api() { return ok({ url: 'https://checkout.stripe.com/x' }); } });
+    await choose.call(going, { id: 'pro', price: 19 });
+    assert.equal(globalThis.location.href, 'https://checkout.stripe.com/x');
+    assert.equal(going.billingBusy, 'pro', 'locked while the payment page opens');
+    t.mock.timers.tick(14999);
+    assert.equal(going.billingBusy, 'pro', 'still locked a moment before 15 seconds');
+    t.mock.timers.tick(1);
+    assert.equal(going.billingBusy, '', 'an iPhone home-screen desk stays under the Stripe sheet, so the timer frees it');
+    // The timer frees only its own press: after a return and a new press it leaves that one alone
+    await choose.call(going, { id: 'pro', price: 19 });
+    going.billingBusy = 'studio';
+    t.mock.timers.tick(15000);
+    assert.equal(going.billingBusy, 'studio');
+    const failing = desk({ billing: { hasSubscription: false }, billingBusy: '', billingError: '', range: {}, async api() { throw new TypeError('Load failed'); } });
+    await choose.call(failing, { id: 'pro', price: 19 });
+    assert.equal(failing.billingBusy, '');
+    assert.equal(failing.billingError, T.netFail.et);
+  } finally {
+    globalThis.location = real.location;
+    globalThis.confirm = real.confirm;
+  }
+});
+
+test('the switch question, its toast and the plan screen name the plan in the desk language', async () => {
+  const asked = [];
+  const real = globalThis.confirm;
+  let yes = false;
+  globalThis.confirm = (q) => { asked.push(q); return yes; };
+  try {
+    const studio = { id: 'studio', price: 39, name: 'Stuudio', names: { et: 'Stuudio', en: 'Studio', ru: 'Студия' } };
+    const d = desk({ lang: 'ru', billing: { hasSubscription: true }, billingBusy: '', billingError: '', range: {}, async loadData() {}, async api() { return ok({ switched: true }); } });
+    await deskMethod('choosePlan').call(d, studio);
+    assert.deepEqual(asked, ['Перейти на тариф «Студия», 39 €/мес.? Разница за текущий период пересчитается пропорционально.']);
+    assert.equal(d.billingBusy, '', 'a „no“ leaves the buttons free');
+    yes = true;
+    await deskMethod('choosePlan').call(d, studio);
+    assert.deepEqual(d.toasts, ['Тариф изменён: Студия.']);
+  } finally {
+    globalThis.confirm = real;
+  }
+  // The live check found „Tasuta“ on the English and Russian plan screen: its title line, card names and blurbs
+  const pane = html.slice(html.indexOf(`x-show="accountOpen === 'plan'"`));
+  const plans = pane.slice(0, pane.indexOf('</template>'));
+  for (const use of ['inLang(billing.planNames, billing.planName)', 'inLang(p.names, p.name)', 'inLang(p.blurbs, p.blurb)']) assert.ok(plans.includes(`x-text="${use}"`), use);
+});
+
+test('„Jätka paketti“ does nothing while another plan button works', async () => {
+  let calls = 0;
+  const d = desk({ billingBusy: 'pro', async api() { calls++; } });
+  await deskMethod('resumePlan').call(d);
+  assert.equal(calls, 0);
+  assert.equal(d.billingBusy, 'pro');
+});
+
+test('the Konto plan row says a failed payment, else the plan and the homes with the right Russian word', () => {
+  const d = desk({ billing: { planName: 'Tasuta', planNames: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно' }, homes: 3, limit: 3, status: null } });
+  assert.equal(d.planRowText(), 'Tasuta · 3 / 3 kodu');
+  d.lang = 'ru';
+  assert.equal(d.planRowText(), 'Бесплатно · 3 / 3 дома');
+  d.billing = { ...d.billing, limit: 20 };
+  assert.equal(d.planHomes(), '· 3 / 20 домов');
+  d.billing = { ...d.billing, limit: null, homes: 21 };
+  assert.equal(d.planHomes(), '· 21 дом');
+  // Every Russian ending: one, two to four, five and up, the teens, and past a hundred
+  for (const [n, word] of [[1, 'дом'], [2, 'дома'], [4, 'дома'], [5, 'домов'], [11, 'домов'], [12, 'домов'], [14, 'домов'], [22, 'дома'], [25, 'домов'], [111, 'домов'], [112, 'домов']]) {
+    d.billing = { ...d.billing, homes: n };
+    assert.equal(d.planHomes(), `· ${n} ${word}`, String(n));
+  }
+  d.lang = 'en';
+  d.billing = { ...d.billing, homes: 1 };
+  assert.equal(d.planHomes(), '· 1 home');
+  // Decision 2: a failed payment replaces the name and the count
+  d.lang = 'et';
+  d.billing = { ...d.billing, status: 'past_due' };
+  assert.equal(d.planRowText(), 'Makse ei õnnestunud, proovime uuesti');
+  // A server from before slice 2a sends only the Estonian name
+  const old = desk({ lang: 'en', billing: { planName: 'Tasuta', homes: 0, limit: 3 } });
+  assert.equal(old.planRowText(), 'Tasuta · 0 / 3 homes');
+  assert.match(html, /<span x-text="planRowText\(\)"><\/span>/);
+});
+
+test('a rate-limited desk says errMany, also where okJson is not used', async () => {
+  // Decision 9: the limiter answers in English (functions/lib/config.js), which errText leaves out
+  const limited = { ok: false, status: 429, json: async () => ({ error: 'Too many requests. Please try again later.' }) };
+  const d = desk();
+  await assert.rejects(d.okJson(limited, 'fb'), { message: T.errMany.et });
+  const own = { error: { et: 'Oma lause', en: 'Own sentence', ru: 'Своя фраза' } };
+  assert.equal(d.failText({ status: 429 }, own, 'fb'), 'Oma lause', 'a sentence of the server still wins');
+  assert.equal(d.failText({ status: 400 }, {}, 'fb'), 'fb');
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => limited;
+  try {
+    const asking = desk({ token: 'x', del: { step: 'code', code: '', email: '', busy: '', error: '', wait: false } });
+    await deskMethod('askDeleteCode').call(asking);
+    assert.equal(asking.del.error, T.errMany.et);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+  assert.match(html, /async deleteAccount\(\) \{[\s\S]*?this\.del\.error = this\.failText\(res, data, this\.t\('deleteFail'\)\)/);
+  assert.match(html, /this\.providerAway\.error = this\.failText\(res, d\)/);
+});
+
+test('the cancel-visit dialog keeps the visit by its own words and says „Tühistan…“ while it works', async () => {
+  // Decision 5 and rule 2: no dialog offers two „Cancel“ buttons; rule 3: the busy button says its own verb
+  const visit = { id: 'b1', scheduledAt: '2026-12-03T08:00:00Z', customerName: 'Mari' };
+  const d = desk({ fmtDateShort: () => '3.12', fmtTime: () => '10:00', $nextTick() {}, $refs: {} });
+  d.openMsgModal = deskMethod('openMsgModal');
+  const words = {
+    et: ['Tühista visiit', 'Tühista visiit', 'Loobu', 'Tühistan…'],
+    en: ['Cancel visit', 'Cancel visit', 'Keep the visit', 'Cancelling…'],
+    ru: ['Отменить визит', 'Отменить визит', 'Оставить визит', 'Отмена визита…'],
+  };
+  for (const [lang, want] of Object.entries(words)) {
+    d.lang = lang;
+    deskMethod('cancelVisit').call(d, visit);
+    const m = d.msgModal;
+    assert.deepEqual([m.title, m.button, m.dismiss, m.busy], want, lang);
+  }
+  // Every other dialog keeps „Loobu“ and „Saadan…“, and a lost connection reads netFail, never „Load failed“
+  const box = desk({ $nextTick() {}, $refs: {} });
+  deskMethod('openMsgModal').call(box, { title: 'Vasta', submit: async () => { throw new TypeError('Load failed'); } });
+  assert.deepEqual([box.msgModal.dismiss, box.msgModal.busy], ['Loobu', 'Saadan…']);
+  box.msgModal.text = 'Tere';
+  await box.msgModal.submit();
+  assert.equal(box.msgModal.error, T.netFail.et);
+  // While it works the ways out are closed: „Keep the visit“ would shut the dialog and the visit would still be cancelled
+  const modal = html.slice(html.indexOf('MESSAGE MODAL'), html.indexOf('</form>', html.indexOf('MESSAGE MODAL')));
+  assert.match(modal, /@click\.self="if \(!msgModal\.saving\) msgModal\.open = false" @keydown\.escape\.window="if \(!msgModal\.saving\) msgModal\.open = false"/);
+  assert.equal(modal.match(/<button type="button" @click="msgModal\.open = false" :disabled="msgModal\.saving"/g)?.length, 2, 'the close button and the way out');
+  assert.match(modal, /x-text="msgModal\.dismiss"/);
+  assert.match(modal, /x-text="msgModal\.saving \? msgModal\.busy : msgModal\.button"/);
+});
+
+test('leaving Tööaeg or „Teenused ja hinnad“ drops the draft, so the Konto list shows the saved state', () => {
+  // Decision 8 and slice 2a decision 3: both views are one form
+  const saved = { hours: { start: '09:00', end: '18:00' }, days: [1, 2], openForNewClients: true, districts: ['Kesklinn', 'Kalamaja'], includedExtras: ['linens'], ownServices: [{ id: 'own-1', name: 'Aknad', price: '30' }] };
+  const d = withForm(desk({ provider: { availability: saved }, availSaving: false, activeTab: 'account', accountOpen: 'work' }));
+  d.availForm = d.availFormFrom(saved);
+  d.availForm.hours.start = '07:00';
+  d.resetAvailDraft();
+  assert.equal(d.availForm.hours.start, '07:00', 'the draft stays while Tööaeg is open');
+  d.accountOpen = '';
+  d.resetAvailDraft();
+  assert.equal(d.availForm.hours.start, '09:00', '„‹ Konto“ drops it');
+  assert.equal(saved.hours.start, '09:00', 'the saved state is never the draft');
+  assert.equal(d.availForm.districtsText, 'Kesklinn, Kalamaja');
+  d.activeTab = 'services';
+  d.availForm.extraPrices = { windows: '99' };
+  d.resetAvailDraft();
+  assert.deepEqual(d.availForm.extraPrices, { windows: '99' }, 'the draft stays while „Teenused ja hinnad“ is open');
+  d.activeTab = 'today';
+  d.availSaving = true;
+  d.resetAvailDraft();
+  assert.deepEqual(d.availForm.extraPrices, { windows: '99' }, 'a running save decides what stays');
+  d.availSaving = false;
+  d.resetAvailDraft();
+  assert.deepEqual(d.availForm.extraPrices, {});
+  // Nothing saved yet: the same defaults as before
+  const fresh = d.availFormFrom(undefined);
+  assert.deepEqual([fresh.leadDays, fresh.maxPerDay, fresh.days, fresh.hours, fresh.openForNewClients], [14, 4, [1, 2, 3, 4, 5], { start: '08:00', end: '17:00' }, false]);
+  // init() runs the same reset whenever one of the two views opens or closes
+  d.availForm.priceNote = 'mustand';
+  onFormToggle(d);
+  assert.equal(d.availForm.priceNote, '');
+});
+
+test('leaving the view drops the error together with the draft it was about', async () => {
+  // Review of slice 2a: the saved state under an old „Ühendust ei ole…“ line looks as if nothing was saved
+  const d = withForm(desk({
+    provider: { availability: { hours: { start: '08:00', end: '17:00' } } }, availSaving: false, availError: '', pricingStep: false,
+    activeTab: 'account', accountOpen: 'work', async api() { throw new TypeError('Load failed'); },
+  }));
+  d.availForm = d.availFormFrom(d.provider.availability);
+  d.availForm.hours.start = '06:00';
+  await d.saveAvailability();
+  assert.deepEqual([d.availError, d.availForm.hours.start], [T.netFail.et, '06:00'], 'the error stands next to the draft while the view is open');
+  d.accountOpen = '';
+  onFormToggle(d);
+  assert.deepEqual([d.availError, d.availForm.hours.start], ['', '08:00']);
+  d.accountOpen = 'work';
+  onFormToggle(d);
+  assert.deepEqual([d.availError, d.availForm.hours.start], ['', '08:00'], 'Tööaeg opens on the saved state with no old line');
+});
+
+test('a switch save still running while the person edits Tööaeg and leaves ends in the saved state', async () => {
+  // Review of slice 2a: the watcher waits for a running save, so that save drops a draft left meanwhile (decision 8)
+  let answer;
+  const bodies = [];
+  const d = withForm(desk({
+    provider: { availability: { hours: { start: '08:00', end: '17:00' }, openForNewClients: false } }, availSaving: false, availError: '', pricingStep: false,
+    activeTab: 'account', accountOpen: '',
+    api(url, opts) { bodies.push(JSON.parse(opts.body)); return new Promise((resolve) => { answer = resolve; }); },
+  }));
+  d.availForm = d.availFormFrom(d.provider.availability);
+  const toggling = d.toggleNewClients();
+  d.accountOpen = 'work';
+  onFormToggle(d);
+  d.availForm.hours.start = '06:00';
+  d.accountOpen = '';
+  onFormToggle(d);
+  answer(ok({ availability: { hours: { start: '08:00', end: '17:00' }, openForNewClients: true } }));
+  await toggling;
+  assert.deepEqual([d.availForm.hours.start, d.availForm.openForNewClients], ['08:00', true], 'the abandoned 06:00 is gone, the switch is saved');
+  const again = d.toggleNewClients();
+  answer(ok({ availability: { hours: { start: '08:00', end: '17:00' }, openForNewClients: false } }));
+  await again;
+  assert.equal(bodies[1].hours.start, '08:00', 'the next switch sends the saved hours');
+  // A switch save that fails still turns the switch back, with its toast
+  d.api = async () => { throw new TypeError('Load failed'); };
+  await d.toggleNewClients();
+  assert.deepEqual([d.availForm.openForNewClients, d.toasts.at(-1), d.availError], [false, T.netFail.et, '']);
+});
+
+test('a save still running when the view closes ends in the saved state, and the switch then sends it', async () => {
+  // The plan review of slice 2a: otherwise the switch would send the old hours back and undo the save
+  let answer;
+  const bodies = [];
+  const d = withForm(desk({
+    provider: { availability: { hours: { start: '08:00', end: '17:00' } } }, availSaving: false, availError: '', pricingStep: false,
+    activeTab: 'account', accountOpen: 'work',
+    api(url, opts) { bodies.push(JSON.parse(opts.body)); return new Promise((resolve) => { answer = resolve; }); },
+  }));
+  d.availForm = d.availFormFrom(d.provider.availability);
+  d.availForm.hours.start = '09:00';
+  const saving = d.saveAvailability();
+  d.accountOpen = '';
+  d.resetAvailDraft();
+  answer(ok({ availability: { hours: { start: '09:00', end: '17:00' }, openForNewClients: false } }));
+  await saving;
+  assert.equal(d.availForm.hours.start, '09:00');
+  const toggling = d.toggleNewClients();
+  answer(ok({ availability: { hours: { start: '09:00', end: '17:00' }, openForNewClients: true } }));
+  await toggling;
+  assert.equal(bodies[1].hours.start, '09:00', 'the switch sends the saved hours');
+  assert.equal(bodies[1].openForNewClients, true);
+});
+
+test('a save that fails after the view closed says so and shows the saved state', async () => {
+  const d = withForm(desk({
+    provider: { availability: { hours: { start: '08:00', end: '17:00' } } }, availSaving: false, availError: '', pricingStep: false,
+    activeTab: 'services', accountOpen: '',
+    async api() { d.activeTab = 'today'; throw new TypeError('Load failed'); },
+  }));
+  d.availForm = d.availFormFrom(d.provider.availability);
+  d.availForm.hours.start = '06:00';
+  await d.saveAvailability();
+  assert.equal(d.availForm.hours.start, '08:00');
+  assert.deepEqual(d.toasts, [T.netFail.et]);
+  assert.equal(d.availError, '', 'no old error waits in the view');
+});
+
+test('„Eemaldan…“ shows on the pressed row only, and adding and removing wait for each other', async () => {
+  // Decision 10; both write provider.awayPeriods without a transaction (functions/haldus.js)
+  let answer;
+  const d = desk({ providerAway: { busy: false, removing: '', saved: true, error: '' }, range: {}, async loadData() {},
+    api() { return new Promise((resolve) => { answer = resolve; }); } });
+  const removing = deskMethod('removeProviderAway').call(d, { id: 'p2' });
+  assert.equal(d.providerAway.removing, 'p2');
+  answer(ok({}));
+  await removing;
+  assert.equal(d.providerAway.removing, '');
+  let calls = 0;
+  d.api = async () => { calls++; return ok({}); };
+  d.providerAway.busy = true;
+  await deskMethod('removeProviderAway').call(d, { id: 'p3' });
+  d.providerAway = { busy: false, removing: 'p3', from: '2026-12-20', to: '', error: '', saved: false };
+  await deskMethod('saveProviderAway').call(d);
+  assert.equal(calls, 0, 'neither starts while the other runs');
+  const pane = html.slice(html.indexOf(`x-show="accountOpen === 'away'"`));
+  const away = pane.slice(0, pane.indexOf('</form>'));
+  assert.match(away, /:disabled="providerAway\.busy \|\| !!providerAway\.removing" @click="removeProviderAway\(ap\)" x-text="providerAway\.removing === ap\.id \? t\('removing'\) : t\('remove'\)"/);
+  assert.match(away, /type="submit"[^>]*:disabled="providerAway\.busy \|\| !!providerAway\.removing"/);
+});
+
+test('„‹ Konto“ from the month and the services view brings the focus back to the row', () => {
+  // Live check of slice 1, finding 1: the views do what openAccount and closeAccount do for the panes
+  assert.match(html, /id="acc-row-month"[^>]*@click="monthIndex = -1; openView\('month'\)"/);
+  assert.match(html, /id="acc-row-services"[^>]*@click="openView\('services'\)"/);
+  assert.match(html, /@click="backToAccount\('month'\)"/);
+  assert.match(html, /@click="backToAccount\('services'\)"/);
+  assert.match(html, /<h1 class="h-month-title[^"]*" id="acc-month-title" tabindex="-1"/);
+  assert.match(html, /<h1 class="p-sub-title" id="acc-services-title" tabindex="-1"/);
+  // A title that takes the focus is not a control, so neither shows a ring
+  const css = fs.readFileSync(path.join(root, 'assets/css/main.css'), 'utf8');
+  assert.ok(css.includes('.p-sub-title:focus-visible, .h-month-title:focus-visible { outline: 0; }'));
+  const focused = [];
+  globalThis.document = { getElementById: (id) => ({ focus: () => focused.push(id) }) };
+  globalThis.requestAnimationFrame = (f) => f();
+  globalThis.window = { scrollTo() {} };
+  try {
+    const d = desk({ activeTab: 'account', accountOpen: '', $nextTick: (f) => f() });
+    deskMethod('openView').call(d, 'services');
+    assert.equal(d.activeTab, 'services');
+    deskMethod('backToAccount').call(d, 'services');
+    assert.deepEqual([d.activeTab, d.accountOpen], ['account', '']);
+    assert.deepEqual(focused, ['acc-services-title', 'acc-row-services']);
+  } finally {
+    delete globalThis.document;
+    delete globalThis.requestAnimationFrame;
+    delete globalThis.window;
+  }
+});

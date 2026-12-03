@@ -340,7 +340,7 @@ module.exports = function createHaldus(deps) {
       rescheduleSentIntro: () => 'The previous time is cancelled. The new time is waiting for confirmation.',
       droppedTime: 'Cancelled',
       questionSentIntro: (p) => (p ? `${p} received your question and usually replies the same working day.` : 'Your question is in. We usually reply the same working day.'),
-      issueSentIntro: (p) => (p ? `Thank you for letting us know. ${p} has your report and usually offers an inspection time within 2 working days.` : 'Thank you for letting us know. Your report is in. We usually offer an inspection time within 2 working days.'),
+      issueSentIntro: (p) => (p ? `Thank you for letting us know. ${p} has your report and usually suggests an inspection time within 2 working days.` : 'Thank you for letting us know. Your report is in. We usually suggest an inspection time within 2 working days.'),
       preferredDate: 'Preferred day',
       preferredTime: 'Preferred time',
       asap: 'As soon as possible',
@@ -1645,7 +1645,9 @@ module.exports = function createHaldus(deps) {
    */
   async function addAwayPeriod({ orderRef, order, input, provider, by }) {
     const s = core.sanitizeAwayPeriod(input, todayTallinnStr(0), order.awayPeriods);
-    if (s.error) return { error: s.error, status: 400 };
+    // A home's period answers in Estonian as before: the desk's client card takes { et, en, ru } in slice 2c and the
+    // resident app in slice 3 of docs/plaanid/2026-12-03-uhtne-stiil.md (minu.html shows data.error as it comes)
+    if (s.error) return { error: s.error.et, status: 400 };
     const period = { ...s.period, createdBy: by, createdAt: Timestamp.fromDate(new Date()) };
 
     const upcoming = await upcomingBookingsForOrder(orderRef.id);
@@ -1793,7 +1795,7 @@ module.exports = function createHaldus(deps) {
   /** Cristelle is away: live visits in the window move to the days after it. One mail per home. */
   async function applyProviderAway({ provider, input }) {
     const s = core.sanitizeAwayPeriod(input, todayTallinnStr(0), provider.awayPeriods);
-    if (s.error) return { error: { et: s.error, en: s.error }, status: 400 };
+    if (s.error) return { error: s.error, status: 400 };
     const period = { ...s.period, createdBy: 'provider', createdAt: Timestamp.fromDate(new Date()) };
     const from = new Date(tallinnLocalDateTimeToISOString(period.from, '00:00'));
     const to = new Date(new Date(tallinnLocalDateTimeToISOString(period.to, '23:59')).getTime() + 60000);
@@ -2293,6 +2295,8 @@ module.exports = function createHaldus(deps) {
     return {
       plan,
       planName: core.PROVIDER_PLANS[plan].name,
+      // Decision 13 of docs/plaanid/2026-12-02-500-koduhoidjat.md: the desk shows the name in its own language
+      planNames: core.PROVIDER_PLANS[plan].names,
       // A free month from a colleague invite: the last day it counts
       grantUntil: core.grantUntil(provider),
       homes,
@@ -2303,7 +2307,7 @@ module.exports = function createHaldus(deps) {
       hasSubscription: !!provider.planSubscriptionId && core.PLAN_ACTIVE_STATUSES.includes(provider.planStatus),
       // Store apps never see prices or a buy button (core.storeApp); the plan itself is bought on the web
       purchase: !inStore,
-      plans: inStore ? [] : core.SELF_SERVE_PLANS.map((id) => core.PROVIDER_PLANS[id]).map((p) => ({ id: p.id, name: p.name, price: p.price, homes: p.homes, blurb: p.blurb.et })),
+      plans: inStore ? [] : core.planCards(),
     };
   }
 
@@ -4115,10 +4119,10 @@ module.exports = function createHaldus(deps) {
       }
       if (b.notifyEmail != null) {
         const e = core.normalizeEmail(b.notifyEmail);
-        if (e && !core.isValidEmail(e)) return res.status(400).json({ error: 'Teavituste e-posti aadress ei ole õige' });
+        if (e && !core.isValidEmail(e)) return res.status(400).json({ error: { et: 'Teavituste e-posti aadress ei ole õige', en: 'The notification e-mail address is not valid', ru: 'Адрес почты для уведомлений указан неверно' } });
         update.notifyEmail = e;
       }
-      if (update.name === '') return res.status(400).json({ error: 'Nimi on kohustuslik' });
+      if (update.name === '') return res.status(400).json({ error: { et: 'Nimi on kohustuslik', en: 'Name is required', ru: 'Укажите имя' } });
       await db.collection('providers').doc(provider.id).update(update);
       res.status(200).json({ success: true });
     },
@@ -4665,7 +4669,7 @@ module.exports = function createHaldus(deps) {
         proposal: { ...clean.proposal, startAt: start.toISOString(), at: new Date().toISOString() },
         ...(message ? { providerMessage: message } : {}), updatedAt: FieldValue.serverTimestamp(),
       });
-      const text = `${core.pick({ et: 'Pakun uut aega', en: 'I can offer', ru: 'Предлагаю время' }, homeLang)}: ${when}${message ? `\n${message}` : ''}`;
+      const text = `${core.pick({ et: 'Pakun uut aega', en: 'I suggest a new time', ru: 'Предлагаю время' }, homeLang)}: ${when}${message ? `\n${message}` : ''}`;
       try { await appendRequestMessage(reqRef, { by: 'provider', name: provider.name, text }); } catch (e) { console.error('propose thread note failed', e); }
       // Marko 23.11.2026: the same recipients as for a written reply, no new ones
       await notifyRequest(order, request, requestMessageEmail({ toSide: 'client', order, request, requestId: reqRef.id, fromName: provider.name, text, lang: homeLang }), { replyTo: PORTAL_REPLY_TO });
@@ -6165,7 +6169,7 @@ module.exports = function createHaldus(deps) {
       const ref = db.collection('serviceRequests').doc(docId(req.body?.requestId));
       const doc = await ref.get();
       if (!doc.exists || doc.data().orderId !== orderId) return res.status(404).json({ error: 'Not found' });
-      const gone = { error: core.pick({ et: 'See pakkumine ei kehti enam. Kirjuta soovi juurde, mis aeg sulle sobib.', en: 'This offer is no longer open. Write on the request which time suits you.', ru: 'Это предложение больше не действует. Напишите в запросе, какое время вам подходит.' }, lang), code: 'PROPOSAL_GONE' };
+      const gone = { error: core.pick({ et: 'See pakkumine ei kehti enam. Kirjuta soovi juurde, mis aeg sulle sobib.', en: 'This suggested time is no longer open. Write on the request which time suits you.', ru: 'Это предложение больше не действует. Напишите в запросе, какое время вам подходит.' }, lang), code: 'PROPOSAL_GONE' };
       const provider = await loadProvider(doc.data().providerId);
       if (!provider) return res.status(409).json(gone);
 

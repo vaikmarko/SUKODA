@@ -40,7 +40,7 @@
         @media (max-width: 767px) { .cal-cell { min-height: 56px; } }
     </style>
 </head>
-<body class="antialiased" x-data="haldusApp()" x-init="init()">
+<body class="antialiased" x-data="haldusApp()" x-init="init()" @pageshow.window="billingBusy = ''">
 
     <div class="max-w-[1200px] mx-auto bg-paper min-h-screen border-x border-line">
 
@@ -504,10 +504,10 @@
                 <!-- ─────────── KUU KOKKUVÕTE (docs/disain/ekraanid/TegijaKuu.html) ─────────── -->
                 <div x-show="activeTab === 'month'" x-cloak>
                     <div class="max-w-xl pb-28">
-                        <button type="button" class="p-back" @click="activeTab = 'account'; accountOpen = ''"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabAccount')"></span></button>
+                        <button type="button" class="p-back" @click="backToAccount('month')"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabAccount')"></span></button>
                         <div class="flex items-center justify-between gap-3 mt-2">
                             <button type="button" class="p-stepper-btn" :disabled="monthPos <= 0" @click="monthIndex = monthPos - 1" :aria-label="t('prevMonth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg></button>
-                            <h1 class="h-month-title first-letter:uppercase text-center" x-text="invoiceMonthLabel(monthBlock.month)"></h1>
+                            <h1 class="h-month-title first-letter:uppercase text-center" id="acc-month-title" tabindex="-1" x-text="invoiceMonthLabel(monthBlock.month)"></h1>
                             <button type="button" class="p-stepper-btn" :disabled="monthPos >= monthChoices.length - 1" @click="monthIndex = monthPos + 1" :aria-label="t('nextMonth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></button>
                         </div>
                         <div class="p-sheet p-6 mt-5">
@@ -570,8 +570,8 @@
                 </div>
                 <div x-show="activeTab === 'services'" x-cloak>
                     <form class="max-w-xl pb-28" @submit.prevent="saveAvailability()">
-                        <button type="button" class="p-back" x-show="!pricingStep" @click="activeTab = 'account'; accountOpen = ''"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabAccount')"></span></button>
-                        <h1 class="p-sub-title" x-text="t(pricingStep ? 'pricingTitle' : 'servicesTitle')"></h1>
+                        <button type="button" class="p-back" x-show="!pricingStep" @click="backToAccount('services')"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabAccount')"></span></button>
+                        <h1 class="p-sub-title" id="acc-services-title" tabindex="-1" x-text="t(pricingStep ? 'pricingTitle' : 'servicesTitle')"></h1>
                         <p class="text-muted mt-2" x-text="t('servicesLead')"></p>
                         <div class="p-rows mt-5" x-show="offeredRows.length">
                             <template x-for="ex in offeredRows" :key="ex.id">
@@ -629,7 +629,7 @@
                             <p class="p-row-meta" x-text="[t('svcSignCleaning'), availForm.districtsText].filter(Boolean).join(' · ')" x-show="isCleaningProvider"></p>
                         </div>
                         <div class="p-rows mt-3">
-                            <button type="button" class="p-row" x-show="hasOwnClients" @click="monthIndex = -1; activeTab = 'month'; window.scrollTo({ top: 0 })">
+                            <button type="button" class="p-row" id="acc-row-month" x-show="hasOwnClients" @click="monthIndex = -1; openView('month')">
                                 <span class="p-row-name" x-text="capFirst(t('monthRow', { month: monthGenitive(currentMonthKey) }))"></span>
                                 <span class="p-row-side text-muted"><span x-text="euroShort(currentMonthCents)"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
                             </button>
@@ -637,7 +637,7 @@
                                 <span class="p-row-name" x-text="t('earned')"></span>
                                 <span class="p-row-side text-muted" x-text="earnedLabel()"></span>
                             </div>
-                            <button type="button" class="p-row" x-show="isCleaningProvider" @click="activeTab = 'services'; window.scrollTo({ top: 0 })">
+                            <button type="button" class="p-row" id="acc-row-services" x-show="isCleaningProvider" @click="openView('services')">
                                 <span class="p-row-name" x-text="t('servicesTitle')"></span>
                                 <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
                             </button>
@@ -654,7 +654,7 @@
                         <div class="p-rows mt-3">
                             <button type="button" class="p-row" id="acc-row-plan" @click="openAccount('plan')">
                                 <span class="p-row-name" x-text="t('planLabel')"></span>
-                                <span class="p-row-side text-muted"><span x-text="billing.planName + ' ' + planHomes()"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                                <span class="p-row-side text-muted"><span x-text="planRowText()"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
                             </button>
                             <button type="button" class="p-row" id="acc-row-colleague" x-show="colleagueUrl" @click="openAccount('colleague')">
                                 <span class="p-row-name" x-text="t('colleagueTitle')"></span>
@@ -750,7 +750,7 @@
                             <template x-for="ap in (provider?.awayPeriods || [])" :key="ap.id">
                                 <div class="p-line h-pad">
                                     <span><span x-text="fmtDateShort(ap.from)"></span><span x-show="ap.to && ap.to !== ap.from" x-text="' – ' + fmtDateShort(ap.to)"></span></span>
-                                    <button type="button" class="p-link" :disabled="providerAway.removing" @click="removeProviderAway(ap)" x-text="t('remove')"></button>
+                                    <button type="button" class="p-link" :disabled="providerAway.busy || !!providerAway.removing" @click="removeProviderAway(ap)" x-text="providerAway.removing === ap.id ? t('removing') : t('remove')"></button>
                                 </div>
                             </template>
                         </div>
@@ -766,7 +766,7 @@
                         </div>
                         <p x-show="providerAway.error" x-cloak class="text-sm text-err mt-3" x-text="providerAway.error" role="alert"></p>
                         <p x-show="providerAway.saved" x-cloak class="text-sm mt-3" x-text="t('awaySaved')" role="status"></p>
-                        <button type="submit" class="p-go is-wide mt-6" :disabled="providerAway.busy" x-text="providerAway.busy ? t('saving') : t('awaySave')"></button>
+                        <button type="submit" class="p-go is-wide mt-6" :disabled="providerAway.busy || !!providerAway.removing" x-text="providerAway.busy ? t('saving') : t('awaySave')"></button>
                     </form>
 
                     <!-- Minu andmed -->
@@ -798,18 +798,18 @@
                     <div class="max-w-xl pb-28" x-show="accountOpen === 'plan'" x-cloak>
                         <button type="button" class="p-back" @click="closeAccount()"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabAccount')"></span></button>
                         <h1 class="p-sub-title" id="acc-plan-title" tabindex="-1" x-text="t('planLabel')"></h1>
-                        <p class="text-muted mt-2"><span x-text="billing.planName"></span> <span x-text="planHomes()"></span><span x-show="billing.hasSubscription && billing.periodEnd" x-text="' · ' + planRenewal()"></span><span x-show="billing.grantUntil && !billing.hasSubscription" x-text="' · ' + t('freeUntil', { date: fmtDateShort(billing.grantUntil) })"></span></p>
+                        <p class="text-muted mt-2"><span x-text="inLang(billing.planNames, billing.planName)"></span> <span x-text="planHomes()"></span><span x-show="billing.hasSubscription && billing.periodEnd" x-text="' · ' + planRenewal()"></span><span x-show="billing.grantUntil && !billing.hasSubscription" x-text="' · ' + t('freeUntil', { date: fmtDateShort(billing.grantUntil) })"></span></p>
                         <div class="space-y-3 mt-5" x-show="billing.plans.length">
                             <template x-for="p in billing.plans" :key="p.id">
                                 <div class="p-sheet p-5">
                                     <div class="flex items-baseline justify-between gap-3 mb-1">
-                                        <p class="font-serif text-xl font-light" x-text="p.name"></p>
+                                        <p class="font-serif text-xl font-light" x-text="inLang(p.names, p.name)"></p>
                                         <span x-show="billing.plan === p.id" class="h-chip bg-black text-paper" x-text="t('currentPlan')"></span>
                                     </div>
                                     <p class="font-serif text-2xl font-light mb-1"><span x-text="p.price"></span><span class="text-sm text-muted" x-text="' ' + t('perMonth')"></span></p>
-                                    <p class="text-sm text-muted" x-text="p.blurb"></p>
-                                    <button type="button" x-show="billing.grantUntil && !billing.hasSubscription ? p.price > 0 : billing.plan !== p.id" @click="choosePlan(p)" :disabled="billingBusy" class="p-go-2 is-wide mt-4" x-text="planButton(p)"></button>
-                                    <button type="button" x-show="billing.plan === p.id && billing.cancelAtPeriodEnd" @click="resumePlan()" :disabled="billingBusy" class="p-go-2 is-wide mt-4" x-text="t('resumePlan')"></button>
+                                    <p class="text-sm text-muted" x-text="inLang(p.blurbs, p.blurb)"></p>
+                                    <button type="button" x-show="billing.grantUntil && !billing.hasSubscription ? p.price > 0 : billing.plan !== p.id" @click="choosePlan(p)" :disabled="!!billingBusy" class="p-go-2 is-wide mt-4" x-text="planButton(p)"></button>
+                                    <button type="button" x-show="billing.plan === p.id && billing.cancelAtPeriodEnd" @click="resumePlan()" :disabled="!!billingBusy" class="p-go-2 is-wide mt-4" x-text="billingBusy === 'resume' ? t('resuming') : t('resumePlan')"></button>
                                 </div>
                             </template>
                         </div>
@@ -1362,11 +1362,11 @@
             </div>
 
             <!-- ═══════════════ MESSAGE MODAL: reply / decline / cancel — one textarea instead of browser prompts ═══════════════ -->
-            <div x-show="msgModal.open" x-cloak class="fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" @click.self="msgModal.open = false" @keydown.escape.window="msgModal.open = false">
+            <div x-show="msgModal.open" x-cloak class="fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" @click.self="if (!msgModal.saving) msgModal.open = false" @keydown.escape.window="if (!msgModal.saving) msgModal.open = false">
                 <div class="bg-paper w-full sm:max-w-lg max-h-[92vh] overflow-y-auto border border-line p-6 md:p-8 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="msg-title">
                     <div class="flex justify-between items-center mb-2">
                         <h3 id="msg-title" class="font-serif text-xl font-light" x-text="msgModal.title"></h3>
-                        <button type="button" @click="msgModal.open = false" class="w-11 h-11 flex items-center justify-center hover:bg-cream rounded-full" :aria-label="t('close')"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                        <button type="button" @click="msgModal.open = false" :disabled="msgModal.saving" class="w-11 h-11 flex items-center justify-center hover:bg-cream rounded-full" :aria-label="t('close')"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
                     </div>
                     <p x-show="msgModal.subtitle" class="text-sm text-muted font-sans font-light mb-2" x-text="msgModal.subtitle"></p>
                     <p class="text-xs text-muted font-sans font-light mb-5" x-text="msgModal.hint"></p>
@@ -1374,8 +1374,8 @@
                         <textarea x-model="msgModal.text" rows="4" class="h-input resize-none" :placeholder="msgModal.placeholder" :aria-label="msgModal.title" x-ref="msgText"></textarea>
                         <p x-show="msgModal.error" x-cloak class="text-sm text-red-500 font-light" x-text="msgModal.error"></p>
                         <div class="flex gap-3 pt-1">
-                            <button type="button" @click="msgModal.open = false" class="p-btn-2" x-text="t('cancel')"></button>
-                            <button type="submit" :disabled="msgModal.saving || (msgModal.required && msgModal.text.trim().length < 2)" class="flex-1" :class="msgModal.danger ? 'p-btn-2 text-red-500' : 'p-btn'" x-text="msgModal.saving ? t('sending') : msgModal.button"></button>
+                            <button type="button" @click="msgModal.open = false" :disabled="msgModal.saving" class="p-btn-2" x-text="msgModal.dismiss"></button>
+                            <button type="submit" :disabled="msgModal.saving || (msgModal.required && msgModal.text.trim().length < 2)" class="flex-1" :class="msgModal.danger ? 'p-btn-2 text-red-500' : 'p-btn'" x-text="msgModal.saving ? msgModal.busy : msgModal.button"></button>
                         </div>
                     </form>
                 </div>
@@ -1442,6 +1442,7 @@
             linkFailed: { et: 'Linki ei õnnestunud saata. Kontrolli e-posti ja proovi uuesti.', en: 'The link could not be sent. Check the e-mail and try again.' },
             signupFailed: { et: 'Töölauda ei õnnestunud avada. Proovi uuesti.', en: 'The desk could not be opened. Try again.' },
             netFail: { et: 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.', en: 'No connection. Check the network and try again.' },
+            errMany: { et: 'Liiga palju katseid. Proovi mõne minuti pärast uuesti.', en: 'Too many attempts. Try again in a few minutes.' },
             loadFailed: { et: 'Andmeid ei õnnestunud laadida. Vajuta Uuenda.', en: 'Could not load the data. Tap Refresh.' },
             refresh: { et: 'Uuenda', en: 'Refresh' },
             refreshing: { et: 'Uuendan…', en: 'Refreshing…' },
@@ -1514,7 +1515,7 @@
             doneQuiet: { et: 'Tehtud. Klient ei saanud teadet, sest kliendil pole e-posti.', en: 'Done. The client got no notice because the client has no e-mail.' },
             markedDone: { et: 'Tehtud. Klient sai teate.', en: 'Done. The client was notified.' },
             markedDoneRhythm: { et: 'Tehtud. Klient sai teate ja kodu rütmi järgmine kord on kirjas.', en: 'Done. The client was notified and the next home rhythm date is set.' },
-            saveFailed: { et: 'Salvestamine ei õnnestunud. Proovi uuesti.', en: 'Could not save. Try again.' },
+            saveFailed: { et: 'Salvestamine ei õnnestunud. Proovi uuesti.', en: 'Saving did not work. Try again.' },
             sendFailed: { et: 'Saatmine ei õnnestunud. Proovi uuesti.', en: 'Could not send. Try again.' },
 
             // ---- Kalender ----
@@ -1532,9 +1533,11 @@
             visitMoved: { et: 'Aeg on muudetud. Klient sai teate.', en: 'The time is changed. The client was notified.' },
             visitAddedDone: { et: 'Tehtud visiit on lisatud.', en: 'The completed visit is added.' },
             visitAdded: { et: 'Visiit on lisatud. Klient sai kinnituse.', en: 'The visit is added. The client got a confirmation.' },
-            cancelVisitTitle: { et: 'Tühista visiit', en: 'Cancel the visit' },
+            cancelVisitTitle: { et: 'Tühista visiit', en: 'Cancel visit' },
+            keepVisit: { et: 'Loobu', en: 'Keep the visit' },
+            cancellingVisit: { et: 'Tühistan…', en: 'Cancelling…' },
             cancelVisitHint: { et: 'Kirjuta kliendile põhjus. Klient näeb põhjust äpis ja saab e-kirja.', en: 'Write the reason for the client. The client sees the reason in the app and gets an e-mail.' },
-            cancelVisitPh: { et: 'Olen haige. Pakun uue aja homme.', en: 'I am ill. I will offer a new time tomorrow.' },
+            cancelVisitPh: { et: 'Olen haige. Pakun uue aja homme.', en: 'I am ill. I will suggest a new time tomorrow.' },
             visitCancelled: { et: 'Visiit on tühistatud. Klient sai teate.', en: 'The visit is cancelled. The client was notified.' },
             calWeekdays: { et: 'E,T,K,N,R,L,P', en: 'M,T,W,T,F,S,S' },
             calEmpty: { et: 'Sel päeval visiite pole.', en: 'No visits on this day.' },
@@ -1680,6 +1683,7 @@
             giveToClient: { et: 'Klient teeb ise', en: 'The client does it' },
             takeOver: { et: 'Teen mina', en: 'I do it' },
             remove: { et: 'Eemalda', en: 'Remove' },
+            removing: { et: 'Eemaldan…', en: 'Removing…' },
             removeRowAsk: { et: 'Eemalda see rida kodu rütmist?', en: 'Remove this row from the home rhythm?' },
             ownRowPh: { et: 'Oma rida, näiteks Vaipade pesu', en: 'Your own row, for example Carpet wash' },
             intMonthly: { et: 'iga kuu', en: 'every month' },
@@ -1773,13 +1777,13 @@
             proposeDay: { et: 'Päev', en: 'Day' },
             proposeClock: { et: 'Kellaaeg', en: 'Time' },
             proposeMsg: { et: 'Sõnum kliendile', en: 'Message to the client' },
-            proposeSend: { et: 'Paku: {when}', en: 'Offer: {when}' },
+            proposeSend: { et: 'Paku: {when}', en: 'Suggest: {when}' },
             proposeNote: { et: '{name} kinnitab aja oma äpis.', en: '{name} confirms the time in the app.' },
-            proposeAnyway: { et: 'Paku siiski', en: 'Offer anyway' },
-            proposedToast: { et: 'Pakkumine on saadetud. Klient sai teate.', en: 'The offer is sent. The client was notified.' },
+            proposeAnyway: { et: 'Paku siiski', en: 'Suggest anyway' },
+            proposedToast: { et: 'Pakkumine on saadetud. Klient sai teate.', en: 'The suggestion is sent. The client was notified.' },
             proposedWaiting: { et: 'Ootab klienti', en: 'Waiting for the client' },
-            proposedLine: { et: 'Pakutud: {when}', en: 'Offered: {when}' },
-            proposeEdit: { et: 'Muuda pakkumist', en: 'Change the offer' },
+            proposedLine: { et: 'Pakutud: {when}', en: 'Suggested: {when}' },
+            proposeEdit: { et: 'Muuda pakkumist', en: 'Change the suggestion' },
             overlap: { et: 'See aeg kattub teise visiidiga:', en: 'This time overlaps another visit:' },
             msgPhClean: { et: 'Toon lilled koristusega kaasa', en: 'I will bring the flowers with the clean' },
             msgPhVisit: { et: 'Tuleme kahekesi, võtab umbes tunni', en: 'Two of us will come, about an hour' },
@@ -1818,7 +1822,6 @@
             // ---- Konto ----
             tabAccount: { et: 'Konto', en: 'Account' },
             planLabel: { et: 'Pakett', en: 'Plan' },
-            homesWord: { et: 'kodu', en: 'homes' },
             colleagueTitle: { et: 'Kutsu kolleeg', en: 'Invite a colleague' },
             colleagueSub: { et: 'Kuu tasuta mõlemale', en: 'A free month for both of you' },
             colleagueLead: { et: 'Tead koduhoidjat, kes peab aegu märkmikus? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.', en: 'Know a housekeeper who keeps times in a notebook? Send them the link. Their clients and prices stay their own.' },
@@ -1837,6 +1840,8 @@
             endsPeriod: { et: 'Lõpeb perioodi lõpus', en: 'Ends at period end' },
             goFree: { et: 'Mine tasuta paketile', en: 'Move to the free plan' },
             resumePlan: { et: 'Jätka paketti', en: 'Resume the plan' },
+            switching: { et: 'Vahetan…', en: 'Switching…' },
+            resuming: { et: 'Jätkan…', en: 'Resuming…' },
             planNote: { et: 'Makse võetakse kaardilt igal kuul. Arve tuleb e-postile ja on siin all. Käibemaks lisandub, kui käibemaks kohaldub.', en: 'The card is charged each month. The invoice arrives by e-mail and is listed below. VAT is added when VAT applies.' },
             planGoFreeAsk: { et: 'Lähed tasuta paketile perioodi lõpus. Kliendid ja andmed jäävad alles. Uusi kodusid saad lisada kuni 3. Kinnitad?', en: 'You move to the free plan at the end of the period. Clients and data stay. You can add up to 3 homes. Confirm?' },
             planSwitchAsk: { et: 'Vahetan paketi: {name}, {price} €/kuus. Vahe arvestatakse jooksva perioodi eest proportsionaalselt.', en: 'Switch the plan: {name}, {price} €/month. The difference is charged pro rata for the current period.' },
@@ -1934,7 +1939,7 @@
 
             provider: null, customers: [], bookings: [], requests: [], invoice: { months: [] }, catalogue: [], florists: [], maintenanceCatalogue: [],
             colleagueUrl: '', colleagues: [],
-            billing: { plan: 'free', planName: 'Tasuta', homes: 0, limit: 3, plans: [], hasSubscription: false, cancelAtPeriodEnd: false, periodEnd: null, status: null }, billingBusy: false, billingError: '', invoices: [], inviteCards: [],
+            billing: { plan: 'free', planName: 'Tasuta', homes: 0, limit: 3, plans: [], hasSubscription: false, cancelAtPeriodEnd: false, periodEnd: null, status: null }, billingBusy: '', billingError: '', invoices: [], inviteCards: [],
             earnedCents: null,
             availForm: {
                 leadDays: 14,
@@ -1972,7 +1977,7 @@
             langs: [{ code: 'et', name: 'Eesti' }, { code: 'en', name: 'English' }, { code: 'ru', name: 'Русский' }],
             // busy names the step in progress ('code' or 'delete'), so each button says its own verb
             del: { step: '', code: '', email: '', busy: '', error: '', wait: false },
-            providerAway: { from: '', to: '', busy: false, error: '', saved: false, removing: false },
+            providerAway: { from: '', to: '', busy: false, error: '', saved: false, removing: '' },
             todaySavingId: '',
             activeTab: 'today',
             visitId: '',
@@ -1996,7 +2001,7 @@
             visitModal: { open: false, orderId: '', bookingId: null, customerName: '', currentStart: null, date: '', time: '10:00', durationMin: 180, serviceId: '', price: '', note: '', customerNote: '', notify: true, force: false, conflicts: [], error: '', saving: false, completed: false },
             // `form` starts with the real shape so Alpine never evaluates customerModal.form.* against null on load
             customerModal: { open: false, moreOpen: false, saving: false, error: '', existingWarning: '', upgrade: false, done: null, form: { name: '', email: '', phone: '', address: '', size: 'medium', frequency: 'biweekly', weekday: 2, time: '10:00', price: '', services: [], showContact2: false, contact2: { name: '', email: '' }, force: false } },
-            msgModal: { open: false, title: '', subtitle: '', hint: '', placeholder: '', button: '', danger: false, required: true, text: '', error: '', saving: false, submit() {} },
+            msgModal: { open: false, title: '', subtitle: '', hint: '', placeholder: '', button: '', dismiss: '', busy: '', danger: false, required: true, text: '', error: '', saving: false, submit() {} },
             detail: { open: false, customer: null, inviteUrl: '', sendingLink: false, editSchedule: false, scheduleForm: {}, contactsForm: [], editContacts: false, notes: '', notesDirty: false, saving: false, error: '', editAway: false, awayForm: { from: '', to: '', note: '' }, editFlowers: false, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintAdding: false, maintForm: { name: '', intervalMonths: 6 } },
             propose: { request: null, date: '', time: '', message: '', force: false, conflicts: [], error: '', saving: false },
             proposeClocks: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'],
@@ -2036,6 +2041,8 @@
                 if (this.tabs.some((t) => t.id === askedTab)) this.activeTab = askedTab;
                 if (params.get('billing') === 'success') { this.showToast(this.t('planPaid')); history.replaceState({}, '', '/haldus?tab=account'); }
                 this.$watch('activeTab', (t) => { if (t === 'account' && this.authenticated) { this.loadInvoices(); this.loadEarned(); } });
+                // Decision 8 (docs/plaanid/2026-12-03-uhtne-stiil.md): leaving Tööaeg or „Teenused ja hinnad“ drops the draft and its error
+                this.$watch('availFormOpen', (open) => { if (!open && !this.availSaving) this.availError = ''; this.resetAvailDraft(); });
                 if (urlToken) {
                     try {
                         const res = await fetch('/api/haldus/auth/validate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token: urlToken }) });
@@ -2075,21 +2082,7 @@
                         notifyEmail: d.provider.notifyEmail || '',
                         services: Array.isArray(d.provider.services) && d.provider.services.length ? [...d.provider.services] : ['cleaning'],
                     };
-                    const av = d.provider.availability || {};
-                    this.availForm = {
-                        leadDays: Number.isInteger(av.leadDays) ? av.leadDays : 14,
-                        maxPerDay: Number.isInteger(av.maxPerDay) ? av.maxPerDay : 4,
-                        days: Array.isArray(av.days) && av.days.length ? [...av.days] : [1, 2, 3, 4, 5],
-                        hours: av.hours && av.hours.start && av.hours.end ? { start: av.hours.start, end: av.hours.end } : { start: '08:00', end: '17:00' },
-                        districtsText: Array.isArray(av.districts) ? av.districts.join(', ') : '',
-                        priceNote: av.priceNote || '',
-                        bio: av.bio || '',
-                        openForNewClients: av.openForNewClients === true,
-                        offeredExtras: Array.isArray(av.offeredExtras) ? [...av.offeredExtras] : ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'linens', 'ironing', 'laundry', 'rugs', 'away-care', 'flowers', 'extra-clean'],
-                        extraPrices: av.extraPrices && typeof av.extraPrices === 'object' ? { ...av.extraPrices } : {},
-                        includedExtras: Array.isArray(av.includedExtras) ? [...av.includedExtras] : [],
-                        ownServices: Array.isArray(av.ownServices) ? av.ownServices.map((o) => ({ ...o })) : [],
-                    };
+                    this.availForm = this.availFormFrom(d.provider.availability);
                     if (this.activeTab === 'account') { this.loadInvoices(); this.loadEarned(); }
                     this.range = d.range; this.authenticated = true;
                     if (window.SUKODA_PUSH) window.SUKODA_PUSH.offer({ audience: 'desk', token: this.token, lang: this.lang, when: true });
@@ -2232,7 +2225,7 @@
                 try {
                     const res = await fetch('/api/haldus/account/delete-code', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token } });
                     const data = await res.json().catch(() => ({}));
-                    if (!res.ok) { this.del.error = this.errText(data, this.t('deleteFail')); return; }
+                    if (!res.ok) { this.del.error = this.failText(res, data, this.t('deleteFail')); return; }
                     this.del.email = data.email || '';
                     this.del.step = 'code';
                     // A new code replaces the old one, and the server sends the next one only a minute later (functions/haldus.js delete-code)
@@ -2247,7 +2240,7 @@
                 try {
                     const res = await fetch('/api/haldus/account/delete', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token }, body: JSON.stringify({ code: this.del.code.trim() }) });
                     const data = await res.json().catch(() => ({}));
-                    if (!res.ok) { this.del.error = this.errText(data, this.t('deleteFail')); return; }
+                    if (!res.ok) { this.del.error = this.failText(res, data, this.t('deleteFail')); return; }
                     this.del.step = 'done';
                     localStorage.removeItem('sukoda_haldus_token');
                     setTimeout(() => window.location.replace('/'), 2500);
@@ -2464,10 +2457,15 @@
                 }
                 return bits.join(' · ');
             },
+            // Decision 13 of docs/plaanid/2026-12-02-500-koduhoidjat.md: plan names and blurbs come in three languages
+            inLang(texts, fallback) { return (texts && (texts[this.lang] || texts.et)) || fallback || ''; },
             planHomes() {
-                const limit = this.billing.limit ? ' / ' + this.billing.limit : '';
-                return '· ' + this.billing.homes + limit + ' ' + this.t('homesWord');
+                // The word agrees with the last number: „3 / 3 дома“, „3 / 20 домов“
+                const { homes, limit } = this.billing;
+                return '· ' + (limit ? homes + ' / ' + this.countWord(limit, 'home') : this.countWord(homes, 'home'));
             },
+            // Decision 2: a failed payment is what the Konto row says, and only then
+            planRowText() { return this.billing.status === 'past_due' ? this.capFirst(this.t('pastDue')) : this.inLang(this.billing.planNames, this.billing.planName) + ' ' + this.planHomes(); },
             planRenewal() {
                 if (!this.billing.hasSubscription || !this.billing.periodEnd) return '';
                 const date = this.fmtDateShort(this.billing.periodEnd);
@@ -2475,7 +2473,8 @@
                 return this.billing.status === 'past_due' ? line + ' · ' + this.t('pastDue') : line;
             },
             planButton(p) {
-                if (this.billingBusy) return '…';
+                // Decision 1: only the pressed button says what it is doing
+                if (this.billingBusy === p.id) return this.t(p.price && !this.billing.hasSubscription ? 'opening' : 'switching');
                 if (!p.price) return this.billing.cancelAtPeriodEnd ? this.t('endsPeriod') : this.t('goFree');
                 return this.billing.hasSubscription ? this.t('switchPlan') : this.t('choosePlan');
             },
@@ -2661,7 +2660,8 @@
                 finally { this.todaySavingId = ''; }
             },
             async saveProviderAway() {
-                if (this.providerAway.busy) return;
+                // Adding and removing write the same list on the server, so each waits for the other
+                if (this.providerAway.busy || this.providerAway.removing) return;
                 this.providerAway.busy = true;
                 this.providerAway.error = '';
                 this.providerAway.saved = false;
@@ -2669,7 +2669,7 @@
                     const res = await this.api('/api/haldus/away', { method: 'POST', body: JSON.stringify({ from: this.providerAway.from, to: this.providerAway.to || this.providerAway.from }) });
                     const d = await res.json().catch(() => ({}));
                     if (res.status === 401) { this.logout(); return; }
-                    if (!res.ok) { this.providerAway.error = this.errText(d); return; }
+                    if (!res.ok) { this.providerAway.error = this.failText(res, d); return; }
                     this.providerAway.saved = true;
                     this.providerAway.from = '';
                     this.providerAway.to = '';
@@ -2678,8 +2678,8 @@
                 finally { this.providerAway.busy = false; }
             },
             async removeProviderAway(ap) {
-                if (!ap?.id || this.providerAway.removing) return;
-                this.providerAway.removing = true;
+                if (!ap?.id || this.providerAway.removing || this.providerAway.busy) return;
+                this.providerAway.removing = ap.id;
                 try {
                     const res = await this.api('/api/haldus/away/remove', { method: 'POST', body: JSON.stringify({ periodId: ap.id }) });
                     await this.okJson(res, this.t('saveFailed'));
@@ -2687,7 +2687,7 @@
                     this.showToast(this.t('awayRemovedProvider'));
                     await this.loadData(this.range.from, this.range.to);
                 } catch (e) { this.showToast(this.caughtText(e)); }
-                finally { this.providerAway.removing = false; }
+                finally { this.providerAway.removing = ''; }
             },
             /** Backend error → one plain sentence. Objects come as { et, en, ru }; legacy strings are shown as-is unless technical
                 or one of the server's English defaults ('Server error', 'Too many requests…'), which no Estonian reader should get. */
@@ -2698,11 +2698,13 @@
                 if (typeof e === 'string' && e.length < 200 && !/exception|firestore|undefined|token|unauthorized|forbidden|server error|too many requests|not found|method not allowed/i.test(e)) return e;
                 return fb;
             },
+            // Decision 9: the rate limit answers in English, which errText leaves out, so a 429 says errMany
+            failText(res, d, fallback) { return this.errText(d, res.status === 429 ? this.t('errMany') : fallback); },
             /** Read a JSON body and throw a human sentence when the response is not ok */
             async okJson(res, fallback) {
                 const d = await res.json().catch(() => ({}));
                 if (res.status === 401) { this.logout(); throw new Error(fallback || this.t('saveFailed')); }
-                if (!res.ok) throw new Error(this.errText(d, fallback));
+                if (!res.ok) throw new Error(this.failText(res, d, fallback));
                 return d;
             },
             /** A caught error → one sentence: a lost connection is netFail, never the browser's English „Load failed“ */
@@ -2722,6 +2724,15 @@
                 const row = 'acc-row-' + this.accountOpen;
                 this.accountOpen = '';
                 this.$nextTick(() => requestAnimationFrame(() => document.getElementById(row)?.focus()));
+            },
+            openView(tab) {
+                this.activeTab = tab;
+                window.scrollTo({ top: 0 });
+                this.$nextTick(() => requestAnimationFrame(() => document.getElementById('acc-' + tab + '-title')?.focus()));
+            },
+            backToAccount(tab) {
+                this.activeTab = 'account'; this.accountOpen = '';
+                this.$nextTick(() => requestAnimationFrame(() => document.getElementById('acc-row-' + tab)?.focus()));
             },
             setLang(code) {
                 this.lang = (code === 'en' || code === 'ru') ? code : 'et';
@@ -2887,6 +2898,8 @@
                     hint: this.t('cancelVisitHint'),
                     placeholder: this.t('cancelVisitPh'),
                     button: this.t('cancelVisitTitle'), danger: true, required: false,
+                    // Rule 2: the way out keeps the visit, so no second „Cancel“; rule 3: the busy button says „Tühistan…“
+                    dismiss: this.t('keepVisit'), busy: this.t('cancellingVisit'),
                     submit: async (reason) => {
                         const res = await this.api('/api/haldus/visits/cancel', { method: 'POST', body: JSON.stringify({ bookingId: b.id, reason }) });
                         await this.okJson(res, this.t('sendFailed'));
@@ -2897,14 +2910,14 @@
             },
 
             // One textarea dialog for anything that used to be a browser prompt()
-            openMsgModal({ title, subtitle = '', hint = '', placeholder = '', button = '', danger = false, required = true, submit }) {
+            openMsgModal({ title, subtitle = '', hint = '', placeholder = '', button = '', dismiss = '', busy = '', danger = false, required = true, submit }) {
                 this.msgModal = {
-                    open: true, title, subtitle, hint, placeholder, button: button || this.t('send'), danger, required, text: '', error: '', saving: false,
+                    open: true, title, subtitle, hint, placeholder, button: button || this.t('send'), dismiss: dismiss || this.t('cancel'), busy: busy || this.t('sending'), danger, required, text: '', error: '', saving: false,
                     submit: async () => {
                         const m = this.msgModal; if (m.saving) return;
                         if (m.required && m.text.trim().length < 2) return;
                         m.saving = true; m.error = '';
-                        try { await submit(m.text.trim()); m.open = false; } catch (e) { m.error = e.message || this.t('sendFailed'); } finally { m.saving = false; }
+                        try { await submit(m.text.trim()); m.open = false; } catch (e) { m.error = this.caughtText(e); } finally { m.saving = false; }
                     },
                 };
                 this.$nextTick(() => this.$refs.msgText?.focus());
@@ -3159,25 +3172,35 @@
             // ---------- konto: pakett ja arved ----------
             async choosePlan(p) {
                 if (this.billingBusy) return;
+                const name = this.inLang(p.names, p.name);
                 if (!p.price && !confirm(this.t('planGoFreeAsk'))) return;
-                if (p.price && this.billing.hasSubscription && !confirm(this.t('planSwitchAsk', { name: p.name, price: p.price }))) return;
-                this.billingBusy = true; this.billingError = '';
+                if (p.price && this.billing.hasSubscription && !confirm(this.t('planSwitchAsk', { name, price: p.price }))) return;
+                this.billingBusy = p.id; this.billingError = '';
+                let leaving = false;
                 try {
                     const res = await this.api('/api/haldus/billing/checkout', { method: 'POST', body: JSON.stringify({ plan: p.id }) });
                     const d = await this.okJson(res, this.t('actionFailed'));
-                    if (d.url) { location.href = d.url; return; }
-                    this.showToast(d.switched ? this.t('planSwitched', { name: p.name }) : d.scheduled ? this.t('planEnds') : this.t('saved'));
+                    if (d.url) {
+                        // Decision 1: locked until the payment page is there. A browser that restores the desk on the way back
+                        // sends pageshow (<body>); an iPhone home-screen desk opens Stripe in a sheet over itself, so a timer frees it
+                        leaving = true;
+                        location.href = d.url;
+                        setTimeout(() => { if (this.billingBusy === p.id) this.billingBusy = ''; }, 15000);
+                        return;
+                    }
+                    this.showToast(d.switched ? this.t('planSwitched', { name }) : d.scheduled ? this.t('planEnds') : this.t('saved'));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.billingError = this.caughtText(e); } finally { this.billingBusy = false; }
+                } catch (e) { this.billingError = this.caughtText(e); } finally { if (!leaving) this.billingBusy = ''; }
             },
             async resumePlan() {
-                this.billingBusy = true; this.billingError = '';
+                if (this.billingBusy) return;
+                this.billingBusy = 'resume'; this.billingError = '';
                 try {
                     const res = await this.api('/api/haldus/billing/resume', { method: 'POST', body: '{}' });
                     await this.okJson(res, this.t('actionFailed'));
                     this.showToast(this.t('planResumed'));
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.billingError = this.caughtText(e); } finally { this.billingBusy = false; }
+                } catch (e) { this.billingError = this.caughtText(e); } finally { this.billingBusy = ''; }
             },
             async loadInvoices() {
                 try { const res = await this.api('/api/haldus/billing/invoices'); const d = await res.json(); if (res.ok) this.invoices = d.invoices || []; } catch (e) {}
@@ -3340,6 +3363,27 @@
                 const i = list.indexOf(n);
                 if (i >= 0) { if (list.length > 1) list.splice(i, 1); } else { list.push(n); list.sort((a, b) => a - b); }
             },
+            // Decision 8: outside Tööaeg and „Teenused ja hinnad“ the form is the saved state; inside them it is the draft
+            get availFormOpen() { return this.activeTab === 'services' || (this.activeTab === 'account' && this.accountOpen === 'work'); },
+            availFormFrom(saved) {
+                const av = saved || {};
+                return {
+                    leadDays: Number.isInteger(av.leadDays) ? av.leadDays : 14,
+                    maxPerDay: Number.isInteger(av.maxPerDay) ? av.maxPerDay : 4,
+                    days: Array.isArray(av.days) && av.days.length ? [...av.days] : [1, 2, 3, 4, 5],
+                    hours: av.hours && av.hours.start && av.hours.end ? { start: av.hours.start, end: av.hours.end } : { start: '08:00', end: '17:00' },
+                    districtsText: Array.isArray(av.districts) ? av.districts.join(', ') : '',
+                    priceNote: av.priceNote || '',
+                    bio: av.bio || '',
+                    openForNewClients: av.openForNewClients === true,
+                    offeredExtras: Array.isArray(av.offeredExtras) ? [...av.offeredExtras] : ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'linens', 'ironing', 'laundry', 'rugs', 'away-care', 'flowers', 'extra-clean'],
+                    extraPrices: av.extraPrices && typeof av.extraPrices === 'object' ? { ...av.extraPrices } : {},
+                    includedExtras: Array.isArray(av.includedExtras) ? [...av.includedExtras] : [],
+                    ownServices: Array.isArray(av.ownServices) ? av.ownServices.map((o) => ({ ...o })) : [],
+                };
+            },
+            // A running save ends in the saved state itself (saveAvailability), so the draft is not dropped under it
+            resetAvailDraft() { if (!this.availFormOpen && !this.availSaving) this.availForm = this.availFormFrom(this.provider?.availability); },
             /** The switch saves at once; a failed save turns it back, so it never shows what the clients do not see */
             async toggleNewClients() {
                 const was = this.availForm.openForNewClients;
@@ -3349,6 +3393,7 @@
             },
             async saveAvailability(quiet) {
                 if (this.availSaving) return; this.availSaving = true; this.availError = '';
+                const fromView = this.availFormOpen;
                 try {
                     const districts = String(this.availForm.districtsText || '').split(',').map((s) => s.trim()).filter(Boolean);
                     const res = await this.api('/api/haldus/availability', {
@@ -3374,7 +3419,16 @@
                     if (quiet === true) return;
                     if (this.pricingStep) { this.pricingStep = false; this.activeTab = 'today'; window.scrollTo({ top: 0 }); return; }
                     this.showToast(this.t('saved'));
-                } catch (e) { this.availError = this.caughtText(e); } finally { this.availSaving = false; }
+                } catch (e) { this.availError = this.caughtText(e); } finally {
+                    this.availSaving = false;
+                    // A save that ends with the view closed leaves the saved state, so a draft left while it ran goes too
+                    // (decision 8). An error from the view becomes a toast, because its line went with the view; the switch
+                    // shows its own. The quiet save at sign-up keeps the form it just filled
+                    if (!this.availFormOpen && quiet !== true) {
+                        this.resetAvailDraft();
+                        if (fromView && this.availError) { this.showToast(this.availError); this.availError = ''; }
+                    }
+                }
             },
             async saveProfile() {
                 if (this.profileSaving) return; this.profileSaving = true; this.profileError = '';

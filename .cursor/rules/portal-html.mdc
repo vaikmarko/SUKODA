@@ -73,7 +73,7 @@ How the app looks is decided in `docs/disain/` (approved 23.11.2026; the canvas 
 
 1. A button is a verb and at most one noun. The title says what is saved: „Salvesta“, never „Salvesta tööaeg ja teenused“.
 2. „Tühista“ only cancels a visit or an order. A dialog is left with „Loobu“ and its own action names the object („Tühista visiit“), so no dialog offers two buttons with the same word. In English and Russian both would read „Cancel“, so the cancel-visit dialog is left with „Keep the visit“ / «Оставить визит»; Estonian keeps „Loobu“.
-3. A busy button says its own verb in progress („Salvestan…“, „Kustutan…“, „Märgin…“, „Eemaldan…“), never „…“ alone. Only the pressed button says it, and it keeps its width.
+3. A busy button says its own verb in progress („Salvestan…“, „Kustutan…“, „Märgin…“, „Eemaldan…“, „Avan…“, „Vahetan…“, „Jätkan…“, „Tühistan…“), never „…“ alone. Only the pressed button says it, and it keeps its width.
 4. An error says what failed and what to do next, never `e.message`. The common errors read the same in both apps (table below).
 5. `functions/test/ui-words.test.js` keeps these words the same in the desk and the resident app and in all three languages.
 6. In English a time is suggested, never offered: „Suggest: {when}“, „Suggest anyway“, „Suggested: {when}“. „Offer“ stays only for the services a provider offers.

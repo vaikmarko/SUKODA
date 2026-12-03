@@ -92,7 +92,7 @@ function newRequest(vars) {
       },
       body: {
         et: `${name} teatas puudusest. Paku töölaual ülevaatuseks aeg või vasta talle kirjalikult.`,
-        en: `${name} described a defect. Offer an inspection time on the desk or reply in writing.`,
+        en: `${name} described a defect. Suggest an inspection time on the desk or reply in writing.`,
         ru: `${name} описал(а) недостаток. Предложите на рабочем столе время осмотра или ответьте письменно.`,
       },
     };

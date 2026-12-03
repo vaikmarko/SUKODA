@@ -996,18 +996,20 @@ const MAX_AWAY_DAYS = 180;
  * Returns { period } or { error }.
  */
 function sanitizeAwayPeriod(input, todayStr, existing = []) {
-  if (!input || typeof input !== 'object') return { error: 'Vali algus- ja lõppkuupäev' };
+  // The error is { et, en, ru }: the desk shows the provider's language, a home's period still answers in et (addAwayPeriod)
+  const noDates = { error: { et: 'Vali algus- ja lõppkuupäev', en: 'Choose the start and end date', ru: 'Выберите дату начала и окончания' } };
+  if (!input || typeof input !== 'object') return noDates;
   const from = String(input.from || '');
   const to = String(input.to || from);
   const f = parseDateStr(from);
   const tt = parseDateStr(to);
-  if (!f || !tt) return { error: 'Vali algus- ja lõppkuupäev' };
-  if (to < from) return { error: 'Lõppkuupäev ei saa olla enne algust' };
-  if (to < todayStr) return { error: 'See aeg on juba möödas' };
-  if ((tt - f) / 86400000 > MAX_AWAY_DAYS) return { error: `Eemalolek võib kesta kuni ${MAX_AWAY_DAYS} päeva` };
+  if (!f || !tt) return noDates;
+  if (to < from) return { error: { et: 'Lõppkuupäev ei saa olla enne algust', en: 'The end date cannot be before the start', ru: 'Дата окончания не может быть раньше начала' } };
+  if (to < todayStr) return { error: { et: 'See aeg on juba möödas', en: 'This time has already passed', ru: 'Это время уже прошло' } };
+  if ((tt - f) / 86400000 > MAX_AWAY_DAYS) return { error: { et: `Eemalolek võib kesta kuni ${MAX_AWAY_DAYS} päeva`, en: `An away period can last up to ${MAX_AWAY_DAYS} days`, ru: `Отсутствие может длиться до ${MAX_AWAY_DAYS} дней` } };
   const live = (existing || []).filter((p) => p.to >= todayStr);
-  if (live.length >= MAX_AWAY_PERIODS) return { error: `Korraga võib kirjas olla kuni ${MAX_AWAY_PERIODS} eemalolekut` };
-  if (live.some((p) => p.from <= to && from <= p.to)) return { error: 'See aeg kattub teise eemalolekuga' };
+  if (live.length >= MAX_AWAY_PERIODS) return { error: { et: `Korraga võib kirjas olla kuni ${MAX_AWAY_PERIODS} eemalolekut`, en: `You can have up to ${MAX_AWAY_PERIODS} away periods at a time`, ru: `Одновременно можно указать до ${MAX_AWAY_PERIODS} периодов отсутствия` } };
+  if (live.some((p) => p.from <= to && from <= p.to)) return { error: { et: 'See aeg kattub teise eemalolekuga', en: 'This time overlaps another away period', ru: 'Это время пересекается с другим периодом отсутствия' } };
   return {
     period: {
       id: randomId(),
@@ -1186,14 +1188,22 @@ function maintenanceNextDue(items) {
  * Paid plans are Stripe subscriptions created on demand by lookup key, so no dashboard setup is needed.
  */
 const PROVIDER_PLANS = {
-  free: { id: 'free', name: 'Tasuta', price: 0, homes: 3, lookupKey: null, blurb: { et: 'Kuni 3 kodu. Kõik võimalused, ajapiiranguta.', en: 'Up to 3 homes. Every feature, no time limit.', ru: 'До 3 домов. Все возможности, без ограничения по времени.' } },
-  pro: { id: 'pro', name: 'Standard', price: 19, homes: 20, lookupKey: 'sukoda_provider_pro_monthly', blurb: { et: 'Kuni 20 kodu. Lõpeta igal ajal.', en: 'Up to 20 homes. Cancel any time.', ru: 'До 20 домов. Отмена в любое время.' } },
-  studio: { id: 'studio', name: 'Stuudio', price: 39, homes: null, lookupKey: 'sukoda_provider_studio_monthly', blurb: { et: 'Piiramatult kodusid. Lõpeta igal ajal.', en: 'Unlimited homes. Cancel any time.', ru: 'Без ограничения числа домов. Отмена в любое время.' } },
+  free: { id: 'free', name: 'Tasuta', names: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно' }, price: 0, homes: 3, lookupKey: null, blurb: { et: 'Kuni 3 kodu. Kõik võimalused, ajapiiranguta.', en: 'Up to 3 homes. Every feature, no time limit.', ru: 'До 3 домов. Все возможности, без ограничения по времени.' } },
+  pro: { id: 'pro', name: 'Standard', names: { et: 'Standard', en: 'Standard', ru: 'Стандарт' }, price: 19, homes: 20, lookupKey: 'sukoda_provider_pro_monthly', blurb: { et: 'Kuni 20 kodu. Lõpeta igal ajal.', en: 'Up to 20 homes. Cancel any time.', ru: 'До 20 домов. Отмена в любое время.' } },
+  studio: { id: 'studio', name: 'Stuudio', names: { et: 'Stuudio', en: 'Studio', ru: 'Студия' }, price: 39, homes: null, lookupKey: 'sukoda_provider_studio_monthly', blurb: { et: 'Piiramatult kodusid. Lõpeta igal ajal.', en: 'Unlimited homes. Cancel any time.', ru: 'Без ограничения числа домов. Отмена в любое время.' } },
 };
 const PLAN_ACTIVE_STATUSES = ['active', 'trialing', 'past_due'];
 
 /** Plans a provider can pick on the desk */
 const SELF_SERVE_PLANS = ['free', 'pro', 'studio'];
+
+/**
+ * The plan cards the desk shows. The desk picks its language from `names` and `blurbs` (decision 13 of
+ * docs/plaanid/2026-12-02-500-koduhoidjat.md); `name` and `blurb` stay Estonian for a page loaded before that.
+ */
+function planCards() {
+  return SELF_SERVE_PLANS.map((id) => PROVIDER_PLANS[id]).map((p) => ({ id: p.id, name: p.name, names: p.names, price: p.price, homes: p.homes, blurb: p.blurb.et, blurbs: p.blurb }));
+}
 
 /** The plan that counts right now: a paid plan only while Stripe says the subscription is alive */
 function paidPlan(provider) {
@@ -1253,7 +1263,7 @@ function storeApp(value) {
 function planCapMessage(planName, limit, inStore) {
   const base = {
     et: `Paketis „${planName}“ on kuni ${limit} kodu.`,
-    // en and ru leave the Estonian plan name out: the desk's plan cards still show it untranslated
+    // en and ru leave the plan name out, as written when the names were Estonian only; PROVIDER_PLANS has them in every language now
     en: `Your plan includes up to ${limit} homes.`,
     ru: `В вашем тарифе до ${limit} домов.`,
   };
@@ -1975,6 +1985,7 @@ module.exports = {
   PROVIDER_PLANS,
   PLAN_ACTIVE_STATUSES,
   SELF_SERVE_PLANS,
+  planCards,
   effectivePlan,
   grantUntil,
   referralReward,

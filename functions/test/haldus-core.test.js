@@ -35,6 +35,34 @@ test('service categories, time windows, document categories, plans: et+en+ru', (
   for (const [k, p] of Object.entries(core.PROVIDER_PLANS)) assert.ok(p.blurb?.et && p.blurb?.en && p.blurb?.ru, `plan ${k}`);
 });
 
+test('the desk names the plans as the landing page does, in every language', () => {
+  // Decision 13 of docs/plaanid/2026-12-02-500-koduhoidjat.md: Free/Standard/Studio and Бесплатно/Стандарт/Студия
+  const html = require('fs').readFileSync(require('path').join(__dirname, '../../index.html'), 'utf8');
+  const landing = (key) => {
+    const m = html.match(new RegExp(`${key}: \\{ et: '([^']*)', en: '([^']*)', ru: '([^']*)' \\}`));
+    assert.ok(m, `${key} not found on the landing page`);
+    return { et: m[1], en: m[2], ru: m[3] };
+  };
+  assert.deepEqual(core.PROVIDER_PLANS.free.names, landing('planFree'));
+  assert.deepEqual(core.PROVIDER_PLANS.pro.names, landing('planStandard'));
+  assert.deepEqual(core.PROVIDER_PLANS.studio.names, landing('planStudio'));
+  for (const p of Object.values(core.PROVIDER_PLANS)) assert.equal(p.name, p.names.et, `${p.id}: the e-mails' name is the Estonian one`);
+});
+
+test('planCards gives the desk every language and keeps the Estonian fields an older page reads', () => {
+  const cards = core.planCards();
+  assert.deepEqual(cards.map((c) => c.id), core.SELF_SERVE_PLANS);
+  for (const c of cards) {
+    const p = core.PROVIDER_PLANS[c.id];
+    assert.deepEqual(c.names, p.names);
+    assert.deepEqual(c.blurbs, p.blurb);
+    assert.equal(c.name, p.name);
+    assert.equal(c.blurb, p.blurb.et);
+    assert.equal(c.price, p.price);
+    assert.equal(c.homes, p.homes);
+  }
+});
+
 test('ru is present on every et+en text, and blank only when et is blank', () => {
   const walk = (obj, trail) => {
     if (!obj || typeof obj !== 'object') return;
@@ -325,6 +353,27 @@ test('sanitizeAwayPeriod rejects past, inverted, too long and overlapping period
   assert.equal(ok.error, undefined);
   assert.equal(ok.period.note, 'reis');
   assert.ok(ok.period.id);
+});
+
+test('every away period error reads in et, en and ru, and the Estonian stays as it was', () => {
+  // Slice 2a, decision 4 (docs/plaanid/2026-12-03-uhtne-stiil.md): the desk shows the provider's language
+  const existing = [{ from: '2026-10-01', to: '2026-10-10' }];
+  const live = Array.from({ length: 6 }, (_, i) => ({ from: `2026-11-0${i + 1}`, to: `2026-11-0${i + 1}` }));
+  const cases = [
+    [null, [], 'Vali algus- ja lõppkuupäev'],
+    [{ from: 'eile' }, [], 'Vali algus- ja lõppkuupäev'],
+    [{ from: '2026-10-10', to: '2026-10-01' }, [], 'Lõppkuupäev ei saa olla enne algust'],
+    [{ from: '2026-09-01', to: '2026-09-10' }, [], 'See aeg on juba möödas'],
+    [{ from: '2026-10-01', to: '2027-04-30' }, [], 'Eemalolek võib kesta kuni 180 päeva'],
+    [{ from: '2026-12-01' }, live, 'Korraga võib kirjas olla kuni 6 eemalolekut'],
+    [{ from: '2026-10-05', to: '2026-10-12' }, existing, 'See aeg kattub teise eemalolekuga'],
+  ];
+  for (const [input, list, et] of cases) {
+    const { error } = core.sanitizeAwayPeriod(input, TODAY, list);
+    assert.equal(error?.et, et);
+    assert.ok(error.en && error.ru, `${et}: en and ru`);
+    assert.ok(error.en !== et && error.ru !== et && error.en !== error.ru, `${et}: en and ru are their own sentences`);
+  }
 });
 
 test('sanitizeAwayPeriod caps live periods at MAX_AWAY_PERIODS but ignores ended ones', () => {

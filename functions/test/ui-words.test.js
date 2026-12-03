@@ -69,11 +69,23 @@ const WORDS = [
   { word: ['Eemalda', 'Remove', 'Удалить'], desk: ['remove'], resident: ['docRemove'] },
   { word: ['Kustuta lõplikult', 'Delete for good', 'Удалить окончательно'], desk: ['deleteGo'], resident: ['deleteGo'] },
   { word: ['Tühista', 'Cancel', 'Отменить'], desk: ['cancelVisitShort'], resident: [] },
+  { word: ['Tühista visiit', 'Cancel visit', 'Отменить визит'], desk: ['cancelVisitTitle'], resident: [] },
+  // Rule 2: the cancel-visit dialog is left without a second „Cancel“
+  { word: ['Loobu', 'Keep the visit', 'Оставить визит'], desk: ['keepVisit'], resident: [] },
   { word: ['Saada', 'Send', 'Отправить'], desk: ['send'], resident: ['sendWord'] },
   { word: ['Kopeeri', 'Copy', 'Копировать'], desk: ['copyWord'], resident: ['copyWord'] },
   // A busy button says its own verb in progress
   { word: ['Märgin…', 'Marking…', 'Отмечаю…'], desk: ['saving'], resident: [] },
   { word: ['Kustutan…', 'Deleting…', 'Удаление…'], desk: ['deleting'], resident: [] },
+  { word: ['Avan…', 'Opening…', 'Открытие…'], desk: ['opening'], resident: [] },
+  { word: ['Vahetan…', 'Switching…', 'Смена тарифа…'], desk: ['switching'], resident: [] },
+  { word: ['Jätkan…', 'Resuming…', 'Возобновление…'], desk: ['resuming'], resident: [] },
+  { word: ['Eemaldan…', 'Removing…', 'Удаление…'], desk: ['removing'], resident: [] },
+  { word: ['Tühistan…', 'Cancelling…', 'Отмена визита…'], desk: ['cancellingVisit'], resident: [] },
+  // The common errors (rule 4). The resident's netFail follows in slice 3
+  { word: ['Salvestamine ei õnnestunud. Proovi uuesti.', 'Saving did not work. Try again.', 'Сохранить не удалось. Попробуйте снова.'], desk: ['saveFailed'], resident: ['saveFailed'] },
+  { word: ['Ühendust ei ole. Kontrolli võrku ja proovi uuesti.', 'No connection. Check the network and try again.', 'Нет соединения. Проверьте сеть и попробуйте снова.'], desk: ['netFail'], resident: [] },
+  { word: ['Liiga palju katseid. Proovi mõne minuti pärast uuesti.', 'Too many attempts. Try again in a few minutes.', 'Слишком много попыток. Попробуйте через несколько минут.'], desk: ['errMany'], resident: [] },
 ];
 
 test('the same action carries the same word in both apps and all three languages', () => {
@@ -105,7 +117,8 @@ test('the working time button says „Salvesta“ and „Salvestan…“, the sa
   const save = deskMethod(html, 'saveAvailability');
   const desk = (api) => {
     const d = {
-      lang: 'et', availSaving: false, availError: '', pricingStep: false, provider: null, toasts: [],
+      // Salvesta is pressed in the open Tööaeg view
+      lang: 'et', availFormOpen: true, availSaving: false, availError: '', pricingStep: false, provider: null, toasts: [],
       availForm: { districtsText: '', hours: {}, days: [], ownServices: [] },
       t: et, showToast(s) { this.toasts.push(s); }, api, logout() {},
     };
@@ -129,4 +142,26 @@ test('only the screens not yet moved to the rule name the saved object or say �
     for (const k of look.keys) if (/^Salvesta (?!siiski)|on salvestatud\.$|^Paku uus/.test(look(k).et || '')) found.push(`${app} ${k}`);
   }
   assert.deepEqual(found.sort(), LEFT);
+});
+
+test('in English a time is suggested, never offered', () => {
+  // Rule 6 (portal-html.mdc "Words"): „offer“ stays only for the services a provider offers
+  const SERVICES = ['desk servicesEmpty', 'resident offersBy'];
+  // The resident's suggestion card moves in slice 3; the list may only shrink
+  const LEFT = ['resident proposalEyebrow', 'resident proposalEyebrowAny'];
+  const offer = /\boffer(s|ed|ing)?\b/i;
+  const found = [];
+  for (const [app, look] of [['desk', deskWords()], ['resident', residentWords()]]) {
+    for (const k of look.keys) if (offer.test(look(k).en || '')) found.push(`${app} ${k}`);
+  }
+  assert.deepEqual(found.filter((f) => !SERVICES.includes(f)).sort(), LEFT);
+  // The server's sentences: every quoted string in the files that write to residents and providers, the catalogues included
+  const lib = fs.readdirSync(path.join(root, 'functions/lib')).filter((f) => f.endsWith('.js')).map((f) => `functions/lib/${f}`);
+  const server = [];
+  for (const rel of ['functions/haldus.js', 'functions/push.js', 'functions/index.js', ...lib]) {
+    read(rel).split('\n').forEach((line, i) => {
+      for (const m of line.matchAll(/'((?:[^'\\]|\\.)*)'|`((?:[^`\\]|\\.)*)`|"((?:[^"\\]|\\.)*)"/g)) if (offer.test(m[1] ?? m[2] ?? m[3])) server.push(`${rel}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(server, []);
 });

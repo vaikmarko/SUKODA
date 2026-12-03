@@ -376,8 +376,8 @@ body {
   margin-top: 0.25rem;
 }
 .p-sub { padding-bottom: 9rem; }
-/* A sub-screen title takes the focus when it opens (tabindex="-1") so a screen reader starts there; it is not a control, so no ring */
-.p-sub-title:focus-visible { outline: 0; }
+/* A sub-screen or month title takes the focus when it opens (tabindex="-1") so a screen reader starts there; it is not a control, so no ring */
+.p-sub-title:focus-visible, .h-month-title:focus-visible { outline: 0; }
 .p-back {
   display: inline-flex;
   align-items: center;
