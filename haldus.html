@@ -142,7 +142,7 @@
                             <button type="button" @click="setLang('en')" class="text-xs font-sans py-2 px-1.5" :class="{ 'text-black': lang === 'en', 'text-muted': lang !== 'en' }" :aria-pressed="lang === 'en'">EN</button>
                             <button type="button" @click="setLang('ru')" class="text-xs font-sans py-2 px-1.5" :class="{ 'text-black': lang === 'ru', 'text-muted': lang !== 'ru' }" :aria-pressed="lang === 'ru'">RU</button>
                         </div>
-                        <button type="button" @click="loadData()" :disabled="refreshing" class="h-link hidden sm:inline-flex" x-text="refreshing ? t('refreshing') : t('refresh')"></button>
+                        <button type="button" @click="loadData()" :disabled="refreshing" class="p-link hidden sm:inline-flex" x-text="refreshing ? t('refreshing') : t('refresh')"></button>
                         <button type="button" class="p-icon-btn" @click="activeTab = 'account'; accountOpen = ''" :aria-label="t('tabAccount')">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path stroke-linecap="round" d="M4.5 20a7.5 7.5 0 0115 0"/></svg>
                         </button>
@@ -193,13 +193,13 @@
                 <section id="push-offer" hidden class="border border-line bg-paper p-4 mb-6 max-w-xl">
                     <p class="eyebrow" data-push-label></p>
                     <p class="text-sm text-muted font-sans font-light mt-2" data-push-lead></p>
-                    <div class="flex gap-3 mt-4">
-                        <button type="button" class="p-btn" data-push-allow></button>
-                        <button type="button" class="p-btn-2" data-push-later></button>
+                    <div class="grid grid-cols-2 gap-2.5 mt-4">
+                        <button type="button" class="p-go is-sm" data-push-allow></button>
+                        <button type="button" class="p-go-2 is-sm" data-push-later></button>
                     </div>
                 </section>
 
-                <p x-show="globalError" x-cloak class="mb-6 p-4 p-badge-err border border-line text-sm font-sans" x-text="globalError"></p>
+                <p x-show="globalError" x-cloak class="mb-6 p-4 p-badge-err border border-line text-sm font-sans" x-text="globalError" role="alert"></p>
                 <p x-show="toast" x-cloak x-transition class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-black text-paper px-6 py-3 text-xs font-sans tracking-wide shadow-lg" x-text="toast"></p>
 
                 <!-- ─────────── TÄNA ─────────── -->
@@ -211,22 +211,22 @@
                             <p class="font-serif text-3xl leading-tight" x-text="t('firstClientTitle')"></p>
                             <p class="text-muted mt-3 leading-relaxed" x-text="t('firstClientLead')"></p>
                             <button type="button" @click="openCustomerModal()" class="p-go is-wide mt-6" x-text="t('addClient')"></button>
-                            <button type="button" x-show="provider?.inviteUrl" @click="shareInvite(provider.inviteUrl)" class="p-sheet-btn mt-2.5" x-text="t('shareInviteBtn')"></button>
+                            <button type="button" x-show="provider?.inviteUrl" @click="shareInvite(provider.inviteUrl)" class="p-go-2 is-wide mt-2.5" x-text="t('shareInviteBtn')"></button>
                         </div>
                         <div x-show="customers.length > 0 && todayVisits.length === 0" class="border border-line bg-cream/40 p-8 text-center">
                             <p class="text-sm text-muted font-sans" x-text="t('todayEmpty')"></p>
-                            <button type="button" @click="activeTab = 'calendar'" class="p-btn-2 mt-4" x-text="t('openCalendar')"></button>
+                            <button type="button" @click="activeTab = 'calendar'" class="p-go-2 mt-4" x-text="t('openCalendar')"></button>
                         </div>
                         <div x-show="unmarkedPast.length" class="border border-line bg-paper p-4 mb-4">
                             <p class="eyebrow" x-text="t('unmarkedTitle')"></p>
                             <p class="text-sm text-muted font-sans mt-1" x-text="t('unmarkedLead')"></p>
                             <div class="mt-3 space-y-2">
                                 <template x-for="b in unmarkedPast.slice(0, 5)" :key="b.id">
-                                    <div class="flex items-center justify-between gap-3 text-sm font-sans">
-                                        <span class="font-light min-w-0 truncate"><span x-text="fmtDateShort(b.scheduledAt)"></span> · <span x-text="b.customerName"></span></span>
-                                        <div class="flex gap-2 shrink-0">
-                                            <button type="button" @click="completeVisit(b)" :disabled="todaySavingId === b.id" class="h-link h-link-accent" x-text="todaySavingId === b.id ? t('saving') : t('done')"></button>
-                                            <button type="button" @click="cancelVisit(b)" :disabled="todaySavingId === b.id" class="h-link" x-text="t('didNotHappen')"></button>
+                                    <div class="text-sm font-sans">
+                                        <p><span x-text="whenLine(b.scheduledAt, false)"></span> · <span x-text="b.customerName"></span></p>
+                                        <div class="flex flex-wrap gap-x-5">
+                                            <button type="button" @click="completeVisit(b)" :disabled="todaySavingId === b.id" class="p-link" x-text="todaySavingId === b.id ? t('saving') : t('done')"></button>
+                                            <button type="button" @click="cancelVisit(b)" :disabled="todaySavingId === b.id" class="p-link" x-text="t('didNotHappen')"></button>
                                         </div>
                                     </div>
                                 </template>
@@ -242,8 +242,8 @@
                                 </button>
                                 <button type="button" class="p-go is-wide mt-5" :disabled="todaySavingId === b.id" @click="markTodayDone(b)" x-text="todaySavingId === b.id ? t('saving') : t('done')"></button>
                                 <div class="grid grid-cols-2 gap-2 mt-2" x-show="residentPhone(b) || addressFor(b)">
-                                    <a x-show="residentPhone(b)" :href="telHref(residentPhone(b))" class="p-sheet-btn mt-0" x-text="t('call')"></a>
-                                    <a x-show="addressFor(b)" :href="mapsHref(addressFor(b))" target="_blank" rel="noopener" class="p-sheet-btn mt-0" x-text="t('guideThere')"></a>
+                                    <a x-show="residentPhone(b)" :href="telHref(residentPhone(b))" class="p-go-2 is-sm" x-text="t('call')"></a>
+                                    <a x-show="addressFor(b)" :href="mapsHref(addressFor(b))" target="_blank" rel="noopener" class="p-go-2 is-sm" x-text="t('guideThere')"></a>
                                 </div>
                             </article>
                         </template>
@@ -261,7 +261,7 @@
                                 </template>
                             </div>
                         </div>
-                        <button type="button" @click="openVisitModal({ date: todayStr })" class="h-link h-link-accent mt-4" x-text="t('addVisit')"></button>
+                        <button type="button" @click="openVisitModal({ date: todayStr })" class="p-link mt-4" x-text="t('addVisit')"></button>
                         <div x-show="tomorrowVisits.length" class="mt-8">
                             <p class="eyebrow" x-text="t('tomorrowEyebrow')"></p>
                             <div class="p-rows mt-2.5">
@@ -276,7 +276,7 @@
                                 </template>
                             </div>
                         </div>
-                        <button type="button" class="text-sm underline underline-offset-4 mt-6" @click="activeTab = 'calendar'" x-text="t('tabCalendar')"></button>
+                        <button type="button" class="p-link mt-6" @click="activeTab = 'calendar'" x-text="t('tabCalendar')"></button>
                     </div>
                 </div>
 
@@ -289,8 +289,8 @@
                             <h1 class="p-sub-title" x-text="streetTitle(openedVisit)"></h1>
                             <p class="text-base font-medium mt-3" x-text="openedVisit.customerName"></p>
                             <div class="grid grid-cols-2 gap-2 mt-5" x-show="residentPhone(openedVisit) || addressFor(openedVisit)">
-                                <a x-show="residentPhone(openedVisit)" :href="telHref(residentPhone(openedVisit))" class="p-sheet-btn mt-0" x-text="t('call')"></a>
-                                <a x-show="addressFor(openedVisit)" :href="mapsHref(addressFor(openedVisit))" target="_blank" rel="noopener" class="p-sheet-btn mt-0" x-text="t('guideThere')"></a>
+                                <a x-show="residentPhone(openedVisit)" :href="telHref(residentPhone(openedVisit))" class="p-go-2 is-sm" x-text="t('call')"></a>
+                                <a x-show="addressFor(openedVisit)" :href="mapsHref(addressFor(openedVisit))" target="_blank" rel="noopener" class="p-go-2 is-sm" x-text="t('guideThere')"></a>
                             </div>
                             <div class="p-rows mt-3">
                                 <template x-for="row in visitRows(openedVisit)" :key="row.key">
@@ -300,16 +300,16 @@
                                     </div>
                                 </template>
                             </div>
-                            <div class="flex flex-wrap gap-4 mt-3">
-                                <a x-show="jobPhoto(openedVisit)" :href="jobPhoto(openedVisit)" target="_blank" rel="noopener" class="text-sm underline underline-offset-4" x-text="t('jobPhoto')"></a>
-                                <a x-show="floorPlanFor(openedVisit)" :href="floorPlanFor(openedVisit)" target="_blank" rel="noopener" class="text-sm underline underline-offset-4" x-text="t('floorPlan')"></a>
+                            <div class="flex flex-wrap gap-x-5 mt-1">
+                                <a x-show="jobPhoto(openedVisit)" :href="jobPhoto(openedVisit)" target="_blank" rel="noopener" class="p-link" x-text="t('jobPhoto')"></a>
+                                <a x-show="floorPlanFor(openedVisit)" :href="floorPlanFor(openedVisit)" target="_blank" rel="noopener" class="p-link" x-text="t('floorPlan')"></a>
                             </div>
                             <template x-if="dateOf(openedVisit.scheduledAt) <= todayStr">
                                 <div>
                                     <label class="eyebrow block mt-6" :for="'visit-note-' + openedVisit.id" x-text="t('noteForClient')"></label>
                                     <textarea :id="'visit-note-' + openedVisit.id" rows="2" maxlength="500" class="p-area" :placeholder="t('notePh')" :value="todayNotes[openedVisit.id] || ''" @input="todayNotes[openedVisit.id] = $event.target.value"></textarea>
                                     <button type="button" class="p-go is-wide mt-6" :disabled="todaySavingId === openedVisit.id" @click="markTodayDone(openedVisit)" x-text="todaySavingId === openedVisit.id ? t('saving') : t('done')"></button>
-                                    <button type="button" class="block mx-auto text-sm underline underline-offset-4 mt-4 h-11" :disabled="todaySavingId === openedVisit.id" @click="markNoEntry(openedVisit)" x-text="t('noEntry')"></button>
+                                    <p class="text-center mt-2"><button type="button" class="p-link" :disabled="todaySavingId === openedVisit.id" @click="markNoEntry(openedVisit)" x-text="t('noEntry')"></button></p>
                                 </div>
                             </template>
                         </div>
@@ -319,7 +319,7 @@
                 <!-- ─────────── TEHTUD: right after the Done tap (docs/disain/ekraanid/Tehtud.html) ─────────── -->
                 <div x-show="activeTab === 'done'" x-cloak>
                     <template x-if="doneInfo">
-                        <div class="max-w-xl pb-8">
+                        <div class="max-w-xl pb-40">
                             <span class="h-done-mark mt-6" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
                             <h1 class="p-home-title mt-6" x-text="t('done')"></h1>
                             <p class="text-muted mt-2" x-text="[doneInfo.street, doneInfo.name].filter(Boolean).join(' · ')"></p>
@@ -337,8 +337,10 @@
                                     <span class="font-medium shrink-0" x-text="'+' + euroShort(doneInfo.cents)"></span>
                                 </div>
                             </div>
-                            <button type="button" x-show="nextHomeVisit" class="p-go is-wide mt-8" @click="openVisit(nextHomeVisit)" x-text="nextHomeVisit ? t('nextHome', { street: streetTitle(nextHomeVisit) }) : ''"></button>
-                            <button type="button" class="block mx-auto text-sm underline underline-offset-4 mt-4 h-11" @click="activeTab = 'today'" x-text="t('backToDay')"></button>
+                            <div class="p-order-bar is-stack text-center">
+                                <button type="button" x-show="nextHomeVisit" class="p-go is-wide" @click="openVisit(nextHomeVisit)" x-text="nextHomeVisit ? t('nextHome', { street: streetTitle(nextHomeVisit) }) : ''"></button>
+                                <button type="button" class="p-link" :class="nextHomeVisit ? 'mt-1' : ''" @click="activeTab = 'today'" x-text="t('backToDay')"></button>
+                            </div>
                         </div>
                     </template>
                 </div>
@@ -347,9 +349,9 @@
                 <div x-show="activeTab === 'calendar'">
                     <button type="button" class="p-back mb-2" @click="activeTab = 'today'"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabToday')"></span></button>
                     <div class="flex items-center justify-between mb-6">
-                        <button type="button" @click="calPrev()" class="w-11 h-11 flex items-center justify-center hover:bg-cream rounded-full" :aria-label="t('prevMonth')"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 19l-7-7 7-7"/></svg></button>
+                        <button type="button" @click="calPrev()" class="p-stepper-btn" :aria-label="t('prevMonth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg></button>
                         <h2 class="font-serif text-2xl font-light" x-text="calMonthLabel"></h2>
-                        <button type="button" @click="calNext()" class="w-11 h-11 flex items-center justify-center hover:bg-cream rounded-full" :aria-label="t('nextMonth')"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5l7 7-7 7"/></svg></button>
+                        <button type="button" @click="calNext()" class="p-stepper-btn" :aria-label="t('nextMonth')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></button>
                     </div>
                     <div class="grid grid-cols-7 border-t border-l border-line text-center">
                         <template x-for="(d, i) in calDays()" :key="i"><div class="py-2 border-r border-b border-line eyebrow" x-text="d"></div></template>
@@ -361,7 +363,7 @@
                                     class="cal-cell border-r border-b border-line p-1.5 text-left align-top hover:bg-cream/60 transition-colors disabled:cursor-default" :disabled="!cell.date" :aria-label="cell.date ? fmtDateLong(cell.date) + (cell.holiday ? ' · ' + cell.holiday : '') : null" :aria-pressed="cell.date ? cell.date === selectedDay : null">
                                 <div class="flex items-center justify-between">
                                     <span class="text-xs font-sans" :class="cell.date === todayStr ? 'text-accent font-medium' : 'text-muted'" x-text="cell.day"></span>
-                                    <span x-show="cell.holiday" class="w-1.5 h-1.5 rounded-full bg-red-400" :title="cell.holiday"></span>
+                                    <span x-show="cell.holiday" class="w-1.5 h-1.5 rounded-full bg-err" :title="cell.holiday"></span>
                                 </div>
                                 <div class="mt-1 space-y-0.5">
                                     <template x-for="b in cell.items.slice(0, 3)" :key="b.id">
@@ -375,8 +377,8 @@
 
                     <div x-show="selectedDay" x-cloak class="mt-8 max-w-3xl">
                         <div class="flex items-center justify-between gap-3 mb-4">
-                            <p class="font-serif text-xl font-light first-letter:uppercase"><span x-text="fmtDateLong(selectedDay)"></span><span x-show="holidayName(selectedDay)" class="text-red-500 text-sm font-sans ml-3" x-text="holidayName(selectedDay)"></span></p>
-                            <button type="button" @click="openVisitModal({ date: selectedDay })" class="p-btn-2 shrink-0" x-text="t('addVisit')"></button>
+                            <p class="font-serif text-xl font-light first-letter:uppercase"><span x-text="fmtDateLong(selectedDay)"></span><span x-show="holidayName(selectedDay)" class="text-err text-sm font-sans ml-3" x-text="holidayName(selectedDay)"></span></p>
+                            <button type="button" @click="openVisitModal({ date: selectedDay })" class="p-go-2 is-sm shrink-0" x-text="t('addVisit')"></button>
                         </div>
                         <div x-show="dayVisits(selectedDay).length === 0" class="bg-cream/40 border border-line p-6 text-center text-sm text-muted font-sans font-light" x-text="t('calEmpty')"></div>
                         <div class="space-y-2">
@@ -431,7 +433,7 @@
                                                 <p class="p-row-name" x-text="r.serviceName"></p>
                                                 <p class="text-sm font-sans font-light text-muted truncate"><span x-text="r.customerName"></span><span x-show="r.address" x-text="' · ' + r.address"></span></p>
                                             </div>
-                                            <p class="text-xs text-muted font-sans shrink-0" x-text="fmtDateShort(r.createdAt)"></p>
+                                            <p class="text-xs text-muted font-sans shrink-0" x-text="whenLine(r.createdAt, false)"></p>
                                         </div>
                                         <p class="text-sm font-sans font-light mt-3 leading-relaxed" x-text="lastThreadText(r)"></p>
                                         <p class="text-xs text-muted font-sans font-light mt-2" x-show="r.kind !== 'question'">
@@ -446,13 +448,13 @@
                                             </div>
                                         </template>
                                         <div class="grid gap-2.5 mt-4" :class="r.kind === 'question' ? '' : 'grid-cols-2'">
-                                            <button type="button" x-show="r.kind !== 'question'" @click="openConfirmRequest(r)" class="p-go h-wish-btn" x-text="t('confirmShort')"></button>
-                                            <button type="button" x-show="r.kind !== 'question'" @click="openPropose(r)" class="p-sheet-btn h-wish-btn" x-text="t('proposeTime')"></button>
-                                            <button type="button" x-show="r.kind === 'question'" @click="replyRequest(r)" class="p-go h-wish-btn" x-text="t('reply')"></button>
+                                            <button type="button" x-show="r.kind !== 'question'" @click="openConfirmRequest(r)" class="p-go is-sm" x-text="t('confirmShort')"></button>
+                                            <button type="button" x-show="r.kind !== 'question'" @click="openPropose(r)" class="p-go-2 is-sm" x-text="t('proposeTime')"></button>
+                                            <button type="button" x-show="r.kind === 'question'" @click="replyRequest(r)" class="p-go is-sm" x-text="t('reply')"></button>
                                         </div>
-                                        <div class="flex items-center gap-5 mt-1" x-show="r.kind !== 'question'">
-                                            <button type="button" @click="replyRequest(r)" class="inline-flex items-center min-h-11 text-sm text-muted underline underline-offset-4" x-text="t('reply')"></button>
-                                            <button type="button" @click="declineRequest(r)" class="inline-flex items-center min-h-11 text-sm text-muted underline underline-offset-4" x-text="r.kind === 'issue' ? t('notWarranty') : t('decline')"></button>
+                                        <div class="flex flex-wrap items-center gap-x-5 mt-1" x-show="r.kind !== 'question'">
+                                            <button type="button" @click="replyRequest(r)" class="p-link" x-text="t('reply')"></button>
+                                            <button type="button" @click="declineRequest(r)" class="p-link" x-text="r.kind === 'issue' ? t('notWarranty') : t('decline')"></button>
                                         </div>
                                     </div>
                                 </template>
@@ -466,8 +468,8 @@
                                     <div class="p-sheet p-5">
                                         <p class="p-row-name" x-text="r.serviceName"></p>
                                         <p class="text-sm font-sans font-light text-muted truncate"><span x-text="r.customerName"></span><span x-show="r.address" x-text="' · ' + r.address"></span></p>
-                                        <p class="text-sm font-sans mt-3" x-text="t('proposedLine', { when: fmtOffer(r.proposal.date, r.proposal.time) })"></p>
-                                        <button type="button" @click="openPropose(r)" class="inline-flex items-center min-h-11 mt-1 text-sm text-muted underline underline-offset-4" x-text="t('proposeEdit')"></button>
+                                        <p class="text-sm font-sans mt-3" x-text="t('proposedLine', { when: whenMid(r.proposal.date, r.proposal.time) })"></p>
+                                        <button type="button" @click="openPropose(r)" class="p-link mt-1" x-text="t('proposeEdit')"></button>
                                     </div>
                                 </template>
                             </div>
@@ -481,17 +483,17 @@
                                             <div class="min-w-0">
                                                 <p class="font-light truncate"><span x-text="r.serviceName"></span> · <span x-text="r.customerName"></span> <span x-show="hasNewClientMessage(r)" class="h-chip bg-accent text-white ml-1 align-middle" x-text="t('newMessage')"></span></p>
                                                 <p class="text-xs text-muted font-light truncate" x-text="lastThreadText(r)"></p>
-                                                <p class="text-xs text-muted font-light" x-text="r.scheduledAt ? fmtDateShort(r.scheduledAt) + ' ' + fmtTime(r.scheduledAt) : fmtDateShort(r.answeredAt || r.completedAt || r.declinedAt || r.cancelledAt || r.createdAt)"></p>
+                                                <p class="text-xs text-muted font-light" x-text="r.scheduledAt ? whenLine(r.scheduledAt) : whenLine(r.answeredAt || r.completedAt || r.declinedAt || r.cancelledAt || r.createdAt, false)"></p>
                                             </div>
                                             <span class="h-chip shrink-0" :class="requestChip(r.status)" x-text="requestStatusLabel(r.status, r)"></span>
                                         </button>
                                         <div x-show="handledOpen === r.id" x-cloak class="px-4 pb-4 space-y-2 border-t border-line pt-3">
                                             <p x-show="r.access" class="text-xs font-sans"><span class="text-muted" x-text="t('access') + ':'"></span> <span x-text="r.access"></span></p>
                                             <template x-for="m in threadMessages(r)" :key="m.id">
-                                                <p class="text-xs font-sans leading-relaxed bg-cream/60 p-3"><span class="text-muted" x-text="(m.by === 'client' ? (m.name || r.customerName) : (m.name || t('you'))) + ': '"></span><span x-text="m.text"></span><span x-show="m.at" class="text-muted/70 ml-2 whitespace-nowrap" x-text="fmtStamp(m.at)"></span></p>
+                                                <p class="text-xs font-sans leading-relaxed bg-cream/60 p-3"><span class="text-muted" x-text="(m.by === 'client' ? (m.name || r.customerName) : (m.name || t('you'))) + ': '"></span><span x-text="m.text"></span><span x-show="m.at" class="text-muted/70 ml-2 whitespace-nowrap" x-text="whenMid(m.at)"></span></p>
                                             </template>
                                             <div x-show="['confirmed', 'completed', 'answered', 'declined'].includes(r.status)" class="pt-2">
-                                                <button type="button" @click="messageRequest(r)" class="p-btn-2" x-text="t('writeClient')"></button>
+                                                <button type="button" @click="messageRequest(r)" class="p-go-2" x-text="t('writeClient')"></button>
                                             </div>
                                         </div>
                                     </div>
@@ -537,8 +539,8 @@
                     </div>
                 </div>
 
-                <!-- ─────────── TEENUSED JA HINNAD (docs/disain/ekraanid/TegijaTeenused.html) ─────────── -->
-                <!-- docs/disain/ekraanid/PakuAega.html: one day, one clock time, the client confirms in the app -->
+                <!-- ─────────── PAKU AEGA ───────────
+                     docs/disain/ekraanid/PakuAega.html: one day, one clock time, the client confirms in the app -->
                 <div x-show="activeTab === 'propose'" x-cloak>
                     <form class="max-w-xl pb-28" @submit.prevent="sendProposal()">
                         <button type="button" class="p-back" @click="activeTab = 'requests'"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabWishes')"></span></button>
@@ -561,10 +563,10 @@
                         <div x-show="propose.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
                             <template x-for="c in propose.conflicts" :key="c.id"><p class="text-muted" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
-                            <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" x-model="propose.force"> <span x-text="t('proposeAnyway')"></span></label>
+                            <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="propose.force"> <span x-text="t('proposeAnyway')"></span></label>
                         </div>
                         <p x-show="propose.error" x-cloak class="text-sm text-err mt-3" x-text="propose.error" role="alert"></p>
-                        <button type="submit" class="p-go is-wide mt-6" :disabled="propose.saving || !propose.date || !propose.time || (propose.conflicts.length > 0 && !propose.force)" x-text="propose.saving ? t('sending') : t('proposeSend', { when: fmtOffer(propose.date, propose.time) })"></button>
+                        <button type="submit" class="p-go is-wide mt-6" :disabled="propose.saving || !propose.date || !propose.time || (propose.conflicts.length > 0 && !propose.force)" x-text="propose.saving ? t('proposing') : t('proposeSend', { when: whenMid(propose.date, propose.time) })"></button>
                         <p class="text-sm text-muted text-center mt-2.5" x-text="t('proposeNote', { name: (propose.request?.customerName || '').split(' ')[0] })"></p>
                     </form>
                 </div>
@@ -887,63 +889,59 @@
 
             </main>
 
-            <!-- ═══════════════ VISIT MODAL (create / reschedule) ═══════════════ -->
-            <div x-show="visitModal.open" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" @click.self="visitModal.open = false" @keydown.escape.window="visitModal.open = false">
-                <div class="bg-paper w-full sm:max-w-lg max-h-[92vh] overflow-y-auto border border-line p-6 md:p-8 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="visit-title">
-                    <div class="flex justify-between items-center mb-6">
-                        <h3 id="visit-title" class="font-serif text-xl font-light" x-text="visitModal.bookingId ? t('visitChange') : (visitModal.completed ? t('visitDoneAdd') : t('addVisit'))"></h3>
-                        <button type="button" @click="visitModal.open = false" class="w-11 h-11 flex items-center justify-center hover:bg-cream rounded-full" :aria-label="t('close')"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
-                    </div>
-                    <form @submit.prevent="saveVisit()" class="space-y-5 font-sans">
-                        <div x-show="!visitModal.bookingId">
-                            <label class="h-label" for="visit-client" x-text="t('clientLabel')"></label>
-                            <select id="visit-client" x-model="visitModal.orderId" required class="h-select">
+            <!-- ═══════════════ VISIT FORM (create / reschedule) ═══════════════
+                 A form with more than one field is a sub-screen (portal-html.mdc "One look" rule 5): a full screen on the phone,
+                 a panel on desktop. It opens above the client card, so its Escape closes only itself. -->
+            <div x-show="visitModal.open" x-cloak class="fixed inset-0 z-[105] overflow-y-auto bg-paper sm:bg-black/40 sm:flex sm:items-center sm:justify-center sm:p-4" @click.self="closeForm('visitModal')" @keydown.escape.window="if (visitModal.open) { $event.preventDefault(); closeForm('visitModal'); }">
+                <div class="bg-paper w-full min-h-full sm:min-h-0 sm:max-w-xl sm:max-h-[92vh] sm:overflow-y-auto sm:border sm:border-line px-4 pt-8 pb-10 sm:p-8 sm:shadow-lg" role="dialog" aria-modal="true" aria-labelledby="visit-title">
+                    <button type="button" class="p-back" @click="closeForm('visitModal')" :disabled="visitModal.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="formBack()"></span></button>
+                    <h3 id="visit-title" tabindex="-1" class="p-sub-title" x-text="visitModal.bookingId ? t('visitChange') : (visitModal.completed ? t('visitDoneAdd') : t('addVisit'))"></h3>
+                    <p x-show="visitModal.bookingId" class="text-muted mt-2"><span x-text="visitModal.customerName"></span> · <span x-text="t('nowAt')"></span> <span x-text="whenMid(visitModal.currentStart)"></span></p>
+                    <form @submit.prevent="saveVisit()" class="font-sans">
+                        <div x-show="!visitModal.bookingId" class="mt-6">
+                            <label class="eyebrow" for="visit-client" x-text="t('clientLabel')"></label>
+                            <select id="visit-client" x-model="visitModal.orderId" required class="p-field">
                                 <option value="" x-text="t('pickClient')"></option>
                                 <template x-for="c in activeCustomers" :key="c.id"><option :value="c.id" x-text="c.name + ' · ' + c.address"></option></template>
                             </select>
                         </div>
-                        <div x-show="visitModal.bookingId" class="text-sm font-light text-muted"><span x-text="visitModal.customerName"></span> · <span x-text="t('nowAt')"></span> <span x-text="fmtDateShort(visitModal.currentStart) + ' ' + fmtTime(visitModal.currentStart)"></span></div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div><label class="h-label" for="visit-date" x-text="t('dateLabel')"></label><input id="visit-date" type="date" x-model="visitModal.date" required class="h-input"></div>
-                            <div><label class="h-label" for="visit-time" x-text="t('timeLabel')"></label>
-                                <select id="visit-time" x-model="visitModal.time" required class="h-select"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select>
+                        <div class="grid grid-cols-2 gap-3 mt-6">
+                            <div><label class="eyebrow" for="visit-date" x-text="t('dateLabel')"></label><input id="visit-date" type="date" x-model="visitModal.date" required class="p-field"></div>
+                            <div><label class="eyebrow" for="visit-time" x-text="t('timeLabel')"></label>
+                                <select id="visit-time" x-model="visitModal.time" required class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select>
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div><label class="h-label" for="visit-duration" x-text="t('durationLabel')"></label>
-                                <select id="visit-duration" x-model.number="visitModal.durationMin" class="h-select"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
+                        <p x-show="holidayName(visitModal.date)" class="text-sm text-err mt-2"><span x-text="t('isHoliday')"></span> <span x-text="holidayName(visitModal.date)"></span></p>
+                        <div class="grid grid-cols-2 gap-3 mt-6">
+                            <div><label class="eyebrow" for="visit-duration" x-text="t('durationLabel')"></label>
+                                <select id="visit-duration" x-model.number="visitModal.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
                             </div>
-                            <div x-show="!visitModal.bookingId"><label class="h-label" for="visit-type" x-text="t('visitType')"></label>
-                                <select id="visit-type" x-model="visitModal.serviceId" @change="if (!visitModal.price && visitModal.serviceId && availForm.extraPrices[visitModal.serviceId] && !(provider?.availability?.includedExtras || []).includes(visitModal.serviceId)) visitModal.price = availForm.extraPrices[visitModal.serviceId]" class="h-select" :required="!isCleaningProvider">
+                            <div x-show="!visitModal.bookingId"><label class="eyebrow" for="visit-type" x-text="t('visitType')"></label>
+                                <select id="visit-type" x-model="visitModal.serviceId" @change="if (!visitModal.price && visitModal.serviceId && availForm.extraPrices[visitModal.serviceId] && !(provider?.availability?.includedExtras || []).includes(visitModal.serviceId)) visitModal.price = availForm.extraPrices[visitModal.serviceId]" class="p-field" :required="!isCleaningProvider">
                                     <option value="" :disabled="!isCleaningProvider" x-text="isCleaningProvider ? t('regularClean') : t('pickVisitType')"></option>
                                     <template x-for="s in catalogue" :key="s.id"><option :value="s.id" x-text="svcName(s)"></option></template>
                                 </select>
                             </div>
                         </div>
-                        <div x-show="!visitModal.bookingId">
-                            <label class="h-label" for="visit-price" x-text="t('priceClientOpt')"></label>
-                            <input id="visit-price" type="text" x-model="visitModal.price" placeholder="45 €" class="h-input">
-                            <p x-show="ownClientOrder(visitModal.orderId)" class="text-xs text-muted font-light mt-2" x-text="t('priceToInvoice')"></p>
+                        <div x-show="!visitModal.bookingId" class="mt-6">
+                            <label class="eyebrow" for="visit-price" x-text="t('priceClientOpt')"></label>
+                            <input id="visit-price" type="text" x-model="visitModal.price" placeholder="45 €" class="p-field">
+                            <p x-show="ownClientOrder(visitModal.orderId)" class="text-sm text-muted mt-2" x-text="t('priceToInvoice')"></p>
                         </div>
-                        <div><label class="h-label" for="visit-note" x-text="t('noteSelf')"></label><input id="visit-note" type="text" x-model="visitModal.note" :placeholder="t('noteSelfPh')" class="h-input"></div>
-                        <div x-show="!visitModal.completed"><label class="h-label" for="visit-msg" x-text="t('messageClient')"></label><input id="visit-msg" type="text" x-model="visitModal.customerNote" :placeholder="t('visitMsgPh')" class="h-input"></div>
-                        <div x-show="holidayName(visitModal.date)" class="text-xs text-red-500 font-light"><span x-text="t('isHoliday')"></span> <span x-text="holidayName(visitModal.date)"></span></div>
-                        <div x-show="visitModal.away" x-cloak class="bg-cream border border-line p-4 text-sm">
+                        <div class="mt-6"><label class="eyebrow" for="visit-note" x-text="t('noteSelf')"></label><input id="visit-note" type="text" x-model="visitModal.note" :placeholder="t('noteSelfPh')" class="p-field"></div>
+                        <div x-show="!visitModal.completed" class="mt-6"><label class="eyebrow" for="visit-msg" x-text="t('messageClient')"></label><input id="visit-msg" type="text" x-model="visitModal.customerNote" :placeholder="t('visitMsgPh')" class="p-field"></div>
+                        <div x-show="visitModal.away" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p x-text="t('clientAwayDay')"></p>
-                            <label class="flex items-center gap-2 mt-3"><input type="checkbox" x-model="visitModal.force"> <span x-text="t('saveAnyway')"></span></label>
+                            <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="visitModal.force"> <span x-text="t('saveAnyway')"></span></label>
                         </div>
-
-                        <div x-show="visitModal.conflicts.length" x-cloak class="bg-cream border border-line p-4 text-sm">
+                        <div x-show="visitModal.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
-                            <template x-for="c in visitModal.conflicts" :key="c.id"><p class="text-muted font-light" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
-                            <label class="flex items-center gap-2 mt-3"><input type="checkbox" x-model="visitModal.force"> <span x-text="t('saveAnyway')"></span></label>
+                            <template x-for="c in visitModal.conflicts" :key="c.id"><p class="text-muted" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
+                            <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="visitModal.force"> <span x-text="t('saveAnyway')"></span></label>
                         </div>
-                        <p x-show="visitModal.error" x-cloak class="text-sm text-red-500 font-light" x-text="visitModal.error"></p>
-                        <label x-show="!visitModal.completed" class="flex items-center gap-2 text-sm font-light text-muted"><input type="checkbox" x-model="visitModal.notify"> <span x-text="t('notifyClient')"></span></label>
-                        <div class="flex gap-3 pt-2">
-                            <button type="button" @click="visitModal.open = false" class="p-btn-2" x-text="t('cancel')"></button>
-                            <button type="submit" :disabled="visitModal.saving" class="p-btn flex-1" x-text="visitModal.saving ? t('savingProfile') : t('save')"></button>
-                        </div>
+                        <label x-show="!visitModal.completed" class="flex items-center gap-2 mt-4 min-h-11 text-muted"><input type="checkbox" class="accent-black" x-model="visitModal.notify"> <span x-text="t('notifyClient')"></span></label>
+                        <p x-show="visitModal.error" x-cloak class="text-sm text-err mt-3" x-text="visitModal.error" role="alert"></p>
+                        <button type="submit" :disabled="visitModal.saving" class="p-go is-wide mt-6" x-text="visitModal.saving ? t('savingProfile') : t('save')"></button>
                     </form>
                 </div>
             </div>
@@ -1081,7 +1079,7 @@
             </div>
 
             <!-- ═══════════════ CUSTOMER DETAIL ═══════════════ -->
-            <div x-show="detail.open" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" @click.self="detail.open = false" @keydown.escape.window="detail.open = false">
+            <div x-show="detail.open" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" @click.self="detail.open = false" @keydown.escape.window="if (!$event.defaultPrevented && !msgModal.open) detail.open = false">
                 <div class="bg-paper w-full sm:max-w-2xl max-h-[92vh] overflow-y-auto border border-line shadow-lg" x-show="detail.customer" role="dialog" aria-modal="true" aria-labelledby="detail-title">
                     <div class="p-6 md:p-8 grid-line-b flex justify-between items-start gap-3">
                         <div class="min-w-0">
@@ -1322,60 +1320,56 @@
                 </div>
             </div>
 
-            <!-- ═══════════════ CONFIRM REQUEST MODAL ═══════════════ -->
-            <div x-show="confirmModal.open" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" @click.self="confirmModal.open = false" @keydown.escape.window="confirmModal.open = false">
-                <div class="bg-paper w-full sm:max-w-lg max-h-[92vh] overflow-y-auto border border-line p-6 md:p-8 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
-                    <div class="flex justify-between items-center mb-2">
-                        <h3 id="confirm-title" class="font-serif text-xl font-light" x-text="t('confirmTime')"></h3>
-                        <button type="button" @click="confirmModal.open = false" class="w-11 h-11 flex items-center justify-center hover:bg-cream rounded-full" :aria-label="t('close')"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
-                    </div>
-                    <p class="text-sm text-muted font-sans font-light mb-2"><span x-text="confirmModal.request?.serviceName"></span> · <span x-text="confirmModal.request?.customerName"></span></p>
-                    <p x-show="termsLine(confirmModal.request)" class="text-xs font-sans font-light mb-4 bg-cream/60 px-3 py-2"><span class="text-muted" x-text="t('forClient') + ':'"></span> <span x-text="termsLine(confirmModal.request)"></span></p>
-                    <p class="text-xs text-muted font-sans font-light mb-5" x-text="t('confirmLead')"></p>
-                    <form @submit.prevent="confirmRequest()" class="space-y-5 font-sans">
-                        <div class="grid grid-cols-2 gap-4">
-                            <div><label class="h-label" for="confirm-date" x-text="t('dateLabel')"></label><input id="confirm-date" type="date" x-model="confirmModal.date" :min="todayStr" required class="h-input"></div>
-                            <div><label class="h-label" for="confirm-time" x-text="t('timeLabel')"></label><select id="confirm-time" x-model="confirmModal.time" required class="h-select"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select></div>
+            <!-- ═══════════════ CONFIRM REQUEST FORM: a sub-screen like the visit form, reached only from Soovid ═══════════════ -->
+            <div x-show="confirmModal.open" x-cloak class="fixed inset-0 z-[100] overflow-y-auto bg-paper sm:bg-black/40 sm:flex sm:items-center sm:justify-center sm:p-4" @click.self="closeForm('confirmModal')" @keydown.escape.window="if (confirmModal.open) closeForm('confirmModal')">
+                <div class="bg-paper w-full min-h-full sm:min-h-0 sm:max-w-xl sm:max-h-[92vh] sm:overflow-y-auto sm:border sm:border-line px-4 pt-8 pb-10 sm:p-8 sm:shadow-lg" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+                    <button type="button" class="p-back" @click="closeForm('confirmModal')" :disabled="confirmModal.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabWishes')"></span></button>
+                    <h3 id="confirm-title" tabindex="-1" class="p-sub-title" x-text="t('confirmTime')"></h3>
+                    <p class="text-muted mt-2"><span x-text="confirmModal.request?.serviceName"></span> · <span x-text="confirmModal.request?.customerName"></span></p>
+                    <p x-show="termsLine(confirmModal.request)" class="p-sheet px-4 py-3 mt-4 text-sm"><span class="text-muted" x-text="t('forClient') + ':'"></span> <span x-text="termsLine(confirmModal.request)"></span></p>
+                    <p class="text-sm text-muted mt-3" x-text="t('confirmLead')"></p>
+                    <form @submit.prevent="confirmRequest()" class="font-sans">
+                        <div class="grid grid-cols-2 gap-3 mt-6">
+                            <div><label class="eyebrow" for="confirm-date" x-text="t('dateLabel')"></label><input id="confirm-date" type="date" x-model="confirmModal.date" :min="todayStr" required class="p-field"></div>
+                            <div><label class="eyebrow" for="confirm-time" x-text="t('timeLabel')"></label><select id="confirm-time" x-model="confirmModal.time" required class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select></div>
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div><label class="h-label" for="confirm-dur" x-text="t('durationLabel')"></label><select id="confirm-dur" x-model.number="confirmModal.durationMin" class="h-select"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select></div>
+                        <div class="grid grid-cols-2 gap-3 mt-6">
+                            <div><label class="eyebrow" for="confirm-dur" x-text="t('durationLabel')"></label><select id="confirm-dur" x-model.number="confirmModal.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select></div>
                             <div x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request)">
-                                <label class="h-label" for="confirm-price" x-text="t('priceLabel')"></label>
-                                <input id="confirm-price" type="text" x-model="confirmModal.price" placeholder="45 €" class="h-input">
-                                <p x-show="ownClientRequest(confirmModal.request)" class="text-xs text-muted font-light mt-2" x-text="t('priceToInvoice')"></p>
+                                <label class="eyebrow" for="confirm-price" x-text="t('priceLabel')"></label>
+                                <input id="confirm-price" type="text" x-model="confirmModal.price" placeholder="45 €" class="p-field">
                             </div>
-                            <div x-show="confirmModal.request?.type !== 'reschedule' && priceIncluded(confirmModal.request)"><p class="h-label" x-text="t('priceLabel')"></p><p class="text-sm font-light pt-2" x-text="confirmModal.request?.kind === 'issue' || confirmModal.request?.category === 'warranty' ? t('warrantyFree') : t('includedPrice')"></p></div>
+                            <div x-show="confirmModal.request?.type !== 'reschedule' && priceIncluded(confirmModal.request)"><p class="eyebrow" x-text="t('priceLabel')"></p><p class="mt-2 min-h-[3.25rem] flex items-center" x-text="confirmModal.request?.kind === 'issue' || confirmModal.request?.category === 'warranty' ? t('warrantyFree') : t('includedPrice')"></p></div>
                         </div>
-                        <div><label class="h-label" for="confirm-msg" x-text="t('messageClient')"></label><input id="confirm-msg" type="text" x-model="confirmModal.message" class="h-input" :placeholder="isCleaningProvider ? t('msgPhClean') : t('msgPhVisit')"></div>
-                        <div x-show="confirmModal.conflicts.length" x-cloak class="bg-cream border border-line p-4 text-sm">
+                        <p x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request) && ownClientRequest(confirmModal.request)" class="text-sm text-muted mt-2" x-text="t('priceToInvoice')"></p>
+                        <div class="mt-6"><label class="eyebrow" for="confirm-msg" x-text="t('messageClient')"></label><input id="confirm-msg" type="text" x-model="confirmModal.message" class="p-field" :placeholder="isCleaningProvider ? t('msgPhClean') : t('msgPhVisit')"></div>
+                        <div x-show="confirmModal.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
-                            <template x-for="c in confirmModal.conflicts" :key="c.id"><p class="text-muted font-light" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
-                            <label class="flex items-center gap-2 mt-3"><input type="checkbox" x-model="confirmModal.force"> <span x-text="t('confirmAnyway')"></span></label>
+                            <template x-for="c in confirmModal.conflicts" :key="c.id"><p class="text-muted" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
+                            <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="confirmModal.force"> <span x-text="t('confirmAnyway')"></span></label>
                         </div>
-                        <p x-show="confirmModal.error" x-cloak class="text-sm text-red-500 font-light" x-text="confirmModal.error"></p>
-                        <div class="flex gap-3 pt-2">
-                            <button type="button" @click="confirmModal.open = false" class="p-btn-2" x-text="t('cancel')"></button>
-                            <button type="submit" :disabled="confirmModal.saving" class="p-btn flex-1" x-text="confirmModal.saving ? t('confirming') : t('confirmNotify')"></button>
-                        </div>
+                        <p x-show="confirmModal.error" x-cloak class="text-sm text-err mt-3" x-text="confirmModal.error" role="alert"></p>
+                        <button type="submit" :disabled="confirmModal.saving" class="p-go is-wide mt-6" x-text="confirmModal.saving ? t('confirming') : t('confirmNotify')"></button>
                     </form>
                 </div>
             </div>
 
             <!-- ═══════════════ MESSAGE MODAL: reply / decline / cancel — one textarea instead of browser prompts ═══════════════ -->
             <div x-show="msgModal.open" x-cloak class="fixed inset-0 z-[110] flex items-end sm:items-center justify-center sm:p-4 bg-black/40" @click.self="if (!msgModal.saving) msgModal.open = false" @keydown.escape.window="if (!msgModal.saving) msgModal.open = false">
-                <div class="bg-paper w-full sm:max-w-lg max-h-[92vh] overflow-y-auto border border-line p-6 md:p-8 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="msg-title">
-                    <div class="flex justify-between items-center mb-2">
-                        <h3 id="msg-title" class="font-serif text-xl font-light" x-text="msgModal.title"></h3>
-                        <button type="button" @click="msgModal.open = false" :disabled="msgModal.saving" class="w-11 h-11 flex items-center justify-center hover:bg-cream rounded-full" :aria-label="t('close')"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
+                <div class="w-full sm:max-w-lg max-h-[92vh] overflow-y-auto p-sheet p-6 md:p-8" role="dialog" aria-modal="true" aria-labelledby="msg-title">
+                    <div class="flex justify-between items-start gap-3">
+                        <h3 id="msg-title" class="p-h" x-text="msgModal.title"></h3>
+                        <button type="button" @click="msgModal.open = false" :disabled="msgModal.saving" class="p-icon-btn" :aria-label="t('close')"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
                     </div>
-                    <p x-show="msgModal.subtitle" class="text-sm text-muted font-sans font-light mb-2" x-text="msgModal.subtitle"></p>
-                    <p class="text-xs text-muted font-sans font-light mb-5" x-text="msgModal.hint"></p>
-                    <form @submit.prevent="msgModal.submit()" class="space-y-4 font-sans">
-                        <textarea x-model="msgModal.text" rows="4" class="h-input resize-none" :placeholder="msgModal.placeholder" :aria-label="msgModal.title" x-ref="msgText"></textarea>
-                        <p x-show="msgModal.error" x-cloak class="text-sm text-red-500 font-light" x-text="msgModal.error"></p>
-                        <div class="flex flex-wrap gap-3 pt-1">
-                            <button type="button" @click="msgModal.open = false" :disabled="msgModal.saving" class="p-btn-2" x-text="msgModal.dismiss"></button>
-                            <button type="submit" :disabled="msgModal.saving || (msgModal.required && msgModal.text.trim().length < 2)" class="flex-1" :class="msgModal.danger ? 'p-btn-2 text-red-500' : 'p-btn'" x-text="msgModal.saving ? msgModal.busy : msgModal.button"></button>
+                    <p x-show="msgModal.subtitle" class="text-muted mt-2" x-text="msgModal.subtitle"></p>
+                    <p class="text-sm text-muted mt-1" x-text="msgModal.hint"></p>
+                    <form @submit.prevent="msgModal.submit()">
+                        <textarea x-model="msgModal.text" rows="4" class="p-area" :placeholder="msgModal.placeholder" :aria-label="msgModal.title" x-ref="msgText"></textarea>
+                        <p x-show="msgModal.error" x-cloak class="text-sm text-err mt-3" x-text="msgModal.error" role="alert"></p>
+                        <!-- The action first, the way out second (docs/disain/ekraanid/Soovid.html); a long Russian label wraps inside its button -->
+                        <div class="grid grid-cols-2 gap-2.5 mt-4">
+                            <button type="submit" :disabled="msgModal.saving || (msgModal.required && msgModal.text.trim().length < 2)" class="p-go is-sm" x-text="msgModal.saving ? msgModal.busy : msgModal.button"></button>
+                            <button type="button" @click="msgModal.open = false" :disabled="msgModal.saving" class="p-go-2 is-sm" x-text="msgModal.dismiss"></button>
                         </div>
                     </form>
                 </div>
@@ -1391,6 +1385,8 @@
     <script>
     function haldusApp() {
         const T = () => window.SUKODA_TIME;
+        // The control that opened a form screen; a DOM node, so it stays out of the Alpine state
+        let formOpener = null;
         const pad = (n) => String(n).padStart(2, '0');
         const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const COPY = {
@@ -1401,6 +1397,7 @@
             loginLead: { et: 'Kirjuta oma e-post. Saadame sulle sisenemislingi.', en: 'Enter your e-mail. We send you a sign-in link.' },
             sendLink: { et: 'Saada link', en: 'Send the link' },
             sending: { et: 'Saadan…', en: 'Sending…' },
+            proposing: { et: 'Pakun…', en: 'Suggesting…' },
             signupTitle: { et: 'Ava oma töölaud', en: 'Open your desk' },
             signupLead: { et: '6-kohaline sisenemiskood tuleb kohe e-postile.', en: 'Your 6-digit sign-in code arrives immediately.' },
             codeTitle: { et: 'Sisesta kood', en: 'Enter the code' },
@@ -2001,7 +1998,7 @@
             visitModal: { open: false, orderId: '', bookingId: null, customerName: '', currentStart: null, date: '', time: '10:00', durationMin: 180, serviceId: '', price: '', note: '', customerNote: '', notify: true, force: false, conflicts: [], error: '', saving: false, completed: false },
             // `form` starts with the real shape so Alpine never evaluates customerModal.form.* against null on load
             customerModal: { open: false, moreOpen: false, saving: false, error: '', existingWarning: '', upgrade: false, done: null, form: { name: '', email: '', phone: '', address: '', size: 'medium', frequency: 'biweekly', weekday: 2, time: '10:00', price: '', services: [], showContact2: false, contact2: { name: '', email: '' }, force: false } },
-            msgModal: { open: false, title: '', subtitle: '', hint: '', placeholder: '', button: '', dismiss: '', busy: '', danger: false, required: true, text: '', error: '', saving: false, submit() {} },
+            msgModal: { open: false, title: '', subtitle: '', hint: '', placeholder: '', button: '', dismiss: '', busy: '', required: true, text: '', error: '', saving: false, submit() {} },
             detail: { open: false, customer: null, inviteUrl: '', sendingLink: false, editSchedule: false, scheduleForm: {}, contactsForm: [], editContacts: false, notes: '', notesDirty: false, saving: false, error: '', editAway: false, awayForm: { from: '', to: '', note: '' }, editFlowers: false, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintAdding: false, maintForm: { name: '', intervalMonths: 6 } },
             propose: { request: null, date: '', time: '', message: '', force: false, conflicts: [], error: '', saving: false },
             proposeClocks: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'],
@@ -2423,14 +2420,24 @@
                 const t = this.termsFor(r); if (!t) return '';
                 if (t.included && t.quota) return t.quota;
                 const parts = [];
-                if (t.included) parts.push(this.t(t.cat === 'warranty' ? 'termsWarrantyOk' : 'termsIncluded') + (t.until ? ' ' + this.t('termsUntil', { date: this.fmtDateFull(t.until) }) : ''));
-                else if (t.expired) parts.push(this.t(t.cat === 'warranty' ? 'termsWarrantyEnded' : 'termsIncludedEnded', { date: this.fmtDateFull(t.until) }));
+                if (t.included) parts.push(this.t(t.cat === 'warranty' ? 'termsWarrantyOk' : 'termsIncluded') + (t.until ? ' ' + this.t('termsUntil', { date: this.recordDate(t.until) }) : ''));
+                else if (t.expired) parts.push(this.t(t.cat === 'warranty' ? 'termsWarrantyEnded' : 'termsIncludedEnded', { date: this.recordDate(t.until) }));
                 if (t.after) parts.push(t.after);
                 return parts.join(' · ');
             },
             greetName() { const p = this.provider; if (!p) return ''; return p.contactName || p.name || ''; },
-            fmtStamp(iso) { return iso ? this.fmtDateShort(iso) + ' ' + this.fmtTime(iso) : ''; },
-            fmtDateFull(v) { if (!v) return ''; const iso = v.length === 10 ? v + 'T12:00:00' : v; return T().formatDate(iso, this.deskLocale(), { day: 'numeric', month: 'long', year: 'numeric' }); },
+            /** The date shapes (portal-html.mdc "Dates") as a sentence writes them: today and later „homme 10:00“, the past „2. detsember 14:32“.
+                The cut is made now, not from todayStr: a desk left open overnight would call yesterday „täna“. */
+            whenMid(v, time) {
+                if (!v) return '';
+                if ((v.length === 10 ? v : this.dateOf(v)) >= T().getDateString()) return T().formatUpcoming(v, this.lang, time === undefined ? {} : { time });
+                // A day with its own clock time (an offer) keeps the time after the day has passed
+                const own = v.length === 10 && /^\d\d:\d\d$/.test(time || '') ? ' ' + time : '';
+                return T().formatRecord(v, this.lang, { year: 'auto', clock: time !== false }) + own;
+            },
+            /** The same at the start of a line: „Homme 10:00“ */
+            whenLine(v, time) { return this.capFirst(this.whenMid(v, time)); },
+            recordDate(v) { return v ? T().formatRecord(v, this.lang) : ''; },
             get isCleaningProvider() { return (this.provider?.services || ['cleaning']).includes('cleaning'); },
             get visibleHomeProfileFields() {
                 const role = this.detail.customer?.role || 'cleaning';
@@ -2503,15 +2510,15 @@
                 const kind = b.kind === 'extra' ? `<span class="h-chip p-badge-warn">${esc(b.serviceName || this.t('cardExtra'))}</span>` : '';
                 const flowers = b.flowersOrdered && b.status !== 'cancelled' ? `<span class="eyebrow">${esc(this.t('cardFlowers'))}</span>` : '';
                 const actions = live ? `
-                    <div class="flex flex-wrap gap-x-3 mt-2">
-                        ${past ? `<button type="button" data-act="complete" class="h-link h-link-accent">${esc(this.t('done'))}</button>` : ''}
-                        <button type="button" data-act="reschedule" class="h-link">${esc(this.t('changeTime'))}</button>
-                        <button type="button" data-act="cancel" class="h-link">${esc(this.t('cancelVisitShort'))}</button>
+                    <div class="flex flex-wrap gap-x-5 mt-1">
+                        ${past ? `<button type="button" data-act="complete" class="p-link">${esc(this.t('done'))}</button>` : ''}
+                        <button type="button" data-act="reschedule" class="p-link">${esc(this.t('changeTime'))}</button>
+                        <button type="button" data-act="cancel" class="p-link">${esc(this.t('cancelVisitShort'))}</button>
                     </div>` : '';
                 return `<div class="bg-white border border-line p-4 ${b.status === 'cancelled' ? 'opacity-50' : ''}">
                     <div class="flex items-start justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="font-sans text-sm"><span class="font-medium">${esc(this.fmtTime(b.scheduledAt))}–${esc(this.fmtTime(b.endTime))}</span> <span class="text-muted font-light">· ${esc(this.fmtDateShort(b.scheduledAt))}</span></p>
+                            <p class="font-sans text-sm"><span class="font-medium">${esc(this.fmtTime(b.scheduledAt))}–${esc(this.fmtTime(b.endTime))}</span> <span class="text-muted font-light">· ${esc(this.whenMid(b.scheduledAt, false))}</span></p>
                             <p class="font-serif text-lg font-light truncate">${compact ? '' : esc(b.customerName)}</p>
                             ${compact ? '' : `<p class="text-xs text-muted font-sans font-light truncate">${esc(b.address)}</p>`}
                             ${b.note ? `<p class="text-xs font-sans font-light mt-1 text-muted">${esc(b.note)}</p>` : ''}
@@ -2545,7 +2552,25 @@
                     completed: false, away: false,
                 };
                 if (!this.visitModal.time.match(/^\d\d:\d\d$/)) this.visitModal.time = '10:00';
+                this.focusForm('visit-title');
             },
+            /** A form screen opens with the focus on its title and gives it back to the control that opened it.
+                x-show reveals on the next animation frame, so the focus waits for that frame. */
+            focusForm(id) {
+                formOpener = document.activeElement;
+                this.$nextTick(() => requestAnimationFrame(() => document.getElementById(id)?.focus()));
+            },
+            closeForm(name) {
+                if (this[name].saving) return;
+                this[name].open = false;
+                this.focusOpener();
+            },
+            focusOpener() {
+                const el = formOpener; formOpener = null;
+                if (el && el.isConnected) el.focus();
+            },
+            /** „‹ Täna“, „‹ Kalender“ or the client whose card the visit form was opened from */
+            formBack() { return this.detail.open ? (this.detail.customer?.name || this.t('tabHomes')) : this.t(this.activeTab === 'calendar' ? 'tabCalendar' : 'tabToday'); },
             async saveVisit() {
                 const v = this.visitModal; if (v.saving) return;
                 v.saving = true; v.error = '';
@@ -2555,11 +2580,12 @@
                     : { orderId: v.orderId, date: v.date, time: v.time, durationMin: v.durationMin, serviceId: v.serviceId || null, price: v.price, note: v.note, customerNote: v.customerNote, force: v.force, notify: v.notify, completed: isPast };
                 try {
                     const res = await this.api(v.bookingId ? '/api/haldus/visits/reschedule' : '/api/haldus/visits', { method: 'POST', body: JSON.stringify(body) });
-                    const d = await res.json();
+                    const d = await res.json().catch(() => ({}));
                     if (res.status === 409 && d.code === 'CONFLICT') { v.conflicts = d.conflicts || []; v.error = ''; return; }
                     if (res.status === 409 && d.code === 'AWAY') { v.away = true; v.error = ''; return; }
-                    if (!res.ok) throw new Error(this.errText(d));
-                    v.open = false;
+                    if (res.status === 401) { this.logout(); return; }
+                    if (!res.ok) throw new Error(this.failText(res, d));
+                    v.open = false; this.focusOpener();
                     this.showToast(v.bookingId ? this.t('visitMoved') : (isPast ? this.t('visitAddedDone') : this.t('visitAdded')));
                     await this.loadData(this.range.from, this.range.to);
                 } catch (e) { v.error = this.caughtText(e); } finally { v.saving = false; }
@@ -2575,7 +2601,7 @@
                     const res = await this.api('/api/haldus/visits/' + encodeURIComponent(b.id) + '/done', { method: 'POST', body: JSON.stringify(body) });
                     const d = await res.json().catch(() => ({}));
                     if (res.status === 401) { this.logout(); return; }
-                    if (!res.ok) { this.globalError = this.errText(d); return; }
+                    if (!res.ok) { this.sayVisitError(this.failText(res, d)); return; }
                     const moved = Array.isArray(d.rhythm) && d.rhythm.length > 0;
                     if (quiet) { /* the Tehtud screen says it */ }
                     else if (d.already) this.showToast(this.t('alreadyDone'));
@@ -2584,8 +2610,13 @@
                     if (text) this.todayNotes[b.id] = '';
                     await this.loadData(this.range.from, this.range.to);
                     return d;
-                } catch (e) { this.globalError = this.t('saveFailed'); }
+                } catch (e) { this.sayVisitError(this.caughtText(e)); }
                 finally { this.todaySavingId = ''; }
+            },
+            /** The error line sits at the top of the page, under the client card when „Tehtud“ is pressed there: then it is also a toast */
+            sayVisitError(text) {
+                this.globalError = text;
+                if (this.detail?.open) this.showToast(text);
             },
             async markTodayDone(b) {
                 // Captured before the reload: the Tehtud screen names the home and what goes into the month
@@ -2597,7 +2628,7 @@
                 if (!d) return;
                 const now = Date.now();
                 const next = this.liveBookings.filter((o) => o.orderId === b.orderId && o.serviceId !== 'flowers' && new Date(o.scheduledAt).getTime() > now).sort(this.byTime)[0];
-                this.doneInfo = { ...info, notified: d.notified !== false && !d.already, next: next ? this.fmtDateShort(next.scheduledAt) + ' ' + this.fmtTime(next.scheduledAt) : '' };
+                this.doneInfo = { ...info, notified: d.notified !== false && !d.already, next: next ? this.whenLine(next.scheduledAt) : '' };
                 this.activeTab = 'done';
                 window.scrollTo({ top: 0 });
             },
@@ -2614,7 +2645,7 @@
                 const end = new Date(b.endTime || b.scheduledAt).getTime();
                 const now = this.nowTick || Date.now();
                 const day = this.dateOf(b.scheduledAt);
-                const when = now >= start && now <= end ? this.t('nowWord') : (day === this.todayStr ? this.t('todayWord') : this.fmtDateShort(b.scheduledAt));
+                const when = now >= start && now <= end ? this.t('nowWord') : (day === this.todayStr ? this.t('todayWord') : this.whenLine(b.scheduledAt, false));
                 return when + ' · ' + this.visitWhen(b);
             },
             // Flowers ride along with the clean: they are a "Võta kaasa" line, not a job of their own
@@ -2656,11 +2687,11 @@
                     const res = await this.api('/api/haldus/visits/missed', { method: 'POST', body: JSON.stringify({ bookingId: b.id }) });
                     const d = await res.json().catch(() => ({}));
                     if (res.status === 401) { this.logout(); return; }
-                    if (!res.ok) { this.globalError = this.errText(d); return; }
+                    if (!res.ok) { this.globalError = this.failText(res, d); return; }
                     this.showToast(this.t('noEntryDone'));
                     if (this.activeTab === 'visit') this.activeTab = 'today';
                     await this.loadData(this.range.from, this.range.to);
-                } catch (e) { this.globalError = this.t('saveFailed'); }
+                } catch (e) { this.globalError = this.caughtText(e); }
                 finally { this.todaySavingId = ''; }
             },
             async saveProviderAway() {
@@ -2898,10 +2929,10 @@
             cancelVisit(b) {
                 this.openMsgModal({
                     title: this.t('cancelVisitTitle'),
-                    subtitle: `${this.fmtDateShort(b.scheduledAt)} ${this.fmtTime(b.scheduledAt)} · ${b.customerName}`,
+                    subtitle: `${this.whenLine(b.scheduledAt)} · ${b.customerName}`,
                     hint: this.t('cancelVisitHint'),
                     placeholder: this.t('cancelVisitPh'),
-                    button: this.t('cancelVisitTitle'), danger: true, required: false,
+                    button: this.t('cancelVisitTitle'), required: false,
                     // Rule 2: the way out keeps the visit, so no second „Cancel“; rule 3: the busy button says „Tühistan…“
                     dismiss: this.t('keepVisit'), busy: this.t('cancellingVisit'),
                     submit: async (reason) => {
@@ -2915,9 +2946,9 @@
             },
 
             // One textarea dialog for anything that used to be a browser prompt()
-            openMsgModal({ title, subtitle = '', hint = '', placeholder = '', button = '', dismiss = '', busy = '', danger = false, required = true, submit }) {
+            openMsgModal({ title, subtitle = '', hint = '', placeholder = '', button = '', dismiss = '', busy = '', required = true, submit }) {
                 this.msgModal = {
-                    open: true, title, subtitle, hint, placeholder, button: button || this.t('send'), dismiss: dismiss || this.t('cancel'), busy: busy || this.t('sending'), danger, required, text: '', error: '', saving: false,
+                    open: true, title, subtitle, hint, placeholder, button: button || this.t('send'), dismiss: dismiss || this.t('cancel'), busy: busy || this.t('sending'), required, text: '', error: '', saving: false,
                     submit: async () => {
                         const m = this.msgModal; if (m.saving) return;
                         if (m.required && m.text.trim().length < 2) return;
@@ -3558,6 +3589,7 @@
                 let dur = r.type === 'reschedule' && r.targetBookingId ? (() => { const b = this.bookings.find((x) => x.id === r.targetBookingId); return b ? Math.round((new Date(b.endTime) - new Date(b.scheduledAt)) / 60000) : 180; })() : (svc?.durationMin || 60);
                 if (!this.durationOptions.includes(dur)) dur = 60;
                 this.confirmModal = { open: true, request: r, date, time: tw, durationMin: dur, price: this.requestPriceShown(r), message: '', force: false, conflicts: [], error: '', saving: false };
+                this.focusForm('confirm-title');
             },
             async confirmRequest() {
                 const m = this.confirmModal; if (m.saving) return; m.saving = true; m.error = '';
@@ -3567,8 +3599,8 @@
                     const d = await res.json().catch(() => ({}));
                     if (res.status === 409 && d.code === 'CONFLICT') { m.conflicts = d.conflicts || []; return; }
                     if (res.status === 401) { this.logout(); return; }
-                    if (!res.ok) throw new Error(this.errText(d, this.t('actionFailed')));
-                    m.open = false; this.showToast(this.t('confirmedToast'));
+                    if (!res.ok) throw new Error(this.failText(res, d, this.t('actionFailed')));
+                    m.open = false; this.focusOpener(); this.showToast(this.t('confirmedToast'));
                     await this.loadData(this.range.from, this.range.to);
                 } catch (e) { m.error = this.caughtText(e); } finally { m.saving = false; }
             },
@@ -3579,10 +3611,6 @@
                     const date = T().shiftDateString(this.todayStr, i + 1);
                     return { date, wd: T().formatDate(date + 'T12:00:00', this.deskLocale(), { weekday: 'short' }), day: Number(date.slice(8, 10)) };
                 });
-            },
-            fmtOffer(date, time) {
-                if (!date) return '';
-                return `${T().formatDate(date + 'T12:00:00', this.deskLocale(), { weekday: 'short', day: 'numeric', month: 'long' })}${time ? ' ' + time : ''}`;
             },
             proposeWished() {
                 const r = this.propose.request; if (!r) return '';
@@ -3604,7 +3632,7 @@
                     const d = await res.json().catch(() => ({}));
                     if (res.status === 409 && d.code === 'CONFLICT') { m.conflicts = d.conflicts || []; return; }
                     if (res.status === 401) { this.logout(); return; }
-                    if (!res.ok) throw new Error(this.errText(d, this.t('actionFailed')));
+                    if (!res.ok) throw new Error(this.failText(res, d, this.t('actionFailed')));
                     this.showToast(this.t('proposedToast'));
                     this.activeTab = 'requests';
                     await this.loadData(this.range.from, this.range.to);

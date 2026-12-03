@@ -200,7 +200,7 @@ test('a rate-limited desk says errMany, also where okJson is not used', async ()
 test('the cancel-visit dialog keeps the visit by its own words and says „Tühistan…“ while it works', async () => {
   // Decision 5 and rule 2: no dialog offers two „Cancel“ buttons; rule 3: the busy button says its own verb
   const visit = { id: 'b1', scheduledAt: '2026-12-03T08:00:00Z', customerName: 'Mari' };
-  const d = desk({ fmtDateShort: () => '3.12', fmtTime: () => '10:00', $nextTick() {}, $refs: {} });
+  const d = desk({ whenLine: () => 'Homme 10:00', $nextTick() {}, $refs: {} });
   d.openMsgModal = deskMethod('openMsgModal');
   const words = {
     et: ['Tühista visiit', 'Tühista visiit', 'Loobu', 'Tühistan…'],
@@ -542,7 +542,7 @@ test('deleting the account and marking an away period say errMany on 429; an awa
 
 test('the cancel-visit dialog opens up when the cancel is answered, not when the reload after it ends', async () => {
   // The lock is for the action's own request; a reload that hangs on a weak network must not hold the dialog shut
-  const d = desk({ fmtDateShort: () => '3.12', fmtTime: () => '10:00', $nextTick() {}, $refs: {}, range: {}, visitId: 'b1',
+  const d = desk({ whenLine: () => 'Homme 10:00', $nextTick() {}, $refs: {}, range: {}, visitId: 'b1',
     async api() { return ok({}); }, loadData() { return new Promise(() => {}); } });
   d.openMsgModal = deskMethod('openMsgModal');
   deskMethod('cancelVisit').call(d, { id: 'b1', scheduledAt: '2026-12-03T08:00:00Z', customerName: 'Mari' });
@@ -603,4 +603,110 @@ test('a no to the switch question sends nothing more and frees the plan buttons'
     await deskMethod('choosePlan').call(d, { id: 'studio', price: 39 });
     assert.deepEqual([sent, d.billingBusy, d.billingError, d.toasts], [[{ plan: 'studio' }], '', '', []]);
   } finally { globalThis.confirm = real; }
+});
+
+test('saving a visit never shows the browser\'s own words: a reply that is not JSON says saveFailed, a 429 says errMany', async () => {
+  const visit = () => ({ open: true, bookingId: null, orderId: 'o1', date: '2030-01-07', time: '10:00', durationMin: 120, serviceId: '', price: '', note: '', customerNote: '', force: false, notify: true, conflicts: [], error: '', saving: false });
+  const run = async (reply) => {
+    const d = desk({ visitModal: visit(), range: {}, async loadData() {}, async api() { if (reply instanceof Error) throw reply; return reply; } });
+    globalThis.window = globalThis.window || {};
+    await deskMethod('saveVisit').call(d);
+    return d;
+  };
+  const realT = globalThis.T;
+  globalThis.T = () => ({ tallinnDateTimeToIso: (date, time) => `${date}T${time}:00Z` });
+  try {
+    const notJson = { ok: false, status: 502, json: async () => { throw new SyntaxError('Unexpected token < in JSON'); } };
+    assert.equal((await run(notJson)).visitModal.error, T.saveFailed.et);
+    assert.equal((await run({ ok: false, status: 429, json: async () => ({ error: 'Too many requests' }) })).visitModal.error, T.errMany.et);
+    assert.equal((await run(new TypeError('Load failed'))).visitModal.error, T.netFail.et);
+    const out = await run({ ok: false, status: 401, json: async () => ({ error: 'Unauthorized' }) });
+    assert.equal(out.loggedOut, true);
+    assert.equal(out.visitModal.saving, false);
+  } finally { globalThis.T = realT; }
+});
+
+test('confirming a wish and suggesting a time say errMany on a 429', async () => {
+  const many = { ok: false, status: 429, json: async () => ({ error: 'Too many requests' }) };
+  const base = { range: {}, async loadData() {}, async api() { return many; }, requestPriceSent() { return ''; }, requestPriceShown() { return ''; } };
+  const c = desk({ ...base, confirmModal: { request: { id: 'r1' }, date: '2030-01-07', time: '10:00', durationMin: 60, price: '', message: '', force: false, conflicts: [], error: '', saving: false } });
+  await deskMethod('confirmRequest').call(c);
+  assert.deepEqual([c.confirmModal.error, c.confirmModal.saving], [T.errMany.et, false]);
+  const p = desk({ ...base, propose: { request: { id: 'r1' }, date: '2030-01-07', time: '10:00', message: '', force: false, conflicts: [], error: '', saving: false } });
+  await deskMethod('sendProposal').call(p);
+  assert.deepEqual([p.propose.error, p.propose.saving], [T.errMany.et, false]);
+});
+
+test('„Tehtud“ and „Ei saanud sisse“ say netFail when the connection is lost, errMany on a 429', async () => {
+  for (const name of ['completeVisit', 'markNoEntry']) {
+    const lost = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: name === 'completeVisit' }, todaySavingId: '', globalError: '', todayNotes: {}, range: {}, async loadData() {}, async api() { throw new TypeError('Load failed'); } });
+    await deskMethod(name).call(lost, { id: 'b1' });
+    assert.deepEqual([name, lost.globalError, lost.todaySavingId], [name, T.netFail.et, '']);
+    // Pressed on the client card, the line is under the card: the same sentence is a toast
+    assert.deepEqual(lost.toasts, name === 'completeVisit' ? [T.netFail.et] : []);
+    const many = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: false }, todaySavingId: '', globalError: '', todayNotes: {}, range: {}, async loadData() {}, async api() { return { ok: false, status: 429, json: async () => ({ error: 'Too many requests' }) }; } });
+    await deskMethod(name).call(many, { id: 'b1' });
+    assert.equal(many.globalError, T.errMany.et, name);
+  }
+});
+
+/** The desk date methods on the real helpers, with the Tallinn day fixed */
+async function dateDesk(lang, today) {
+  const { pathToFileURL } = require('url');
+  const k = await import(pathToFileURL(path.join(root, 'assets/js/kuupaev.mjs')).href);
+  const now = new Date(today + 'T10:00:00Z');
+  const time = { getDateString: () => today, formatUpcoming: (v, l, o = {}) => k.formatUpcoming(v, l, { ...o, now }), formatRecord: (v, l, o = {}) => k.formatRecord(v, l, { ...o, now }) };
+  const d = desk({ lang, dateOf: (iso) => String(iso).slice(0, 10), fmtTime: () => 'x' });
+  for (const name of ['whenMid', 'whenLine', 'recordDate']) d[name] = deskMethod(name);
+  return { d, time };
+}
+
+test('the desk writes today and later as an upcoming time, the past as a short record, a capital only at the start of a line', async () => {
+  const realT = globalThis.T;
+  try {
+    const { d, time } = await dateDesk('et', '2026-12-03');
+    globalThis.T = () => time;
+    assert.equal(d.whenLine('2026-12-03T08:00:00Z'), 'Täna 10:00', 'today is still upcoming');
+    assert.equal(d.whenMid('2026-12-04T08:00:00Z'), 'homme 10:00');
+    assert.equal(d.whenLine('2026-12-11', '14:00'), 'R 11. detsember 14:00');
+    assert.equal(d.whenLine('2026-12-11T12:00:00Z', false), 'R 11. detsember');
+    assert.equal(d.whenLine('2026-12-02T12:32:00Z'), '2. detsember 14:32', 'yesterday is a record with its clock');
+    assert.equal(d.whenLine('2026-12-02T12:32:00Z', false), '2. detsember');
+    assert.equal(d.whenMid('2026-12-02', '10:00'), '2. detsember 10:00', 'an offer keeps its time after its day');
+    assert.equal(d.whenLine('2025-03-14T10:00:00Z', false), '14. märts 2025');
+    assert.equal(d.whenLine(null), '');
+    assert.equal(d.recordDate('2026-03-14'), '14. märts 2026');
+    const ru = (await dateDesk('ru', '2026-12-03')).d;
+    assert.deepEqual([ru.whenLine('2026-12-11', '14:00'), ru.whenMid('2026-12-11', '14:00')], ['Пт 11 декабря 14:00', 'пт 11 декабря 14:00']);
+  } finally { globalThis.T = realT; }
+});
+
+test('„Paku aega“ says „Pakun…“ while it works, and writes the time as inside a sentence', () => {
+  const form = html.slice(html.indexOf('@submit.prevent="sendProposal()"'), html.indexOf('</form>', html.indexOf('@submit.prevent="sendProposal()"')));
+  assert.match(form, /x-text="propose\.saving \? t\('proposing'\) : t\('proposeSend', \{ when: whenMid\(propose\.date, propose\.time\) \}\)"/);
+  assert.deepEqual([T.proposing.et, T.proposing.en, T.proposing.ru], ['Pakun…', 'Suggesting…', 'Предлагаю…']);
+});
+
+test('a form screen stays open while it saves, closes after a saved visit, and its Escape leaves the client card open', async () => {
+  const close = deskMethod('closeForm');
+  const busy = desk({ visitModal: { open: true, saving: true }, focusOpener() {} });
+  close.call(busy, 'visitModal');
+  assert.equal(busy.visitModal.open, true, 'Escape, a click outside and the back link do nothing mid-save');
+  // The visit form takes the Escape before the client card hears it: its listener is first in the page
+  const form = html.indexOf('x-show="visitModal.open"');
+  const card = html.indexOf('x-show="detail.open"');
+  assert.ok(form > 0 && form < card);
+  assert.match(html.slice(form, form + 700), /@keydown\.escape\.window="if \(visitModal\.open\) \{ \$event\.preventDefault\(\); closeForm\('visitModal'\); \}"/);
+  assert.match(html.slice(card, card + 400), /@keydown\.escape\.window="if \(!\$event\.defaultPrevented && !msgModal\.open\) detail\.open = false"/);
+  const realT = globalThis.T;
+  globalThis.T = () => ({ tallinnDateTimeToIso: (date, time) => `${date}T${time}:00Z` });
+  try {
+    const d = desk({ visitModal: { open: true, bookingId: null, orderId: 'o1', date: '2030-01-07', time: '10:00', durationMin: 120, serviceId: '', price: '', note: '', customerNote: '', force: false, notify: true, conflicts: [], error: '', saving: false }, range: {}, async loadData() {}, focusOpener() { this.focusBack = true; }, async api() { return ok({ id: 'b1' }); } });
+    await deskMethod('saveVisit').call(d);
+    assert.deepEqual([d.visitModal.open, d.toasts, d.focusBack], [false, [T.visitAdded.et], true]);
+  } finally { globalThis.T = realT; }
+  const back = deskMethod('formBack');
+  assert.equal(back.call(desk({ detail: { open: true, customer: { name: 'Mari Maasikas' } }, activeTab: 'clients' })), 'Mari Maasikas');
+  assert.equal(back.call(desk({ detail: { open: false }, activeTab: 'calendar' })), T.tabCalendar.et);
+  assert.equal(back.call(desk({ detail: { open: false }, activeTab: 'today' })), T.tabToday.et);
 });

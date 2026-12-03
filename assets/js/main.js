@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import '../css/main.css';
 import { qrSvg } from '../../functions/lib/qr.js';
+import { formatUpcoming, formatRecord } from './kuupaev.mjs';
 
 window.SUKODA_QR = qrSvg;
 
@@ -139,6 +140,9 @@ window.SUKODA_TIME = {
   shiftDateString,
   formatDate: formatDateInTimeZone,
   formatTime: formatTimeInTimeZone,
+  // The two date shapes of the app (portal-html.mdc "Dates"); pages never choose their own options
+  formatUpcoming,
+  formatRecord,
   tallinnDateTimeToIso: (dateStr, timeStr) => resolveLocalDateTimeToIso(dateStr, timeStr, TALLINN_TIME_ZONE),
 };
 

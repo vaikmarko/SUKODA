@@ -132,7 +132,7 @@ Sinu 2.12 järjekorras (`docs/plaanid/2026-12-02-500-koduhoidjat.md:206–210`) 
 1. **Reeglid, ühised klassid, kontroll ja töölaua Konto.** ✅ Ehitatud 3.12.2026. Reeglid ja lint tulevad enne ekraane, sest muidu saab vana klassi tagasi lisada. Konto on esimene, sest seal on uus ja vana välimus kõige teravamalt kõrvuti.
 2. **Ülejäänud töölaud**, kolmes osas, iga osa on oma commit. Vajab lõigust 1 klasse ja `netFail` võtit.
    - **2a: Konto lõpuni.** ✅ Ehitatud 3.12.2026. Lõigu 1 ülevaatuse otsused töölaual ja serveris (1, 2, 3, 4, 5, 8, 9 ja 10) ning live-kontrolli kolm leidu. Plaan allpool.
-   - **2b: Täna, Soovid, visiit ja dialoogid.** Siia tulevad kuupäevade abifunktsioonid ja nende ekraanide `e.message` kohad.
+   - **2b: Täna, Soovid, visiit ja vormid.** ✅ Ehitatud 3.12.2026. Plaan allpool. Siia tulevad kuupäevade abifunktsioonid ja nende ekraanide `e.message` kohad.
    - **2c: Kodud, kliendi kaart ja sisenemine.** Kliendi kutselink ja QR saavad kujunduse järgi Kodude alla oma ekraani „Kutselink“. Laiekraani päise keelevalik (`haldus.html:140–144`) kaob, kui Konto rida on kasutusel. Sisenemise kolm päringut saavad 429 korral `errMany`. Kliendi kaardi eemaloleku vead saavad inglise ja vene teksti: praegu tulevad need ainult eesti keeles, sest sama vastust näeb elanik, kelle eemaloleku vead muutuvad lõigus 3. Siia tulevad ka ülejäänud `e.message` kohad.
 3. **Elaniku äpp**: Kodu, Telli, Minu, dialoogid, sisenemine, logo ja 44 px ikoonnupud. Siia kuuluvad ka sõnade ühtlustamine („Paku uus aeg“ → „Paku teist aega“), sisenemise keelenupp ning lõigu 1 ülevaatuse otsuste 3, 4 ja 5 elaniku osa.
 4. **Lunasta, äpi kestad ja lõpp** (`public/app.html`, `public/too.html`, `public/app-shell.css`, ka `kaart.html:35` ja `404.html:33, 47`, mis kasutavad `.p-btn`-i, ning `public/app.js:257`, mis paneb klassi `.p-btn-2` skriptis ja jääb seetõttu lindi loendurist välja). Kui loendurid on nullis, kustutan vanad definitsioonid kolmest kohast: `main.css`, `haldus.html` `<style>` plokk (`:27–37`) ja `public/app-shell.css:227–268`. Seejärel on loendurid kõvad nullid.
@@ -329,6 +329,84 @@ Tegemata jäi: kui päring ise jääb rippuma, on aken lukus, kuni brauser päri
 4. Kas kodude piiri teade nimetab inglise ja vene keeles paketti nagu eesti keeles?
 5. Kas server küsib tasulise paketi vahetamisel kinnitust ise? Praegu küsib ainult töölaud, ja vananenud seisuga töölaud (teine vaheleht) vahetab paketi küsimata.
 6. Kas paketi jätkamise veateade „Sul ei ole praegu tasulist paketti“ saab inglise ja vene teksti?
+
+## Lõik 2b: Täna, Soovid, visiit ja vormid
+
+### TL;DR
+🎯 Koduhoidja päev, soovid ja visiidi vormid on sama välimusega nagu Konto ning iga kuupäev on kirjutatud ühtemoodi.
+Selle pärast ei pea koduhoidja enam ära arvama, kas „11. dets“, „reede, 11. detsember“ ja „R, 11. detsember 14:00“ on sama päev, ega lugema veateadet brauseri inglise keeles.
+Mis puudub või on katki: Täna, Soovid, Kalender ja kolm akent kasutavad vanu nuppe, linke ja välju; kuupäevi teeb kaheksa eri abifunktsiooni; visiidi salvestamisel võib ekraanile jõuda brauseri veatekst ja liiga paljude katsete korral jääb õige lause ütlemata.
+Mida teen: kaks kuupäeva abifunktsiooni lähevad `SUKODA_TIME`-i ja töölaud kasutab neid; Täna, Visiit, Tehtud, Kalender, Soovid ja „Paku aega“ saavad reegli klassid; visiidi vorm ja soovi kinnitamine muutuvad akna asemel alamekraaniks; vead lähevad läbi `failText` ja `caughtText`.
+Visuaalne mõju: nupud ja lingid on nagu Kontol, väljad on kastis, visiidi lisamine ja soovi kinnitamine avanevad telefonis terve ekraanina.
+Mida testida: lisa Tänasest visiit; kinnita Soovides üks soov; ava Kalender vene keeles 390 px laiuselt.
+🚨 Sinu otsus: vormide kuju, skoop ja tekstid (allpool „Küsimused“).
+
+### Skoop
+Sees: päise „Uuenda“, teavituste pakkumise plokk (`#push-offer`), Täna, Visiit, Tehtud, Kalender koos visiidikaardiga (`visitCard`, mida näitab ka kliendi kaart), Soovid, „Paku aega“, visiidi vorm (`visitModal`), soovi kinnitamine (`confirmModal`) ja sõnumi aken (`msgModal`).
+Väljas: „Lisa klient“ (`customerModal`) läheb osasse 2c, sest see avaneb Kodudest ja selle kujundus on `LisaKlient.html`; kliendi kaart on 2c.
+
+### Kuupäevad
+Uus fail `assets/js/kuupaev.mjs` (puhas, ilma DOM-ita; `.mjs`, et CommonJS-test saaks selle `import()`-iga laadida), mille `assets/js/main.js` paneb `SUKODA_TIME` külge:
+- `formatUpcoming(dateLike, lang, { time, now })`: samal Tallinna päeval „Täna 10:00“, järgmisel „Homme 10:00“, muidu „R 11. detsember 14:00“; aasta lisandub ainult siis, kui see ei ole käesolev. Ainult kuupäeva (`YYYY-MM-DD`) korral jääb kell ära, kui `time` seda ei anna. Sõnad „Täna“ ja „Homme“ tulevad `Intl.RelativeTimeFormat`-ist, osad `formatToParts`-ist, nii et koma ei teki.
+- `formatRecord(dateLike, lang)`: „14. märts 2026“.
+
+Töölaual on kaks õhukest meetodit: `whenLine(v, time)` annab tulevase aja kuju, möödunud aja kohta ajaloo kuju (kellaga, kui see on olemas); `recordDate(v)` annab ajaloo kuju. Neid kasutavad: märkimata visiidid, visiidi silt (`visitEyebrow`), Tehtud „Järgmine kord“, soovi kuupäev ja soovitud aeg, pakutud aeg, vastatud soovide aeg ja sõnumite ajatempel, „Paku aega“ nupp ja soovirida, visiidi vormi „praegu“ rida, visiidi tühistamise akna alapealkiri, visiidikaart, kokkuleppe rida (`termsLine`). `fmtOffer`, `fmtStamp` ja `fmtDateFull` kaovad; `fmtDateShort` jääb kõigele, mis ei ole 2b ekraan.
+Päeva pealkiri („reede, 11. detsember“ Tänases `todayHeading`-us ja Kalendri valitud päeval `fmtDateLong`-is) ning soovilaused „Klient soovib …“ ja „{nimi} soovis: …“ (`PakuAega.html:38`) jäävad pikale kujule: kujunduses `Toolaud.html` on see kolmas kuju ja reegel seda ei keela.
+
+### Ekraanid
+| Koht | Praegu | Pärast |
+|---|---|---|
+| Päise „Uuenda“, Täna „Lisa visiit“, „Kalender“, Visiidi „Töö foto“, „Korruseplaan“, „Ei saanud sisse“, Tehtud „Tagasi päeva juurde“, Soovide „Vasta“, „Keeldu“, „Muuda pakkumist“ | `.h-link` või käsitsi allajoonitud link | `.p-link` |
+| Märkimata visiidid | nimi ja kaks linki ühel real, nimi lõigatakse | nimi omal real, „Tehtud“ ja „Jäi ära“ selle all `.p-link`-idena |
+| „Helista“, „Juhata kohale“, „Jaga kutset“, tühja päeva „Ava kalender“, vastatud soovi „Kirjuta kliendile“ | `.p-sheet-btn`, `.p-btn-2` | `.p-go-2` (`.is-sm` paaris, `.is-wide` üksi) |
+| Soovi „Kinnita“ ja „Paku teist aega“ | `.h-wish-btn` | `.p-go.is-sm` ja `.p-go-2.is-sm`; klass `.h-wish-btn` kustub `main.css`-ist |
+| Tehtud | nupud lehe sees | kujunduse alumine riba `.p-order-bar.is-stack` (väljadeta ekraan, otsus 6) |
+| Kalender | kuu nooled käsitsi, „Lisa visiit“ `.p-btn-2`, püha punane tekst, kaardi lingid `.h-link` | `.p-stepper-btn`, `.p-go-2.is-sm`, `text-err`, `.p-link` |
+| Teavituste pakkumine | `.p-btn`, `.p-btn-2` | `.p-go.is-sm`, `.p-go-2.is-sm` |
+| Visiidi vorm, soovi kinnitamine | aken kaheksa ja viie väljaga | alamekraan: telefonis terve ekraan, üleval `.p-back` selle koha nimega, kust tuldi („‹ Täna“, „‹ Kalender“, „‹ Soovid“, kliendi kaardilt kliendi nimi), `.p-sub-title`, sildid `.eyebrow`, väljad `.p-field`, lõpus üks `.p-go.is-wide`; „Loobu“ nuppu ei ole, sest tagasi viib `.p-back`. Laial ekraanil sama sisu keskel paneelis. Olek (`visitModal`, `confirmModal`) ja päringud jäävad samaks. |
+| Sõnumi aken | `.h-input`, `.p-btn`, punane tekst | `.p-area`, `.p-go` ja `.p-go-2`, sulgemine `.p-icon-btn`, viga `text-err` ja `role="alert"`. Testi `haldus-konto.test.js:224–228` kinnitatud atribuutide järjekord jääb. |
+
+### Vead
+- `saveVisit`: `res.json()` saab `.catch`-i (praegu jõuab JSON-ita vastuse korral ekraanile `SyntaxError`-i tekst), 401 logib välja, muu viga läheb läbi `failText`.
+- `confirmRequest` ja `sendProposal`: `failText`, nii et 429 ütleb `errMany`.
+- `completeVisit` ja `markNoEntry`: kadunud ühendus ütleb `netFail` (praegu `saveFailed`), 429 `errMany`.
+- Vormide ja akna vead: `text-err` ja `role="alert"`.
+
+### Tekstid
+| Koht | Praegu | Uus (et / en / ru) |
+|---|---|---|
+| „Paku aega“ nupp töö ajal | Saadan… | Pakun… / Suggesting… / Предлагаю… |
+| Tulevane aeg | 11. dets 14:00; R, 11. detsember 14:00 | Täna 10:00 · Homme 10:00 · R 11. detsember 14:00 / Today 10:00 · Tomorrow 10:00 · Fri 11 December 14:00 / Сегодня 10:00 · Завтра 10:00 · Пт 11 декабря 14:00 |
+| Möödunud aeg | 11. dets | 2. detsember 14:32, varasem aasta 14. märts 2025 / 2 December 14:32 / 2 декабря 14:32 |
+
+### Testid
+- `functions/test/kuupaev.test.js`: täna, homme, muu päev, teine aasta ja ainult kuupäev kolmes keeles; Tallinna kesköö piir (22:30 UTC on Tallinnas juba järgmine päev); `formatRecord`.
+- `functions/test/haldus-konto.test.js`: JSON-ita vastus visiidi salvestamisel annab `saveFailed`, mitte brauseri teksti; 429 soovi kinnitamisel ja aja pakkumisel annab `errMany`; kadunud ühendus „Tehtud“ vajutusel annab `netFail`; „Paku aega“ nupp ütleb töö ajal „Pakun…“; tühistamise akna test saab uue kuupäevameetodi.
+- `npm run lint:ui`: `haldus.html` loendurid langevad (vana nupp, vana väli, käsitsi link); lint kirjutab madalama baasjoone ise, `--update` ei kasuta.
+- `/verify` ui-režiimis: Täna, Visiit, Tehtud, Kalender, Soovid, „Paku aega“, visiidi vorm ja soovi kinnitamine 390 px ja 1280 px, et, en ja ru; visiidi lisamine ja soovi kinnitamine emulaatoris, seis enne ja pärast.
+
+### Failid
+`haldus.html`, `assets/js/kuupaev.mjs` (uus), `assets/js/main.js`, `assets/js/haldus-ru.js`, `assets/css/main.css` (ainult `.h-wish-btn` kustutamine), `functions/test/kuupaev.test.js` (uus), `functions/test/haldus-konto.test.js`, `scripts/ui-lint.baseline.json`. Serverit ei muudeta. `PLATVORMIPLAAN_2026.md`: EI OLE VAJA.
+
+### Plaani ülevaatus 3.12.2026
+Ülevaataja leidis üheksa lünka; tehnilised on plaani sisse võetud:
+- **Suur algustäht.** `formatUpcoming` annab teksti nii, nagu keel seda lause sees kirjutab („homme 10:00“, „пт 11 декабря“). Töölaua `whenLine` teeb algustähe suureks ainult rea alguses (visiidikaart, „Järgmine kord“, vastatud soovi rida, tühistamise akna alapealkiri); `whenMid` jätab väikeseks sõna või kooloni järel („Paku: homme 10:00“, „praegu täna 10:00“).
+- **Abifunktsiooni täpsustused.** `YYYY-MM-DD` on kalendripäev (UTC keskpäev), mitte seadme kohalik aeg; täna ja homme on Tallinna päevade vahe, aasta võrreldakse Tallinna järgi; `time` loeb ainult kujul `HH:MM` (soovi aeg võib olla sõna „hommik“); mineviku ja tuleviku piir tuleb samast hetkest, mitte laadimisel pandud `todayStr`-ist, sest üle öö lahti jäänud töölaud ütleks muidu eilse kohta „Täna“.
+- **Aknad.** Visiidi vorm on kliendi kaardi kohal (`z-[105]`) ja sõnumi akna all. Escape, kõrvale vajutus ja `.p-back` sulgevad ainult selle vormi ja mitte salvestamise ajal; kliendi kaardi Escape ei tee midagi, kuni vorm või sõnumi aken on lahti. Fookus läheb pealkirjale ja tuleb sulgemisel tagasi avajale. Väljad ja päringu sisu ei muutu: linnuke „Teavita klienti“, mõlemad „Salvesta ikkagi“, eemaloleku plokk, püha rida ja hinnavihjed jäävad; `/verify` võrdleb POST-i sisu enne ja pärast.
+- **Tehtud.** Riba on `.p-order-bar.is-stack` keskele joondatud lingiga; kui järgmist kodu ei ole, on ribal ainult link. Lehe alla jääb riba kõrguse jagu ruumi.
+- **Vead.** `globalError` saab `role="alert"`; kui kliendi kaart on lahti ja rida selle all peidus, tuleb sama lause ka teatena. Sõnumi akna tegevusnupp on alati `.p-go` (nagu „Kustuta lõplikult“), kasutamata `danger` kaob.
+- **Testid.** Tühistamise akna kaks testi (`haldus-konto.test.js:203, 545`) saavad `whenLine`-i; kommentaar `MESSAGE MODAL` ja kahe sulgemisnupu arv jäävad. Uus võti `proposing` läheb `COPY`-sse, faili `haldus-ru.js`, sõnade testi (`ui-words.test.js`) ja reegli 3 loetellu (`portal-html.mdc`).
+
+### Lõigu 2b otsused
+Marko vastas 3.12.2026 kõigile neljale küsimusele soovitatud variandiga:
+1. **Visiidi vorm ja soovi kinnitamine on alamekraanid.** Telefonis terve ekraan, üleval tagasilink selle koha nimega, kust tuldi, lõpus üks must nupp; „Loobu“ nuppu ei ole. Põhjus: reegel 5 ja kaheksa välja ei mahu aknasse.
+2. **Möödunud aeg on käesoleval aastal aastata** („2. detsember 14:32“, varasema kohta „14. märts 2025“) **ja kuupäev algab suure tähega ainult rea alguses** („Homme 10:00“, aga „Paku: homme 10:00“). Soovilaused jäävad pikale kujule nagu kujunduses; vene tulevases ajas ei ole «г.». Reegel `portal-html.mdc` „Dates“ sai need kaks rida juurde.
+3. **„Paku aega“ nupp ütleb töö ajal „Pakun…“** (en „Suggesting…“, ru «Предлагаю…»); märkimata visiidi **„Jäi ära“ jääb**, sest möödunud visiidi kohta on see loomulikum kui „Tühista“.
+4. **Skoop ja ekraanide tabel on kinnitatud:** Kalender, Tehtud ja teavituste pakkumine on 2b-s, „Lisa klient“ läheb 2c-sse; märkimata visiidil on nimi omal real, Tehtud ekraanil on alumine riba, visiidi tühistamise nupp on must ja kliendi kaardilt avatud vormi tagasilink kannab kliendi nime.
+
+### Lõigu 2b ülevaatus
+Kaks ülevaatajat (õigsus ja testid; välimus ja keeled) teravaid vigu ei leidnud. Parandatud: visiidikaardil ja sõnumi ajatemplil on kuupäev rea sees väikese tähega; pärast salvestamist läheb fookus tagasi avajale; kalendri püha täpp on sama punane mis püha nimi; „Paku siiski“ linnuke on must; pakkumise kellaaeg jääb alles ka pärast selle päeva möödumist. Juurde tulid testid töölaua kuupäevameetoditele, „Pakun…“ nupule ja vormide sulgemisele.
+Lahti jäi: „Ei saanud sisse“ vajutusel ütleb must „Tehtud“ nupp „Märgin…“ (oli nii ka enne; vajab oma töösõna); alumine riba on laial ekraanil sisust 40 px vasakul nagu Kuu ja Teenuste ekraanil; Täna, Kalendri ja Soovide kandilised kaardid ja `h-chip` märgid ei ole reegli keelatud klassid ja jäid puutumata; teade „Klient sai kinnituse“ ilmub ka siis, kui teavitamise linnuke on maas.
 
 ## Otsused
 

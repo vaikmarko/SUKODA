@@ -76,6 +76,7 @@ const WORDS = [
   { word: ['Kopeeri', 'Copy', 'Копировать'], desk: ['copyWord'], resident: ['copyWord'] },
   // A busy button says its own verb in progress
   { word: ['Märgin…', 'Marking…', 'Отмечаю…'], desk: ['saving'], resident: [] },
+  { word: ['Pakun…', 'Suggesting…', 'Предлагаю…'], desk: ['proposing'], resident: [] },
   { word: ['Kustutan…', 'Deleting…', 'Удаление…'], desk: ['deleting'], resident: [] },
   { word: ['Avan…', 'Opening…', 'Открытие…'], desk: ['opening'], resident: [] },
   { word: ['Vahetan…', 'Switching…', 'Смена тарифа…'], desk: ['switching'], resident: [] },

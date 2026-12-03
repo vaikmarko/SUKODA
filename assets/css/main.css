@@ -332,9 +332,6 @@ body {
 }
 
 /* Cleaner sub-screens: Tehtud, Kuu kokkuvõte, Teenused (docs/disain/ekraanid) */
-/* Soovid: the two answers on a wish card share one row (docs/disain/ekraanid/Soovid.html) */
-.p-go.h-wish-btn,
-.p-sheet-btn.h-wish-btn { height: 3rem; min-height: 0; margin-top: 0; padding: 0 0.5rem; border-radius: 14px; font-size: 0.9375rem; white-space: nowrap; }
 .h-done-mark {
   display: flex;
   align-items: center;

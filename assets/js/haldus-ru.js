@@ -10,6 +10,7 @@ export const haldusRu = {
   loginLead: 'Укажите свою эл. почту. Мы отправим ссылку для входа.',
   sendLink: 'Отправить ссылку',
   sending: 'Отправка…',
+  proposing: 'Предлагаю…',
   signupTitle: 'Открыть рабочий стол',
   signupLead: '6-значный код входа сразу придёт на почту.',
   codeTitle: 'Введите код',
