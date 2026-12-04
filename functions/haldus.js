@@ -4189,13 +4189,13 @@ module.exports = function createHaldus(deps) {
       const b = req.body || {};
       const access = await accessOrder(provider, b.orderId);
       if (!access) return res.status(404).json({ error: 'Klienti ei leitud' });
-      if (access.role !== 'cleaning') return res.status(403).json({ error: 'Lilli saab seadistada ainult kodu koduhoidja' });
+      if (access.role !== 'cleaning') return res.status(403).json({ error: { et: 'Lilli saab seadistada ainult kodu koduhoidja.', en: 'Only the home\'s housekeeper can set up flowers.', ru: 'Цветы настраивает только специалист по дому, который убирает этот дом.' } });
       const { ref, order } = access;
 
       const floristId = str(b.floristId, 64) || floristIdFor(order, provider);
       const florist = await loadProvider(floristId);
       const auto = b.auto === true;
-      if (auto && !(florist && providerReplyTo(florist))) return res.status(400).json({ error: 'Vali lillepood, kellel on e-posti aadress tellimuse jaoks' });
+      if (auto && !(florist && providerReplyTo(florist))) return res.status(400).json({ error: { et: 'Vali lillepood, kellel on e-posti aadress tellimuse jaoks.', en: 'Pick a flower shop that has an e-mail address for orders.', ru: 'Выберите цветочный магазин, у которого есть адрес e-mail для заказов.' } });
 
       const flowers = {
         ...core.homeFlowers(order.flowers, b, FLOWER_LEAD_DAYS),
@@ -4203,12 +4203,16 @@ module.exports = function createHaldus(deps) {
         updatedAt: Timestamp.fromDate(new Date()),
       };
       const update = { flowers, updatedAt: FieldValue.serverTimestamp() };
-      // An unticked save writes no shop: it must not route the home's flower wishes to a shop. A shop tied earlier stays.
+      // The home is tied to the shop only while its flowers are on. Switched off, the tie goes too: the resident's
+      // flower wish then comes to the cleaner, who brings them herself (Marko, 4.12.2026). Only the switch going
+      // from on to off cuts it: a shop the resident or the operator tied to a home without standing flowers stays.
+      const untie = !auto && order.flowers?.auto === true;
       if (auto && florist) update.floristId = florist.id;
+      if (untie) Object.assign(update, { floristId: FieldValue.delete(), floristName: FieldValue.delete(), 'connectedProviders.flowers': FieldValue.delete() });
       await ref.update(update);
       if (auto && florist && provider.defaultFloristId !== florist.id) await db.collection('providers').doc(provider.id).update({ defaultFloristId: florist.id, updatedAt: FieldValue.serverTimestamp() });
 
-      res.status(200).json({ success: true, flowers: { auto, leadDays: flowers.leadDays, floristId: florist?.id || null }, floristName: florist?.businessName || florist?.name || null });
+      res.status(200).json({ success: true, flowers: { auto, leadDays: flowers.leadDays, floristId: auto ? florist?.id || null : (untie ? null : order.floristId || null) }, floristName: florist?.businessName || florist?.name || null });
     },
 
     // ---- Customers ---------------------------------------------
@@ -5459,7 +5463,8 @@ module.exports = function createHaldus(deps) {
         db.collection('serviceInterests').where('orderId', '==', orderId).get(),
       ]);
       try { await releaseOpenReschedules(reqSnap, order); } catch (e) { console.error('releaseOpenReschedules failed', e); }
-      const florist = await loadProvider(floristIdFor(order, provider));
+      // Only the shop tied to this home: the cleaner's default shop is not shown to a home whose flowers are off
+      const florist = order.floristId ? await loadProvider(order.floristId) : null;
       const routes = await routeRequest(order, provider);
       const avail = provider ? core.sanitizeAvailability(provider.availability || {}) : null;
       // Everyone who comes to this home, one entry per category with a named partner

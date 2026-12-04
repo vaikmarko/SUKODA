@@ -1748,21 +1748,18 @@ function serviceDescription(svc, lang, included) {
 }
 
 /**
- * Category → providerId for a home. If no separate florist is linked on the home
- * (or as the cleaner's default), the home's cleaner handles flower requests herself
- * whenever she offers flowers.
+ * Category → providerId for a home. If no separate florist is linked on the home,
+ * the home's cleaner handles flower requests herself whenever she offers flowers.
  */
 function resolveServiceRoutes(order, provider) {
   const out = {};
   for (const [cat, def] of Object.entries(SERVICE_CATEGORIES)) {
     out[cat] = (order && order[def.orderField]) || null;
   }
-  if (!out.flowers) {
-    if (provider?.defaultFloristId) {
-      out.flowers = provider.defaultFloristId;
-    } else if (order?.providerId && cleanerOffersExtra(provider?.availability, 'flowers')) {
-      out.flowers = order.providerId;
-    }
+  // A home's flower wish goes to a shop only while that home is tied to one (its standing flowers are on).
+  // Otherwise the cleaner brings them: her default shop is her supplier, not the resident's partner (Marko, 4.12.2026).
+  if (!out.flowers && order?.providerId && cleanerOffersExtra(provider?.availability, 'flowers')) {
+    out.flowers = order.providerId;
   }
   return out;
 }

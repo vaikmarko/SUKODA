@@ -883,7 +883,9 @@ test('cleaner extras, custom extra prices, flower fallback routing and with-visi
   assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle' }).flowers, 'cristelle');
   assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle', availability: custom }).flowers, null, 'cleaner unchecked flowers');
   assert.equal(core.resolveServiceRoutes({ providerId: 'cristelle', floristId: 'shop-1' }, { id: 'cristelle' }).flowers, 'shop-1');
-  assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle', defaultFloristId: 'shop-2' }).flowers, 'shop-2');
+  // Her default shop is her supplier: a home whose flowers are off is not tied to it, the wish comes to her
+  assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle', defaultFloristId: 'shop-2' }).flowers, 'cristelle');
+  assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle', defaultFloristId: 'shop-2', availability: custom }).flowers, null);
   assert.equal(core.resolveServiceRoutes({}, null).flowers, null);
 
   // Notice window: new standalone clean respects leadDays, but with-visit or existing visit day is allowed
@@ -1390,7 +1392,7 @@ test('the flowers form: an emptied note is saved empty, a field that was not sen
   assert.equal(core.homeFlowers(stored, {}, [1, 2]).auto, false);
 });
 
-test('an unticked flowers save writes no shop, and the schedule reply says whether a mail went out', () => {
+test('the home is tied to a flower shop only while its flowers are on, and the schedule reply says whether a mail went out', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
   const a = src.indexOf("'POST /api/haldus/customers/flowers'");
   const flowers = src.slice(a, src.indexOf("'POST /api/haldus/customers'", a));
@@ -1398,6 +1400,14 @@ test('an unticked flowers save writes no shop, and the schedule reply says wheth
   assert.match(flowers, /if \(auto && florist\) update\.floristId = florist\.id;/);
   assert.match(flowers, /if \(auto && florist && provider\.defaultFloristId !== florist\.id\)/);
   assert.doesNotMatch(flowers, /if \(florist\) update\.floristId/);
+  // Only the switch going from on to off unties: a shop tied to a home without standing flowers is not this handler's to cut
+  assert.match(flowers, /const untie = !auto && order\.flowers\?\.auto === true;/);
+  assert.match(flowers, /if \(untie\) Object\.assign\(update, \{ floristId: FieldValue\.delete\(\), floristName: FieldValue\.delete\(\), 'connectedProviders\.flowers': FieldValue\.delete\(\) \}\);/, 'switching the flowers off unties the shop');
+  assert.doesNotMatch(flowers, /if \(!auto\) update\.floristId/);
+  assert.match(flowers, /floristId: auto \? florist\?\.id \|\| null : \(untie \? null : order\.floristId \|\| null\)/);
+  assert.match(flowers, /error: \{ et: 'Vali lillepood, kellel on e-posti aadress tellimuse jaoks\.', en: '[^']+', ru: '[^']+' \}/);
+  // The resident is shown only the shop tied to the home, never the cleaner's default one
+  assert.match(src, /const florist = order\.floristId \? await loadProvider\(order\.floristId\) : null;\n\s+const routes = await routeRequest\(order, provider\);/);
   const b = src.indexOf("'POST /api/haldus/schedule'");
   const schedule = src.slice(b, src.indexOf("'POST /api/haldus/visits'", b));
   assert.match(schedule, /if \(all\.length\) \{\n\s+await notifyOrder\([^\n]+\n\s+notified = true;/);

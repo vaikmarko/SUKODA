@@ -45,7 +45,6 @@ function desk(extra = {}) {
 function withForm(d) {
   Object.defineProperty(d, 'availFormOpen', { get: deskMethod('availFormOpen') });
   d.saveAvailability = deskMethod('saveAvailability');
-  d.toggleNewClients = deskMethod('toggleNewClients');
   return d;
 }
 
@@ -334,37 +333,8 @@ test('leaving the view drops the error together with the draft it was about', as
   assert.deepEqual([d.availError, d.availForm.hours.start], ['', '08:00'], 'Tööaeg opens on the saved state with no old line');
 });
 
-test('a switch save still running while the person edits Tööaeg and leaves ends in the saved state', async () => {
-  // Review of slice 2a: the watcher waits for a running save, so that save drops a draft left meanwhile (decision 8)
-  let answer;
-  const bodies = [];
-  const d = withForm(desk({
-    provider: { availability: { hours: { start: '08:00', end: '17:00' }, openForNewClients: false } }, availSaving: false, availError: '', pricingStep: false,
-    activeTab: 'account', accountOpen: '',
-    api(url, opts) { bodies.push(JSON.parse(opts.body)); return new Promise((resolve) => { answer = resolve; }); },
-  }));
-  d.availForm = d.availFormFrom(d.provider.availability);
-  const toggling = d.toggleNewClients();
-  d.accountOpen = 'work';
-  onFormToggle(d);
-  d.availForm.hours.start = '06:00';
-  d.accountOpen = '';
-  onFormToggle(d);
-  answer(ok({ availability: { hours: { start: '08:00', end: '17:00' }, openForNewClients: true } }));
-  await toggling;
-  assert.deepEqual([d.availForm.hours.start, d.availForm.openForNewClients], ['08:00', true], 'the abandoned 06:00 is gone, the switch is saved');
-  const again = d.toggleNewClients();
-  answer(ok({ availability: { hours: { start: '08:00', end: '17:00' }, openForNewClients: false } }));
-  await again;
-  assert.equal(bodies[1].hours.start, '08:00', 'the next switch sends the saved hours');
-  // A switch save that fails still turns the switch back, with its toast
-  d.api = async () => { throw new TypeError('Load failed'); };
-  await d.toggleNewClients();
-  assert.deepEqual([d.availForm.openForNewClients, d.toasts.at(-1), d.availError], [false, T.netFail.et, '']);
-});
-
-test('a save still running when the view closes ends in the saved state, and the switch then sends it', async () => {
-  // The plan review of slice 2a: otherwise the switch would send the old hours back and undo the save
+test('a save still running when the view closes ends in the saved state, and the next save sends it', async () => {
+  // The plan review of slice 2a: otherwise the next save would send the old hours back and undo this one
   let answer;
   const bodies = [];
   const d = withForm(desk({
@@ -380,11 +350,11 @@ test('a save still running when the view closes ends in the saved state, and the
   answer(ok({ availability: { hours: { start: '09:00', end: '17:00' }, openForNewClients: false } }));
   await saving;
   assert.equal(d.availForm.hours.start, '09:00');
-  const toggling = d.toggleNewClients();
-  answer(ok({ availability: { hours: { start: '09:00', end: '17:00' }, openForNewClients: true } }));
-  await toggling;
-  assert.equal(bodies[1].hours.start, '09:00', 'the switch sends the saved hours');
-  assert.equal(bodies[1].openForNewClients, true);
+  d.accountOpen = 'work';
+  const again = d.saveAvailability();
+  answer(ok({ availability: { hours: { start: '09:00', end: '17:00' }, openForNewClients: false } }));
+  await again;
+  assert.equal(bodies[1].hours.start, '09:00', 'the next save sends the saved hours');
 });
 
 test('a save that fails after the view closed says so and shows the saved state', async () => {
@@ -1135,8 +1105,13 @@ test('an untouched form of a home without a schedule or flowers posts nothing', 
   await deskMethod('saveSchedule').call(d);
   d.openDetailView('flowers');
   await deskMethod('saveFlowers').call(d);
-  // The flowers handler ties the home to a shop on every post, and an empty schedule's toast would speak of a mail
+  // Off stays off, and an empty schedule's toast would speak of a mail
   assert.deepEqual([sent, d.toasts, d.detail.view, d.detail.saving], [[], [], '', false]);
+  // A shop the resident or the operator tied to a home without standing flowers is not this form's to cut
+  d.detail.customer.flowers = { auto: false, floristId: 'f9' };
+  d.openDetailView('flowers');
+  await deskMethod('saveFlowers').call(d);
+  assert.deepEqual([sent, d.toasts, d.detail.customer.flowers.floristId], [[], [], 'f9']);
   // Switching off what is on is still a save
   d.detail.customer.flowers = { auto: true, floristId: 'f9' }; d.detail.customer.schedule = { active: true, frequency: 'weekly', anchorDate: '2030-01-08', time: '09:00', durationMin: 120 };
   d.openDetailView('flowers'); d.detail.flowersForm.auto = false;
@@ -1144,6 +1119,40 @@ test('an untouched form of a home without a schedule or flowers posts nothing', 
   d.openDetailView('schedule'); d.detail.scheduleForm.active = false;
   await deskMethod('saveSchedule').call(d);
   assert.deepEqual(sent, ['/api/haldus/customers/flowers', '/api/haldus/schedule']);
+});
+
+test('a visit on the calendar day and the client card is a row in the one look, with its links under the name', () => {
+  assert.ok(!/visitCard|handleCardClick|data-act=/.test(html), 'the old card drawn as an HTML string is gone');
+  const lists = html.match(/<div class="p-rows[^"]*" x-show="(dayVisits\(selectedDay\)|customerUpcoming\(detail\.customer\?\.id\))\.length">\s*<template x-for="b in \1"[^>]*>\s*<div class="p-line is-static is-top h-pad">[\s\S]*?<\/template>/g) || [];
+  assert.equal(lists.length, 2, 'both lists are .p-rows of read lines');
+  for (const list of lists) {
+    for (const call of ['completeVisit(b)', 'openVisitModal({ booking: b })', 'cancelVisit(b)']) assert.ok(list.includes('class="p-link" :disabled="todaySavingId === b.id" @click="' + call + '"'), call);
+    assert.ok(list.includes('x-show="visitIsPast(b)" class="p-link"'), '„Tehtud“ only once the visit has passed');
+    assert.ok(list.includes('<span class="flex flex-wrap gap-x-5" x-show="visitIsLive(b)">'), 'a visit already marked has no links');
+    assert.ok(!/text-xs|border border-line|bg-white/.test(list), 'no hand-set card');
+  }
+  const d = desk({ isCleaningProvider: true, bookings: [], addressFor: (b) => b.address || '', todayTasks: () => [] });
+  for (const name of ['visitRowMeta', 'visitRowSide', 'visitIsLive', 'visitIsPast', 'visitJobLine', 'streetTitle']) d[name] = deskMethod(name);
+  const ahead = { status: 'scheduled', scheduledAt: '2999-01-05T08:00:00.000Z', endTime: '2999-01-05T11:00:00.000Z', customerName: 'Anna Tamm', address: 'Pirita tee 12, Tallinn', flowersOrdered: true };
+  assert.equal(d.visitRowMeta(ahead, false), 'Anna Tamm · koristus · lilled');
+  assert.equal(d.visitRowMeta(ahead, true), 'Koristus · lilled', 'the client card already names the home');
+  assert.equal(d.visitRowMeta({ ...ahead, address: '', flowersOrdered: false }, false), 'Koristus', 'a home without an address is named once');
+  // A flower visit of its own: visitJobLine leaves flowers to „Võta kaasa“, so the row would have no name
+  d.bookings = [{ serviceId: 'flowers', serviceName: 'Lilled' }];
+  const bouquet = { ...ahead, kind: 'extra', serviceId: 'flowers', serviceName: 'Lilled', flowersOrdered: false, price: '25 €' };
+  assert.deepEqual([d.visitRowMeta(bouquet, false), d.visitRowMeta(bouquet, true)], ['Anna Tamm · lilled', 'Lilled']);
+  d.bookings = [];
+  assert.deepEqual([d.visitRowSide(ahead), d.visitIsLive(ahead), d.visitIsPast(ahead)], ['', true, false]);
+  const gone = { ...ahead, scheduledAt: '2020-01-05T08:00:00.000Z', endTime: '2020-01-05T11:00:00.000Z', price: '47 €' };
+  assert.deepEqual([d.visitRowSide(gone), d.visitIsPast(gone)], ['Märkimata · 47 €', true]);
+  assert.deepEqual([d.visitRowSide({ ...gone, status: 'completed' }), d.visitIsLive({ ...gone, status: 'completed' })], ['Tehtud · 47 €', false]);
+});
+
+test('the month row gives the sum and its invoice link at most half the row, so a Russian label wraps and the name stays', () => {
+  const row = html.slice(html.indexOf('<template x-for="home in monthBlock.homes"'), html.indexOf('</template>', html.indexOf('<template x-for="home in monthBlock.homes"')));
+  assert.ok(row.includes('<div class="p-line is-static is-top h-pad">') && row.includes('<span class="h-month-side">'), row.slice(0, 200));
+  assert.ok(!/shrink-0|items-start/.test(row), 'utilities that lose to .p-line, and the column that never gave way');
+  assert.match(read('assets/css/main.css'), /\.h-month-side \{ flex-shrink: 0; max-width: 50%; text-align: right; \}/);
 });
 
 test('on the card only the pressed control says its verb in progress, and a typed rhythm row survives a failed add', async () => {
@@ -1371,3 +1380,17 @@ test('saving the schedule claims a mail only when the server sent one', () => {
     assert.ok(T.scheduleSavedN[l].startsWith(T.scheduleSavedQuiet[l]), `scheduleSavedN.${l}`);
   }
 });
+
+test('the desk has no „Võtan uusi kliente“ switch while there is no search for it to act on', () => {
+  // Marko, 4.12.2026: the switch and the introduction field come back when the housekeeper search opens
+  for (const gone of ['toggleNewClients', 'newClientsRow', 'openNewClientsLabel', 'openNewClientsHint', 'work-bio', 'x-model="availForm.openForNewClients"']) assert.ok(!html.includes(gone), gone);
+  for (const k of ['newClientsRow', 'openNewClientsLabel', 'openNewClientsHint', 'bioLabel', 'bioPh']) assert.equal(T[k], undefined, k);
+  // What is stored stays stored: the form still carries the two fields through a save
+  assert.match(html, /openForNewClients: this\.availForm\.openForNewClients,/);
+  assert.match(deskMethod('availFormFrom').toString(), /openForNewClients: av\.openForNewClients === true/);
+  // The introduction has no field now, and the server replaces the whole availability: a save must send back what was stored
+  assert.match(html, /bio: this\.availForm\.bio,/);
+  assert.equal(deskMethod('availFormFrom').call({}, { bio: 'Koristan Pirital', openForNewClients: true }).bio, 'Koristan Pirital');
+  assert.equal(deskMethod('availFormFrom').call({}, { bio: 'Koristan Pirital', openForNewClients: true }).openForNewClients, true);
+});
+

@@ -797,8 +797,24 @@ Tehtud, igaüks testiga:
 Jäi lahti, koos põhjusega:
 - **Partneri lõpphind SUKODA kodus** ootab Marko otsust; praegu selliseid kodusid ei ole.
 - **Stripe'i makselehe kolm küsimust** (lõik 2a) puudutavad ainult koduhoidja tasulist paketti. Tasuta paketis ja koduhoidja enda kliendil makselehte ei ole. Küsimused ootavad, kuni keegi tasulise paketi võtab.
-- **Töölaua lüliti „Võtan uusi kliente“** salvestub, aga ei tee midagi enne, kui otsing avatakse, ja selle vihje „Nähtav sinu piirkonna peredele“ ei vasta tõele. Kas lüliti ja tutvustuse väli peita kuni otsingu avamiseni, on Marko otsus.
-- **Lillede väljalülitamine ei võta poodi kodu küljest ära:** varem seotud pood jääb ja elaniku lillesoov läheb edasi poele. Kas väljalülitamine peaks sideme kustutama, on Marko otsus (kes saab lillesoovi).
-- Kliendi kaardi järgmised visiidid on vana kaardi kujul; vene kuu väljavõtte real on nimele vähe ruumi; päise silt foto peal ja lillepoe roosa täpp ei ole tokenid. Need on kujunduse töö.
+- Töölaua lüliti „Võtan uusi kliente“, lillepoe side ja vanad kujunduse kohad: lahendatud 4.12.2026, vt „Järeltöö 3“.
 - Elanikul ei ole visiidi tühistamise akent: see on uus võimalus, mitte viga.
 - `logoutAllDevices` on elaniku lehel kasutamata, aga serveris on selle otspunkt olemas; jäi alles, sest see on sisselogimise osa.
+
+## Järeltöö 3 (4.12.2026, Marko otsused)
+
+Tehtud, igaüks testiga:
+- **Lüliti „Võtan uusi kliente“ on töölaualt väljas**, kuni koduhoidjate otsingut ei ole (Marko: „võtame lüliti välja niikaua, kui seda ei ole“). Koos sellega läksid Konto rida, tööaja vormi linnuke vihjega „Nähtav sinu piirkonna peredele“ ja tutvustuse väli. Salvestatud väärtused (`openForNewClients`, `bio`) jäävad alles ja käivad tööaja salvestusega kaasa, nii et otsingu avamisel on need olemas.
+- **Lillede väljalülitamine kustutab kodu sideme lillepoega** (Marko: „kui lilled ära, siis ka ühendus kasutajal ära“). Server kustutab kodult välja `floristId`. Elaniku lillesoov läheb poele ainult siis, kui tema kodu on poega seotud; muidu saab soovi koduhoidja, kes lilled toob. Koduhoidja vaikimisi pood (`defaultFloristId`) on tema enda tarnija: see täidab töölaua vormis poe valiku, aga ei suuna enam elaniku soove ega paista elaniku rakenduses. Sideme lõikab ainult lüliti väljalülitamine (koos sellega kustuvad `floristName` ja `connectedProviders.flowers`): pood, mille elanik või SUKODA on sidunud koduga, kus püsililli ei ole, jääb alles ja puutumata vormi „Salvesta“ ei saada midagi. Lillede vormi kaks veateadet on nüüd kolmes keeles.
+- **Visiit kalendri päeval ja kliendi kaardil on sama rida nagu „Hiljem täna“:** kellaaeg, nimi, töö ja selle all lingid „Tehtud“ (kui aeg on möödas), „Muuda aega“ ja „Tühista“. HTML-stringina joonistatud vana kaart (`visitCard`) on kustutatud. Visiidi lõpuaega rida enam ei näita; see on aja muutmise vormis.
+- **Täna-lehe kaks kasti** („Märkimata visiidid“ ja tühja päeva teade) on ümarate nurkadega valged kaardid (`.p-sheet`) nagu mujal ja kalendri päeva pealkiri on jaotise pealkiri (`.p-h`).
+- **Tööd-lehe lingid „Lisa visiit“ ja „Kalender“** on üks rühm lehe lõpus. Enne jooksid need kokku, kui homseid visiite ei olnud (Marko leid 4.12.2026).
+- **Kuu kokkuvõtte rida:** summa ja „Märgi arve saadetuks“ saavad kõige rohkem poole reast, nii et pikk venekeelne silt murdub kahele reale ja kliendi nimi jääb loetavaks.
+- **Kaks värvi on tokenid:** silt kodu foto peal (`.eyebrow.is-light`; Tailwindi värv `.eyebrow` peal ei mõjunud ja silt oli tumedal fotol hall) ja lillepoe täpp (`bg-accent-light`).
+
+Kontroll: `npm run check`; emulaatoris läks sama kodu lillesoov enne väljalülitamist poele ja pärast koduhoidjale, kodult kadus `floristId`, elaniku rakendus poodi enam ei näidanud ja teine „Salvesta“ ei saatnud midagi; brauseris 390 px laiuses vaadati üle kalendri päev, kliendi kaart ja kuu rida eesti ja vene keeles. Kõik pandi tagasi.
+
+Jäi lahti:
+- **Poe pooleli tööd sideme lõikamisel.** Kui poel on selle kodu avatud soov või kinnitatud visiit ja koduhoidja lülitab lilled välja, jäävad need poe nimele, aga pood ei saa neid enam töölaual avada. Kas need tühistada, anda koduhoidjale või keelata väljalülitamine, kuni need on lahti, on Marko otsus. Praegu ühelgi poel töölauda kasutusel ei ole.
+- **Lillede automaattellimus** (`sendFlowerOrders`) kasutab koduhoidja vaikimisi poodi ka siis, kui lilled on sees, aga kodul poodi küljes ei ole (pood eemaldati haldusest). Kas tellimus peaks sel juhul ära jääma, on Marko otsus (kes saab kirja).
+- Visiidi vaatest (Täna → visiit) ei saa aega muuta ega visiiti tühistada; seda saab kalendrist ja kliendi kaardilt.

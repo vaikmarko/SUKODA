@@ -206,13 +206,13 @@
                             <button type="button" @click="openCustomerModal()" class="p-go is-wide mt-6" x-text="t('addClient')"></button>
                             <button type="button" x-show="provider?.inviteUrl" @click="openView('invite')" class="p-go-2 is-wide mt-2.5" x-text="t('shareInviteBtn')"></button>
                         </div>
-                        <div x-show="customers.length > 0 && todayVisits.length === 0" class="border border-line bg-cream/40 p-8 text-center">
-                            <p class="text-sm text-muted font-sans" x-text="t('todayEmpty')"></p>
+                        <div x-show="customers.length > 0 && todayVisits.length === 0" class="p-sheet p-6 mb-4">
+                            <p class="text-muted" x-text="t('todayEmpty')"></p>
                             <button type="button" @click="activeTab = 'calendar'" class="p-go-2 mt-4" x-text="t('openCalendar')"></button>
                         </div>
-                        <div x-show="unmarkedPast.length" class="border border-line bg-paper p-4 mb-4">
+                        <div x-show="unmarkedPast.length" class="p-sheet p-5 mb-4">
                             <p class="eyebrow" x-text="t('unmarkedTitle')"></p>
-                            <p class="text-sm text-muted font-sans mt-1" x-text="t('unmarkedLead')"></p>
+                            <p class="text-muted mt-1" x-text="t('unmarkedLead')"></p>
                             <div class="mt-3 space-y-2">
                                 <template x-for="b in unmarkedPast.slice(0, 5)" :key="b.id">
                                     <div class="text-sm font-sans">
@@ -254,7 +254,6 @@
                                 </template>
                             </div>
                         </div>
-                        <button type="button" @click="openVisitModal({ date: todayStr })" class="p-link mt-4" x-text="t('addVisit')"></button>
                         <div x-show="tomorrowVisits.length" class="mt-8">
                             <p class="eyebrow" x-text="t('tomorrowEyebrow')"></p>
                             <div class="p-rows mt-2.5">
@@ -269,7 +268,10 @@
                                 </template>
                             </div>
                         </div>
-                        <button type="button" class="p-link mt-6" @click="activeTab = 'calendar'" x-text="t('tabCalendar')"></button>
+                        <div class="flex flex-wrap gap-x-5 mt-4">
+                            <button type="button" class="p-link" @click="openVisitModal({ date: todayStr })" x-text="t('addVisit')"></button>
+                            <button type="button" class="p-link" @click="activeTab = 'calendar'" x-text="t('tabCalendar')"></button>
+                        </div>
                     </div>
                 </div>
 
@@ -370,13 +372,29 @@
 
                     <div x-show="selectedDay" x-cloak class="mt-8 max-w-3xl">
                         <div class="flex items-center justify-between gap-3 mb-4">
-                            <p class="font-serif text-xl font-light first-letter:uppercase"><span x-text="fmtDateLong(selectedDay)"></span><span x-show="holidayName(selectedDay)" class="text-err text-sm font-sans ml-3" x-text="holidayName(selectedDay)"></span></p>
+                            <p class="p-h"><span x-text="capFirst(fmtDateLong(selectedDay))"></span><span x-show="holidayName(selectedDay)" class="text-err text-sm font-sans ml-3" x-text="holidayName(selectedDay)"></span></p>
                             <button type="button" @click="openVisitModal({ date: selectedDay })" class="p-go-2 is-sm shrink-0" x-text="t('addVisit')"></button>
                         </div>
-                        <div x-show="dayVisits(selectedDay).length === 0" class="bg-cream/40 border border-line p-6 text-center text-sm text-muted font-sans font-light" x-text="t('calEmpty')"></div>
-                        <div class="space-y-2">
+                        <p x-show="dayVisits(selectedDay).length === 0" class="text-muted" x-text="t('calEmpty')"></p>
+                        <div class="p-rows" x-show="dayVisits(selectedDay).length">
                             <template x-for="b in dayVisits(selectedDay)" :key="b.id">
-                                <div x-html="visitCard(b)" @click="handleCardClick($event, b)"></div>
+                                <div class="p-line is-static is-top h-pad">
+                                    <span class="font-serif text-2xl w-16 shrink-0" x-text="fmtTime(b.scheduledAt)"></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="flex items-baseline justify-between gap-3">
+                                            <span class="p-row-name min-w-0" x-text="streetTitle(b)"></span>
+                                            <span class="p-row-side text-muted" x-show="visitRowSide(b)" x-text="visitRowSide(b)"></span>
+                                        </span>
+                                        <span class="p-row-meta" x-show="visitRowMeta(b, false)" x-text="visitRowMeta(b, false)"></span>
+                                        <span class="p-row-meta" x-show="b.note" x-text="b.note"></span>
+                                        <span class="p-row-meta" x-show="b.customerNote" x-text="t('toClientPrefix') + ' ' + b.customerNote"></span>
+                                        <span class="flex flex-wrap gap-x-5" x-show="visitIsLive(b)">
+                                            <button type="button" x-show="visitIsPast(b)" class="p-link" :disabled="todaySavingId === b.id" @click="completeVisit(b)" x-text="todaySavingId === b.id ? t('saving') : t('done')"></button>
+                                            <button type="button" class="p-link" :disabled="todaySavingId === b.id" @click="openVisitModal({ booking: b })" x-text="t('changeTime')"></button>
+                                            <button type="button" class="p-link" :disabled="todaySavingId === b.id" @click="cancelVisit(b)" x-text="t('cancelVisitShort')"></button>
+                                        </span>
+                                    </span>
+                                </div>
                             </template>
                         </div>
                     </div>
@@ -525,15 +543,15 @@
                         <p x-show="!monthBlock.homes.length" class="text-sm text-muted mt-5" x-text="t('monthEmpty')"></p>
                         <div class="p-rows mt-3" x-show="monthBlock.homes.length">
                             <template x-for="home in monthBlock.homes" :key="home.orderId || home.customerName">
-                                <div class="p-line h-pad items-start">
+                                <div class="p-line is-static is-top h-pad">
                                     <span class="min-w-0 flex-1">
                                         <span class="p-row-name" x-text="home.customerName"></span>
                                         <span class="p-row-meta" x-text="homeCountLine(home)"></span>
                                     </span>
-                                    <span class="text-right shrink-0">
+                                    <span class="h-month-side">
                                         <span class="block font-medium" x-text="home.cents ? euroShort(home.cents) : sumWord(home)"></span>
                                         <span x-show="home.orderId && isInvoiced(monthBlock.month, home.orderId)" class="block text-sm text-muted mt-0.5" x-text="t('invoiceSentDone')"></span>
-                                        <button type="button" x-show="home.orderId && !isInvoiced(monthBlock.month, home.orderId)" class="p-link" @click="toggleInvoiceSent(monthBlock.month, home.orderId)" x-text="t('markInvoicedLong')"></button>
+                                        <button type="button" x-show="home.orderId && !isInvoiced(monthBlock.month, home.orderId)" class="p-link text-right" @click="toggleInvoiceSent(monthBlock.month, home.orderId)" x-text="t('markInvoicedLong')"></button>
                                     </span>
                                 </div>
                             </template>
@@ -655,10 +673,6 @@
                                 <span class="p-row-name" x-text="t('workTitle')"></span>
                                 <span class="p-row-side text-muted"><span x-text="availForm.hours.start + '–' + availForm.hours.end"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
                             </button>
-                            <div class="p-line h-pad">
-                                <span class="p-row-name" x-text="t('newClientsRow')"></span>
-                                <button type="button" class="p-switch" :class="availForm.openForNewClients ? 'is-on' : ''" role="switch" :aria-checked="availForm.openForNewClients ? 'true' : 'false'" :aria-label="t('newClientsRow')" :disabled="availSaving" @click="toggleNewClients()"><i></i></button>
-                            </div>
                         </div>
                         <!-- Rows the design does not have go last, „Kustuta konto“ at the end, as in the resident Minu -->
                         <div class="p-rows mt-3">
@@ -716,17 +730,6 @@
                         <input id="work-districts" type="text" class="p-field" x-model="availForm.districtsText" placeholder="Kristiine, Kesklinn">
                         <label class="eyebrow mt-5" for="work-price-note" x-text="t('priceNoteLabel')"></label>
                         <input id="work-price-note" type="text" class="p-field" maxlength="240" x-model="availForm.priceNote" :placeholder="t('priceNotePh')">
-                        <label class="flex items-start gap-3 mt-6 cursor-pointer">
-                            <input type="checkbox" class="mt-1 accent-black" x-model="availForm.openForNewClients">
-                            <span>
-                                <span class="block" x-text="t('openNewClientsLabel')"></span>
-                                <span class="block text-sm text-muted mt-0.5" x-text="t('openNewClientsHint')"></span>
-                            </span>
-                        </label>
-                        <div x-show="availForm.openForNewClients" x-cloak>
-                            <label class="eyebrow mt-5" for="work-bio" x-text="t('bioLabel')"></label>
-                            <input id="work-bio" type="text" maxlength="240" x-model="availForm.bio" :placeholder="t('bioPh')" class="p-field">
-                        </div>
                         <p x-show="availError" x-cloak class="text-sm text-err mt-3" x-text="availError" role="alert"></p>
                         <button type="submit" class="p-go is-wide mt-6" :disabled="availSaving" x-text="availSaving ? t('savingProfile') : t('save')"></button>
                     </form>
@@ -1138,9 +1141,25 @@
                             <button type="button" x-show="detail.customer?.status === 'paid'" @click="openVisitModal({ orderId: detail.customer.id })" class="p-link" x-text="t('addVisit')"></button>
                         </div>
                         <p x-show="customerUpcoming(detail.customer?.id).length === 0" class="text-sm text-muted mt-1" x-text="t('noUpcoming')"></p>
-                        <div class="space-y-2 mt-2">
+                        <div class="p-rows mt-2.5" x-show="customerUpcoming(detail.customer?.id).length">
                             <template x-for="b in customerUpcoming(detail.customer?.id)" :key="b.id">
-                                <div x-html="visitCard(b, { compact: true })" @click="handleCardClick($event, b)"></div>
+                                <div class="p-line is-static is-top h-pad">
+                                    <span class="font-serif text-2xl w-16 shrink-0" x-text="fmtTime(b.scheduledAt)"></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="flex items-baseline justify-between gap-3">
+                                            <span class="p-row-name min-w-0" x-text="whenLine(b.scheduledAt, false)"></span>
+                                            <span class="p-row-side text-muted" x-show="visitRowSide(b)" x-text="visitRowSide(b)"></span>
+                                        </span>
+                                        <span class="p-row-meta" x-show="visitRowMeta(b, true)" x-text="visitRowMeta(b, true)"></span>
+                                        <span class="p-row-meta" x-show="b.note" x-text="b.note"></span>
+                                        <span class="p-row-meta" x-show="b.customerNote" x-text="t('toClientPrefix') + ' ' + b.customerNote"></span>
+                                        <span class="flex flex-wrap gap-x-5" x-show="visitIsLive(b)">
+                                            <button type="button" x-show="visitIsPast(b)" class="p-link" :disabled="todaySavingId === b.id" @click="completeVisit(b)" x-text="todaySavingId === b.id ? t('saving') : t('done')"></button>
+                                            <button type="button" class="p-link" :disabled="todaySavingId === b.id" @click="openVisitModal({ booking: b })" x-text="t('changeTime')"></button>
+                                            <button type="button" class="p-link" :disabled="todaySavingId === b.id" @click="cancelVisit(b)" x-text="t('cancelVisitShort')"></button>
+                                        </span>
+                                    </span>
+                                </div>
                             </template>
                         </div>
 
@@ -1367,7 +1386,6 @@
         let formOpener = null;
         let detailOpener = null;
         const pad = (n) => String(n).padStart(2, '0');
-        const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const COPY = {
             // ---- shell, nav, login ----
             deskWord: { et: 'Töölaud', en: 'Desk' },
@@ -1459,7 +1477,6 @@
             ownServiceHint: { et: 'nimi ja hind', en: 'name and price' },
             ownServicePh: { et: 'Teenuse nimi', en: 'Service name' },
             removeService: { et: 'Eemalda {name}', en: 'Remove {name}' },
-            newClientsRow: { et: 'Võtan uusi kliente', en: 'I take new clients' },
             namePh: { et: 'Ees- ja perekonnanimi', en: 'First and last name' },
             emailPh: { et: 'nimi@näide.ee', en: 'name@example.com' },
             guideThere: { et: 'Juhata kohale', en: 'Directions', ru: 'Маршрут' },
@@ -1500,9 +1517,7 @@
             prevMonth: { et: 'Eelmine kuu', en: 'Previous month' },
             nextMonth: { et: 'Järgmine kuu', en: 'Next month' },
             cardDone: { et: 'Tehtud', en: 'Done' },
-            cardCancelled: { et: 'Tühistatud', en: 'Cancelled' },
             cardUnmarked: { et: 'Märkimata', en: 'Not marked' },
-            cardExtra: { et: 'Lisateenus', en: 'Extra service' },
             cardFlowers: { et: 'Lilled', en: 'Flowers' },
             changeTime: { et: 'Muuda aega', en: 'Change the time' },
             cancelVisitShort: { et: 'Tühista', en: 'Cancel' },
@@ -1555,10 +1570,6 @@
             exportCsv: { et: 'Laadi tabel alla (CSV)', en: 'Download CSV' },
             markInvoiced: { et: 'Märgi saadetuks', en: 'Mark invoiced' },
             invoiceSentDone: { et: 'Arve saadetud', en: 'Invoiced' },
-            openNewClientsLabel: { et: 'Võtan vastu ka uusi kliente oma piirkonnas', en: 'I also accept new clients in my area' },
-            openNewClientsHint: { et: 'Nähtav sinu piirkonna peredele · 100% tasust jääb sinule.', en: 'Visible to households in your area · 100% of fees stay yours.' },
-            bioLabel: { et: 'Lühitutvustus (valikuline)', en: 'Short introduction (optional)' },
-            bioPh: { et: 'nt Põhjalik ja rahulik koduhoidja, 6 a kogemust, oma vahendid kaasas', en: 'e.g. Thorough and calm housekeeper, 6 years of experience, own supplies' },
             awayRemovedProvider: { et: 'Eemalolek on eemaldatud.', en: 'The away period is removed.' },
             roleChildcare: { et: 'Lapsehoid', en: 'Childcare' },
             rolePets: { et: 'Lemmikloomad', en: 'Pet care' },
@@ -2495,41 +2506,22 @@
                 return this.t('usedCard') + ' · ' + name + when;
             },
 
-            visitCard(b, { compact = false } = {}) {
-                const now = new Date().toISOString();
-                const past = (b.endTime || b.scheduledAt) < now;
-                const live = ['scheduled', 'confirmed'].includes(b.status);
-                const status = b.status === 'completed' ? `<span class="h-chip p-badge-ok">${esc(this.t('cardDone'))}</span>`
-                    : b.status === 'cancelled' ? `<span class="h-chip p-badge-neutral">${esc(this.t('cardCancelled'))}</span>`
-                    : past ? `<span class="h-chip bg-cream text-muted">${esc(this.t('cardUnmarked'))}</span>` : '';
-                const kind = b.kind === 'extra' ? `<span class="h-chip p-badge-warn">${esc(b.serviceName || this.t('cardExtra'))}</span>` : '';
-                const flowers = b.flowersOrdered && b.status !== 'cancelled' ? `<span class="eyebrow">${esc(this.t('cardFlowers'))}</span>` : '';
-                const actions = live ? `
-                    <div class="flex flex-wrap gap-x-5 mt-1">
-                        ${past ? `<button type="button" data-act="complete" class="p-link">${esc(this.t('done'))}</button>` : ''}
-                        <button type="button" data-act="reschedule" class="p-link">${esc(this.t('changeTime'))}</button>
-                        <button type="button" data-act="cancel" class="p-link">${esc(this.t('cancelVisitShort'))}</button>
-                    </div>` : '';
-                return `<div class="bg-white border border-line p-4 ${b.status === 'cancelled' ? 'opacity-50' : ''}">
-                    <div class="flex items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="font-sans text-sm"><span class="font-medium">${esc(this.fmtTime(b.scheduledAt))}–${esc(this.fmtTime(b.endTime))}</span> <span class="text-muted font-light">· ${esc(this.whenMid(b.scheduledAt, false))}</span></p>
-                            <p class="font-serif text-lg font-light truncate">${compact ? '' : esc(b.customerName)}</p>
-                            ${compact ? '' : `<p class="text-xs text-muted font-sans font-light truncate">${esc(b.address)}</p>`}
-                            ${b.note ? `<p class="text-xs font-sans font-light mt-1 text-muted">${esc(b.note)}</p>` : ''}
-                            ${b.customerNote ? `<p class="text-xs font-sans font-light mt-1 text-muted">${esc(this.t('toClientPrefix'))} ${esc(b.customerNote)}</p>` : ''}
-                        </div>
-                        <div class="flex flex-col items-end gap-1 shrink-0">${kind}${flowers}${status}${b.price ? `<span class="text-xs font-sans text-muted">${esc(b.price)}</span>` : ''}</div>
-                    </div>${actions}</div>`;
+            /** A visit as a row on the calendar day and the client card: the same look as „Hiljem täna“, with its links under the name.
+                The client card already names the home, so its row is named by the day. */
+            visitRowMeta(b, own) {
+                const job = this.visitJobLine(b);
+                // A flower visit has no job line of its own (visitJobLine keeps flowers for „Võta kaasa“), so the row names it here
+                const flowers = b.flowersOrdered || b.serviceId === 'flowers' ? this.t('cardFlowers') : '';
+                const who = own || b.customerName === this.streetTitle(b) ? '' : b.customerName;
+                const parts = [who, job, flowers].filter(Boolean);
+                return parts.map((p, i) => (i ? p.charAt(0).toLocaleLowerCase() + p.slice(1) : p)).join(' · ');
             },
-            handleCardClick(e, b) {
-                const act = e.target?.dataset?.act;
-                if (!act) return;
-                e.stopPropagation();
-                if (act === 'complete') this.completeVisit(b);
-                if (act === 'reschedule') this.openVisitModal({ booking: b });
-                if (act === 'cancel') this.cancelVisit(b);
+            visitRowSide(b) {
+                const status = b.status === 'completed' ? this.t('cardDone') : (this.visitIsPast(b) ? this.t('cardUnmarked') : '');
+                return [status, b.price].filter(Boolean).join(' · ');
             },
+            visitIsLive(b) { return ['scheduled', 'confirmed'].includes(b.status); },
+            visitIsPast(b) { return (b.endTime || b.scheduledAt) < new Date().toISOString(); },
 
             // ---------- calendar ----------
             async calPrev() { const [y, m] = this.calMonth.split('-').map(Number); const nm = m === 1 ? 12 : m - 1; const ny = m === 1 ? y - 1 : y; this.calMonth = `${ny}-${pad(nm)}`; this.selectedDay = ''; await this.ensureRange(`${this.calMonth}-01`); },
@@ -3494,16 +3486,8 @@
             },
             // A running save ends in the saved state itself (saveAvailability), so the draft is not dropped under it
             resetAvailDraft() { if (!this.availFormOpen && !this.availSaving) this.availForm = this.availFormFrom(this.provider?.availability); },
-            /** The switch saves at once; a failed save turns it back, so it never shows what the clients do not see */
-            async toggleNewClients() {
-                const was = this.availForm.openForNewClients;
-                this.availForm.openForNewClients = !was;
-                await this.saveAvailability();
-                if (this.availError) { this.availForm.openForNewClients = was; this.showToast(this.availError); this.availError = ''; }
-            },
             async saveAvailability(quiet) {
                 if (this.availSaving) return; this.availSaving = true; this.availError = '';
-                const fromView = this.availFormOpen;
                 try {
                     const districts = String(this.availForm.districtsText || '').split(',').map((s) => s.trim()).filter(Boolean);
                     const res = await this.api('/api/haldus/availability', {
@@ -3532,11 +3516,11 @@
                 } catch (e) { this.availError = this.caughtText(e); } finally {
                     this.availSaving = false;
                     // A save that ends with the view closed leaves the saved state, so a draft left while it ran goes too
-                    // (decision 8). An error from the view becomes a toast, because its line went with the view; the switch
-                    // shows its own. The quiet save at sign-up keeps the form it just filled
+                    // (decision 8). An error from the view becomes a toast, because its line went with the view.
+                    // The quiet save at sign-up keeps the form it just filled
                     if (!this.availFormOpen && quiet !== true) {
                         this.resetAvailDraft();
-                        if (fromView && this.availError) { this.showToast(this.availError); this.availError = ''; }
+                        if (this.availError) { this.showToast(this.availError); this.availError = ''; }
                     }
                 }
             },
@@ -3579,7 +3563,7 @@
             },
             async saveFlowers() {
                 const d = this.detail; if (d.saving) return;
-                // Off stays off: there is nothing to save
+                // Off stays off: there is nothing to save, and a shop someone else tied to the home is not this form's to cut
                 if (!d.flowersForm.auto && !d.customer.flowers?.auto) return this.leaveDetailView();
                 d.saving = true; d.error = '';
                 try {

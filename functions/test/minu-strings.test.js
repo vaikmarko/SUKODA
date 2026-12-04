@@ -192,25 +192,6 @@ test('desk caughtText: a lost connection is netFail, a server sentence stays, an
   assert.equal(caughtText.call(desk, new Error('')), 't:saveFailed');
 });
 
-test('the desk switch „Võtan uusi kliente“ turns back and says why when the save fails', async () => {
-  const html = read('haldus.html');
-  assert.match(html, /class="p-switch"[^>]*@click="toggleNewClients\(\)"/);
-  const toggle = deskMethod(html, 'toggleNewClients');
-  const desk = (fail) => ({
-    availForm: { openForNewClients: true }, availError: '', toasts: [],
-    showToast(s) { this.toasts.push(s); },
-    async saveAvailability() { if (fail) this.availError = 'net'; },
-  });
-  const failed = desk(true);
-  await toggle.call(failed);
-  assert.equal(failed.availForm.openForNewClients, true);
-  assert.deepEqual(failed.toasts, ['net']);
-  assert.equal(failed.availError, '', 'the working time screen shows no stale error later');
-  const saved = desk(false);
-  await toggle.call(saved);
-  assert.equal(saved.availForm.openForNewClients, false);
-});
-
 test('the desk „Saada uus kood“ waits the minute the server needs and clears the old code', async (t) => {
   // Within a minute functions/haldus.js delete-code answers „sent“ without sending, so a press then would mislead
   const html = read('haldus.html');

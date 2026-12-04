@@ -103,6 +103,8 @@ body {
   text-transform: uppercase;
   color: var(--color-muted);
 }
+/* On a photo. A modifier, because a Tailwind colour utility loses to the unlayered .eyebrow */
+.eyebrow.is-light { color: var(--color-paper); }
 /* Card that holds something the home already has (vs. something it can order) */
 .p-have { border-left: 2px solid var(--color-accent); }
 /* Kodu: the single next thing */
@@ -293,6 +295,9 @@ body {
   font-variant-numeric: lining-nums;
 }
 .p-line.h-pad { padding: 0.875rem 1.25rem; }
+/* The month row's sum with its invoice state under it. It keeps at most half the row, so a long label
+   («Отметить счёт отправленным») wraps inside it and the client's name keeps its room. */
+.h-month-side { flex-shrink: 0; max-width: 50%; text-align: right; }
 .h-month-title {
   font-family: var(--font-serif);
   font-weight: 500;

@@ -1373,8 +1373,8 @@
         const a = this.order?.brand, b = this.extras.brand;
         return a || b ? { ...(a || {}), ...(b || {}) } : null;
     },
-    /** One colour per role, used on avatars, chips and dots: housekeeper black · builder's team gold · handyman slate · florist rose · others stone */
-    partnerDot(category) { return category === 'cleaning' ? 'bg-black' : category === 'warranty' ? 'bg-accent' : category === 'handyman' ? 'bg-muted' : category === 'flowers' ? 'bg-pink-300' : 'bg-muted-light'; },
+    /** One colour per role, used on avatars, chips and dots: housekeeper black · builder's team gold · handyman slate · florist light gold · others stone */
+    partnerDot(category) { return category === 'cleaning' ? 'bg-black' : category === 'warranty' ? 'bg-accent' : category === 'handyman' ? 'bg-muted' : category === 'flowers' ? 'bg-accent-light' : 'bg-muted-light'; },
     /** Everyone who comes to this home: server list when loaded, else the housekeeper/florist we already know */
     get partners() {
         if (Array.isArray(this.extras.partners) && this.extras.partners.length) return this.extras.partners;
@@ -2076,7 +2076,7 @@
                         <img :src="brand?.image || ''" alt="" class="absolute inset-0 w-full h-full object-cover" loading="eager">
                         <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-6 py-4 flex items-end justify-between gap-4">
                             <p class="text-paper font-sans text-sm" x-text="order?.customerAddress || order?.address"></p>
-                            <p class="eyebrow text-paper/80" x-text="brand?.project"></p>
+                            <p class="eyebrow is-light" x-text="brand?.project"></p>
                         </div>
                     </div>
                 </div>
