@@ -914,7 +914,7 @@ module.exports = function createHaldus(deps) {
   function flowerSettings(order, florist) {
     const f = order?.flowers || {};
     return {
-      auto: f.auto === true,
+      auto: core.standingFlowers(order),
       leadDays: FLOWER_LEAD_DAYS.includes(f.leadDays) ? f.leadDays : 2,
       pickup: FLOWER_PICKUP[f.pickup] ? f.pickup : 'partner',
       note: f.note || '',
@@ -1106,9 +1106,11 @@ module.exports = function createHaldus(deps) {
       const b = d.data();
       if (b.flowerOrderSentAt || b.requestId || !b.orderId) continue;
       const order = await orderFor(b.orderId);
-      if (!order || order.status !== 'paid' || order.pausedAt || !order.flowers?.auto) continue;
+      if (!order || order.status !== 'paid' || order.pausedAt || !core.standingFlowers(order)) continue;
       const provider = await providerFor(b.providerId || order.providerId);
-      const florist = await providerFor(floristIdFor(order, provider));
+      // Only the shop tied to this home is ordered from. The cleaner's default shop fills her form; it never orders
+      // for a home whose tie is gone (Marko, 4.12.2026).
+      const florist = await providerFor(order.floristId);
       if (!providerReplyTo(florist)) continue;
       const settings = flowerSettings(order, florist);
       const daysUntil = Math.round((core.parseDateStr(tallinnDateStr(toDate(b.scheduledAt))) - core.parseDateStr(today)) / 86400000);
@@ -2019,7 +2021,7 @@ module.exports = function createHaldus(deps) {
       maintenance: canEdit ? serializeMaintenanceForProvider(o) : null,
       // Part of the partner's service standard: flowers ordered automatically before each visit
       flowers: cleaning || role === 'flowers'
-        ? { auto: o.flowers?.auto === true, leadDays: FLOWER_LEAD_DAYS.includes(o.flowers?.leadDays) ? o.flowers.leadDays : 2, floristId: o.floristId || null, budget: o.flowers?.budget || '', note: o.flowers?.note || '' }
+        ? { auto: core.standingFlowers(o), leadDays: FLOWER_LEAD_DAYS.includes(o.flowers?.leadDays) ? o.flowers.leadDays : 2, floristId: o.floristId || null, budget: o.flowers?.budget || '', note: o.flowers?.note || '' }
         : null,
       lang: langOf(o),
       billing: o.billing || null,
@@ -4368,7 +4370,8 @@ module.exports = function createHaldus(deps) {
               dropped += 1;
             }
           }
-          await ref.update({ [catDef.orderField]: null, [catDef.nameField]: '', updatedAt: FieldValue.serverTimestamp() });
+          // A shop that leaves takes the standing flowers with it, so a shop tied later does not start ordering by itself
+          await ref.update({ [catDef.orderField]: null, [catDef.nameField]: '', ...(acc.role === 'flowers' ? { 'flowers.auto': false } : {}), updatedAt: FieldValue.serverTimestamp() });
           return res.status(200).json({ success: true, cancelledVisits: dropped });
         }
         return res.status(403).json({ error: 'Kodu saab arhiveerida ainult kodu lisanud spetsialist.' });
@@ -4816,6 +4819,7 @@ module.exports = function createHaldus(deps) {
             [catDef.orderField]: null,
             [catDef.nameField]: '',
             [`connectedProviders.${request.category}`]: FieldValue.delete(),
+            ...(request.category === 'flowers' ? { 'flowers.auto': false } : {}),
             updatedAt: FieldValue.serverTimestamp(),
           });
         }
@@ -5485,7 +5489,8 @@ module.exports = function createHaldus(deps) {
         businessName: p.businessName || '',
         phone: p.phone || '',
         email: p.email || '',
-        canDisconnect: cat !== 'warranty' && cat !== 'building' && !(cat === 'cleaning' && order.stripeSubscriptionId && order.subscriptionStatus === 'active'),
+        // The shop of the housekeeper's standing flowers is hers to change, not the resident's (Marko, 4.12.2026)
+        canDisconnect: cat !== 'warranty' && cat !== 'building' && !(cat === 'cleaning' && order.stripeSubscriptionId && order.subscriptionStatus === 'active') && !(cat === 'flowers' && core.standingFlowers(order)),
       }));
       res.status(200).json({
         viewer: auth.viewer || null,
@@ -5768,6 +5773,7 @@ module.exports = function createHaldus(deps) {
       if (category === 'cleaning' && order.stripeSubscriptionId && order.subscriptionStatus === 'active') {
         return res.status(400).json({ error: 'Active subscription' });
       }
+      if (category === 'flowers' && core.standingFlowers(order)) return res.status(400).json({ error: 'Standing flowers' });
       const prevProviderId = order[catDef.orderField];
       if (!prevProviderId) return res.status(200).json({ success: true });
       const upcoming = await upcomingBookingsForOrder(orderId);
@@ -6393,6 +6399,7 @@ module.exports = function createHaldus(deps) {
       await orderRef.update({
         [field]: provider ? provider.id : null,
         [nameField]: provider ? provider.name : null,
+        ...(role === 'flowers' && !provider ? { 'flowers.auto': false } : {}),
         updatedAt: FieldValue.serverTimestamp(),
       });
 

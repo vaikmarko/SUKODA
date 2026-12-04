@@ -1748,6 +1748,16 @@ function serviceDescription(svc, lang, included) {
 }
 
 /**
+ * Standing flowers are on only while the home is tied to a shop. The daily order and the desk read this, and the
+ * resident cannot remove the shop while it is true: flowers are the housekeeper's module, and without the shop
+ * there is nobody to order from (Marko, 4.12.2026). Every path that takes the shop off a home also writes
+ * flowers.auto false, so a shop tied later does not start ordering by itself.
+ */
+function standingFlowers(order) {
+  return !!order && order.flowers?.auto === true && !!order.floristId;
+}
+
+/**
  * Category → providerId for a home. If no separate florist is linked on the home,
  * the home's cleaner handles flower requests herself whenever she offers flowers.
  */
@@ -2046,6 +2056,8 @@ function providerLeavePatch(order, providerId) {
     patch[def.nameField] = null;
     categories.push(cat);
   }
+  // The shop is going: the standing flowers it served go with it (standingFlowers)
+  if (categories.includes('flowers') && order.flowers?.auto === true) patch['flowers.auto'] = false;
   const sched = order.schedule;
   if (sched && sched.active) {
     const schedProvider = sched.providerId || order.providerId || null;
@@ -2180,6 +2192,7 @@ module.exports = {
   cleanerIncludedLabel,
   residentExtraPrices,
   resolveServiceRoutes,
+  standingFlowers,
   isDateAllowedForRequest,
   visitWindowOpen,
   warrantyUntilDate,

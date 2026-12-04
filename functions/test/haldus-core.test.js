@@ -1422,3 +1422,32 @@ test('the resident reply carries no cards of other specialists: the search is no
   assert.doesNotMatch(extras, /directory|publicProviderCard/);
 });
 
+test('standing flowers are on only while the home is tied to a shop, and the daily order never falls back to the cleaner\'s default shop', () => {
+  const { standingFlowers } = require('../lib/haldus-core.js');
+  assert.equal(standingFlowers({ flowers: { auto: true }, floristId: 'shop-1' }), true);
+  assert.equal(standingFlowers({ flowers: { auto: true } }), false, 'the tie was removed: nobody to order from');
+  assert.equal(standingFlowers({ flowers: { auto: true }, floristId: null }), false);
+  assert.equal(standingFlowers({ flowers: { auto: false }, floristId: 'shop-1' }), false);
+  assert.equal(standingFlowers({ flowers: { auto: 'true' }, floristId: 'shop-1' }), false);
+  for (const empty of [null, undefined, {}]) assert.equal(standingFlowers(empty), false);
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
+  const job = src.slice(src.indexOf('async function sendFlowerOrders()'), src.indexOf('// 2. One e-mail per shop'));
+  assert.match(job, /\|\| !core\.standingFlowers\(order\)\) continue;/);
+  assert.match(job, /const florist = await providerFor\(order\.floristId\);/);
+  assert.doesNotMatch(job, /floristIdFor|defaultFloristId/);
+  // The desk shows the same state the order reads
+  assert.match(src, /\? \{ auto: core\.standingFlowers\(o\), leadDays:/);
+  assert.match(src, /function flowerSettings\(order, florist\) \{\n\s+const f = order\?\.flowers \|\| \{\};\n\s+return \{\n\s+auto: core\.standingFlowers\(order\),/);
+  // The resident cannot take the shop of standing flowers off the home: no link, and the handler refuses
+  assert.match(src, /canDisconnect: [^\n]+ && !\(cat === 'flowers' && core\.standingFlowers\(order\)\),/);
+  assert.match(src, /if \(category === 'flowers' && core\.standingFlowers\(order\)\) return res\.status\(400\)\.json\(\{ error: 'Standing flowers' \}\);\n\s+const prevProviderId = order\[catDef\.orderField\];/);
+  // Every other path that takes the shop off a home switches the standing flowers off with it
+  assert.match(src, /\.\.\.\(acc\.role === 'flowers' \? \{ 'flowers\.auto': false \} : \{\}\), updatedAt/);
+  assert.match(src, /\.\.\.\(request\.category === 'flowers' \? \{ 'flowers\.auto': false \} : \{\}\),/);
+  assert.match(src, /\.\.\.\(role === 'flowers' && !provider \? \{ 'flowers\.auto': false \} : \{\}\),/);
+  const core = require('../lib/haldus-core.js');
+  const leaving = { providerId: 'c1', floristId: 'shop-1', floristName: 'Lill', flowers: { auto: true } };
+  assert.equal(core.providerLeavePatch(leaving, 'shop-1').patch['flowers.auto'], false, 'the shop deletes its account');
+  assert.equal(core.providerLeavePatch(leaving, 'c1').patch['flowers.auto'], undefined, 'the shop stays, so do the flowers');
+  assert.equal(core.providerLeavePatch({ ...leaving, flowers: { auto: false } }, 'shop-1').patch['flowers.auto'], undefined);
+});

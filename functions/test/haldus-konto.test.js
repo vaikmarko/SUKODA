@@ -1043,6 +1043,12 @@ test('the card writes its dates long and its row lines from the saved home', asy
     d.florists = [{ id: 'f', name: 'Lill' }]; d.provider = {}; d.flowersLabel = deskMethod('flowersLabel');
     assert.equal(d.flowersLabel({ flowers: { auto: true, floristId: 'f', leadDays: 1 } }), 'Jah · Lill · tellimus 1 päev enne visiiti · sa tood lilled kaasa');
     assert.equal(d.flowersLabel({ flowers: { auto: true, floristId: 'f', budget: '35 €' } }), 'Jah · Lill · 35 € · tellimus 2 päeva enne visiiti · sa tood lilled kaasa');
+    // The row names the shop the order goes to, never the housekeeper's default one in its place
+    d.provider = { defaultFloristId: 'f' };
+    assert.equal(d.flowersLabel({ flowers: { auto: true, floristId: 'closed' } }), 'Jah · lillepood · tellimus 2 päeva enne visiiti · sa tood lilled kaasa');
+    d.provider = {};
+    // A new client's flowers go to her own shop or the only one there is, never to an arbitrary one from the shared list
+    assert.ok(html.includes("const floristId = (this.provider && this.provider.defaultFloristId) || (this.florists.length === 1 ? this.florists[0].id : '');"));
     assert.equal(d.schedulePreview({ active: true, frequency: 'weekly', anchorDate: '2026-12-10', time: '09:00' }), 'Igal neljapäeval kell 09:00, esimene visiit 10. detsember. Ajad tekivad 45 päeva ette.', 'schedulePreview');
   } finally { globalThis.T = realT; delete globalThis.WEEKDAYS; }
 });

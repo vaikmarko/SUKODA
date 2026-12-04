@@ -816,5 +816,19 @@ Kontroll: `npm run check`; emulaatoris läks sama kodu lillesoov enne väljalül
 
 Jäi lahti:
 - **Poe pooleli tööd sideme lõikamisel.** Kui poel on selle kodu avatud soov või kinnitatud visiit ja koduhoidja lülitab lilled välja, jäävad need poe nimele, aga pood ei saa neid enam töölaual avada. Kas need tühistada, anda koduhoidjale või keelata väljalülitamine, kuni need on lahti, on Marko otsus. Praegu ühelgi poel töölauda kasutusel ei ole.
-- **Lillede automaattellimus** (`sendFlowerOrders`) kasutab koduhoidja vaikimisi poodi ka siis, kui lilled on sees, aga kodul poodi küljes ei ole (pood eemaldati haldusest). Kas tellimus peaks sel juhul ära jääma, on Marko otsus (kes saab kirja).
 - Visiidi vaatest (Täna → visiit) ei saa aega muuta ega visiiti tühistada; seda saab kalendrist ja kliendi kaardilt.
+
+## Järeltöö 4 (4.12.2026, Marko: „peaks ära jääma jah, sest see on ju koduhooldaja moodul“)
+
+Reegel: **püsililled on sees ainult siis, kui kodu on lillepoega seotud** (`core.standingFlowers`: `flowers.auto` ja `floristId` koos).
+
+- **Automaattellimus** (`sendFlowerOrders`) tellib ainult koduga seotud poest. Koduhoidja vaikimisi pood täidab tema vormi, aga ei telli kodule, mille küljest pood on ära võetud. Töölaud näitab sama seisu, mida tellimus loeb.
+- **Elanik ei saa püsilillede poodi kodu küljest eemaldada:** tegijate nimekirjas ei ole lillepoe real linki „Eemalda“ ja server keeldub. Enne sai elanik poe eemaldada, aga tellimus läks vaikimisi poe kaudu ikka edasi; uue reegliga oleksid lilled vaikselt ära jäänud. Kui püsililli ei ole, saab elanik koduga seotud poe eemaldada nagu enne.
+- **Iga tee, mis poe kodu küljest võtab, lülitab ka püsililled välja** (`flowers.auto: false`): pood lõpetab kliendi ise, pood kustutab konto, esimese soovi tagasilükkamine vabastab koha, SUKODA haldus tühjendab välja „Lillepood“. Nii ei hakka hiljem seotud pood iseenesest tellimusi saama.
+- Töölaua kodu rida nimetab ainult poodi, kuhu tellimus läheb. Uue kliendi lisamisel koos lilledega valitakse koduhoidja enda pood või nimekirja ainus pood, mitte juhuslik pood jagatud nimekirjast.
+
+Kontroll: `npm run check`; emulaatoris jooksis päris töö kahe koduga (seotud kodu visiit telliti poest, sidumata kodu oma mitte, kordus ei saatnud midagi) ja päris otspunktid (püsililledega kodu elanik ei näe „Eemalda“ ja server keeldub; ilma püsililledeta kodul eemaldamine töötab; kui pood lõpetab kliendi, on side kadunud ja lilled andmetes väljas). Kõik pandi tagasi.
+
+Jäi lahti:
+- **Koduhoidja ei saa teadet**, kui pood ise kliendi lõpetab või konto kustutab; tema töölaual on siis kodu real „Lilled ei kuulu teenusesse“. Kas talle saata kiri, on Marko otsus (kes saab kirja).
+- **Lillede seadistamine ei ole koduhoidjale piisavalt selge** (Marko küsimus 4.12.2026): poodi ei saa ise lisada ja tühja nimekirja korral on vorm tupik; ekraan ei ütle, et pood saab tellimuse e-kirjaga ja klient koopia; seadistus on ainult kodu kaardil. Vajab oma plaani.

@@ -3114,7 +3114,8 @@
                             let ok = false;
                             try {
                                 if (id === 'flowers') {
-                                    const floristId = (this.provider && this.provider.defaultFloristId) || (this.florists[0] && this.florists[0].id) || '';
+                                    // Her own shop, or the only one there is; never an arbitrary one from the shared list
+                                    const floristId = (this.provider && this.provider.defaultFloristId) || (this.florists.length === 1 ? this.florists[0].id : '');
                                     if (!floristId) { missed = true; continue; }
                                     const fr = await this.api('/api/haldus/customers/flowers', { method: 'POST', body: JSON.stringify({ orderId, auto: true, floristId, leadDays: 2 }) });
                                     ok = fr.ok;
@@ -3254,7 +3255,7 @@
             },
             flowersLabel(c) {
                 if (!c?.flowers?.auto) return this.t('flowersNo');
-                const f = this.florists.find((x) => x.id === c.flowers.floristId) || this.florists.find((x) => x.id === this.provider?.defaultFloristId);
+                const f = this.florists.find((x) => x.id === c.flowers.floristId);
                 return this.t('flowersYes', { shop: f ? (f.businessName || f.name) : this.t('floristWord'), budget: c.flowers.budget ? ' · ' + c.flowers.budget : '', when: (c.flowers.leadDays || 2) === 1 ? this.t('daysBefore1') : this.t('daysBefore', { n: c.flowers.leadDays || 2 }) });
             },
             // ---------- konto: pakett ja arved ----------
