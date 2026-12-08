@@ -1612,4 +1612,8 @@ test('the old SUKODA-sells admin functions and the printed cards are gone, and a
   assert.doesNotMatch(lunasta, /'unassigned'|'legacy'|legacyTitle|unassignedTitle|usedTitle/);
   const desk = fs.readFileSync(path.join(__dirname, '../../haldus.html'), 'utf8');
   assert.doesNotMatch(desk, /inviteCards|inviteSummary|noInvites/);
+  // The provider's mail about a new home uses the desk's words: the invite link, and the client under her homes
+  assert.doesNotMatch(haldus, /kutsekaar/i);
+  assert.match(haldus, /Uus kodu kutselingiga/);
+  assert.ok(desk.includes('ilmub sinu kodude alla') && haldus.includes('on nüüd sinu kodude all'));
 });

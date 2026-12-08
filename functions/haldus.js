@@ -2514,17 +2514,17 @@ module.exports = function createHaldus(deps) {
   function inviteProviderEmail({ provider, order }) {
     const name = primaryName(order) || primaryEmail(order);
     return {
-      subject: `SUKODA | Uus kodu kutsekaardiga: ${name}`,
-      html: providerWrap('Uus kodu kutsekaardiga',
-        `Tere, ${escapeHtml(greetName(provider))}. ${escapeHtml(name)} sisestas sinu kutsekaardi koodi. Kodu on nüüd sinu töölaual ja klient sai rakenduse lingi. Lisa töölaual graafik, siis saab klient oma ajad kohe kätte.`,
+      subject: `SUKODA | Uus kodu kutselingiga: ${name}`,
+      html: providerWrap('Uus kodu kutselingiga',
+        `Tere, ${escapeHtml(greetName(provider))}. ${escapeHtml(name)} kirjutas sinu kutselingi kaudu oma andmed ja on nüüd sinu kodude all. Klient sai e-postiga rakenduse lingi. Lisa töölaual graafik, siis saab klient oma ajad kohe kätte.`,
         `<div style="background:#FFFFFF;padding:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
           ${LABEL('Kodu')}
           <p style="margin:0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(name)}</p>
           ${ROW('Aadress', escapeHtml(primaryAddress(order) || '-'))}
           ${ROW('Kontakt', `${escapeHtml(primaryEmail(order))}${order.customer?.phone ? ' · ' + escapeHtml(order.customer.phone) : ''}`)}
-          ${ROW('Kutsekaart', escapeHtml(order.inviteCode || ''))}
+          ${ROW('Kutsekood', escapeHtml(order.inviteCode || ''))}
         </div>`,
-        { href: `${HALDUS_URL}?tab=customers`, label: 'Ava töölaud ja lisa graafik' }),
+        { href: `${HALDUS_URL}?tab=customers`, label: 'Ava töölaud' }),
     };
   }
 
