@@ -182,7 +182,7 @@
     awayDone: '',
 
     // Extras (lisateenused)
-    extras: { catalogue: [], timeWindows: [], requests: [], provider: null, florist: null, partners: [], brand: null, maxOpenRequests: 5, away: [] },
+    extras: { catalogue: [], timeWindows: [], requests: [], provider: null, partners: [], brand: null, maxOpenRequests: 5, away: [] },
     extrasLoaded: false,
     requestService: null,
     requestDate: '',
@@ -1375,12 +1375,11 @@
     },
     /** One colour per role, used on avatars, chips and dots: housekeeper black · builder's team gold · handyman slate · florist light gold · others stone */
     partnerDot(category) { return category === 'cleaning' ? 'bg-black' : category === 'warranty' ? 'bg-accent' : category === 'handyman' ? 'bg-muted' : category === 'flowers' ? 'bg-accent-light' : 'bg-muted-light'; },
-    /** Everyone who comes to this home: server list when loaded, else the housekeeper/florist we already know */
+    /** Everyone who comes to this home: server list when loaded, else the housekeeper we already know */
     get partners() {
         if (Array.isArray(this.extras.partners) && this.extras.partners.length) return this.extras.partners;
         const out = [];
         if (this.order?.provider) out.push({ category: 'cleaning', label: this.t('cleaning'), ...this.order.provider });
-        if (this.extras.florist) out.push({ category: 'flowers', label: this.t('flowers'), ...this.extras.florist });
         return out;
     },
 

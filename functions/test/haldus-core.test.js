@@ -878,22 +878,16 @@ test('cleaner extras, custom extra prices, flower fallback routing and with-visi
   assert.equal(core.cleanerExtraPrice(custom, 'windows'), '45 €');
   assert.equal(core.cleanerExtraPrice(custom, 'deep-clean'), '');
 
-  // Flower routing: explicit florist wins; otherwise home's cleaner handles flowers when offered
+  // Flower routing: the home's cleaner brings them when she offers flowers; a shop left on an old home gets nothing
   const ownOrder = { providerId: 'cristelle' };
   assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle' }).flowers, 'cristelle');
   assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle', availability: custom }).flowers, null, 'cleaner unchecked flowers');
-  assert.equal(core.resolveServiceRoutes({ providerId: 'cristelle', floristId: 'shop-1' }, { id: 'cristelle' }).flowers, 'shop-1');
-  // Her default shop is her supplier: a home whose flowers are off is not tied to it, the wish comes to her
-  assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle', defaultFloristId: 'shop-2' }).flowers, 'cristelle');
-  assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle', defaultFloristId: 'shop-2', availability: custom }).flowers, null);
+  const oldTie = { providerId: 'cristelle', floristId: 'shop-1', flowers: { auto: true } };
+  assert.equal(core.resolveServiceRoutes(oldTie, { id: 'cristelle' }).flowers, 'cristelle');
+  assert.equal(core.resolveServiceRoutes(oldTie, { id: 'cristelle', availability: custom }).flowers, null);
+  assert.equal(core.resolveServiceRoutes({ floristId: 'shop-1' }, null).flowers, null, 'no housekeeper: nobody takes the wish');
   assert.equal(core.resolveServiceRoutes({}, null).flowers, null);
-  // Standing flowers make the shop her supplier: the wish comes to her and the shop has nothing to answer
-  const standing = { providerId: 'cristelle', floristId: 'shop-1', flowers: { auto: true } };
-  assert.equal(core.resolveServiceRoutes(standing, { id: 'cristelle' }).flowers, 'cristelle');
-  assert.equal(core.resolveServiceRoutes(standing, { id: 'cristelle', availability: custom }).flowers, null, 'she does not offer flowers as an extra');
-  assert.equal(core.resolveServiceRoutes({ ...standing, flowers: { auto: false } }, { id: 'cristelle' }).flowers, 'shop-1', 'a shop tied without standing flowers is the home\'s own');
-  assert.equal(core.resolveServiceRoutes({ ...standing, createdBy: 'provider:shop-1' }, { id: 'cristelle' }).flowers, 'shop-1', 'the shop added this home itself');
-  assert.equal(core.resolveServiceRoutes({ ...standing, providerId: null }, null).flowers, 'shop-1', 'no housekeeper to bring them');
+  assert.equal(core.resolveServiceRoutes({ handymanId: 'h1' }, null).handyman, 'h1', 'the other categories still read their field');
   // The resident's catalogue offers flowers only when somebody takes the wish
   const haldusSrc = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
   assert.match(haldusSrc, /if \(s\.id === 'flowers' && routes\.flowers\) return true;/);
@@ -1390,35 +1384,11 @@ test('the handlers mark the visit and hand the mark to the month summary', () =>
 });
 
 // ------------------------------------------------------------
-// The home's standing flowers and the schedule's mail
+// The schedule's mail
 // ------------------------------------------------------------
 
-test('the flowers form: an emptied note is saved empty, a field that was not sent keeps its value', () => {
-  const stored = { auto: true, leadDays: 1, note: 'Vaas on 30 cm', budget: '30 €' };
-  assert.deepEqual(core.homeFlowers(stored, { auto: true, leadDays: 2, note: '', budget: '' }, [1, 2]), { auto: true, leadDays: 2, pickup: 'partner', note: '', budget: '' });
-  // The Kodud switch sends neither note nor budget
-  assert.deepEqual(core.homeFlowers(stored, { auto: true, leadDays: 2 }, [1, 2]), { auto: true, leadDays: 2, pickup: 'partner', note: 'Vaas on 30 cm', budget: '30 €' });
-  assert.deepEqual(core.homeFlowers(null, { auto: false, leadDays: 9, note: ' x '.repeat(200) }, [1, 2]).leadDays, 2);
-  assert.equal(core.homeFlowers(null, { note: 'a'.repeat(400) }, [1, 2]).note.length, 300);
-  assert.equal(core.homeFlowers(stored, {}, [1, 2]).auto, false);
-});
-
-test('the home is tied to a flower shop only while its flowers are on, and the schedule reply says whether a mail went out', () => {
+test('the schedule reply says whether a mail went out', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
-  const a = src.indexOf("'POST /api/haldus/customers/flowers'");
-  const flowers = src.slice(a, src.indexOf("'POST /api/haldus/customers'", a));
-  assert.match(flowers, /\.\.\.core\.homeFlowers\(order\.flowers, b, FLOWER_LEAD_DAYS\),/);
-  assert.match(flowers, /if \(auto && florist\) update\.floristId = florist\.id;/);
-  assert.match(flowers, /if \(auto && florist && provider\.defaultFloristId !== florist\.id\)/);
-  assert.doesNotMatch(flowers, /if \(florist\) update\.floristId/);
-  // Only the switch going from on to off unties: a shop tied to a home without standing flowers is not this handler's to cut
-  assert.match(flowers, /const untie = !auto && order\.flowers\?\.auto === true;/);
-  assert.match(flowers, /if \(untie\) Object\.assign\(update, \{ floristId: FieldValue\.delete\(\), floristName: FieldValue\.delete\(\), 'connectedProviders\.flowers': FieldValue\.delete\(\) \}\);/, 'switching the flowers off unties the shop');
-  assert.doesNotMatch(flowers, /if \(!auto\) update\.floristId/);
-  assert.match(flowers, /floristId: auto \? florist\?\.id \|\| null : \(untie \? null : order\.floristId \|\| null\)/);
-  assert.match(flowers, /error: \{ et: 'Vali lillepood, kellel on e-posti aadress tellimuse jaoks\.', en: '[^']+', ru: '[^']+' \}/);
-  // The resident is shown only the shop tied to the home, never the cleaner's default one
-  assert.match(src, /const florist = order\.floristId \? await loadProvider\(order\.floristId\) : null;\n\s+const routes = await routeRequest\(order, provider\);/);
   const b = src.indexOf("'POST /api/haldus/schedule'");
   const schedule = src.slice(b, src.indexOf("'POST /api/haldus/visits'", b));
   assert.match(schedule, /if \(all\.length\) \{\n\s+await notifyOrder\([^\n]+\n\s+notified = true;/);
@@ -1433,70 +1403,47 @@ test('the resident reply carries no cards of other specialists: the search is no
   assert.doesNotMatch(extras, /directory|publicProviderCard/);
 });
 
-test('standing flowers are on only while the home is tied to a shop, and the daily order never falls back to the cleaner\'s default shop', () => {
-  const { standingFlowers } = require('../lib/haldus-core.js');
-  assert.equal(standingFlowers({ flowers: { auto: true }, floristId: 'shop-1' }), true);
-  assert.equal(standingFlowers({ flowers: { auto: true } }), false, 'the tie was removed: nobody to order from');
-  assert.equal(standingFlowers({ flowers: { auto: true }, floristId: null }), false);
-  assert.equal(standingFlowers({ flowers: { auto: false }, floristId: 'shop-1' }), false);
-  assert.equal(standingFlowers({ flowers: { auto: 'true' }, floristId: 'shop-1' }), false);
-  for (const empty of [null, undefined, {}]) assert.equal(standingFlowers(empty), false);
+test('flowers are a wish the housekeeper brings: no shop is ordered from, tied or shown', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
-  const job = src.slice(src.indexOf('async function sendFlowerOrders()'), src.indexOf('// 2. One e-mail per shop'));
-  assert.match(job, /\|\| !core\.standingFlowers\(order\)\) continue;/);
-  assert.match(job, /const florist = await providerFor\(order\.floristId\);/);
-  assert.doesNotMatch(job, /floristIdFor|defaultFloristId/);
-  // The desk shows the same state the order reads
-  assert.match(src, /\? \{ auto: core\.standingFlowers\(o\), leadDays:/);
-  assert.match(src, /function flowerSettings\(order, florist\) \{\n\s+const f = order\?\.flowers \|\| \{\};\n\s+return \{\n\s+auto: core\.standingFlowers\(order\),/);
-  // The resident cannot take the shop of standing flowers off the home: no link, and the handler refuses
-  assert.match(src, /canDisconnect: [^\n]+ && !\(cat === 'flowers' && core\.standingFlowers\(order\)\),/);
-  assert.match(src, /if \(category === 'flowers' && core\.standingFlowers\(order\)\) return res\.status\(400\)\.json\(\{ error: 'Standing flowers' \}\);\n\s+const prevProviderId = order\[catDef\.orderField\];/);
-  // Nor swap it for another shop
-  const connect = src.slice(src.indexOf("'POST /api/me/providers/connect': async"), src.indexOf("'POST /api/me/providers/disconnect': async"));
-  assert.match(connect, /if \(category === 'flowers' && core\.standingFlowers\(order\)\) return res\.status\(400\)\.json\(\{ error: 'Standing flowers' \}\);\n\s+const provider = await loadProvider\(/);
-  // Every other path that takes the shop off a home switches the standing flowers off with it
-  assert.match(src, /\.\.\.\(acc\.role === 'flowers' \? \{ 'flowers\.auto': false \} : \{\}\), updatedAt/);
-  assert.match(src, /\.\.\.\(request\.category === 'flowers' \? \{ 'flowers\.auto': false \} : \{\}\),/);
-  assert.match(src, /\.\.\.\(role === 'flowers' && !provider \? \{ 'flowers\.auto': false \} : \{\}\),/);
-  const core = require('../lib/haldus-core.js');
-  const leaving = { providerId: 'c1', floristId: 'shop-1', floristName: 'Lill', flowers: { auto: true } };
-  assert.equal(core.providerLeavePatch(leaving, 'shop-1').patch['flowers.auto'], false, 'the shop deletes its account');
-  assert.equal(core.providerLeavePatch(leaving, 'c1').patch['flowers.auto'], undefined, 'the shop stays, so do the flowers');
-  assert.equal(core.providerLeavePatch({ ...leaving, flowers: { auto: false } }, 'shop-1').patch['flowers.auto'], undefined);
-});
+  for (const gone of ['standingFlowers', 'flowerSupplierOnly', 'homeFlowers']) assert.equal(core[gone], undefined, gone);
+  assert.equal(core.providerLeavePatch({ providerId: 'c1', floristId: 'shop-1', flowers: { auto: true } }, 'shop-1').patch['flowers.auto'], undefined);
+  // A provider reaches a home through every category except flowers: floristId on an old home opens nothing
+  assert.deepEqual(core.HELD_CATEGORIES.map(([cat]) => cat), Object.keys(core.SERVICE_CATEGORIES).filter((cat) => cat !== 'flowers'));
+  assert.match(src, /async function loadProviderOrders\(providerId\) \{\n\s+const cats = core\.HELD_CATEGORIES;/);
+  assert.match(src, /for \(const \[cat, def\] of core\.HELD_CATEGORIES\) \{\n\s+if \(order\[def\.orderField\] === provider\.id\) return \{ ref, order, role: cat \};/);
 
-test('a home a shop only supplies with the housekeeper\'s standing flowers is not the shop\'s client', () => {
-  const core = require('../lib/haldus-core.js');
-  const home = { providerId: 'c1', floristId: 'shop-1', flowers: { auto: true }, createdBy: 'provider:c1' };
-  assert.equal(core.flowerSupplierOnly(home, 'shop-1'), true);
-  assert.equal(core.flowerSupplierOnly(home, 'c1'), false, 'the housekeeper keeps her home');
-  assert.equal(core.flowerSupplierOnly(home, 'shop-2'), false);
-  assert.equal(core.flowerSupplierOnly(home, ''), false);
-  assert.equal(core.flowerSupplierOnly({ ...home, flowers: { auto: false } }, 'shop-1'), false, 'a tie without standing flowers was made by someone else');
-  assert.equal(core.flowerSupplierOnly({ ...home, createdBy: 'provider:shop-1' }, 'shop-1'), false, 'the shop added this home itself');
-  assert.equal(core.flowerSupplierOnly({ ...home, connectedProviders: { flowers: { providerId: 'shop-1' } } }, 'shop-1'), true, 'whoever tied the shop first, standing flowers make it the housekeeper\'s');
-  assert.equal(core.flowerSupplierOnly({ ...home, createdBy: 'invite:card-1' }, 'shop-1'), true);
-  assert.equal(core.flowerSupplierOnly({ ...home, providerId: null }, 'shop-1'), false, 'the housekeeper left: the shop sees the home and can leave it');
-  assert.equal(core.flowerSupplierOnly({ ...home, handymanId: 'shop-1' }, 'shop-1'), false, 'the same provider also has another role here');
-  assert.equal(core.flowerSupplierOnly({ ...home, providerId: 'shop-1' }, 'shop-1'), false, 'a housekeeper who is her own shop');
-
-  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
-  // The desk: such a home is not in the shop's list and not in its plan's home count; visits and wishes it already holds stay
-  const me = src.slice(src.indexOf("'GET /api/haldus/me': async"), src.indexOf("'POST /api/haldus/customers/flowers'"));
-  assert.match(me, /const clients = ownClients\(orders, provider\.id\);\n\s+const activeHomes = activeHomeCount\(clients\);/);
-  assert.match(me, /const customers = clients\n\s+\.map\(/);
-  assert.match(src, /function ownClients\(orders, providerId\) \{\n\s+return orders\.filter\(\(\{ doc \}\) => !core\.flowerSupplierOnly\(doc\.data\(\), providerId\)\);/);
-  assert.match(src, /async function accessClient\(provider, orderId\) \{\n\s+const acc = await accessOrder\(provider, orderId\);\n\s+return acc && !core\.flowerSupplierOnly\(acc\.order, provider\.id\) \? acc : null;/);
-  assert.match(me, /const orderIds = new Set\(orders\.map\(/);
-  assert.doesNotMatch(src, /activeHomeCount\(await loadProviderOrders\(/, 'every home count goes through ownClients');
-  assert.equal((src.match(/activeHomeCount\(ownClients\(await loadProviderOrders\(provider\.id\), provider\.id\)\)/g) || []).length, 4);
-  // The client card: the endpoints that canManageHome does not already close
-  for (const key of ['customers/update', 'customers/archive', 'visits']) {
-    const at = src.indexOf(`'POST /api/haldus/${key}': async`);
-    assert.ok(at > 0, key);
-    assert.match(src.slice(at, at + 600), /const acc = await accessClient\(provider, /, key);
+  // The daily job only reminds the housekeeper of a bouquet a resident asked for
+  const job = src.slice(src.indexOf('async function sendFlowerOrders()'), src.indexOf('// Provider-facing (ET)'));
+  assert.ok(job.length > 500 && job.length < 4000, 'job not read');
+  assert.match(job, /if \(b\.serviceId !== 'flowers' \|\| b\.flowerReminderSentAt \|\| !b\.orderId\) continue;/);
+  assert.match(job, /cleanerFlowersReminderEmail\(\{ items \}\)/);
+  assert.match(job, /\(core\.FLOWER_REMINDER_DAYS \+ 1\) \* 86400000/);
+  assert.equal((job.match(/sendEmail\(/g) || []).length, 1, 'one mail: the reminder');
+  assert.doesNotMatch(job, /florist|flowerOrder|'cancelled'/);
+  for (const gone of ['floristOrderEmail', 'partnerFlowersPickupEmail', 'flowersOrderedEmail', 'floristCancelEmail', 'flowerSettings', 'flowerReadyBy', 'flowerLabel',
+    'floristIdFor', 'FLOWER_LEAD_DAYS', 'FLOWER_PICKUP', 'ownClients', 'accessClient', 'defaultFloristId', 'flowersOrdered', 'flowers.auto', '/api/haldus/customers/flowers']) {
+    assert.ok(!src.includes(gone), gone);
   }
-  // A shop deleting its account still reaches these homes, so the standing flowers go off with it
-  assert.match(src, /async function deleteDeskAccount\(provider\) \{[\s\S]{0,400}for \(const \{ doc \} of await loadProviderOrders\(provider\.id\)\)/);
+  // The scheduled function keeps its name, so a deploy neither deletes nor creates a job
+  assert.match(src, /sendFlowerOrders: sendFlowerOrdersJob,/);
+
+  // The desk asks for no shops
+  const me = src.slice(src.indexOf("'GET /api/haldus/me': async"), src.indexOf("'POST /api/haldus/customers': async"));
+  assert.ok(me.length > 2000, 'handler not read');
+  assert.doesNotMatch(me, /florist|array-contains/);
+  // The resident: no shop in the answer, no flowers row among the people, and flowers are nobody's to connect or remove
+  const extras = src.slice(src.indexOf("'GET /api/me/extras'"), src.indexOf("'POST /api/me/", src.indexOf("'GET /api/me/extras'")));
+  assert.ok(extras.length > 2000, 'handler not read');
+  assert.doesNotMatch(extras, /florist/);
+  assert.match(extras, /const partners = Object\.entries\(partnerDocs\)\.filter\(\(\[cat, p\]\) => p && cat !== 'flowers'\)\.map\(/);
+  assert.match(extras, /if \(s\.id === 'flowers' && routes\.flowers\) return true;/);
+  for (const key of ['connect', 'disconnect']) {
+    const at = src.indexOf(`'POST /api/me/providers/${key}': async`);
+    assert.ok(at > 0, key);
+    assert.match(src.slice(at, at + 900), /if \(!catDef \|\| category === 'warranty' \|\| category === 'building' \|\| category === 'flowers'\) \{\n\s+return res\.status\(400\)\.json\(\{ error: 'Invalid category' \}\);/, key);
+  }
+  // A shop deleting its account still takes its name off the homes it was tied to, though the tie gives no access
+  assert.match(src, /async function deleteDeskAccount\(provider\) \{[\s\S]{0,600}where\('floristId', '==', provider\.id\)[\s\S]{0,300}core\.providerLeavePatch\(order, provider\.id\)/);
+  // The reminder goes to the home's housekeeper only, never to a shop that still holds an old line
+  assert.match(job, /if \(b\.providerId && b\.providerId !== order\.providerId\) continue;\n\s+const provider = await providerFor\(order\.providerId\);/);
 });

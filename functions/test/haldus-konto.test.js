@@ -866,7 +866,7 @@ test('the notifications offer shows on the three main tabs only, never above a s
 globalThis.detailOpener = null;
 const cardDesk = (extra = {}) => {
   const d = desk({
-    todayStr: '2030-01-01', florists: [], provider: {}, rowKey: () => 'k', range: {}, loads: 0, async loadData() { this.loads++; }, $nextTick() {},
+    todayStr: '2030-01-01', provider: {}, rowKey: () => 'k', range: {}, loads: 0, async loadData() { this.loads++; }, $nextTick() {},
     detail: { open: true, view: '', saving: false, error: 'old', customer: { id: 'o1', name: 'Mari', email: 'mari@example.com', providerNotes: 'võti mati all', contacts: [{ name: 'Jaan', email: 'jaan@example.com', notify: true }], schedule: { frequency: 'weekly', anchorDate: '2030-01-08', time: '09:00', durationMin: 120, price: '65 €' } } },
     ...extra,
   });
@@ -903,7 +903,7 @@ test('back, Escape and a click outside go one step: form screen to card, card to
 
 test('the card\'s forms send what they sent before, say „Salvestatud“ and keep a failure on the form', async () => {
   const sent = [];
-  const good = cardDesk({ async api(path, o) { sent.push([path, JSON.parse(o.body)]); return ok({ created: [], flowers: { auto: false } }); } });
+  const good = cardDesk({ async api(path, o) { sent.push([path, JSON.parse(o.body)]); return ok({ created: [] }); } });
   good.openDetailView('notes'); good.detail.notes = 'uus';
   await deskMethod('saveNotes').call(good);
   good.openDetailView('contacts'); good.detail.contactsForm.push({ _k: 'x', name: '', email: '', notify: true });
@@ -957,44 +957,33 @@ test('every form screen of the card opens from what is saved, switched off where
   globalThis.T = () => ({ shiftDateString: (day, n) => `${day}+${n}` });
   try {
     const d = cardDesk();
-    d.detail.customer.flowers = { auto: true, floristId: 'f9', leadDays: 1, note: 'valged', budget: '25 €' };
     d.openDetailView('contacts'); d.detail.contactsForm[0].name = 'mustand'; d.closeDetailView(); d.openDetailView('contacts');
     assert.equal(d.detail.contactsForm[0].name, 'Jaan', 'contacts draft dropped');
     d.openDetailView('schedule'); d.detail.scheduleForm.time = '15:00'; d.closeDetailView(); d.openDetailView('schedule');
     assert.equal(d.detail.scheduleForm.time, '09:00', 'schedule draft dropped');
     d.openDetailView('away'); d.detail.awayForm.from = '2030-02-01'; d.closeDetailView(); d.openDetailView('away');
     assert.deepEqual(d.detail.awayForm, { from: '', to: '', note: '' }, 'away draft dropped');
-    d.openDetailView('flowers');
-    assert.deepEqual(d.detail.flowersForm, { auto: true, floristId: 'f9', leadDays: 1, note: 'valged', budget: '25 €' }, 'flowers from the saved order');
     delete d.detail.customer.schedule;
     d.openDetailView('schedule');
     assert.deepEqual(d.detail.scheduleForm, { active: false, frequency: 'biweekly', anchorDate: '2030-01-01+7', time: '10:00', durationMin: 180, price: '' }, 'a home without a schedule opens switched off, the defaults wait behind the tick');
-    delete d.detail.customer.flowers;
-    d.openDetailView('flowers');
-    assert.equal(d.detail.flowersForm.auto, false, 'a home without flowers opens unticked: one „Salvesta“ must not start orders to the shop');
     d.openDetailView('rhythm'); d.detail.maintForm.name = 'pooleli rida'; d.closeDetailView(); d.openDetailView('rhythm');
     assert.deepEqual(d.detail.maintForm, { name: '', intervalMonths: 6 }, 'rhythm draft dropped');
   } finally { globalThis.T = realT; }
 });
 
-test('flowers and away send what they sent before; a failed save stays on its form', async () => {
+test('away sends what it sent before; a failed save stays on its form', async () => {
   const focused = [];
   globalThis.document = { getElementById: (id) => ({ focus: () => focused.push(id) }) };
   globalThis.requestAnimationFrame = (f) => f();
   const realConfirm = globalThis.confirm; globalThis.confirm = () => true;
   try {
     const sent = [];
-    const d = cardDesk({ $nextTick(f) { f(); }, async api(path, o) { sent.push([path, JSON.parse(o.body)]); return ok({ flowers: { auto: true }, floristName: 'Lill', cancelled: [], restored: 0 }); } });
-    d.detail.customer.flowers = { auto: true, floristId: 'f9', leadDays: 1, note: 'valged', budget: '25 €' };
-    d.openDetailView('flowers');
-    await deskMethod('saveFlowers').call(d);
-    assert.equal(d.detail.view, '', 'a saved flowers form goes back to the card');
+    const d = cardDesk({ $nextTick(f) { f(); }, async api(path, o) { sent.push([path, JSON.parse(o.body)]); return ok({ cancelled: [], restored: 0 }); } });
     d.openDetailView('away'); Object.assign(d.detail.awayForm, { from: '2030-02-01', note: 'reis' });
     await deskMethod('addCustomerAway').call(d);
     focused.length = 0;
     await deskMethod('removeCustomerAway').call(d, { id: 'p1' });
     assert.deepEqual(sent, [
-      ['/api/haldus/customers/flowers', { orderId: 'o1', auto: true, floristId: 'f9', leadDays: 1, note: 'valged', budget: '25 €' }],
       ['/api/haldus/customers/away', { orderId: 'o1', from: '2030-02-01', to: '2030-02-01', note: 'reis' }],
       ['/api/haldus/customers/away/remove', { orderId: 'o1', periodId: 'p1' }],
     ], 'bodies');
@@ -1002,9 +991,8 @@ test('flowers and away send what they sent before; a failed save stays on its fo
     d.detailBack(); d.openDetailView('contacts');
     await deskMethod('saveContacts').call(d);
     assert.equal(d.detail.view, '', 'a saved contacts form goes back to the card');
-    for (const save of ['saveContacts', 'saveSchedule', 'saveFlowers']) {
+    for (const save of ['saveContacts', 'saveSchedule']) {
       const lost = cardDesk({ async api() { throw new TypeError('Load failed'); } });
-      lost.detail.customer.flowers = { auto: true, floristId: 'f9' };
       lost.openDetailView(save.slice(4).toLowerCase());
       await deskMethod(save).call(lost);
       assert.deepEqual([lost.detail.error, lost.detail.view, lost.toasts], [T.netFail.et, save.slice(4).toLowerCase(), []], '' + save);
@@ -1040,15 +1028,6 @@ test('the card writes its dates long and its row lines from the saved home', asy
     assert.equal(d.awayLine({}), T.noAway.et);
     assert.equal(d.contactsLine({ email: 'mari@example.com', contacts: [{ name: 'Jaan', email: 'j@example.com' }, { name: 'Mati', notify: false }, { email: 'a@example.com' }] }), 'mari@example.com, Jaan, a@example.com', 'contactsLine');
     assert.equal(d.rhythmLine({ maintenance: [{ name: 'Filtrid' }, { name: 'Aknad' }] }), 'Filtrid, Aknad', 'rhythmLine');
-    d.florists = [{ id: 'f', name: 'Lill' }]; d.provider = {}; d.flowersLabel = deskMethod('flowersLabel');
-    assert.equal(d.flowersLabel({ flowers: { auto: true, floristId: 'f', leadDays: 1 } }), 'Jah · Lill · tellimus 1 päev enne visiiti · sa tood lilled kaasa');
-    assert.equal(d.flowersLabel({ flowers: { auto: true, floristId: 'f', budget: '35 €' } }), 'Jah · Lill · 35 € · tellimus 2 päeva enne visiiti · sa tood lilled kaasa');
-    // The row names the shop the order goes to, never the housekeeper's default one in its place
-    d.provider = { defaultFloristId: 'f' };
-    assert.equal(d.flowersLabel({ flowers: { auto: true, floristId: 'closed' } }), 'Jah · lillepood · tellimus 2 päeva enne visiiti · sa tood lilled kaasa');
-    d.provider = {};
-    // A new client's flowers go to her own shop or the only one there is, never to an arbitrary one from the shared list
-    assert.ok(html.includes("const floristId = (this.provider && this.provider.defaultFloristId) || (this.florists.length === 1 ? this.florists[0].id : '');"));
     assert.equal(d.schedulePreview({ active: true, frequency: 'weekly', anchorDate: '2026-12-10', time: '09:00' }), 'Igal neljapäeval kell 09:00, esimene visiit 10. detsember. Ajad tekivad 45 päeva ette.', 'schedulePreview');
   } finally { globalThis.T = realT; delete globalThis.WEEKDAYS; }
 });
@@ -1057,7 +1036,7 @@ test('each row opens its own screen, and each screen has its own title, back lin
   const at = html.indexOf('x-show="detail.open"');
   const card = html.slice(at, html.indexOf('CONFIRM REQUEST FORM', at));
   assert.match(html.slice(at, at + 400), /@click\.self="detailBack\(\)"/, 'a click outside goes one step');
-  for (const view of ['schedule', 'flowers', 'rhythm', 'away', 'contacts', 'notes']) {
+  for (const view of ['schedule', 'rhythm', 'away', 'contacts', 'notes']) {
     assert.match(card, new RegExp(`id="detail-row-${view}"[^>]* @click="openDetailView\\('${view}'\\)"`), '' + view + ' row opens its own view');
     const from = card.indexOf(`x-show="detail.view === '${view}'"`);
     const next = card.indexOf('x-show="detail.view ===', from + 1);
@@ -1066,7 +1045,7 @@ test('each row opens its own screen, and each screen has its own title, back lin
     assert.ok(screen.includes('class="p-back" @click="closeDetailView()" :disabled="detail.saving"'), '' + view + ' back link waits for a save');
     assert.ok(screen.includes('x-text="detail.error" role="alert"'), '' + view + ' shows the failure');
   }
-  const SAVES = { schedule: 'saveSchedule', flowers: 'saveFlowers', away: 'addCustomerAway', contacts: 'saveContacts', notes: 'saveNotes' };
+  const SAVES = { schedule: 'saveSchedule', away: 'addCustomerAway', contacts: 'saveContacts', notes: 'saveNotes' };
   for (const [view, save] of Object.entries(SAVES)) {
     const from = card.indexOf(`x-show="detail.view === '${view}'"`);
     const next = card.indexOf('x-show="detail.view ===', from + 1);
@@ -1082,7 +1061,7 @@ test('a save shows on the card at once and frees it while the list reloads', asy
   const d = cardDesk({
     // A reload that never answers: no save may wait for it
     loadData() { this.loads++; return new Promise(() => {}); },
-    async api(path, o) { const b = JSON.parse(o.body); return ok({ customer: { contacts: b.contacts || [{ name: 'Jaan', email: 'jaan@example.com', notify: true }], providerNotes: 'providerNotes' in b ? b.providerNotes : 'võti mati all' }, schedule: { active: true, frequency: 'weekly', anchorDate: '2030-01-08', time: '15:00', durationMin: 120 }, flowers: { auto: true, leadDays: 2, floristId: 'f9' } }); },
+    async api(path, o) { const b = JSON.parse(o.body); return ok({ customer: { contacts: b.contacts || [{ name: 'Jaan', email: 'jaan@example.com', notify: true }], providerNotes: 'providerNotes' in b ? b.providerNotes : 'võti mati all' }, schedule: { active: true, frequency: 'weekly', anchorDate: '2030-01-08', time: '15:00', durationMin: 120 } }); },
   });
   d.openDetailView('notes'); d.detail.notes = 'uus';
   await deskMethod('saveNotes').call(d);
@@ -1095,36 +1074,24 @@ test('a save shows on the card at once and frees it while the list reloads', asy
   d.openDetailView('schedule'); d.detail.scheduleForm.time = '15:00';
   await deskMethod('saveSchedule').call(d);
   assert.equal(d.detail.customer.schedule.time, '15:00');
-  d.openDetailView('flowers'); Object.assign(d.detail.flowersForm, { auto: true, floristId: 'f9', budget: '25 €' });
-  await deskMethod('saveFlowers').call(d);
-  assert.deepEqual([d.detail.customer.flowers.auto, d.detail.customer.flowers.budget], [true, '25 €']);
-  assert.deepEqual([d.detail.saving, d.loads], [false, 4], 'a save ends before its reload does, so its `finally` cannot free a later save');
+  assert.deepEqual([d.detail.saving, d.loads], [false, 3], 'a save ends before its reload does, so its `finally` cannot free a later save');
 });
 
-test('an untouched form of a home without a schedule or flowers posts nothing', async () => {
+test('an untouched form of a home without a schedule posts nothing', async () => {
   const sent = [];
-  const d = cardDesk({ async api(path) { sent.push(path); return ok({ flowers: { auto: false } }); } });
+  const d = cardDesk({ async api(path) { sent.push(path); return ok({}); } });
   delete d.detail.customer.schedule;
   const realT = globalThis.T;
   globalThis.T = () => ({ shiftDateString: (day) => day });
   try { d.openDetailView('schedule'); } finally { globalThis.T = realT; }
   await deskMethod('saveSchedule').call(d);
-  d.openDetailView('flowers');
-  await deskMethod('saveFlowers').call(d);
   // Off stays off, and an empty schedule's toast would speak of a mail
   assert.deepEqual([sent, d.toasts, d.detail.view, d.detail.saving], [[], [], '', false]);
-  // A shop the resident or the operator tied to a home without standing flowers is not this form's to cut
-  d.detail.customer.flowers = { auto: false, floristId: 'f9' };
-  d.openDetailView('flowers');
-  await deskMethod('saveFlowers').call(d);
-  assert.deepEqual([sent, d.toasts, d.detail.customer.flowers.floristId], [[], [], 'f9']);
   // Switching off what is on is still a save
-  d.detail.customer.flowers = { auto: true, floristId: 'f9' }; d.detail.customer.schedule = { active: true, frequency: 'weekly', anchorDate: '2030-01-08', time: '09:00', durationMin: 120 };
-  d.openDetailView('flowers'); d.detail.flowersForm.auto = false;
-  await deskMethod('saveFlowers').call(d);
+  d.detail.customer.schedule = { active: true, frequency: 'weekly', anchorDate: '2030-01-08', time: '09:00', durationMin: 120 };
   d.openDetailView('schedule'); d.detail.scheduleForm.active = false;
   await deskMethod('saveSchedule').call(d);
-  assert.deepEqual(sent, ['/api/haldus/customers/flowers', '/api/haldus/schedule']);
+  assert.deepEqual(sent, ['/api/haldus/schedule']);
 });
 
 test('a visit on the calendar day and the client card is a row in the one look, with its links under the name', () => {
@@ -1139,19 +1106,39 @@ test('a visit on the calendar day and the client card is a row in the one look, 
   }
   const d = desk({ isCleaningProvider: true, bookings: [], addressFor: (b) => b.address || '', todayTasks: () => [] });
   for (const name of ['visitRowMeta', 'visitRowSide', 'visitIsLive', 'visitIsPast', 'visitJobLine', 'streetTitle']) d[name] = deskMethod(name);
-  const ahead = { status: 'scheduled', scheduledAt: '2999-01-05T08:00:00.000Z', endTime: '2999-01-05T11:00:00.000Z', customerName: 'Anna Tamm', address: 'Pirita tee 12, Tallinn', flowersOrdered: true };
-  assert.equal(d.visitRowMeta(ahead, false), 'Anna Tamm · koristus · lilled');
-  assert.equal(d.visitRowMeta(ahead, true), 'Koristus · lilled', 'the client card already names the home');
-  assert.equal(d.visitRowMeta({ ...ahead, address: '', flowersOrdered: false }, false), 'Koristus', 'a home without an address is named once');
+  const ahead = { status: 'scheduled', scheduledAt: '2999-01-05T08:00:00.000Z', endTime: '2999-01-05T11:00:00.000Z', customerName: 'Anna Tamm', address: 'Pirita tee 12, Tallinn' };
+  assert.equal(d.visitRowMeta(ahead, false), 'Anna Tamm · koristus');
+  assert.equal(d.visitRowMeta(ahead, true), 'Koristus', 'the client card already names the home');
+  assert.equal(d.visitRowMeta({ ...ahead, address: '' }, false), 'Koristus', 'a home without an address is named once');
   // A flower visit of its own: visitJobLine leaves flowers to „Võta kaasa“, so the row would have no name
   d.bookings = [{ serviceId: 'flowers', serviceName: 'Lilled' }];
-  const bouquet = { ...ahead, kind: 'extra', serviceId: 'flowers', serviceName: 'Lilled', flowersOrdered: false, price: '25 €' };
+  const bouquet = { ...ahead, kind: 'extra', serviceId: 'flowers', serviceName: 'Lilled', price: '25 €' };
   assert.deepEqual([d.visitRowMeta(bouquet, false), d.visitRowMeta(bouquet, true)], ['Anna Tamm · lilled', 'Lilled']);
   d.bookings = [];
   assert.deepEqual([d.visitRowSide(ahead), d.visitIsLive(ahead), d.visitIsPast(ahead)], ['', true, false]);
   const gone = { ...ahead, scheduledAt: '2020-01-05T08:00:00.000Z', endTime: '2020-01-05T11:00:00.000Z', price: '47 €' };
   assert.deepEqual([d.visitRowSide(gone), d.visitIsPast(gone)], ['Märkimata · 47 €', true]);
   assert.deepEqual([d.visitRowSide({ ...gone, status: 'completed' }), d.visitIsLive({ ...gone, status: 'completed' })], ['Tehtud · 47 €', false]);
+});
+
+// docs/plaanid/2026-12-08-lilled-ilma-poeta.md: flowers are a wish, never a setting of the home
+test('„Võta kaasa: lilled“ shows on the day the client asked for a bouquet, and never from a home\'s old flower setting', () => {
+  const visit = { id: 'v1', orderId: 'o1', status: 'scheduled', scheduledAt: '2030-01-08T08:00:00.000Z' };
+  const wish = { id: 'f1', orderId: 'o1', status: 'scheduled', serviceId: 'flowers', price: '25 €', scheduledAt: '2030-01-08T08:00:00.000Z' };
+  const d = desk({
+    isCleaningProvider: true, bookings: [visit, wish],
+    customers: [{ id: 'o1', homeProfile: { flowerPreference: 'valged' }, flowers: { auto: true, floristId: 'f9' } }],
+    dateOf: (iso) => String(iso).slice(0, 10),
+  });
+  for (const name of ['bringLine', 'customerOf']) d[name] = deskMethod(name);
+  assert.equal(d.bringLine(visit), 'Võta kaasa: lilled · 25 € · valged', 'the wish, its amount and the home\'s preference');
+  d.bookings = [visit, { ...wish, scheduledAt: '2030-01-15T08:00:00.000Z' }];
+  assert.equal(d.bringLine(visit), '', 'a wish for another day says nothing today');
+  d.bookings = [visit, { ...wish, status: 'cancelled' }];
+  assert.equal(d.bringLine(visit), '', 'a cancelled wish says nothing');
+  d.bookings = [visit];
+  assert.equal(d.bringLine(visit), '', 'flowers.auto and floristId left on an old home bring no line');
+  assert.ok(!/flowersOrdered|flowersForm|saveFlowers|flowersLabel|this\.florists|detail-row-flowers|customers\/flowers/.test(html), 'the desk has no flowers form, shop list or shop order mark');
 });
 
 test('the month row gives the sum and its invoice link at most half the row, so a Russian label wraps and the name stays', () => {
@@ -1222,7 +1209,7 @@ test('the client card is a sub-screen in the shared classes, with one row per pa
   const at = html.indexOf('x-show="detail.open"');
   const card = html.slice(at, html.indexOf('CONFIRM REQUEST FORM', at));
   assert.doesNotMatch(card, /h-label|h-input|h-select|h-link|h-chip|p-btn|text-red-|bg-red-|fmtDateShort/);
-  for (const view of ['schedule', 'flowers', 'rhythm', 'away', 'contacts', 'notes']) {
+  for (const view of ['schedule', 'rhythm', 'away', 'contacts', 'notes']) {
     assert.ok(card.includes(`id="detail-row-${view}"`) && card.includes(`@click="openDetailView('${view}')"`), view + ' row');
     assert.ok(card.includes(`x-show="detail.view === '${view}'"`) && card.includes(`id="detail-view-${view}" tabindex="-1"`), view + ' screen');
   }

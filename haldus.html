@@ -1096,10 +1096,6 @@
                                 <span class="min-w-0"><span class="p-row-name" x-text="t('scheduleTitle')"></span><span class="p-row-meta" x-show="scheduleLabel(detail.customer?.schedule)" x-text="scheduleLabel(detail.customer?.schedule)"></span></span>
                                 <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
                             </button>
-                            <button type="button" class="p-row" id="detail-row-flowers" x-show="detail.customer?.role === 'cleaning' && detail.customer?.status === 'paid'" @click="openDetailView('flowers')">
-                                <span class="min-w-0"><span class="p-row-name" x-text="t('flowersTitle')"></span><span class="p-row-meta" x-show="flowersLabel(detail.customer)" x-text="flowersLabel(detail.customer)"></span></span>
-                                <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
-                            </button>
                             <button type="button" class="p-row" id="detail-row-rhythm" x-show="detail.customer?.canEditHome && detail.customer?.status === 'paid'" @click="openDetailView('rhythm')">
                                 <span class="min-w-0"><span class="p-row-name" x-text="t('rhythmTitle')"></span><span class="p-row-meta" x-show="rhythmLine(detail.customer)" x-text="rhythmLine(detail.customer)"></span></span>
                                 <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
@@ -1198,28 +1194,6 @@
                         </div>
                         <p x-show="detail.error" x-cloak class="text-sm text-err mt-4" x-text="detail.error" role="alert"></p>
                         <button type="button" @click="saveSchedule()" :disabled="detail.saving" class="p-go is-wide mt-6" x-text="detail.saving ? t('savingProfile') : t('save')"></button>
-                    </div>
-
-                    <!-- Flowers: part of my service for this home -->
-                    <div x-show="detail.view === 'flowers'" x-cloak>
-                        <button type="button" class="p-back" @click="closeDetailView()" :disabled="detail.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="detail.customer?.name"></span></button>
-                        <h3 class="p-sub-title" id="detail-view-flowers" tabindex="-1" x-text="t('flowersTitle')"></h3>
-                        <label class="flex items-start gap-2 mt-5 min-h-11"><input type="checkbox" class="accent-black w-5 h-5 mt-0.5 shrink-0" x-model="detail.flowersForm.auto"> <span x-text="t('flowersAuto')"></span></label>
-                        <div x-show="detail.flowersForm.auto" class="grid sm:grid-cols-2 gap-x-4 gap-y-5 mt-4">
-                            <div><label class="eyebrow" for="fl-shop" x-text="t('florist')"></label>
-                                <select id="fl-shop" x-model="detail.flowersForm.floristId" class="p-field">
-                                    <option value="" x-text="t('pickOne')"></option>
-                                    <template x-for="f in florists" :key="f.id"><option :value="f.id" x-text="f.businessName || f.name"></option></template>
-                                </select>
-                            </div>
-                            <div><label class="eyebrow" for="fl-lead" x-text="t('flowersOrderWhen')"></label>
-                                <select id="fl-lead" x-model.number="detail.flowersForm.leadDays" class="p-field"><option :value="1" x-text="t('daysBefore1')"></option><option :value="2" x-text="t('daysBefore', { n: 2 })"></option></select>
-                            </div>
-                            <div><label class="eyebrow" for="fl-budget" x-text="t('bouquetLabel')"></label><input id="fl-budget" type="text" x-model="detail.flowersForm.budget" :placeholder="t('bouquetPh')" class="p-field"></div>
-                            <div><label class="eyebrow" for="fl-note" x-text="t('floristNote')"></label><input id="fl-note" type="text" x-model="detail.flowersForm.note" :placeholder="t('floristNotePh')" class="p-field"></div>
-                        </div>
-                        <p x-show="detail.error" x-cloak class="text-sm text-err mt-4" x-text="detail.error" role="alert"></p>
-                        <button type="button" @click="saveFlowers()" :disabled="detail.saving" class="p-go is-wide mt-6" x-text="detail.saving ? t('savingProfile') : t('save')"></button>
                     </div>
 
                     <!-- Kodu rütm: what I do at this home as part of my service, and what the household does itself -->
@@ -1579,7 +1553,6 @@
             holidaySkip: { et: 'See päev on riigipüha. Esimene visiit liigub järgmisele korrale.', en: 'That day is a public holiday. The first visit moves to the next one.' },
             whatLabel: { et: 'Lisaks koristusele', en: 'Besides the clean' },
             whatLead: { et: 'Märgi, mida sa selles kodus veel teed. Tavakoristus on juba graafikus.', en: 'Mark what else you do at this home. The regular clean is already on the schedule.' },
-            svcFlowers: { et: 'Lilled', en: 'Flowers' },
             svcWindows: { et: 'Aknad', en: 'Windows' },
             svcDeep: { et: 'Süvapuhastus', en: 'Deep clean' },
             svcLinens: { et: 'Voodipesu', en: 'Linens' },
@@ -1640,22 +1613,6 @@
             scheduleSavedN: { et: 'Graafik on salvestatud: {created} uut aega{removed}. Klient sai teate.', en: 'The schedule is saved: {created} new times{removed}. The client was notified.' },
             scheduleSavedQuiet: { et: 'Graafik on salvestatud: {created} uut aega{removed}.', en: 'The schedule is saved: {created} new times{removed}.' },
             scheduleRemovedN: { et: ', {n} eemaldatud', en: ', {n} removed' },
-            flowersTitle: { et: 'Lilled igal visiidil', en: 'Flowers at every visit' },
-            flowersAuto: { et: 'Tellin igaks visiidiks värsked lilled ja toon lilled kaasa', en: 'I order fresh flowers for every visit and bring the flowers along' },
-            florist: { et: 'Lillepood', en: 'Flower shop' },
-            pickOne: { et: 'Vali', en: 'Choose' },
-            flowersOrderWhen: { et: 'Tellimus läheb poodi', en: 'The order goes to the shop' },
-            daysBefore1: { et: '1 päev enne visiiti', en: '1 day before the visit' },
-            daysBefore: { et: '{n} päeva enne visiiti', en: '{n} days before the visit' },
-            bouquetLabel: { et: 'Kimp', en: 'Bouquet' },
-            bouquetPh: { et: 'Keskmine, umbes 35 €', en: 'Medium, about 35 €' },
-            floristNote: { et: 'Märkus poele', en: 'Note for the shop' },
-            floristNotePh: { et: 'Vaas on 30 cm', en: 'The vase is 30 cm' },
-            flowersNo: { et: 'Lilled ei kuulu teenusesse. Klient saab lilli soovida ühe korra kaupa.', en: 'Flowers are not part of the service. The client can ask for flowers one visit at a time.' },
-            flowersYes: { et: 'Jah · {shop}{budget} · tellimus {when} · sa tood lilled kaasa', en: 'Yes · {shop}{budget} · ordered {when} · you bring the flowers' },
-            floristWord: { et: 'lillepood', en: 'flower shop' },
-            flowersOn: { et: 'Lilled on igal visiidil kaasas. Pood: {shop}.', en: 'Flowers come with every visit. Shop: {shop}.' },
-            flowersOff: { et: 'Lilled on välja lülitatud.', en: 'Flowers are turned off.' },
             rhythmTitle: { et: 'Kodu rütm', en: 'Home rhythm' },
             addRow: { et: 'Lisa', en: 'Add' },
             add: { et: 'Lisa', en: 'Add' },
@@ -1918,7 +1875,7 @@
             signupCodeMode: false, signupCode: '', langOpen: false,
             globalError: '', toast: '', refreshing: false,
 
-            provider: null, customers: [], bookings: [], requests: [], invoice: { months: [] }, catalogue: [], florists: [], maintenanceCatalogue: [],
+            provider: null, customers: [], bookings: [], requests: [], invoice: { months: [] }, catalogue: [], maintenanceCatalogue: [],
             colleagueUrl: '', colleagues: [],
             billing: { plan: 'free', planName: 'Tasuta', homes: 0, limit: 3, plans: [], hasSubscription: false, cancelAtPeriodEnd: false, periodEnd: null, status: null }, billingBusy: '', billingError: '', invoices: [], inviteCards: [],
             earnedCents: null,
@@ -1983,7 +1940,7 @@
             // `form` starts with the real shape so Alpine never evaluates customerModal.form.* against null on load
             customerModal: { open: false, moreOpen: false, saving: false, error: '', existingWarning: '', upgrade: false, done: null, form: { name: '', email: '', phone: '', address: '', size: 'medium', frequency: 'biweekly', weekday: 2, time: '10:00', price: '', services: [], showContact2: false, contact2: { name: '', email: '' }, force: false } },
             msgModal: { open: false, title: '', subtitle: '', hint: '', placeholder: '', button: '', dismiss: '', busy: '', required: true, text: '', error: '', saving: false, submit() {} },
-            detail: { open: false, view: '', customer: null, inviteUrl: '', sendingLink: false, scheduleForm: {}, contactsForm: [], notes: '', saving: false, busy: '', error: '', awayForm: { from: '', to: '', note: '' }, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintForm: { name: '', intervalMonths: 6 } },
+            detail: { open: false, view: '', customer: null, inviteUrl: '', sendingLink: false, scheduleForm: {}, contactsForm: [], notes: '', saving: false, busy: '', error: '', awayForm: { from: '', to: '', note: '' }, maintForm: { name: '', intervalMonths: 6 } },
             propose: { request: null, date: '', time: '', message: '', force: false, conflicts: [], error: '', saving: false },
             proposeClocks: ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'],
             confirmModal: { open: false, request: null, date: '', time: '10:00', durationMin: 60, price: '', message: '', force: false, conflicts: [], error: '', saving: false },
@@ -2051,7 +2008,7 @@
                     if (res.status === 401) { this.logout(); return; }
                     if (!res.ok) throw new Error('load failed');
                     const d = await res.json();
-                    this.provider = d.provider; this.customers = d.customers; this.bookings = d.bookings; this.requests = d.requests; this.invoice = d.invoice || { months: [] }; this.catalogue = d.catalogue; this.florists = d.florists || []; this.maintenanceCatalogue = d.maintenanceCatalogue || []; this.maintenanceIntervals = d.maintenanceIntervals || this.maintenanceIntervals;
+                    this.provider = d.provider; this.customers = d.customers; this.bookings = d.bookings; this.requests = d.requests; this.invoice = d.invoice || { months: [] }; this.catalogue = d.catalogue; this.maintenanceCatalogue = d.maintenanceCatalogue || []; this.maintenanceIntervals = d.maintenanceIntervals || this.maintenanceIntervals;
                     if (d.billing) this.billing = d.billing;
                     this.inviteCards = d.inviteCards || [];
                     this.colleagueUrl = d.colleagueUrl || '';
@@ -2511,7 +2468,7 @@
             visitRowMeta(b, own) {
                 const job = this.visitJobLine(b);
                 // A flower visit has no job line of its own (visitJobLine keeps flowers for „Võta kaasa“), so the row names it here
-                const flowers = b.flowersOrdered || b.serviceId === 'flowers' ? this.t('cardFlowers') : '';
+                const flowers = b.serviceId === 'flowers' ? this.t('cardFlowers') : '';
                 const who = own || b.customerName === this.streetTitle(b) ? '' : b.customerName;
                 const parts = [who, job, flowers].filter(Boolean);
                 return parts.map((p, i) => (i ? p.charAt(0).toLocaleLowerCase() + p.slice(1) : p)).join(' · ');
@@ -2918,8 +2875,9 @@
             bringLine(b) {
                 if (!this.isCleaningProvider) return '';
                 const c = this.customerOf(b);
-                const extraFlowers = this.bookings.some((o) => o.orderId === b.orderId && o.status !== 'cancelled' && this.dateOf(o.scheduledAt) === this.dateOf(b.scheduledAt) && (o.serviceId === 'flowers' || o.flowersOrdered));
-                if (!b.flowersOrdered && !c?.flowers?.auto && !extraFlowers) return '';
+                // Only a bouquet the client asked for on this day; there are no standing flowers
+                const extraFlowers = this.bookings.some((o) => o.orderId === b.orderId && o.status !== 'cancelled' && this.dateOf(o.scheduledAt) === this.dateOf(b.scheduledAt) && o.serviceId === 'flowers');
+                if (!extraFlowers) return '';
                 const pref = c?.homeProfile?.flowerPreference;
                 // The amount the client chose for this day's bouquet, so she knows what to spend
                 const priced = this.bookings.find((o) => o.orderId === b.orderId && o.status !== 'cancelled' && o.serviceId === 'flowers' && o.price && this.dateOf(o.scheduledAt) === this.dateOf(b.scheduledAt));
@@ -2995,9 +2953,7 @@
                     ['hood-filter', 'svcHood'], ['dishwasher-filter', 'svcDish'], ['washer-service', 'svcWasher'],
                 ];
                 const have = new Set((this.maintenanceCatalogue || []).filter((m) => m.byProvider).map((m) => m.id));
-                const rows = picks.filter(([id]) => have.has(id)).map(([id, key]) => ({ id, label: this.t(key) }));
-                if (this.florists.length) rows.unshift({ id: 'flowers', label: this.t('svcFlowers') });
-                return rows;
+                return picks.filter(([id]) => have.has(id)).map(([id, key]) => ({ id, label: this.t(key) }));
             },
             durationForSize(size) { return { small: 120, medium: 180, large: 240 }[size] || 180; },
             nextWeekday(weekday) {
@@ -3113,17 +3069,9 @@
                         for (const id of f.services) {
                             let ok = false;
                             try {
-                                if (id === 'flowers') {
-                                    // Her own shop, or the only one there is; never an arbitrary one from the shared list
-                                    const floristId = (this.provider && this.provider.defaultFloristId) || (this.florists.length === 1 ? this.florists[0].id : '');
-                                    if (!floristId) { missed = true; continue; }
-                                    const fr = await this.api('/api/haldus/customers/flowers', { method: 'POST', body: JSON.stringify({ orderId, auto: true, floristId, leadDays: 2 }) });
-                                    ok = fr.ok;
-                                } else {
-                                    const startsAt = this.addMonthsStr(anchor, this.intervalOf(id));
-                                    const mr = await this.api('/api/haldus/customers/maintenance', { method: 'POST', body: JSON.stringify({ orderId, action: 'add', catalogId: id, startsAt }) });
-                                    ok = mr.ok;
-                                }
+                                const startsAt = this.addMonthsStr(anchor, this.intervalOf(id));
+                                const mr = await this.api('/api/haldus/customers/maintenance', { method: 'POST', body: JSON.stringify({ orderId, action: 'add', catalogId: id, startsAt }) });
+                                ok = mr.ok;
                             } catch (err) { ok = false; }
                             if (!ok) missed = true;
                         }
@@ -3146,7 +3094,7 @@
             },
             openCustomerDetail(c) {
                 detailOpener = document.activeElement;
-                this.detail = { open: true, view: '', customer: c, inviteUrl: '', scheduleForm: {}, contactsForm: [], notes: c.providerNotes || '', saving: false, busy: '', error: '', awayForm: { from: '', to: '', note: '' }, flowersForm: { auto: false, floristId: '', leadDays: 2, note: '', budget: '' }, maintForm: { name: '', intervalMonths: 6 } };
+                this.detail = { open: true, view: '', customer: c, inviteUrl: '', scheduleForm: {}, contactsForm: [], notes: c.providerNotes || '', saving: false, busy: '', error: '', awayForm: { from: '', to: '', note: '' }, maintForm: { name: '', intervalMonths: 6 } };
                 this.focusShown('detail-title');
             },
             /** A part of the client card opens as its own form screen, always from what is saved: a draft left behind is dropped */
@@ -3159,8 +3107,6 @@
                         ? { active: true, frequency: s.frequency, anchorDate: s.anchorDate, time: s.time, durationMin: s.durationMin, price: s.price || '' }
                         : { active: false, frequency: 'biweekly', anchorDate: T().shiftDateString(this.todayStr, 7), time: '10:00', durationMin: 180, price: '' };
                 }
-                // Saving a ticked box starts the orders to the shop, so the box is ticked only where it already is
-                if (view === 'flowers') d.flowersForm = { auto: c?.flowers?.auto === true, floristId: c?.flowers?.floristId || this.provider?.defaultFloristId || (this.florists.length === 1 ? this.florists[0].id : ''), leadDays: c?.flowers?.leadDays || 2, note: c?.flowers?.note || '', budget: c?.flowers?.budget || '' };
                 if (view === 'rhythm') d.maintForm = { name: '', intervalMonths: 6 };
                 if (view === 'away') d.awayForm = { from: '', to: '', note: '' };
                 if (view === 'contacts') d.contactsForm = JSON.parse(JSON.stringify(c.contacts || [])).map((ct) => ({ _k: this.rowKey(), ...ct }));
@@ -3252,11 +3198,6 @@
                     // Not awaited: this save ends before the next press, so its `finally` cannot free a later save
                     this.loadData(this.range.from, this.range.to);
                 } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
-            },
-            flowersLabel(c) {
-                if (!c?.flowers?.auto) return this.t('flowersNo');
-                const f = this.florists.find((x) => x.id === c.flowers.floristId);
-                return this.t('flowersYes', { shop: f ? (f.businessName || f.name) : this.t('floristWord'), budget: c.flowers.budget ? ' · ' + c.flowers.budget : '', when: (c.flowers.leadDays || 2) === 1 ? this.t('daysBefore1') : this.t('daysBefore', { n: c.flowers.leadDays || 2 }) });
             },
             // ---------- konto: pakett ja arved ----------
             async choosePlan(p) {
@@ -3561,20 +3502,6 @@
                     const idx = this.customers.findIndex((c) => c.id === d.customer.id); if (idx >= 0) this.customers[idx] = d.customer;
                     if (body.action === 'done') this.showToast(r.notified ? this.t('rhythmDoneNotified') : this.t('rhythmDone'));
                 } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; d.busy = ''; }
-            },
-            async saveFlowers() {
-                const d = this.detail; if (d.saving) return;
-                // Off stays off: there is nothing to save, and a shop someone else tied to the home is not this form's to cut
-                if (!d.flowersForm.auto && !d.customer.flowers?.auto) return this.leaveDetailView();
-                d.saving = true; d.error = '';
-                try {
-                    const res = await this.api('/api/haldus/customers/flowers', { method: 'POST', body: JSON.stringify({ orderId: d.customer.id, ...d.flowersForm }) });
-                    const r = await this.okJson(res);
-                    d.customer.flowers = { ...d.flowersForm, ...r.flowers };
-                    this.leaveDetailView();
-                    this.showToast(r.flowers.auto ? this.t('flowersOn', { shop: r.floristName || this.t('floristWord') }) : this.t('flowersOff'));
-                    this.loadData(this.range.from, this.range.to);
-                } catch (e) { d.error = this.caughtText(e); } finally { d.saving = false; }
             },
             async saveContacts() {
                 const d = this.detail; if (d.saving) return; d.saving = true; d.error = '';

@@ -900,104 +900,9 @@ module.exports = function createHaldus(deps) {
   }
 
   // ============================================================
-  // Flowers: the order goes to the florist automatically before each cleaning visit.
-  // Billing stays between the customer and the shop (monthly invoice or whatever they agreed).
+  // Flowers: a resident asks for a bouquet with a visit and the cleaner buys and brings it.
+  // There are no flower shops in the system (docs/plaanid/2026-12-08-lilled-ilma-poeta.md).
   // ============================================================
-  // Three days ahead was too early for a bouquet (Marko, Nov 2026); an old 3 falls back to the default 2
-  const FLOWER_LEAD_DAYS = [1, 2];
-  const FLOWER_PICKUP = {
-    partner: { et: 'Koduhoidja toob kimbu kaasa', en: 'The housekeeper brings the bouquet along', ru: 'Специалист по дому принесёт букет с собой' },
-    customer: { et: 'Tellija võtab kimbu ise poest', en: 'The customer collects the bouquet from the shop', ru: 'Заказчик забирает букет в магазине сам' },
-    delivery: { et: 'Pood toob kimbu koju enne visiiti', en: 'The shop delivers the bouquet before the visit', ru: 'Магазин привезёт букет домой до визита' },
-  };
-
-  function flowerSettings(order, florist) {
-    const f = order?.flowers || {};
-    return {
-      auto: core.standingFlowers(order),
-      leadDays: FLOWER_LEAD_DAYS.includes(f.leadDays) ? f.leadDays : 2,
-      pickup: FLOWER_PICKUP[f.pickup] ? f.pickup : 'partner',
-      note: f.note || '',
-      budget: f.budget || '',
-      preference: order?.homeProfile?.flowerPreference || '',
-      floristName: florist?.name || null,
-      floristBusiness: florist?.businessName || '',
-      providerName: order?.providerName || null,
-    };
-  }
-
-  /**
-   * When the shop must have the bouquet ready. The partner picks it up on the way to the visit,
-   * so an afternoon visit → ready that morning; a morning visit → ready the evening before.
-   */
-  function flowerReadyBy(start) {
-    const hour = Number(formatTime(start).slice(0, 2));
-    if (hour >= 12) return `${formatWhen(start, 'et')} hommikul`;
-    const prev = new Date(start.getTime() - 86400000);
-    return `${formatWhen(prev, 'et')} õhtul`;
-  }
-
-  /** What goes on the tag so three bouquets on the same counter don't all read "Cristelle" */
-  function flowerLabel(order, provider) {
-    const who = primaryName(order) || primaryEmail(order);
-    const tag = provider ? (provider.contactName || provider.name || '') : '';
-    return tag ? `${who} · ${tag}` : who;
-  }
-
-  /**
-   * To the shop: one e-mail per shop per run, listing every bouquet with its own tag, ready-by time,
-   * preference, size and who collects it. Reply-to is the partner when they collect, else the customer.
-   * items: [{ order, booking, provider, settings }]
-   */
-  function floristOrderEmail({ florist, items }) {
-    const many = items.length > 1;
-    const dates = [...new Set(items.map((i) => tallinnDateStr(toDate(i.booking.scheduledAt))))].sort();
-    const rows = items.map(({ order, booking, provider, settings }) => {
-      const start = toDate(booking.scheduledAt);
-      const pickup = FLOWER_PICKUP[settings.pickup]?.et || '';
-      const who = settings.pickup === 'partner' && provider ? `${escapeHtml(provider.name)}${provider.phone ? ', ' + escapeHtml(provider.phone) : ''} võtab teel kaasa` : escapeHtml(pickup);
-      return `<div style="background:#FFFFFF;padding:24px 28px;margin-bottom:16px;border: 1px solid #E6E0D8;border-radius: 20px;">
-          ${LABEL('Sildile')}
-          <p style="margin:0 0 14px;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(flowerLabel(order, provider))}</p>
-          ${ROW('Valmis', escapeHtml(flowerReadyBy(start)))}
-          ${ROW('Visiit', `${escapeHtml(formatWhen(start, 'et'))}, ${escapeHtml(formatTime(start))}`)}
-          ${settings.preference ? ROW('Lilled', escapeHtml(settings.preference)) : ROW('Lilled', 'Poe valikul, hooajalised')}
-          ${settings.budget ? ROW('Kimp', escapeHtml(settings.budget)) : ''}
-          ${settings.note ? ROW('Märkus', escapeHtml(settings.note)) : ''}
-          ${ROW('Kättesaamine', who)}
-        </div>`;
-    }).join('');
-    const intro = many
-      ? `Tere${florist?.name ? ', ' + escapeHtml(firstName(florist.name)) : ''}. Järgmisteks koduvisiitideks on vaja ${items.length} kimpu. Iga kimbu juures on kirjas nimi sildile ja aeg, mil kimp peab valmis olema.`
-      : `Tere${florist?.name ? ', ' + escapeHtml(firstName(florist.name)) : ''}. Järgmiseks koduvisiidiks on vaja ühte kimpu. Kirjas on nimi sildile ja aeg, mil kimp peab valmis olema.`;
-    const html = wrap(
-      H2(many ? 'Lilletellimused' : 'Lilletellimus') + P(intro) + rows
-      + P('Arve käib teie kokkuleppe järgi. Kui midagi jääb selgusetuks, vasta sellele kirjale. Kui visiit jääb ära, anname sellest eraldi kirjaga teada.', 'font-size:12px;'),
-      'et',
-    );
-    const when = dates.length === 1 ? periodShort({ from: dates[0], to: dates[0] }) : periodShort({ from: dates[0], to: dates[dates.length - 1] });
-    const subject = many
-      ? `SUKODA | Lilletellimused — ${items.length} kimpu, ${when}`
-      : `SUKODA | Lilletellimus — ${primaryName(items[0].order) || primaryEmail(items[0].order)}, ${when}`;
-    return { subject, html };
-  }
-
-  /** To the partner who collects: one e-mail per run listing what to pick up where */
-  function partnerFlowersPickupEmail({ provider, items }) {
-    const byShop = {};
-    for (const it of items) { const k = it.florist.id; (byShop[k] = byShop[k] || { florist: it.florist, items: [] }).items.push(it); }
-    const body = Object.values(byShop).map(({ florist, items: list }) => `<div style="background:#FFFFFF;padding:20px 24px;margin-bottom:14px;border: 1px solid #E6E0D8;border-radius: 20px;">
-        ${LABEL(escapeHtml(florist.businessName || florist.name))}
-        ${list.map(({ order, booking, settings }) => `<p style="margin:8px 0 0;font-size:15px;color:#141312;font-weight:300;"><strong style="font-weight:400;">${escapeHtml(primaryName(order))}</strong> — ${escapeHtml(formatWhen(toDate(booking.scheduledAt), 'et'))}, ${escapeHtml(formatTime(toDate(booking.scheduledAt)))}${settings.preference ? ' · ' + escapeHtml(settings.preference) : ''}</p>`).join('')}
-      </div>`).join('');
-    const dates = [...new Set(items.map((i) => tallinnDateStr(toDate(i.booking.scheduledAt))))].sort();
-    const when = periodShort({ from: dates[0], to: dates[dates.length - 1] });
-    return {
-      subject: items.length > 1 ? `SUKODA | Lilled kaasa — ${items.length} kimpu, ${when}` : `SUKODA | Lilled kaasa — ${primaryName(items[0].order)}, ${when}`,
-      html: providerWrap('Lilled on tellitud', items.length > 1 ? `Poest on tellitud ${items.length} kimpu. Igal kimbul on silt kliendi nimega. Võta kimbud teel kaasa.` : 'Kimp on poest tellitud. Sildil on kliendi nimi. Võta kimp teel kaasa.', body),
-    };
-  }
-
   /**
    * To the cleaner who buys the bouquet herself: what to buy, for whom, by when and for how much.
    * items: [{ order, booking, wish }]
@@ -1034,120 +939,20 @@ module.exports = function createHaldus(deps) {
     };
   }
 
-  function floristCancelEmail({ order, booking }) {
-    const start = toDate(booking.scheduledAt);
-    const name = primaryName(order) || primaryEmail(order);
-    const when = `${formatWhen(start, 'et')}, ${formatTime(start)}`;
-    return {
-      subject: `SUKODA | Lilletellimus tühistatud — ${name}, ${periodShort({ from: tallinnDateStr(start), to: tallinnDateStr(start) })}`,
-      html: wrap(H2('Lilletellimus tühistatud') + P(`Kliendi ${escapeHtml(name)} visiit <strong style="color:#141312;font-weight:400;">${escapeHtml(when.charAt(0).toLowerCase() + when.slice(1))}</strong> jääb ära. Kimpu selleks päevaks enam vaja ei ole. Vabandame muudatuse pärast.`), 'et'),
-    };
-  }
-
-  /** Short note to the customer: the flowers are ordered. */
-  function flowersOrderedEmail({ order, booking, florist, settings }) {
-    const lang = langOf(order);
-    const start = toDate(booking.scheduledAt);
-    const when = `${formatWhen(start, lang)}, ${formatTime(start)}`;
-    const shop = florist?.businessName || florist?.name || '';
-    const day = periodShort({ from: tallinnDateStr(start), to: tallinnDateStr(start) });
-    const pref = settings.preference
-      ? core.pick({
-        et: ` Eelistus: ${escapeHtml(settings.preference)}.`,
-        en: ` Preference: ${escapeHtml(settings.preference)}.`,
-        ru: ` Предпочтение: ${escapeHtml(settings.preference)}.`,
-      }, lang)
-      : '';
-    const pickup = escapeHtml(core.pick(FLOWER_PICKUP[settings.pickup] || {}, lang) || '');
-    return {
-      subject: core.pick({
-        et: `SUKODA | Lilled tellitud — ${day}`,
-        en: `SUKODA | Flowers ordered — ${day}`,
-        ru: `SUKODA | Цветы заказаны — ${day}`,
-      }, lang),
-      html: wrap(
-        H2(core.pick({ et: 'Lilled on tellitud', en: 'Flowers are ordered', ru: 'Цветы заказаны' }, lang))
-        + P(core.pick({
-          et: `Tellisime poest ${escapeHtml(shop)} lilled visiidiks ${escapeHtml(when.charAt(0).toLowerCase() + when.slice(1))}.${pref} ${pickup}.`,
-          en: `We ordered flowers from ${escapeHtml(shop)} for the visit on ${escapeHtml(when)}.${pref} ${pickup}.`,
-          ru: `Мы заказали цветы в магазине ${escapeHtml(shop)} к визиту ${escapeHtml(when.charAt(0).toLowerCase() + when.slice(1))}.${pref} ${pickup}.`,
-        }, lang))
-        + P(core.pick({
-          et: 'Lillede eelistust saad muuta rakenduses.',
-          en: 'You can change your flower preference in the app.',
-          ru: 'Предпочтения по цветам можно изменить в приложении.',
-        }, lang), 'font-size:12px;')
-        + portalBlock(lang),
-        lang,
-      ),
-    };
-  }
-
   /**
-   * Daily: collect visits inside each order's lead window, then send one e-mail per shop (all bouquets,
-   * each with its own tag), one per collecting partner, and a short copy to each customer. Tell the shop
-   * when an already-ordered visit is cancelled. Idempotent via flowerOrderSentAt / flowerOrderCancelledAt.
+   * Daily at 09:00: remind the cleaner of each bouquet a resident asked for, two days ahead, once per bouquet
+   * (flowerReminderSentAt). Nothing is ordered from anyone. The name is from the time it ordered from shops; it
+   * stays, so a deploy neither deletes nor creates a scheduled job.
    */
   async function sendFlowerOrders() {
     const now = new Date();
-    const horizon = new Date(now.getTime() + (Math.max(...FLOWER_LEAD_DAYS) + 1) * 86400000);
-    const [liveSnap, cancelledSnap] = await Promise.all([
-      db.collection('bookings').where('status', 'in', ['scheduled', 'confirmed']).where('scheduledAt', '>', Timestamp.fromDate(now)).where('scheduledAt', '<', Timestamp.fromDate(horizon)).get(),
-      db.collection('bookings').where('status', '==', 'cancelled').where('scheduledAt', '>', Timestamp.fromDate(now)).get(),
-    ]);
+    const horizon = new Date(now.getTime() + (core.FLOWER_REMINDER_DAYS + 1) * 86400000);
+    const liveSnap = await db.collection('bookings').where('status', 'in', ['scheduled', 'confirmed']).where('scheduledAt', '>', Timestamp.fromDate(now)).where('scheduledAt', '<', Timestamp.fromDate(horizon)).get();
     const orders = {}; const providers = {};
     const orderFor = async (id) => { if (!(id in orders)) { const d = await db.collection('orders').doc(id).get(); orders[id] = d.exists ? { id: d.id, ...d.data() } : null; } return orders[id]; };
     const providerFor = async (id) => { if (!id) return null; if (!(id in providers)) providers[id] = await loadProvider(id); return providers[id]; };
     const today = todayTallinnStr(0);
 
-    // 1. Decide what is due
-    const due = [];
-    for (const d of liveSnap.docs) {
-      const b = d.data();
-      if (b.flowerOrderSentAt || b.requestId || !b.orderId) continue;
-      const order = await orderFor(b.orderId);
-      if (!order || order.status !== 'paid' || order.pausedAt || !core.standingFlowers(order)) continue;
-      const provider = await providerFor(b.providerId || order.providerId);
-      // Only the shop tied to this home is ordered from. The cleaner's default shop fills her form; it never orders
-      // for a home whose tie is gone (Marko, 4.12.2026).
-      const florist = await providerFor(order.floristId);
-      if (!providerReplyTo(florist)) continue;
-      const settings = flowerSettings(order, florist);
-      const daysUntil = Math.round((core.parseDateStr(tallinnDateStr(toDate(b.scheduledAt))) - core.parseDateStr(today)) / 86400000);
-      if (daysUntil > settings.leadDays) continue;
-      due.push({ ref: d.ref, booking: { id: d.id, ...b }, order, provider, florist, settings });
-    }
-    due.sort((x, y) => toDate(x.booking.scheduledAt) - toDate(y.booking.scheduledAt));
-
-    // 2. One e-mail per shop
-    let sent = 0;
-    const byShop = {};
-    for (const it of due) (byShop[it.florist.id] = byShop[it.florist.id] || []).push(it);
-    const done = [];
-    for (const items of Object.values(byShop)) {
-      const florist = items[0].florist;
-      const to = providerReplyTo(florist);
-      const collectors = [...new Set(items.filter((i) => i.settings.pickup === 'partner').map((i) => providerReplyTo(i.provider)).filter(Boolean))];
-      try {
-        await sendEmail({ to, ...floristOrderEmail({ florist, items }), replyTo: collectors.length === 1 ? collectors[0] : (primaryEmail(items[0].order) || undefined) });
-        for (const it of items) {
-          await it.ref.update({ flowerOrderSentAt: FieldValue.serverTimestamp(), flowerOrderTo: to, updatedAt: FieldValue.serverTimestamp() });
-          done.push(it); sent += 1;
-        }
-      } catch (e) { console.error('sendFlowerOrders: shop mail failed', florist.id, e); }
-    }
-
-    // 3. One e-mail per collecting partner, and a copy to each customer
-    const byPartner = {};
-    for (const it of done) if (it.settings.pickup === 'partner' && providerReplyTo(it.provider)) (byPartner[it.provider.id] = byPartner[it.provider.id] || []).push(it);
-    for (const items of Object.values(byPartner)) {
-      try { await sendEmail({ to: providerReplyTo(items[0].provider), ...partnerFlowersPickupEmail({ provider: items[0].provider, items }) }); } catch (e) { console.error('sendFlowerOrders: partner mail failed', e); }
-    }
-    for (const it of done) {
-      try { await sendEmail({ to: primaryEmail(it.order), ...flowersOrderedEmail({ order: it.order, booking: it.booking, florist: it.florist, settings: it.settings }), replyTo: providerReplyTo(it.florist) }); } catch (e) { console.error('sendFlowerOrders: customer copy failed', e); }
-    }
-
-    // 4. The cleaner buys the bouquet herself: remind her two days ahead, once per bouquet
     const reminders = {};
     for (const d of liveSnap.docs) {
       const b = d.data();
@@ -1155,11 +960,13 @@ module.exports = function createHaldus(deps) {
       if (!core.flowerReminderDue(tallinnDateStr(toDate(b.scheduledAt)), today)) continue;
       const order = await orderFor(b.orderId);
       if (!order || order.status !== 'paid' || order.pausedAt) continue;
-      const provider = await providerFor(b.providerId || order.providerId);
+      // Only the home's housekeeper brings flowers: a line an old shop still holds gets no mail it cannot act on
+      if (b.providerId && b.providerId !== order.providerId) continue;
+      const provider = await providerFor(order.providerId);
       if (!provider || !providerReplyTo(provider)) continue;
       let wish = '';
       if (b.requestId) {
-        try { const r = await db.collection('serviceRequests').doc(b.requestId).get(); wish = r.exists ? String(r.data().note || '') : ''; } catch (e) { /* the shop line stays general */ }
+        try { const r = await db.collection('serviceRequests').doc(b.requestId).get(); wish = r.exists ? String(r.data().note || '') : ''; } catch (e) { /* the bouquet line stays general */ }
       }
       wish = wish.replace(/^(Lilled|Flowers|Цветы):\s*/i, '').replace(/\.$/, '') || order.homeProfile?.flowerPreference || '';
       (reminders[provider.id] = reminders[provider.id] || { provider, items: [] }).items.push({ ref: d.ref, order, booking: { id: d.id, ...b }, wish });
@@ -1175,21 +982,8 @@ module.exports = function createHaldus(deps) {
       } catch (e) { console.error('sendFlowerOrders: cleaner reminder failed', provider.id, e); }
     }
 
-    // 5. Cancellations for already-ordered visits
-    let cancelled = 0;
-    for (const d of cancelledSnap.docs) {
-      const b = d.data();
-      if (!b.flowerOrderSentAt || b.flowerOrderCancelledAt || !b.orderId) continue;
-      const order = await orderFor(b.orderId);
-      if (!order) continue;
-      try {
-        await sendEmail({ to: b.flowerOrderTo, ...floristCancelEmail({ order, booking: b }), replyTo: primaryEmail(order) || undefined });
-        await d.ref.update({ flowerOrderCancelledAt: FieldValue.serverTimestamp() });
-        cancelled += 1;
-      } catch (e) { console.error('sendFlowerOrders cancel failed for booking', d.id, e); }
-    }
-    console.log(`sendFlowerOrders: ${sent} ordered, ${reminded} cleaner reminders, ${cancelled} cancellations`);
-    return { sent, reminded, cancelled };
+    console.log(`sendFlowerOrders: ${reminded} cleaner reminders`);
+    return { reminded };
   }
 
   // Provider-facing (ET)
@@ -1365,7 +1159,6 @@ module.exports = function createHaldus(deps) {
       hasCal: Boolean(b.calBookingUid),
       scheduleOccurrence: b.scheduleOccurrence || null,
       requestId: b.requestId || null,
-      flowersOrdered: Boolean(b.flowerOrderSentAt),
       completedAt: tsToIso(b.completedAt),
       cancelReason: b.cancelReason || null,
       previousScheduledAt: tsToIso(b.previousScheduledAt),
@@ -1990,7 +1783,7 @@ module.exports = function createHaldus(deps) {
     const hp = o.homeProfile || null;
     return {
       id,
-      role, // 'cleaning' | 'flowers' | 'warranty' | 'handyman' | 'childcare' | 'pets' | 'garden' ...
+      role, // 'cleaning' | 'warranty' | 'handyman' | 'childcare' | 'pets' | 'garden' ...
       canEditHome: canEdit,
       name: primaryName(o) || (o.customer?.name || ''),
       email: primaryEmail(o),
@@ -2019,10 +1812,6 @@ module.exports = function createHaldus(deps) {
       brand: o.brand?.name ? { name: o.brand.name, project: o.brand.project || '' } : null,
       floorPlan: /^https:\/\//.test(String(o.floorPlan || '')) ? String(o.floorPlan) : null,
       maintenance: canEdit ? serializeMaintenanceForProvider(o) : null,
-      // Part of the partner's service standard: flowers ordered automatically before each visit
-      flowers: cleaning || role === 'flowers'
-        ? { auto: core.standingFlowers(o), leadDays: FLOWER_LEAD_DAYS.includes(o.flowers?.leadDays) ? o.flowers.leadDays : 2, floristId: o.floristId || null, budget: o.flowers?.budget || '', note: o.flowers?.note || '' }
-        : null,
       lang: langOf(o),
       billing: o.billing || null,
       // The same rule as the resident's price label and the card charge: her own client, where "Hinnas sees" counts
@@ -2037,14 +1826,9 @@ module.exports = function createHaldus(deps) {
     return [...new Set((contacts || []).map((c) => core.normalizeEmail(c.email)).filter(Boolean))];
   }
 
-  /** Florist for a home: set on the order, else the cleaning partner's default */
-  function floristIdFor(order, provider) {
-    return order?.floristId || provider?.defaultFloristId || null;
-  }
-
-  /** Every home where this provider holds a role; role = category (cleaning first, so the housekeeper's role wins). */
+  /** Every home the provider holds, one entry per home; cleaning comes first in HELD_CATEGORIES, so the housekeeper's role wins */
   async function loadProviderOrders(providerId) {
-    const cats = Object.entries(core.SERVICE_CATEGORIES);
+    const cats = core.HELD_CATEGORIES;
     const snaps = await Promise.all(cats.map(([, def]) => db.collection('orders').where(def.orderField, '==', providerId).get()));
     const map = new Map();
     cats.forEach(([cat], i) => {
@@ -2060,19 +1844,10 @@ module.exports = function createHaldus(deps) {
     const doc = await ref.get();
     if (!doc.exists) return null;
     const order = doc.data();
-    for (const [cat, def] of Object.entries(core.SERVICE_CATEGORIES)) {
+    for (const [cat, def] of core.HELD_CATEGORIES) {
       if (order[def.orderField] === provider.id) return { ref, order, role: cat };
     }
     return null;
-  }
-
-  /**
-   * accessOrder for the client card. A home the shop only supplies with standing flowers is not its client
-   * (core.flowerSupplierOnly); a wish or visit it already holds there still goes through accessOrder.
-   */
-  async function accessClient(provider, orderId) {
-    const acc = await accessOrder(provider, orderId);
-    return acc && !core.flowerSupplierOnly(acc.order, provider.id) ? acc : null;
   }
 
   async function accessBooking(provider, bookingId) {
@@ -2305,11 +2080,6 @@ module.exports = function createHaldus(deps) {
   // Provider billing — plans on the desk, Stripe subscription behind them
   // ============================================================
 
-  /** The homes a provider serves as their own clients: the list on the desk and the plan's home count. */
-  function ownClients(orders, providerId) {
-    return orders.filter(({ doc }) => !core.flowerSupplierOnly(doc.data(), providerId));
-  }
-
   function activeHomeCount(orders) {
     return orders.filter(({ doc }) => ['paid', 'cancelling'].includes(doc.data().status)).length;
   }
@@ -2504,7 +2274,7 @@ module.exports = function createHaldus(deps) {
     if (enforcePlanCap) {
       const plan = core.effectivePlan(provider);
       const limit = core.planLimit(plan);
-      const homes = activeHomeCount(ownClients(await loadProviderOrders(provider.id), provider.id));
+      const homes = activeHomeCount(await loadProviderOrders(provider.id));
       if (homes >= limit) {
         throw new HomeError(402, { ...core.planCapMessage(core.PROVIDER_PLANS[plan].name, limit, inStore), plan, limit, homes });
       }
@@ -2824,7 +2594,7 @@ module.exports = function createHaldus(deps) {
       const plan = core.effectivePlan(provider);
       const limit = core.planLimit(plan);
       if (limit !== Infinity) {
-        const homes = activeHomeCount(ownClients(await loadProviderOrders(provider.id), provider.id));
+        const homes = activeHomeCount(await loadProviderOrders(provider.id));
         if (homes >= limit) return { state: 'provider_full', provider: pub };
       }
       return {
@@ -2922,7 +2692,7 @@ module.exports = function createHaldus(deps) {
           const plan = core.effectivePlan(provider);
           const limit = core.planLimit(plan);
           if (limit !== Infinity) {
-            const homes = activeHomeCount(ownClients(await loadProviderOrders(provider.id), provider.id));
+            const homes = activeHomeCount(await loadProviderOrders(provider.id));
             if (homes >= limit) return res.status(409).json({ state: 'provider_full', provider: v.provider });
           }
           await attachable.ref.update({
@@ -3503,7 +3273,10 @@ module.exports = function createHaldus(deps) {
     if (provider.planSubscriptionId) await stopStripeSubscription(provider.planSubscriptionId);
     const nowMs = Date.now();
     const told = [];
-    for (const { doc } of await loadProviderOrders(provider.id)) {
+    // A shop tie gives no access any more, but a deleted account's name still leaves every home that carries it
+    const held = await loadProviderOrders(provider.id);
+    const shopOnly = (await db.collection('orders').where('floristId', '==', provider.id).get()).docs.filter((d) => !held.some((h) => h.doc.id === d.id));
+    for (const doc of [...held.map((h) => h.doc), ...shopOnly]) {
       const order = doc.data();
       const { patch, categories } = core.providerLeavePatch(order, provider.id);
       if (!categories.length) continue;
@@ -4057,14 +3830,13 @@ module.exports = function createHaldus(deps) {
 
       const orders = await loadProviderOrders(provider.id);
       const orderIds = new Set(orders.map((o) => o.doc.id));
-      const clients = ownClients(orders, provider.id);
-      const activeHomes = activeHomeCount(clients);
+      const activeHomes = activeHomeCount(orders);
       const billingInfo = billingView(provider, activeHomes, core.storeApp(req.headers['x-sukoda-app']));
       if (!provider.inviteCode) {
         await ensureProviderInviteCode(provider);
       }
       const colleagueSnap = await db.collection('providers').where('referredBy', '==', provider.id).limit(30).get();
-      const customers = clients
+      const customers = orders
         .map(({ doc, role }) => serializeCustomer(doc.id, doc.data(), role, provider.id))
         .sort((a, b) => a.name.localeCompare(b.name, 'et'));
 
@@ -4122,13 +3894,8 @@ module.exports = function createHaldus(deps) {
         db.collection('providers').doc(provider.id).update({ stats: nextStats }).catch(() => {});
       }
 
-      // Florists the partner can pick as "my flower shop" (shared curated list)
-      const floristSnap = await db.collection('providers').where('services', 'array-contains', 'flowers').get();
-      const florists = floristSnap.docs.filter((d) => d.data().active !== false).map((d) => ({ id: d.id, name: d.data().name, businessName: d.data().businessName || '' }));
-
       res.status(200).json({
-        provider: { ...serializeProvider(provider), defaultFloristId: provider.defaultFloristId || null },
-        florists,
+        provider: serializeProvider(provider),
         customers,
         bookings,
         invoice,
@@ -4196,42 +3963,6 @@ module.exports = function createHaldus(deps) {
       res.status(200).json({ success: true });
     },
 
-    /**
-     * Flowers as part of this partner's service for one home: on/off, lead days, which shop.
-     * The shop is remembered as the partner's default so the next client inherits it.
-     */
-    'POST /api/haldus/customers/flowers': async (req, res) => {
-      const provider = await authenticateProvider(req);
-      if (!provider) return res.status(401).json({ error: 'Unauthorized' });
-      const b = req.body || {};
-      const access = await accessOrder(provider, b.orderId);
-      if (!access) return res.status(404).json({ error: 'Klienti ei leitud' });
-      if (access.role !== 'cleaning') return res.status(403).json({ error: { et: 'Lilli saab seadistada ainult kodu koduhoidja.', en: 'Only the home\'s housekeeper can set up flowers.', ru: 'Цветы настраивает только специалист по дому, который убирает этот дом.' } });
-      const { ref, order } = access;
-
-      const floristId = str(b.floristId, 64) || floristIdFor(order, provider);
-      const florist = await loadProvider(floristId);
-      const auto = b.auto === true;
-      if (auto && !(florist && providerReplyTo(florist))) return res.status(400).json({ error: { et: 'Vali lillepood, kellel on e-posti aadress tellimuse jaoks.', en: 'Pick a flower shop that has an e-mail address for orders.', ru: 'Выберите цветочный магазин, у которого есть адрес e-mail для заказов.' } });
-
-      const flowers = {
-        ...core.homeFlowers(order.flowers, b, FLOWER_LEAD_DAYS),
-        setBy: 'provider',
-        updatedAt: Timestamp.fromDate(new Date()),
-      };
-      const update = { flowers, updatedAt: FieldValue.serverTimestamp() };
-      // The home is tied to the shop only while its flowers are on. Switched off, the tie goes too: the resident's
-      // flower wish then comes to the cleaner, who brings them herself (Marko, 4.12.2026). Only the switch going
-      // from on to off cuts it: a shop the resident or the operator tied to a home without standing flowers stays.
-      const untie = !auto && order.flowers?.auto === true;
-      if (auto && florist) update.floristId = florist.id;
-      if (untie) Object.assign(update, { floristId: FieldValue.delete(), floristName: FieldValue.delete(), 'connectedProviders.flowers': FieldValue.delete() });
-      await ref.update(update);
-      if (auto && florist && provider.defaultFloristId !== florist.id) await db.collection('providers').doc(provider.id).update({ defaultFloristId: florist.id, updatedAt: FieldValue.serverTimestamp() });
-
-      res.status(200).json({ success: true, flowers: { auto, leadDays: flowers.leadDays, floristId: auto ? florist?.id || null : (untie ? null : order.floristId || null) }, floristName: florist?.businessName || florist?.name || null });
-    },
-
     // ---- Customers ---------------------------------------------
     'POST /api/haldus/customers': async (req, res) => {
       const provider = await authenticateProvider(req);
@@ -4260,7 +3991,7 @@ module.exports = function createHaldus(deps) {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
-      const acc = await accessClient(provider, b.orderId);
+      const acc = await accessOrder(provider, b.orderId);
       if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
       const { ref, order } = acc;
 
@@ -4370,7 +4101,7 @@ module.exports = function createHaldus(deps) {
     'POST /api/haldus/customers/archive': async (req, res) => {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
-      const acc = await accessClient(provider, req.body?.orderId);
+      const acc = await accessOrder(provider, req.body?.orderId);
       if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
       const { ref, order } = acc;
       if (!canManageHome(order, acc.role, provider.id)) {
@@ -4385,8 +4116,7 @@ module.exports = function createHaldus(deps) {
               dropped += 1;
             }
           }
-          // A shop that leaves takes the standing flowers with it, so a shop tied later does not start ordering by itself
-          await ref.update({ [catDef.orderField]: null, [catDef.nameField]: '', ...(acc.role === 'flowers' ? { 'flowers.auto': false } : {}), updatedAt: FieldValue.serverTimestamp() });
+          await ref.update({ [catDef.orderField]: null, [catDef.nameField]: '', updatedAt: FieldValue.serverTimestamp() });
           return res.status(200).json({ success: true, cancelledVisits: dropped });
         }
         return res.status(403).json({ error: 'Kodu saab arhiveerida ainult kodu lisanud spetsialist.' });
@@ -4493,7 +4223,7 @@ module.exports = function createHaldus(deps) {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
-      const acc = await accessClient(provider, b.orderId);
+      const acc = await accessOrder(provider, b.orderId);
       if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
       const { ref, order } = acc;
       if (order.status !== 'paid') return res.status(400).json({ error: 'See kodu ei ole aktiivne' });
@@ -4834,7 +4564,6 @@ module.exports = function createHaldus(deps) {
             [catDef.orderField]: null,
             [catDef.nameField]: '',
             [`connectedProviders.${request.category}`]: FieldValue.delete(),
-            ...(request.category === 'flowers' ? { 'flowers.auto': false } : {}),
             updatedAt: FieldValue.serverTimestamp(),
           });
         }
@@ -5482,21 +5211,15 @@ module.exports = function createHaldus(deps) {
         db.collection('serviceInterests').where('orderId', '==', orderId).get(),
       ]);
       try { await releaseOpenReschedules(reqSnap, order); } catch (e) { console.error('releaseOpenReschedules failed', e); }
-      // Only the shop tied to this home: the cleaner's default shop is not shown to a home whose flowers are off
-      const florist = order.floristId ? await loadProvider(order.floristId) : null;
       const routes = await routeRequest(order, provider);
       const avail = provider ? core.sanitizeAvailability(provider.availability || {}) : null;
       // Everyone who comes to this home, one entry per category with a named partner
       const partnerDocs = {};
       await Promise.all(Object.entries(routes).filter(([, pid]) => pid).map(async ([cat, pid]) => {
-        partnerDocs[cat] = cat === 'cleaning'
-          ? provider
-          : cat === 'flowers'
-            ? (florist || (pid === provider?.id ? provider : await loadProvider(pid)))
-            : await loadProvider(pid);
+        partnerDocs[cat] = pid === provider?.id ? provider : await loadProvider(pid);
       }));
-      if (!partnerDocs.flowers && florist) partnerDocs.flowers = florist;
-      const partners = Object.entries(partnerDocs).filter(([, p]) => p).map(([cat, p]) => ({
+      // Flowers come with the housekeeper, who is already on the list as herself: no second row for them
+      const partners = Object.entries(partnerDocs).filter(([cat, p]) => p && cat !== 'flowers').map(([cat, p]) => ({
         category: cat,
         label: core.categoryLabel(cat, lang),
         name: p.name,
@@ -5504,8 +5227,7 @@ module.exports = function createHaldus(deps) {
         businessName: p.businessName || '',
         phone: p.phone || '',
         email: p.email || '',
-        // The shop of the housekeeper's standing flowers is hers to change, not the resident's (Marko, 4.12.2026)
-        canDisconnect: cat !== 'warranty' && cat !== 'building' && !(cat === 'cleaning' && order.stripeSubscriptionId && order.subscriptionStatus === 'active') && !(cat === 'flowers' && core.standingFlowers(order)),
+        canDisconnect: cat !== 'warranty' && cat !== 'building' && !(cat === 'cleaning' && order.stripeSubscriptionId && order.subscriptionStatus === 'active'),
       }));
       res.status(200).json({
         viewer: auth.viewer || null,
@@ -5534,7 +5256,6 @@ module.exports = function createHaldus(deps) {
           // The resident's Soovita screen shares the link the cleaner already has. No mail is sent.
           inviteUrl: provider.inviteCode ? `${SITE}/lunasta?code=${encodeURIComponent(provider.inviteCode)}` : '',
         } : null,
-        florist: florist ? { name: florist.name, businessName: florist.businessName || '' } : null,
         source: order.source || 'stripe',
         showProvider: core.providerBroughtHome(order),
         // Partner-billed customers have prices agreed directly with their housekeeper — no SUKODA price hints
@@ -5569,7 +5290,6 @@ module.exports = function createHaldus(deps) {
             priceLabel,
           };
         }),
-        flowers: flowerSettings(order, florist),
         timeWindows: Object.entries(core.TIME_WINDOWS).map(([id, w]) => ({ id, label: w[lang] || w.et })),
         requests: reqSnap.docs.filter((d) => d.data().status !== 'awaiting_payment').map((d) => {
           const r = serializeRequest(d.id, d.data());
@@ -5698,11 +5418,10 @@ module.exports = function createHaldus(deps) {
       const b = req.body || {};
       const category = String(b.category || '');
       const catDef = core.SERVICE_CATEGORIES[category];
-      if (!catDef || category === 'warranty' || category === 'building') {
+      // Flowers come with the housekeeper: there is no flower shop to connect or remove
+      if (!catDef || category === 'warranty' || category === 'building' || category === 'flowers') {
         return res.status(400).json({ error: 'Invalid category' });
       }
-      // Standing flowers are the housekeeper's module: the resident neither removes her shop nor swaps it for another
-      if (category === 'flowers' && core.standingFlowers(order)) return res.status(400).json({ error: 'Standing flowers' });
       const provider = await loadProvider(docId(b.providerId));
       const card = core.publicProviderCard(provider);
       if (!card || !card.services.includes(category)) {
@@ -5715,7 +5434,7 @@ module.exports = function createHaldus(deps) {
       const plan = core.effectivePlan(provider);
       const limit = core.planLimit(plan);
       if (limit !== Infinity) {
-        const homes = activeHomeCount(ownClients(await loadProviderOrders(provider.id), provider.id));
+        const homes = activeHomeCount(await loadProviderOrders(provider.id));
         if (homes >= limit && order[catDef.orderField] !== provider.id) {
           return res.status(409).json({ error: core.pick({
             et: 'Selle spetsialisti graafik on praegu täis. Vali keegi teine või kutsu oma inimene.',
@@ -5784,13 +5503,12 @@ module.exports = function createHaldus(deps) {
       const { orderId, order } = auth;
       const category = String(req.body?.category || '');
       const catDef = core.SERVICE_CATEGORIES[category];
-      if (!catDef || category === 'warranty' || category === 'building') {
+      if (!catDef || category === 'warranty' || category === 'building' || category === 'flowers') {
         return res.status(400).json({ error: 'Invalid category' });
       }
       if (category === 'cleaning' && order.stripeSubscriptionId && order.subscriptionStatus === 'active') {
         return res.status(400).json({ error: 'Active subscription' });
       }
-      if (category === 'flowers' && core.standingFlowers(order)) return res.status(400).json({ error: 'Standing flowers' });
       const prevProviderId = order[catDef.orderField];
       if (!prevProviderId) return res.status(200).json({ success: true });
       const upcoming = await upcomingBookingsForOrder(orderId);
@@ -6416,7 +6134,6 @@ module.exports = function createHaldus(deps) {
       await orderRef.update({
         [field]: provider ? provider.id : null,
         [nameField]: provider ? provider.name : null,
-        ...(role === 'flowers' && !provider ? { 'flowers.auto': false } : {}),
         updatedAt: FieldValue.serverTimestamp(),
       });
 
@@ -6547,7 +6264,7 @@ module.exports = function createHaldus(deps) {
       return null;
     });
 
-  // Cron: florist orders ahead of visits (daily 09:00 Tallinn, after the schedule top-up at 07:00)
+  // Cron: the cleaner's bouquet reminders (daily 09:00 Tallinn, after the schedule top-up at 07:00)
   const sendFlowerOrdersJob = functions
     .runWith({ secrets: SECRETS }).region('europe-west1')
     .pubsub.schedule('0 9 * * *')

@@ -13,10 +13,10 @@ Otsused: tehtud 8.12.2026, vt „Otsused“.
 
 | Lõik | Mis muutub | Mida eelmiselt vajab | Mis läheb üles |
 |---|---|---|---|
-| **1. Püsililled ja poe tellimus kaovad, server ei loe enam poe sidet** | kodu kaardi „Lilled“, uue kliendi valik „Lilled“, hommikune tellimus poele, neli kirja, püsilillede reeglid; lillesoov läheb alati koduhoidjale | — | `haldusApi`, `portalExtrasApi`, `lunastaApi`, `adminProvidersApi`, `sendFlowerOrders`, siis hosting |
+| **1. Püsililled ja poe tellimus kaovad, server ei loe enam poe sidet** (ehitatud 8.12.2026) | kodu kaardi „Lilled“, uue kliendi valik „Lilled“, hommikune tellimus poele, neli kirja, püsilillede reeglid; lillesoov läheb alati koduhoidjale | — | `haldusApi`, `portalExtrasApi`, `lunastaApi`, `adminProvidersApi`, `sendFlowerOrders`, siis hosting |
 | **2. Lillepoodi ei saa enam tegijaks lisada** | liik „Lilled“ registreerumisel ja profiilis, „Lillepood“ halduses, lillepoe kutsumine ja sidumine, florist tingimustes | lõik 1 (server poe sidet enam ei loe, nii et uksi saab sulgeda ühekaupa) | `haldusApi`, `portalExtrasApi`, `lunastaApi`, `adminProvidersApi`, siis hosting |
 
-Kumbki lõik on eraldi commit ja eraldi deploy, funktsioonid enne lehti. Lõigu 1 järel töötab kõik ka siis, kui lõiku 2 ei tehta. Vana leht uue serveri vastu ei lähe katki: poodide nimekiri on tühi ja lillede vorm näitab viga.
+Kumbki lõik on eraldi commit ja eraldi deploy, funktsioonid enne lehti. Lõigu 1 järel töötab kõik ka siis, kui lõiku 2 ei tehta, ühe erandiga: tegija, kelle ainus teenus on lilled, saab lõikude vahel ikka veel ise kodu lisada, aga server seob selle väljaga `floristId` ja ta ei näe seda kodu oma töölaual. Selle ukse sulgeb lõik 2. Vana leht uue serveri vastu ei lähe katki: poodide nimekiri on tühi ja lillede vorm näitab viga.
 
 ## Tehniline plaan
 
@@ -86,6 +86,8 @@ Kumbki lõik on eraldi commit ja eraldi deploy, funktsioonid enne lehti. Lõigu 
 - `SERVICE_CATEGORIES.flowers` jääb sildiks, sest vanad soovid ja visiidid ning kodu tingimused kannavad kategooriat `flowers`, aga kaotab `orderField`-i ja `nameField`-i. Üks ühine abi annab „kategooriad, mida tegija saab hoida“; seda kasutavad `loadProviderOrders`, `accessOrder`, `providerLeavePatch`, `publicProviderCard`, `primaryTrade` ja `resolveServiceRoutes`. Kodu tingimused (`home-terms`, `priceLabelFor`) käivad edasi üle kõigi kategooriate.
 
 **Tekstid**: `tingimused.html` (eesti ja inglise): punkt 6 ja punkti 2 loetelu otsuse 2 järgi; ümber nummerdamisel parandatakse ka viited „punktis 7“ / „section 7“.
+
+Lõik 1 jättis ühe otselugemise: `deleteDeskAccount` otsib kodud ka väljaga `floristId`, et kustutatud poe nimi kaoks kodult. Kui `SERVICE_CATEGORIES.flowers` kaotab `orderField`-i, peab `providerLeavePatch` need väljad ikka tühjendama.
 
 **Firestore**: `orders.floristId`, `floristName`, `connectedProviders.flowers` ja lillepoodide `providers` dokumendid jäävad alles; neid ei loeta. Midagi ei kustutata.
 

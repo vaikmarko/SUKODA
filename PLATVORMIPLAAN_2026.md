@@ -55,7 +55,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 | Tegija töölaud (Ülevaade, Kalender, Kliendid, Pöördumised, Kokkuvõte, Konto) | Töötab, ainult ET, töölaua-suurune | `haldus.html`, `functions/haldus.js` (haldusHandlers) |
 | Teenuste kataloog 6 kategoorias, kodu rütm (14 hooldusrida, intervallid 1–24 kuud, `doneBy: home/provider`), dokumentide kategooriad | Olemas, sisu kinnitatud | `functions/lib/haldus-core.js` |
 | Graafik: korduvad visiidid, pühad, eemalolek, konfliktikontroll, cron 07:00 | Olemas | `haldus.js` `syncSchedule`, `generateScheduledVisits` |
-| Meeldetuletused (rütm esmaspäeviti e-kirjaga, lilled 09:00) | Olemas, ainult e-kiri | `sendMaintenanceReminders`, `sendFlowerOrders` |
+| Meeldetuletused (rütm esmaspäeviti e-kirjaga; iga päev 09:00 tuletab töö koduhoidjale meelde kimbu osta, kui elanik on visiidiks lilli soovinud) | Olemas, ainult e-kiri | `sendMaintenanceReminders`, `sendFlowerOrders` |
 | Kood/kinkekaart → kodu (`/lunasta`), tegija kutsekaardid | Olemas | `lunasta.html`, lunastaHandlers |
 | Stripe: tegija plaanid 0/19/39 €, kodu teenuse makse, kinkekaardid (vana pere püsitellimuse ostuvoog on arhiivis, silt `arhiiv/vana-tellimisvoog`) | Olemas | `functions/index.js`, billing |
 | Arco demo: Kodulahe kodu, garantiimeeskond töölaual (`enterprise` plaan), PDF-id | Eemaldatud 23.11.2026 | |

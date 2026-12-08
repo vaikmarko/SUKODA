@@ -1748,45 +1748,21 @@ function serviceDescription(svc, lang, included) {
 }
 
 /**
- * Standing flowers are on only while the home is tied to a shop. The daily order and the desk read this, and the
- * resident cannot remove the shop while it is true: flowers are the housekeeper's module, and without the shop
- * there is nobody to order from (Marko, 4.12.2026). Every path that takes the shop off a home also writes
- * flowers.auto false, so a shop tied later does not start ordering by itself.
+ * The categories through which a provider holds a home. Flowers are not one: the housekeeper brings them, and a
+ * floristId left on an old home gives a shop no access and no wish (docs/plaanid/2026-12-08-lilled-ilma-poeta.md).
  */
-function standingFlowers(order) {
-  return !!order && order.flowers?.auto === true && !!order.floristId;
-}
+const HELD_CATEGORIES = Object.entries(SERVICE_CATEGORIES).filter(([cat]) => cat !== 'flowers');
 
 /**
- * Standing flowers are the housekeeper's module: the shop gets the order e-mail and is her supplier, and the household
- * has no dealings with it. So while they are on, the home is not the shop's client: it is not on the shop's desk, not
- * in its plan's home count, and the shop cannot end it (Marko, 8.12.2026). This holds whoever tied the shop first,
- * as the resident cannot remove it either and switching the flowers off removes the tie (4.12.2026).
- * A home the shop added itself stays its client, and so does a home left without a housekeeper: there the shop is
- * nobody's supplier and must be able to leave.
- */
-function flowerSupplierOnly(order, providerId) {
-  if (!providerId || !standingFlowers(order) || order.floristId !== providerId) return false;
-  if (!order.providerId || String(order.createdBy || '') === `provider:${providerId}`) return false;
-  return !Object.entries(SERVICE_CATEGORIES).some(([cat, def]) => cat !== 'flowers' && order[def.orderField] === providerId);
-}
-
-/**
- * Category → providerId for a home. If no separate florist is linked on the home,
- * the home's cleaner handles flower requests herself whenever she offers flowers.
+ * Category → providerId for a home. A flower wish goes to the home's cleaner whenever she offers flowers;
+ * otherwise nobody takes it.
  */
 function resolveServiceRoutes(order, provider) {
   const out = {};
   for (const [cat, def] of Object.entries(SERVICE_CATEGORIES)) {
-    out[cat] = (order && order[def.orderField]) || null;
+    out[cat] = cat === 'flowers' ? null : (order && order[def.orderField]) || null;
   }
-  // A shop that only supplies the housekeeper's standing flowers never gets a wish and has nothing to answer
-  // (Marko, 8.12.2026). There, and in a home without a shop, the cleaner brings them: her default shop is her
-  // supplier, not the resident's partner (Marko, 4.12.2026).
-  if (flowerSupplierOnly(order, out.flowers)) out.flowers = null;
-  if (!out.flowers && order?.providerId && cleanerOffersExtra(provider?.availability, 'flowers')) {
-    out.flowers = order.providerId;
-  }
+  if (order?.providerId && cleanerOffersExtra(provider?.availability, 'flowers')) out.flowers = order.providerId;
   return out;
 }
 
@@ -1855,23 +1831,6 @@ function flowerPrice(amount) {
   const n = Number(amount);
   if (!Number.isInteger(n) || n < 5 || n > 500) return null;
   return `${n} €`;
-}
-
-/**
- * The home's standing flowers as the desk form saves them. A field the form sent is taken as sent, also an
- * emptied one; a field it did not send (the Kodud switch sends no note or budget) keeps the stored value.
- */
-function homeFlowers(stored, body, leadOptions) {
-  const was = stored || {};
-  const b = body || {};
-  const text = (v, max) => String(v == null ? '' : v).trim().slice(0, max);
-  return {
-    auto: b.auto === true,
-    leadDays: (leadOptions || []).includes(Number(b.leadDays)) ? Number(b.leadDays) : (was.leadDays || 2),
-    pickup: 'partner',
-    note: b.note != null ? text(b.note, 300) : (was.note || ''),
-    budget: b.budget != null ? text(b.budget, 80) : (was.budget || ''),
-  };
 }
 
 /** The cleaner hears about a bouquet she buys herself this many days before the visit (Marko, Nov 2026: 3 is too early). */
@@ -2072,8 +2031,6 @@ function providerLeavePatch(order, providerId) {
     patch[def.nameField] = null;
     categories.push(cat);
   }
-  // The shop is going: the standing flowers it served go with it (standingFlowers)
-  if (categories.includes('flowers') && order.flowers?.auto === true) patch['flowers.auto'] = false;
   const sched = order.schedule;
   if (sched && sched.active) {
     const schedProvider = sched.providerId || order.providerId || null;
@@ -2208,15 +2165,13 @@ module.exports = {
   cleanerIncludedLabel,
   residentExtraPrices,
   resolveServiceRoutes,
-  standingFlowers,
-  flowerSupplierOnly,
+  HELD_CATEGORIES,
   isDateAllowedForRequest,
   visitWindowOpen,
   warrantyUntilDate,
   giftSpent,
   chargeBeforeDispatch,
   flowerPrice,
-  homeFlowers,
   FLOWER_REMINDER_DAYS,
   flowerReminderDue,
   homePaymentReady,
