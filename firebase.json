@@ -210,13 +210,6 @@
         }
       },
       {
-        "source": "/api/admin/home-terms",
-        "function": {
-          "functionId": "adminProvidersApi",
-          "region": "europe-west1"
-        }
-      },
-      {
         "source": "/api/admin/assign-provider",
         "function": {
           "functionId": "adminProvidersApi",

@@ -3728,8 +3728,7 @@ module.exports = function createHaldus(deps) {
       if (!core.isValidEmail(partnerEmail) || !core.isValidEmail(email)) return res.status(400).json({ error: 'Kontrolli mõlemat e-posti aadressi' });
       const partnerName = str(b.partnerName, 120);
       const name = verifiedOwner ? (str(b.name, 120) || primaryName(auth.order)) : str(b.name, 120);
-      if (b.role === 'flowers') return res.status(400).json({ error: 'Lillepoodi ei saa kutsuda: lilled toob koduhoidja' });
-      const role = core.SERVICE_CATEGORIES[b.role] && b.role !== 'warranty' && b.role !== 'building' ? b.role : 'cleaning';
+      const role = core.canHoldCategory(b.role) && b.role !== 'warranty' && b.role !== 'building' ? b.role : 'cleaning';
       const who = name || email;
       const qs = new URLSearchParams({ alusta: '1', email: partnerEmail, role });
       if (partnerName) qs.set('name', partnerName);
@@ -6013,30 +6012,6 @@ module.exports = function createHaldus(deps) {
       res.status(200).json({ providers: providers.map((p) => ({ ...p, customerCount: counts[p.id] || 0 })) });
     },
 
-    /** Terms per category on a home (what is included, until when, what applies after, who bills) */
-    'POST /api/admin/home-terms': async (req, res) => {
-      if (!authenticateAdmin(req)) return res.status(401).json({ error: 'Unauthorized' });
-      const b = req.body || {};
-      const orderRef = db.collection('orders').doc(docId(b.orderId));
-      const orderDoc = await orderRef.get();
-      if (!orderDoc.exists) return res.status(404).json({ error: 'Kodu ei leitud' });
-      const input = b.terms && typeof b.terms === 'object' ? b.terms : {};
-      const terms = {};
-      for (const cat of Object.keys(core.SERVICE_CATEGORIES)) {
-        const t = input[cat];
-        if (!t || typeof t !== 'object') continue;
-        const until = core.parseDateStr(t.until) ? t.until : null;
-        const cleaned = { included: t.included === true, until, quota: str(t.quota, 80), after: str(t.after, 120), billedBy: str(t.billedBy, 120) };
-        // Optional whitelist of covered service ids (e.g. only the regular clean is included, not the deep clean)
-        const knownSvc = (s) => s && (s === 'regular' || core.getService(s)); // 'regular' = the scheduled clean itself (not a catalogue extra)
-        const services = Array.isArray(t.services) ? t.services.map((s) => str(s, 40)).filter(knownSvc) : (typeof t.services === 'string' ? t.services.split(',').map((s) => s.trim()).filter(knownSvc) : []);
-        if (services.length) cleaned.services = services;
-        if (cleaned.included || cleaned.quota || cleaned.after || cleaned.billedBy) terms[cat] = cleaned;
-      }
-      await orderRef.update({ terms, updatedAt: FieldValue.serverTimestamp() });
-      res.status(200).json({ success: true, terms });
-    },
-
     'POST /api/admin/providers': async (req, res) => {
       if (!authenticateAdmin(req)) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
@@ -6126,11 +6101,11 @@ module.exports = function createHaldus(deps) {
       const orderRef = db.collection('orders').doc(docId(b.orderId));
       const orderDoc = await orderRef.get();
       if (!orderDoc.exists) return res.status(404).json({ error: 'Tellimust ei leitud' });
-      // role = any category a provider can hold; the order field comes from the category definition
-      if (b.role === 'flowers') return res.status(400).json({ error: 'Lillepoodi ei saa koduga siduda: lilled toob koduhoidja' });
-      const role = core.SERVICE_CATEGORIES[b.role] ? b.role : 'cleaning';
-      const field = core.SERVICE_CATEGORIES[role].orderField;
-      const nameField = core.SERVICE_CATEGORIES[role].nameField || `${role}Name`;
+      // Only the housekeeper is set here, as a support step when a home changes hands; every other trade joins a home
+      // through its own desk, an invite or a code, so the operator sets nothing per home in any country
+      const role = 'cleaning';
+      const field = 'providerId';
+      const nameField = 'providerName';
 
       let provider = null;
       if (b.providerId) {

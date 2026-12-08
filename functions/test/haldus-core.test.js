@@ -1470,16 +1470,19 @@ test('a flower shop cannot become a provider: not at signup, by invite, by the r
   assert.match(handler('POST /api/haldus/profile', 4000), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) && s !== 'warranty' && s !== 'building'\)/);
   assert.match(handler('POST /api/admin/providers'), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) \|\| s === 'other'\)/);
   assert.match(handler('POST /api/admin/providers/update'), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) \|\| s === 'other'\)/);
-  // A flowers role is refused before any mail or write
-  assert.match(handler('POST /api/haldus/invite-partner'), /if \(b\.role === 'flowers'\) return res\.status\(400\)[\s\S]*await sendEmail\(/);
-  assert.match(handler('POST /api/admin/assign-provider'), /if \(b\.role === 'flowers'\) return res\.status\(400\)[\s\S]*await orderRef\.update\(/);
+  // An invite's role is one a provider can hold, else cleaning, so a flowers role makes nobody a shop
+  assert.match(handler('POST /api/haldus/invite-partner'), /const role = core\.canHoldCategory\(b\.role\) && b\.role !== 'warranty' && b\.role !== 'building' \? b\.role : 'cleaning';/);
+  // The operator sets only the housekeeper, as a support step; no other trade and no terms are set by hand per home
+  assert.match(handler('POST /api/admin/assign-provider'), /const role = 'cleaning';\n\s+const field = 'providerId';\n\s+const nameField = 'providerName';/);
+  assert.equal(src.includes("'POST /api/admin/home-terms'"), false);
+  assert.equal(fs.readFileSync(path.join(__dirname, '../../firebase.json'), 'utf8').includes('/api/admin/home-terms'), false);
   // An invite with the flowers role ties nothing
   const claim = src.slice(src.indexOf('async function claimPartnerInvites('), src.indexOf('async function claimPartnerInvites(') + 2000);
   assert.match(claim, /if \(inv\.role === 'flowers'\) \{\n\s+await invDoc\.ref\.update\(\{ claimedAt: FieldValue\.serverTimestamp\(\) \}\);\n\s+continue;/);
   // The admin count reads no shop tie
   assert.doesNotMatch(handler('GET /api/admin/providers'), /floristId/);
 
-  // The pages offer no flower shop: desk signup and profile, admin assignment and new partner; the terms keep flowers
+  // The pages offer no flower shop: desk signup and profile, admin assignment and new partner
   const desk = fs.readFileSync(path.join(__dirname, '../../haldus.html'), 'utf8');
   assert.doesNotMatch(src, /flowerShopOnly|Lillepoe kontoga/, 'there are no old shop accounts to guard against');
   assert.doesNotMatch(desk, /svcSignFlowers|roleFlowers|\{ id: 'flowers', key:/);
@@ -1487,8 +1490,9 @@ test('a flower shop cannot become a provider: not at signup, by invite, by the r
   assert.ok(desk.includes("services: (() => { const s = (d.provider.services || []).filter((id) => this.editableServices.some((e) => e.id === id)); return s.length ? s : ['cleaning']; })(),"));
   const admin = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
   assert.doesNotMatch(admin, /Lillepood|floristId|<option value="flowers">/);
-  assert.match(admin, /get termsCategories\(\) \{ return \[\.\.\.this\.partnerCategories, \{ id: 'flowers', label: 'Lilled' \}\]; \}/);
-  assert.ok(admin.includes(`<template x-for="cat in termsCategories" :key="'te-' + cat.id">`) && admin.includes('for (const c of this.termsCategories) {'), 'saving the terms keeps terms.flowers');
+  // The home card sets only the housekeeper; the per-category partners and the terms form are gone
+  assert.doesNotMatch(admin, /partnerCategories|termsCategories|termsForm|saveTerms|home-terms/);
+  assert.ok(admin.includes('body: JSON.stringify({ orderId: order.id, providerId: providerId || null, notify })'));
   // The terms no longer name a florist or relay orders to a third party, and their cross-reference follows the renumbering
   const terms = fs.readFileSync(path.join(__dirname, '../../tingimused.html'), 'utf8');
   assert.doesNotMatch(terms, /florist|Soovide ja tellimuste edastamine|lillede kohaletoomist|flower delivery/i);
