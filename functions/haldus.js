@@ -2284,7 +2284,6 @@ module.exports = function createHaldus(deps) {
     if (contactsRes.error) throw new HomeError(400, { error: contactsRes.error });
     const contacts = contactsRes.contacts.filter((c) => c.email !== email);
 
-    if (core.flowerShopOnly(provider)) throw new HomeError(403, { error: { et: 'Lillepoe kontoga ei saa kodu lisada.', en: 'A flower shop account cannot add a home.', ru: 'С аккаунтом цветочного магазина нельзя добавить дом.' } });
     const role = core.primaryTrade(provider);
     const catDef = core.SERVICE_CATEGORIES[role] || core.SERVICE_CATEGORIES.cleaning;
     const orderField = catDef.orderField;
@@ -2584,8 +2583,7 @@ module.exports = function createHaldus(deps) {
     const found = await findCardByCode(code);
     if (!found) {
       const provider = await findProviderByInviteCode(code);
-      // An old flower shop's code leads nowhere: flowers come with the housekeeper (docs/plaanid/2026-12-08-lilled-ilma-poeta.md)
-      if (!provider || provider.status === 'disabled' || core.flowerShopOnly(provider)) return { state: 'notfound' };
+      if (!provider || provider.status === 'disabled') return { state: 'notfound' };
       const role = core.primaryTrade(provider);
       const pub = {
         firstName: provider.contactName || firstName(provider.name) || provider.name || '',
@@ -2616,7 +2614,7 @@ module.exports = function createHaldus(deps) {
     if (st === 'used') return { state: 'used' };
     if (st === 'free') return { state: 'unassigned' };
     const provider = await loadProvider(card.assignedProviderId);
-    if (!provider || provider.status === 'disabled' || core.flowerShopOnly(provider)) return { state: 'unassigned' };
+    if (!provider || provider.status === 'disabled') return { state: 'unassigned' };
     const role = core.primaryTrade(provider);
     return {
       state: 'invite',
@@ -2990,8 +2988,8 @@ module.exports = function createHaldus(deps) {
       for (const invDoc of snap.docs) {
         const inv = invDoc.data();
         if (inv.claimedAt || !inv.verifiedOwner || !inv.orderId) continue;
-        // An old invite of a flower shop is spent without tying the home: nobody holds a home through flowers
-        if (inv.role === 'flowers' || core.flowerShopOnly(p)) {
+        // An invite with the flowers role ties nothing: nobody holds a home through flowers
+        if (inv.role === 'flowers') {
           await invDoc.ref.update({ claimedAt: FieldValue.serverTimestamp() });
           continue;
         }
@@ -3753,7 +3751,7 @@ module.exports = function createHaldus(deps) {
       let linkedNow = false;
       if (verifiedOwner && auth?.orderId) {
         const existingProv = await db.collection('providers').where('email', '==', partnerEmail).limit(1).get();
-        if (!existingProv.empty && existingProv.docs[0].data().status !== 'disabled' && !core.flowerShopOnly(existingProv.docs[0].data())) {
+        if (!existingProv.empty && existingProv.docs[0].data().status !== 'disabled') {
           const pDoc = existingProv.docs[0];
           const catDef = core.SERVICE_CATEGORIES[role];
           if (catDef && !auth.order[catDef.orderField]) {

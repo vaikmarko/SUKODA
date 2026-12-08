@@ -1759,15 +1759,6 @@ function canHoldCategory(cat) {
 }
 
 /**
- * An old flower-shop account: its services name flowers and no category it can hold. It may not take a home or an
- * invite, because primaryTrade would otherwise make it the home's housekeeper.
- */
-function flowerShopOnly(provider) {
-  const named = (Array.isArray(provider?.services) ? provider.services : []).map(String).filter((s) => SERVICE_CATEGORIES[s]);
-  return named.length > 0 && named.every((s) => s === 'flowers');
-}
-
-/**
  * Category → providerId for a home. A flower wish goes to the home's cleaner whenever she offers flowers;
  * otherwise nobody takes it.
  */
@@ -2217,7 +2208,6 @@ module.exports = {
   SERVICE_CATALOGUE,
   SERVICE_CATEGORIES,
   canHoldCategory,
-  flowerShopOnly,
   categoryLabel,
   getService,
   serviceKind,

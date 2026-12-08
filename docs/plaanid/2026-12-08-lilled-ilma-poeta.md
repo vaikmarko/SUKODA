@@ -84,7 +84,7 @@ Kumbki lõik on eraldi commit ja eraldi deploy, funktsioonid enne lehti. Lõigu 
 
 **Reeglid** (`functions/lib/haldus-core.js`)
 - Ehitamisel muudetud: `SERVICE_CATEGORIES.flowers` jääb nii, nagu on, koos `orderField`-i ja `nameField`-iga. Neid on vaja, et `providerLeavePatch` tühjendaks kustutatud konto korral kodult vanad väljad `floristId` ja `floristName`, ning kodu tingimustes kannavad vanad soovid kategooriat `flowers`. Väljade äravõtmine oleks muutnud kümmet üldist tsüklit ilma nähtava kasuta.
-- Uksed sulgevad kaks abi: `canHoldCategory(cat)` (iga kategooria peale lillede, `HELD_CATEGORIES` põhjal) ja `flowerShopOnly(provider)` (konto, mille nimetatud teenused on ainult lilled). `primaryTrade` ja `publicProviderCard` loevad ainult `canHoldCategory` kategooriaid; `createHome`, `validateCard` ja `claimPartnerInvites` keelduvad `flowerShopOnly` kontost enne, kui `primaryTrade` teeks sellest koristaja.
+- Uksed sulgeb üks abi: `canHoldCategory(cat)` (iga kategooria peale lillede, `HELD_CATEGORIES` põhjal). Registreerumine, profiil ja haldus jätavad lilled teenustest välja, `primaryTrade` ja `publicProviderCard` loevad ainult neid kategooriaid, kutse ja määramine rolliga `flowers` annavad 400 ning vana kutse rolliga `flowers` ei seo kodu. Vanade lillepoe kontode kaitset ei ole: Marko 8.12.2026, selliseid kontosid ei ole.
 
 **Tekstid**: `tingimused.html` (eesti ja inglise): punkt 6 ja punkti 2 loetelu otsuse 2 järgi; ümber nummerdamisel parandatakse ka viited „punktis 7“ / „section 7“.
 

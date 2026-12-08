@@ -1453,12 +1453,7 @@ test('a flower shop cannot become a provider: not at signup, by invite, by the r
   // Nobody holds a home through flowers; every other category stays
   assert.deepEqual(Object.keys(core.SERVICE_CATEGORIES).filter((c) => !core.canHoldCategory(c)), ['flowers']);
   assert.equal(core.canHoldCategory('unknown'), false);
-  // An old shop account is one whose named services are flowers only; unknown words and 'other' do not count
-  assert.equal(core.flowerShopOnly({ services: ['flowers'] }), true);
-  assert.equal(core.flowerShopOnly({ services: ['flowers', 'other'] }), true);
-  assert.equal(core.flowerShopOnly({ services: ['flowers', 'cleaning'] }), false, 'a housekeeper who once ticked flowers stays a housekeeper');
-  assert.deepEqual([core.flowerShopOnly({ services: [] }), core.flowerShopOnly(null), core.flowerShopOnly({ services: ['other'] })], [false, false, false]);
-  // primaryTrade skips flowers, so the doors below must stop a shop before it would default to cleaning
+  // primaryTrade skips flowers
   assert.equal(core.primaryTrade({ services: ['flowers', 'garden'] }), 'garden');
   assert.equal(core.primaryTrade({ services: ['flowers'] }), 'cleaning');
   // The public card lists only what a provider can hold, and a shop has no card
@@ -1477,20 +1472,16 @@ test('a flower shop cannot become a provider: not at signup, by invite, by the r
   assert.match(handler('POST /api/admin/providers/update'), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) \|\| s === 'other'\)/);
   // A flowers role is refused before any mail or write
   assert.match(handler('POST /api/haldus/invite-partner'), /if \(b\.role === 'flowers'\) return res\.status\(400\)[\s\S]*await sendEmail\(/);
-  // A resident's invite with any role does not make an old shop account the home's provider on the spot
-  assert.match(handler('POST /api/haldus/invite-partner', 5000), /status !== 'disabled' && !core\.flowerShopOnly\(existingProv\.docs\[0\]\.data\(\)\)\) \{/);
   assert.match(handler('POST /api/admin/assign-provider'), /if \(b\.role === 'flowers'\) return res\.status\(400\)[\s\S]*await orderRef\.update\(/);
-  // An old shop takes no home: not by adding one, not by its invite code or card, not through an old invite
-  assert.match(src, /async function createHome\([^)]*\) \{[\s\S]{0,1800}if \(core\.flowerShopOnly\(provider\)\) throw new HomeError\(403,[\s\S]{0,400}const role = core\.primaryTrade\(provider\);/);
-  const card = src.slice(src.indexOf('async function validateCard(code)'), src.indexOf('async function validateCard(code)') + 2500);
-  assert.equal((card.match(/core\.flowerShopOnly\(provider\)\) return \{ state: '(notfound|unassigned)' \}/g) || []).length, 2);
+  // An invite with the flowers role ties nothing
   const claim = src.slice(src.indexOf('async function claimPartnerInvites('), src.indexOf('async function claimPartnerInvites(') + 2000);
-  assert.match(claim, /if \(inv\.role === 'flowers' \|\| core\.flowerShopOnly\(p\)\) \{\n\s+await invDoc\.ref\.update\(\{ claimedAt: FieldValue\.serverTimestamp\(\) \}\);\n\s+continue;/);
+  assert.match(claim, /if \(inv\.role === 'flowers'\) \{\n\s+await invDoc\.ref\.update\(\{ claimedAt: FieldValue\.serverTimestamp\(\) \}\);\n\s+continue;/);
   // The admin count reads no shop tie
   assert.doesNotMatch(handler('GET /api/admin/providers'), /floristId/);
 
   // The pages offer no flower shop: desk signup and profile, admin assignment and new partner; the terms keep flowers
   const desk = fs.readFileSync(path.join(__dirname, '../../haldus.html'), 'utf8');
+  assert.doesNotMatch(src, /flowerShopOnly|Lillepoe kontoga/, 'there are no old shop accounts to guard against');
   assert.doesNotMatch(desk, /svcSignFlowers|roleFlowers|\{ id: 'flowers', key:/);
   // The profile form holds only what its chips show, so a saved flowers service cannot keep the last chip switched off
   assert.ok(desk.includes("services: (() => { const s = (d.provider.services || []).filter((id) => this.editableServices.some((e) => e.id === id)); return s.length ? s : ['cleaning']; })(),"));
