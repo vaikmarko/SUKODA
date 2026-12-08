@@ -2284,6 +2284,7 @@ module.exports = function createHaldus(deps) {
     if (contactsRes.error) throw new HomeError(400, { error: contactsRes.error });
     const contacts = contactsRes.contacts.filter((c) => c.email !== email);
 
+    if (core.flowerShopOnly(provider)) throw new HomeError(403, { error: { et: 'Lillepoe kontoga ei saa kodu lisada.', en: 'A flower shop account cannot add a home.', ru: 'С аккаунтом цветочного магазина нельзя добавить дом.' } });
     const role = core.primaryTrade(provider);
     const catDef = core.SERVICE_CATEGORIES[role] || core.SERVICE_CATEGORIES.cleaning;
     const orderField = catDef.orderField;
@@ -2583,7 +2584,8 @@ module.exports = function createHaldus(deps) {
     const found = await findCardByCode(code);
     if (!found) {
       const provider = await findProviderByInviteCode(code);
-      if (!provider || provider.status === 'disabled') return { state: 'notfound' };
+      // An old flower shop's code leads nowhere: flowers come with the housekeeper (docs/plaanid/2026-12-08-lilled-ilma-poeta.md)
+      if (!provider || provider.status === 'disabled' || core.flowerShopOnly(provider)) return { state: 'notfound' };
       const role = core.primaryTrade(provider);
       const pub = {
         firstName: provider.contactName || firstName(provider.name) || provider.name || '',
@@ -2614,7 +2616,7 @@ module.exports = function createHaldus(deps) {
     if (st === 'used') return { state: 'used' };
     if (st === 'free') return { state: 'unassigned' };
     const provider = await loadProvider(card.assignedProviderId);
-    if (!provider || provider.status === 'disabled') return { state: 'unassigned' };
+    if (!provider || provider.status === 'disabled' || core.flowerShopOnly(provider)) return { state: 'unassigned' };
     const role = core.primaryTrade(provider);
     return {
       state: 'invite',
@@ -2988,7 +2990,12 @@ module.exports = function createHaldus(deps) {
       for (const invDoc of snap.docs) {
         const inv = invDoc.data();
         if (inv.claimedAt || !inv.verifiedOwner || !inv.orderId) continue;
-        const role = core.SERVICE_CATEGORIES[inv.role] ? inv.role : core.primaryTrade(p);
+        // An old invite of a flower shop is spent without tying the home: nobody holds a home through flowers
+        if (inv.role === 'flowers' || core.flowerShopOnly(p)) {
+          await invDoc.ref.update({ claimedAt: FieldValue.serverTimestamp() });
+          continue;
+        }
+        const role = core.canHoldCategory(inv.role) ? inv.role : core.primaryTrade(p);
         const catDef = core.SERVICE_CATEGORIES[role];
         if (!catDef) continue;
         const orderRef = db.collection('orders').doc(String(inv.orderId));
@@ -3635,7 +3642,7 @@ module.exports = function createHaldus(deps) {
       const lang = core.langOf(b.lang);
       if (!name) return res.status(400).json({ error: { et: 'Nimi on kohustuslik', en: 'Name is required', ru: 'Укажите имя' } });
       if (!core.isValidEmail(email)) return res.status(400).json({ error: { et: 'E-posti aadress ei ole õige', en: 'Enter a valid e-mail address', ru: 'Введите корректный адрес эл. почты' } });
-      const services = (Array.isArray(b.services) ? b.services : []).filter((s) => Object.keys(core.SERVICE_CATEGORIES).includes(s));
+      const services = (Array.isArray(b.services) ? b.services : []).filter((s) => core.canHoldCategory(s));
 
       const rl = db.collection('rateLimits').doc(`signup_code_${sha256(email)}`);
       const rlDoc = await rl.get();
@@ -3723,6 +3730,7 @@ module.exports = function createHaldus(deps) {
       if (!core.isValidEmail(partnerEmail) || !core.isValidEmail(email)) return res.status(400).json({ error: 'Kontrolli mõlemat e-posti aadressi' });
       const partnerName = str(b.partnerName, 120);
       const name = verifiedOwner ? (str(b.name, 120) || primaryName(auth.order)) : str(b.name, 120);
+      if (b.role === 'flowers') return res.status(400).json({ error: 'Lillepoodi ei saa kutsuda: lilled toob koduhoidja' });
       const role = core.SERVICE_CATEGORIES[b.role] && b.role !== 'warranty' && b.role !== 'building' ? b.role : 'cleaning';
       const who = name || email;
       const qs = new URLSearchParams({ alusta: '1', email: partnerEmail, role });
@@ -3745,7 +3753,7 @@ module.exports = function createHaldus(deps) {
       let linkedNow = false;
       if (verifiedOwner && auth?.orderId) {
         const existingProv = await db.collection('providers').where('email', '==', partnerEmail).limit(1).get();
-        if (!existingProv.empty && existingProv.docs[0].data().status !== 'disabled') {
+        if (!existingProv.empty && existingProv.docs[0].data().status !== 'disabled' && !core.flowerShopOnly(existingProv.docs[0].data())) {
           const pDoc = existingProv.docs[0];
           const catDef = core.SERVICE_CATEGORIES[role];
           if (catDef && !auth.order[catDef.orderField]) {
@@ -3950,7 +3958,7 @@ module.exports = function createHaldus(deps) {
       if (b.city != null) update.city = str(b.city, 80);
       if (b.lang != null) update.lang = core.langOf(b.lang);
       if (Array.isArray(b.services)) {
-        const svcs = b.services.filter((s) => Object.keys(core.SERVICE_CATEGORIES).includes(s) && s !== 'warranty' && s !== 'building');
+        const svcs = b.services.filter((s) => core.canHoldCategory(s) && s !== 'warranty' && s !== 'building');
         if (svcs.length) update.services = svcs;
       }
       if (b.notifyEmail != null) {
@@ -6003,7 +6011,6 @@ module.exports = function createHaldus(deps) {
       for (const d of orders.docs) {
         const o = d.data();
         if (o.providerId) counts[o.providerId] = (counts[o.providerId] || 0) + 1;
-        if (o.floristId) counts[o.floristId] = (counts[o.floristId] || 0) + 1;
       }
       res.status(200).json({ providers: providers.map((p) => ({ ...p, customerCount: counts[p.id] || 0 })) });
     },
@@ -6041,7 +6048,7 @@ module.exports = function createHaldus(deps) {
       if (!core.isValidEmail(email)) return res.status(400).json({ error: 'E-posti aadress ei ole õige' });
       const dup = await db.collection('providers').where('email', '==', email).limit(1).get();
       if (!dup.empty) return res.status(409).json({ error: 'Selle e-postiga partner on juba olemas', providerId: dup.docs[0].id });
-      const services = Array.isArray(b.services) ? b.services.filter((s) => Object.keys(core.SERVICE_CATEGORIES).includes(s) || s === 'other') : ['cleaning'];
+      const services = Array.isArray(b.services) ? b.services.filter((s) => core.canHoldCategory(s) || s === 'other') : ['cleaning'];
       const ref = await db.collection('providers').add({
         name, email, phone: str(b.phone, 40), businessName: str(b.businessName, 160),
         notifyEmail: email, services: services.length ? services : ['cleaning'], status: 'active', lang: 'et',
@@ -6072,7 +6079,7 @@ module.exports = function createHaldus(deps) {
       if (b.phone != null) update.phone = str(b.phone, 40);
       if (b.businessName != null) update.businessName = str(b.businessName, 160);
       if (b.status != null) update.status = b.status === 'disabled' ? 'disabled' : 'active';
-      if (Array.isArray(b.services)) update.services = b.services.filter((s) => Object.keys(core.SERVICE_CATEGORIES).includes(s) || s === 'other');
+      if (Array.isArray(b.services)) update.services = b.services.filter((s) => core.canHoldCategory(s) || s === 'other');
       if (update.status === 'disabled') { update.sessionTokenHash = FieldValue.delete(); update.sessionTokenExpiresAt = FieldValue.delete(); }
       await ref.update(update);
       res.status(200).json({ success: true });
@@ -6121,7 +6128,8 @@ module.exports = function createHaldus(deps) {
       const orderRef = db.collection('orders').doc(docId(b.orderId));
       const orderDoc = await orderRef.get();
       if (!orderDoc.exists) return res.status(404).json({ error: 'Tellimust ei leitud' });
-      // role = any service category; the order field comes from the category definition
+      // role = any category a provider can hold; the order field comes from the category definition
+      if (b.role === 'flowers') return res.status(400).json({ error: 'Lillepoodi ei saa koduga siduda: lilled toob koduhoidja' });
       const role = core.SERVICE_CATEGORIES[b.role] ? b.role : 'cleaning';
       const field = core.SERVICE_CATEGORIES[role].orderField;
       const nameField = core.SERVICE_CATEGORIES[role].nameField || `${role}Name`;

@@ -367,7 +367,7 @@ Eestis on klassikalised teenuste vahendusturud (kus platvorm otsib võõraid teg
    - Äriloogika on läbipaistev tarkvaratellimus spetsialistile: **0 € / kuu** (kuni 3 kodu) → **19 € / kuu** (kuni 20 kodu) → **39 € / kuu** (piiramatult kodusid), lisaks B2B uusarenduste kodupassid (nt Arco Vara).
 2. **„Instagrami printsiip“ — terav fookus pinnal, universaalne mootor all:**
    - Avalehe ja esmase kogemuse terav fookus on **regulaarsel koduhooldusel / koristusel** (kõige sagedasem rütm, kõige suurem SMS-ide, võtmete ja kalendrite valu).
-   - Sama puhas mootor (`orders` kodu-objekt + kategooriapõhised rollid + ajagraafik + vestlus) kannab aga kõiki kodu ja pere usaldatud inimesi ühe katuse all: **koristus**, **lapsehoid** (`childcare`), **lemmikloomad / koerajalutus** (`pets`), **remondimees** (`handyman`), **aed ja õu** (`garden`) ning **lilled** (`flowers`).
+   - Sama puhas mootor (`orders` kodu-objekt + kategooriapõhised rollid + ajagraafik + vestlus) kannab aga kõiki kodu ja pere usaldatud inimesi ühe katuse all: **koristus**, **lapsehoid** (`childcare`), **lemmikloomad / koerajalutus** (`pets`), **remondimees** (`handyman`) ning **aed ja õu** (`garden`). Lilled ei ole roll: need toob koduhoidja elaniku soovil (`docs/plaanid/2026-12-08-lilled-ilma-poeta.md`).
    - Elaniku vaade püsib rahulik: esiplaanil on ainult tema koduga juba ühendatud teenused; lisateenused avanevad vaikselt jaotise *„+ Lisa teine teenus sinu kodule“* alt.
 3. **Usaldus ilma võltsitavate tärnideta:**
    - Pere kas **kutsub oma usaldatud inimese** (ühe puutega e-kutse, mis ühendab spetsialisti sisselogimisel automaatselt koduga) või **valib vaba spetsialisti**, kes on oma töölaual lülitanud sisse `openForNewClients`.

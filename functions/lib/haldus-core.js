@@ -1615,7 +1615,7 @@ function publicProviderCard(provider, stats = {}) {
   const avail = sanitizeAvailability(provider.availability || {});
   if (!avail.openForNewClients) return null;
   const services = (Array.isArray(provider.services) && provider.services.length ? provider.services : ['cleaning'])
-    .filter((s) => Boolean(SERVICE_CATEGORIES[s]) && s !== 'warranty' && s !== 'building');
+    .filter((s) => canHoldCategory(s) && s !== 'warranty' && s !== 'building');
   if (!services.length) return null;
   const area = [...new Set([String(provider.city || '').trim(), ...avail.districts].filter(Boolean))].join(', ');
   return {
@@ -1753,6 +1753,20 @@ function serviceDescription(svc, lang, included) {
  */
 const HELD_CATEGORIES = Object.entries(SERVICE_CATEGORIES).filter(([cat]) => cat !== 'flowers');
 
+/** Whether a provider can be tied to a home through this category: every category except flowers */
+function canHoldCategory(cat) {
+  return HELD_CATEGORIES.some(([c]) => c === cat);
+}
+
+/**
+ * An old flower-shop account: its services name flowers and no category it can hold. It may not take a home or an
+ * invite, because primaryTrade would otherwise make it the home's housekeeper.
+ */
+function flowerShopOnly(provider) {
+  const named = (Array.isArray(provider?.services) ? provider.services : []).map(String).filter((s) => SERVICE_CATEGORIES[s]);
+  return named.length > 0 && named.every((s) => s === 'flowers');
+}
+
 /**
  * Category → providerId for a home. A flower wish goes to the home's cleaner whenever she offers flowers;
  * otherwise nobody takes it.
@@ -1884,7 +1898,7 @@ function providerInviteCode(bytes) {
 /** Main category a provider manages when adding a home (`cleaning` wins if offered). */
 function primaryTrade(provider) {
   const raw = Array.isArray(provider?.services) ? provider.services : [];
-  const valid = raw.map((s) => String(s || '')).filter((s) => Boolean(SERVICE_CATEGORIES[s]));
+  const valid = raw.map((s) => String(s || '')).filter((s) => canHoldCategory(s));
   if (!valid.length || valid.includes('cleaning')) return 'cleaning';
   return valid[0];
 }
@@ -2202,6 +2216,8 @@ module.exports = {
   postponeVisits,
   SERVICE_CATALOGUE,
   SERVICE_CATEGORIES,
+  canHoldCategory,
+  flowerShopOnly,
   categoryLabel,
   getService,
   serviceKind,

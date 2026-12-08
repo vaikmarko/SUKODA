@@ -14,7 +14,7 @@ Otsused: tehtud 8.12.2026, vt „Otsused“.
 | Lõik | Mis muutub | Mida eelmiselt vajab | Mis läheb üles |
 |---|---|---|---|
 | **1. Püsililled ja poe tellimus kaovad, server ei loe enam poe sidet** (ehitatud 8.12.2026) | kodu kaardi „Lilled“, uue kliendi valik „Lilled“, hommikune tellimus poele, neli kirja, püsilillede reeglid; lillesoov läheb alati koduhoidjale | — | `haldusApi`, `portalExtrasApi`, `lunastaApi`, `adminProvidersApi`, `sendFlowerOrders`, siis hosting |
-| **2. Lillepoodi ei saa enam tegijaks lisada** | liik „Lilled“ registreerumisel ja profiilis, „Lillepood“ halduses, lillepoe kutsumine ja sidumine, florist tingimustes | lõik 1 (server poe sidet enam ei loe, nii et uksi saab sulgeda ühekaupa) | `haldusApi`, `portalExtrasApi`, `lunastaApi`, `adminProvidersApi`, siis hosting |
+| **2. Lillepoodi ei saa enam tegijaks lisada** (ehitatud 8.12.2026) | liik „Lilled“ registreerumisel ja profiilis, „Lillepood“ halduses, lillepoe kutsumine ja sidumine, florist tingimustes | lõik 1 (server poe sidet enam ei loe, nii et uksi saab sulgeda ühekaupa) | `haldusApi`, `portalExtrasApi`, `lunastaApi`, `adminProvidersApi`, siis hosting |
 
 Kumbki lõik on eraldi commit ja eraldi deploy, funktsioonid enne lehti. Lõigu 1 järel töötab kõik ka siis, kui lõiku 2 ei tehta, ühe erandiga: tegija, kelle ainus teenus on lilled, saab lõikude vahel ikka veel ise kodu lisada, aga server seob selle väljaga `floristId` ja ta ei näe seda kodu oma töölaual. Selle ukse sulgeb lõik 2. Vana leht uue serveri vastu ei lähe katki: poodide nimekiri on tühi ja lillede vorm näitab viga.
 
@@ -83,7 +83,8 @@ Kumbki lõik on eraldi commit ja eraldi deploy, funktsioonid enne lehti. Lõigu 
 - `minu.html`: `partnerDot` kaotab lillede värvi.
 
 **Reeglid** (`functions/lib/haldus-core.js`)
-- `SERVICE_CATEGORIES.flowers` jääb sildiks, sest vanad soovid ja visiidid ning kodu tingimused kannavad kategooriat `flowers`, aga kaotab `orderField`-i ja `nameField`-i. Üks ühine abi annab „kategooriad, mida tegija saab hoida“; seda kasutavad `loadProviderOrders`, `accessOrder`, `providerLeavePatch`, `publicProviderCard`, `primaryTrade` ja `resolveServiceRoutes`. Kodu tingimused (`home-terms`, `priceLabelFor`) käivad edasi üle kõigi kategooriate.
+- Ehitamisel muudetud: `SERVICE_CATEGORIES.flowers` jääb nii, nagu on, koos `orderField`-i ja `nameField`-iga. Neid on vaja, et `providerLeavePatch` tühjendaks kustutatud konto korral kodult vanad väljad `floristId` ja `floristName`, ning kodu tingimustes kannavad vanad soovid kategooriat `flowers`. Väljade äravõtmine oleks muutnud kümmet üldist tsüklit ilma nähtava kasuta.
+- Uksed sulgevad kaks abi: `canHoldCategory(cat)` (iga kategooria peale lillede, `HELD_CATEGORIES` põhjal) ja `flowerShopOnly(provider)` (konto, mille nimetatud teenused on ainult lilled). `primaryTrade` ja `publicProviderCard` loevad ainult `canHoldCategory` kategooriaid; `createHome`, `validateCard` ja `claimPartnerInvites` keelduvad `flowerShopOnly` kontost enne, kui `primaryTrade` teeks sellest koristaja.
 
 **Tekstid**: `tingimused.html` (eesti ja inglise): punkt 6 ja punkti 2 loetelu otsuse 2 järgi; ümber nummerdamisel parandatakse ka viited „punktis 7“ / „section 7“.
 

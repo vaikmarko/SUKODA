@@ -90,13 +90,13 @@
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '2. Mis SUKODA on ja mis ta ei ole' : '2. What SUKODA is, and is not'">2. Mis SUKODA on ja mis ta ei ole</h2>
                     <div x-show="lang === 'et'">
                         <p class="mb-3">SUKODA on <strong class="text-black font-normal">koduportaal</strong> koduomanikule (ajad ja kalendrikutsed, pere kontaktid, kodu profiil, hooldusrütm, dokumentide lingid, soovide edastamine) ja <strong class="text-black font-normal">töölaud</strong> teenusepakkujale (kliendid, visiidid, korduvad graafikud, soovide kinnitamine, teavitused).</p>
-                        <p class="mb-3">SUKODA ei osuta ise koristust, lillede kohaletoomist, remondi- ega aiatöid. Neid osutab teenusepakkuja — koduhoidja, florist, remondimees, aednik — kellega koduomanikul on oma kokkulepe. Teenuse sisu, hind, arveldamine ja kvaliteet lepitakse kokku koduomaniku ja teenusepakkuja vahel. SUKODA hoiab aegu, edastab teavitusi ja soove ning teeb selle suhtluse sujuvaks.</p>
-                        <p>Erand on punktis 7 kirjeldatud olukord, kus SUKODA müüb ise kinkekaarti või paketti.</p>
+                        <p class="mb-3">SUKODA ei osuta ise koristust, remondi- ega aiatöid. Neid osutab teenusepakkuja — koduhoidja, remondimees, aednik — kellega koduomanikul on oma kokkulepe. Teenuse sisu, hind, arveldamine ja kvaliteet lepitakse kokku koduomaniku ja teenusepakkuja vahel. SUKODA hoiab aegu, edastab teavitusi ja soove ning teeb selle suhtluse sujuvaks.</p>
+                        <p>Erand on punktis 6 kirjeldatud olukord, kus SUKODA müüb ise kinkekaarti või paketti.</p>
                     </div>
                     <div x-show="lang === 'en'" x-cloak>
                         <p class="mb-3">SUKODA is a <strong class="text-black font-normal">home portal</strong> for the homeowner (times and calendar invites, household contacts, home profile, upkeep rhythm, document links, requests) and a <strong class="text-black font-normal">desk</strong> for the service provider (clients, visits, recurring schedules, confirming requests, notifications).</p>
-                        <p class="mb-3">SUKODA does not itself provide cleaning, flower delivery, repairs or garden work. These are provided by a service provider — housekeeper, florist, handyman, gardener — with whom the homeowner has their own agreement. Scope, price, invoicing and quality are agreed between the homeowner and the provider. SUKODA keeps the times, relays notifications and requests, and makes that communication smooth.</p>
-                        <p>The exception is described in section 7, where SUKODA itself sells a gift card or package.</p>
+                        <p class="mb-3">SUKODA does not itself provide cleaning, repairs or garden work. These are provided by a service provider — housekeeper, handyman, gardener — with whom the homeowner has their own agreement. Scope, price, invoicing and quality are agreed between the homeowner and the provider. SUKODA keeps the times, relays notifications and requests, and makes that communication smooth.</p>
+                        <p>The exception is described in section 6, where SUKODA itself sells a gift card or package.</p>
                     </div>
                 </div>
 
@@ -151,13 +151,7 @@
                 </div>
 
                 <div>
-                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '6. Soovide ja tellimuste edastamine' : '6. Relaying requests and orders'">6. Soovide ja tellimuste edastamine</h2>
-                    <p x-show="lang === 'et'">Kui teenusepakkuja teenus sisaldab lilli või muud, mille valmistab kolmas osapool (nt florist), edastab SUKODA tellimuse info — kellele, mis ajaks, eelistused — sellele osapoolele. Tasumine toimub osapoolte vahel nende endi kokkuleppel. SUKODA ei ole tehingu osapool ega vastuta täitmise eest.</p>
-                    <p x-show="lang === 'en'" x-cloak>Where a provider's service includes flowers or anything else made by a third party (e.g. a florist), SUKODA relays the order details — for whom, by when, preferences — to that party. Payment happens between the parties under their own agreement. SUKODA is not a party to the transaction and is not responsible for its fulfilment.</p>
-                </div>
-
-                <div>
-                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '7. Kui SUKODA müüb ise: kinkekaardid ja paketid' : '7. When SUKODA sells directly: gift cards and packages'">7. Kui SUKODA müüb ise</h2>
+                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '6. Kui SUKODA müüb ise: kinkekaardid ja paketid' : '6. When SUKODA sells directly: gift cards and packages'">6. Kui SUKODA müüb ise</h2>
                     <div x-show="lang === 'et'">
                         <p class="mb-3">Avalik müük on suletud: SUKODA ei müü praegu kinkekaarte ega koristuspakette ja veebis lunastamine on peatatud. Varem ostetud kinkekaart kehtib — kirjuta <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a> ja lepime lahenduse kokku isiklikult (teenus meie partneri kaudu või tagasimakse). Kutsekaart (sukoda.ee/lunasta) ei ole kinkekaart ja sellel ei ole rahalist väärtust — see ainult avab kodule portaali kaardil nimetatud teenusepakkuja kaudu. Kui SUKODA (müüjana Epic Ship OÜ) müüb tulevikus ise kinkekaarti või kuupaketti, kehtib lisaks järgmine.</p>
                         <p class="mb-3"><strong class="text-black font-normal">Hind ja makse.</strong> Hinnad sisaldavad käibemaksu. Makseid töötleb Stripe; me ei salvesta kaardiandmeid. Kuupaketi makse võetakse perioodi alguses eeloleva perioodi eest.</p>
@@ -175,7 +169,7 @@
                 </div>
 
                 <div>
-                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '8. Vastutus' : '8. Liability'">8. Vastutus</h2>
+                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '7. Vastutus' : '7. Liability'">7. Vastutus</h2>
                     <div x-show="lang === 'et'">
                         <p class="mb-3">Hoiame portaali töös ja andmeid turvaliselt mõistliku hoolsusega, kuid ei garanteeri katkematut toimimist. Teavitused, kalendrikutsed ja e-kirjad sõltuvad ka kolmandatest teenustest (e-post, kalender), mille katkestuste eest me ei vastuta.</p>
                         <p>SUKODA ei vastuta teenusepakkuja töö, selle kvaliteedi, hilinemise ega kodus tekkinud kahju eest — need küsimused lahendatakse koduomaniku ja teenusepakkuja vahel. Meie vastutus on piiratud seadusega lubatud ulatuses; tasulise teenuse puhul maksimaalselt viimase 12 kuu jooksul meile makstud summaga.</p>
@@ -187,25 +181,25 @@
                 </div>
 
                 <div>
-                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '9. Konfidentsiaalsus ja andmed' : '9. Confidentiality and data'">9. Konfidentsiaalsus ja andmed</h2>
+                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '8. Konfidentsiaalsus ja andmed' : '8. Confidentiality and data'">8. Konfidentsiaalsus ja andmed</h2>
                     <p x-show="lang === 'et'">Sinu kodu on sinu eraasi. Kodu andmeid näevad ainult need, kelle sa oled lisanud, ja teenusepakkuja, kes su kodu teenindab — ainult ulatuses, mida teenus nõuab. Isikuandmete töötlemist kirjeldab <a href="/privaatsus" class="text-black border-b border-accent hover:text-accent transition-colors">privaatsuspoliitika</a>.</p>
                     <p x-show="lang === 'en'" x-cloak>Your home is your private matter. Home data is visible only to the people you have added and to the provider serving your home — only to the extent the service requires. Processing of personal data is described in the <a href="/privaatsus" class="text-black border-b border-accent hover:text-accent transition-colors">privacy policy</a>.</p>
                 </div>
 
                 <div>
-                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '10. Lõpetamine' : '10. Ending use'">10. Lõpetamine</h2>
+                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '9. Lõpetamine' : '9. Ending use'">9. Lõpetamine</h2>
                     <p x-show="lang === 'et'">Koduomanik võib igal ajal paluda kodu portaalist eemaldada, kirjutades <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a>. Teenusepakkuja võib oma töölaua sulgeda samamoodi; tema klientide kodud jäävad klientidele alles. Kodu müügi korral saab omanik paluda kodu andmete kustutamist või, uue omaniku soovil, üleandmist.</p>
                     <p x-show="lang === 'en'" x-cloak>A homeowner may ask for their home to be removed from the portal at any time by writing to <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a>. A provider may close their desk the same way; their clients' homes remain with the clients. When a home is sold, the owner can ask for its data to be deleted or, at the new owner's request, handed over.</p>
                 </div>
 
                 <div>
-                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '11. Muudatused tingimustes' : '11. Changes to these terms'">11. Muudatused tingimustes</h2>
+                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '10. Muudatused tingimustes' : '10. Changes to these terms'">10. Muudatused tingimustes</h2>
                     <p x-show="lang === 'et'">Võime tingimusi muuta. Olulistest muudatustest teavitame portaali kasutajaid e-posti teel vähemalt 30 päeva ette. Portaali kasutamise jätkamine pärast muudatuse jõustumist tähendab sellega nõustumist.</p>
                     <p x-show="lang === 'en'" x-cloak>We may change these terms. We notify portal users of significant changes by e-mail at least 30 days in advance. Continuing to use the portal after a change takes effect means you accept it.</p>
                 </div>
 
                 <div>
-                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '12. Kontakt ja vaidlused' : '12. Contact and disputes'">12. Kontakt ja vaidlused</h2>
+                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '11. Kontakt ja vaidlused' : '11. Contact and disputes'">11. Kontakt ja vaidlused</h2>
                     <div x-show="lang === 'et'">
                         <p class="mb-3">Küsimuste ja kaebuste korral: <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a></p>
                         <p class="mb-3">Epic Ship OÜ · Registrikood 14713548 · Kiikri tn 6/2, Tallinn 10159</p>
@@ -221,7 +215,7 @@
             </div>
 
             <div class="mt-12 pt-8 border-t border-[#E8E3DD]">
-                <p class="text-xs text-muted/60 font-sans" x-text="lang === 'et' ? 'Viimati uuendatud: September 2026' : 'Last updated: September 2026'">Viimati uuendatud: September 2026</p>
+                <p class="text-xs text-muted/60 font-sans" x-text="lang === 'et' ? 'Viimati uuendatud: detsember 2026' : 'Last updated: December 2026'">Viimati uuendatud: detsember 2026</p>
             </div>
         </section>
 

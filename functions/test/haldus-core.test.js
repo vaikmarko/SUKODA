@@ -1447,3 +1447,61 @@ test('flowers are a wish the housekeeper brings: no shop is ordered from, tied o
   // The reminder goes to the home's housekeeper only, never to a shop that still holds an old line
   assert.match(job, /if \(b\.providerId && b\.providerId !== order\.providerId\) continue;\n\s+const provider = await providerFor\(order\.providerId\);/);
 });
+
+// docs/plaanid/2026-12-08-lilled-ilma-poeta.md lõik 2: a flower shop is no longer a kind of provider
+test('a flower shop cannot become a provider: not at signup, by invite, by the resident or from admin', () => {
+  // Nobody holds a home through flowers; every other category stays
+  assert.deepEqual(Object.keys(core.SERVICE_CATEGORIES).filter((c) => !core.canHoldCategory(c)), ['flowers']);
+  assert.equal(core.canHoldCategory('unknown'), false);
+  // An old shop account is one whose named services are flowers only; unknown words and 'other' do not count
+  assert.equal(core.flowerShopOnly({ services: ['flowers'] }), true);
+  assert.equal(core.flowerShopOnly({ services: ['flowers', 'other'] }), true);
+  assert.equal(core.flowerShopOnly({ services: ['flowers', 'cleaning'] }), false, 'a housekeeper who once ticked flowers stays a housekeeper');
+  assert.deepEqual([core.flowerShopOnly({ services: [] }), core.flowerShopOnly(null), core.flowerShopOnly({ services: ['other'] })], [false, false, false]);
+  // primaryTrade skips flowers, so the doors below must stop a shop before it would default to cleaning
+  assert.equal(core.primaryTrade({ services: ['flowers', 'garden'] }), 'garden');
+  assert.equal(core.primaryTrade({ services: ['flowers'] }), 'cleaning');
+  // The public card lists only what a provider can hold, and a shop has no card
+  const open = { availability: { openForNewClients: true } };
+  assert.equal(core.publicProviderCard({ id: 'f', name: 'Lill', services: ['flowers'], ...open }), null);
+  assert.deepEqual(core.publicProviderCard({ id: 'g', name: 'Aed', services: ['flowers', 'garden'], ...open }).services, ['garden']);
+
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '../haldus.js'), 'utf8');
+  const handler = (key, len = 2500) => { const at = src.indexOf(`'${key}': async`); assert.ok(at > 0, key); return src.slice(at, at + len); };
+  // Signup, profile and admin keep only services a provider can hold
+  assert.match(handler('POST /api/haldus/signup'), /\.filter\(\(s\) => core\.canHoldCategory\(s\)\)/);
+  assert.match(handler('POST /api/haldus/profile', 4000), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) && s !== 'warranty' && s !== 'building'\)/);
+  assert.match(handler('POST /api/admin/providers'), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) \|\| s === 'other'\)/);
+  assert.match(handler('POST /api/admin/providers/update'), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) \|\| s === 'other'\)/);
+  // A flowers role is refused before any mail or write
+  assert.match(handler('POST /api/haldus/invite-partner'), /if \(b\.role === 'flowers'\) return res\.status\(400\)[\s\S]*await sendEmail\(/);
+  // A resident's invite with any role does not make an old shop account the home's provider on the spot
+  assert.match(handler('POST /api/haldus/invite-partner', 5000), /status !== 'disabled' && !core\.flowerShopOnly\(existingProv\.docs\[0\]\.data\(\)\)\) \{/);
+  assert.match(handler('POST /api/admin/assign-provider'), /if \(b\.role === 'flowers'\) return res\.status\(400\)[\s\S]*await orderRef\.update\(/);
+  // An old shop takes no home: not by adding one, not by its invite code or card, not through an old invite
+  assert.match(src, /async function createHome\([^)]*\) \{[\s\S]{0,1800}if \(core\.flowerShopOnly\(provider\)\) throw new HomeError\(403,[\s\S]{0,400}const role = core\.primaryTrade\(provider\);/);
+  const card = src.slice(src.indexOf('async function validateCard(code)'), src.indexOf('async function validateCard(code)') + 2500);
+  assert.equal((card.match(/core\.flowerShopOnly\(provider\)\) return \{ state: '(notfound|unassigned)' \}/g) || []).length, 2);
+  const claim = src.slice(src.indexOf('async function claimPartnerInvites('), src.indexOf('async function claimPartnerInvites(') + 2000);
+  assert.match(claim, /if \(inv\.role === 'flowers' \|\| core\.flowerShopOnly\(p\)\) \{\n\s+await invDoc\.ref\.update\(\{ claimedAt: FieldValue\.serverTimestamp\(\) \}\);\n\s+continue;/);
+  // The admin count reads no shop tie
+  assert.doesNotMatch(handler('GET /api/admin/providers'), /floristId/);
+
+  // The pages offer no flower shop: desk signup and profile, admin assignment and new partner; the terms keep flowers
+  const desk = fs.readFileSync(path.join(__dirname, '../../haldus.html'), 'utf8');
+  assert.doesNotMatch(desk, /svcSignFlowers|roleFlowers|\{ id: 'flowers', key:/);
+  // The profile form holds only what its chips show, so a saved flowers service cannot keep the last chip switched off
+  assert.ok(desk.includes("services: (() => { const s = (d.provider.services || []).filter((id) => this.editableServices.some((e) => e.id === id)); return s.length ? s : ['cleaning']; })(),"));
+  const admin = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
+  assert.doesNotMatch(admin, /Lillepood|floristId|<option value="flowers">/);
+  assert.match(admin, /get termsCategories\(\) \{ return \[\.\.\.this\.partnerCategories, \{ id: 'flowers', label: 'Lilled' \}\]; \}/);
+  assert.ok(admin.includes(`<template x-for="cat in termsCategories" :key="'te-' + cat.id">`) && admin.includes('for (const c of this.termsCategories) {'), 'saving the terms keeps terms.flowers');
+  // The terms no longer name a florist or relay orders to a third party, and their cross-reference follows the renumbering
+  const terms = fs.readFileSync(path.join(__dirname, '../../tingimused.html'), 'utf8');
+  assert.doesNotMatch(terms, /florist|Soovide ja tellimuste edastamine|lillede kohaletoomist|flower delivery/i);
+  const heads = [...terms.matchAll(/x-text="lang === 'et' \? '(\d+)\. /g)].map((m) => Number(m[1]));
+  assert.deepEqual(heads, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.ok(terms.includes('Erand on punktis 6 kirjeldatud') && terms.includes('described in section 6,') && /'6\. Kui SUKODA müüb ise/.test(terms));
+});

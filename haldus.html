@@ -1382,7 +1382,6 @@
             companyOpt: { et: 'Ettevõte (valikuline)', en: 'Company (optional)' },
             offerLabel: { et: 'Mida sa teed', en: 'What you do' },
             svcSignCleaning: { et: 'Koristus', en: 'Cleaning' },
-            svcSignFlowers: { et: 'Lilled', en: 'Flowers' },
             svcSignHandyman: { et: 'Remondimees', en: 'Handyman' },
             svcSignChildcare: { et: 'Lapsehoid', en: 'Childcare' },
             svcSignPets: { et: 'Lemmikloomad', en: 'Pet care' },
@@ -1588,7 +1587,6 @@
             minutes: { et: 'min', en: 'min' },
             roleHandyman: { et: 'Remondimees', en: 'Handyman' },
             roleBuilding: { et: 'Haldur', en: 'Manager' },
-            roleFlowers: { et: 'Lilled', en: 'Flowers' },
             roleGarden: { et: 'Aed', en: 'Garden' },
             roleCleaning: { et: 'Koristus', en: 'Cleaning' },
             awayRange: { et: 'Eemal {range}', en: 'Away {range}' },
@@ -1898,11 +1896,11 @@
             signupOwn: '', signupOwnOpen: false, pricingStep: false, signupPlan: '',
             signupServices: [
                 { id: 'cleaning', key: 'svcSignCleaning' }, { id: 'handyman', key: 'svcSignHandyman' }, { id: 'garden', key: 'svcSignGarden' },
-                { id: 'flowers', key: 'svcSignFlowers' }, { id: 'childcare', key: 'svcSignChildcare' }, { id: 'pets', key: 'svcSignPets' },
+                { id: 'childcare', key: 'svcSignChildcare' }, { id: 'pets', key: 'svcSignPets' },
             ],
             editableServices: [
                 { id: 'cleaning', key: 'svcSignCleaning' }, { id: 'handyman', key: 'svcSignHandyman' }, { id: 'garden', key: 'svcSignGarden' },
-                { id: 'flowers', key: 'svcSignFlowers' }, { id: 'childcare', key: 'svcSignChildcare' }, { id: 'pets', key: 'svcSignPets' },
+                { id: 'childcare', key: 'svcSignChildcare' }, { id: 'pets', key: 'svcSignPets' },
             ],
             range: { from: '', to: '' },
             todayStr: '',
@@ -2020,7 +2018,8 @@
                         phone: d.provider.phone || '',
                         city: d.provider.city || '',
                         notifyEmail: d.provider.notifyEmail || '',
-                        services: Array.isArray(d.provider.services) && d.provider.services.length ? [...d.provider.services] : ['cleaning'],
+                        // Only what the chips can show: a flowers service saved before it was dropped must not count as a choice
+                        services: (() => { const s = (d.provider.services || []).filter((id) => this.editableServices.some((e) => e.id === id)); return s.length ? s : ['cleaning']; })(),
                     };
                     // Decision 8 (docs/plaanid/2026-12-03-uhtne-stiil.md) holds for a reload too: it leaves an open draft and a running
                     // save alone. The first load fills the form whatever is open
@@ -2414,7 +2413,7 @@
                 return fields.filter((f) => f.key !== 'access');
             },
             roleLabel(role) {
-                const keys = { warranty: 'routeWarranty', handyman: 'roleHandyman', childcare: 'roleChildcare', pets: 'rolePets', building: 'roleBuilding', flowers: 'roleFlowers', garden: 'roleGarden', cleaning: 'roleCleaning' };
+                const keys = { warranty: 'routeWarranty', handyman: 'roleHandyman', childcare: 'roleChildcare', pets: 'rolePets', building: 'roleBuilding', garden: 'roleGarden', cleaning: 'roleCleaning' };
                 return keys[role] ? this.t(keys[role]) : '';
             },
             /** The second line of a home's row: the next visit, or the rhythm when no visit is in the loaded range */

@@ -344,7 +344,7 @@
                 <!-- Providers (partnerid) -->
                 <div x-show="activeTab === 'providers' && !loading">
                     <h2 class="font-serif text-xl font-light mb-2">Teenusepakkujad</h2>
-                    <p class="text-muted text-xs font-light mb-8">Teenusepakkujad (koduhoidjad, floristid jm), kes haldavad oma kliente aadressil <span class="font-mono">sukoda.ee/haldus</span>. Partner saab sisenemislingi e-postiga. Kliendi tellimusele saab partneri määrata tellimuse vaates.</p>
+                    <p class="text-muted text-xs font-light mb-8">Teenusepakkujad (koduhoidjad, remondimehed jm), kes haldavad oma kliente aadressil <span class="font-mono">sukoda.ee/haldus</span>. Partner saab sisenemislingi e-postiga. Kliendi tellimusele saab partneri määrata tellimuse vaates.</p>
 
                     <div class="bg-white border border-[#E8E3DD] p-6 mb-8">
                         <p class="text-[10px] uppercase tracking-[0.2em] text-accent font-medium mb-5">Lisa partner</p>
@@ -353,7 +353,7 @@
                             <div><label class="text-[10px] uppercase tracking-[0.15em] text-muted block mb-1">E-post *</label><input type="email" x-model="providerForm.email" required class="w-full border border-[#E8E3DD] bg-white px-3 py-2 text-sm font-light outline-none focus:border-accent"></div>
                             <div><label class="text-[10px] uppercase tracking-[0.15em] text-muted block mb-1">Telefon</label><input type="tel" x-model="providerForm.phone" class="w-full border border-[#E8E3DD] bg-white px-3 py-2 text-sm font-light outline-none focus:border-accent"></div>
                             <div><label class="text-[10px] uppercase tracking-[0.15em] text-muted block mb-1">Teenus</label>
-                                <select x-model="providerForm.service" class="w-full border border-[#E8E3DD] bg-white px-3 py-2 text-sm font-light outline-none focus:border-accent"><option value="cleaning">Koristus</option><option value="flowers">Lilled</option></select>
+                                <select x-model="providerForm.service" class="w-full border border-[#E8E3DD] bg-white px-3 py-2 text-sm font-light outline-none focus:border-accent"><option value="cleaning">Koristus</option></select>
                             </div>
                             <div class="md:col-span-3"><label class="text-[10px] uppercase tracking-[0.15em] text-muted block mb-1">Ettevõte (valikuline)</label><input type="text" x-model="providerForm.businessName" class="w-full border border-[#E8E3DD] bg-white px-3 py-2 text-sm font-light outline-none focus:border-accent"></div>
                             <button type="submit" :disabled="providerSaving" class="px-4 py-2 bg-accent text-white text-xs uppercase tracking-wider hover:bg-accent/90 disabled:opacity-50" x-text="providerSaving ? 'Lisan…' : 'Lisa ja saada link'"></button>
@@ -1110,13 +1110,13 @@
                                 <button type="button" x-show="!termsEdit" @click="startTermsEdit()" class="text-[10px] uppercase tracking-[0.15em] text-accent hover:text-black">Muuda</button>
                             </div>
                             <div x-show="!termsEdit" class="text-xs font-light space-y-1">
-                                <template x-for="cat in partnerCategories" :key="'t-' + cat.id">
+                                <template x-for="cat in termsCategories" :key="'t-' + cat.id">
                                     <p x-show="selectedOrder.terms?.[cat.id]"><span class="text-muted" x-text="cat.label + ': '"></span><span x-text="termsSummary(selectedOrder.terms?.[cat.id])"></span></p>
                                 </template>
                                 <p x-show="!Object.keys(selectedOrder.terms || {}).length" class="text-muted">Tingimusi pole määratud — klient näeb kataloogi tavahindu.</p>
                             </div>
                             <div x-show="termsEdit" x-cloak class="space-y-3">
-                                <template x-for="cat in partnerCategories" :key="'te-' + cat.id">
+                                <template x-for="cat in termsCategories" :key="'te-' + cat.id">
                                     <div class="border border-[#E8E3DD] p-3 bg-white">
                                         <label class="flex items-center gap-2 text-xs mb-2"><input type="checkbox" x-model="termsForm[cat.id].included"> <span class="uppercase tracking-[0.12em] text-[10px]" x-text="cat.label"></span> <span class="text-muted">— hinnas sees / garantii korras</span></label>
                                         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
@@ -1259,11 +1259,12 @@
             partnerCategories: [
                 { id: 'cleaning', label: 'Koristuspartner', field: 'providerId', nameField: 'providerName', empty: '— SUKODA (Cal.eu) —' },
                 { id: 'warranty', label: 'Garantii ja maja', field: 'warrantyId', nameField: 'warrantyName', empty: '— pole —' },
-                { id: 'flowers', label: 'Lillepood', field: 'floristId', nameField: 'floristName', empty: '— SUKODA —' },
                 { id: 'handyman', label: 'Remondimees', field: 'handymanId', nameField: 'handymanName', empty: '— pole —' },
                 { id: 'building', label: 'Maja ja haldur', field: 'managerId', nameField: 'managerName', empty: '— pole —' },
                 { id: 'garden', label: 'Aed & õu', field: 'gardenerId', nameField: 'gardenerName', empty: '— pole —' },
             ],
+            // A home's terms still cover flowers, which the housekeeper brings; no provider is assigned to them
+            get termsCategories() { return [...this.partnerCategories, { id: 'flowers', label: 'Lilled' }]; },
             termsEdit: false, termsForm: {}, termsSaving: false, termsError: '',
 
             // Gift card filters
@@ -1516,7 +1517,7 @@
             startTermsEdit() {
                 const t = this.selectedOrder?.terms || {};
                 const form = {};
-                for (const c of this.partnerCategories) {
+                for (const c of this.termsCategories) {
                     const x = t[c.id] || {};
                     form[c.id] = { included: x.included === true, until: x.until || '', quota: x.quota || '', after: x.after || '', billedBy: x.billedBy || '', services: Array.isArray(x.services) ? x.services.join(', ') : '' };
                 }

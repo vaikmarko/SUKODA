@@ -414,7 +414,7 @@ test('a role dot and the label on the home photo use the palette', () => {
   const css = fs.readFileSync(path.join(__dirname, '../../assets/css/main.css'), 'utf8');
   const dot = page.match(/partnerDot\(category\) \{ return (.*); \},/);
   assert.ok(dot, 'partnerDot not found');
-  assert.deepEqual(dot[1].match(/'bg-[^']+'/g), ["'bg-black'", "'bg-accent'", "'bg-muted'", "'bg-accent-light'", "'bg-muted-light'"]);
+  assert.deepEqual(dot[1].match(/'bg-[^']+'/g), ["'bg-black'", "'bg-accent'", "'bg-muted'", "'bg-muted-light'"]);
   // .eyebrow is unlayered: a Tailwind colour on it does nothing, so the photo label has its own modifier
   assert.ok(!/class="eyebrow [^"]*text-paper/.test(page) && page.includes('<p class="eyebrow is-light" x-text="brand?.project"></p>'));
   assert.match(css, /\.eyebrow\.is-light \{ color: var\(--color-paper\); \}/);
