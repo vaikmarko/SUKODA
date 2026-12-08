@@ -1591,3 +1591,25 @@ test('the operator desk reads only listed fields, never spreads an order, and en
   assert.match(admin, /\/\^\[A-Za-z0-9_-\]\{12,\}\$\/\.test\(q\)/);
   assert.doesNotMatch(admin, /alert\('Viga: ' \+ e\.message\)/);
 });
+
+test('the old SUKODA-sells admin functions and the printed cards are gone, and an invite code still opens a home', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const index = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  const haldus = fs.readFileSync(path.join(__dirname, '../haldus.js'), 'utf8');
+  const gone = ['getAdminFollowups', 'markVisitComplete', 'cancelVisit', 'getAdminSlots', 'rescheduleVisit', 'adminBookVisit', 'adminLogVisit', 'adminCancelBooking', 'updateOrderFlag', 'getAdminOrders', 'getAdminBookings', 'getOrderBookings', 'generatePhysicalGiftCards', 'cancelOrder'];
+  for (const name of gone) assert.doesNotMatch(index, new RegExp(`exports\\.${name}\\b`), name);
+  const firebase = JSON.parse(fs.readFileSync(path.join(__dirname, '../../firebase.json'), 'utf8'));
+  const ids = firebase.hosting.rewrites.map((r) => r.function?.functionId).filter(Boolean);
+  for (const name of gone) assert.ok(!ids.includes(name), name);
+  // Every rewrite still points at a function that exists
+  const exported = new Set([...index.matchAll(/^exports\.([A-Za-z]+)\s*=/gm)].map((m) => m[1]));
+  for (const id of ids) assert.ok(exported.has(id), `rewrite to missing function ${id}`);
+  // A printed card code no longer redeems; the provider's own invite code is the only code /lunasta knows
+  assert.doesNotMatch(haldus, /physicalCard|findCardByCode|providers\/cards|v\.found|reusable/);
+  assert.match(haldus, /async function validateCard\(code\) \{\n {4}const provider = await findProviderByInviteCode\(code\);/);
+  const lunasta = fs.readFileSync(path.join(__dirname, '../../lunasta.html'), 'utf8');
+  assert.doesNotMatch(lunasta, /'unassigned'|'legacy'|legacyTitle|unassignedTitle|usedTitle/);
+  const desk = fs.readFileSync(path.join(__dirname, '../../haldus.html'), 'utf8');
+  assert.doesNotMatch(desk, /inviteCards|inviteSummary|noInvites/);
+});

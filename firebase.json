@@ -252,83 +252,6 @@
         }
       },
       {
-        "source": "/api/admin/bookings",
-        "function": {
-          "functionId": "getAdminBookings",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/orders",
-        "function": {
-          "functionId": "getAdminOrders",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/complete",
-        "function": {
-          "functionId": "markVisitComplete",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/cancel",
-        "function": {
-          "functionId": "cancelVisit",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/slots",
-        "function": {
-          "functionId": "getAdminSlots",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/reschedule",
-        "function": {
-          "functionId": "rescheduleVisit",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/book",
-        "function": {
-          "functionId": "adminBookVisit",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/log-visit",
-        "function": {
-          "functionId": "adminLogVisit",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/cancel-booking",
-        "function": {
-          "functionId": "adminCancelBooking",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/cancel-order",
-        "function": {
-          "functionId": "cancelOrder",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/order-bookings",
-        "function": {
-          "functionId": "getOrderBookings",
-          "region": "europe-west1"
-        }
-      },
-      {
         "source": "/api/estate-inquiry",
         "function": {
           "functionId": "estateInquiry",
@@ -353,27 +276,6 @@
         "source": "/api/calendar",
         "function": {
           "functionId": "calendarEvent",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/followups",
-        "function": {
-          "functionId": "getAdminFollowups",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/update-order-flag",
-        "function": {
-          "functionId": "updateOrderFlag",
-          "region": "europe-west1"
-        }
-      },
-      {
-        "source": "/api/admin/generate-gift-cards",
-        "function": {
-          "functionId": "generatePhysicalGiftCards",
           "region": "europe-west1"
         }
       },

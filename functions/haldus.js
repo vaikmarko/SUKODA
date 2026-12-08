@@ -2255,7 +2255,7 @@ module.exports = function createHaldus(deps) {
   /**
    * Create a provider-billed home (order) exactly like the desk does: validate, guard duplicates,
    * write the order, send the welcome mail with a portal link, sync the schedule (if any) and tell the
-   * operator. `enforcePlanCap: false` skips the plan limit (an invitation card is the provider's own invite).
+   * operator. `enforcePlanCap: false` skips the plan limit.
    * Throws HomeError for expected failures.
    */
   async function createHome({ provider, input, createdBy, sendWelcome = true, enforcePlanCap = true, source = 'manual', extraFields = {}, operatorSubject, operatorIntro, inStore = false }) {
@@ -2430,99 +2430,12 @@ module.exports = function createHaldus(deps) {
     return { ref, orderId, orderData, role, created, skipped, welcomeSent, portalUrl };
   }
 
-  // ============================================================
-  // Invitation cards (kutsekaardid) — the printed physical cards, re-purposed:
-  // the operator assigns codes to a provider; a homeowner enters the code at
-  // /lunasta and lands under that provider. Card docs live in `orders`
-  // (physicalCard: true, giftCode) as written by generatePhysicalGiftCards.
-  // ============================================================
-
-  const MAX_CARDS_PER_ASSIGN = 100;
-
   /** Upper-case, 0→O / 1→I like the old gift flow; price prefix (SK219-) keeps its digits */
   function normalizeCardCode(raw) {
     const code = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
     const m = code.match(/^(SK\d+-)([\S]+)$/);
     if (m) return m[1] + m[2].replace(/0/g, 'O').replace(/1/g, 'I');
     return code.replace(/0/g, 'O').replace(/1/g, 'I');
-  }
-
-  function isPhysicalCard(o) {
-    return !!(o && o.type === 'gift' && (o.physicalCard === true || o.kind === 'invite'));
-  }
-
-  /** 'used' | 'assigned' | 'free' for a physical card doc */
-  function cardState(o) {
-    if (o.usedAt || o.giftRedeemed) return 'used';
-    if (o.assignedProviderId) return 'assigned';
-    return 'free';
-  }
-
-  function serializeCard(id, o) {
-    const state = cardState(o);
-    return {
-      id,
-      code: o.giftCode,
-      status: state === 'used' ? 'used' : 'free',
-      assignedProviderId: o.assignedProviderId || null,
-      assignedAt: tsToIso(o.assignedAt),
-      usedAt: tsToIso(o.usedAt),
-      usedOrderId: o.usedOrderId || null,
-      usedByName: o.usedByName || '',
-    };
-  }
-
-  async function findCardByCode(code) {
-    if (!code) return null;
-    const snap = await db.collection('orders').where('giftCode', '==', code).limit(1).get();
-    if (snap.empty) return null;
-    return { ref: snap.docs[0].ref, id: snap.docs[0].id, card: snap.docs[0].data() };
-  }
-
-  /** All printed cards; small collection (a few hundred at most), filtered in code */
-  async function loadPhysicalCards() {
-    const snap = await db.collection('orders').where('physicalCard', '==', true).get();
-    return snap.docs.map((d) => ({ id: d.id, ref: d.ref, card: d.data() }));
-  }
-
-  async function loadProviderCards(providerId) {
-    const snap = await db.collection('orders').where('assignedProviderId', '==', providerId).get();
-    return snap.docs
-      .filter((d) => isPhysicalCard(d.data()))
-      .map((d) => serializeCard(d.id, d.data()))
-      .sort((a, b) => (a.status === b.status ? (a.code < b.code ? -1 : 1) : a.status === 'free' ? -1 : 1));
-  }
-
-  /** Assign printed cards to a provider — by pasted codes and/or "N free cards". Returns { assigned, errors } */
-  async function assignCards({ provider, codes = [], count = 0 }) {
-    const assigned = [];
-    const errors = [];
-    const batch = db.batch();
-    const stamp = { assignedProviderId: provider.id, assignedProviderName: provider.name || '', assignedAt: Timestamp.fromDate(new Date()), kind: 'invite', updatedAt: FieldValue.serverTimestamp() };
-    const seen = new Set();
-
-    for (const raw of codes.slice(0, MAX_CARDS_PER_ASSIGN)) {
-      const code = normalizeCardCode(raw);
-      if (!code || seen.has(code)) continue;
-      seen.add(code);
-      const found = await findCardByCode(code);
-      if (!found || !isPhysicalCard(found.card)) { errors.push({ code, error: 'Koodi ei leitud' }); continue; }
-      const state = cardState(found.card);
-      if (state === 'used') { errors.push({ code, error: 'Kaart on juba kasutatud' }); continue; }
-      if (state === 'assigned') { errors.push({ code, error: found.card.assignedProviderId === provider.id ? 'Kaart on juba sinu nimel' : `Kaart on juba partneril ${found.card.assignedProviderName || 'teine partner'}` }); continue; }
-      batch.update(found.ref, stamp);
-      assigned.push(code);
-    }
-
-    const n = Math.min(Math.max(parseInt(count, 10) || 0, 0), MAX_CARDS_PER_ASSIGN);
-    if (n > 0) {
-      const free = (await loadPhysicalCards()).filter((c) => cardState(c.card) === 'free' && !seen.has(c.card.giftCode)).sort((a, b) => (a.card.giftCode < b.card.giftCode ? -1 : 1));
-      if (free.length < n) errors.push({ code: '', error: `Vabu kaarte on ainult ${free.length}` });
-      for (const c of free.slice(0, n)) { batch.update(c.ref, stamp); assigned.push(c.card.giftCode); }
-    }
-
-    if (assigned.length) await batch.commit();
-    return { assigned, errors };
   }
 
   async function findProviderByInviteCode(code) {
@@ -2578,51 +2491,24 @@ module.exports = function createHaldus(deps) {
     return null;
   }
 
-  /** Public view of a code for /lunasta — supports both reusable digital provider invite codes and legacy cards */
+  /** Public view of a provider's invite code for /lunasta */
   async function validateCard(code) {
-    const found = await findCardByCode(code);
-    if (!found) {
-      const provider = await findProviderByInviteCode(code);
-      if (!provider || provider.status === 'disabled') return { state: 'notfound' };
-      const role = core.primaryTrade(provider);
-      const pub = {
-        firstName: provider.contactName || firstName(provider.name) || provider.name || '',
-        name: provider.name || '',
-        businessName: provider.businessName || '',
-        role,
-      };
-      const plan = core.effectivePlan(provider);
-      const limit = core.planLimit(plan);
-      if (limit !== Infinity) {
-        const homes = activeHomeCount(await loadProviderOrders(provider.id));
-        if (homes >= limit) return { state: 'provider_full', provider: pub };
-      }
-      return {
-        state: 'invite',
-        reusable: true,
-        role,
-        provider: pub,
-        providerDoc: provider,
-      };
-    }
-    const { card } = found;
-    if (!isPhysicalCard(card)) {
-      if (card.giftRedeemed) return { state: 'used' };
-      return { state: 'legacy' };
-    }
-    const st = cardState(card);
-    if (st === 'used') return { state: 'used' };
-    if (st === 'free') return { state: 'unassigned' };
-    const provider = await loadProvider(card.assignedProviderId);
-    if (!provider || provider.status === 'disabled') return { state: 'unassigned' };
+    const provider = await findProviderByInviteCode(code);
+    if (!provider || provider.status === 'disabled') return { state: 'notfound' };
     const role = core.primaryTrade(provider);
-    return {
-      state: 'invite',
-      reusable: false,
+    const pub = {
+      firstName: provider.contactName || firstName(provider.name) || provider.name || '',
+      name: provider.name || '',
+      businessName: provider.businessName || '',
       role,
-      provider: { firstName: provider.contactName || firstName(provider.name) || provider.name || '', name: provider.name || '', businessName: provider.businessName || '', role },
-      found, providerDoc: provider,
     };
+    const plan = core.effectivePlan(provider);
+    const limit = core.planLimit(plan);
+    if (limit !== Infinity) {
+      const homes = activeHomeCount(await loadProviderOrders(provider.id));
+      if (homes >= limit) return { state: 'provider_full', provider: pub };
+    }
+    return { state: 'invite', role, provider: pub, providerDoc: provider };
   }
 
   function inviteProviderEmail({ provider, order }) {
@@ -2684,73 +2570,32 @@ module.exports = function createHaldus(deps) {
         return res.status(409).json({ state: 'already', error: 'Selle e-posti aadressiga on kodu selle spetsialisti juures juba olemas. Sisene rakendusse sama aadressiga.', code: 'ALREADY_MINE' });
       }
 
-      // Reusable digital invite link: if the household already has a home in SUKODA and this role slot is free,
-      // attach this specialist directly to the existing home so all services live under one roof.
-      if (v.reusable) {
-        const attachable = dup.docs.find((d) => (d.data().type || 'subscription') === 'subscription' && !d.data()[orderField]);
-        if (attachable) {
-          const plan = core.effectivePlan(provider);
-          const limit = core.planLimit(plan);
-          if (limit !== Infinity) {
-            const homes = activeHomeCount(await loadProviderOrders(provider.id));
-            if (homes >= limit) return res.status(409).json({ state: 'provider_full', provider: v.provider });
-          }
-          await attachable.ref.update({
-            [orderField]: provider.id,
-            [nameField]: provider.name || '',
-            updatedAt: FieldValue.serverTimestamp(),
-          });
-          const mergedOrder = { ...attachable.data(), [orderField]: provider.id, [nameField]: provider.name || '' };
-          let welcomeSent = false;
-          try {
-            const portalUrl = await issueClientToken(attachable.ref, TOKEN_DAYS, invitedByCleaner(mergedOrder, role));
-            await sendEmail({ to: email, ...welcomeEmail({ order: mergedOrder, providerName: provider.name, portalUrl, lang: core.langOf({ lang: b.lang || mergedOrder.lang }), role }), replyTo: providerReplyTo(provider) });
-            welcomeSent = true;
-          } catch (e) { console.error('Attach welcome mail failed:', e); }
-          try {
-            await sendEmail({ to: providerReplyTo(provider) || provider.email, ...inviteProviderEmail({ provider, order: { ...mergedOrder, inviteCode: code } }) });
-          } catch (e) { console.error('Attach provider mail failed:', e); }
-          return res.status(200).json({ state: 'done', success: true, attached: true, provider: v.provider, welcomeSent, email });
+      // The household already has a home in SUKODA and this role slot is free:
+      // attach this specialist to the existing home so all services live under one roof.
+      const attachable = dup.docs.find((d) => (d.data().type || 'subscription') === 'subscription' && !d.data()[orderField]);
+      if (attachable) {
+        const plan = core.effectivePlan(provider);
+        const limit = core.planLimit(plan);
+        if (limit !== Infinity) {
+          const homes = activeHomeCount(await loadProviderOrders(provider.id));
+          if (homes >= limit) return res.status(409).json({ state: 'provider_full', provider: v.provider });
         }
-
-        let home;
-        try {
-          home = await createHome({
-            provider,
-            input: { name: b.name, email: b.email, phone: b.phone, address: b.address, size: b.size, lang: b.lang, contacts, force: true },
-            createdBy: `provider:${provider.id}`,
-            enforcePlanCap: true,
-            extraFields: { inviteCode: code },
-            operatorSubject: `SUKODA | Kutselingiga liitus kodu: ${str(b.name, 200)}`,
-            operatorIntro: `${escapeHtml(provider.name)} (${escapeHtml(provider.email)}) — kutselink ${escapeHtml(code)} avas uue kodu.`,
-          });
-        } catch (e) {
-          if (e instanceof HomeError) {
-            if (e.status === 402) return res.status(409).json({ state: 'provider_full', provider: v.provider });
-            if (e.status === 409) return res.status(409).json({ state: 'already', error: 'Selle e-posti aadressiga on kodu juba olemas. Sisene rakendusse sama aadressiga.', code: e.body.code });
-            return res.status(e.status).json(e.body);
-          }
-          throw e;
-        }
-        try {
-          await sendEmail({ to: providerReplyTo(provider) || provider.email, ...inviteProviderEmail({ provider, order: home.orderData }) });
-        } catch (e) { console.error('Invite provider mail failed (non-fatal):', e); }
-        return res.status(200).json({ state: 'done', success: true, provider: v.provider, welcomeSent: home.welcomeSent, email: home.orderData.customer.email });
-      }
-
-      const cardRef = v.found.ref;
-      // Claim the legacy card first so two people cannot use the same code at once
-      const claimedAt = Timestamp.fromDate(new Date());
-      try {
-        await db.runTransaction(async (tx) => {
-          const fresh = await tx.get(cardRef);
-          const c = fresh.data();
-          if (!c || c.usedAt || c.giftRedeemed || c.assignedProviderId !== provider.id) throw new HomeError(409, { state: 'used', error: 'See kaart on juba kasutatud' });
-          tx.update(cardRef, { usedAt: claimedAt, usedByEmail: core.normalizeEmail(b.email), updatedAt: FieldValue.serverTimestamp() });
+        await attachable.ref.update({
+          [orderField]: provider.id,
+          [nameField]: provider.name || '',
+          updatedAt: FieldValue.serverTimestamp(),
         });
-      } catch (e) {
-        if (e instanceof HomeError) return res.status(e.status).json(e.body);
-        throw e;
+        const mergedOrder = { ...attachable.data(), [orderField]: provider.id, [nameField]: provider.name || '' };
+        let welcomeSent = false;
+        try {
+          const portalUrl = await issueClientToken(attachable.ref, TOKEN_DAYS, invitedByCleaner(mergedOrder, role));
+          await sendEmail({ to: email, ...welcomeEmail({ order: mergedOrder, providerName: provider.name, portalUrl, lang: core.langOf({ lang: b.lang || mergedOrder.lang }), role }), replyTo: providerReplyTo(provider) });
+          welcomeSent = true;
+        } catch (e) { console.error('Attach welcome mail failed:', e); }
+        try {
+          await sendEmail({ to: providerReplyTo(provider) || provider.email, ...inviteProviderEmail({ provider, order: { ...mergedOrder, inviteCode: code } }) });
+        } catch (e) { console.error('Attach provider mail failed:', e); }
+        return res.status(200).json({ state: 'done', success: true, attached: true, provider: v.provider, welcomeSent, email });
       }
 
       let home;
@@ -2758,43 +2603,24 @@ module.exports = function createHaldus(deps) {
         home = await createHome({
           provider,
           input: { name: b.name, email: b.email, phone: b.phone, address: b.address, size: b.size, lang: b.lang, contacts, force: true },
-          createdBy: `invite:${v.found.id}`,
-          enforcePlanCap: false,
-          extraFields: {
-            inviteCardId: v.found.id,
-            inviteCode: code,
-            ...(v.found.card.buildingId ? { buildingId: v.found.card.buildingId } : {}),
-            ...(v.found.card.handover ? { handover: v.found.card.handover } : {}),
-            ...(Array.isArray(v.found.card.buildingDocuments) && v.found.card.buildingDocuments.length ? { buildingDocuments: v.found.card.buildingDocuments } : {}),
-            ...(v.found.card.sponsor ? { sponsor: v.found.card.sponsor } : {}),
-          },
-          operatorSubject: `SUKODA | Kutsekaardiga liitus kodu: ${str(b.name, 200)}`,
-          operatorIntro: `${escapeHtml(provider.name)} (${escapeHtml(provider.email)}) — kutsekaart ${escapeHtml(code)} lunastati veebis.`,
+          createdBy: `provider:${provider.id}`,
+          enforcePlanCap: true,
+          extraFields: { inviteCode: code },
+          operatorSubject: `SUKODA | Kutselingiga liitus kodu: ${str(b.name, 200)}`,
+          operatorIntro: `${escapeHtml(provider.name)} (${escapeHtml(provider.email)}) — kutselink ${escapeHtml(code)} avas uue kodu.`,
         });
       } catch (e) {
-        // Release the card again — nothing was created
-        await cardRef.update({ usedAt: FieldValue.delete(), usedByEmail: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() }).catch(() => {});
         if (e instanceof HomeError) {
-          if (e.status === 409) return res.status(409).json({ state: 'already', error: 'Selle e-posti aadressiga on kodu selle koduhoidja juures juba olemas. Sisene rakendusse sama aadressiga.', code: e.body.code });
+          if (e.status === 402) return res.status(409).json({ state: 'provider_full', provider: v.provider });
+          if (e.status === 409) return res.status(409).json({ state: 'already', error: 'Selle e-posti aadressiga on kodu juba olemas. Sisene rakendusse sama aadressiga.', code: e.body.code });
           return res.status(e.status).json(e.body);
         }
         throw e;
       }
-
-      await cardRef.update({ usedOrderId: home.orderId, usedByName: home.orderData.customer.name, updatedAt: FieldValue.serverTimestamp() });
       try {
         await sendEmail({ to: providerReplyTo(provider) || provider.email, ...inviteProviderEmail({ provider, order: home.orderData }) });
-      } catch (e) {
-        console.error('Invite provider mail failed (non-fatal):', e);
-      }
-
-      res.status(200).json({
-        state: 'done',
-        success: true,
-        provider: v.provider,
-        welcomeSent: home.welcomeSent,
-        email: home.orderData.customer.email,
-      });
+      } catch (e) { console.error('Invite provider mail failed (non-fatal):', e); }
+      return res.status(200).json({ state: 'done', success: true, provider: v.provider, welcomeSent: home.welcomeSent, email: home.orderData.customer.email });
     },
   };
 
@@ -3847,7 +3673,7 @@ module.exports = function createHaldus(deps) {
 
       const ownIds = new Set(orders.filter(({ doc }) => core.providerBroughtHome(doc.data())).map(({ doc }) => doc.id));
       const invoiceSince = new Date(Date.now() - 62 * 24 * 3600 * 1000);
-      const [bookingSnap, requestSnap, inviteCards, invoiceSnap] = await Promise.all([
+      const [bookingSnap, requestSnap, invoiceSnap] = await Promise.all([
         db.collection('bookings')
           .where('providerId', '==', provider.id)
           .where('scheduledAt', '>=', Timestamp.fromDate(from))
@@ -3859,7 +3685,6 @@ module.exports = function createHaldus(deps) {
           .orderBy('createdAt', 'desc')
           .limit(100)
           .get(),
-        loadProviderCards(provider.id),
         db.collection('bookings')
           .where('providerId', '==', provider.id)
           .where('scheduledAt', '>=', Timestamp.fromDate(invoiceSince))
@@ -3938,8 +3763,6 @@ module.exports = function createHaldus(deps) {
         // Colleague invite: one free Standard month for both once the colleague adds a first client
         colleagueUrl: provider.inviteCode ? `${HALDUS_URL}?alusta&kolleeg=${encodeURIComponent(provider.inviteCode)}` : null,
         colleagues: colleagueSnap.docs.map((d) => ({ name: d.data().businessName || d.data().name || '', rewarded: !!d.data().referralRewardedAt })),
-        // Printed invitation cards the operator has handed to this provider (code + free/used)
-        inviteCards: inviteCards.map((c) => ({ code: c.code, status: c.status, usedAt: c.usedAt, usedByName: c.usedByName, assignedAt: c.assignedAt })),
         serverTime: new Date().toISOString(),
       });
     },
@@ -6121,43 +5944,6 @@ module.exports = function createHaldus(deps) {
       if (update.status === 'disabled') { update.sessionTokenHash = FieldValue.delete(); update.sessionTokenExpiresAt = FieldValue.delete(); }
       await ref.update(update);
       res.status(200).json({ success: true });
-    },
-
-    // ---- Invitation cards (kutsekaardid) per provider -----------
-    'GET /api/admin/providers/cards': async (req, res) => {
-      if (!authenticateAdmin(req)) return res.status(401).json({ error: 'Unauthorized' });
-      const providerId = docId(req.query.providerId);
-      const all = await loadPhysicalCards();
-      const free = all.filter((c) => cardState(c.card) === 'free').length;
-      const cards = providerId !== 'missing-id' ? await loadProviderCards(providerId) : [];
-      res.status(200).json({ cards, freeCount: free, totalCount: all.length });
-    },
-
-    /** Assign printed cards to a provider: { providerId, codes?: string[] | string, count?: number } */
-    'POST /api/admin/providers/cards': async (req, res) => {
-      if (!authenticateAdmin(req)) return res.status(401).json({ error: 'Unauthorized' });
-      const b = req.body || {};
-      const provider = await loadProvider(docId(b.providerId));
-      if (!provider) return res.status(404).json({ error: 'Partnerit ei leitud' });
-      const codes = Array.isArray(b.codes) ? b.codes : String(b.codes || '').split(/[\s,;]+/);
-      const cleaned = codes.map((c) => String(c || '').trim()).filter(Boolean);
-      const count = parseInt(b.count, 10) || 0;
-      if (!cleaned.length && count <= 0) return res.status(400).json({ error: 'Anna koodid või vabade kaartide arv' });
-      const { assigned, errors } = await assignCards({ provider, codes: cleaned, count });
-      res.status(200).json({ success: true, assigned, errors, cards: await loadProviderCards(provider.id) });
-    },
-
-    /** Take an unused card back from a provider: { providerId, code } (body or query) */
-    'DELETE /api/admin/providers/cards': async (req, res) => {
-      if (!authenticateAdmin(req)) return res.status(401).json({ error: 'Unauthorized' });
-      const b = { ...(req.query || {}), ...(req.body || {}) };
-      const code = normalizeCardCode(b.code);
-      const found = await findCardByCode(code);
-      if (!found || !isPhysicalCard(found.card)) return res.status(404).json({ error: 'Koodi ei leitud' });
-      if (cardState(found.card) === 'used') return res.status(409).json({ error: 'Kasutatud kaarti ei saa eemaldada' });
-      if (b.providerId && found.card.assignedProviderId && found.card.assignedProviderId !== String(b.providerId)) return res.status(409).json({ error: 'Kaart on määratud teisele partnerile' });
-      await found.ref.update({ assignedProviderId: FieldValue.delete(), assignedProviderName: FieldValue.delete(), assignedAt: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
-      res.status(200).json({ success: true, code });
     },
 
     'POST /api/admin/assign-provider': async (req, res) => {

@@ -11,11 +11,12 @@ Mida testida: 1) logi haldusse ja otsi aadressi osa või e-posti järgi; 2) ava 
 ## Lõigud
 
 1. **Uus leht** (see plaan) ✅ ehitatud 8.12.2026, ootab deploy'd: `admin.html`, kolm serveriaadressi `adminProvidersApi` all (`/providers` uue kujuga, `/home`, `/home/end`), puhas loogika `haldus-core.js`-is, kaks uut ümbersuunamist `firebase.json`-is. Vanad serverifunktsioonid jäävad toodangus tööle, aga neid enam ei kutsuta.
-2. **Koristus** (eraldi Marko jah-sõnaga):
+2. **Koristus** ✅ koodis tehtud 8.12.2026 (Marko jah-sõna), toodangust kustutamine ja deploy ootavad:
    - Kustutatakse funktsioonid `getAdminFollowups`, `markVisitComplete`, `cancelVisit`, `getAdminSlots`, `rescheduleVisit`, `adminBookVisit`, `adminLogVisit`, `adminCancelBooking`, `updateOrderFlag`, `getAdminOrders`, `getAdminBookings`, `getOrderBookings` ja `generatePhysicalGiftCards` koos ümbersuunamistega.
    - Kaovad kaardiaadressid `/api/admin/providers/cards` ja kaardikoodi lunastamine lehel `/lunasta`.
    - Kustutatakse ka `cancelOrder` koos kirjaga `generateOrderCancelEmail`, sest 1. lõigu järel kodu lõpetab `/api/admin/home/end`.
    - Kustutamine toodangust (`firebase functions:delete`) toimub ainult Marko jah-sõnaga.
+   - Koos nendega kadusid abifunktsioonid ja kirjatekstid, mida kasutasid ainult need funktsioonid, töölaua kasutamata kutsekaartide kood ning `/lunasta` kaardi olekud („kasutatud“, „pole aktiivne“, „kinkekaart kehtib“). Trükitud kaardi kood annab nüüd „Koodi ei leitud“. Tegija kutsekood töötab nagu enne. Kaarte tegev skript ja koodide failid kustutati.
 
 ## Tehniline plaan
 

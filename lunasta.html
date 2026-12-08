@@ -82,7 +82,7 @@
         </div>
 
         <!-- 3. Outcomes: one sentence on what happened, one sentence on what to do, one button -->
-        <div x-show="['done', 'used', 'unassigned', 'legacy', 'already', 'provider_full'].includes(state)" x-cloak class="mt-8">
+        <div x-show="['done', 'already', 'provider_full'].includes(state)" x-cloak class="mt-8">
             <h1 class="p-sub-title" x-text="outcome().title"></h1>
             <p class="text-muted mt-3 leading-relaxed" x-text="outcome().text"></p>
             <a :href="outcome().href" class="p-go is-wide mt-6" x-text="outcome().cta"></a>
@@ -123,7 +123,7 @@
             lang: LANGS.includes(saved) ? saved : 'et',
             langs: [{ code: 'et', name: 'Eesti' }, { code: 'en', name: 'English' }, { code: 'ru', name: 'Русский' }],
             langOpen: false,
-            state: 'input', // input | checking | invite | sending | done | used | unassigned | legacy | already
+            state: 'input', // input | checking | invite | sending | done | already | provider_full
             code: '',
             error: '',
             provider: { firstName: '', name: '', businessName: '' },
@@ -166,17 +166,10 @@
                 doneInviteTitle: { et: 'Sinu kodu on portaalis.', en: 'Your home is in the portal.', ru: 'Ваш дом в портале.' },
                 doneInviteText: { et: 'Saatsime aadressile {email} sisenemislingi. {name} lisab ajad ja iga visiit jõuab sulle kalendrikutsena.', en: 'We sent a login link to {email}. {name} adds the times and every visit arrives as a calendar invite.', ru: 'Мы отправили ссылку для входа на {email}. {name} добавит время визитов, и каждый визит придёт приглашением в календарь.' },
                 login: { et: 'Sisene portaali', en: 'Log in to the portal', ru: 'Войти в портал' },
-                write: { et: 'Kirjuta tere@sukoda.ee', en: 'Write to tere@sukoda.ee', ru: 'Написать на tere@sukoda.ee' },
-                usedTitle: { et: 'See kood on juba kasutatud.', en: 'This code has already been used.', ru: 'Этот код уже использован.' },
-                usedText: { et: 'Kui sinu kodu on juba SUKODA-s, sisene oma e-postiga. Kui ei ole, küsi uus kutselink või kirjuta tere@sukoda.ee.', en: 'If your home is already in SUKODA, sign in with your e-mail. Otherwise ask for a fresh invite link or write to tere@sukoda.ee.', ru: 'Если ваш дом уже в SUKODA, войдите по эл. почте. Если нет, попросите новую ссылку-приглашение или напишите на tere@sukoda.ee.' },
                 fullTitle: { et: '{name} töölaud on praegu täis.', en: '{name}’s desk is currently full.', ru: '{name}: рабочий стол сейчас заполнен.' },
                 fullText: { et: 'Anna sellest {name}-le teada, et ta saaks oma paketti uuendada ja sinu kodu vastu võtta.', en: 'Let {name} know so they can upgrade their plan and add your home.', ru: 'Сообщите об этом специалисту ({name}), чтобы он сменил тариф и добавил ваш дом.' },
                 alreadyTitle: { et: 'Sinu kodu on juba olemas.', en: 'Your home is already set up.', ru: 'Ваш дом уже подключён.' },
                 alreadyText: { et: 'Sinu e-postiga on kodu juba SUKODA-s. Sisene rakendusse oma e-postiga.', en: 'A home with your e-mail is already in SUKODA. Sign in with your e-mail.', ru: 'Дом с вашей эл. почтой уже в SUKODA. Войдите по своей эл. почте.' },
-                unassignedTitle: { et: 'See kaart ei ole veel aktiivne.', en: 'This card is not active yet.', ru: 'Эта карточка ещё не активна.' },
-                unassignedText: { et: 'Kaart hakkab tööle, kui koduhoidja on kaardi enda nimele võtnud. Küsi oma koduhoidjalt või kirjuta tere@sukoda.ee.', en: 'The card starts working once the housekeeper has taken the card under their name. Ask your housekeeper, or write to tere@sukoda.ee.', ru: 'Карточка заработает, когда специалист по уборке оформит её на себя. Спросите у специалиста или напишите на tere@sukoda.ee.' },
-                legacyTitle: { et: 'Sinu kinkekaart kehtib.', en: 'Your gift card is valid.', ru: 'Ваша подарочная карта действует.' },
-                legacyText: { et: 'SUKODA ise koristust enam ei tee. Kirjuta meile koos koodiga ja lepime kokku, kas kingitus läheb partneri kaudu või tagastame raha.', en: 'SUKODA no longer does the cleaning itself. Write to us with the code and we agree together whether the gift goes through a partner or we refund it.', ru: 'SUKODA больше не проводит уборку сама. Напишите нам, указав код, и мы вместе решим: подарок через партнёра или возврат денег.' },
 
                 terms: { et: 'Tingimused', en: 'Terms', ru: 'Условия' },
                 privacy: { et: 'Privaatsus', en: 'Privacy', ru: 'Конфиденциальность' },
@@ -190,7 +183,7 @@
             init() {
                 this.$watch('lang', (v) => { localStorage.setItem('sukoda_lang', v); document.documentElement.lang = v; });
                 document.documentElement.lang = this.lang;
-                // Code may arrive as ?code= / ?kood=, as a hash (#SK219-XXXX-XXXX) or appended to the path (/lunasta/SK219-...)
+                // Code may arrive as ?code= / ?kood=, as a hash (#SK-XXXXXXXX) or appended to the path (/lunasta/SK-...)
                 const p = new URLSearchParams(location.search);
                 const fromPath = location.pathname.replace(/^\/lunasta\/?/, '').split('/')[0];
                 const raw = p.get('code') || p.get('kood') || (location.hash || '').replace(/^#/, '') || fromPath || '';
@@ -261,15 +254,11 @@
             },
 
             outcome() {
-                const mailHref = 'mailto:tere@sukoda.ee?subject=SUKODA%20kaart%20' + encodeURIComponent(this.code);
                 const first = this.provider.firstName || '';
                 switch (this.state) {
                     case 'done': return { title: this.t('doneInviteTitle'), text: this.t('doneInviteText', { email: this.doneEmail, name: first }), href: '/app?email=' + encodeURIComponent(this.doneEmail), cta: this.t('login'), second: '' };
                     case 'provider_full': return { title: this.t('fullTitle', { name: first || 'Partner' }), text: this.t('fullText', { name: first || 'partner' }).trim(), href: '/lunasta', cta: this.t('otherCode'), second: '' };
-                    case 'used': return { title: this.t('usedTitle'), text: this.t('usedText'), href: '/app', cta: this.t('login'), second: this.t('write'), secondHref: mailHref };
                     case 'already': return { title: this.t('alreadyTitle'), text: this.t('alreadyText'), href: '/app?email=' + encodeURIComponent(this.form.email || ''), cta: this.t('login'), second: this.t('otherCode'), secondHref: '' };
-                    case 'unassigned': return { title: this.t('unassignedTitle'), text: this.t('unassignedText'), href: mailHref, cta: this.t('write'), second: this.t('otherCode'), secondHref: '' };
-                    case 'legacy': return { title: this.t('legacyTitle'), text: this.t('legacyText'), href: mailHref, cta: this.t('write'), second: this.t('otherCode'), secondHref: '' };
                     default: return { title: '', text: '', href: '/lunasta', cta: '', second: '' };
                 }
             },

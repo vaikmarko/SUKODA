@@ -1825,15 +1825,7 @@
             nameLabel: { et: 'Nimi', en: 'Name' },
             emailLabel: { et: 'E-post', en: 'E-mail' },
             routeWarranty: { et: 'Garantii teated lähevad', en: 'Warranty notices go to' },
-            printCard: { et: 'Prindi kaart', en: 'Print the card' },
-            inviteCards: { et: 'Kutsekaardid', en: 'Invitation cards' },
-            inviteHint: { et: 'Anna kaart kliendile. Klient sisestab koodi aadressil sukoda.ee/lunasta.', en: 'Give the card to the client. The client enters the code at sukoda.ee/lunasta.' },
-            noInvites: { et: 'Sul pole veel kutsekaarte. Küsi kaarte:', en: 'You have no invitation cards yet. Ask for cards:' },
-            freeCard: { et: 'vaba', en: 'free' },
-            usedCard: { et: 'kasutatud', en: 'used' },
             clientWord: { et: 'klient', en: 'client' },
-            freeCount: { et: '{n} vaba', en: '{n} free' },
-            usedCount: { et: '{n} kasutatud', en: '{n} used' },
             myDetails: { et: 'Minu andmed', en: 'My details' },
             companyLabel: { et: 'Ettevõte (arvel ja kirjades)', en: 'Company (on invoices and e-mails)' },
             phoneLabel: { et: 'Telefon', en: 'Phone' },
@@ -1875,7 +1867,7 @@
 
             provider: null, customers: [], bookings: [], requests: [], invoice: { months: [] }, catalogue: [], maintenanceCatalogue: [],
             colleagueUrl: '', colleagues: [],
-            billing: { plan: 'free', planName: 'Tasuta', homes: 0, limit: 3, plans: [], hasSubscription: false, cancelAtPeriodEnd: false, periodEnd: null, status: null }, billingBusy: '', billingError: '', invoices: [], inviteCards: [],
+            billing: { plan: 'free', planName: 'Tasuta', homes: 0, limit: 3, plans: [], hasSubscription: false, cancelAtPeriodEnd: false, periodEnd: null, status: null }, billingBusy: '', billingError: '', invoices: [],
             earnedCents: null,
             availForm: {
                 leadDays: 14,
@@ -2008,7 +2000,6 @@
                     const d = await res.json();
                     this.provider = d.provider; this.customers = d.customers; this.bookings = d.bookings; this.requests = d.requests; this.invoice = d.invoice || { months: [] }; this.catalogue = d.catalogue; this.maintenanceCatalogue = d.maintenanceCatalogue || []; this.maintenanceIntervals = d.maintenanceIntervals || this.maintenanceIntervals;
                     if (d.billing) this.billing = d.billing;
-                    this.inviteCards = d.inviteCards || [];
                     this.colleagueUrl = d.colleagueUrl || '';
                     this.colleagues = d.colleagues || [];
                     this.noticeFreeMonth();
@@ -2450,16 +2441,6 @@
                 if (this.billingBusy === p.id) return this.t(p.price && !this.billing.hasSubscription ? 'opening' : 'switching');
                 if (!p.price) return this.billing.cancelAtPeriodEnd ? this.t('endsPeriod') : this.t('goFree');
                 return this.billing.hasSubscription ? this.t('switchPlan') : this.t('choosePlan');
-            },
-            inviteSummary() {
-                const free = this.inviteCards.filter((c) => c.status === 'free').length;
-                const used = this.inviteCards.filter((c) => c.status === 'used').length;
-                return this.t('freeCount', { n: free }) + ' · ' + this.t('usedCount', { n: used });
-            },
-            usedLine(c) {
-                const name = c.usedByName || this.t('clientWord');
-                const when = c.usedAt ? ' · ' + this.fmtDateShort(c.usedAt) : '';
-                return this.t('usedCard') + ' · ' + name + when;
             },
 
             /** A visit as a row on the calendar day and the client card: the same look as „Hiljem täna“, with its links under the name.
