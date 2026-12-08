@@ -1753,6 +1753,50 @@ function serviceDescription(svc, lang, included) {
  */
 const HELD_CATEGORIES = Object.entries(SERVICE_CATEGORIES).filter(([cat]) => cat !== 'flowers');
 
+/** Lower case without diacritics, so the operator's „parnu“ finds „Pärnu“ */
+function adminFold(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+}
+
+/** What the operator sees of a desk's plan: the plan that counts now and whether Stripe is paid, trying or late */
+function adminPlanState(provider, now = new Date()) {
+  const paid = paidPlan(provider);
+  if (paid !== 'free') {
+    const state = { active: 'paying', trialing: 'trial', past_due: 'late' }[provider.planStatus] || 'paying';
+    return { plan: paid, state, until: null };
+  }
+  const until = grantUntil(provider, now);
+  return until ? { plan: provider.planGrant.plan, state: 'grant', until } : { plan: 'free', state: 'free', until: null };
+}
+
+/**
+ * One home in the operator's list, with nothing secret in it. The search text holds what Marko types to find a
+ * home (address, names, e-mails, the order id), and holderIds every provider the home counts for, as the plan limit does.
+ */
+function adminHomeRow(id, order) {
+  const o = order || {};
+  const holderIds = [...new Set(HELD_CATEGORIES.map(([, def]) => o[def.orderField]).filter(Boolean))];
+  const emails = [o.customer?.email, ...(o.contactEmails || [])].filter(Boolean);
+  const row = {
+    id,
+    address: o.customer?.address || '',
+    name: o.customer?.name || '',
+    housekeeperId: o.providerId || null,
+    housekeeperName: o.providerName || '',
+    holderIds,
+    status: o.status || '',
+  };
+  row.search = adminFold([id, row.address, row.name, ...emails, row.housekeeperName].join(' '));
+  return row;
+}
+
+/** How many homes each provider holds in the operator's list */
+function adminHomeCounts(rows) {
+  const counts = {};
+  for (const r of rows) for (const pid of r.holderIds) counts[pid] = (counts[pid] || 0) + 1;
+  return counts;
+}
+
 /** Whether a provider can be tied to a home through this category: every category except flowers */
 function canHoldCategory(cat) {
   return HELD_CATEGORIES.some(([c]) => c === cat);
@@ -2135,6 +2179,10 @@ module.exports = {
   subscriptionEndsPlan,
   subscriptionEnded,
   effectivePlan,
+  adminFold,
+  adminPlanState,
+  adminHomeRow,
+  adminHomeCounts,
   grantUntil,
   referralReward,
   referralInviter,

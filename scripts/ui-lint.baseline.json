@@ -1,13 +1,7 @@
 {
-  "hex": {
-    "admin.html": 67
-  },
-  "px": {
-    "admin.html": 102
-  },
-  "eyebrow": {
-    "admin.html": 80
-  },
+  "hex": {},
+  "px": {},
+  "eyebrow": {},
   "emptyEn": {},
   "ternary": {},
   "etOnlyCore": {},

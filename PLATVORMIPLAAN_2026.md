@@ -107,7 +107,7 @@ Töölaud jääb ka arvutis kasutatavaks (samad lehed, laiem paigutus). Kokkuvõ
 
 ### 2.4 Operaator (admin, Marko)
 
-Majad ja arendajad, tegijate määramine kategooria kaupa, kingituste ja eelarvete loomine, Hausingu/SharePointi seadistus maja kohta, väljamaksete ülevaade, eksport. Jääb `admin.html` sisse.
+Tugilaud, mitte operatsioonikeskus (Marko, 8.12.2026). Otsing koduni või tegijani, kodu kaart lugemiseks, koduhoidja vahetus ja kodu lõpetamine, tegijate loend paketi ja makseseisuga, tegija lisamine, kutsumine ja peatamine. Raha vaadatakse Stripe'ist. Jääb `admin.html` sisse.
 
 ---
 

@@ -5998,18 +5998,83 @@ module.exports = function createHaldus(deps) {
   // ============================================================
 
   const adminHandlers = {
+    // The operator's whole list in one read: every provider with her plan and home count, and every live home as a
+    // search row. Only the listed fields are read, because an order also holds door codes and tokens.
     'GET /api/admin/providers': async (req, res) => {
       if (!authenticateAdmin(req)) return res.status(401).json({ error: 'Unauthorized' });
-      const snap = await db.collection('providers').orderBy('createdAt', 'desc').limit(200).get();
-      const providers = snap.docs.map((d) => serializeProvider({ id: d.id, ...d.data() }));
-      // customer counts
-      const counts = {};
-      const orders = await db.collection('orders').where('status', 'in', ['paid', 'cancelling']).get();
-      for (const d of orders.docs) {
-        const o = d.data();
-        if (o.providerId) counts[o.providerId] = (counts[o.providerId] || 0) + 1;
+      const heldFields = core.HELD_CATEGORIES.map(([, def]) => def.orderField);
+      const [provSnap, orderSnap] = await Promise.all([
+        db.collection('providers').orderBy('createdAt', 'desc')
+          .select('name', 'contactName', 'businessName', 'email', 'phone', 'city', 'notifyEmail', 'services', 'inviteCode', 'status', 'plan', 'planStatus', 'planGrant', 'createdAt', 'lastLoginAt')
+          .get(),
+        db.collection('orders').where('status', 'in', ['paid', 'cancelling'])
+          .select('type', 'customer.name', 'customer.email', 'customer.address', 'contactEmails', 'status', 'providerName', ...heldFields)
+          .get(),
+      ]);
+      // Printed gift cards were stored as paid orders with no home behind them
+      const homes = orderSnap.docs.filter((d) => d.data().type !== 'gift').map((d) => core.adminHomeRow(d.id, d.data()));
+      const counts = core.adminHomeCounts(homes);
+      const now = new Date();
+      const providers = provSnap.docs.map((d) => {
+        const raw = { id: d.id, ...d.data() };
+        const { availability, awayPeriods, invoicedMonths, ...p } = serializeProvider(raw);
+        return { ...p, planState: core.adminPlanState(raw, now), homeCount: counts[d.id] || 0 };
+      });
+      res.status(200).json({ providers, homes });
+    },
+
+    // One home for the operator's card, built field by field: never the order as a whole
+    'GET /api/admin/home': async (req, res) => {
+      if (!authenticateAdmin(req)) return res.status(401).json({ error: 'Unauthorized' });
+      const doc = await db.collection('orders').doc(docId(req.query.id)).get();
+      if (!doc.exists) return res.status(404).json({ error: 'Kodu ei leitud' });
+      const o = doc.data();
+      const holders = [];
+      for (const [category, def] of core.HELD_CATEGORIES) {
+        const providerId = o[def.orderField];
+        if (!providerId) continue;
+        const name = o[def.nameField] || (await loadProvider(providerId))?.name || '';
+        holders.push({ category, label: category === 'cleaning' ? 'Koduhoidja' : core.categoryLabel(category, 'et'), providerId, name });
       }
-      res.status(200).json({ providers: providers.map((p) => ({ ...p, customerCount: counts[p.id] || 0 })) });
+      const visits = (await upcomingBookingsForOrder(doc.id)).slice(0, 10)
+        .map((b) => ({ id: b.id, at: tsToIso(b.scheduledAt), providerName: b.providerName || '', status: b.status }));
+      res.status(200).json({
+        home: {
+          id: doc.id,
+          status: o.status || '',
+          address: o.customer?.address || '',
+          customer: { name: o.customer?.name || '', email: o.customer?.email || '', phone: o.customer?.phone || '' },
+          contacts: (o.contacts || []).map((c) => ({ name: c?.name || '', email: c?.email || '', phone: c?.phone || '' })),
+          holders,
+        },
+        visits,
+      });
+    },
+
+    // Nobody pays SUKODA for a home any more (Marko 8.12.2026), so the operator ends a home the way a provider
+    // archives one: at once, upcoming visits cancelled, the schedule off, no mail and nothing at Stripe
+    'POST /api/admin/home/end': async (req, res) => {
+      if (!authenticateAdmin(req)) return res.status(401).json({ error: 'Unauthorized' });
+      const ref = db.collection('orders').doc(docId(req.body?.orderId));
+      const snap = await ref.get();
+      if (!snap.exists) return res.status(404).json({ error: 'Kodu ei leitud' });
+      // A repeat keeps the first reason and date, so a home a provider archived keeps its history.
+      if (snap.data().status === 'cancelled') return res.status(200).json({ success: true, cancelledVisits: 0 });
+      const upcoming = await upcomingBookingsForOrder(ref.id);
+      for (const u of upcoming) {
+        await db.collection('bookings').doc(u.id).update({ status: 'cancelled', cancelReason: 'Haldus lõpetas kodu', cancelledAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
+      }
+      // Open wishes leave the provider's inbox, so nobody books a visit on an ended home.
+      const reqs = await db.collection('serviceRequests').where('orderId', '==', ref.id).get();
+      await commitPatches(reqs.docs
+        .filter((d) => !['completed', 'cancelled', 'declined'].includes(d.data().status))
+        .map((d) => [d.ref, { status: 'cancelled', cancelReason: 'Haldus lõpetas kodu', updatedAt: FieldValue.serverTimestamp() }]));
+      // awayPeriods go too: removing an old away period would otherwise bring its cancelled visits back.
+      await ref.update({
+        status: 'cancelled', subscriptionStatus: 'cancelled', cancelledAt: FieldValue.serverTimestamp(),
+        cancelReason: 'Haldus lõpetas kodu', 'schedule.active': false, awayPeriods: [], updatedAt: FieldValue.serverTimestamp(),
+      });
+      res.status(200).json({ success: true, cancelledVisits: upcoming.length });
     },
 
     'POST /api/admin/providers': async (req, res) => {

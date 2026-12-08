@@ -1526,3 +1526,68 @@ test('the admin housekeeper change uses housekeeperChange for the schedule and t
   assert.match(handler, /\.\.\.change\.patch/);
   assert.match(handler, /\.filter\(change\.movesVisit\)/);
 });
+
+test('the operator sees the payment state from Stripe and the free month date', () => {
+  const now = new Date('2026-12-08T10:00:00Z');
+  assert.deepEqual(core.adminPlanState({ plan: 'pro', planStatus: 'active' }, now), { plan: 'pro', state: 'paying', until: null });
+  assert.deepEqual(core.adminPlanState({ plan: 'studio', planStatus: 'trialing' }, now), { plan: 'studio', state: 'trial', until: null });
+  assert.deepEqual(core.adminPlanState({ plan: 'pro', planStatus: 'past_due' }, now), { plan: 'pro', state: 'late', until: null });
+  assert.deepEqual(core.adminPlanState({ plan: 'pro', planStatus: 'canceled' }, now), { plan: 'free', state: 'free', until: null });
+  assert.deepEqual(core.adminPlanState({ planGrant: { plan: 'pro', until: '2027-01-05' } }, now), { plan: 'pro', state: 'grant', until: '2027-01-05' });
+  assert.deepEqual(core.adminPlanState({ planGrant: { plan: 'pro', until: '2026-12-01' } }, now), { plan: 'free', state: 'free', until: null });
+  assert.deepEqual(core.adminPlanState({}, now), { plan: 'free', state: 'free', until: null });
+});
+
+test('a home row is found by address, name, e-mail and code and counts every provider tied to it', () => {
+  const row = core.adminHomeRow('ord123', {
+    status: 'paid',
+    customer: { name: 'Anna Tamm', email: 'Anna@Example.test', address: 'Pärnu mnt 12, Tallinn' },
+    contactEmails: ['mart@example.test'],
+    providerId: 'hk1', providerName: 'Kristi Kask', gardenerId: 'g1', handymanId: 'hk1', floristId: 'shop',
+    sessionTokenHash: 'secret',
+  });
+  assert.equal(row.address, 'Pärnu mnt 12, Tallinn');
+  assert.equal(row.name, 'Anna Tamm');
+  assert.equal(row.housekeeperId, 'hk1');
+  assert.equal(row.housekeeperName, 'Kristi Kask');
+  assert.deepEqual(row.holderIds, ['hk1', 'g1']);
+  for (const q of ['parnu mnt', 'ANNA TAMM', 'anna@example.test', 'mart@example', 'ord123', 'kristi']) {
+    assert.ok(row.search.includes(core.adminFold(q)), q);
+  }
+  assert.ok(!JSON.stringify(row).includes('secret'));
+  const counts = core.adminHomeCounts([row, core.adminHomeRow('o2', { gardenerId: 'g1' })]);
+  assert.deepEqual(counts, { hk1: 1, g1: 2 });
+});
+
+test('the operator desk reads only listed fields, never spreads an order, and ends a home at once without mail', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '../haldus.js'), 'utf8');
+  const block = (key) => { const at = src.indexOf(`'${key}': async`); assert.ok(at > 0, key); const end = src.indexOf("\n    },\n", at); return src.slice(at, end); };
+  const list = block('GET /api/admin/providers');
+  assert.match(list, /db\.collection\('providers'\)[\s\S]*?\.select\(/);
+  assert.match(list, /db\.collection\('orders'\)[\s\S]*?\.select\(/);
+  assert.match(list, /core\.adminPlanState\(raw, now\)/);
+  assert.doesNotMatch(list, /\.limit\(200\)/);
+  // A printed gift card is a paid order with no home, so it never counts as one
+  assert.match(list, /\.filter\(\(d\) => d\.data\(\)\.type !== 'gift'\)/);
+  const home = block('GET /api/admin/home');
+  assert.doesNotMatch(home, /\.\.\.o\b|\.\.\.doc\.data\(\)|homeProfile|stripe|Token/);
+  const end = block('POST /api/admin/home/end');
+  assert.match(end, /status: 'cancelled', subscriptionStatus: 'cancelled'/);
+  assert.match(end, /'schedule\.active': false/);
+  assert.doesNotMatch(end, /sendEmail|notifyOrder|getStripe/);
+  // A repeat keeps the first reason; open wishes and away periods cannot bring visits back to an ended home
+  assert.match(end, /status === 'cancelled'\) return res\.status\(200\)/);
+  assert.match(end, /collection\('serviceRequests'\)\.where\('orderId', '==', ref\.id\)/);
+  assert.match(end, /awayPeriods: \[\]/);
+  const firebase = JSON.parse(fs.readFileSync(path.join(__dirname, '../../firebase.json'), 'utf8'));
+  const to = (s) => firebase.hosting.rewrites.find((r) => r.source === s)?.function?.functionId;
+  assert.equal(to('/api/admin/home'), 'adminProvidersApi');
+  assert.equal(to('/api/admin/home/**'), 'adminProvidersApi');
+  const admin = fs.readFileSync(path.join(__dirname, '../../admin.html'), 'utf8');
+  assert.doesNotMatch(admin, /generate-gift-cards|providers\/cards|\/api\/admin\/(orders|bookings|followups|cancel-order|book|log-visit|reschedule|slots)\b/);
+  // The page never puts an e-mail or a phone number in a URL, and shows no raw technical error
+  assert.match(admin, /\/\^\[A-Za-z0-9_-\]\{12,\}\$\/\.test\(q\)/);
+  assert.doesNotMatch(admin, /alert\('Viga: ' \+ e\.message\)/);
+});

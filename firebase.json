@@ -217,6 +217,20 @@
         }
       },
       {
+        "source": "/api/admin/home",
+        "function": {
+          "functionId": "adminProvidersApi",
+          "region": "europe-west1"
+        }
+      },
+      {
+        "source": "/api/admin/home/**",
+        "function": {
+          "functionId": "adminProvidersApi",
+          "region": "europe-west1"
+        }
+      },
+      {
         "source": "/api/lunasta/**",
         "function": {
           "functionId": "lunastaApi",
