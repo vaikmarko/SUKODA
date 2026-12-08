@@ -1780,8 +1780,10 @@ function resolveServiceRoutes(order, provider) {
   for (const [cat, def] of Object.entries(SERVICE_CATEGORIES)) {
     out[cat] = (order && order[def.orderField]) || null;
   }
-  // A home's flower wish goes to a shop only while that home is tied to one (its standing flowers are on).
-  // Otherwise the cleaner brings them: her default shop is her supplier, not the resident's partner (Marko, 4.12.2026).
+  // A shop that only supplies the housekeeper's standing flowers never gets a wish and has nothing to answer
+  // (Marko, 8.12.2026). There, and in a home without a shop, the cleaner brings them: her default shop is her
+  // supplier, not the resident's partner (Marko, 4.12.2026).
+  if (flowerSupplierOnly(order, out.flowers)) out.flowers = null;
   if (!out.flowers && order?.providerId && cleanerOffersExtra(provider?.availability, 'flowers')) {
     out.flowers = order.providerId;
   }

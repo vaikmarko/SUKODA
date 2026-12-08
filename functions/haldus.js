@@ -5552,7 +5552,7 @@ module.exports = function createHaldus(deps) {
         })),
         catalogue: core.SERVICE_CATALOGUE.filter((s) => {
           if (!provider) return true;
-          if (s.id === 'flowers' && order.floristId) return true;
+          if (s.id === 'flowers' && routes.flowers) return true;
           return core.cleanerOffersExtra(avail, s.id);
         }).map((s) => {
           const priceLabel = priceLabelFor({ order, category: effectiveCategory(s, routes), svc: s, lang, showPrices, availability: avail });
@@ -5701,6 +5701,8 @@ module.exports = function createHaldus(deps) {
       if (!catDef || category === 'warranty' || category === 'building') {
         return res.status(400).json({ error: 'Invalid category' });
       }
+      // Standing flowers are the housekeeper's module: the resident neither removes her shop nor swaps it for another
+      if (category === 'flowers' && core.standingFlowers(order)) return res.status(400).json({ error: 'Standing flowers' });
       const provider = await loadProvider(docId(b.providerId));
       const card = core.publicProviderCard(provider);
       if (!card || !card.services.includes(category)) {

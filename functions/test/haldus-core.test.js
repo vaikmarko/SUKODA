@@ -887,6 +887,17 @@ test('cleaner extras, custom extra prices, flower fallback routing and with-visi
   assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle', defaultFloristId: 'shop-2' }).flowers, 'cristelle');
   assert.equal(core.resolveServiceRoutes(ownOrder, { id: 'cristelle', defaultFloristId: 'shop-2', availability: custom }).flowers, null);
   assert.equal(core.resolveServiceRoutes({}, null).flowers, null);
+  // Standing flowers make the shop her supplier: the wish comes to her and the shop has nothing to answer
+  const standing = { providerId: 'cristelle', floristId: 'shop-1', flowers: { auto: true } };
+  assert.equal(core.resolveServiceRoutes(standing, { id: 'cristelle' }).flowers, 'cristelle');
+  assert.equal(core.resolveServiceRoutes(standing, { id: 'cristelle', availability: custom }).flowers, null, 'she does not offer flowers as an extra');
+  assert.equal(core.resolveServiceRoutes({ ...standing, flowers: { auto: false } }, { id: 'cristelle' }).flowers, 'shop-1', 'a shop tied without standing flowers is the home\'s own');
+  assert.equal(core.resolveServiceRoutes({ ...standing, createdBy: 'provider:shop-1' }, { id: 'cristelle' }).flowers, 'shop-1', 'the shop added this home itself');
+  assert.equal(core.resolveServiceRoutes({ ...standing, providerId: null }, null).flowers, 'shop-1', 'no housekeeper to bring them');
+  // The resident's catalogue offers flowers only when somebody takes the wish
+  const haldusSrc = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
+  assert.match(haldusSrc, /if \(s\.id === 'flowers' && routes\.flowers\) return true;/);
+  assert.doesNotMatch(haldusSrc, /s\.id === 'flowers' && order\.floristId\) return true/);
 
   // Notice window: new standalone clean respects leadDays, but with-visit or existing visit day is allowed
   assert.equal(core.isDateAllowedForRequest({
@@ -1441,6 +1452,9 @@ test('standing flowers are on only while the home is tied to a shop, and the dai
   // The resident cannot take the shop of standing flowers off the home: no link, and the handler refuses
   assert.match(src, /canDisconnect: [^\n]+ && !\(cat === 'flowers' && core\.standingFlowers\(order\)\),/);
   assert.match(src, /if \(category === 'flowers' && core\.standingFlowers\(order\)\) return res\.status\(400\)\.json\(\{ error: 'Standing flowers' \}\);\n\s+const prevProviderId = order\[catDef\.orderField\];/);
+  // Nor swap it for another shop
+  const connect = src.slice(src.indexOf("'POST /api/me/providers/connect': async"), src.indexOf("'POST /api/me/providers/disconnect': async"));
+  assert.match(connect, /if \(category === 'flowers' && core\.standingFlowers\(order\)\) return res\.status\(400\)\.json\(\{ error: 'Standing flowers' \}\);\n\s+const provider = await loadProvider\(/);
   // Every other path that takes the shop off a home switches the standing flowers off with it
   assert.match(src, /\.\.\.\(acc\.role === 'flowers' \? \{ 'flowers\.auto': false \} : \{\}\), updatedAt/);
   assert.match(src, /\.\.\.\(request\.category === 'flowers' \? \{ 'flowers\.auto': false \} : \{\}\),/);

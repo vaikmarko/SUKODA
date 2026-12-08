@@ -846,5 +846,19 @@ Reegel: **kodu, kus on koduhoidja püsililled, ei ole lillepoe klient** (`core.f
 Kontroll: `npm run check`; emulaatoris päris otspunktid koduhoidja, poe ja nelja koduga (pood ei näe püsilillede kodusid ega saa neid lõpetada, kaks korda küsides sama vastus, kodu andmed ei muutunud; ilma püsililledeta kodu ja koduhoidjata kodu on poel alles ja ta saab need lõpetada; koduhoidjal on tema kolm kodu; lillede väljalülitamine võtab sideme ära). Kõik pandi tagasi.
 
 Jäi lahti:
-- **Elaniku lillesoov läheb püsililledega kodus endiselt poele**, kes peab sellele töölaual vastama. Kui pood on ainult e-kirja saaja, peaks soov minema koduhoidjale. See muudab, kes kirja saab, seega on Marko otsus.
 - Kui pood tahab pere, kelle kodu ta koduhoidja kaudu varustab, ka enda kliendiks lisada, ütleb töölaud „kodu on juba sinu juures“, kuigi nimekirjas seda ei ole. Juhtub ainult siis, kui pood hakkab töölaual oma kliente pidama.
+
+## Järeltöö 6 (8.12.2026, Marko: „keegi ei peaks vastama ka kuskil midagi“)
+
+Reegel: **püsililledega kodus ei lähe elaniku lillesoov poele.** Soov tuleb koduhoidjale samamoodi nagu kodus, kus poodi ei ole (kui ta lilli lisana pakub); muidu lilli tellida ei saa. Pood ei saa soovi ega kirja ja tal ei ole töölaual millelegi vastata.
+
+- Elanik ei saa püsilillede poodi ka teise vastu vahetada (server keeldub, nagu eemaldamisel).
+- Samaks jäi: pood, mis on koduga seotud ilma püsililledeta, saab selle kodu soovi nagu enne.
+
+Kontroll: `npm run check`; emulaatoris päris otspunktid (püsililledega kodu elanik saab lilli küsida, soov ja kiri lähevad koduhoidjale, poe töölaual soovi ei ole; ilma püsililledeta seotud pood saab soovi nagu enne). Kõik pandi tagasi.
+
+Jäi lahti:
+- Kui elanik küsib püsililledega kodus koristuspäevaks lisakimbu ja koduhoidja kinnitab, saab koduhoidja kaks kirja: „Kimp on poest tellitud“ (püsikimp) ja „Osta kimp“ (lisasoov). Poele läheb üks tellimus. Kas lisasoov asendab püsikimbu või tuleb lisaks, on Marko otsus.
+- Elaniku tegijate nimekirjas on püsilillede pood endiselt real „Lilled“ koos kontaktidega (4.12.2026 otsus: ilma lingita „Eemalda“).
+- Kui koduhoidja lisab püsililledega kodule käsitsi lillevisiidi, läheb poele selle päeva kohta teine tellimuse rida. Oli nii ka enne.
+- Soov, mis mõnel poel enne seda muudatust juba lahti oli, jääb tema töölauale.
