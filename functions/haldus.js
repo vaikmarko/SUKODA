@@ -6112,17 +6112,20 @@ module.exports = function createHaldus(deps) {
         provider = await loadProvider(String(b.providerId));
         if (!provider) return res.status(404).json({ error: 'Partnerit ei leitud' });
       }
+      const change = core.housekeeperChange(orderDoc.data(), provider ? provider.id : null);
       await orderRef.update({
         [field]: provider ? provider.id : null,
         [nameField]: provider ? provider.name : null,
+        ...change.patch,
         updatedAt: FieldValue.serverTimestamp(),
       });
 
-      // Backfill providerId on this order's upcoming visits so they show in the provider's calendar
+      // Backfill providerId on the old housekeeper's upcoming visits so they show in the new one's calendar;
+      // another trade's visits stay with that trade
       let touched = 0;
       let upcoming = [];
       if (role === 'cleaning') {
-        upcoming = await upcomingBookingsForOrder(orderRef.id);
+        upcoming = (await upcomingBookingsForOrder(orderRef.id)).filter(change.movesVisit);
         for (const u of upcoming) {
           await db.collection('bookings').doc(u.id).update({ providerId: provider ? provider.id : null, providerName: provider ? provider.name : null, updatedAt: FieldValue.serverTimestamp() });
           touched += 1;

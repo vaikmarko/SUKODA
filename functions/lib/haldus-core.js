@@ -2045,6 +2045,27 @@ function providerLeavePatch(order, providerId) {
 }
 
 /**
+ * When the operator changes a home's housekeeper, only what the old one held moves: her upcoming visits,
+ * unassigned ones and her standing schedule, so the home keeps its rhythm and the 07:00 cron books the new one.
+ * The old housekeeper's own price stays behind (Marko, 8.12.2026). With nobody new the schedule stops.
+ */
+function housekeeperChange(order, nextId) {
+  const prevId = order?.providerId || null;
+  const next = nextId || null;
+  const patch = {};
+  const sched = order?.schedule;
+  if (prevId && prevId !== next && sched && (sched.providerId || prevId) === prevId) {
+    if (next) {
+      patch['schedule.providerId'] = next;
+      patch['schedule.price'] = null;
+    } else if (sched.active) {
+      patch['schedule.active'] = false;
+    }
+  }
+  return { patch, movesVisit: (b) => !b.providerId || b.providerId === prevId };
+}
+
+/**
  * How a deleted person relates to a home: the owner takes the home with them, a member only leaves it,
  * and the buyer of a gift only takes their own name and contact off it, so the gifted home stays.
  */
@@ -2135,6 +2156,7 @@ module.exports = {
   providerVisitPatch,
   providerRequestPatch,
   providerLeavePatch,
+  housekeeperChange,
   deletionRole,
   withoutMember,
   keepsHomeRecord,

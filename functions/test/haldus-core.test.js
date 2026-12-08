@@ -1500,3 +1500,29 @@ test('a flower shop cannot become a provider: not at signup, by invite, by the r
   assert.deepEqual(heads, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
   assert.ok(terms.includes('Erand on punktis 6 kirjeldatud') && terms.includes('described in section 6,') && /'6\. Kui SUKODA müüb ise/.test(terms));
 });
+
+test('a housekeeper change hands the schedule to the new one without the old price and moves only her own and unassigned visits', () => {
+  const order = { providerId: 'old', schedule: { active: true, providerId: 'old', price: '40 €' } };
+  const { patch, movesVisit } = core.housekeeperChange(order, 'new');
+  assert.deepEqual(patch, { 'schedule.providerId': 'new', 'schedule.price': null });
+  assert.equal(movesVisit({ providerId: 'old' }), true);
+  assert.equal(movesVisit({ providerId: null }), true);
+  assert.equal(movesVisit({ providerId: 'gardener' }), false);
+  // A schedule saved without an owner falls to the housekeeper, so it is hers too; with nobody new it stops
+  assert.deepEqual(core.housekeeperChange({ providerId: 'old', schedule: { active: true } }, null).patch, { 'schedule.active': false });
+  assert.equal(core.housekeeperChange({ providerId: 'old', schedule: { active: true } }, 'new').patch['schedule.providerId'], 'new');
+  // Another trade's schedule, the same housekeeper again, or a home that had none: the schedule stays
+  assert.deepEqual(core.housekeeperChange({ providerId: 'old', schedule: { active: true, providerId: 'gardener' } }, 'new').patch, {});
+  assert.deepEqual(core.housekeeperChange(order, 'old').patch, {});
+  assert.deepEqual(core.housekeeperChange({ providerId: null, schedule: { active: true } }, 'new').patch, {});
+});
+
+test('the admin housekeeper change uses housekeeperChange for the schedule and the visits it moves', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '..', 'haldus.js'), 'utf8');
+  const handler = src.slice(src.indexOf("'POST /api/admin/assign-provider'"), src.indexOf("'POST /api/admin/assign-provider'") + 3000);
+  assert.match(handler, /core\.housekeeperChange\(orderDoc\.data\(\), provider \? provider\.id : null\)/);
+  assert.match(handler, /\.\.\.change\.patch/);
+  assert.match(handler, /\.filter\(change\.movesVisit\)/);
+});
