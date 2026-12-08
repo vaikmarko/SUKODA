@@ -1192,12 +1192,12 @@ module.exports = function createHaldus(deps) {
     return { sent, reminded, cancelled };
   }
 
-  // Provider-facing (ET)
-  function providerWrap(title, intro, bodyHtml, cta = { href: HALDUS_URL, label: 'Ava töölaud' }) {
+  // Provider-facing (ET unless the caller passes the provider's language)
+  function providerWrap(title, intro, bodyHtml, cta = { href: HALDUS_URL, label: 'Ava töölaud' }, lang = 'et') {
     return wrap(
       H2(title) + P(intro) + bodyHtml
       + `<div style="margin-top:28px;"><a href="${cta.href}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${cta.label}</a></div>`,
-      'et',
+      lang,
     );
   }
 
@@ -1253,13 +1253,70 @@ module.exports = function createHaldus(deps) {
     };
   }
 
+  // Texts: Marko 3.12.2026. The row names no holiday: the names exist only in Estonian (docs/plaanid/2026-12-03-pyhade-kiri.md)
   function providerDigestEmail({ provider, skipped }) {
-    const rows = skipped.map((s) => `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;"><strong style="color:#141312;font-weight:400;">${escapeHtml(s.customerName)}</strong> — ${escapeHtml(s.date)} (${escapeHtml(s.holiday)})</li>`).join('');
-    return {
-      subject: 'SUKODA | Koristusajad langevad riigipühale',
-      html: providerWrap('Vajab sinu otsust', `Tere, ${escapeHtml(greetName(provider))}. Need koristusajad langevad riigipühale, seepärast me neid kalendrisse ei pannud. Kui lähed sel päeval siiski koristama, lisa aeg käsitsi. Muidu lepi kliendiga kokku uus aeg.`,
-        `<ul style="list-style:none;padding:0;margin:0;background:#FFFFFF;padding:12px 28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</ul>`),
+    const lang = core.langOf(provider);
+    const { holiday, taken } = core.skipsByReason(skipped);
+    // Mid-sentence the weekday is lowercase in Estonian and Russian; formatWhen capitalises it for a heading
+    const when = (s) => {
+      const day = formatWhen(core.parseDateStr(s.date), lang);
+      return `${lang === 'en' ? day : day.charAt(0).toLowerCase() + day.slice(1)}${s.time ? `, ${s.time}` : ''}`;
     };
+    const group = (items, label, next) => (items.length
+      ? LABEL(label)
+        + `<ul style="list-style:none;padding:0;margin:0 0 16px 0;background:#FFFFFF;padding:12px 28px;border: 1px solid #E6E0D8;border-radius: 20px;">${items.map((s) => `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;"><strong style="color:#141312;font-weight:400;">${escapeHtml(s.customerName)}</strong> — ${escapeHtml(when(s))}</li>`).join('')}</ul>`
+        + P(next)
+      : '');
+    return {
+      subject: core.pick({ et: 'SUKODA | Mõni aeg jäi kalendrisse panemata', en: 'SUKODA | Some times were not added to your calendar', ru: 'SUKODA | Некоторые визиты не попали в календарь' }, lang),
+      html: providerWrap(
+        core.pick({ et: 'Vajab sinu otsust', en: 'Needs your decision', ru: 'Нужно ваше решение' }, lang),
+        `${t(lang).hello(escapeHtml(greetName(provider)))} ${core.pick({ et: 'Mõni graafiku aeg jäi kalendrisse panemata.', en: 'Some times from your schedule were not added to your calendar.', ru: 'Некоторые визиты по графику не попали в календарь.' }, lang)}`,
+        group(holiday, core.pick({ et: 'Riigipüha', en: 'Public holiday', ru: 'Государственный праздник' }, lang),
+          core.pick({ et: 'Kui lähed sel päeval siiski kliendi juurde, lisa aeg käsitsi. Muidu lepi kliendiga kokku uus aeg.', en: 'If you still go to the client that day, add the time by hand. Otherwise agree a new time with the client.', ru: 'Если вы всё же поедете к клиенту в этот день, добавьте время вручную. Иначе договоритесь с клиентом о новом времени.' }, lang))
+        + group(taken, core.pick({ et: 'Aeg on juba võetud', en: 'Time already taken', ru: 'Время уже занято' }, lang),
+          core.pick({ et: 'Sel ajal on sul teine visiit. Lepi kliendiga kokku uus aeg.', en: 'You have another visit at that time. Agree a new time with the client.', ru: 'В это время у вас другой визит. Договоритесь с клиентом о новом времени.' }, lang)),
+        { href: HALDUS_URL, label: core.pick({ et: 'Ava töölaud', en: 'Open the desk', ru: 'Открыть рабочий стол' }, lang) },
+        lang,
+      ),
+    };
+  }
+
+  /**
+   * The only way a holiday digest goes out: mail the dates, then remember each home's date in holidayNoticesSent,
+   * so neither the schedule save nor the 07:00 run mails it again. onlyUnsent (the 07:00 run) keeps only the dates
+   * she was not mailed yet, checked against a fresh provider doc because a schedule save may have mailed some since
+   * the run cached her. A mail that did not go (Resend rejected it) is not remembered, so the next 07:00 run mails its
+   * dates again, all but a date on that run's own day: syncSchedule looks from the day after the run.
+   */
+  async function sendHolidayDigest(provider, items, { onlyUnsent = false } = {}) {
+    const ref = db.collection('providers').doc(provider.id);
+    let current = provider;
+    let fresh = items;
+    if (onlyUnsent) {
+      // A key for a future date is never removed, so nothing unsent against the cache means nothing unsent at all
+      if (!core.unsentSkips(items, provider.holidayNoticesSent).length) return 0;
+      const snap = await ref.get();
+      // A provider who deleted her account during the run gets no mail with her former clients' names
+      if (!snap.exists) return 0;
+      current = { id: snap.id, ...snap.data() };
+      fresh = core.unsentSkips(items, current.holidayNoticesSent);
+    }
+    if (!fresh.length) return 0;
+    const sent = await sendEmail({ to: providerReplyTo(current) || current.email, ...providerDigestEmail({ provider: current, skipped: fresh }) });
+    // Only an explicit false skips remembering: a sendEmail that reports nothing must not turn into a digest every morning
+    if (sent === false) {
+      console.error(`sendHolidayDigest: mail did not go for ${current.id}, its dates are not remembered`);
+      return 0;
+    }
+    // Remembered only after the mail went. update, never set: a deleted provider doc must not come back holding only this
+    // list. Nothing is sent inside, because a transaction may run more than once.
+    await db.runTransaction(async (tx) => {
+      const doc = await tx.get(ref);
+      if (!doc.exists) return;
+      tx.update(ref, { holidayNoticesSent: core.skipNoticesAfter(doc.data().holidayNoticesSent, fresh, todayTallinnStr()) });
+    });
+    return fresh.length;
   }
 
   // ============================================================
@@ -1480,7 +1537,7 @@ module.exports = function createHaldus(deps) {
 
   /**
    * Ensure bookings exist for every schedule occurrence in the horizon.
-   * Returns { created: [booking...], skipped: [{date, holiday}] }.
+   * Returns { created: [booking...], skipped: [{orderId, date, time, reason: 'holiday'|'taken', holiday?}] }.
    */
   async function syncSchedule({ orderId, order, provider }) {
     const schedule = order.schedule;
@@ -1516,13 +1573,13 @@ module.exports = function createHaldus(deps) {
       if (core.isDateAway(order.awayPeriods, dateStr)) continue; // household away — silently skip
       if (provider && core.isDateAway(provider.awayPeriods, dateStr)) continue; // provider is away — the visit was already moved
       const holiday = core.holidayName(dateStr);
-      if (holiday) { skipped.push({ date: dateStr, holiday }); continue; }
+      if (holiday) { skipped.push({ orderId, date: dateStr, time: schedule.time, reason: 'holiday', holiday }); continue; }
       const start = new Date(tallinnLocalDateTimeToISOString(dateStr, schedule.time));
       const durationMin = schedule.durationMin || core.SIZE_DEFAULT_DURATION[order.size] || 180;
       const end = new Date(start.getTime() + durationMin * 60000);
       if (provider?.id) {
         const busy = await findConflicts(provider.id, start, end);
-        if (busy.length) { skipped.push({ date: dateStr, holiday: 'aeg on juba võetud' }); continue; }
+        if (busy.length) { skipped.push({ orderId, date: dateStr, time: schedule.time, reason: 'taken' }); continue; }
       }
       const booking = await createVisit({
         order, orderId, provider, start,
@@ -4475,7 +4532,13 @@ module.exports = function createHaldus(deps) {
         }
       }
       if (skipped.length) {
-        await sendEmail({ to: providerReplyTo(provider) || provider.email, ...providerDigestEmail({ provider, skipped: skipped.map((x) => ({ ...x, customerName: primaryName(order) })) }) });
+        // The schedule is saved: a failed digest must not turn that into an error on the desk. What was not
+        // remembered, the 07:00 run mails.
+        try {
+          await sendHolidayDigest(provider, skipped.map((x) => ({ ...x, customerName: primaryName(order) })));
+        } catch (e) {
+          console.error(`POST /api/haldus/schedule: holiday digest failed for ${provider.id}`, e);
+        }
       }
 
       res.status(200).json({
@@ -6533,13 +6596,14 @@ module.exports = function createHaldus(deps) {
         }
       }
       for (const [providerId, skipped] of Object.entries(digest)) {
-        const provider = providerCache[providerId];
-        // Only nag once per skipped date: remember in provider doc
-        const seen = new Set(provider.holidayNoticesSent || []);
-        const fresh = skipped.filter((s) => !seen.has(`${s.date}`));
-        if (!fresh.length) continue;
-        await sendEmail({ to: providerReplyTo(provider) || provider.email, ...providerDigestEmail({ provider, skipped: fresh }) });
-        await db.collection('providers').doc(providerId).update({ holidayNoticesSent: [...seen, ...fresh.map((s) => s.date)].slice(-50) });
+        // A failed digest for one provider must not stop the digests after it, nor end the run before the morning push is done
+        try {
+          // sendEmail logs no recipient, so this line is the only trace of who got which digest (also the one corrected digest after the deploy)
+          const n = await sendHolidayDigest(providerCache[providerId], skipped, { onlyUnsent: true });
+          if (n) console.log(`generateScheduledVisits: holiday digest ${providerId} ${n}`);
+        } catch (e) {
+          console.error(`generateScheduledVisits: holiday digest failed for ${providerId}`, e);
+        }
       }
       await morning;
       return null;
