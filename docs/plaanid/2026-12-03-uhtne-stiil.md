@@ -832,3 +832,19 @@ Kontroll: `npm run check`; emulaatoris jooksis päris töö kahe koduga (seotud 
 Jäi lahti:
 - **Koduhoidja ei saa teadet**, kui pood ise kliendi lõpetab või konto kustutab; tema töölaual on siis kodu real „Lilled ei kuulu teenusesse“. Kas talle saata kiri, on Marko otsus (kes saab kirja).
 - **Lillede seadistamine ei ole koduhoidjale piisavalt selge** (Marko küsimus 4.12.2026): poodi ei saa ise lisada ja tühja nimekirja korral on vorm tupik; ekraan ei ütle, et pood saab tellimuse e-kirjaga ja klient koopia; seadistus on ainult kodu kaardil. Vajab oma plaani.
+
+## Järeltöö 5 (8.12.2026, Marko: „koduhoidja ju ainult toimetab lilledega“)
+
+Reegel: **kodu, kus on koduhoidja püsililled, ei ole lillepoe klient** (`core.flowerSupplierOnly`). Pood on seal koduhoidja tarnija ja saab tellimuse e-kirjaga.
+
+- **Poe töölaual sellist kodu ei ole:** seda ei ole lehel „Kodud“ ega visiidi lisamise valikus, kodu kaarti ei saa avada ja linki „Lõpeta koostöö“ selle kodu kohta ei teki. Server keeldub ka käsitsi tehtud päringust (koostöö lõpetamine, kaardi muutmine, visiidi lisamine).
+- **Poe paketi kodude arv neid kodusid ei loe.** Muidu täituks poe pakett kodudega, mida ta ei näe.
+- Reegel kehtib ka siis, kui pere sidus poe koduga enne ise. Sama ütleb 4.12.2026 reegel: püsilillede ajal ei saa elanik poodi eemaldada ja lillede väljalülitamine võtab sideme ära.
+- **Samaks jäi:** kodu, mille pood ise lisas, kodu, kus püsililli ei ole, ja kodu, kuhu koduhoidjat enam ei ole jäänud (seal peab pood saama ise lahkuda). Need on poe töölaual nagu enne ja pood saab seal koostöö lõpetada. Sama link jääb ka teistele tegijatele (remondimees, lapsehoidja jt).
+- Soov või visiit, mis poel sellises kodus juba on, jääb tema töölauale ja ta saab sellele vastata. Kui pood konto kustutab, lülituvad püsililled välja nagu enne.
+
+Kontroll: `npm run check`; emulaatoris päris otspunktid koduhoidja, poe ja nelja koduga (pood ei näe püsilillede kodusid ega saa neid lõpetada, kaks korda küsides sama vastus, kodu andmed ei muutunud; ilma püsililledeta kodu ja koduhoidjata kodu on poel alles ja ta saab need lõpetada; koduhoidjal on tema kolm kodu; lillede väljalülitamine võtab sideme ära). Kõik pandi tagasi.
+
+Jäi lahti:
+- **Elaniku lillesoov läheb püsililledega kodus endiselt poele**, kes peab sellele töölaual vastama. Kui pood on ainult e-kirja saaja, peaks soov minema koduhoidjale. See muudab, kes kirja saab, seega on Marko otsus.
+- Kui pood tahab pere, kelle kodu ta koduhoidja kaudu varustab, ka enda kliendiks lisada, ütleb töölaud „kodu on juba sinu juures“, kuigi nimekirjas seda ei ole. Juhtub ainult siis, kui pood hakkab töölaual oma kliente pidama.

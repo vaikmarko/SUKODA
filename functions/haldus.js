@@ -2066,6 +2066,15 @@ module.exports = function createHaldus(deps) {
     return null;
   }
 
+  /**
+   * accessOrder for the client card. A home the shop only supplies with standing flowers is not its client
+   * (core.flowerSupplierOnly); a wish or visit it already holds there still goes through accessOrder.
+   */
+  async function accessClient(provider, orderId) {
+    const acc = await accessOrder(provider, orderId);
+    return acc && !core.flowerSupplierOnly(acc.order, provider.id) ? acc : null;
+  }
+
   async function accessBooking(provider, bookingId) {
     if (!bookingId) return null;
     const ref = db.collection('bookings').doc(String(bookingId));
@@ -2296,6 +2305,11 @@ module.exports = function createHaldus(deps) {
   // Provider billing — plans on the desk, Stripe subscription behind them
   // ============================================================
 
+  /** The homes a provider serves as their own clients: the list on the desk and the plan's home count. */
+  function ownClients(orders, providerId) {
+    return orders.filter(({ doc }) => !core.flowerSupplierOnly(doc.data(), providerId));
+  }
+
   function activeHomeCount(orders) {
     return orders.filter(({ doc }) => ['paid', 'cancelling'].includes(doc.data().status)).length;
   }
@@ -2490,7 +2504,7 @@ module.exports = function createHaldus(deps) {
     if (enforcePlanCap) {
       const plan = core.effectivePlan(provider);
       const limit = core.planLimit(plan);
-      const homes = activeHomeCount(await loadProviderOrders(provider.id));
+      const homes = activeHomeCount(ownClients(await loadProviderOrders(provider.id), provider.id));
       if (homes >= limit) {
         throw new HomeError(402, { ...core.planCapMessage(core.PROVIDER_PLANS[plan].name, limit, inStore), plan, limit, homes });
       }
@@ -2810,7 +2824,7 @@ module.exports = function createHaldus(deps) {
       const plan = core.effectivePlan(provider);
       const limit = core.planLimit(plan);
       if (limit !== Infinity) {
-        const homes = activeHomeCount(await loadProviderOrders(provider.id));
+        const homes = activeHomeCount(ownClients(await loadProviderOrders(provider.id), provider.id));
         if (homes >= limit) return { state: 'provider_full', provider: pub };
       }
       return {
@@ -2908,7 +2922,7 @@ module.exports = function createHaldus(deps) {
           const plan = core.effectivePlan(provider);
           const limit = core.planLimit(plan);
           if (limit !== Infinity) {
-            const homes = activeHomeCount(await loadProviderOrders(provider.id));
+            const homes = activeHomeCount(ownClients(await loadProviderOrders(provider.id), provider.id));
             if (homes >= limit) return res.status(409).json({ state: 'provider_full', provider: v.provider });
           }
           await attachable.ref.update({
@@ -4043,13 +4057,14 @@ module.exports = function createHaldus(deps) {
 
       const orders = await loadProviderOrders(provider.id);
       const orderIds = new Set(orders.map((o) => o.doc.id));
-      const activeHomes = activeHomeCount(orders);
+      const clients = ownClients(orders, provider.id);
+      const activeHomes = activeHomeCount(clients);
       const billingInfo = billingView(provider, activeHomes, core.storeApp(req.headers['x-sukoda-app']));
       if (!provider.inviteCode) {
         await ensureProviderInviteCode(provider);
       }
       const colleagueSnap = await db.collection('providers').where('referredBy', '==', provider.id).limit(30).get();
-      const customers = orders
+      const customers = clients
         .map(({ doc, role }) => serializeCustomer(doc.id, doc.data(), role, provider.id))
         .sort((a, b) => a.name.localeCompare(b.name, 'et'));
 
@@ -4245,7 +4260,7 @@ module.exports = function createHaldus(deps) {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
-      const acc = await accessOrder(provider, b.orderId);
+      const acc = await accessClient(provider, b.orderId);
       if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
       const { ref, order } = acc;
 
@@ -4355,7 +4370,7 @@ module.exports = function createHaldus(deps) {
     'POST /api/haldus/customers/archive': async (req, res) => {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
-      const acc = await accessOrder(provider, req.body?.orderId);
+      const acc = await accessClient(provider, req.body?.orderId);
       if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
       const { ref, order } = acc;
       if (!canManageHome(order, acc.role, provider.id)) {
@@ -4478,7 +4493,7 @@ module.exports = function createHaldus(deps) {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
-      const acc = await accessOrder(provider, b.orderId);
+      const acc = await accessClient(provider, b.orderId);
       if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
       const { ref, order } = acc;
       if (order.status !== 'paid') return res.status(400).json({ error: 'See kodu ei ole aktiivne' });
@@ -5698,7 +5713,7 @@ module.exports = function createHaldus(deps) {
       const plan = core.effectivePlan(provider);
       const limit = core.planLimit(plan);
       if (limit !== Infinity) {
-        const homes = activeHomeCount(await loadProviderOrders(provider.id));
+        const homes = activeHomeCount(ownClients(await loadProviderOrders(provider.id), provider.id));
         if (homes >= limit && order[catDef.orderField] !== provider.id) {
           return res.status(409).json({ error: core.pick({
             et: 'Selle spetsialisti graafik on praegu täis. Vali keegi teine või kutsu oma inimene.',

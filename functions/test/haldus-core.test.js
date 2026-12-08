@@ -1451,3 +1451,38 @@ test('standing flowers are on only while the home is tied to a shop, and the dai
   assert.equal(core.providerLeavePatch(leaving, 'c1').patch['flowers.auto'], undefined, 'the shop stays, so do the flowers');
   assert.equal(core.providerLeavePatch({ ...leaving, flowers: { auto: false } }, 'shop-1').patch['flowers.auto'], undefined);
 });
+
+test('a home a shop only supplies with the housekeeper\'s standing flowers is not the shop\'s client', () => {
+  const core = require('../lib/haldus-core.js');
+  const home = { providerId: 'c1', floristId: 'shop-1', flowers: { auto: true }, createdBy: 'provider:c1' };
+  assert.equal(core.flowerSupplierOnly(home, 'shop-1'), true);
+  assert.equal(core.flowerSupplierOnly(home, 'c1'), false, 'the housekeeper keeps her home');
+  assert.equal(core.flowerSupplierOnly(home, 'shop-2'), false);
+  assert.equal(core.flowerSupplierOnly(home, ''), false);
+  assert.equal(core.flowerSupplierOnly({ ...home, flowers: { auto: false } }, 'shop-1'), false, 'a tie without standing flowers was made by someone else');
+  assert.equal(core.flowerSupplierOnly({ ...home, createdBy: 'provider:shop-1' }, 'shop-1'), false, 'the shop added this home itself');
+  assert.equal(core.flowerSupplierOnly({ ...home, connectedProviders: { flowers: { providerId: 'shop-1' } } }, 'shop-1'), true, 'whoever tied the shop first, standing flowers make it the housekeeper\'s');
+  assert.equal(core.flowerSupplierOnly({ ...home, createdBy: 'invite:card-1' }, 'shop-1'), true);
+  assert.equal(core.flowerSupplierOnly({ ...home, providerId: null }, 'shop-1'), false, 'the housekeeper left: the shop sees the home and can leave it');
+  assert.equal(core.flowerSupplierOnly({ ...home, handymanId: 'shop-1' }, 'shop-1'), false, 'the same provider also has another role here');
+  assert.equal(core.flowerSupplierOnly({ ...home, providerId: 'shop-1' }, 'shop-1'), false, 'a housekeeper who is her own shop');
+
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
+  // The desk: such a home is not in the shop's list and not in its plan's home count; visits and wishes it already holds stay
+  const me = src.slice(src.indexOf("'GET /api/haldus/me': async"), src.indexOf("'POST /api/haldus/customers/flowers'"));
+  assert.match(me, /const clients = ownClients\(orders, provider\.id\);\n\s+const activeHomes = activeHomeCount\(clients\);/);
+  assert.match(me, /const customers = clients\n\s+\.map\(/);
+  assert.match(src, /function ownClients\(orders, providerId\) \{\n\s+return orders\.filter\(\(\{ doc \}\) => !core\.flowerSupplierOnly\(doc\.data\(\), providerId\)\);/);
+  assert.match(src, /async function accessClient\(provider, orderId\) \{\n\s+const acc = await accessOrder\(provider, orderId\);\n\s+return acc && !core\.flowerSupplierOnly\(acc\.order, provider\.id\) \? acc : null;/);
+  assert.match(me, /const orderIds = new Set\(orders\.map\(/);
+  assert.doesNotMatch(src, /activeHomeCount\(await loadProviderOrders\(/, 'every home count goes through ownClients');
+  assert.equal((src.match(/activeHomeCount\(ownClients\(await loadProviderOrders\(provider\.id\), provider\.id\)\)/g) || []).length, 4);
+  // The client card: the endpoints that canManageHome does not already close
+  for (const key of ['customers/update', 'customers/archive', 'visits']) {
+    const at = src.indexOf(`'POST /api/haldus/${key}': async`);
+    assert.ok(at > 0, key);
+    assert.match(src.slice(at, at + 600), /const acc = await accessClient\(provider, /, key);
+  }
+  // A shop deleting its account still reaches these homes, so the standing flowers go off with it
+  assert.match(src, /async function deleteDeskAccount\(provider\) \{[\s\S]{0,400}for \(const \{ doc \} of await loadProviderOrders\(provider\.id\)\)/);
+});

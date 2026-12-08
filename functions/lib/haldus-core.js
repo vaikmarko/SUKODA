@@ -1758,6 +1758,20 @@ function standingFlowers(order) {
 }
 
 /**
+ * Standing flowers are the housekeeper's module: the shop gets the order e-mail and is her supplier, and the household
+ * has no dealings with it. So while they are on, the home is not the shop's client: it is not on the shop's desk, not
+ * in its plan's home count, and the shop cannot end it (Marko, 8.12.2026). This holds whoever tied the shop first,
+ * as the resident cannot remove it either and switching the flowers off removes the tie (4.12.2026).
+ * A home the shop added itself stays its client, and so does a home left without a housekeeper: there the shop is
+ * nobody's supplier and must be able to leave.
+ */
+function flowerSupplierOnly(order, providerId) {
+  if (!providerId || !standingFlowers(order) || order.floristId !== providerId) return false;
+  if (!order.providerId || String(order.createdBy || '') === `provider:${providerId}`) return false;
+  return !Object.entries(SERVICE_CATEGORIES).some(([cat, def]) => cat !== 'flowers' && order[def.orderField] === providerId);
+}
+
+/**
  * Category → providerId for a home. If no separate florist is linked on the home,
  * the home's cleaner handles flower requests herself whenever she offers flowers.
  */
@@ -2193,6 +2207,7 @@ module.exports = {
   residentExtraPrices,
   resolveServiceRoutes,
   standingFlowers,
+  flowerSupplierOnly,
   isDateAllowedForRequest,
   visitWindowOpen,
   warrantyUntilDate,
