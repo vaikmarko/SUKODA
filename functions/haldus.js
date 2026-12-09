@@ -2917,8 +2917,13 @@ module.exports = function createHaldus(deps) {
     return { subject, html: wrap(ui.CODE(code) + P(intro), L) };
   }
 
-  /** Same doors as the magic link: a paid home first, otherwise an active desk. Unknown e-mail is not an account. */
-  async function findLoginTarget(email) {
+  /**
+   * Same doors as the magic link: a paid home first, otherwise an active desk. Unknown e-mail is not an account.
+   * `door: 'desk'` looks only for the desk: a code made for the desk opens the desk also for an e-mail that has a home
+   * too, because signing up with a desk's e-mail mails only that code (Marko 9.12.2026).
+   */
+  async function findLoginTarget(email, door = '') {
+    if (door === 'desk') return findDeskTarget(email);
     const byEmail = await db.collection('orders')
       .where('customer.email', '==', email)
       .where('status', 'in', ['paid', 'cancelling'])
@@ -2950,6 +2955,10 @@ module.exports = function createHaldus(deps) {
       member = !!orderDoc;
     }
     if (orderDoc) return { audience: 'home', member, orderDoc, lang: core.langOf(orderDoc.data()) };
+    return findDeskTarget(email);
+  }
+
+  async function findDeskTarget(email) {
     const provSnap = await db.collection('providers').where('email', '==', email).limit(1).get();
     if (!provSnap.empty && provSnap.docs[0].data().status !== 'disabled') {
       const doc = provSnap.docs[0];
@@ -3368,7 +3377,7 @@ module.exports = function createHaldus(deps) {
             : { et: 'See e-posti aadress kuulub kodule. Sisene rakenduses SUKODA.', en: 'This e-mail address belongs to a home. Sign in through the SUKODA app.', ru: 'Этот адрес эл. почты относится к дому. Войдите через приложение SUKODA.' },
         });
       }
-      const target = await findLoginTarget(email);
+      const target = await findLoginTarget(email, audience.audience);
       if (!target || target.audience !== audience.audience) return res.status(401).json(fail);
       if (target.audience === 'desk' && target.providerDoc) {
         await claimPartnerInvites(target.providerDoc);

@@ -1653,4 +1653,17 @@ test('the household page mails nothing: it shares a desk link built from its own
   assert.match(page, /location\.origin \+ '\/haldus\?alusta&role=cleaning&lang=' \+ this\.lang/);
   assert.match(page, /navigator\.share\(\{ text: this\.t\('shareText'\), url: this\.shareUrl \}\)/);
   assert.match(page, /readonly :value="shareUrl"/, 'the link stays on screen');
+  // The text in the markup, seen before the script runs, says the same as the dictionary
+  assert.doesNotMatch(page, /e-post/i);
+});
+
+test('„Logi välja“ ends this device\'s session on the server; a 401 only clears the browser', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const desk = fs.readFileSync(path.join(__dirname, '../../haldus.html'), 'utf8');
+  assert.deepEqual(desk.match(/@click="logout\([^)]*\)"/g), ['@click="logout(true)"']);
+  assert.match(desk, /logout\(endSession = false\) \{\s*if \(endSession && this\.token\) fetch\('\/api\/haldus\/logout', \{ method: 'POST', keepalive: true,/);
+  // Every other caller is a 401 answer: nothing is left on the server to end
+  assert.equal((desk.match(/this\.logout\(true\)/g) || []).length, 0);
+  assert.ok((desk.match(/this\.logout\(\)/g) || []).length >= 9);
 });

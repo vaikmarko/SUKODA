@@ -48,16 +48,19 @@ function makeDb(seed) {
       async set(v) { m.set(id, v); },
       async delete() { m.delete(id); },
     });
+    // A dotted field reads a nested value, and 'in' and 'array-contains' match as in Firestore (findLoginTarget uses both)
+    const field = (d, f) => f.split('.').reduce((o, k) => (o == null ? undefined : o[k]), d);
+    const matches = (d, [f, op, v]) => (op === 'in' ? v.includes(field(d, f)) : op === 'array-contains' ? (field(d, f) || []).includes(v) : field(d, f) === v);
     const query = (preds) => ({
-      where(f, op, v) { return query([...preds, [f, v]]); },
+      where(f, op, v) { return query([...preds, [f, op, v]]); },
       limit() { return this; },
       async get() {
-        const docs = [...m.entries()].filter(([, d]) => preds.every(([f, v]) => d[f] === v)).map(([id, d]) => ({ id, data: () => d, ref: docRef(id) }));
+        const docs = [...m.entries()].filter(([, d]) => preds.every((p) => matches(d, p))).map(([id, d]) => ({ id, data: () => d, ref: docRef(id) }));
         return { empty: !docs.length, docs };
       },
     });
     const add = async (v) => { const id = crypto.randomBytes(15).toString('base64').replace(/[^A-Za-z0-9]/g, 'a').slice(0, 20); m.set(id, v); return docRef(id); };
-    return { doc: docRef, where: (f, op, v) => query([[f, v]]), add };
+    return { doc: docRef, where: (f, op, v) => query([[f, op, v]]), add };
   };
   // A transaction reads and writes straight through: one request at a time, so nothing interleaves here
   const runTransaction = async (fn) => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v) => ref.set(v), delete: (ref) => ref.delete() });
@@ -355,10 +358,27 @@ test('a sign-in link from the mail is its own session and opening it extends onl
   const before = b.db._cols.providerSessions.get(sha256(laptop)).expiresAt.toMillis();
   await b.call('/api/haldus/magic-link', { email: 'mari@example.com' }, { authorization: '' });
   const link = b.mails.at(-1).html.match(/token=([0-9a-f]{64})/)[1];
+  const day = 86400000;
+  b.db._cols.providerSessions.get(sha256(link)).expiresAt = new Date(Date.now() + day);
   const r = await b.call('/api/haldus/auth/validate', { token: link }, { authorization: '' });
   assert.deepEqual([r.status, r.body.token, r.body.provider.id], [200, link, 'p1']);
+  assert.ok(b.db._cols.providerSessions.get(sha256(link)).expiresAt.toMillis() > Date.now() + 80 * day, 'the link\'s own session runs 90 days again');
   assert.equal(await signedIn(b, laptop), true);
   assert.equal(b.db._cols.providerSessions.get(sha256(laptop)).expiresAt.toMillis(), before);
+});
+
+test('a device session past its date, or of a desk suspended outside the admin, lets nobody in', async () => {
+  const b = boot({});
+  const phone = await codeSignIn(b);
+  const laptop = await codeSignIn(b);
+  b.db._cols.providerSessions.get(sha256(phone)).expiresAt = new Date(Date.now() - 1000);
+  assert.equal(await signedIn(b, phone), false);
+  assert.equal((await b.call('/api/haldus/auth/validate', { token: phone }, { authorization: '' })).status, 401);
+  assert.equal(await signedIn(b, laptop), true);
+  // The status alone closes every device, even with its session still stored
+  b.db._cols.providers.set('p1', { ...b.db._cols.providers.get('p1'), status: 'disabled' });
+  assert.ok(b.db._cols.providerSessions.has(sha256(laptop)));
+  assert.equal(await signedIn(b, laptop), false);
 });
 
 test('signing up with an e-mail that already has a desk sends only the sign-in code and touches no session', async () => {
@@ -376,6 +396,20 @@ test('signing up with an e-mail that already has a desk sends only the sign-in c
   assert.match(b.mails[0].subject, /Код для входа/, 'in the desk\'s own language');
   assert.doesNotMatch(b.mails[0].html, /token=/);
   assert.equal(b.db._cols.loginCodes.get(sha256('mari@example.com')).audience, 'desk');
+});
+
+test('the code from signing up opens the desk, also for an e-mail that has a paid home too', async () => {
+  // The mail carries only the code now, so the code is the one way in: it opens the door it was made for
+  const b = boot({}, { orders: { h1: { status: 'paid', type: 'subscription', customer: { email: 'mari@example.com' }, paidAt: new Date() } } });
+  await b.call('/api/haldus/signup', { email: 'mari@example.com', name: 'Mari', lang: 'et' }, { authorization: '' });
+  const code = b.mails.at(-1).html.match(/letter-spacing:0\.12em;">(\d{6})</)[1];
+  const r = await b.call('/api/haldus/login/verify', { email: 'mari@example.com', code, app: 'desk' }, { authorization: '' });
+  assert.deepEqual([r.status, r.body.desk], [200, true], JSON.stringify(r.body));
+  assert.equal(await signedIn(b, r.body.token), true);
+  // A code asked at the home's door still opens the home, as before
+  const home = boot({}, { orders: { h1: { status: 'paid', type: 'subscription', customer: { email: 'mari@example.com' }, paidAt: new Date() } } });
+  await home.call('/api/haldus/login/code', { email: 'mari@example.com' }, { authorization: '' });
+  assert.equal(home.db._cols.loginCodes.get(sha256('mari@example.com')).audience, 'home');
 });
 
 test('logging out one device keeps the others, and the old field cannot bring that session back', async () => {
