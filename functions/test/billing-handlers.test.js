@@ -20,7 +20,7 @@ try { require.resolve('firebase-admin/firestore', { paths: [TREE] }); } catch (_
     if (request !== 'firebase-admin/firestore') return load.call(this, request, ...rest);
     return {
       Timestamp: { fromMillis: stamp, fromDate: (d) => stamp(d.getTime()), now: () => stamp(Date.now()) },
-      FieldValue: { serverTimestamp: () => stamp(Date.now()), delete: () => undefined, increment: (n) => n },
+      FieldValue: { serverTimestamp: () => stamp(Date.now()), delete: () => undefined, increment: (n) => n, arrayUnion: (...elements) => ({ methodName: 'FieldValue.arrayUnion', elements }) },
     };
   };
 }
@@ -28,6 +28,8 @@ const createHaldus = require(path.join(TREE, 'haldus.js'));
 // A field patched with FieldValue.delete() leaves the stored row, as in Firestore
 const { FieldValue: FV } = require('firebase-admin/firestore');
 const deletes = (v) => v === undefined || (v && typeof v.isEqual === 'function' && v.isEqual(FV.delete()));
+// FieldValue.arrayUnion() adds to the stored array, as in Firestore, so a request's thread can be read back
+const unionOf = (v) => (v && v.methodName === 'FieldValue.arrayUnion' && Array.isArray(v.elements) ? v.elements : null);
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const TOKEN = 'x'.repeat(40);
@@ -42,7 +44,10 @@ function makeDb(seed) {
       async get() { return { exists: m.has(id), id, ref: docRef(id), data: () => m.get(id) }; },
       async update(patch) {
         const row = { ...m.get(id), ...patch };
-        for (const [k, v] of Object.entries(patch)) if (deletes(v)) delete row[k];
+        for (const [k, v] of Object.entries(patch)) {
+          if (deletes(v)) delete row[k];
+          else if (unionOf(v)) row[k] = [...((m.get(id) || {})[k] || []), ...unionOf(v)];
+        }
         m.set(id, row);
       },
       async set(v) { m.set(id, v); },
@@ -899,6 +904,9 @@ test('every mail and push to the housekeeper is in her desk language, and a desk
     if (m.push) assert.equal(m.push.lang, 'et', `et ${name} push`);
   }
   assert.match(et.wish.html, /Ava töölaud/);
+  // The away dates in a subject: Estonian writes „20.–27. dets“, the other languages their own range („20–27 Dec“)
+  assert.match(et.away.subject, /20\.–27\./);
+  for (const L of ['en', 'ru']) assert.doesNotMatch(providerMails(L).away.subject, /\d\.–/, `${L} away subject`);
   assert.equal(et.digest.html.includes('(aeg on juba võetud)'), true);
   assert.equal(et.invoice.subject, 'SUKODA | Arve A-1 · 9,00 €');
   assert.equal(providerMails('en').invoice.subject, 'SUKODA | Invoice A-1 · 9.00 €');
@@ -926,7 +934,57 @@ test('a Russian home hears the request and upkeep errors in Russian, an Estonian
   const missing = await b.call('/api/me/maintenance', { action: 'done', itemId: 'nope' }, {}, 'portalExtrasApi');
   assert.equal(missing.status, 404);
   assert.deepEqual(missing.body.error, { et: 'Tööd ei leitud', en: 'Job not found', ru: 'Работа не найдена' });
+  // The away dates and a message on a wish answer in the home's language too
+  assert.equal((await b.call('/api/me/away', { from: '2026-12-20', to: '2026-12-27' }, {}, 'portalExtrasApi')).body.error, 'Ваш дом сейчас не активен. Напишите на tere@sukoda.ee.');
+  b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', serviceId: 'windows' }]]);
+  assert.equal((await b.call('/api/me/requests/message', { requestId: 'r1', text: 'x' }, {}, 'portalExtrasApi')).body.error, 'Напишите сообщение');
   const et = { ...ru, lang: 'et' };
   const e = boot({}, { client: owner(et), orders: { o1: et } });
   assert.equal((await e.call('/api/me/requests', { serviceId: 'windows' }, {}, 'portalExtrasApi')).body.error, 'Sinu kodu ei ole praegu aktiivne. Kirjuta tere@sukoda.ee.');
+});
+
+test('a housekeeper with no address of her own: the notice reaches SUKODA\'s inbox in Estonian, whatever her desk\'s language', async () => {
+  const order = { status: 'paid', providerId: 'p1', lang: 'en', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
+  const cancel = async (desk) => {
+    const b = boot(desk, { client: owner(order), orders: { o1: order } });
+    b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', serviceId: 'windows', customerName: 'Kati' }]]);
+    assert.equal((await b.call('/api/me/requests/cancel', { requestId: 'r1' }, {}, 'portalExtrasApi')).status, 200);
+    return b.mails.map((m) => [m.to, m.subject]);
+  };
+  assert.deepEqual(await cancel({ lang: 'ru' }), [['mari@example.com', 'SUKODA | Заявка отменена: Окна и балкон — Kati']]);
+  assert.deepEqual(await cancel({ lang: 'ru', email: '' }), [['x@example.com', 'SUKODA | Soov tühistatud: Aknad ja rõdu — Kati']]);
+});
+
+test('the time the housekeeper confirms is written into the family\'s thread in the family\'s language', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
+  const thread = async (lang) => {
+    const order = { status: 'paid', providerId: 'p1', lang, customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
+    const b = boot({}, { orders: { o1: order }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+    b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', serviceId: 'windows', customerName: 'Kati' }]]);
+    const r = await b.call('/api/haldus/requests/confirm', { requestId: 'r1', date: '2026-12-15', time: '10:00' });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    return (b.db._cols.serviceRequests.get('r1').messages || []).map((m) => m.text.split(':')[0]);
+  };
+  assert.deepEqual(await thread('ru'), ['Время подтверждено']);
+  assert.deepEqual(await thread('en'), ['Time confirmed']);
+  assert.deepEqual(await thread(undefined), ['Aeg kinnitatud'], 'a home with no language reads Estonian, as before');
+});
+
+test('an upkeep error reaches the desk in every language, so it shows the one the desk is read in', async () => {
+  const order = { status: 'paid', providerId: 'p1', customer: { name: 'Kati', email: 'kati@example.com' }, maintenance: [] };
+  const b = boot({ lang: 'ru' }, { orders: { o1: order } });
+  const r = await b.call('/api/haldus/customers/maintenance', { orderId: 'o1', action: 'done', itemId: 'nope' });
+  assert.equal(r.status, 404);
+  assert.deepEqual(r.body.error, { et: 'Tööd ei leitud', en: 'Job not found', ru: 'Работа не найдена' });
+});
+
+test('the family\'s sign-in link mail (functions/index.js) is in the home\'s language, Russian too', () => {
+  const src = require('fs').readFileSync(path.join(TREE, 'index.js'), 'utf8');
+  const start = src.indexOf('async function sendClientMagicLink(');
+  const fn = src.slice(start, src.indexOf('emailFooter(lang)', start));
+  assert.ok(start > 0 && fn.length > 500, 'sendClientMagicLink not found');
+  assert.doesNotMatch(fn, /lang === 'et' \?/);
+  for (const ru of ['SUKODA | Ваша ссылка для входа', 'Нажмите кнопку, чтобы открыть приложение вашего дома.', 'Открыть приложение', 'Ссылка действует 30 дней.']) {
+    assert.ok(fn.includes(ru), ru);
+  }
 });

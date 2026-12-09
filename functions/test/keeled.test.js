@@ -233,7 +233,8 @@ test('every language of the list after et has every text et has, with the same {
   ];
   for (const name of ['SERVICE_CATALOGUE', 'MAINTENANCE_CATALOGUE', 'TIME_WINDOWS', 'PROVIDER_PLANS', 'INCLUDED_LABEL', 'SERVICE_CATEGORIES']) {
     const rows = catalogueRows(name, core[name]);
-    if (core[name] !== undefined) assert.ok(Object.keys(rows).length > 0, `${name} has no text rows`);
+    // A renamed catalogue fails here instead of leaving the parity check with nothing to read
+    assert.ok(Object.keys(rows).length > 0, `${name} not found or has no text rows`);
     problems.push(...parity(name, rows));
   }
   assert.deepEqual(problems.filter((p) => !KNOWN.includes(p)), []);
