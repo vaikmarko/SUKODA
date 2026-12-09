@@ -12,6 +12,16 @@ const asDate = (v) => (v instanceof Date ? v : new Date(isDay(v) ? `${v}T12:00:0
 const dayKey = (d, tz) => new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 const dayNumber = (key) => { const [y, m, d] = key.split('-').map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
 const clockOf = (d, tz) => new Intl.DateTimeFormat('et-EE', { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+// et, en and ru keep the shape written for them; a language added to the list later writes the day as Intl does (dayLabel)
+const HAND_BUILT = ['et-EE', 'en-GB', 'ru-RU'];
+
+/**
+ * A day as the language itself writes it, from Intl's own pattern: es-ES „vie, 11 de diciembre“, pt-BR „sex., 11 de
+ * dezembro“; with `withYear` „vie, 8 de enero de 2027“. Plan 2026-12-09-rahvusvaheline-vundament.md, lõik 5.4.
+ */
+export function dayLabel(date, locale, timeZone = TZ, withYear = false) {
+  return new Intl.DateTimeFormat(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'long', ...(withYear ? { year: 'numeric' } : {}) }).format(date);
+}
 
 /**
  * Upcoming: „täna 10:00“, „homme 10:00“, then „R 11. detsember 14:00“; the year only when it is not this year.
@@ -30,6 +40,8 @@ export function formatUpcoming(dateLike, lang, { time, now = new Date(), timeZon
   let day;
   if (ahead === 0 || ahead === 1) {
     day = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(ahead, 'day');
+  } else if (!HAND_BUILT.includes(locale)) {
+    day = dayLabel(d, locale, timeZone, key.slice(0, 4) !== nowKey.slice(0, 4));
   } else {
     const parts = {};
     new Intl.DateTimeFormat(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'long' }).formatToParts(d).forEach((p) => { parts[p.type] = p.value; });

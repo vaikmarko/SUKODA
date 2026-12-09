@@ -301,7 +301,8 @@ test('dates come from the page helpers, and no link starts with a plus', () => {
   for (const [file, words] of [['minu.js', minu.words], ['telli.js', telli.words]]) {
     assert.ok(Object.keys(words).length > 60, file + ': dictionary not read');
     for (const [k, row] of Object.entries(words)) {
-      for (const lang of ['et', 'en', 'ru']) assert.doesNotMatch(row[lang], /^\s*\+/, `${file} ${k}.${lang}`);
+      // A plus before a digit is a phone number sample (phonePh „+372 …“), not a link
+      for (const lang of ['et', 'en', 'ru']) assert.doesNotMatch(row[lang], /^\s*\+(?!\d)/, `${file} ${k}.${lang}`);
     }
   }
   assert.deepEqual(minu.words.addOwn, { et: 'Lisa oma rida', en: 'Add your own item', ru: 'Добавить свой пункт' });

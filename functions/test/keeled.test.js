@@ -85,7 +85,7 @@ test('every page reads the one list: no page or script keeps its own et, en, ru'
   assert.ok(main.indexOf('window.SUKODA_LANGS = LANGUAGES;') < main.indexOf('queueMicrotask(() => Alpine.start())'));
   assert.ok(main.indexOf('window.SUKODA_FIRST_LANG = () => browserLanguage(window);') < main.indexOf('queueMicrotask(() => Alpine.start())'));
   // Vite turns the CommonJS list into a module, as it does with qr.js
-  assert.match(read('vite.config.js'), /CJS_FOR_BROWSER = \['\/functions\/lib\/qr\.js', '\/functions\/lib\/keeled\.js'\]/);
+  assert.match(read('vite.config.js'), /CJS_FOR_BROWSER = \['\/functions\/lib\/qr\.js', '\/functions\/lib\/keeled\.js', '\/functions\/lib\/aadress\.js'\]/);
   assert.match(read('assets/js/kuupaev.mjs'), /import \{ localeOf \} from '\.\.\/\.\.\/functions\/lib\/keeled\.js';/);
   assert.match(read('assets/js/kaart.js'), /lang: browserLanguage\(window\),\n\s+langs: LANGUAGES,/);
 
@@ -239,6 +239,25 @@ test('every language of the list after et has every text et has, with the same {
   }
   assert.deepEqual(problems.filter((p) => !KNOWN.includes(p)), []);
   assert.deepEqual(KNOWN.filter((p) => !problems.includes(p)), [], 'fixed: take it off KNOWN');
+});
+
+test('a sample text outside et names no Estonian number or place, and no field writes one by hand (lõik 5.2)', () => {
+  const estonian = /\+372|Tallinn|Viimsi|Kristiine|Kesklinn|Таллин|Виймси|Кристийне/;
+  const found = [];
+  for (const [surface, rows] of [['desk', deskRows()], ['resident', residentRows()]]) {
+    for (const [k, row] of Object.entries(rows)) {
+      for (const code of OTHER) if (typeof row?.[code] === 'string' && estonian.test(row[code])) found.push(`${surface} ${k}.${code}: ${row[code]}`);
+    }
+  }
+  assert.deepEqual(found, []);
+  // Estonian keeps the samples it had
+  assert.equal(deskRows().phonePh.et, '+372 5555 5555');
+  assert.equal(deskRows().districtsPh.et, 'Kristiine, Kesklinn');
+  assert.equal(residentRows().phonePh.et, '+372 …');
+  for (const rel of ['haldus.html', 'minu.html', 'assets/js/minu/minu.js', 'assets/js/minu/telli.js']) {
+    const typed = [...read(rel).matchAll(/\splaceholder="([^"]*)"/g)].map((m) => m[1]).filter((v) => estonian.test(v) || /\d+ €/.test(v));
+    assert.deepEqual(typed, [], `${rel} writes a sample by hand`);
+  }
 });
 
 test('the e-mail and push dictionary of functions/haldus.js has the same keys in every language of the list', () => {

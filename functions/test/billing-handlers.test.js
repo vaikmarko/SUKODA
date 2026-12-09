@@ -988,3 +988,52 @@ test('the family\'s sign-in link mail (functions/index.js) is in the home\'s lan
     assert.ok(fn.includes(ru), ru);
   }
 });
+
+// ------------------------------------------------------------
+// Local fit outside Estonia (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 5.1)
+// ------------------------------------------------------------
+
+const NORDIC = ['warranty-inspection', 'floor-heating', 'sealant-check', 'heat-pump', 'gutters', 'chimney'];
+
+/** A GET as the router gets it; `call` sends POST */
+async function getAs(b, pathname, fn) {
+  const out = {};
+  const res = { headersSent: false, status(c) { out.status = c; return this; }, json(v) { out.body = v; this.headersSent = true; return this; } };
+  b.haldus.functions[fn]({ method: 'GET', path: pathname, query: {}, body: {}, headers: { authorization: 'Bearer ' + TOKEN } }, res);
+  await new Promise((resolve) => { const i = setInterval(() => { if (res.headersSent) { clearInterval(i); resolve(); } }, 2); });
+  assert.equal(out.status, 200, JSON.stringify(out.body));
+  return out.body;
+}
+
+test('a home outside Estonia is offered no flowers and no Nordic upkeep; an Estonian home is offered both, as before', async () => {
+  const extras = async (zone, providerId = 'p1') => {
+    const order = { ...home(), providerId, homeProfile: { homeType: 'house' }, ...zone };
+    const b = boot({}, { client: owner(order), orders: { o1: order } });
+    const body = await getAs(b, '/api/me/extras', 'portalExtrasApi');
+    return { services: body.catalogue.map((s) => s.id), upkeep: body.maintenance.suggestions.map((m) => m.id) };
+  };
+  const ee = await extras({});
+  const es = await extras({ timeZone: 'Europe/Madrid', country: 'ES' });
+  assert.ok(ee.services.includes('flowers'), 'the Estonian home keeps its flowers (the Kodu row and the add-on read them)');
+  assert.deepEqual(es.services, ee.services.filter((id) => id !== 'flowers'));
+  assert.ok(['heat-pump', 'gutters', 'chimney', 'warranty-inspection'].every((id) => ee.upkeep.includes(id)));
+  assert.deepEqual(es.upkeep, ee.upkeep.filter((id) => !NORDIC.includes(id)));
+  // A home with no housekeeper yet gets the whole catalogue, flowers only in Estonia
+  assert.ok((await extras({}, null)).services.includes('flowers'));
+  assert.ok(!(await extras({ timeZone: 'America/Sao_Paulo', country: 'BR' }, null)).services.includes('flowers'));
+});
+
+test('a desk outside Estonia gets no flower visit and no Nordic upkeep to offer; an Estonian desk gets both, as before', async () => {
+  const desk = async (fields) => {
+    const b = boot({ services: ['cleaning'], ...fields }, { deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+    const body = await getAs(b, '/api/haldus/me', 'haldusApi');
+    return { services: body.catalogue.map((s) => s.id), upkeep: body.maintenanceCatalogue.map((m) => m.id) };
+  };
+  const ee = await desk({});
+  const es = await desk({ timeZone: 'Europe/Madrid', country: 'ES' });
+  assert.ok(ee.services.includes('flowers'));
+  assert.deepEqual(es.services, ee.services.filter((id) => id !== 'flowers'));
+  assert.deepEqual(ee.upkeep, core.MAINTENANCE_CATALOGUE.map((m) => m.id), 'an Estonian desk sees every item');
+  assert.deepEqual(es.upkeep, ee.upkeep.filter((id) => !NORDIC.includes(id)));
+  assert.deepEqual((await desk({ timeZone: 'Europe/Tallinn', country: 'EE' })).services, ee.services, 'a new Tallinn desk is an Estonian desk');
+});

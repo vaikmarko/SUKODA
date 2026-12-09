@@ -64,7 +64,7 @@
                         <input id="signup-email" type="email" x-model="signupForm.email" required autocomplete="email" inputmode="email" class="p-field">
                         <p class="eyebrow mt-5" x-text="t('offerLabel')"></p>
                         <div class="flex flex-wrap gap-2 mt-2.5">
-                            <template x-for="o in signupServices" :key="o.id">
+                            <template x-for="o in signupTrades" :key="o.id">
                                 <button type="button" @click="toggleSignupService(o.id)" class="p-chip" :class="{ 'is-on': signupForm.services.includes(o.id) }" :aria-pressed="signupForm.services.includes(o.id)" x-text="t(o.key)"></button>
                             </template>
                             <button type="button" x-show="signupForm.services.includes('cleaning')" @click="signupOwnOpen = !signupOwnOpen; if (signupOwnOpen) $nextTick(() => $refs.signupOwn.focus())" class="p-chip" :class="{ 'is-on': signupOwnOpen }" :aria-expanded="signupOwnOpen" x-text="t('addOwnChip')"></button>
@@ -606,7 +606,7 @@
                                         <!-- The clean is the visit itself and the client picks the flower amount: no "Hinnas sees" on those rows -->
                                         <label x-show="ex.id !== 'extra-clean' && ex.id !== 'flowers'" class="flex items-start gap-2 py-3 text-base text-muted"><input type="checkbox" class="mt-1 accent-black" :value="ex.id" x-model="availForm.includedExtras" :aria-label="svcName(ex) + ': ' + t('includedPrice')"> <span x-text="t('includedPrice')"></span></label>
                                     </div>
-                                    <input x-show="!availForm.includedExtras.includes(ex.id)" type="text" maxlength="40" class="h-price-in" :placeholder="svcHint(ex) || '45 €'" :aria-label="svcName(ex) + ' ' + t('priceLabel')" x-model="availForm.extraPrices[ex.id]">
+                                    <input x-show="!availForm.includedExtras.includes(ex.id)" type="text" maxlength="40" class="h-price-in" :placeholder="svcHint(ex) || t('pricePh')" :aria-label="svcName(ex) + ' ' + t('priceLabel')" x-model="availForm.extraPrices[ex.id]">
                                     <button type="button" class="w-11 h-11 flex items-center justify-center text-muted shrink-0" @click="toggleOfferedExtra(ex.id)" :aria-label="t('removeService', { name: svcName(ex) })"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                 </div>
                             </template>
@@ -618,7 +618,7 @@
                                         <input type="text" maxlength="60" class="block w-full bg-transparent border-0 p-0 text-base" :placeholder="t('ownServicePh')" :aria-label="t('ownServicePh')" x-model="own.name">
                                         <label class="flex items-start gap-2 py-3 text-base text-muted"><input type="checkbox" class="mt-1 accent-black" x-model="own.included" :aria-label="(own.name || t('ownServicePh')) + ': ' + t('includedPrice')"> <span x-text="t('includedPrice')"></span></label>
                                     </div>
-                                    <input x-show="!own.included" type="text" maxlength="40" class="h-price-in" placeholder="20 €" :aria-label="(own.name || t('ownServicePh')) + ' ' + t('priceLabel')" x-model="own.price">
+                                    <input x-show="!own.included" type="text" maxlength="40" class="h-price-in" :placeholder="t('ownPricePh')" :aria-label="(own.name || t('ownServicePh')) + ' ' + t('priceLabel')" x-model="own.price">
                                     <button type="button" class="w-11 h-11 flex items-center justify-center text-muted shrink-0" @click="availForm.ownServices.splice(i, 1)" :aria-label="t('removeService', { name: own.name || t('ownServicePh') })"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                 </div>
                             </template>
@@ -727,7 +727,7 @@
                         <label class="eyebrow mt-5" for="work-lead" x-text="t('leadLabel')"></label>
                         <input id="work-lead" type="number" min="0" max="60" class="p-field" x-model.number="availForm.leadDays">
                         <label class="eyebrow mt-5" for="work-districts" x-text="t('districtsLabel')"></label>
-                        <input id="work-districts" type="text" class="p-field" x-model="availForm.districtsText" placeholder="Kristiine, Kesklinn">
+                        <input id="work-districts" type="text" class="p-field" x-model="availForm.districtsText" :placeholder="t('districtsPh')">
                         <label class="eyebrow mt-5" for="work-price-note" x-text="t('priceNoteLabel')"></label>
                         <input id="work-price-note" type="text" class="p-field" maxlength="240" x-model="availForm.priceNote" :placeholder="t('priceNotePh')">
                         <p x-show="availError" x-cloak class="text-sm text-err mt-3" x-text="availError" role="alert"></p>
@@ -916,7 +916,7 @@
                         </div>
                         <div x-show="!visitModal.bookingId && priceApplies(visitModal, visitModal.serviceId)" class="mt-6">
                             <label class="eyebrow" for="visit-price" x-text="t('priceClientOpt')"></label>
-                            <input id="visit-price" type="text" x-model="visitModal.price" placeholder="45 €" class="p-field">
+                            <input id="visit-price" type="text" x-model="visitModal.price" :placeholder="t('pricePh')" class="p-field">
                             <p x-show="ownClientOrder(visitModal.orderId)" class="text-sm text-muted mt-2" x-text="t('priceToInvoice')"></p>
                         </div>
                         <div class="mt-6"><label class="eyebrow" for="visit-note" x-text="t('noteSelf')"></label><input id="visit-note" type="text" x-model="visitModal.note" :placeholder="t('noteSelfPh')" class="p-field"></div>
@@ -965,7 +965,7 @@
                         </div>
                         <div>
                             <label class="eyebrow" for="add-client-phone" x-text="t('phoneLabel')"></label>
-                            <input id="add-client-phone" type="tel" x-model="customerModal.form.phone" class="p-field" placeholder="+372 5555 5555" autocomplete="tel">
+                            <input id="add-client-phone" type="tel" x-model="customerModal.form.phone" class="p-field" :placeholder="t('phonePh')" autocomplete="tel">
                         </div>
                         <div>
                             <label class="eyebrow" for="add-client-email" x-text="t('emailReq')"></label>
@@ -1019,7 +1019,7 @@
                         <div x-show="customerModal.form.frequency !== 'none'" class="grid sm:grid-cols-2 gap-4 items-end">
                             <div>
                                 <label class="eyebrow" for="add-client-price" x-text="t('visitPriceOpt')"></label>
-                                <input id="add-client-price" type="text" x-model="customerModal.form.price" maxlength="40" placeholder="65 €" class="p-field">
+                                <input id="add-client-price" type="text" x-model="customerModal.form.price" maxlength="40" :placeholder="t('cleanPricePh')" class="p-field">
                             </div>
                             <p class="text-sm text-muted pb-2" x-text="firstVisitLine()"></p>
                         </div>
@@ -1188,7 +1188,7 @@
                                 <select id="sched-dur" x-model.number="detail.scheduleForm.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
                             </div>
                             <div class="sm:col-span-2" x-show="priceApplies({ orderId: detail.customer?.id }, null)"><label class="eyebrow" for="sched-price" x-text="t('cleanPriceOpt')"></label>
-                                <input id="sched-price" type="text" x-model="detail.scheduleForm.price" maxlength="40" placeholder="65 €" class="p-field">
+                                <input id="sched-price" type="text" x-model="detail.scheduleForm.price" maxlength="40" :placeholder="t('cleanPricePh')" class="p-field">
                             </div>
                             <p class="sm:col-span-2 text-sm text-muted" x-text="schedulePreview(detail.scheduleForm)"></p>
                         </div>
@@ -1308,7 +1308,7 @@
                             <div><label class="eyebrow" for="confirm-dur" x-text="t('durationLabel')"></label><select id="confirm-dur" x-model.number="confirmModal.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select></div>
                             <div x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request) && priceApplies(confirmModal.request, confirmModal.request?.serviceId)">
                                 <label class="eyebrow" for="confirm-price" x-text="t('priceLabel')"></label>
-                                <input id="confirm-price" type="text" x-model="confirmModal.price" placeholder="45 €" class="p-field">
+                                <input id="confirm-price" type="text" x-model="confirmModal.price" :placeholder="t('pricePh')" class="p-field">
                             </div>
                             <div x-show="confirmModal.request?.type !== 'reschedule' && priceIncluded(confirmModal.request)"><p class="eyebrow" x-text="t('priceLabel')"></p><p class="mt-2 min-h-[3.25rem] flex items-center" x-text="confirmModal.request?.kind === 'issue' || confirmModal.request?.category === 'warranty' ? t('warrantyFree') : t('includedPrice')"></p></div>
                         </div>
@@ -1356,6 +1356,8 @@
     <script>
     function haldusApp() {
         const T = () => window.SUKODA_TIME;
+        // A home's street and house number (functions/lib/aadress.js, set by main.js)
+        const shortAddress = (address) => window.SUKODA_SHORT_ADDRESS(address);
         // The control that opened a form screen; a DOM node, so it stays out of the Alpine state
         let formOpener = null;
         let detailOpener = null;
@@ -1387,7 +1389,7 @@
             svcSignPets: { et: 'Lemmikloomad', en: 'Pet care' },
             svcSignGarden: { et: 'Aed ja õu', en: 'Garden and yard' },
             areaLabel: { et: 'Piirkond', en: 'Area' },
-            areaPh: { et: 'Tallinn, Viimsi', en: 'Tallinn, Viimsi' },
+            areaPh: { et: 'Tallinn, Viimsi', en: 'City or district' },
             openDesk: { et: 'Ava töölaud', en: 'Open the desk' },
             nextPrices: { et: 'Edasi: hinnad', en: 'Next: prices' },
             addOwnChip: { et: '+ Lisa oma', en: '+ Add your own' },
@@ -1451,6 +1453,8 @@
             removeService: { et: 'Eemalda {name}', en: 'Remove {name}' },
             namePh: { et: 'Ees- ja perekonnanimi', en: 'First and last name' },
             emailPh: { et: 'nimi@näide.ee', en: 'name@example.com' },
+            // Outside et the samples name no Estonian number or place (lõik 5.2)
+            phonePh: { et: '+372 5555 5555', en: 'Phone number' },
             guideThere: { et: 'Juhata kohale', en: 'Directions', ru: 'Маршрут' },
             tomorrowEyebrow: { et: 'Homme', en: 'Tomorrow', ru: 'Завтра' },
             todayEmpty: { et: 'Täna sul kodusid ei ole.', en: 'You have no homes today.' },
@@ -1818,8 +1822,13 @@
             maxPerDayLabel: { et: 'Kodusid päevas kuni', en: 'Homes per day, at most' },
             leadLabel: { et: 'Etteteatamine (päevi)', en: 'Notice (days)' },
             districtsLabel: { et: 'Linnaosad', en: 'Districts' },
+            districtsPh: { et: 'Kristiine, Kesklinn', en: 'Districts, separated by commas' },
             priceNoteLabel: { et: 'Hinnad (sinu klient näeb)', en: 'Prices (your clients see)' },
             priceNotePh: { et: '1–2 tuba 45 €, 3 tuba 60 €, aknad 25 €', en: '1–2 rooms 45 €, 3 rooms 60 €, windows 25 €' },
+            // Sample prices in the dictionary, so a language added later can show its own
+            pricePh: { et: '45 €', en: '45 €' },
+            cleanPricePh: { et: '65 €', en: '65 €' },
+            ownPricePh: { et: '20 €', en: '20 €' },
             extrasOfferTitle: { et: 'Lisateenused ja hinnad', en: 'Extra services and prices' },
             extrasOfferLead: { et: 'Märgi lisateenused, mida sinu kliendid saavad äpis tellida, ja kirjuta soovi korral oma hind.', en: 'Tick the extra services your clients can order in the app, and write your price if you wish.' },
             nameLabel: { et: 'Nimi', en: 'Name' },
@@ -2046,6 +2055,10 @@
                 await this.loadData(from, to);
             },
 
+            /** Outside Estonia the desk is a housekeeper's desk (lõik 5.1): no trade to pick, so the desk opens for cleaning */
+            get signupTrades() { return this.zoneInEstonia(Intl.DateTimeFormat().resolvedOptions().timeZone) ? this.signupServices : []; },
+            /** Whether the server stores EE for this browser zone (core.isPlaceZone, core.countryOfZone): Tallinn, or a zone that names no place (UTC), which stores nothing */
+            zoneInEstonia(zone) { const z = String(zone || ''); return z === 'Europe/Tallinn' || !z.includes('/') || z.startsWith('Etc/'); },
             toggleSignupService(id) {
                 const i = this.signupForm.services.indexOf(id);
                 if (i >= 0) { if (this.signupForm.services.length > 1) this.signupForm.services.splice(i, 1); }
@@ -2426,8 +2439,11 @@
             get visibleHomeProfileFields() {
                 const role = this.detail.customer?.role || 'cleaning';
                 const fields = role === 'cleaning' ? this.homeProfileFields : this.homeProfileFields.filter((f) => ['pets', 'allergies', 'specialRequests'].includes(f.key));
-                return fields.filter((f) => f.key !== 'access');
+                // Flowers are an Estonian service (lõik 5.1): a home elsewhere has no flower row
+                return fields.filter((f) => f.key !== 'access' && (f.key !== 'flowerPreference' || this.inEstonia(this.detail.customer?.country)));
             },
+            /** A home's or a desk's country as the server gives it; an answer from before without one is Estonia */
+            inEstonia(country) { return country == null || country === 'EE'; },
             roleLabel(role) {
                 const keys = { warranty: 'routeWarranty', handyman: 'roleHandyman', childcare: 'roleChildcare', pets: 'rolePets', building: 'roleBuilding', garden: 'roleGarden', cleaning: 'roleCleaning' };
                 return keys[role] ? this.t(keys[role]) : '';
@@ -2764,7 +2780,7 @@
             streetTitle(b) {
                 const address = this.addressFor(b);
                 if (!address) return b.customerName || '';
-                return address.split(',')[0].trim();
+                return shortAddress(address);
             },
             telHref(phone) {
                 const n = String(phone || '').replace(/[^\d+]/g, '');

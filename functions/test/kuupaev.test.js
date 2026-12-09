@@ -82,3 +82,28 @@ test('the same moment reads in the page\'s own zone: Madrid and New York (lõik 
   assert.equal(formatRecord(at, 'en', { clock: true, timeZone: 'America/New_York' }), '3 December 2026 17:30');
   assert.equal(formatRecord('2026-03-14', 'en', { timeZone: 'America/Sao_Paulo' }), '14 March 2026');
 });
+
+test('a language added to the list later writes the day by its own Intl pattern: es-ES and pt-BR (lõik 5.4)', async () => {
+  const { dayLabel } = await load();
+  // es and pt are not in the list yet (functions/lib/keeled.js), so the helper is called with the locale itself
+  const fri = new Date('2026-12-11T12:00:00Z');
+  assert.equal(dayLabel(fri, 'es-ES', 'Europe/Madrid'), 'vie, 11 de diciembre');
+  assert.equal(dayLabel(fri, 'pt-BR', 'America/Sao_Paulo'), 'sex., 11 de dezembro');
+  assert.equal(dayLabel(new Date('2027-01-08T09:00:00Z'), 'es-ES', 'Europe/Madrid', true), 'vie, 8 de enero de 2027');
+  // 01:30 UTC on 12.12 is still the 11th in São Paulo
+  assert.equal(dayLabel(new Date('2026-12-12T01:30:00Z'), 'pt-BR', 'America/Sao_Paulo'), 'sex., 11 de dezembro');
+});
+
+test('once a language is on the list, an upcoming day takes its Intl pattern; et, en and ru keep theirs', async () => {
+  const { formatUpcoming } = await load();
+  // The row a new language will be (functions/lib/keeled.js), added here for this test only
+  const { LANGUAGES } = require('../lib/keeled');
+  LANGUAGES.push({ code: 'es', name: 'Español', locale: 'es-ES' });
+  try {
+    const up = (v, opts) => formatUpcoming(v, 'es', { now: NOW, timeZone: 'Europe/Madrid', ...opts });
+    assert.equal(up('2026-12-11T12:00:00Z'), 'vie, 11 de diciembre 13:00');
+    assert.equal(up('2027-01-08T09:00:00Z'), 'vie, 8 de enero de 2027 10:00');
+    assert.equal(up('2026-12-04T09:00:00Z'), 'mañana 10:00');
+    assert.equal(formatUpcoming('2026-12-11T12:00:00Z', 'en', { now: NOW }), 'Fri 11 December 14:00');
+  } finally { LANGUAGES.pop(); }
+});

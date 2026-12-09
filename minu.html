@@ -121,13 +121,16 @@
             { key: 'access', label: this.t('pfAccess'), hint: this.t('pfAccessHint'), long: true },
             { key: 'pets', label: this.t('pfPets'), hint: this.t('pfPetsHint') },
             { key: 'allergies', label: this.t('pfAllergies'), hint: this.t('pfAllergiesHint') },
-            { key: 'flowerPreference', label: this.t('flowers'), hint: this.t('pfFlowerHint') },
+            // Flowers are an Estonian service (lõik 5.1): a home elsewhere has no flower row
+            ...(this.homeInEstonia ? [{ key: 'flowerPreference', label: this.t('flowers'), hint: this.t('pfFlowerHint') }] : []),
             { key: 'linens', label: this.t('pfLinens'), hint: this.t('pfLinensHint') },
             { key: 'towels', label: this.t('pfTowels'), hint: this.t('pfTowelsHint') },
             { key: 'specialRequests', label: this.t('pfSpecial'), hint: this.t('pfSpecialHint'), long: true },
         ];
     },
     get profileFilled() { return this.profileFields.filter((f) => (this.homeProfile[f.key] || '').trim()); },
+    /** The home's country from /api/me; a home from before, or an answer without one, is Estonia */
+    get homeInEstonia() { const c = this.order?.country; return c == null || c === 'EE'; },
     homeTypeLabel(kind) {
         return kind === 'apartment' ? this.t('homeFlat') : kind === 'house' ? this.t('homeHouse') : kind === 'summer' ? this.t('homeCottage') : '';
     },
@@ -1868,10 +1871,10 @@
         const decline = this.lang === 'et' && window.SUKODA_ET && window.SUKODA_ET.etAllative;
         return this.t('greetBody', { name, to: decline ? decline(name) : name });
     },
-    /** Address before the comma. A home with no address keeps the first name so the title is never empty. */
+    /** The street and house number (functions/lib/aadress.js). A home with no address keeps the first name so the title is never empty. */
     homeTitle() {
         const address = String(this.order?.customerAddress || this.order?.address || '').trim();
-        if (address) return address.split(',')[0].trim();
+        if (address) return window.SUKODA_SHORT_ADDRESS(address);
         const name = String(this.viewer?.name || this.order?.customerName || '').trim().split(/\s+/)[0];
         return name ? this.t('hello') + name : this.t('tabKodu');
     },

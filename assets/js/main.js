@@ -3,8 +3,11 @@ import '../css/main.css';
 import { qrSvg } from '../../functions/lib/qr.js';
 import { formatUpcoming, formatRecord } from './kuupaev.mjs';
 import { LANGUAGES, browserLanguage } from '../../functions/lib/keeled.js';
+import { shortAddress } from '../../functions/lib/aadress.js';
 
 window.SUKODA_QR = qrSvg;
+// A home's street and house number: one rule for the desk and the resident app (functions/lib/aadress.js)
+window.SUKODA_SHORT_ADDRESS = shortAddress;
 
 // The one language list (functions/lib/keeled.js) for every picker and check on the pages. Set before Alpine starts,
 // so a page's component reads them when Alpine creates it.

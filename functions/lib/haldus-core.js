@@ -6,6 +6,7 @@
  */
 
 const { CODES: LANGS } = require('./keeled');
+const { shortAddress } = require('./aadress');
 
 const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 
@@ -1390,26 +1391,33 @@ function postponeVisits(visits, from, to) {
 /**
  * Suggested upkeep items. `serviceId` links to the catalogue entry that gets it done when the
  * household would rather order than DIY; `homeTypes` narrows suggestions (house-only items).
+ * `countries` keeps an item to the countries it belongs to: floor heating, heat pumps, gutters, the chimney sweep and
+ * the new-build warranty are Nordic upkeep (plan 2026-12-09-rahvusvaheline-vundament.md, lõik 5.1).
  */
 const MAINTENANCE_CATALOGUE = [
   { id: 'vent-filters', name: { et: 'Ventilatsiooni filtrid', en: 'Ventilation filters', ru: 'Фильтры вентиляции' }, hint: { et: 'Vaheta või pese filtrid. Must filter annab kehva õhu ja suurema elektriarve.', en: 'Replace or wash the filters. A dirty filter means poor air and a higher electricity bill.', ru: 'Замените или промойте фильтры. Грязный фильтр даёт плохой воздух и больший счёт за электричество.' }, intervalMonths: 6, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], byProvider: false },
   // New-build home: what the developer's after-sales team wants the owner to keep an eye on
-  { id: 'warranty-inspection', name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр' }, hint: { et: 'Enne 1. ja 2. aasta lõppu. Kõik puudused lähevad ühte akti.', en: 'Before the end of year 1 and year 2. All defects go into one report.', ru: 'До конца 1-го и 2-го года. Все недостатки попадают в один акт.' }, intervalMonths: 12, serviceId: 'warranty-inspection', homeTypes: ['apartment', 'house'] },
-  { id: 'floor-heating', name: { et: 'Põrandakütte termostaadid', en: 'Floor-heating thermostats', ru: 'Термостаты тёплого пола' }, hint: { et: 'Vaata enne kütteperioodi režiimid ja ajakavad üle. Tehnik teeb koos filtritega.', en: 'Check the modes and schedules before the heating season. The technician does it together with the filters.', ru: 'Проверьте режимы и расписание перед отопительным сезоном. Техник делает это вместе с фильтрами.' }, intervalMonths: 12, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'] },
-  { id: 'sealant-check', name: { et: 'Silikoonvuukide kontroll', en: 'Silicone seal check', ru: 'Проверка силиконовых швов' }, hint: { et: 'Vannituba ja köök: pragunenud vuuk laseb vett läbi. Garantiiajal parandab ehitaja, hiljem tehnik.', en: 'Bathroom and kitchen: a cracked seal lets water through. The builder fixes it under warranty, the technician after that.', ru: 'Ванная и кухня: треснувший шов пропускает воду. По гарантии чинит застройщик, после гарантии техник.' }, intervalMonths: 12, serviceId: 'warranty-claim', homeTypes: ['apartment', 'house', 'summer'] },
+  { id: 'warranty-inspection', name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр' }, hint: { et: 'Enne 1. ja 2. aasta lõppu. Kõik puudused lähevad ühte akti.', en: 'Before the end of year 1 and year 2. All defects go into one report.', ru: 'До конца 1-го и 2-го года. Все недостатки попадают в один акт.' }, intervalMonths: 12, serviceId: 'warranty-inspection', homeTypes: ['apartment', 'house'], countries: ['EE'] },
+  { id: 'floor-heating', name: { et: 'Põrandakütte termostaadid', en: 'Floor-heating thermostats', ru: 'Термостаты тёплого пола' }, hint: { et: 'Vaata enne kütteperioodi režiimid ja ajakavad üle. Tehnik teeb koos filtritega.', en: 'Check the modes and schedules before the heating season. The technician does it together with the filters.', ru: 'Проверьте режимы и расписание перед отопительным сезоном. Техник делает это вместе с фильтрами.' }, intervalMonths: 12, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], countries: ['EE'] },
+  { id: 'sealant-check', name: { et: 'Silikoonvuukide kontroll', en: 'Silicone seal check', ru: 'Проверка силиконовых швов' }, hint: { et: 'Vannituba ja köök: pragunenud vuuk laseb vett läbi. Garantiiajal parandab ehitaja, hiljem tehnik.', en: 'Bathroom and kitchen: a cracked seal lets water through. The builder fixes it under warranty, the technician after that.', ru: 'Ванная и кухня: треснувший шов пропускает воду. По гарантии чинит застройщик, после гарантии техник.' }, intervalMonths: 12, serviceId: 'warranty-claim', homeTypes: ['apartment', 'house', 'summer'], countries: ['EE'] },
   { id: 'washer-service', name: { et: 'Pesumasina hooldus', en: 'Washing machine service', ru: 'Обслуживание стиральной машины' }, hint: { et: 'Puhasta filter ja tihend, käivita tühi 90° programm.', en: 'Clean the filter and seal, run an empty 90° cycle.', ru: 'Очистите фильтр и уплотнитель, запустите пустую программу 90°.' }, intervalMonths: 3, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
   { id: 'dishwasher-filter', name: { et: 'Nõudepesumasina filter', en: 'Dishwasher filter', ru: 'Фильтр посудомоечной машины' }, hint: { et: 'Loputa filter ja pihustid, kontrolli soola ja loputusvahendit.', en: 'Rinse the filter and spray arms, check the salt and rinse aid.', ru: 'Промойте фильтр и разбрызгиватели, проверьте соль и ополаскиватель.' }, intervalMonths: 1, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
   { id: 'hood-filter', name: { et: 'Pliidikubu filter', en: 'Range hood filter', ru: 'Фильтр вытяжки' }, hint: { et: 'Pese metallfilter nõudepesumasinas, vaheta süsinikfilter.', en: 'Wash the metal filter in the dishwasher, replace the carbon filter.', ru: 'Промойте металлический фильтр в посудомоечной машине, замените угольный фильтр.' }, intervalMonths: 3, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
   { id: 'mattress', name: { et: 'Madratsi pööramine', en: 'Mattress turning', ru: 'Переворот матраса' }, hint: { et: 'Pööra madrats koos voodipesu vahetusega.', en: 'Turn the mattress when you change the linen.', ru: 'Переверните матрас при смене белья.' }, intervalMonths: 6, serviceId: 'linens', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
   { id: 'smoke-detector', name: { et: 'Suitsuanduri kontroll', en: 'Smoke detector check', ru: 'Проверка дымового датчика' }, hint: { et: 'Vajuta testnuppu ja vaheta patarei. Anduri enda vaheta iga 10 aasta järel.', en: 'Press the test button and replace the battery. Replace the detector itself every 10 years.', ru: 'Нажмите кнопку теста и замените батарейку. Сам датчик меняйте каждые 10 лет.' }, intervalMonths: 12, serviceId: 'small-repairs', homeTypes: ['apartment', 'house', 'summer'] },
-  { id: 'heat-pump', name: { et: 'Soojuspumba filtrid', en: 'Heat pump filters', ru: 'Фильтры теплового насоса' }, hint: { et: 'Pese siseosa filtrid, puhasta välisosa lehtedest.', en: 'Wash the indoor unit filters, clear the outdoor unit of leaves.', ru: 'Промойте фильтры внутреннего блока, очистите наружный блок от листьев.' }, intervalMonths: 3, serviceId: 'small-repairs', homeTypes: ['house', 'summer'] },
+  { id: 'heat-pump', name: { et: 'Soojuspumba filtrid', en: 'Heat pump filters', ru: 'Фильтры теплового насоса' }, hint: { et: 'Pese siseosa filtrid, puhasta välisosa lehtedest.', en: 'Wash the indoor unit filters, clear the outdoor unit of leaves.', ru: 'Промойте фильтры внутреннего блока, очистите наружный блок от листьев.' }, intervalMonths: 3, serviceId: 'small-repairs', homeTypes: ['house', 'summer'], countries: ['EE'] },
   { id: 'boiler', name: { et: 'Boileri ja veesüsteemi kontroll', en: 'Water heater and plumbing check', ru: 'Проверка бойлера и водопровода' }, hint: { et: 'Kontrolli kaitseklappi, anoodi, lekkeid ja segisteid.', en: 'Check the safety valve, anode, leaks and taps.', ru: 'Проверьте предохранительный клапан, анод, протечки и смесители.' }, intervalMonths: 24, serviceId: 'small-repairs', homeTypes: ['house', 'summer'] },
   { id: 'deep-clean', name: { et: 'Süvapuhastus', en: 'Deep clean', ru: 'Генеральная уборка' }, hint: { et: 'Mööbli alt, vaibad, radiaatorid, lambid. Kõik, mida tavakoristus ei kata.', en: 'Under furniture, rugs, radiators, lamps. Everything a regular clean does not cover.', ru: 'Под мебелью, ковры, радиаторы, лампы. Всё, что не входит в обычную уборку.' }, intervalMonths: 6, serviceId: 'deep-clean', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
   { id: 'windows', name: { et: 'Aknad ja rõdu', en: 'Windows and balcony', ru: 'Окна и балкон' }, hint: { et: 'Kevadel ja sügisel: aknad seest, rõdu põrand ja klaasid, rõdu äravool puhtaks.', en: 'In spring and autumn: windows from inside, balcony floor and glass, balcony drain cleared.', ru: 'Весной и осенью: окна изнутри, пол и стёкла балкона, чистый слив балкона.' }, intervalMonths: 6, serviceId: 'windows', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
-  { id: 'gutters', name: { et: 'Vihmaveerennid', en: 'Gutters', ru: 'Водостоки' }, hint: { et: 'Võta lehed välja enne külmi ja kontrolli äravoolu.', en: 'Take the leaves out before the frost and check the downpipes.', ru: 'Уберите листья до морозов и проверьте водосточные трубы.' }, intervalMonths: 12, serviceId: 'seasonal-garden', homeTypes: ['house', 'summer'] },
-  { id: 'chimney', name: { et: 'Korstnapühkija', en: 'Chimney sweep', ru: 'Трубочист' }, hint: { et: 'Kord aastas, kui on ahi, kamin või katel.', en: 'Once a year if you have a stove, fireplace or boiler.', ru: 'Раз в год, если есть печь, камин или котёл.' }, intervalMonths: 12, serviceId: 'other', homeTypes: ['house', 'summer'] },
+  { id: 'gutters', name: { et: 'Vihmaveerennid', en: 'Gutters', ru: 'Водостоки' }, hint: { et: 'Võta lehed välja enne külmi ja kontrolli äravoolu.', en: 'Take the leaves out before the frost and check the downpipes.', ru: 'Уберите листья до морозов и проверьте водосточные трубы.' }, intervalMonths: 12, serviceId: 'seasonal-garden', homeTypes: ['house', 'summer'], countries: ['EE'] },
+  { id: 'chimney', name: { et: 'Korstnapühkija', en: 'Chimney sweep', ru: 'Трубочист' }, hint: { et: 'Kord aastas, kui on ahi, kamin või katel.', en: 'Once a year if you have a stove, fireplace or boiler.', ru: 'Раз в год, если есть печь, камин или котёл.' }, intervalMonths: 12, serviceId: 'other', homeTypes: ['house', 'summer'], countries: ['EE'] },
 ];
 const MAINTENANCE_BY_ID = Object.fromEntries(MAINTENANCE_CATALOGUE.map((m) => [m.id, m]));
+
+/** The upkeep offered in `country` (homeCountry or countryOf): a home or desk from before is 'EE' and gets every item */
+function maintenanceCatalogueFor(country) {
+  return MAINTENANCE_CATALOGUE.filter((m) => !m.countries || m.countries.includes(country));
+}
 const MAX_MAINTENANCE_ITEMS = 30;
 const MAINTENANCE_INTERVALS = [1, 2, 3, 6, 12, 24];
 const HOME_TYPES = ['apartment', 'house', 'summer'];
@@ -2589,6 +2597,7 @@ module.exports = {
   primaryTrade,
   toggleInvoicedHome,
   MAINTENANCE_CATALOGUE,
+  maintenanceCatalogueFor,
   MAINTENANCE_INTERVALS,
   MAX_MAINTENANCE_ITEMS,
   HOME_TYPES,
@@ -2659,6 +2668,7 @@ module.exports = {
   homeZone,
   homeCountry,
   homeZonePatch,
+  shortAddress,
   morningRecipients,
   REMINDER_LATE,
   reminderArmedMs,

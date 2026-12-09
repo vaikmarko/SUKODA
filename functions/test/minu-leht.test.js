@@ -468,3 +468,25 @@ test('the app shows its days and clocks in the home\'s zone as soon as the home 
   await withFetch(reply(200, { order: { contacts: [] }, bookings: [] }), () => vm.loadProfile());
   assert.deepEqual(seen, ['Europe/Madrid', undefined]);
 });
+
+// docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 5
+test('a home outside Estonia has no flower preference to write, and its title keeps the house number after a comma', () => {
+  const keys = (order) => app({ order }).profileFields.map((f) => f.key);
+  const all = ['access', 'pets', 'allergies', 'flowerPreference', 'linens', 'towels', 'specialRequests'];
+  assert.deepEqual(keys({ country: 'EE' }), all);
+  assert.deepEqual(keys({}), all, 'an answer from before is Estonian');
+  assert.deepEqual(keys(null), all, 'before the home has loaded');
+  assert.deepEqual(keys({ country: 'ES' }), all.filter((k) => k !== 'flowerPreference'));
+  assert.deepEqual(keys({ country: '' }), all.filter((k) => k !== 'flowerPreference'));
+  const title = (order) => {
+    const vm = app({ order, viewer: null });
+    vm.window.SUKODA_SHORT_ADDRESS = require('../lib/aadress').shortAddress;
+    return vm.homeTitle();
+  };
+  assert.equal(title({ customerAddress: 'Calle de Alcalá, 45, 2º' }), 'Calle de Alcalá, 45');
+  assert.equal(title({ customerAddress: 'Rua Augusta, 1200' }), 'Rua Augusta, 1200');
+  assert.equal(title({ address: 'Pärnu mnt 12, Tallinn' }), 'Pärnu mnt 12');
+  const main = fs.readFileSync(path.join(root, 'assets/js/main.js'), 'utf8');
+  assert.match(main, /^window\.SUKODA_SHORT_ADDRESS = shortAddress;$/m);
+  assert.match(main, /^import \{ shortAddress \} from '\.\.\/\.\.\/functions\/lib\/aadress\.js';$/m);
+});

@@ -4185,8 +4185,8 @@ module.exports = function createHaldus(deps) {
         requests,
         range: { from: fromStr, to: toStr },
         // Visit types for the desk: only things that become a visit (written questions and messages never do)
-        // Only the partner's own categories — plus flowers for cleaners who handle flowers themselves
-        catalogue: core.SERVICE_CATALOGUE.filter((s) => (s.kind || 'visit') !== 'question' && (providerServices(provider).includes(s.category) || (s.id === 'flowers' && providerServices(provider).includes('cleaning')))).map((s) => ({
+        // Only the partner's own categories — plus flowers for cleaners who handle flowers themselves, in Estonia only (lõik 5.1)
+        catalogue: core.SERVICE_CATALOGUE.filter((s) => (s.kind || 'visit') !== 'question' && (providerServices(provider).includes(s.category) || (s.id === 'flowers' && providerServices(provider).includes('cleaning') && core.countryOf(provider) === 'EE'))).map((s) => ({
           id: s.id,
           category: s.category,
           name: s.name.et,
@@ -4199,7 +4199,7 @@ module.exports = function createHaldus(deps) {
           durationMin: s.durationMin,
         })),
         // Upkeep the housekeeper can take on at a home; `byProvider` = typically part of a cleaning service
-        maintenanceCatalogue: core.MAINTENANCE_CATALOGUE.map((m) => ({
+        maintenanceCatalogue: core.maintenanceCatalogueFor(core.countryOf(provider)).map((m) => ({
           id: m.id,
           name: m.name.et,
           nameEn: m.name.en,
@@ -4962,7 +4962,7 @@ module.exports = function createHaldus(deps) {
       };
     }).sort((a, b) => (a.nextDueAt < b.nextDueAt ? -1 : 1));
     const have = new Set(items.map((i) => i.catalogId).filter(Boolean));
-    const suggestions = core.MAINTENANCE_CATALOGUE
+    const suggestions = core.maintenanceCatalogueFor(core.homeCountry(order))
       .filter((m) => !have.has(m.id) && (!homeType || m.homeTypes.includes(homeType)))
       .map((m) => ({ id: m.id, name: m.name[lang] || m.name.et, hint: m.hint[lang] || m.hint.et, intervalMonths: m.intervalMonths, houseOnly: !m.homeTypes.includes('apartment'), byProvider: !!m.byProvider }));
     return {
@@ -5557,6 +5557,8 @@ module.exports = function createHaldus(deps) {
           orderable: !!routes[id],
         })),
         catalogue: core.SERVICE_CATALOGUE.filter((s) => {
+          // Flowers are an Estonian service (lõik 5.1): without them the Kodu row and the add-on go away by themselves
+          if (s.id === 'flowers' && core.homeCountry(order) !== 'EE') return false;
           if (!provider) return true;
           if (s.id === 'flowers' && routes.flowers) return true;
           return core.cleanerOffersExtra(avail, s.id);

@@ -68,6 +68,8 @@ add({
   nameLabel: { et: 'Nimi', en: 'Name', ru: 'Имя' },
   namePh: { et: 'nt Kristi', en: 'e.g. Anna', ru: 'напр. Анна' },
   phoneLabel: { et: 'Telefon', en: 'Phone', ru: 'Телефон' },
+  // Outside et the sample names no Estonian number (lõik 5.2)
+  phonePh: { et: '+372 …', en: 'Phone number', ru: 'Номер телефона' },
   emailLabel: { et: 'E-post', en: 'E-mail', ru: 'Эл. почта' },
   addPerson: { et: 'Lisa inimene', en: 'Add a person', ru: 'Добавить человека' },
   homeFlat: { et: 'Korter', en: 'Flat', ru: 'Квартира' },
@@ -484,7 +486,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                         </label>
                                         <label class="block mt-4">
                                             <span class="eyebrow" x-text="t('phoneLabel')"></span>
-                                            <input type="tel" x-model="c.phone" placeholder="+372 …" class="p-field">
+                                            <input type="tel" x-model="c.phone" :placeholder="t('phonePh')" class="p-field">
                                         </label>
                                         <label class="block mt-4 sm:col-span-2">
                                             <span class="eyebrow" x-text="t('emailLabel')"></span>

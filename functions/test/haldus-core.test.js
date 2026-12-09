@@ -2083,3 +2083,39 @@ test('„Logi välja“ ends this device\'s session on the server; a 401 only cl
   assert.equal((desk.match(/this\.logout\(true\)/g) || []).length, 0);
   assert.ok((desk.match(/this\.logout\(\)/g) || []).length >= 9);
 });
+
+// ------------------------------------------------------------
+// Local fit outside Estonia (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 5)
+// ------------------------------------------------------------
+
+test('a short address keeps the house number that Spain and Brazil write after a comma; an Estonian one reads as before', () => {
+  const rows = [
+    ['Calle de Alcalá, 45, 2º', 'Calle de Alcalá, 45'],
+    ['Rua Augusta, 1200', 'Rua Augusta, 1200'],
+    ['Avenida Paulista, 1578B, Bela Vista', 'Avenida Paulista, 1578B'],
+    ['Pärnu mnt 12, Tallinn', 'Pärnu mnt 12'],
+    ['Kase 5-3, Viimsi', 'Kase 5-3'],
+    ['Kesklinn, Tallinn', 'Kesklinn'],
+    ['Mustamäe, 12618 Tallinn', 'Mustamäe'],
+    ['Rua Augusta, 01310-100 São Paulo', 'Rua Augusta'],
+    ['  Narva mnt 7  ', 'Narva mnt 7'],
+    ['', ''],
+  ];
+  for (const [address, want] of rows) assert.equal(core.shortAddress(address), want, address);
+  assert.equal(core.shortAddress(undefined), '');
+  // The desk and the resident app used the first part until now: every Estonian address of the seed reads the same
+  for (const address of ['Regati pst 1, Pirita, 11911 Tallinn', 'Pirita tee 12, Tallinn', 'Tartu mnt 52-14, 10115 Tallinn', 'Viimsi', 'Kadaka küla, Viimsi vald']) {
+    assert.equal(core.shortAddress(address), address.split(',')[0].trim(), address);
+  }
+});
+
+test('the Nordic upkeep and the new-build warranty are offered in Estonia only; an Estonian home keeps every item', () => {
+  const nordic = ['warranty-inspection', 'floor-heating', 'sealant-check', 'heat-pump', 'gutters', 'chimney'];
+  assert.deepEqual(core.maintenanceCatalogueFor('EE'), core.MAINTENANCE_CATALOGUE, 'Estonia sees what it saw before');
+  assert.deepEqual(core.maintenanceCatalogueFor(core.homeCountry({})), core.MAINTENANCE_CATALOGUE, 'a home from before is Estonian');
+  for (const country of ['ES', 'BR', '']) {
+    const ids = core.maintenanceCatalogueFor(country).map((m) => m.id);
+    assert.deepEqual(ids, core.MAINTENANCE_CATALOGUE.map((m) => m.id).filter((id) => !nordic.includes(id)), country || 'no country');
+  }
+  assert.ok(core.maintenanceCatalogueFor('ES').some((m) => m.id === 'smoke-detector'), 'the rest stays');
+});

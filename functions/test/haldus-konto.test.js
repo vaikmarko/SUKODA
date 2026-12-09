@@ -57,6 +57,8 @@ function onFormToggle(d) {
 
 const ok = (body) => ({ ok: true, status: 200, json: async () => body });
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+// haldusApp's shortAddress, as main.js gives it (functions/lib/aadress.js); the desk methods run here at the top level
+globalThis.shortAddress = require('../lib/aadress').shortAddress;
 
 test('only the pressed plan button says what it is doing, and every plan button waits for it', () => {
   // Decision 1: „Avan…“ opens the payment page, „Vahetan…“ switches or goes free, „Jätkan…“ resumes
@@ -1422,4 +1424,38 @@ test('the desk counts today in its own zone once the answer names it, and marks 
     globalThis.window = real.window;
     if (real.holidays === undefined) delete globalThis.holidays; else globalThis.holidays = real.holidays;
   }
+});
+
+// docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 5
+test('outside Estonia the signup asks no trade: the desk reads the country the server will store for the browser zone', () => {
+  const core = require('../lib/haldus-core');
+  const zoneInEstonia = deskMethod('zoneInEstonia');
+  // The same answer as the signup handler: a place zone stores its country, any other zone stores nothing, which is EE
+  const served = (z) => core.countryOf(core.isPlaceZone(z) ? { timeZone: z, country: core.countryOfZone(z) } : {}) === 'EE';
+  for (const z of [...Intl.supportedValuesOf('timeZone'), 'UTC', 'Etc/UTC', 'Etc/GMT-2', 'GMT', '', undefined]) {
+    assert.equal(zoneInEstonia(z), served(z), String(z));
+  }
+  assert.equal(zoneInEstonia('Europe/Tallinn'), true);
+  assert.equal(zoneInEstonia('Europe/Madrid'), false);
+  const trades = [{ id: 'cleaning', key: 'svcSignCleaning' }, { id: 'handyman', key: 'svcSignHandyman' }];
+  const signupTrades = deskMethod('signupTrades');
+  assert.deepEqual(signupTrades.call({ signupServices: trades, zoneInEstonia: () => true }), trades, 'Estonia picks a trade as before');
+  assert.deepEqual(signupTrades.call({ signupServices: trades, zoneInEstonia: () => false }), [], 'elsewhere no trade, so the desk stays cleaning');
+  assert.match(html, /<template x-for="o in signupTrades" :key="o\.id">/);
+  assert.match(html, /signupForm: \{ name: '', businessName: '', email: '', phone: '', services: \['cleaning'\],/);
+});
+
+test('a home outside Estonia has no flower row on its card, and a street keeps the house number written after a comma', () => {
+  const fields = new Function('return ' + html.match(/^ {12}homeProfileFields: (\[.*\]),$/m)[1])();
+  const visible = deskMethod('visibleHomeProfileFields');
+  const keys = (customer) => visible.call({ homeProfileFields: fields, detail: { customer }, inEstonia: deskMethod('inEstonia') }).map((f) => f.key);
+  assert.deepEqual(keys({ role: 'cleaning', country: 'EE' }), ['pets', 'allergies', 'flowerPreference', 'linens', 'towels', 'specialRequests']);
+  assert.deepEqual(keys({ role: 'cleaning' }), keys({ role: 'cleaning', country: 'EE' }), 'an answer from before is Estonian');
+  assert.deepEqual(keys({ role: 'cleaning', country: 'ES' }), ['pets', 'allergies', 'linens', 'towels', 'specialRequests']);
+  assert.deepEqual(keys({ role: 'cleaning', country: '' }), ['pets', 'allergies', 'linens', 'towels', 'specialRequests']);
+  const street = deskMethod('streetTitle');
+  const d = { addressFor: (b) => b.address || '' };
+  assert.equal(street.call(d, { address: 'Calle de Alcalá, 45, 2º' }), 'Calle de Alcalá, 45');
+  assert.equal(street.call(d, { address: 'Pärnu mnt 12, Tallinn' }), 'Pärnu mnt 12');
+  assert.equal(street.call(d, { address: '', customerName: 'Ana' }), 'Ana');
 });

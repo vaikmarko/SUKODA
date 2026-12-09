@@ -459,6 +459,8 @@ Hispaania tekstid, keelekaustad ja `hreflang`, pere kirja keele valimine koduhoi
 
 ## Lõik 5 [koht]: kontsjerži jäänused peitu väljaspool Eestit, neutraalsed kohahoidjad, maja number jääb, kuupäev keele mustriga
 
+**Seis 9.12.2026:** ehitatud ja testitud, paigaldamata. Plaanist erineb neli asja. Registreerumine näitab ametite kiipe ka siis, kui brauser vööndit ei näita (UTC), sest server ei kirjuta siis vööndit ja töölaud jääb Eesti töölauaks. Kutselink, mis annab rolli ette (`?role=`), seab selle rolli ka väljaspool Eestit, sest rolli valis pere. Töölaua lisateenuste vaikevalik jäi samaks: väljaspool Eestit ei anna server kataloogis lilli, nii et lillerida ei tule ka vaikevalikuga. Hinnanäidised on kolmes võtmes (`pricePh`, `cleanPricePh`, `ownPricePh`), sest eestikeelsed näidised 45 €, 65 € ja 20 € jäävad samaks. Garantii lause jääb kõigile, kuni Marko vastab küsimusele 5.
+
 ### Mida koduhoidja ja pere märkavad
 
 - Väljaspool Eestit ei näe pere lilli, lilleeelistust ega Põhjamaa hooldustöid, ja registreerumine ei küsi ametit.

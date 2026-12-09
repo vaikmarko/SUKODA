@@ -53,7 +53,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 |---|---|---|
 | Kliendiportaal (Ülevaade, Teenused vajadusgruppides, Kaust, Minu kodu, pöördumised issue/question/visit) | Töötab, eile lihtsustatud, ET+EN | `minu.html`, `functions/haldus.js` (portalHandlers) |
 | Tegija töölaud (Ülevaade, Kalender, Kliendid, Pöördumised, Kokkuvõte, Konto) | Töötab, ainult ET, töölaua-suurune | `haldus.html`, `functions/haldus.js` (haldusHandlers) |
-| Teenuste kataloog 6 kategoorias, kodu rütm (14 hooldusrida, intervallid 1–24 kuud, `doneBy: home/provider`), dokumentide kategooriad | Olemas, sisu kinnitatud | `functions/lib/haldus-core.js` |
+| Teenuste kataloog 6 kategoorias, kodu rütm (14 hooldusrida, kuus Põhjamaa rida ainult Eesti kodudele, intervallid 1–24 kuud, `doneBy: home/provider`), dokumentide kategooriad | Olemas, sisu kinnitatud | `functions/lib/haldus-core.js` |
 | Graafik: korduvad visiidid, pühad, eemalolek, konfliktikontroll, cron iga tund (kodu kohalik 07:00) | Olemas | `haldus.js` `syncSchedule`, `generateScheduledVisits` |
 | Meeldetuletused (rütm esmaspäeviti e-kirjaga; iga päev 09:00 tuletab töö koduhoidjale meelde kimbu osta, kui elanik on visiidiks lilli soovinud) | Olemas, ainult e-kiri | `sendMaintenanceReminders`, `sendFlowerOrders` |
 | Tegija kutsekood → kodu (`/lunasta`). Trükitud kutse- ja kinkekaardid kadusid 8.12.2026, sest neid ei jagatud | Olemas | `lunasta.html`, lunastaHandlers |
