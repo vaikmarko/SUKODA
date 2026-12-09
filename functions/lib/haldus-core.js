@@ -1064,6 +1064,21 @@ function localDateTimeToIso(dateStr, timeStr, zone = TALLINN_TIME_ZONE) {
   return new Date(candidates[0]).toISOString();
 }
 
+/**
+ * The first moment of a local day, for the lower bound of a query. Some zones skip midnight itself on their spring day
+ * (Atlantic/Azores on 29.3.2026, also Cairo, Havana, Santiago and Beirut): that day starts when the clock jumps, the
+ * minute after the day before ends. In Tallinn midnight always exists, so this is its 00:00.
+ */
+function localDayStartIso(dateStr, zone = TALLINN_TIME_ZONE) {
+  try {
+    return localDateTimeToIso(dateStr, '00:00', zone);
+  } catch (e) {
+    const day = parseDateStr(dateStr);
+    if (!day) throw e;
+    return new Date(Date.parse(localDateTimeToIso(toDateStr(addDays(day, -1)), '23:59', zone)) + 60000).toISOString();
+  }
+}
+
 /** YYYY-MM-DD of a moment in `zone` */
 function localDateStr(date, zone = TALLINN_TIME_ZONE) {
   const p = zoneParts(date, zone);
@@ -2519,6 +2534,7 @@ module.exports = {
   isPlaceZone,
   zoneParts,
   localDateTimeToIso,
+  localDayStartIso,
   localDateStr,
   localTodayStr,
   icsLocalTime,

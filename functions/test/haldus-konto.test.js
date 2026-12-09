@@ -1387,3 +1387,37 @@ test('the desk has no „Võtan uusi kliente“ switch while there is no search 
   assert.equal(deskMethod('availFormFrom').call({}, { bio: 'Koristan Pirital', openForNewClients: true }).openForNewClients, true);
 });
 
+
+// ---- Time zone and country of the desk (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2) ----
+
+test('the desk counts today in its own zone once the answer names it, and marks Estonian holidays only on an Estonian desk', async () => {
+  const me = (timeZone) => ok({ provider: { name: 'Lucía', timeZone, availability: { hours: { start: '09:00', end: '18:00' }, ownServices: [] } }, customers: [], bookings: [], requests: [], catalogue: [], range: {} });
+  const real = { T: globalThis.T, window: globalThis.window, holidays: globalThis.holidays };
+  // 23:30 on 30.11 in Madrid is already 1.12 in Tallinn, where init counted today before the zone was known
+  globalThis.T = () => ({ shiftDateString: (s) => s, useZone: (z) => z === 'Europe/Madrid', getDateString: () => '2026-11-30' });
+  globalThis.window = {};
+  globalThis.holidays = (y) => ({ [`${y}-12-24`]: 'Jõululaupäev' });
+  try {
+    const load = deskMethod('loadData');
+    const make = (timeZone) => withForm(desk({
+      authenticated: false, token: 'x', todayStr: '2026-12-01', calMonth: '2026-12', activeTab: 'today', accountOpen: '', availSaving: false, availForm: {},
+      detail: { open: false }, maintenanceIntervals: [], globalError: '', noticeFreeMonth() {}, loadInvoices() {}, loadEarned() {}, async api() { return me(timeZone); },
+    }));
+    const madrid = make('Europe/Madrid');
+    await load.call(madrid);
+    assert.deepEqual([madrid.todayStr, madrid.calMonth], ['2026-11-30', '2026-11']);
+    const tallinn = make('Europe/Tallinn');
+    await load.call(tallinn);
+    assert.deepEqual([tallinn.todayStr, tallinn.calMonth], ['2026-12-01', '2026-12'], 'a Tallinn desk keeps the day init counted');
+    const holidayName = deskMethod('holidayName');
+    assert.equal(holidayName.call({ provider: { country: 'EE' } }, '2026-12-24'), 'Jõululaupäev');
+    assert.equal(holidayName.call({ provider: {} }, '2026-12-24'), 'Jõululaupäev', 'a desk from before is Estonian');
+    assert.equal(holidayName.call({ provider: null }, '2026-12-24'), 'Jõululaupäev', 'before the desk has loaded');
+    assert.equal(holidayName.call({ provider: { country: 'ES' } }, '2026-12-24'), null);
+    assert.equal(holidayName.call({ provider: { country: '' } }, '2026-12-24'), null, 'a country we do not know has no holidays we know');
+  } finally {
+    globalThis.T = real.T;
+    globalThis.window = real.window;
+    if (real.holidays === undefined) delete globalThis.holidays; else globalThis.holidays = real.holidays;
+  }
+});

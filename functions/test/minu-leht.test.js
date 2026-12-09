@@ -455,3 +455,14 @@ test('the invite to a household\'s own person: owner only, one link kept on scre
     globalThis.document = env.document; globalThis.requestAnimationFrame = env.raf;
   }
 });
+
+test('the app shows its days and clocks in the home\'s zone as soon as the home is loaded (lõik 2)', async () => {
+  const seen = [];
+  const vm = app({ token: 't', loadExtras() {} });
+  vm.window.SUKODA_TIME = { useZone: (z) => { seen.push(z); return true; } };
+  await withFetch(reply(200, { order: { timeZone: 'Europe/Madrid', contacts: [] }, bookings: [] }), () => vm.loadProfile());
+  assert.deepEqual([seen, vm.authenticated], [['Europe/Madrid'], true]);
+  // An answer from before the zone was sent leaves the app on Tallinn (useZone of nothing is Tallinn)
+  await withFetch(reply(200, { order: { contacts: [] }, bookings: [] }), () => vm.loadProfile());
+  assert.deepEqual(seen, ['Europe/Madrid', undefined]);
+});

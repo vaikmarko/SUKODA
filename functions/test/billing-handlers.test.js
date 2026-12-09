@@ -54,6 +54,7 @@ function makeDb(seed) {
     const query = (preds) => ({
       where(f, op, v) { return query([...preds, [f, op, v]]); },
       limit() { return this; },
+      orderBy() { return this; },
       async get() {
         const docs = [...m.entries()].filter(([, d]) => preds.every((p) => matches(d, p))).map(([id, d]) => ({ id, data: () => d, ref: docRef(id) }));
         return { empty: !docs.length, docs };
@@ -532,7 +533,7 @@ test('the household\'s link gives a home with no desk its desk\'s zone, and neve
 });
 
 test('the desk is told its zone and country; a desk from before is Tallinn and Estonia', async () => {
-  // The same serializeProvider answers /api/haldus/me, whose queries this in-memory Firestore does not run
+  // The same serializeProvider answers /api/haldus/me
   const me = async (desk) => {
     const r = await boot(desk).call('/api/haldus/auth/validate', { token: TOKEN }, { authorization: '' });
     assert.equal(r.status, 200, JSON.stringify(r.body));
@@ -565,4 +566,72 @@ test('a visit is „future“ and its extras share its day by the home\'s own ca
   assert.deepEqual(await run({ timeZone: 'America/New_York', country: 'US' }), { tomorrow: 400, flowers: 'completed' });
   // An Estonian home keeps Tallinn's days, as before: 4.12 is today there, and 23:30 on 3.12 is another day
   assert.deepEqual(await run({}), { tomorrow: 200, flowers: 'scheduled' });
+});
+
+test('a day whose midnight the clock skips still has a start: an Azores desk adds a home and goes away from that day', async (t) => {
+  // On 29.3.2026 the Azores clock jumps from 00:00 to 01:00. On 12.5 the schedule reads visits from 29.3 (45 days
+  // before tomorrow), and a desk's range or away period can start on it too.
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-05-12T12:00:00Z') });
+  const desk = { timeZone: 'Atlantic/Azores', country: 'PT' };
+  const b = boot(desk, { deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+  const schedule = { frequency: 'weekly', anchorDate: '2026-05-14', time: '10:00', durationMin: 120 };
+  const r = await b.call('/api/haldus/customers', { name: 'Inês', email: 'ines@example.com', address: 'Rua do Mercado 3', schedule, sendWelcome: false });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const visits = [...(b.db._cols.bookings || new Map()).values()].map((v) => v.scheduledAt.toDate().toISOString()).sort();
+  assert.equal(visits[0], '2026-05-14T10:00:00.000Z', '10:00 in the Azores is 10:00 UTC in summer');
+  // An away period that began on 29.3 and still runs
+  const away = await b.call('/api/haldus/away', { from: '2026-03-29', to: '2026-05-20' });
+  assert.equal(away.status, 200, JSON.stringify(away.body));
+});
+
+test('the household\'s letters show the home\'s own clock and day: 10:00 in Madrid, 11:00 for the same moment in Tallinn', () => {
+  // The two formatters index.js hands over, written out here: the clock and the day in the zone they are given
+  const formatTime = (d, zone = 'Europe/Tallinn') => new Date(d).toLocaleTimeString('et-EE', { timeZone: zone, hour: '2-digit', minute: '2-digit', hour12: false });
+  const formatDate = (d, lang, zone = 'Europe/Tallinn') => { const p = core.zoneParts(d, zone); return `${p.day}/${p.month + 1}/${p.year}`; };
+  const { haldus } = boot({}, { deps: { formatTime, formatDate } });
+  const madrid = { ...home(), timeZone: 'Europe/Madrid', country: 'ES' };
+  const tallinn = home();
+  // 09:00 UTC on 15.12 is 10:00 in Madrid and 11:00 in Tallinn; 22:30 UTC on 3.12 is still the 3rd in Madrid
+  const booking = { scheduledAt: new Date('2026-12-15T09:00:00Z'), endTime: new Date('2026-12-15T11:00:00Z'), address: 'Calle de Alcalá 45' };
+  const reminder = (order) => haldus.emails.visitEmail({ kind: 'reminder', order, booking, providerName: 'Lucía', lang: 'en' });
+  assert.match(reminder(madrid).html, /10:00/);
+  assert.doesNotMatch(reminder(madrid).html, /11:00/);
+  assert.match(reminder(madrid).push.body, /10:00/, 'the push says the same clock as the letter');
+  assert.match(reminder(tallinn).html, /11:00/, 'a home from before is Tallinn, as before');
+  const late = { scheduledAt: new Date('2026-12-03T22:30:00Z'), address: 'Calle de Alcalá 45' };
+  const list = (order) => haldus.emails.scheduleEmail({ order, bookings: [late], providerName: 'Lucía', lang: 'en' }).html;
+  assert.match(list(madrid), /3\/12\/2026[\s\S]*23:30/);
+  assert.match(list(tallinn), /4\/12\/2026[\s\S]*00:30/);
+});
+
+test('the desk asks for its days in its own zone: New York at 18:30 on 3.12 is still the 3rd', async (t) => {
+  // 23:30 UTC on 3.12 is 18:30 on 3.12 in New York and already 01:30 on 4.12 in Tallinn
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-03T23:30:00Z') });
+  const range = async (desk, query = {}) => {
+    const b = boot(desk, { deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+    const out = {};
+    const res = { headersSent: false, status(c) { out.status = c; return this; }, json(v) { out.body = v; this.headersSent = true; return this; } };
+    b.haldus.functions.haldusApi({ method: 'GET', path: '/api/haldus/me', query, body: {}, headers: { authorization: 'Bearer ' + TOKEN } }, res);
+    await new Promise((resolve) => { const i = setInterval(() => { if (res.headersSent) { clearInterval(i); resolve(); } }, 2); });
+    assert.equal(out.status, 200, JSON.stringify(out.body));
+    return out.body.range;
+  };
+  assert.deepEqual(await range({ timeZone: 'America/New_York', country: 'US' }), { from: '2026-10-29', to: '2027-02-11' });
+  assert.deepEqual(await range({}), { from: '2026-10-30', to: '2027-02-12' }, 'a desk from before counts Tallinn days, as before');
+  // A range that starts on a day whose midnight the clock skips (the Azores on 29.3) still loads
+  assert.deepEqual(await range({ timeZone: 'Atlantic/Azores', country: 'PT' }, { from: '2026-03-29', to: '2026-04-30' }), { from: '2026-03-29', to: '2026-04-30' });
+});
+
+test('a home\'s „today“ for its quote is its own: 22:00 on 3.12 in São Paulo is still the 3rd', async (t) => {
+  // 01:00 UTC on 4.12 is 22:00 on 3.12 in São Paulo and already 03:00 on 4.12 in Tallinn
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-04T01:00:00Z') });
+  const quote = async (zone) => {
+    const order = { ...home(), providerId: 'p1', ...zone };
+    const b = boot({ availability: { leadDays: 1 } }, { client: owner(order), orders: { o1: order } });
+    const r = await b.call('/api/me/requests/quote', { serviceId: 'windows' }, {}, 'portalExtrasApi');
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    return r.body.earliest;
+  };
+  assert.equal(await quote({ timeZone: 'America/Sao_Paulo', country: 'BR' }), '2026-12-04');
+  assert.equal(await quote({}), '2026-12-05', 'an Estonian home counts Tallinn\'s day, as before');
 });

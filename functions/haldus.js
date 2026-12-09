@@ -1289,7 +1289,7 @@ module.exports = function createHaldus(deps) {
 
     // Only visits that can still block a date in from..to; the home's older history cannot (core.scheduleReadFrom).
     // No upper bound: a visit moved past `to` still holds the date it was generated for.
-    const readFrom = new Date(tallinnLocalDateTimeToISOString(core.scheduleReadFrom(from, SCHEDULE_HORIZON_DAYS), '00:00', zone));
+    const readFrom = new Date(core.localDayStartIso(core.scheduleReadFrom(from, SCHEDULE_HORIZON_DAYS), zone));
     const existingSnap = await db.collection('bookings')
       .where('orderId', '==', orderId)
       .where('scheduledAt', '>=', Timestamp.fromDate(readFrom))
@@ -1604,7 +1604,7 @@ module.exports = function createHaldus(deps) {
     // The desk's own zone throughout, so a visit's date and clock read here are the ones it is moved back to
     const zone = core.zoneOf(provider);
     const period = { ...s.period, createdBy: 'provider', createdAt: Timestamp.fromDate(new Date()) };
-    const from = new Date(tallinnLocalDateTimeToISOString(period.from, '00:00', zone));
+    const from = new Date(core.localDayStartIso(period.from, zone));
     const to = new Date(new Date(tallinnLocalDateTimeToISOString(period.to, '23:59', zone)).getTime() + 60000);
     const snap = await db.collection('bookings')
       .where('providerId', '==', provider.id)
@@ -3745,7 +3745,7 @@ module.exports = function createHaldus(deps) {
       const deskZone = core.zoneOf(provider);
       const fromStr = core.parseDateStr(req.query.from) ? req.query.from : todayTallinnStr(-35, deskZone);
       const toStr = core.parseDateStr(req.query.to) ? req.query.to : todayTallinnStr(70, deskZone);
-      const from = new Date(tallinnLocalDateTimeToISOString(fromStr, '00:00', deskZone));
+      const from = new Date(core.localDayStartIso(fromStr, deskZone));
       const to = new Date(new Date(tallinnLocalDateTimeToISOString(toStr, '23:59', deskZone)).getTime() + 60000);
 
       const orders = await loadProviderOrders(provider.id);
@@ -4524,7 +4524,7 @@ module.exports = function createHaldus(deps) {
   /** One line the household reads under a service. A spoken quota stands alone; the contract date and the invoice name stay off it. */
   function priceLabelFor({ order, category, svc, lang, showPrices, availability }) {
     const L = core.langOf(lang);
-    const today = todayTallinnStr();
+    const today = todayTallinnStr(0, core.homeZone(order));
     const tm = termsFor(order, category);
     const includedText = core.pick(core.INCLUDED_LABEL, L);
     const locale = core.pick({ et: 'et-EE', en: 'en-GB', ru: 'ru-RU' }, L);
@@ -4580,7 +4580,7 @@ module.exports = function createHaldus(deps) {
    * `orderable` per item tells the UI whether "telli tegija" can create a request right now.
    */
   function serializeMaintenance(order, lang, { routes, provider, partners } = {}) {
-    const today = todayTallinnStr();
+    const today = todayTallinnStr(0, core.homeZone(order));
     const homeType = core.HOME_TYPES.includes(order.homeProfile?.homeType) ? order.homeProfile.homeType : null;
     const items = (Array.isArray(order.maintenance) ? order.maintenance : []).map((it) => {
       const svc = it.serviceId ? core.getService(it.serviceId) : null;
@@ -4611,7 +4611,7 @@ module.exports = function createHaldus(deps) {
 
   /** Maintenance for the provider's desk: flat, with state. nameEn follows the desk language toggle. */
   function serializeMaintenanceForProvider(order) {
-    const today = todayTallinnStr();
+    const today = todayTallinnStr(0, core.homeZone(order));
     return (Array.isArray(order.maintenance) ? order.maintenance : []).map((it) => ({
       id: it.id, catalogId: it.catalogId || null, name: core.maintenanceName(it, 'et'), nameEn: core.maintenanceName(it, 'en'), intervalMonths: it.intervalMonths,
       lastDoneAt: it.lastDoneAt || null, lastDoneBy: it.lastDoneBy || null, nextDueAt: it.nextDueAt, state: core.maintenanceState(it, today),
@@ -4626,7 +4626,7 @@ module.exports = function createHaldus(deps) {
    */
   function applyMaintenanceAction(order, b, { by, lang }) {
     const et = lang !== 'en';
-    const today = todayTallinnStr();
+    const today = todayTallinnStr(0, core.homeZone(order));
     const items = Array.isArray(order.maintenance) ? [...order.maintenance] : [];
     const idx = items.findIndex((it) => it.id === String(b.itemId || ''));
     const canAssignProvider = !!order.providerId;
@@ -4971,7 +4971,7 @@ module.exports = function createHaldus(deps) {
 
   /** Services this home's gift covers today. Windows and a deep clean stay paid. */
   function giftedServiceIds(order, ids, usedIds) {
-    const today = todayTallinnStr();
+    const today = todayTallinnStr(0, core.homeZone(order));
     const out = [];
     for (const id of ids) {
       const svc = core.getService(id);
@@ -5008,9 +5008,9 @@ module.exports = function createHaldus(deps) {
       serviceId,
       addonIds,
       coveredIds,
-      sponsorCentsAvailable: core.sponsorRemainingCents(order.sponsor, todayTallinnStr()),
+      sponsorCentsAvailable: core.sponsorRemainingCents(order.sponsor, todayTallinnStr(0, core.homeZone(order))),
       ownerKind: core.ownerKindOf(order),
-      today: todayTallinnStr(),
+      today: todayTallinnStr(0, core.homeZone(order)),
       leadDays: lead,
       lang: langOf(order),
     });

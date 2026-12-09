@@ -396,6 +396,21 @@ test('Tallinn answers stay exactly as the old helpers gave them, every day and e
   assert.equal(core.monthKey('2026-11-30T22:30:00Z', 'Europe/Madrid'), '2026-11');
 });
 
+test('a day starts at its first moment, also where the clock skips midnight; in Tallinn that is 00:00 as before', () => {
+  // 29.3.2026 in the Azores (Portugal): 00:00 does not exist, the clock goes from 23:59 on the 28th to 01:00
+  assert.throws(() => core.localDateTimeToIso('2026-03-29', '00:00', 'Atlantic/Azores'));
+  assert.equal(core.localDayStartIso('2026-03-29', 'Atlantic/Azores'), '2026-03-29T01:00:00.000Z');
+  assert.equal(core.localDayStartIso('2026-03-30', 'Atlantic/Azores'), '2026-03-30T00:00:00.000Z');
+  assert.equal(core.localDayStartIso('2026-09-06', 'America/Santiago'), '2026-09-06T04:00:00.000Z');
+  assert.equal(core.localDayStartIso('2026-12-15', 'Europe/Madrid'), '2026-12-14T23:00:00.000Z');
+  assert.throws(() => core.localDayStartIso('2026-02-30', 'Europe/Madrid'));
+  const old = require('./fixtures/old-tallinn-time.js');
+  for (let day = 0; day < 365; day += 1) {
+    const ds = new Date(Date.UTC(2026, 0, 1 + day, 12)).toISOString().slice(0, 10);
+    assert.equal(core.localDayStartIso(ds), old.tallinnLocalDateTimeToISOString(ds, '00:00'), ds);
+  }
+});
+
 test('an Estonian holiday is skipped only in an Estonian home', () => {
   const ee = {};
   const es = { timeZone: 'Europe/Madrid', country: 'ES' };
@@ -464,6 +479,14 @@ test('every place haldus.js ties a desk to a home also hands the home its zone',
   }
   // …and each patch is taken from the home as it was before the tie
   for (const m of src.matchAll(/core\.homeZonePatch\(([^,]+),/g)) assert.doesNotMatch(m[1], /updated|merged/, m[0]);
+  // …and every zonePatch a write spreads is the shared rule's answer, not an empty stand-in
+  const declared = [...src.matchAll(/const zonePatch = ([^;]+);/g)].map((m) => m[1]);
+  assert.ok(declared.length >= 4, `the guard finds the patches (${declared.length})`);
+  for (const d of declared) assert.match(d, /^(provider \? )?core\.homeZonePatch\(/, `const zonePatch = ${d}`);
+  // The resident app gets the home's zone and country, and a resident's new time is read in the home's zone
+  const index = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  assert.match(index, /timeZone: haldusCore\.homeZone\(order\),\s*country: haldusCore\.homeCountry\(order\),/);
+  assert.match(index, /tallinnLocalDateTimeToISOString\(newDate, newLocalTime, haldusCore\.homeZone\(order\)\)/);
 });
 
 test('haldus.js makes a day or a moment without a zone no more often than it did at lõik 2 (the count may only fall)', () => {
@@ -485,9 +508,10 @@ test('haldus.js makes a day or a moment without a zone no more often than it did
     }
     return lines;
   };
-  // What is left: the morning push and the flower orders (crons, lõik 3) and plain dates (terms, gifts,
-  // maintenance, a wished day at noon UTC), which are the same calendar day in every zone of the plan
-  const ceiling = { tallinnLocalDateTimeToISOString: [3, 2], todayTallinnStr: [2, 10], tallinnDateStr: [2, 2], formatTime: [2, 0], formatWhen: [3, 11] };
+  // What is left: the morning push, the flower orders and the maintenance reminders (crons, lõik 3) and plain dates
+  // (a wished day, a contract date, a maintenance date at noon UTC), which are the same calendar day in every zone of
+  // the plan. A home's „today“ (its terms, gifts, upkeep and quote) is the home's own, like every other day of it.
+  const ceiling = { tallinnLocalDateTimeToISOString: [3, 2], todayTallinnStr: [2, 3], tallinnDateStr: [2, 2], formatTime: [2, 0], formatWhen: [3, 11] };
   for (const [name, [zoneArg, most]] of Object.entries(ceiling)) {
     const lines = zoneless(name, zoneArg);
     assert.ok(lines.length <= most, `${name} without a zone at haldus.js:${lines.join(', ')} — pass core.homeZone(order) or core.zoneOf(provider)`);
@@ -543,9 +567,9 @@ test('07:00 cron reads only visits that can still block a date and does not make
     return src.slice(a, b);
   };
   const sync = cut('async function syncSchedule', 'async function rescheduleVisit');
-  // The home's own midnight, not UTC (Tallinn for every home without a zone)
+  // The home's own midnight, not UTC (Tallinn for every home without a zone), also on a day that skips midnight
   assert.match(sync, /const zone = core\.homeZone\(order\);/);
-  assert.match(sync, /tallinnLocalDateTimeToISOString\(core\.scheduleReadFrom\(from, SCHEDULE_HORIZON_DAYS\), '00:00', zone\)/, 'the home\'s midnight, not UTC');
+  assert.match(sync, /core\.localDayStartIso\(core\.scheduleReadFrom\(from, SCHEDULE_HORIZON_DAYS\), zone\)/, 'the home\'s midnight, not UTC');
   assert.match(sync, /\.where\('orderId', '==', orderId\)\s*\.where\('scheduledAt', '>=',/);
   assert.doesNotMatch(sync, /\.where\('orderId', '==', orderId\)\.get\(\)/, 'the whole history of the home');
   assert.doesNotMatch(sync, /'scheduledAt', '<=?'/, 'a visit moved past the window still holds its date');
