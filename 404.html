@@ -26,9 +26,9 @@
                     <span class="w-lang" x-data="{ open: false }" @click.outside="open = false" @keydown.escape="open = false">
                         <button type="button" class="w-nv w-lang-btn" @click="open = !open" :aria-expanded="open" :aria-label="t('langLabel')"><span x-text="lang.toUpperCase()">ET</span><svg viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                         <span class="w-lang-menu" x-show="open" x-cloak>
-                            <button type="button" @click="lang = 'et'; open = false" :aria-pressed="lang === 'et'">Eesti</button>
-                            <button type="button" @click="lang = 'en'; open = false" :aria-pressed="lang === 'en'">English</button>
-                            <button type="button" @click="lang = 'ru'; open = false" :aria-pressed="lang === 'ru'">Русский</button>
+                            <template x-for="l in langs" :key="l.code">
+                                <button type="button" :lang="l.code" @click="lang = l.code; open = false" :aria-pressed="lang === l.code" x-text="l.name"></button>
+                            </template>
                         </span>
                     </span>
                     <a href="/minu" class="w-nv w-login max-md:hidden!" x-text="t('login')">Sisene</a>
@@ -72,10 +72,10 @@
 
     <script>
     function notFoundPage() {
-        const LANGS = ['et', 'en', 'ru'];
-        const saved = localStorage.getItem('sukoda_lang');
+        // The one language list and the first language: assets/js/main.js (functions/lib/keeled.js), set before Alpine starts
         return {
-            lang: LANGS.includes(saved) ? saved : 'et',
+            lang: window.SUKODA_FIRST_LANG(),
+            langs: window.SUKODA_LANGS,
             T: {
                 skip: { et: 'Sisu juurde', en: 'Skip to content', ru: 'К содержимому' },
                 navLabel: { et: 'Peamenüü', en: 'Main navigation', ru: 'Главное меню' },

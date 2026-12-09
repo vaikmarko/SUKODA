@@ -10,8 +10,15 @@
   var DESK = 'sukoda_haldus_token';
   var LANG_KEY = 'sukoda_lang';
   var PENDING = 'sukoda_login_email';
-  var LANGS = ['et', 'en', 'ru'];
-  var LANG_NAMES = { et: 'Eesti', en: 'English', ru: 'Русский' };
+  // A copy of functions/lib/keeled.js, because this shell skips Vite; functions/test/keeled.test.js keeps them the same
+  var LANGUAGES = [
+    { code: 'et', name: 'Eesti', locale: 'et-EE' },
+    { code: 'en', name: 'English', locale: 'en-GB' },
+    { code: 'ru', name: 'Русский', locale: 'ru-RU' },
+  ];
+  var LANGS = LANGUAGES.map(function (l) { return l.code; });
+  var LANG_NAMES = {};
+  LANGUAGES.forEach(function (l) { LANG_NAMES[l.code] = l.name; });
 
   var T = {
     hintTitle: {
@@ -143,9 +150,28 @@
     return value && String(value).trim() ? String(value).trim() : '';
   }
 
+  // firstLanguage of functions/lib/keeled.js: chosen before, the link's ?lang, Estonian in the Tallinn zone, the browser's, English
+  function firstLanguage(o) {
+    if (LANGS.indexOf(o.stored) !== -1) return o.stored;
+    if (LANGS.indexOf(o.url) !== -1) return o.url;
+    if (o.timeZone === 'Europe/Tallinn') return 'et';
+    var tags = [].concat(o.browser || []);
+    for (var i = 0; i < tags.length; i++) {
+      var code = String(tags[i] || '').toLowerCase().split('-')[0];
+      if (LANGS.indexOf(code) !== -1) return code;
+    }
+    return 'en';
+  }
+
   function lang() {
-    var value = storeGet(LANG_KEY);
-    return LANGS.indexOf(value) === -1 ? 'et' : value;
+    var zone = '';
+    try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+    return firstLanguage({
+      stored: storeGet(LANG_KEY),
+      url: new URLSearchParams(location.search).get('lang'),
+      browser: navigator.languages && navigator.languages.length ? navigator.languages : navigator.language,
+      timeZone: zone,
+    });
   }
 
   function t(key) {

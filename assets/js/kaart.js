@@ -1,6 +1,7 @@
 import Alpine from 'alpinejs';
 import '../css/main.css';
 import { qrSvg } from '../../functions/lib/qr.js';
+import { LANGUAGES, CODES, browserLanguage } from '../../functions/lib/keeled.js';
 
 const REDEEM = 'https://sukoda.ee/lunasta?code=';
 const CODE = /^(?:SK-)?[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
@@ -28,13 +29,14 @@ function cardApp() {
   const name = String(params.get('name') || '').trim().slice(0, 120);
   const url = code ? REDEEM + code : '';
   return {
-    lang: ['et', 'en', 'ru'].includes(localStorage.getItem('sukoda_lang')) ? localStorage.getItem('sukoda_lang') : 'et',
+    lang: browserLanguage(window),
+    langs: LANGUAGES,
     code,
     address,
     name,
     svg: url ? qrSvg(url) : '',
     get faces() {
-      return ['et', 'en', 'ru'].map((lang) => T.scan[lang]);
+      return CODES.map((lang) => T.scan[lang]);
     },
     t(key) {
       const row = T[key] || {};

@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
+const keeled = require('../lib/keeled');
 
 const root = path.join(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'minu.html'), 'utf8');
@@ -25,7 +26,8 @@ for (const rel of ['public/assets/js/minu/kodu.js', 'assets/js/minu/dict.js', 'a
 /** The page object, built as Alpine builds it, on a fake window */
 function app(over) {
   const store = {};
-  const win = { SUKODA_MINU: { dict }, scrollTo() {}, location: { assign() {} } };
+  // The page in Tallinn, as main.js sets the language list and the first language (functions/lib/keeled.js)
+  const win = { SUKODA_MINU: { dict }, SUKODA_LANGS: keeled.LANGUAGES, SUKODA_FIRST_LANG: () => keeled.firstLanguage({ stored: store.sukoda_lang, timeZone: 'Europe/Tallinn' }), scrollTo() {}, location: { assign() {} } };
   const vm = new Function('window', 'localStorage', 'return (' + source + ');')(win, { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } });
   return Object.assign(vm, { window: win, $nextTick: (f) => f(), $refs: {} }, over);
 }

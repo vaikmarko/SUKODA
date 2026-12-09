@@ -2,8 +2,14 @@ import Alpine from 'alpinejs';
 import '../css/main.css';
 import { qrSvg } from '../../functions/lib/qr.js';
 import { formatUpcoming, formatRecord } from './kuupaev.mjs';
+import { LANGUAGES, browserLanguage } from '../../functions/lib/keeled.js';
 
 window.SUKODA_QR = qrSvg;
+
+// The one language list (functions/lib/keeled.js) for every picker and check on the pages. Set before Alpine starts,
+// so a page's component reads them when Alpine creates it.
+window.SUKODA_LANGS = LANGUAGES;
+window.SUKODA_FIRST_LANG = () => browserLanguage(window);
 
 const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 // The zone the page shows its days and clocks in: the desk's or the home's, as the API gives it (useZone).

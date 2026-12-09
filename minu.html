@@ -41,9 +41,9 @@
     <script type="module" src="/assets/js/main.js"></script>
 </head>
 <body class="antialiased" x-data="{
-    lang: localStorage.getItem('sukoda_lang') || 'et',
-    // A language is named in itself (portal-html.mdc, One look)
-    langs: [{ code: 'et', name: 'Eesti' }, { code: 'en', name: 'English' }, { code: 'ru', name: 'Русский' }],
+    lang: window.SUKODA_FIRST_LANG(),
+    // A language is named in itself (portal-html.mdc, One look); the one list is functions/lib/keeled.js
+    langs: window.SUKODA_LANGS,
     langOpen: false,
     token: localStorage.getItem('sukoda_portal_token') || '',
     authenticated: false,
@@ -61,9 +61,7 @@
     bookings: [],
     activeTab: 'overview',
     locale() {
-        if (this.lang === 'en') return 'en-GB';
-        if (this.lang === 'ru') return 'ru-RU';
-        return 'et-EE';
+        return (this.langs.find((l) => l.code === this.lang) || this.langs[0]).locale;
     },
     t(key, vars) {
         const row = (window.SUKODA_MINU && window.SUKODA_MINU.dict && window.SUKODA_MINU.dict[key]) || {};
@@ -374,7 +372,7 @@
         if (this.langOpen) this.$nextTick(() => requestAnimationFrame(() => window.scrollTo({ top: document.documentElement.scrollHeight })));
     },
     async setPortalLang(next) {
-        if (!['et', 'en', 'ru'].includes(next)) return;
+        if (!this.langs.some((l) => l.code === next)) return;
         this.lang = next;
         try { localStorage.setItem('sukoda_lang', next); } catch (e) {}
         document.documentElement.lang = next;

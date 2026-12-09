@@ -1,0 +1,257 @@
+/**
+ * The one language list (functions/lib/keeled.js): who reads it, the first language a visitor sees, and one parity
+ * test over every surface: each language of the list after et has every text et has, with the same {placeholders}.
+ * Plan: docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 4.
+ */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const keeled = require('../lib/keeled');
+const core = require('../lib/haldus-core');
+
+const root = path.join(__dirname, '../..');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const OTHER = keeled.CODES.filter((c) => c !== 'et');
+
+test('the list is et, en and ru, each named in itself with its Intl locale', () => {
+  assert.deepEqual(keeled.LANGUAGES, [
+    { code: 'et', name: 'Eesti', locale: 'et-EE' },
+    { code: 'en', name: 'English', locale: 'en-GB' },
+    { code: 'ru', name: 'Русский', locale: 'ru-RU' },
+  ]);
+  assert.deepEqual(keeled.CODES, ['et', 'en', 'ru']);
+  assert.equal(keeled.localeOf('ru'), 'ru-RU');
+  assert.equal(keeled.localeOf('es'), 'et-EE', 'a code outside the list reads as Estonian, as langOf does');
+});
+
+test('the first language: chosen before, then ?lang, then Estonian in the Tallinn zone, then the browser, then English', () => {
+  const f = keeled.firstLanguage;
+  const rows = [
+    // [stored, url, browser, timeZone] → language
+    [['ru', 'en', ['et-EE'], 'Europe/Tallinn'], 'ru'],
+    [['en', 'ru', null, 'Europe/Madrid'], 'en'],
+    [[null, 'ru', ['en-US'], 'Europe/Tallinn'], 'ru'],
+    [['es', 'ru', null, 'Europe/Madrid'], 'ru'],
+    [[null, 'es', ['en-US', 'ru'], 'Europe/Tallinn'], 'et'],
+    [[null, null, ['en-US', 'en'], 'Europe/Tallinn'], 'et'],
+    [[null, null, ['ru-RU', 'en'], 'Europe/Riga'], 'ru'],
+    [[null, null, ['es-ES', 'es'], 'Europe/Madrid'], 'en'],
+    [[null, null, ['es-ES', 'ru'], 'Europe/Madrid'], 'ru'],
+    [[null, null, 'et', 'UTC'], 'et'],
+    [[null, null, ['EN-gb'], 'America/Sao_Paulo'], 'en'],
+    [[null, null, [], ''], 'en'],
+  ];
+  for (const [[stored, url, browser, timeZone], want] of rows) {
+    assert.equal(f({ stored, url, browser, timeZone }), want, JSON.stringify({ stored, url, browser, timeZone }));
+  }
+  assert.equal(f(), 'en', 'no input');
+  assert.equal(f({}), 'en');
+});
+
+test('browserLanguage reads the stored choice, the link, the browser languages and the zone of the window it gets', () => {
+  const win = (over = {}) => ({
+    localStorage: { getItem: (k) => (k === 'sukoda_lang' ? over.stored || null : null) },
+    location: { search: over.search || '' },
+    navigator: { languages: over.languages || [], language: over.language || '' },
+    Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: over.zone || 'UTC' }) }) },
+  });
+  assert.equal(keeled.browserLanguage(win({ zone: 'Europe/Tallinn', languages: ['en-US'] })), 'et');
+  assert.equal(keeled.browserLanguage(win({ zone: 'Europe/Madrid', languages: ['es-ES', 'en'] })), 'en');
+  assert.equal(keeled.browserLanguage(win({ zone: 'Europe/Riga', language: 'ru-RU' })), 'ru');
+  assert.equal(keeled.browserLanguage(win({ zone: 'Europe/Tallinn', search: '?kutse=ab&lang=ru' })), 'ru');
+  assert.equal(keeled.browserLanguage(win({ stored: 'en', zone: 'Europe/Tallinn', search: '?lang=ru' })), 'en');
+  const privateMode = { ...win({ zone: 'Europe/Tallinn' }), localStorage: { getItem() { throw new Error('SecurityError'); } } };
+  assert.equal(keeled.browserLanguage(privateMode), 'et');
+  assert.equal(keeled.browserLanguage({}), 'en', 'a window with nothing in it');
+});
+
+test('the server takes its languages from the list: langOf and pick fall back to Estonian outside it', () => {
+  assert.deepEqual(core.LANGS, keeled.CODES);
+  assert.equal(core.langOf('es'), 'et', 'es is not in the list yet');
+  assert.equal(core.langOf({ lang: 'ru' }), 'ru');
+  assert.equal(core.langOf({ lang: 'xx' }), 'et');
+  assert.equal(core.langOf(undefined), 'et');
+  assert.equal(core.pick({ et: 'Tere', en: 'Hello', ru: 'Здравствуйте' }, 'ru'), 'Здравствуйте');
+  assert.equal(core.pick({ et: 'Tere', en: 'Hello', es: 'Hola' }, 'es'), 'Tere');
+  assert.equal(core.pick({ et: 'Tere', ru: ' ' }, 'ru'), 'Tere');
+});
+
+test('every page reads the one list: no page or script keeps its own et, en, ru', () => {
+  const main = read('assets/js/main.js');
+  assert.match(main, /import \{ LANGUAGES, browserLanguage \} from '\.\.\/\.\.\/functions\/lib\/keeled\.js';/);
+  // Set before Alpine starts (a microtask after this module), so each page's component reads them when Alpine creates it
+  assert.ok(main.indexOf('window.SUKODA_LANGS = LANGUAGES;') < main.indexOf('queueMicrotask(() => Alpine.start())'));
+  assert.ok(main.indexOf('window.SUKODA_FIRST_LANG = () => browserLanguage(window);') < main.indexOf('queueMicrotask(() => Alpine.start())'));
+  // Vite turns the CommonJS list into a module, as it does with qr.js
+  assert.match(read('vite.config.js'), /CJS_FOR_BROWSER = \['\/functions\/lib\/qr\.js', '\/functions\/lib\/keeled\.js'\]/);
+  assert.match(read('assets/js/kuupaev.mjs'), /import \{ localeOf \} from '\.\.\/\.\.\/functions\/lib\/keeled\.js';/);
+  assert.match(read('assets/js/kaart.js'), /lang: browserLanguage\(window\),\n\s+langs: LANGUAGES,/);
+
+  const pages = ['haldus.html', 'minu.html', 'lunasta.html', 'index.html', 'koduomanikule.html', '404.html', 'kaart.html',
+    'privaatsus.html', 'tingimused.html', 'assets/js/kaart.js', 'assets/js/main.js', 'assets/js/minu/minu.js'];
+  for (const rel of pages) {
+    const src = read(rel);
+    assert.doesNotMatch(src, /\[\s*'et',\s*'en',\s*'ru'\s*\]/, `${rel} keeps its own list`);
+    assert.doesNotMatch(src, /\{ code: 'et', name: 'Eesti' \}/, `${rel} keeps its own rows`);
+    assert.doesNotMatch(src, /localStorage\.getItem\('sukoda_lang'\) \|\| 'et'/, `${rel} skips the first-language rule`);
+    // The two legal pages are written in et and en only, so their two buttons stay (any other language reads English)
+    if (!/privaatsus|tingimused/.test(rel)) assert.doesNotMatch(src, /@click="lang = '(et|en|ru)'/, `${rel} writes a language button by hand`);
+  }
+  for (const rel of ['privaatsus.html', 'tingimused.html']) {
+    assert.match(read(rel), /x-data="\{ lang: window\.SUKODA_FIRST_LANG\(\) === 'et' \? 'et' : 'en' \}"/, rel);
+  }
+  for (const rel of ['haldus.html', 'minu.html', 'lunasta.html', 'index.html', 'koduomanikule.html', '404.html']) {
+    const src = read(rel);
+    assert.match(src, /lang: window\.SUKODA_FIRST_LANG\(\),|this\.lang = window\.SUKODA_FIRST_LANG\(\);/, `${rel} first language`);
+    assert.match(src, /langs: window\.SUKODA_LANGS,/, `${rel} list`);
+  }
+  // The desk fills each language after et and en from its own file
+  assert.match(read('assets/js/haldus-ru.js'), /window\.SUKODA_HALDUS_LANG\.ru = haldusRu;/);
+  assert.equal((read('haldus.html').match(/Object\.entries\(window\.SUKODA_HALDUS_LANG \|\| \{\}\)/g) || []).length, 2);
+  assert.match(read('haldus.html'), /<script type="module" src="\/assets\/js\/haldus-ru\.js"><\/script>\s*<script type="module" src="\/assets\/js\/main\.js"><\/script>/);
+});
+
+test('the store shells keep a copy of the list and the first-language rule, the same as functions/lib/keeled.js', () => {
+  const app = read('public/app.js');
+  const list = app.match(/var LANGUAGES = (\[[\s\S]*?\n {2}\]);/);
+  assert.ok(list, 'LANGUAGES not found in public/app.js');
+  assert.deepEqual(JSON.parse(JSON.stringify(vm.runInNewContext('(' + list[1] + ')'))), keeled.LANGUAGES);
+  const fn = app.match(/\n {2}(function firstLanguage\(o\) \{[\s\S]*?\n {2}\})\n/);
+  assert.ok(fn, 'firstLanguage not found in public/app.js');
+  const copy = vm.runInNewContext(`var LANGS = ${JSON.stringify(keeled.CODES)}; (${fn[1]})`);
+  const inputs = [
+    {}, { stored: 'ru' }, { stored: 'es', url: 'en' }, { url: 'ru', timeZone: 'Europe/Tallinn' },
+    { browser: ['en-US'], timeZone: 'Europe/Tallinn' }, { browser: ['es-ES', 'ru-RU'], timeZone: 'Europe/Madrid' },
+    { browser: 'ru', timeZone: 'UTC' }, { browser: ['es'], timeZone: 'Europe/Madrid' },
+  ];
+  for (const o of inputs) assert.equal(copy(o), keeled.firstLanguage(o), JSON.stringify(o));
+  for (const page of ['public/app.html', 'public/too.html']) {
+    const rows = [...read(page).matchAll(/data-lang="(\w+)" lang="(\w+)"><span>([^<]+)<\/span>/g)].map((m) => ({ code: m[1], tag: m[2], name: m[3] }));
+    assert.deepEqual(rows, keeled.LANGUAGES.map((l) => ({ code: l.code, tag: l.code, name: l.name })), page);
+  }
+});
+
+// ---- One parity test over every surface ----
+
+const holes = (s) => [...new Set(String(s).match(/\{\w+\}/g) || [])].sort().join(' ');
+
+/** Problems of one surface: `rows` is { key: { et, en, ru, … } }; a row without a string et is not a text */
+function parity(surface, rows) {
+  const out = [];
+  for (const [k, row] of Object.entries(rows)) {
+    if (!row || typeof row.et !== 'string') continue;
+    for (const code of OTHER) {
+      const v = row[code];
+      if (typeof v !== 'string') { out.push(`${surface} ${k}.${code} missing`); continue; }
+      if (row.et.trim() && !v.trim()) { out.push(`${surface} ${k}.${code} empty`); continue; }
+      if (holes(v) !== holes(row.et)) out.push(`${surface} ${k}.${code} placeholders ${holes(row.et) || '-'} / ${holes(v) || '-'}`);
+    }
+  }
+  return out;
+}
+
+/** The desk dictionary as the page builds it: COPY in haldus.html (et, en) plus assets/js/haldus-<code>.js per language */
+function deskRows() {
+  const html = read('haldus.html');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(html.slice(html.indexOf('const COPY = {'), html.indexOf('const MONTHS =')).replace('const COPY =', 'this.COPY ='), sandbox);
+  const rows = sandbox.COPY;
+  for (const code of OTHER) {
+    const rel = `assets/js/haldus-${code}.js`;
+    if (!fs.existsSync(path.join(root, rel))) continue;
+    const file = {};
+    vm.runInNewContext(read(rel).replace(/^export\s+const\s+\w+\s*=/m, 'this.D =').replace(/if\s*\(typeof window[\s\S]*$/m, ''), file);
+    for (const [k, v] of Object.entries(file.D)) if (rows[k]) rows[k][code] = v;
+  }
+  return rows;
+}
+
+/** The resident dictionary as the browser merges it: the served kodu.js, dict.js, telli.js and minu.js */
+function residentRows() {
+  const dict = {};
+  const sandbox = { dict, add(partial) { Object.assign(dict, partial); } };
+  vm.createContext(sandbox);
+  vm.runInContext(read('public/assets/js/minu/kodu.js'), sandbox);
+  vm.runInContext(read('assets/js/minu/dict.js')
+    .replace(/^export\s+const\s+dict\s*=/m, 'Object.assign(dict,')
+    .replace(/\};\s*export\s+function\s+add[\s\S]*$/m, '});'), sandbox);
+  for (const rel of ['assets/js/minu/telli.js', 'assets/js/minu/minu.js']) {
+    const raw = read(rel).replace(/^import\s+[^\n]+$/gm, '');
+    vm.runInContext(raw.slice(0, raw.indexOf('\n});') + 4), sandbox);
+  }
+  return { ...(sandbox.SUKODA_MINU && sandbox.SUKODA_MINU.dict), ...sandbox.dict };
+}
+
+/** A web page's T, from its component as Alpine creates it */
+function pageRows(rel, factory) {
+  const html = read(rel);
+  const source = html.slice(html.indexOf(`function ${factory}()`), html.lastIndexOf('</script>'));
+  const sandbox = { window: { SUKODA_LANGS: keeled.LANGUAGES, SUKODA_FIRST_LANG: () => 'et' }, localStorage: { getItem: () => null } };
+  vm.createContext(sandbox);
+  vm.runInContext(`${source}\nthis.T = ${factory}().T;`, sandbox);
+  assert.ok(Object.keys(sandbox.T).length > 10, `${rel} T not found`);
+  return sandbox.T;
+}
+
+/** Every { et, … } text row inside a catalogue, wherever it sits */
+function catalogueRows(name, value, out = {}) {
+  if (Array.isArray(value)) value.forEach((v, i) => catalogueRows(`${name}[${i}]`, v, out));
+  else if (value && typeof value === 'object') {
+    if (typeof value.et === 'string') out[name] = value;
+    for (const [k, v] of Object.entries(value)) if (v && typeof v === 'object') catalogueRows(`${name}.${k}`, v, out);
+  }
+  return out;
+}
+
+/** Keys of one language's section of a { et: {…}, en: {…}, … } dictionary in functions/haldus.js */
+function mailKeys(src, start, code) {
+  const s = src.indexOf(`\n    ${code}: {`, start);
+  if (s < 0) return null;
+  const e = src.indexOf('\n    },', s);
+  return [...src.slice(s, e).matchAll(/^ {6}([a-zA-Z0-9_]+):/gm)].map((m) => m[1]).sort();
+}
+
+// Differences that were in the texts when this test came; the list may only get shorter (plan lõik 4).
+// The Estonian greeting declines the name ({to}: „Kristile“), the English one names it; Russian says both without it.
+const KNOWN = [
+  'resident greetBody.en placeholders {to} / {name}',
+  'resident greetBody.ru placeholders {to} / -',
+  'resident sendNoun.ru placeholders {noun} / -',
+];
+
+test('every language of the list after et has every text et has, with the same {placeholders}', () => {
+  const problems = [
+    ...parity('desk', deskRows()),
+    ...parity('resident', residentRows()),
+    ...parity('index.html', pageRows('index.html', 'landing')),
+    ...parity('koduomanikule.html', pageRows('koduomanikule.html', 'landing')),
+    ...parity('lunasta.html', pageRows('lunasta.html', 'lunastaApp')),
+    ...parity('404.html', pageRows('404.html', 'notFoundPage')),
+  ];
+  for (const name of ['SERVICE_CATALOGUE', 'MAINTENANCE_CATALOGUE', 'TIME_WINDOWS', 'PROVIDER_PLANS', 'INCLUDED_LABEL', 'SERVICE_CATEGORIES']) {
+    const rows = catalogueRows(name, core[name]);
+    if (core[name] !== undefined) assert.ok(Object.keys(rows).length > 0, `${name} has no text rows`);
+    problems.push(...parity(name, rows));
+  }
+  assert.deepEqual(problems.filter((p) => !KNOWN.includes(p)), []);
+  assert.deepEqual(KNOWN.filter((p) => !problems.includes(p)), [], 'fixed: take it off KNOWN');
+});
+
+test('the e-mail and push dictionary of functions/haldus.js has the same keys in every language of the list', () => {
+  const src = read('functions/haldus.js');
+  const start = src.indexOf('  const T = {');
+  const et = mailKeys(src, start, 'et');
+  assert.ok(et.length > 50, 'e-mail dictionary not found');
+  for (const code of OTHER) assert.deepEqual(mailKeys(src, start, code), et, `T.${code}`);
+});
+
+test('ui-lint asks a catalogue entry for every language of the list after en', () => {
+  const lint = read('scripts/ui-lint.js');
+  assert.match(lint, /require\('\.\.\/functions\/lib\/keeled'\)/);
+  // With et, en, ru the rule is the one it always was, so the counts in ui-lint.baseline.json do not move
+  const { CHECKS } = require('../../scripts/ui-lint.js');
+  assert.equal(CHECKS.noRuCore.re.source, String.raw`et:\s*'[^']*',\s*en:\s*'[^']*'(?!,\s*ru:)`);
+});

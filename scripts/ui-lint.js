@@ -16,7 +16,7 @@
  *   emptyEn    lang === 'et' ? '…' : ''  — Estonian without English (hard zero)
  *   ternary    inline lang === 'et' ? … : … — binary, cannot carry ru; new strings use T + t() (ratchet)
  *   etOnlyCore { et: '…' } without en: in functions/lib/haldus-core.js (hard zero)
- *   noRuCore   et: '…', en: '…' without ru: in haldus-core.js — two languages where three are needed (ratchet)
+ *   noRuCore   et: '…', en: '…' without ru: (and every later language of the list) in haldus-core.js (ratchet)
  *
  * The app's one look (portal-html.mdc "One look"), counted inside class values only, so a stylesheet,
  * a comment or the class's own definition never counts:
@@ -28,6 +28,7 @@
  */
 const fs = require('fs');
 const path = require('path');
+const { CODES } = require('../functions/lib/keeled');
 
 const ROOT = path.join(__dirname, '..');
 const BASELINE = path.join(__dirname, 'ui-lint.baseline.json');
@@ -38,6 +39,11 @@ const CORE = 'functions/lib/haldus-core.js';
 const APP = ['minu.html', 'haldus.html', 'lunasta.html', 'public/app.html', 'public/too.html', 'kaart.html', '404.html',
   ...fs.readdirSync(path.join(ROOT, 'assets/js/minu')).filter((f) => f.endsWith('.js')).map((f) => `assets/js/minu/${f}`)];
 
+// noRuCore asks a catalogue entry for every language of the list after et and en (functions/lib/keeled.js). With et, en,
+// ru it is `(?!,\s*ru:)`, as it always was; the name stays so scripts/ui-lint.baseline.json keeps its keys.
+const LATER = CODES.filter((c) => c !== 'et' && c !== 'en');
+const ALL_LATER = LATER.map((c, i) => (i < LATER.length - 1 ? String.raw`,\s*${c}:\s*'[^']*'` : String.raw`,\s*${c}:`)).join('');
+
 const CHECKS = {
   hex: { files: PAGES, re: /#[0-9A-Fa-f]{6}\b/g, hint: 'use a token from assets/css/main.css (border-line, border-line-strong, text-muted-light)' },
   px: { files: PAGES, re: /\btext-\[[0-9.]+px\]/g, hint: 'use text-xs / text-sm / text-base or class="eyebrow"' },
@@ -45,7 +51,7 @@ const CHECKS = {
   emptyEn: { files: PAGES, re: /lang === 'et' \? '[^']+' : ''/g, hint: 'add the English text' },
   ternary: { files: PAGES, re: /lang === 'et' \?/g, hint: "new strings go through T = { key: { et, en, ru } } and t('key') — see portal-html.mdc" },
   etOnlyCore: { files: [CORE], re: /\{\s*et:\s*'[^']*'\s*\}/g, hint: 'add en: next to et:' },
-  noRuCore: { files: [CORE], re: /et:\s*'[^']*',\s*en:\s*'[^']*'(?!,\s*ru:)/g, hint: 'add ru: next to en: — three languages on the resident side' },
+  noRuCore: { files: [CORE], re: new RegExp(String.raw`et:\s*'[^']*',\s*en:\s*'[^']*'(?!${ALL_LATER})`, 'g'), hint: `add ${LATER.join(', ')} next to en: — every language of functions/lib/keeled.js on the resident side` },
   oldControl: { files: APP, classes: true, re: /(?<![\w-])(?:p-btn-2|p-btn-sm|p-btn-wrap|p-btn|p-cta|h-link-accent|h-link|h-wish-btn|p-sheet-btn|h-dock-btn|h-has-dock|h-dock|h-account)(?![\w-])/g, hint: 'use .p-go, .p-go-2, .p-link, .p-dock or .p-icon-btn (portal-html.mdc "One look")' },
   oldField: { files: APP, classes: true, re: /(?<![\w-])(?:h-label|h-input|h-select)(?![\w-])/g, hint: 'use .p-field or .p-area with an .eyebrow label' },
   handLink: { files: APP, classes: true, re: /\bunderline underline-offset-4\b/g, hint: 'use .p-link for an action or .p-text-link inside a sentence' },

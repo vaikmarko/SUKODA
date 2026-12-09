@@ -60,7 +60,8 @@ test('Alpine starts after the portal dictionary is merged', () => {
   assert.doesNotMatch(main, /^Alpine\.start\(\);/m);
 });
 
-test('every t() key used in minu.html and minu modules exists in the resident dictionary with et, en and ru', () => {
+// That each key has every language of the list, with the same placeholders, is functions/test/keeled.test.js
+test('every t() key used in minu.html and minu modules exists in the resident dictionary', () => {
   const vm = require('vm');
   const dict = {};
   const sandbox = { dict, add(partial) { Object.assign(dict, partial); } };
@@ -79,13 +80,7 @@ test('every t() key used in minu.html and minu modules exists in the resident di
 
   for (const [k, row] of Object.entries(merged)) {
     assert.equal(typeof row.et, 'string', `${k}.et missing`);
-    assert.equal(typeof row.en, 'string', `${k}.en missing`);
-    assert.equal(typeof row.ru, 'string', `${k}.ru missing`);
-    if (row.et.trim()) {
-      assert.ok(row.en.trim(), `${k}.en empty`);
-      assert.ok(row.ru.trim(), `${k}.ru empty`);
-    }
-    assert.doesNotMatch(row.et + row.en + row.ru, /[!]/, `${k} has an exclamation mark`);
+    assert.doesNotMatch(Object.values(row).join(' '), /[!]/, `${k} has an exclamation mark`);
   }
 
   const missing = [];
@@ -101,7 +96,7 @@ test('every t() key used in minu.html and minu modules exists in the resident di
   assert.deepEqual(missing, []);
 });
 
-test('every t() key used in haldus.html exists in COPY with et, en and ru', () => {
+test('every t() key used in haldus.html exists in COPY', () => {
   const vm = require('vm');
   const html = read('haldus.html');
   const start = html.indexOf('const COPY = {');
@@ -110,21 +105,10 @@ test('every t() key used in haldus.html exists in COPY with et, en and ru', () =
   const sandbox = {};
   vm.createContext(sandbox);
   vm.runInContext(html.slice(start, end).replace('const COPY =', 'this.COPY ='), sandbox);
-  const ruRaw = read('assets/js/haldus-ru.js')
-    .replace(/^export\s+const\s+haldusRu\s*=/m, 'this.RU =')
-    .replace(/if\s*\(typeof window[\s\S]*$/m, '');
-  vm.runInContext(ruRaw, sandbox);
   const copy = sandbox.COPY;
-  const ru = sandbox.RU || {};
 
   for (const [k, row] of Object.entries(copy)) {
     assert.equal(typeof row.et, 'string', `haldus ${k}.et missing`);
-    assert.equal(typeof row.en, 'string', `haldus ${k}.en missing`);
-    assert.equal(typeof ru[k], 'string', `haldus ${k}.ru missing in assets/js/haldus-ru.js`);
-    if (row.et.trim()) {
-      assert.ok(row.en.trim(), `haldus ${k}.en empty`);
-      assert.ok(ru[k].trim(), `haldus ${k}.ru empty`);
-    }
   }
 
   const missing = [];

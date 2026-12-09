@@ -1,6 +1,6 @@
 /**
  * Russian («вы» form, neutral, calm) dictionary for the provider desk (haldus.html).
- * Merged into COPY before Alpine starts; verified by functions/test/minu-strings.test.js.
+ * Merged into COPY before Alpine starts; verified by functions/test/keeled.test.js.
  */
 export const haldusRu = {
   // ---- shell, nav, login ----
@@ -483,5 +483,6 @@ export const haldusRu = {
 };
 
 if (typeof window !== 'undefined') {
-  window.SUKODA_HALDUS_RU = haldusRu;
+  window.SUKODA_HALDUS_LANG = window.SUKODA_HALDUS_LANG || {};
+  window.SUKODA_HALDUS_LANG.ru = haldusRu;
 }

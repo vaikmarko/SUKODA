@@ -5,18 +5,16 @@ import { resolve } from 'path';
 
 /* Firebase cleanUrls serves /app as public/app.html. Vite has no such alias,
    so /app fell through to the marketing index. Rewrite before the SPA fallback. */
-/** Browser pages import the QR encoder; Node tests keep the CommonJS file. */
+/** Browser pages import the QR encoder and the language list; Node tests keep the CommonJS files. */
+const CJS_FOR_BROWSER = ['/functions/lib/qr.js', '/functions/lib/keeled.js'];
 function qrForBrowser() {
   return {
     name: 'sukoda-qr-esm',
     transform(code, id) {
       const file = id.split('?')[0].replace(/\\/g, '/');
-      if (!file.endsWith('/functions/lib/qr.js')) return null;
+      if (!CJS_FOR_BROWSER.some((f) => file.endsWith(f))) return null;
       if (!code.includes('module.exports')) return null;
-      return code.replace(
-        'module.exports = { qrMatrix, qrSvg, chooseVersion };',
-        'export { qrMatrix, qrSvg, chooseVersion };',
-      );
+      return code.replace(/^module\.exports = (\{[^}]*\});$/m, 'export $1;');
     },
   };
 }

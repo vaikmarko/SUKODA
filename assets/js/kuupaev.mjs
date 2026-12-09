@@ -3,9 +3,9 @@
  * the desk's or the home's; Tallinn when not given).
  * Pure: no DOM and no page state, so functions/test/kuupaev.test.js runs it as it is.
  */
+import { localeOf } from '../../functions/lib/keeled.js';
+
 const TZ = 'Europe/Tallinn';
-const LOCALES = { et: 'et-EE', en: 'en-GB', ru: 'ru-RU' };
-const localeOf = (lang) => LOCALES[lang] || LOCALES.et;
 const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
 // Noon UTC is the same calendar day in every zone from UTC−11 to UTC+11, so in Tallinn and every market of the plan
 const asDate = (v) => (v instanceof Date ? v : new Date(isDay(v) ? `${v}T12:00:00Z` : v));
@@ -34,7 +34,7 @@ export function formatUpcoming(dateLike, lang, { time, now = new Date(), timeZon
     const parts = {};
     new Intl.DateTimeFormat(locale, { timeZone, weekday: 'short', day: 'numeric', month: 'long' }).formatToParts(d).forEach((p) => { parts[p.type] = p.value; });
     const year = key.slice(0, 4) === nowKey.slice(0, 4) ? '' : ` ${key.slice(0, 4)}`;
-    day = `${parts.weekday} ${parts.day}${locale === LOCALES.et ? '.' : ''} ${parts.month}${year}`;
+    day = `${parts.weekday} ${parts.day}${locale === localeOf('et') ? '.' : ''} ${parts.month}${year}`;
   }
   const clock = time === false ? '' : typeof time === 'string' ? (/^\d\d:\d\d$/.test(time) ? time : '')
     : isDay(dateLike) ? '' : clockOf(d, timeZone);

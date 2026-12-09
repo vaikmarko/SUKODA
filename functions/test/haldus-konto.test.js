@@ -214,7 +214,9 @@ test('the entry screen has one language control that names the language and open
   // Inside the desk the language is the Konto row
   assert.equal(app.match(/setLang\(/g).length, 1);
   assert.doesNotMatch(app.slice(0, app.indexOf('</nav>')), /setLang|>ET<|>EN<|>RU</);
-  const d = desk({ langs: vm.runInNewContext('(' + html.match(/^ {12}langs: (\[.*\]),$/m)[1] + ')') });
+  // The rows come from the one language list (functions/lib/keeled.js), set by main.js as window.SUKODA_LANGS
+  assert.match(html, /^ {12}langs: window\.SUKODA_LANGS,$/m);
+  const d = desk({ langs: require('../lib/keeled').LANGUAGES });
   d.langName = deskMethod('langName');
   // On a phone the opened rows are scrolled above the sticky action bar
   const scrolls = [];

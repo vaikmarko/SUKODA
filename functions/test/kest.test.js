@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const keeled = require('../lib/keeled');
 
 const root = path.join(__dirname, '../..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
@@ -31,7 +32,7 @@ function element(doc, attrs) {
 }
 
 /** Boot public/app.js on one of the two shells. `answer` is what the server says, or 'offline'. */
-function shell(page, { search = '', store = {}, answer, markup } = {}) {
+function shell(page, { search = '', store = {}, answer, markup, timeZone = 'Europe/Tallinn', languages } = {}) {
   const html = markup || read(page);
   const doc = { activeElement: null };
   const byId = {};
@@ -60,7 +61,9 @@ function shell(page, { search = '', store = {}, answer, markup } = {}) {
   const sandbox = {
     document: doc,
     URLSearchParams,
-    navigator: { userAgent: '', platform: '', maxTouchPoints: 0 },
+    navigator: { userAgent: '', platform: '', maxTouchPoints: 0, languages },
+    // The browser's own zone, so the first language does not depend on the machine running the tests
+    Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone }) }) },
     location: { search, replace(dest) { state.left = dest; } },
     localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem(k, v) { store[k] = String(v); }, removeItem(k) { delete store[k]; } },
     matchMedia: () => ({ matches: false }),
@@ -235,7 +238,9 @@ test('the two shells differ only in what names the desk', () => {
 function redeemPage(store = {}) {
   const html = read('lunasta.html');
   const source = html.slice(html.indexOf('function lunastaApp()'), html.lastIndexOf('</script>'));
-  const sandbox = { localStorage: { getItem: (k) => (k in store ? store[k] : null) } };
+  // As main.js sets them for the page in Tallinn (functions/lib/keeled.js)
+  const window = { SUKODA_LANGS: keeled.LANGUAGES, SUKODA_FIRST_LANG: () => keeled.firstLanguage({ stored: store.sukoda_lang, timeZone: 'Europe/Tallinn' }) };
+  const sandbox = { window, localStorage: { getItem: (k) => (k in store ? store[k] : null) } };
   vm.createContext(sandbox);
   vm.runInContext(source + '\nthis.app = lunastaApp();', sandbox);
   return { html, app: sandbox.app };
@@ -282,7 +287,7 @@ test('both shells open with the wordmark, and the desk shell says under it what 
 test('a changed shell file comes with a new service worker cache name', () => {
   // The installed app keeps serving the old shell until the cache name changes. When a shell file changes, bump CACHE in
   // public/sw.js and write the new pair here.
-  const pinned = { cache: 'sukoda-shell-v17', hash: '050a7cc0c7945289' };
+  const pinned = { cache: 'sukoda-shell-v18', hash: 'd74d6c16816782f6' };
   const files = ['public/app.html', 'public/too.html', 'public/app.js', 'public/push.js', 'public/app-shell.css'];
   const hash = require('crypto').createHash('sha256').update(Buffer.concat(files.map((f) => fs.readFileSync(path.join(root, f))))).digest('hex').slice(0, 16);
   const cache = read('public/sw.js').match(/var CACHE = '([^']+)'/)[1];
@@ -295,7 +300,8 @@ test('the 404 page and the printed card have one language button, as the landing
     const html = read(page);
     assert.doesNotMatch(html, />ET<\/button>|>EN<\/button>|>RU<\/button>/, page);
     assert.match(html, /<button type="button" class="w-nv w-lang-btn" @click="open = !open" :aria-expanded="open" :aria-label="t\('langLabel'\)">/, page);
-    for (const name of ['Eesti', 'English', 'Русский']) assert.ok(html.includes(`>${name}</button>`), `${page} ${name}`);
+    // One row per language of the list (functions/lib/keeled.js), each named in itself
+    assert.match(html, /<template x-for="l in langs" :key="l\.code">\s*<button type="button" :lang="l\.code" @click="lang = l\.code; open = false" :aria-pressed="lang === l\.code" x-text="l\.name"><\/button>/, page);
   }
   // The card's control sits at the foot of the page, so its menu opens upward
   assert.match(read('kaart.html'), /<span class="w-lang is-up" x-data=/);

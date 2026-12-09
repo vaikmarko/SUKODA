@@ -5,18 +5,17 @@
  * No Firebase or network dependencies so this file can be unit-tested directly.
  */
 
+const { CODES: LANGS } = require('./keeled');
+
 const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 
-/** Resident and desk languages. Unknown codes fall back to Estonian. */
-const LANGS = ['et', 'en', 'ru'];
-
 /**
- * Language carried on an order (`order.lang`) or a raw code.
- * Missing, empty and anything outside et/en/ru → et.
+ * Language carried on an order or a provider (`.lang`) or a raw code.
+ * Missing, empty and anything outside the list in lib/keeled.js → et.
  */
 function langOf(source) {
   const lang = source && typeof source === 'object' ? source.lang : source;
-  return lang === 'en' || lang === 'ru' ? lang : 'et';
+  return LANGS.includes(lang) ? lang : 'et';
 }
 
 /**
@@ -26,8 +25,7 @@ function langOf(source) {
  */
 function pick(obj, lang) {
   if (obj == null || typeof obj !== 'object') return undefined;
-  const l = lang === 'en' || lang === 'ru' ? lang : 'et';
-  const v = obj[l];
+  const v = obj[langOf(lang)];
   if (typeof v === 'string') {
     if (v.trim()) return v;
   } else if (v != null) {

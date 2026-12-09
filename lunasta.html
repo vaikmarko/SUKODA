@@ -117,11 +117,10 @@
 
     <script>
     function lunastaApp() {
-        const LANGS = ['et', 'en', 'ru'];
-        const saved = localStorage.getItem('sukoda_lang');
+        // The one language list and the first language: assets/js/main.js (functions/lib/keeled.js), set before Alpine starts
         return {
-            lang: LANGS.includes(saved) ? saved : 'et',
-            langs: [{ code: 'et', name: 'Eesti' }, { code: 'en', name: 'English' }, { code: 'ru', name: 'Русский' }],
+            lang: window.SUKODA_FIRST_LANG(),
+            langs: window.SUKODA_LANGS,
             langOpen: false,
             state: 'input', // input | checking | invite | sending | done | already | provider_full
             code: '',

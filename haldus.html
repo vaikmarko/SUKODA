@@ -1841,9 +1841,10 @@
         };
         const MONTHS = ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni', 'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember'];
         const WEEKDAYS = ['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'];
-        if (window.SUKODA_HALDUS_RU) {
-            for (const [k, ruVal] of Object.entries(window.SUKODA_HALDUS_RU)) {
-                if (COPY[k] && typeof ruVal === 'string') COPY[k].ru = ruVal;
+        // Each language after et and en has its own file, assets/js/haldus-<code>.js (functions/lib/keeled.js)
+        for (const [code, dict] of Object.entries(window.SUKODA_HALDUS_LANG || {})) {
+            for (const [k, v] of Object.entries(dict)) {
+                if (COPY[k] && typeof v === 'string') COPY[k][code] = v;
             }
         }
 
@@ -1902,7 +1903,7 @@
             todayNotes: {},
             todayNoteOpen: {},
             accountOpen: '',
-            langs: [{ code: 'et', name: 'Eesti' }, { code: 'en', name: 'English' }, { code: 'ru', name: 'Русский' }],
+            langs: window.SUKODA_LANGS,
             // busy names the step in progress ('code' or 'delete'), so each button says its own verb
             del: { step: '', code: '', email: '', busy: '', error: '', wait: false },
             providerAway: { from: '', to: '', busy: false, error: '', saved: false, removing: '' },
@@ -1938,16 +1939,13 @@
 
             // ---------- lifecycle ----------
             async init() {
-                if (window.SUKODA_HALDUS_RU) {
-                    for (const [k, ruVal] of Object.entries(window.SUKODA_HALDUS_RU)) {
-                        if (this.T[k] && typeof ruVal === 'string') this.T[k].ru = ruVal;
+                for (const [code, dict] of Object.entries(window.SUKODA_HALDUS_LANG || {})) {
+                    for (const [k, v] of Object.entries(dict)) {
+                        if (this.T[k] && typeof v === 'string') this.T[k][code] = v;
                     }
                 }
-                const storedLang = localStorage.getItem('sukoda_lang');
-                // An invite link carries the inviter's language; a language the person chose before wins
-                const urlLang = new URLSearchParams(location.search).get('lang');
-                const firstLang = storedLang || urlLang;
-                this.lang = (firstLang === 'en' || firstLang === 'ru') ? firstLang : 'et';
+                // A language the person chose before, then an invite link's (the inviter's), then the browser's (functions/lib/keeled.js)
+                this.lang = window.SUKODA_FIRST_LANG();
                 document.documentElement.lang = this.lang;
                 this.nowTick = Date.now();
                 setInterval(() => { this.nowTick = Date.now(); }, 30000);
@@ -2237,7 +2235,7 @@
             get proposedRequests() { return this.requests.filter((r) => r.status === 'requested' && r.proposal); },
             get handledRequests() { return this.requests.filter((r) => r.status !== 'requested').slice(0, 30); },
             deskLocale() {
-                return this.lang === 'en' ? 'en-GB' : this.lang === 'ru' ? 'ru-RU' : 'et-EE';
+                return (this.langs.find((l) => l.code === this.lang) || this.langs[0]).locale;
             },
             svcName(s) {
                 if (!s) return '';
@@ -2734,7 +2732,7 @@
                 if (this.langOpen) this.$nextTick(() => requestAnimationFrame(() => window.scrollTo({ top: document.documentElement.scrollHeight })));
             },
             setLang(code) {
-                this.lang = (code === 'en' || code === 'ru') ? code : 'et';
+                this.lang = this.langs.some((l) => l.code === code) ? code : 'et';
                 try { localStorage.setItem('sukoda_lang', this.lang); } catch (e) { /* private mode */ }
                 document.documentElement.lang = this.lang;
                 if (this.authenticated && this.token) {
