@@ -2675,7 +2675,8 @@ module.exports = function createHaldus(deps) {
     const phone = str(b.phone, 40);
     const address = str(b.address, 500);
     const size = core.ORDER_SIZES.includes(b.size) ? b.size : 'medium';
-    const lang = core.langOf({ lang: b.lang });
+    // The desk's form sends no language: outside Estonia the family hears the desk's, in Estonia Estonian (Marko 9.12.2026)
+    const lang = core.langOf({ lang: b.lang || (core.countryOf(provider) !== 'EE' ? provider.lang : '') });
     if (!name) throw new HomeError(400, { error: 'Nimi on kohustuslik' });
     if (!core.isValidEmail(email)) throw new HomeError(400, { error: 'E-posti aadress ei ole õige' });
     if (!address) throw new HomeError(400, { error: 'Aadress on kohustuslik' });

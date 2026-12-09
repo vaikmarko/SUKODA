@@ -534,6 +534,19 @@ test('a Madrid desk\'s home lives in Madrid: 10:00 is 09:00 UTC on Christmas Eve
   assert.equal(ee.visits[0], '2026-12-31T08:00:00.000Z', '10:00 in Tallinn, as before');
 });
 
+test('a home the desk adds without a language speaks the desk\'s outside Estonia and Estonian in Estonia (Marko 9.12.2026)', async () => {
+  const add = async (desk, extra = {}) => {
+    const b = boot(desk);
+    const r = await b.call('/api/haldus/customers', { name: 'Ana', email: 'ana@example.com', address: 'Calle de Alcalá 45', sendWelcome: false, ...extra });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    return [...b.db._cols.orders.values()][0].lang;
+  };
+  assert.equal(await add({ timeZone: 'Europe/Madrid', country: 'ES', lang: 'en' }), 'en', 'a Madrid desk read in English writes to its families in English');
+  assert.equal(await add({ timeZone: 'Europe/Madrid', country: 'ES', lang: 'ru' }), 'ru');
+  assert.equal(await add({ lang: 'ru' }), 'et', 'an Estonian desk read in Russian still writes to its families in Estonian');
+  assert.equal(await add({ timeZone: 'Europe/Madrid', country: 'ES', lang: 'en' }, { lang: 'ru' }), 'ru', 'a language the form sends wins');
+});
+
 test('the household\'s link gives a home with no desk its desk\'s zone, and never moves an Estonian home that has one', async () => {
   const lone = home();
   const b = boot({ timeZone: 'America/Sao_Paulo', country: 'BR' }, { client: owner(lone), orders: { o1: lone } });
