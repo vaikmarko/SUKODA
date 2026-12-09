@@ -950,11 +950,185 @@ function estonianHolidays(year) {
 }
 
 const holidayCache = {};
-function holidayName(dateStr) {
+/**
+ * Only Estonian holidays are known yet (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2): a home in another
+ * country, or one whose country is unknown (''), gets none. A missing country is Estonia, so every home from before keeps them.
+ */
+function holidayName(dateStr, country) {
+  if (country != null && country !== 'EE') return null;
   const year = Number(String(dateStr).slice(0, 4));
   if (!year) return null;
   if (!holidayCache[year]) holidayCache[year] = estonianHolidays(year);
   return holidayCache[year][dateStr] || null;
+}
+
+// ------------------------------------------------------------
+// Time zone and country of a desk and a home (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2).
+// Nothing stored means Europe/Tallinn and EE, so every account and home from before stays exactly as it was.
+// ------------------------------------------------------------
+
+// Building an Intl formatter is the slow part and a cron formats hundreds of dates: one per zone, built on first use.
+const partsFormatters = new Map();
+function partsFormatter(zone) {
+  let f = partsFormatters.get(zone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', {
+      timeZone: zone,
+      year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: 'numeric', weekday: 'short',
+      hour12: false,
+    });
+    partsFormatters.set(zone, f);
+  }
+  return f;
+}
+
+// An IANA name only: Intl also takes an offset such as „+02:00“, which has no summer time and names no country
+const ZONE_SHAPE = /^[A-Za-z][A-Za-z0-9_+-]*(\/[A-Za-z0-9_+-]+){0,2}$/;
+/** Whether Intl knows this IANA time zone (the browser's own `resolvedOptions().timeZone`) */
+function isTimeZone(zone) {
+  if (typeof zone !== 'string' || zone.length > 64 || !ZONE_SHAPE.test(zone)) return false;
+  try { partsFormatter(zone); return true; } catch { return false; }
+}
+
+/** A zone that names a place. `UTC` and `Etc/…` say nothing about where someone lives: Firefox with fingerprinting protection and Tor report `UTC` from Tallinn */
+function isPlaceZone(zone) {
+  return isTimeZone(zone) && zone.includes('/') && !zone.startsWith('Etc/');
+}
+
+/** A moment's calendar parts in `zone`; month is 0-based and weekday 0 is Sunday, as Date has them */
+function zoneParts(date, zone = TALLINN_TIME_ZONE) {
+  const d = date instanceof Date ? date : date.toDate ? date.toDate() : new Date(date);
+  const parts = {};
+  for (const { type, value } of partsFormatter(zone).formatToParts(d)) parts[type] = value;
+  const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  return {
+    year: parseInt(parts.year),
+    month: parseInt(parts.month) - 1,
+    day: parseInt(parts.day),
+    weekday: wdMap[parts.weekday] ?? d.getDay(),
+    hour: parseInt(parts.hour === '24' ? '0' : parts.hour),
+    minute: parseInt(parts.minute),
+  };
+}
+
+function parseOffsetMinutes(offsetLabel) {
+  const match = /^GMT([+-])(\d{1,2})(?::?(\d{2}))?$/.exec(offsetLabel || '');
+  if (!match) return null;
+  const sign = match[1] === '-' ? -1 : 1;
+  return sign * ((Number(match[2]) * 60) + Number(match[3] || '0'));
+}
+
+const offsetFormatters = new Map();
+function zoneOffsetMinutes(date, zone) {
+  let f = offsetFormatters.get(zone);
+  if (!f) {
+    f = new Intl.DateTimeFormat('en-US', { timeZone: zone, timeZoneName: 'shortOffset', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    offsetFormatters.set(zone, f);
+  }
+  const parsed = parseOffsetMinutes(f.formatToParts(date).find((part) => part.type === 'timeZoneName')?.value);
+  if (parsed !== null) return parsed;
+  // „GMT“ alone (London, Lisbon in winter) carries no number: read the offset off the wall clock
+  const p = zoneParts(date, zone);
+  return Math.round((Date.UTC(p.year, p.month, p.day, p.hour, p.minute, 0) - date.getTime()) / 60000);
+}
+
+/**
+ * The ISO moment of a wall-clock date and time in `zone`. A time the clock skips in spring throws; a time it passes
+ * twice in autumn is the first of the two. The same rules as the Tallinn helper this replaces.
+ */
+function localDateTimeToIso(dateStr, timeStr, zone = TALLINN_TIME_ZONE) {
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
+  const timeMatch = /^(\d{2}):(\d{2})$/.exec(timeStr || '');
+  if (!dateMatch || !timeMatch) throw new Error('Invalid local date/time');
+  const year = Number(dateMatch[1]);
+  const month = Number(dateMatch[2]);
+  const day = Number(dateMatch[3]);
+  const hour = Number(timeMatch[1]);
+  const minute = Number(timeMatch[2]);
+  const wallClockUtcMs = Date.UTC(year, month - 1, day, hour, minute, 0);
+
+  let resolvedMs = wallClockUtcMs;
+  for (let i = 0; i < 4; i += 1) {
+    const nextMs = wallClockUtcMs - (zoneOffsetMinutes(new Date(resolvedMs), zone) * 60 * 1000);
+    if (nextMs === resolvedMs) break;
+    resolvedMs = nextMs;
+  }
+  const candidates = Array.from(new Set([resolvedMs, resolvedMs - 3600000, resolvedMs + 3600000]))
+    .filter((ms) => {
+      const p = zoneParts(new Date(ms), zone);
+      return p.year === year && p.month === month - 1 && p.day === day && p.hour === hour && p.minute === minute;
+    })
+    .sort((a, b) => a - b);
+  if (candidates.length === 0) throw new Error('Invalid local time');
+  return new Date(candidates[0]).toISOString();
+}
+
+/** YYYY-MM-DD of a moment in `zone` */
+function localDateStr(date, zone = TALLINN_TIME_ZONE) {
+  const p = zoneParts(date, zone);
+  return `${p.year}-${String(p.month + 1).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+}
+
+/** Today in `zone`, moved by `offsetDays`, as YYYY-MM-DD */
+function localTodayStr(zone = TALLINN_TIME_ZONE, offsetDays = 0, now = new Date()) {
+  const p = zoneParts(now, zone);
+  return toDateStr(addDays(new Date(Date.UTC(p.year, p.month, p.day, 12)), offsetDays));
+}
+
+/** „20261215T110000“: the wall clock of a moment for an .ics DTSTART;TZID line */
+function icsLocalTime(date, zone = TALLINN_TIME_ZONE) {
+  const p = zoneParts(date, zone);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${String(p.year).padStart(4, '0')}${pad(p.month + 1)}${pad(p.day)}T${pad(p.hour)}${pad(p.minute)}00`;
+}
+
+// The plan's markets (docs/plaanid/2026-12-09-kasv-masinatega.md). A zone outside them names no country.
+// Browsers name Kyiv either way, depending on their time zone data.
+const ZONE_COUNTRY = {
+  'Europe/Tallinn': 'EE', 'Europe/Riga': 'LV', 'Europe/Helsinki': 'FI',
+  'Europe/Madrid': 'ES', 'Atlantic/Canary': 'ES', 'Africa/Ceuta': 'ES',
+  'Europe/Lisbon': 'PT', 'Atlantic/Madeira': 'PT', 'Atlantic/Azores': 'PT',
+  'America/Sao_Paulo': 'BR', 'America/Bahia': 'BR', 'America/Fortaleza': 'BR', 'America/Recife': 'BR', 'America/Belem': 'BR',
+  'America/Maceio': 'BR', 'America/Manaus': 'BR', 'America/Cuiaba': 'BR', 'America/Campo_Grande': 'BR', 'America/Porto_Velho': 'BR',
+  'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US', 'America/Phoenix': 'US', 'America/Los_Angeles': 'US',
+  'America/Anchorage': 'US', 'Pacific/Honolulu': 'US', 'America/Detroit': 'US', 'America/Boise': 'US', 'America/Indiana/Indianapolis': 'US',
+  'Europe/Warsaw': 'PL', 'Europe/Berlin': 'DE', 'Europe/Kyiv': 'UA', 'Europe/Kiev': 'UA', 'Europe/London': 'GB',
+};
+function countryOfZone(zone) {
+  return ZONE_COUNTRY[zone] || '';
+}
+
+/** The time zone of a desk or a home: its own when it has a valid one, else Europe/Tallinn */
+function zoneOf(x) {
+  return x && isTimeZone(x.timeZone) ? x.timeZone : TALLINN_TIME_ZONE;
+}
+
+/** A stored country wins, '' included; nothing stored at all is Estonia; a zone alone names the country it is in */
+function countryOf(x) {
+  if (x && typeof x.country === 'string' && /^([A-Z]{2})?$/.test(x.country)) return x.country;
+  if (!x || !x.timeZone) return 'EE';
+  return countryOfZone(x.timeZone);
+}
+
+/**
+ * The home's own zone, never its desk's: mail, the resident app and the night jobs must all count the same day.
+ * A desk shows its homes in its own zone, which is the home's zone whenever the desk brought the home.
+ */
+const homeZone = (order) => zoneOf(order);
+const homeCountry = (order) => countryOf(order);
+
+/**
+ * Zone and country a home takes from a desk: only a home that has none yet and no desk in any role, from a desk that has
+ * a zone. An Estonian home from before (no fields) is never moved to another zone by a desk from abroad joining it.
+ * Evaluate it on the home as it was before this desk is tied.
+ */
+function homeZonePatch(order, provider) {
+  const o = order || {};
+  if (o.timeZone) return {};
+  if (Object.values(SERVICE_CATEGORIES).some((def) => o[def.orderField])) return {};
+  if (!provider || !isTimeZone(provider.timeZone)) return {};
+  return { timeZone: provider.timeZone, country: countryOf(provider) };
 }
 
 const LIVE_VISIT = new Set(['scheduled', 'confirmed']);
@@ -1456,10 +1630,11 @@ function parseEuroCents(value) {
   return Math.round(n * 100);
 }
 
-function tallinnMonthKey(iso) {
+/** YYYY-MM of a moment in the desk's time zone */
+function monthKey(iso, zone = TALLINN_TIME_ZONE) {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Tallinn', year: 'numeric', month: '2-digit' }).format(d).slice(0, 7);
+  return new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit' }).format(d).slice(0, 7);
 }
 
 function shiftMonthKey(month, delta) {
@@ -1480,7 +1655,7 @@ function invoiceSummary(rows, options) {
   for (const row of rows || []) {
     if (!row || row.status !== 'completed') continue;
     if (Number(row.paymentCents) > 0) continue;
-    const month = tallinnMonthKey(row.scheduledAt);
+    const month = monthKey(row.scheduledAt, options?.zone);
     if (!month) continue;
     if (months && !months.includes(month)) continue;
     const cents = parseEuroCents(row.price);
@@ -1549,13 +1724,13 @@ function weekdayOfDateStr(dateStr) {
  * cleaner confirming. Same rules as a manual confirm: working day, hours,
  * notice, not away, not a public holiday.
  */
-function canAutoPlaceVisit({ preferredDate, timeWindow, todayStr, availability, awayPeriods }) {
+function canAutoPlaceVisit({ preferredDate, timeWindow, todayStr, availability, awayPeriods, country }) {
   if (!preferredDate || !windowStartTime(timeWindow)) return false;
   const avail = sanitizeAvailability(availability || {});
   const weekday = weekdayOfDateStr(preferredDate);
   if (!weekday || !avail.days.includes(weekday)) return false;
   if (isDateAway(awayPeriods, preferredDate)) return false;
-  if (holidayName(preferredDate)) return false;
+  if (holidayName(preferredDate, country)) return false;
   const earliest = earliestBookableDate(todayStr, avail.leadDays);
   if (earliest && preferredDate < earliest) return false;
   const start = windowStartTime(timeWindow);
@@ -2239,7 +2414,7 @@ module.exports = {
   splitVisitPayment,
   earnedCents,
   parseEuroCents,
-  tallinnMonthKey,
+  monthKey,
   shiftMonthKey,
   invoiceSummary,
   RESIDENT_RHYTHMS,
@@ -2340,6 +2515,19 @@ module.exports = {
   nthWeekdayOfMonth,
   estonianHolidays,
   holidayName,
+  isTimeZone,
+  isPlaceZone,
+  zoneParts,
+  localDateTimeToIso,
+  localDateStr,
+  localTodayStr,
+  icsLocalTime,
+  countryOfZone,
+  zoneOf,
+  countryOf,
+  homeZone,
+  homeCountry,
+  homeZonePatch,
   morningRecipients,
   ORDER_SIZES,
   SIZE_DEFAULT_DURATION,

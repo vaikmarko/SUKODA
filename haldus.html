@@ -2007,6 +2007,8 @@
                     if (res.status === 401) { this.logout(); return; }
                     if (!res.ok) throw new Error('load failed');
                     const d = await res.json();
+                    // The desk's days and clocks are in its own zone; init counted today before the zone was known
+                    if (T().useZone(d.provider.timeZone)) { this.todayStr = T().getDateString(); this.calMonth = this.todayStr.slice(0, 7); }
                     this.provider = d.provider; this.customers = d.customers; this.bookings = d.bookings; this.requests = d.requests; this.invoice = d.invoice || { months: [] }; this.catalogue = d.catalogue; this.maintenanceCatalogue = d.maintenanceCatalogue || []; this.maintenanceIntervals = d.maintenanceIntervals || this.maintenanceIntervals;
                     if (d.billing) this.billing = d.billing;
                     this.colleagueUrl = d.colleagueUrl || '';
@@ -2061,7 +2063,9 @@
                 this.loginSending = true; this.loginError = '';
                 try {
                     const email = this.signupForm.email.trim().toLowerCase();
-                    const res = await fetch('/api/haldus/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...this.signupForm, email, lang: this.lang }) });
+                    // The browser's time zone: a new desk shows its days and clocks in it, and so do the homes it adds
+                    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+                    const res = await fetch('/api/haldus/signup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...this.signupForm, email, lang: this.lang, timeZone }) });
                     const r = await res.json().catch(() => ({}));
                     if (res.ok) {
                         this.loginEmail = email;
@@ -2281,7 +2285,7 @@
                 if (this.lang !== 'et') { const iso = v.length === 10 ? v + 'T12:00:00' : v; return T().formatDate(iso, this.deskLocale(), { weekday: 'long', day: 'numeric', month: 'long' }); }
                 const [y, m, d] = (v.length === 10 ? v : this.dateOf(v)).split('-').map(Number); const dow = new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay(); return `${WEEKDAYS[dow]}, ${d}. ${MONTHS[m - 1].toLowerCase()}`;
             },
-            holidayName(dateStr) { if (!dateStr || dateStr.length < 10) return null; return holidays(Number(dateStr.slice(0, 4)))[dateStr] || null; },
+            holidayName(dateStr) { if (!dateStr || dateStr.length < 10) return null; if (this.provider && this.provider.country != null && this.provider.country !== 'EE') return null; return holidays(Number(dateStr.slice(0, 4)))[dateStr] || null; },
             sizeLabel(s) { const key = { small: 'sizeSmall', medium: 'sizeMed', large: 'sizeLarge' }[s]; return key ? this.t(key) : (s || ''); },
             scheduleLabel(s) {
                 if (!s || s.active === false) return this.t('noSchedule');

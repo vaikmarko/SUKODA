@@ -335,6 +335,165 @@ test('Estonian holidays 2026 include fixed and moving days', () => {
   assert.equal(core.holidayName('2026-09-22'), null);
 });
 
+// ------------------------------------------------------------
+// Time zone and country (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2)
+// ------------------------------------------------------------
+
+test('a 10:00 visit in Madrid is the right moment in winter and summer, and the .ics names it in Tallinn time', () => {
+  assert.equal(core.localDateTimeToIso('2026-12-15', '10:00', 'Europe/Madrid'), '2026-12-15T09:00:00.000Z');
+  assert.equal(core.localDateTimeToIso('2026-07-15', '10:00', 'Europe/Madrid'), '2026-07-15T08:00:00.000Z');
+  // The calendar file keeps its Tallinn VTIMEZONE: 11:00 in Tallinn is 10:00 in Madrid, so the phone shows 10:00 there
+  const at = new Date(core.localDateTimeToIso('2026-12-15', '10:00', 'Europe/Madrid'));
+  assert.equal(`DTSTART;TZID=Europe/Tallinn:${core.icsLocalTime(at)}`, 'DTSTART;TZID=Europe/Tallinn:20261215T110000');
+  assert.equal(core.icsLocalTime(at, 'Europe/Madrid'), '20261215T100000');
+  const index = require('node:fs').readFileSync(require('node:path').join(__dirname, '../index.js'), 'utf8');
+  assert.match(index, /const fmtLocalICS = \(d\) => haldusCore\.icsLocalTime\(d\);/);
+  assert.match(index, /`DTSTART;TZID=\$\{TALLINN_TIME_ZONE\}:\$\{fmtLocalICS\(startDate\)\}`/);
+});
+
+test('today turns at the local midnight in São Paulo and New York, not at Tallinn\'s', () => {
+  const day = (iso, zone) => core.localTodayStr(zone, 0, new Date(iso));
+  assert.equal(day('2026-12-15T02:59:00Z', 'America/Sao_Paulo'), '2026-12-14');
+  assert.equal(day('2026-12-15T03:00:00Z', 'America/Sao_Paulo'), '2026-12-15');
+  assert.equal(day('2026-12-15T04:59:00Z', 'America/New_York'), '2026-12-14');
+  assert.equal(day('2026-12-15T05:00:00Z', 'America/New_York'), '2026-12-15');
+  assert.equal(day('2026-12-14T22:00:00Z', 'Europe/Tallinn'), '2026-12-15', 'Tallinn is already the next day');
+  assert.equal(day('2026-12-14T22:00:00Z'), '2026-12-15', 'no zone is Tallinn');
+  assert.equal(core.localTodayStr('America/New_York', 1, new Date('2026-12-31T12:00:00Z')), '2027-01-01');
+  assert.equal(core.localDateStr(new Date('2026-12-15T02:00:00Z'), 'America/Sao_Paulo'), '2026-12-14');
+  // New York's clock skips 02:00–03:00 on 8.03 and passes 01:00–02:00 twice on 1.11: the same answers as Tallinn's switch days
+  assert.throws(() => core.localDateTimeToIso('2026-03-08', '02:30', 'America/New_York'));
+  assert.throws(() => core.localDateTimeToIso('2026-03-29', '03:30'));
+  assert.equal(core.localDateTimeToIso('2026-11-01', '01:30', 'America/New_York'), '2026-11-01T05:30:00.000Z', 'the first of the two');
+  assert.equal(core.localDateTimeToIso('2026-10-25', '03:30'), '2026-10-25T00:30:00.000Z', 'the first of the two');
+  assert.equal(core.localDateTimeToIso('2026-03-08', '03:00', 'America/New_York'), '2026-03-08T07:00:00.000Z');
+});
+
+test('Tallinn answers stay exactly as the old helpers gave them, every day and every half hour of 2026', () => {
+  const old = require('./fixtures/old-tallinn-time.js');
+  // Exact on the two switch days, where a clock is skipped or passed twice and the rule decides
+  for (const ds of ['2026-03-29', '2026-10-25']) {
+    for (let m = 0; m < 1440; m += 30) {
+      const ts = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      const run = (f) => { try { return f(ds, ts); } catch { return 'throws'; } };
+      assert.equal(run(core.localDateTimeToIso), run(old.tallinnLocalDateTimeToISOString), `${ds} ${ts}`);
+    }
+  }
+  // Every other clock exists once, so the one right moment is the one whose old Tallinn parts read that clock.
+  // (The old helper builds its formatters on every call: running it 17 520 times takes seconds, its parts do not.)
+  for (let day = 0; day < 365; day += 1) {
+    const ds = new Date(Date.UTC(2026, 0, 1 + day, 12)).toISOString().slice(0, 10);
+    for (let m = 0; m < 1440; m += 30) {
+      const ts = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      const at = new Date(Date.UTC(2026, 0, 1 + day, 0, m));
+      assert.deepEqual(core.zoneParts(at), old.tallinnParts(at), at.toISOString());
+      if (ds === '2026-03-29' || ds === '2026-10-25') continue;
+      const p = old.tallinnParts(new Date(core.localDateTimeToIso(ds, ts)));
+      assert.equal(`${p.year}-${String(p.month + 1).padStart(2, '0')}-${String(p.day).padStart(2, '0')} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`, `${ds} ${ts}`);
+    }
+  }
+  assert.equal(core.monthKey('2026-11-30T22:30:00Z'), '2026-12', 'Tallinn month by default');
+  assert.equal(core.monthKey('2026-11-30T22:30:00Z', 'Europe/Madrid'), '2026-11');
+});
+
+test('an Estonian holiday is skipped only in an Estonian home', () => {
+  const ee = {};
+  const es = { timeZone: 'Europe/Madrid', country: 'ES' };
+  assert.equal(core.holidayName('2026-12-24', core.homeCountry(ee)), 'Jõululaupäev', 'a home from before is Estonian');
+  assert.equal(core.holidayName('2026-12-24', 'EE'), 'Jõululaupäev');
+  assert.equal(core.holidayName('2026-12-24', core.homeCountry(es)), null);
+  assert.equal(core.holidayName('2026-12-24', ''), null, 'a country we do not know has no holidays we know');
+  const base = { preferredDate: '2026-12-24', timeWindow: 'morning', todayStr: '2026-12-01', availability: { days: [1, 2, 3, 4, 5], hours: { start: '08:00', end: '18:00' }, leadDays: 0 }, awayPeriods: [] };
+  assert.equal(core.canAutoPlaceVisit(base), false, 'Estonia when no country is given');
+  assert.equal(core.canAutoPlaceVisit({ ...base, country: 'EE' }), false);
+  assert.equal(core.canAutoPlaceVisit({ ...base, country: 'ES' }), true);
+});
+
+test('a time zone is an IANA name Intl knows, and a country follows the stored field, else the zone, else Estonia', () => {
+  assert.equal(core.isTimeZone('Europe/Madrid'), true);
+  assert.equal(core.isTimeZone('America/Argentina/Buenos_Aires'), true);
+  for (const z of ['Mars/Base', '', '+02:00', null, undefined, 42, 'Europe/Madrid; drop']) assert.equal(core.isTimeZone(z), false, String(z));
+  // Signup keeps only a zone that names a place: a browser hiding its zone says UTC
+  assert.equal(core.isTimeZone('UTC'), true);
+  for (const z of ['UTC', 'Etc/UTC', 'Etc/GMT-2', 'GMT', 'Mars/Base']) assert.equal(core.isPlaceZone(z), false, z);
+  for (const z of ['Europe/Tallinn', 'America/Sao_Paulo', 'Asia/Tokyo']) assert.equal(core.isPlaceZone(z), true, z);
+  assert.equal(core.countryOfZone('Europe/Madrid'), 'ES');
+  assert.equal(core.countryOfZone('Europe/Kiev'), 'UA');
+  assert.equal(core.countryOfZone('Asia/Tokyo'), '');
+  assert.equal(core.countryOf({}), 'EE', 'nothing stored is Estonia');
+  assert.equal(core.countryOf(null), 'EE');
+  assert.equal(core.countryOf({ country: '' }), '', 'a stored empty country stays empty');
+  assert.equal(core.countryOf({ timeZone: 'Europe/Madrid' }), 'ES');
+  assert.equal(core.countryOf({ timeZone: 'Asia/Tokyo' }), '');
+  assert.equal(core.countryOf({ timeZone: 'Europe/Madrid', country: 'PT' }), 'PT', 'the stored country wins');
+  assert.equal(core.homeZone({}), 'Europe/Tallinn');
+  assert.equal(core.homeZone({ timeZone: 'America/Sao_Paulo' }), 'America/Sao_Paulo');
+  assert.equal(core.homeZone({ timeZone: 'Mars/Base' }), 'Europe/Tallinn');
+  assert.equal(core.zoneOf({ timeZone: 'Europe/Madrid' }), 'Europe/Madrid');
+});
+
+test('a home takes its zone from the desk that brings it, and an Estonian home never moves to another zone', () => {
+  const madrid = { id: 'm1', timeZone: 'Europe/Madrid', country: 'ES' };
+  assert.deepEqual(core.homeZonePatch({}, madrid), { timeZone: 'Europe/Madrid', country: 'ES' }, 'a new home');
+  assert.deepEqual(core.homeZonePatch({ providerId: null, status: 'paid' }, madrid), { timeZone: 'Europe/Madrid', country: 'ES' }, 'a home with no desk yet');
+  assert.deepEqual(core.homeZonePatch({ providerId: 'ee1' }, { ...madrid, services: ['handyman'] }), {}, 'an Estonian home with its cleaner gets nothing from a handyman in Madrid');
+  assert.deepEqual(core.homeZonePatch({ petcareId: 'ee2' }, madrid), {}, 'a desk in any role counts');
+  assert.deepEqual(core.homeZonePatch({ timeZone: 'Europe/Lisbon' }, madrid), {}, 'a zone already stored is never written over');
+  assert.deepEqual(core.homeZonePatch({}, { id: 'ee3' }), {}, 'a desk from before has no zone to give');
+  assert.deepEqual(core.homeZonePatch({}, { id: 'x', timeZone: 'Mars/Base' }), {});
+  assert.deepEqual(core.homeZonePatch({}, { id: 'tk', timeZone: 'Asia/Tokyo' }), { timeZone: 'Asia/Tokyo', country: '' });
+});
+
+test('every place haldus.js ties a desk to a home also hands the home its zone', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const src = fs.readFileSync(path.join(__dirname, '../haldus.js'), 'utf8');
+  // The object literal a write sits in, by counting braces outwards from it
+  const literalAround = (at) => {
+    let open = at; let depth = 0;
+    for (; open > 0; open -= 1) { if (src[open] === '}') depth += 1; if (src[open] === '{') { if (depth === 0) break; depth -= 1; } }
+    let close = at; depth = 0;
+    for (; close < src.length; close += 1) { if (src[close] === '{') depth += 1; if (src[close] === '}') { if (depth === 0) break; depth -= 1; } }
+    return src.slice(open, close + 1);
+  };
+  const writes = [...src.matchAll(/\[(?:catDef\.)?(?:orderField|field)\]: (?:provider \? )?provider(?:\.id|Id)\b|providerId: role === 'cleaning' \? provider\.id/g)];
+  assert.ok(writes.length >= 7, `the guard finds the writes (${writes.length})`);
+  for (const w of writes) {
+    const line = src.slice(0, w.index).split('\n').length;
+    assert.match(literalAround(w.index), /\.\.\.(?:zonePatch|core\.homeZonePatch\()/, `haldus.js:${line} ties a desk to a home without homeZonePatch`);
+  }
+  // …and each patch is taken from the home as it was before the tie
+  for (const m of src.matchAll(/core\.homeZonePatch\(([^,]+),/g)) assert.doesNotMatch(m[1], /updated|merged/, m[0]);
+});
+
+test('haldus.js makes a day or a moment without a zone no more often than it did at lõik 2 (the count may only fall)', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
+  // Calls with fewer arguments than the zone's place; the declarations themselves are skipped
+  const zoneless = (name, zoneArg) => {
+    const lines = [];
+    for (const m of src.matchAll(new RegExp(`(?<![\\w.])${name}\\(`, 'g'))) {
+      const lineStart = src.lastIndexOf('\n', m.index) + 1;
+      if (/^\s*(async\s+)?function\s/.test(src.slice(lineStart, m.index))) continue;
+      let depth = 0; let args = 1; let j = m.index + name.length;
+      for (; j < src.length; j += 1) {
+        const c = src[j];
+        if ('([{'.includes(c)) depth += 1;
+        else if (')]}'.includes(c)) { depth -= 1; if (depth === 0) break; } else if (c === ',' && depth === 1) args += 1;
+      }
+      if (src.slice(m.index + name.length + 1, j).trim() === '') args = 0;
+      if (args < zoneArg) lines.push(src.slice(0, m.index).split('\n').length);
+    }
+    return lines;
+  };
+  // What is left: the morning push and the flower orders (crons, lõik 3) and plain dates (terms, gifts,
+  // maintenance, a wished day at noon UTC), which are the same calendar day in every zone of the plan
+  const ceiling = { tallinnLocalDateTimeToISOString: [3, 2], todayTallinnStr: [2, 10], tallinnDateStr: [2, 2], formatTime: [2, 0], formatWhen: [3, 11] };
+  for (const [name, [zoneArg, most]] of Object.entries(ceiling)) {
+    const lines = zoneless(name, zoneArg);
+    assert.ok(lines.length <= most, `${name} without a zone at haldus.js:${lines.join(', ')} — pass core.homeZone(order) or core.zoneOf(provider)`);
+  }
+});
+
 test('morning push is one line per provider, counting homes, with no access note', () => {
   const today = '2026-09-24';
   const visits = [
@@ -384,7 +543,9 @@ test('07:00 cron reads only visits that can still block a date and does not make
     return src.slice(a, b);
   };
   const sync = cut('async function syncSchedule', 'async function rescheduleVisit');
-  assert.match(sync, /tallinnLocalDateTimeToISOString\(core\.scheduleReadFrom\(from, SCHEDULE_HORIZON_DAYS\), '00:00'\)/, 'Tallinn midnight, not UTC');
+  // The home's own midnight, not UTC (Tallinn for every home without a zone)
+  assert.match(sync, /const zone = core\.homeZone\(order\);/);
+  assert.match(sync, /tallinnLocalDateTimeToISOString\(core\.scheduleReadFrom\(from, SCHEDULE_HORIZON_DAYS\), '00:00', zone\)/, 'the home\'s midnight, not UTC');
   assert.match(sync, /\.where\('orderId', '==', orderId\)\s*\.where\('scheduledAt', '>=',/);
   assert.doesNotMatch(sync, /\.where\('orderId', '==', orderId\)\.get\(\)/, 'the whole history of the home');
   assert.doesNotMatch(sync, /'scheduledAt', '<=?'/, 'a visit moved past the window still holds its date');

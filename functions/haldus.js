@@ -31,7 +31,6 @@ module.exports = function createHaldus(deps) {
     formatDate,
     formatTime,
     tallinnLocalDateTimeToISOString,
-    tallinnParts,
     escapeHtml,
     calService,
     NOTIFICATION_EMAIL,
@@ -84,15 +83,13 @@ module.exports = function createHaldus(deps) {
     return Number.isNaN(d.getTime()) ? null : d;
   }
 
-  function todayTallinnStr(offsetDays = 0) {
-    const p = tallinnParts(new Date());
-    const d = new Date(Date.UTC(p.year, p.month, p.day, 12));
-    return core.toDateStr(core.addDays(d, offsetDays));
+  // `zone`: the home's (core.homeZone) or the desk's (core.zoneOf); without one these are Tallinn, as before
+  function todayTallinnStr(offsetDays = 0, zone) {
+    return core.localTodayStr(zone, offsetDays);
   }
 
-  function tallinnDateStr(date) {
-    const p = tallinnParts(date);
-    return `${p.year}-${String(p.month + 1).padStart(2, '0')}-${String(p.day).padStart(2, '0')}`;
+  function tallinnDateStr(date, zone) {
+    return core.localDateStr(date, zone);
   }
 
   function str(v, max) {
@@ -491,14 +488,14 @@ module.exports = function createHaldus(deps) {
     return out;
   }
 
-  /** Estonian and English dates stay on the shared formatter. Russian uses the same Tallinn calendar. */
+  /** Estonian and English dates stay on the shared formatter. Russian uses the same calendar. `zone`: the home's, else Tallinn. */
   const dateInEtEn = formatDate;
-  function formatWhen(date, lang) {
-    if (lang !== 'ru') return dateInEtEn(date, lang);
+  function formatWhen(date, lang, zone) {
+    if (lang !== 'ru') return dateInEtEn(date, lang, zone);
     const d = date instanceof Date ? date : (date && typeof date.toDate === 'function' ? date.toDate() : null);
-    if (!d || Number.isNaN(d.getTime())) return dateInEtEn(date, 'et');
+    if (!d || Number.isNaN(d.getTime())) return dateInEtEn(date, 'et', zone);
     const s = new Intl.DateTimeFormat('ru-RU', {
-      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Tallinn',
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: zone || core.TALLINN_TIME_ZONE,
     }).format(d);
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
@@ -530,14 +527,14 @@ module.exports = function createHaldus(deps) {
 
   const { H2, P, LABEL, ROW } = ui;
 
-  function timeBox({ label, start, end, address, lang, extraRows = '' }) {
+  function timeBox({ label, start, end, address, lang, zone, extraRows = '' }) {
     const tt = t(lang);
     const dur = start && end ? Math.round((end.getTime() - start.getTime()) / 60000) : null;
     // The same card as the next visit on the resident's Kodu: the clock first, then the day.
     return ui.CARD(`
         ${LABEL(label)}
-        <p style="margin:0;color:${ui.C.black};font-family:${ui.SERIF};font-size:56px;line-height:1;">${escapeHtml(formatTime(start))}</p>
-        <p style="margin:8px 0 0 0;color:${ui.C.black};font-family:${ui.SANS};font-size:18px;line-height:1.4;">${escapeHtml(formatWhen(start, lang))}${dur ? ` <span style="color:${ui.C.muted};">· ${dur} ${tt.minutes}</span>` : ''}</p>
+        <p style="margin:0;color:${ui.C.black};font-family:${ui.SERIF};font-size:56px;line-height:1;">${escapeHtml(formatTime(start, zone))}</p>
+        <p style="margin:8px 0 0 0;color:${ui.C.black};font-family:${ui.SANS};font-size:18px;line-height:1.4;">${escapeHtml(formatWhen(start, lang, zone))}${dur ? ` <span style="color:${ui.C.muted};">· ${dur} ${tt.minutes}</span>` : ''}</p>
         ${address ? ROW(tt.address, escapeHtml(address)) : ''}
         ${extraRows}`, 'margin-bottom:28px;');
   }
@@ -600,6 +597,7 @@ module.exports = function createHaldus(deps) {
     const brand = brandOf(order);
     const start = toDate(booking.scheduledAt);
     const end = toDate(booking.endTime) || new Date(start.getTime() + 2 * 3600000);
+    const zone = core.homeZone(order);
     const name = firstName(primaryName(order));
     const category = visitCategory(booking, provider);
     const svc = booking.serviceId ? core.serviceName(booking.serviceId, lang) : '';
@@ -618,7 +616,7 @@ module.exports = function createHaldus(deps) {
       heading = tt.confirmedTitle;
       intro = svc ? tt.confirmedServiceIntro(providerName, svc) : tt.confirmedIntro(providerName);
       note = tt.confirmedNote;
-      body = timeBox({ label: tt.time, start, end, address: booking.address, lang, extraRows })
+      body = timeBox({ label: tt.time, start, end, address: booking.address, lang, zone, extraRows })
         + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
     } else if (kind === 'rescheduled') {
       subject = tt.subjRescheduled;
@@ -626,21 +624,21 @@ module.exports = function createHaldus(deps) {
       intro = tt.rescheduledIntro(providerName);
       note = tt.rescheduledNote;
       const old = toDate(oldStart);
-      body = (old ? `<p style="margin:0 0 6px 0;color:#5F5A54;font-size:13px;">${tt.oldTime}: <s>${escapeHtml(formatWhen(old, lang))}, ${escapeHtml(formatTime(old))}</s></p>` : '')
-        + timeBox({ label: tt.newTime, start, end, address: booking.address, lang, extraRows })
+      body = (old ? `<p style="margin:0 0 6px 0;color:#5F5A54;font-size:13px;">${tt.oldTime}: <s>${escapeHtml(formatWhen(old, lang, zone))}, ${escapeHtml(formatTime(old, zone))}</s></p>` : '')
+        + timeBox({ label: tt.newTime, start, end, address: booking.address, lang, zone, extraRows })
         + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
     } else if (kind === 'cancelled') {
       subject = tt.subjCancelled;
       heading = tt.cancelledTitle;
       intro = tt.cancelledIntro(providerName);
       note = tt.cancelledNote;
-      body = timeBox({ label: tt.droppedTime, start, end, address: booking.address, lang, extraRows: reason ? ROW(tt.reason, escapeHtml(reason)) : '' });
+      body = timeBox({ label: tt.droppedTime, start, end, address: booking.address, lang, zone, extraRows: reason ? ROW(tt.reason, escapeHtml(reason)) : '' });
     } else { // reminder — subject and title follow the kind of visit, not the cleaning default
       if (category === 'cleaning') { subject = tt.subjReminder; heading = tt.reminderTitle; }
       else if (category === 'warranty') { subject = tt.subjReminderWarranty; heading = tt.reminderTitleWarranty; }
       else { subject = tt.subjReminderOther(providerName); heading = tt.reminderTitleOther(providerName); }
-      intro = tt.reminderIntro(providerName, formatTime(start));
-      body = timeBox({ label: tt.time, start, end, address: booking.address, lang, extraRows })
+      intro = tt.reminderIntro(providerName, formatTime(start, zone));
+      body = timeBox({ label: tt.time, start, end, address: booking.address, lang, zone, extraRows })
         + P(tt.reminderAccess)
         + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
     }
@@ -660,6 +658,7 @@ module.exports = function createHaldus(deps) {
     const tt = t(lang);
     providerName = faceOf(order, providerName);
     const name = firstName(primaryName(order));
+    const zone = core.homeZone(order);
     const rows = bookings.map((b) => {
       const start = toDate(b.scheduledAt);
       const end = toDate(b.endTime) || new Date(start.getTime() + 2 * 3600000);
@@ -668,7 +667,7 @@ module.exports = function createHaldus(deps) {
       const ics = new URLSearchParams({ title: tt.calTitle, start: start.toISOString(), end: end.toISOString(), location: b.address || '' });
       const link = 'color:#141312;text-decoration:none;border-bottom:1px solid #D1C9BF;font-size:12px;margin-left:10px;';
       return `<tr>
-        <td style="padding:14px 0;border-bottom:1px solid #E6E0D8;color:#141312;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;font-size:17px;font-weight: 400;">${escapeHtml(formatWhen(start, lang))}<span style="color:#5F5A54;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:15px;"> · ${tt.at} ${escapeHtml(formatTime(start))}</span></td>
+        <td style="padding:14px 0;border-bottom:1px solid #E6E0D8;color:#141312;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;font-size:17px;font-weight: 400;">${escapeHtml(formatWhen(start, lang, zone))}<span style="color:#5F5A54;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:15px;"> · ${tt.at} ${escapeHtml(formatTime(start, zone))}</span></td>
         <td style="padding:14px 0;border-bottom:1px solid #E6E0D8;text-align:right;white-space:nowrap;"><a href="https://calendar.google.com/calendar/render?${g}" style="${link}">Google</a><a href="${SITE}/api/calendar?${ics}" style="${link}">Apple / Outlook</a></td>
       </tr>`;
     }).join('');
@@ -719,7 +718,7 @@ module.exports = function createHaldus(deps) {
     const name = firstName(primaryName(order));
     const rows = (cancelled || []).map((b) => {
       const s = toDate(b.scheduledAt);
-      return `<p style="margin:8px 0 0 0;color:#5F5A54;font-size:15px;text-decoration:line-through;">${escapeHtml(formatWhen(s, lang))} · ${tt.at} ${escapeHtml(formatTime(s))}</p>`;
+      return `<p style="margin:8px 0 0 0;color:#5F5A54;font-size:15px;text-decoration:line-through;">${escapeHtml(formatWhen(s, lang, core.homeZone(order)))} · ${tt.at} ${escapeHtml(formatTime(s, core.homeZone(order)))}</p>`;
     }).join('');
     const html = wrap(
       H2(tt.awayTitle) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(tt.awayIntro(providerName, by))}`)
@@ -740,7 +739,7 @@ module.exports = function createHaldus(deps) {
     const who = primaryName(order) || 'Klient';
     const rows = (cancelled || []).map((b) => {
       const s = toDate(b.scheduledAt);
-      return `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;">${escapeHtml(formatWhen(s, 'et'))} · kell ${escapeHtml(formatTime(s))}</li>`;
+      return `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;">${escapeHtml(formatWhen(s, 'et', core.homeZone(order)))} · kell ${escapeHtml(formatTime(s, core.homeZone(order)))}</li>`;
     }).join('');
     if (removed) {
       return {
@@ -793,7 +792,7 @@ module.exports = function createHaldus(deps) {
       + `<div style="background:#FFFFFF;padding:28px;margin-bottom:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
           ${LABEL(kindLabel)}
           <p style="margin:0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(svc)}</p>
-          ${target ? ROW(isReschedule ? tt.droppedTime : tt.oldTime, `${escapeHtml(formatWhen(target, lang))}, ${escapeHtml(formatTime(target))}`) : ''}
+          ${target ? ROW(isReschedule ? tt.droppedTime : tt.oldTime, `${escapeHtml(formatWhen(target, lang, core.homeZone(order)))}, ${escapeHtml(formatTime(target, core.homeZone(order)))}`) : ''}
           ${kind !== 'question' ? ROW(tt.preferredDate, escapeHtml(when)) : ''}
           ${kind !== 'question' && core.requestedTimeLabel(request.preferredTime, request.timeWindow, lang) ? ROW(tt.preferredTime, escapeHtml(core.requestedTimeLabel(request.preferredTime, request.timeWindow, lang))) : ''}
           ${request.note ? ROW(noteLabel, escapeHtml(request.note)) : ''}
@@ -908,23 +907,23 @@ module.exports = function createHaldus(deps) {
    * items: [{ order, booking, wish }]
    */
   function cleanerFlowersReminderEmail({ items }) {
-    const today = todayTallinnStr(0);
-    const dayWord = (start) => {
-      const days = Math.round((core.parseDateStr(tallinnDateStr(start)) - core.parseDateStr(today)) / 86400000);
-      return days === 0 ? 'täna' : days === 1 ? 'homme' : days === 2 ? 'ülehomme' : formatWhen(start, 'et');
+    const dayWord = (start, zone) => {
+      const days = Math.round((core.parseDateStr(tallinnDateStr(start, zone)) - core.parseDateStr(todayTallinnStr(0, zone))) / 86400000);
+      return days === 0 ? 'täna' : days === 1 ? 'homme' : days === 2 ? 'ülehomme' : formatWhen(start, 'et', zone);
     };
     const body = items.map(({ order, booking, wish }) => {
       const start = toDate(booking.scheduledAt);
+      const zone = core.homeZone(order);
       return `<div style="background:#FFFFFF;padding:20px 24px;margin-bottom:14px;border: 1px solid #E6E0D8;border-radius: 20px;">
         ${LABEL(escapeHtml(primaryName(order) || primaryEmail(order)))}
-        ${ROW('Visiit', `${escapeHtml(formatWhen(start, 'et'))}, ${escapeHtml(formatTime(start))}`)}
+        ${ROW('Visiit', `${escapeHtml(formatWhen(start, 'et', zone))}, ${escapeHtml(formatTime(start, zone))}`)}
         ${ROW('Lilled', escapeHtml(wish || 'Hooajaline kimp'))}
         ${booking.price ? ROW('Summa', escapeHtml(booking.price)) : ''}
         ${ROW('Aadress', escapeHtml(primaryAddress(order) || '-'))}
       </div>`;
     }).join('');
     const first = items[0];
-    const when = dayWord(toDate(first.booking.scheduledAt));
+    const when = dayWord(toDate(first.booking.scheduledAt), core.homeZone(first.order));
     const title = items.length > 1 ? `Osta ${items.length} kimpu` : 'Osta kimp';
     const intro = items.length > 1
       ? `Kliendid soovivad lilli. Osta kimbud ja võta kaasa. Summa lisandub kuu kokkuvõttesse, kui märgid visiidi tehtuks.`
@@ -1031,7 +1030,7 @@ module.exports = function createHaldus(deps) {
         `<div style="background:#FFFFFF;padding:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
           ${LABEL(isReschedule ? 'Visiit' : kind === 'question' ? 'Teema' : 'Teenus')}
           <p style="margin:0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(svc)}</p>
-          ${target ? ROW(isReschedule ? 'Jääb ära' : 'Praegune aeg', `${escapeHtml(formatWhen(target, 'et'))}, ${escapeHtml(formatTime(target))}`) : ''}
+          ${target ? ROW(isReschedule ? 'Jääb ära' : 'Praegune aeg', `${escapeHtml(formatWhen(target, 'et', core.homeZone(order)))}, ${escapeHtml(formatTime(target, core.homeZone(order)))}`) : ''}
           ${kind !== 'question' ? ROW('Soovitud päev', escapeHtml(when)) : ''}
           ${kind !== 'question' && core.requestedTimeLabel(request.preferredTime, request.timeWindow, 'et') ? ROW('Soovitud aeg', escapeHtml(core.requestedTimeLabel(request.preferredTime, request.timeWindow, 'et'))) : ''}
           ${request.urgent ? ROW('Kiirus', 'Kiire — segab igapäevaelu') : ''}
@@ -1280,14 +1279,17 @@ module.exports = function createHaldus(deps) {
     if (!schedule || schedule.active === false) return { created: [], skipped: [] };
     if (order.status !== 'paid' || order.pausedAt) return { created: [], skipped: [] };
 
-    const from = todayTallinnStr(1);
-    const to = todayTallinnStr(SCHEDULE_HORIZON_DAYS);
+    // The home's own calendar: its midnight, its clock and its country's holidays
+    const zone = core.homeZone(order);
+    const country = core.homeCountry(order);
+    const from = todayTallinnStr(1, zone);
+    const to = todayTallinnStr(SCHEDULE_HORIZON_DAYS, zone);
     const occurrences = core.generateOccurrences(schedule, from, to);
     if (occurrences.length === 0) return { created: [], skipped: [] };
 
     // Only visits that can still block a date in from..to; the home's older history cannot (core.scheduleReadFrom).
     // No upper bound: a visit moved past `to` still holds the date it was generated for.
-    const readFrom = new Date(tallinnLocalDateTimeToISOString(core.scheduleReadFrom(from, SCHEDULE_HORIZON_DAYS), '00:00'));
+    const readFrom = new Date(tallinnLocalDateTimeToISOString(core.scheduleReadFrom(from, SCHEDULE_HORIZON_DAYS), '00:00', zone));
     const existingSnap = await db.collection('bookings')
       .where('orderId', '==', orderId)
       .where('scheduledAt', '>=', Timestamp.fromDate(readFrom))
@@ -1298,8 +1300,8 @@ module.exports = function createHaldus(deps) {
       // A generated occurrence blocks its date even when cancelled by hand (e.g. customer away),
       // but not when it was superseded by a schedule change — those dates must be re-filled.
       if (b.scheduleOccurrence && !(b.status === 'cancelled' && b.scheduleSuperseded)) have.add(b.scheduleOccurrence);
-      // Also treat any live visit on the same Tallinn date as covering the occurrence
-      if (['scheduled', 'confirmed'].includes(b.status) && b.scheduledAt) have.add(tallinnDateStr(toDate(b.scheduledAt)));
+      // Also treat any live visit on the same local date as covering the occurrence
+      if (['scheduled', 'confirmed'].includes(b.status) && b.scheduledAt) have.add(tallinnDateStr(toDate(b.scheduledAt), zone));
     }
 
     const created = [];
@@ -1308,9 +1310,9 @@ module.exports = function createHaldus(deps) {
       if (have.has(dateStr)) continue;
       if (core.isDateAway(order.awayPeriods, dateStr)) continue; // household away — silently skip
       if (provider && core.isDateAway(provider.awayPeriods, dateStr)) continue; // provider is away — the visit was already moved
-      const holiday = core.holidayName(dateStr);
+      const holiday = core.holidayName(dateStr, country);
       if (holiday) { skipped.push({ date: dateStr, holiday }); continue; }
-      const start = new Date(tallinnLocalDateTimeToISOString(dateStr, schedule.time));
+      const start = new Date(tallinnLocalDateTimeToISOString(dateStr, schedule.time, zone));
       const durationMin = schedule.durationMin || core.SIZE_DEFAULT_DURATION[order.size] || 180;
       const end = new Date(start.getTime() + durationMin * 60000);
       if (provider?.id) {
@@ -1448,13 +1450,13 @@ module.exports = function createHaldus(deps) {
    * `by` is 'customer' | 'provider'. Returns { period, cancelled } or { error, status }.
    */
   async function addAwayPeriod({ orderRef, order, input, provider, by }) {
-    const s = core.sanitizeAwayPeriod(input, todayTallinnStr(0), order.awayPeriods);
+    const s = core.sanitizeAwayPeriod(input, todayTallinnStr(0, core.homeZone(order)), order.awayPeriods);
     // { et, en, ru }: the desk's client card and the resident app both pick the reader's language
     if (s.error) return { error: s.error, status: 400 };
     const period = { ...s.period, createdBy: by, createdAt: Timestamp.fromDate(new Date()) };
 
     const upcoming = await upcomingBookingsForOrder(orderRef.id);
-    const inPeriod = upcoming.filter((b) => { const d = tallinnDateStr(toDate(b.scheduledAt)); return period.from <= d && d <= period.to; });
+    const inPeriod = upcoming.filter((b) => { const d = tallinnDateStr(toDate(b.scheduledAt), core.homeZone(order)); return period.from <= d && d <= period.to; });
     // Only the housekeeper's regular visits are cancelled. A separately agreed partner visit (a warranty call, the
     // handyman) stays: the household moves it itself, and its provider is not the one we notify here.
     const isOwnRegular = (b) => (b.kind || (b.serviceId ? 'extra' : 'regular')) !== 'extra' && (!b.providerId || !order.providerId || b.providerId === order.providerId);
@@ -1538,13 +1540,13 @@ module.exports = function createHaldus(deps) {
     return { id: p.id, from: p.from, to: p.to, note: p.note || '', createdBy: p.createdBy || 'customer', createdAt: tsToIso(p.createdAt) };
   }
 
-  /** Not-yet-ended periods, soonest first — the only ones worth showing */
+  /** Not-yet-ended periods, soonest first — the only ones worth showing. A home or a desk, each by its own day. */
   function liveAway(order) {
-    return core.liveAwayPeriods(order.awayPeriods, todayTallinnStr(0)).map(serializeAwayPeriod);
+    return core.liveAwayPeriods(order.awayPeriods, todayTallinnStr(0, core.zoneOf(order))).map(serializeAwayPeriod);
   }
 
-  function clockOf(date) {
-    const p = tallinnParts(date);
+  function clockOf(date, zone) {
+    const p = core.zoneParts(date, zone);
     return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
   }
 
@@ -1597,11 +1599,13 @@ module.exports = function createHaldus(deps) {
 
   /** Cristelle is away: live visits in the window move to the days after it. One mail per home. */
   async function applyProviderAway({ provider, input }) {
-    const s = core.sanitizeAwayPeriod(input, todayTallinnStr(0), provider.awayPeriods);
+    const s = core.sanitizeAwayPeriod(input, todayTallinnStr(0, core.zoneOf(provider)), provider.awayPeriods);
     if (s.error) return { error: s.error, status: 400 };
+    // The desk's own zone throughout, so a visit's date and clock read here are the ones it is moved back to
+    const zone = core.zoneOf(provider);
     const period = { ...s.period, createdBy: 'provider', createdAt: Timestamp.fromDate(new Date()) };
-    const from = new Date(tallinnLocalDateTimeToISOString(period.from, '00:00'));
-    const to = new Date(new Date(tallinnLocalDateTimeToISOString(period.to, '23:59')).getTime() + 60000);
+    const from = new Date(tallinnLocalDateTimeToISOString(period.from, '00:00', zone));
+    const to = new Date(new Date(tallinnLocalDateTimeToISOString(period.to, '23:59', zone)).getTime() + 60000);
     const snap = await db.collection('bookings')
       .where('providerId', '==', provider.id)
       .where('scheduledAt', '>=', Timestamp.fromDate(from))
@@ -1615,8 +1619,8 @@ module.exports = function createHaldus(deps) {
         id: d.id,
         orderId: b.orderId || '',
         status: b.status,
-        date: when ? tallinnDateStr(when) : '',
-        time: when ? clockOf(when) : '',
+        date: when ? tallinnDateStr(when, zone) : '',
+        time: when ? clockOf(when, zone) : '',
         ref: d.ref,
         booking: { id: d.id, ...b },
       };
@@ -1630,7 +1634,7 @@ module.exports = function createHaldus(deps) {
       const orderSnap = await db.collection('orders').doc(row.orderId).get();
       if (!orderSnap.exists) continue;
       const order = orderSnap.data();
-      const start = new Date(tallinnLocalDateTimeToISOString(m.to, m.time || '10:00'));
+      const start = new Date(tallinnLocalDateTimeToISOString(m.to, m.time || '10:00', zone));
       const result = await rescheduleVisit({
         provider, ref: row.ref, booking: row.booking, order, start, force: true, notify: false, by: 'provider',
       });
@@ -1666,9 +1670,10 @@ module.exports = function createHaldus(deps) {
     }
     const when = toDate(booking.scheduledAt);
     if (!when) return { error: { et: 'Vali uus aeg.', en: 'Pick a new time.', ru: 'Выберите новое время.' }, status: 400 };
-    const time = clockOf(when);
-    const nextDate = core.toDateStr(core.addDays(core.parseDateStr(tallinnDateStr(when)), 1));
-    const start = new Date(tallinnLocalDateTimeToISOString(nextDate, time));
+    const zone = core.homeZone(order);
+    const time = clockOf(when, zone);
+    const nextDate = core.toDateStr(core.addDays(core.parseDateStr(tallinnDateStr(when, zone)), 1));
+    const start = new Date(tallinnLocalDateTimeToISOString(nextDate, time, zone));
     const result = await rescheduleVisit({
       provider, ref, booking, order, start, force: true, notify: false, by: 'provider',
     });
@@ -1786,6 +1791,9 @@ module.exports = function createHaldus(deps) {
       invoicedMonths: p.invoicedMonths && typeof p.invoicedMonths === 'object' ? p.invoicedMonths : {},
       status: p.status || 'active',
       plan: core.effectivePlan(p),
+      // The desk shows its days and clocks in this zone and marks holidays of this country
+      timeZone: core.zoneOf(p),
+      country: core.countryOf(p),
       createdAt: tsToIso(p.createdAt),
       lastLoginAt: tsToIso(p.lastLoginAt),
     };
@@ -1852,6 +1860,7 @@ module.exports = function createHaldus(deps) {
       floorPlan: /^https:\/\//.test(String(o.floorPlan || '')) ? String(o.floorPlan) : null,
       maintenance: canEdit ? serializeMaintenanceForProvider(o) : null,
       lang: langOf(o),
+      country: core.homeCountry(o),
       billing: o.billing || null,
       // The same rule as the resident's price label and the card charge: her own client, where "Hinnas sees" counts
       ownHome: core.providerBroughtHome(o),
@@ -1967,8 +1976,8 @@ module.exports = function createHaldus(deps) {
     const lang = langOf(order);
     const threadName = by === 'client' ? byName : provider.name;
     const threadText = message || (by === 'client'
-      ? `${core.pick({ et: 'Aeg sobib', en: 'The time suits me', ru: 'Время подходит' }, lang)}: ${formatWhen(start, lang)}, ${formatTime(start)}`
-      : `Aeg kinnitatud: ${formatDate(start, 'et')}, ${formatTime(start)}`);
+      ? `${core.pick({ et: 'Aeg sobib', en: 'The time suits me', ru: 'Время подходит' }, lang)}: ${formatWhen(start, lang, core.homeZone(order))}, ${formatTime(start, core.homeZone(order))}`
+      : `Aeg kinnitatud: ${formatWhen(start, 'et', core.homeZone(order))}, ${formatTime(start, core.homeZone(order))}`);
     const said = by === 'provider' ? { providerMessage: message || '' } : {};
     const done = { proposal: FieldValue.delete(), placingAt: FieldValue.delete(), confirmedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() };
 
@@ -2330,6 +2339,9 @@ module.exports = function createHaldus(deps) {
     const defaultServiceId = role === 'cleaning'
       ? null
       : (core.SERVICE_CATALOGUE.find((s) => s.category === role && (s.kind || 'visit') === 'visit')?.id || null);
+    // A new home lives in its desk's zone; a desk without one (every desk from before) leaves the home on Tallinn
+    const zonePatch = core.homeZonePatch({}, provider);
+    const zone = core.homeZone(zonePatch);
 
     let schedule = null;
     let oneOffStart = null;
@@ -2344,7 +2356,7 @@ module.exports = function createHaldus(deps) {
     } else if (b.oneOffVisit && b.oneOffVisit.date && b.oneOffVisit.time) {
       if (!core.parseDateStr(b.oneOffVisit.date)) throw new HomeError(400, { error: 'Kuupäev ei ole õige' });
       try {
-        oneOffStart = new Date(tallinnLocalDateTimeToISOString(b.oneOffVisit.date, b.oneOffVisit.time));
+        oneOffStart = new Date(tallinnLocalDateTimeToISOString(b.oneOffVisit.date, b.oneOffVisit.time, zone));
       } catch {
         throw new HomeError(400, { error: 'Kuupäev või kellaaeg ei ole õige' });
       }
@@ -2382,6 +2394,7 @@ module.exports = function createHaldus(deps) {
       providerName: role === 'cleaning' ? (provider.name || '') : '',
       [orderField]: provider.id,
       [nameField]: provider.name || '',
+      ...zonePatch,
       providerNotes: str(b.providerNotes, 1000),
       schedule,
       homeProfile: b.homeProfile && typeof b.homeProfile === 'object' ? {
@@ -2436,7 +2449,7 @@ module.exports = function createHaldus(deps) {
         portalUrl = await issueClientToken(ref, TOKEN_DAYS, invitedByCleaner(orderData, role));
         const first = created.find((v) => v.status !== 'completed');
         const firstWhen = first
-          ? `${formatWhen(first.scheduledAt, lang)}, ${formatTime(first.scheduledAt)}`
+          ? `${formatWhen(first.scheduledAt, lang, zone)}, ${formatTime(first.scheduledAt, zone)}`
           : '';
         await sendEmail({ to: email, ...welcomeEmail({ order: orderData, providerName: provider.name, portalUrl, lang, role, firstWhen }), replyTo: providerReplyTo(provider) });
         welcomeSent = true;
@@ -2619,12 +2632,14 @@ module.exports = function createHaldus(deps) {
           const homes = activeHomeCount(await loadProviderOrders(provider.id));
           if (homes >= limit) return res.status(409).json({ state: 'provider_full', provider: v.provider });
         }
+        const zonePatch = core.homeZonePatch(attachable.data(), provider);
         await attachable.ref.update({
           [orderField]: provider.id,
           [nameField]: provider.name || '',
+          ...zonePatch,
           updatedAt: FieldValue.serverTimestamp(),
         });
-        const mergedOrder = { ...attachable.data(), [orderField]: provider.id, [nameField]: provider.name || '' };
+        const mergedOrder = { ...attachable.data(), [orderField]: provider.id, [nameField]: provider.name || '', ...zonePatch };
         let welcomeSent = false;
         try {
           const portalUrl = await issueClientToken(attachable.ref, TOKEN_DAYS, invitedByCleaner(mergedOrder, role));
@@ -2696,7 +2711,9 @@ module.exports = function createHaldus(deps) {
     const acc = await accessBooking(provider, visitId);
     if (!acc) return { status: 404, body: { error: { et: 'Visiiti ei leitud', en: 'Visit not found', ru: 'Визит не найден' } } };
     const { ref, orderRef, role } = acc;
-    const today = todayTallinnStr();
+    // „Future“ and the extras' day are the home's own days (plan lõik 2)
+    const zone = core.homeZone(acc.order);
+    const today = todayTallinnStr(0, zone);
     let outcome;
     try {
       outcome = await db.runTransaction(async (tx) => {
@@ -2708,7 +2725,7 @@ module.exports = function createHaldus(deps) {
         if (booking.status === 'cancelled') return { cancelled: true };
         if (!['scheduled', 'confirmed'].includes(booking.status)) return { blocked: true };
         const start = toDate(booking.scheduledAt);
-        const visitDate = start ? tallinnDateStr(start) : today;
+        const visitDate = start ? tallinnDateStr(start, zone) : today;
         if (visitDate > today) return { future: true };
         const oDoc = await tx.get(orderRef);
         const order = oDoc.exists ? oDoc.data() : acc.order;
@@ -2753,13 +2770,13 @@ module.exports = function createHaldus(deps) {
     if (booking.kind !== 'extra' && booking.orderId) {
       try {
         const start = toDate(booking.scheduledAt);
-        const day = tallinnDateStr(start);
+        const day = tallinnDateStr(start, zone);
         const sameHome = await db.collection('bookings').where('orderId', '==', booking.orderId).get();
         for (const doc of sameHome.docs) {
           const f = doc.data();
           if (doc.id === ref.id || f.kind !== 'extra' || f.providerId !== booking.providerId || !['scheduled', 'confirmed'].includes(f.status)) continue;
           const fStart = toDate(f.scheduledAt);
-          if (!fStart || tallinnDateStr(fStart) !== day) continue;
+          if (!fStart || tallinnDateStr(fStart, zone) !== day) continue;
           if (f.serviceId !== 'flowers' && fStart.getTime() !== start.getTime()) continue;
           await doc.ref.update({ status: 'completed', completedAt: FieldValue.serverTimestamp(), completedBy: 'provider', updatedAt: FieldValue.serverTimestamp() });
         }
@@ -2863,6 +2880,7 @@ module.exports = function createHaldus(deps) {
           [catDef.orderField]: providerId,
           [catDef.nameField]: p.name || '',
           [`connectedProviders.${role}`]: { providerId, at: FieldValue.serverTimestamp(), via: 'invite' },
+          ...core.homeZonePatch(order, p),
           updatedAt: FieldValue.serverTimestamp(),
         });
       }
@@ -3583,6 +3601,8 @@ module.exports = function createHaldus(deps) {
           services: services.length ? services : ['cleaning'],
           status: 'active',
           lang,
+          // The browser's own zone (Intl); a missing or unknown one writes nothing, and nothing means Tallinn and EE
+          ...(core.isPlaceZone(b.timeZone) ? { timeZone: b.timeZone, country: core.countryOfZone(b.timeZone) } : {}),
           plan: 'free',
           ...(inviteCode ? { inviteCode } : {}),
           ...(referredBy ? { referredBy } : {}),
@@ -3721,10 +3741,12 @@ module.exports = function createHaldus(deps) {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
 
-      const fromStr = core.parseDateStr(req.query.from) ? req.query.from : todayTallinnStr(-35);
-      const toStr = core.parseDateStr(req.query.to) ? req.query.to : todayTallinnStr(70);
-      const from = new Date(tallinnLocalDateTimeToISOString(fromStr, '00:00'));
-      const to = new Date(new Date(tallinnLocalDateTimeToISOString(toStr, '23:59')).getTime() + 60000);
+      // The desk asks for its range in its own days (the page reads them in the zone this answer gives it)
+      const deskZone = core.zoneOf(provider);
+      const fromStr = core.parseDateStr(req.query.from) ? req.query.from : todayTallinnStr(-35, deskZone);
+      const toStr = core.parseDateStr(req.query.to) ? req.query.to : todayTallinnStr(70, deskZone);
+      const from = new Date(tallinnLocalDateTimeToISOString(fromStr, '00:00', deskZone));
+      const to = new Date(new Date(tallinnLocalDateTimeToISOString(toStr, '23:59', deskZone)).getTime() + 60000);
 
       const orders = await loadProviderOrders(provider.id);
       const orderIds = new Set(orders.map((o) => o.doc.id));
@@ -3762,7 +3784,7 @@ module.exports = function createHaldus(deps) {
       const bookings = bookingSnap.docs
         .filter((d) => orderIds.has(d.data().orderId))
         .map((d) => serializeBooking(d.id, d.data()));
-      const nowKey = core.tallinnMonthKey(new Date().toISOString());
+      const nowKey = core.monthKey(new Date().toISOString(), deskZone);
       const invoice = core.invoiceSummary(invoiceSnap.docs.map((d) => {
         const b = d.data();
         return {
@@ -3780,7 +3802,7 @@ module.exports = function createHaldus(deps) {
           scheduledAt: tsToIso(b.scheduledAt),
           paymentCents: Number(b.payment?.providerCents) || 0,
         };
-      }).filter((row) => ownIds.has(row.orderId) || row.deletedOwnHome), { months: [core.shiftMonthKey(nowKey, -1), nowKey] });
+      }).filter((row) => ownIds.has(row.orderId) || row.deletedOwnHome), { months: [core.shiftMonthKey(nowKey, -1), nowKey], zone: deskZone });
       const requests = requestSnap.docs.filter((d) => d.data().status !== 'awaiting_payment').map((d) => serializeRequest(d.id, d.data()));
 
       // Keep lightweight retention stats fresh on the provider doc for trust badges
@@ -4124,7 +4146,7 @@ module.exports = function createHaldus(deps) {
       if (order.status !== 'paid') return res.status(400).json({ error: 'See kodu ei ole aktiivne' });
 
       let start;
-      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time)); } catch { return res.status(400).json({ error: 'Kuupäev või kellaaeg ei ole õige' }); }
+      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time, core.homeZone(order))); } catch { return res.status(400).json({ error: 'Kuupäev või kellaaeg ei ole õige' }); }
       const durationMin = Number.isInteger(Number(b.durationMin)) ? Math.min(600, Math.max(15, Number(b.durationMin))) : (order.schedule?.durationMin || core.SIZE_DEFAULT_DURATION[order.size] || 180);
       const end = new Date(start.getTime() + durationMin * 60000);
       const serviceId = b.serviceId && core.getService(b.serviceId) ? b.serviceId : null;
@@ -4171,7 +4193,7 @@ module.exports = function createHaldus(deps) {
       const { ref, booking, order } = acc;
 
       let start;
-      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time)); } catch { return res.status(400).json({ error: 'Kuupäev või kellaaeg ei ole õige' }); }
+      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time, core.homeZone(order))); } catch { return res.status(400).json({ error: 'Kuupäev või kellaaeg ei ole õige' }); }
       const result = await rescheduleVisit({ provider, ref, booking, order, start, durationMin: b.durationMin, note: b.note, force: b.force, notify: b.notify !== false });
       if (result.error) return res.status(result.status).json(result);
       res.status(200).json({ success: true, booking: serializeBooking(ref.id, result.updated) });
@@ -4310,7 +4332,7 @@ module.exports = function createHaldus(deps) {
       const { order } = acc;
 
       let start;
-      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time)); } catch { return res.status(400).json({ error: 'Kuupäev või kellaaeg ei ole õige' }); }
+      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time, core.homeZone(order))); } catch { return res.status(400).json({ error: 'Kuupäev või kellaaeg ei ole õige' }); }
       if (start < new Date()) return res.status(400).json({ error: 'See aeg on juba möödas. Vali aeg tulevikus.' });
 
       const claim = await claimRequest(reqRef);
@@ -4353,9 +4375,10 @@ module.exports = function createHaldus(deps) {
       if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
       const { order } = acc;
 
-      const clean = core.sanitizeProposal(b, todayTallinnStr());
+      const zone = core.homeZone(order);
+      const clean = core.sanitizeProposal(b, todayTallinnStr(0, zone));
       if (clean.error) return res.status(400).json({ error: core.pick(clean.error, lang) });
-      const start = new Date(tallinnLocalDateTimeToISOString(clean.proposal.date, clean.proposal.time));
+      const start = new Date(tallinnLocalDateTimeToISOString(clean.proposal.date, clean.proposal.time, zone));
       if (!(start > new Date())) return res.status(400).json({ error: 'See aeg on juba möödas. Vali aeg tulevikus.' });
 
       // Same conflict check as confirm, so the offer is a time the visit can really take
@@ -4367,7 +4390,7 @@ module.exports = function createHaldus(deps) {
       if (claim.state !== 'ok') return res.status(claim.state === 'busy' ? 409 : 400).json({ error: claim.state === 'busy' ? 'Klient kinnitab seda aega just praegu. Proovi hetke pärast uuesti.' : 'Sellele soovile on juba vastatud' });
       const message = str(b.message, 300);
       const homeLang = langOf(order);
-      const when = `${formatWhen(start, homeLang)}, ${formatTime(start)}`;
+      const when = `${formatWhen(start, homeLang, zone)}, ${formatTime(start, zone)}`;
       await releaseRequest(reqRef, {
         proposal: { ...clean.proposal, price: core.placedPrice(order, request, clean.proposal.price, '', acc.role) || '', startAt: start.toISOString(), at: new Date().toISOString() },
         ...(message ? { providerMessage: message } : {}), updatedAt: FieldValue.serverTimestamp(),
@@ -4999,12 +5022,13 @@ module.exports = function createHaldus(deps) {
       && core.canAutoPlaceVisit({
         preferredDate: request.preferredDate,
         timeWindow: request.timeWindow,
-        todayStr: todayTallinnStr(),
+        todayStr: todayTallinnStr(0, core.homeZone(order)),
         availability: provider.availability,
         awayPeriods: provider.awayPeriods,
+        country: core.homeCountry(order),
       })) {
       try {
-        const start = new Date(tallinnLocalDateTimeToISOString(request.preferredDate, core.windowStartTime(request.timeWindow)));
+        const start = new Date(tallinnLocalDateTimeToISOString(request.preferredDate, core.windowStartTime(request.timeWindow), core.homeZone(order)));
         const durationMin = svc?.durationMin || 120;
         if (!Number.isNaN(start.getTime()) && start.getTime() > Date.now()) {
           const end = new Date(start.getTime() + durationMin * 60000);
@@ -5338,10 +5362,12 @@ module.exports = function createHaldus(deps) {
           }, lang) });
         }
       }
+      const zonePatch = core.homeZonePatch(order, provider);
       await db.collection('orders').doc(orderId).update({
         [catDef.orderField]: provider.id,
         [catDef.nameField]: provider.name || '',
         [`connectedProviders.${category}`]: { providerId: provider.id, at: FieldValue.serverTimestamp(), via: 'directory' },
+        ...zonePatch,
         updatedAt: FieldValue.serverTimestamp(),
       });
 
@@ -5351,7 +5377,7 @@ module.exports = function createHaldus(deps) {
       let createdReq = null;
       if (svc && note.length >= 3) {
         let preferredDate = null;
-        if (b.preferredDate && core.parseDateStr(b.preferredDate) && b.preferredDate >= todayTallinnStr(0)) {
+        if (b.preferredDate && core.parseDateStr(b.preferredDate) && b.preferredDate >= todayTallinnStr(0, core.homeZone(order))) {
           preferredDate = b.preferredDate;
         }
         const timeWindow = core.TIME_WINDOWS[b.timeWindow] ? b.timeWindow : 'any';
@@ -5382,7 +5408,7 @@ module.exports = function createHaldus(deps) {
         };
         const reqRef = await db.collection('serviceRequests').add(reqData);
         const request = { ...reqData, createdAt: new Date() };
-        const updatedOrder = { ...order, [catDef.orderField]: provider.id, [catDef.nameField]: provider.name || '' };
+        const updatedOrder = { ...order, [catDef.orderField]: provider.id, [catDef.nameField]: provider.name || '', ...zonePatch };
         await finishRequest({ order: updatedOrder, orderId, provider, svc, kind: svc.kind || 'visit', ref: reqRef, request, lang, price: null });
         createdReq = { ...serializeRequest(reqRef.id, request), serviceName: core.serviceName(svc.id, lang) };
       }
@@ -5523,8 +5549,8 @@ module.exports = function createHaldus(deps) {
       if (b.preferredDate) {
         const d = core.parseDateStr(b.preferredDate);
         if (!d) return res.status(400).json({ error: 'Invalid preferredDate' });
-        const today = todayTallinnStr(0);
-        const max = todayTallinnStr(120);
+        const today = todayTallinnStr(0, core.homeZone(order));
+        const max = todayTallinnStr(120, core.homeZone(order));
         if (b.preferredDate < today) return res.status(400).json({ error: lang === 'et' ? 'See päev on juba möödas. Vali päev tulevikus.' : 'That day has already passed. Pick a day in the future.' });
         if (b.preferredDate > max) return res.status(400).json({ error: lang === 'et' ? 'Vali päev järgmise 4 kuu sees' : 'Pick a day within the next 4 months' });
         preferredDate = b.preferredDate;
@@ -5582,13 +5608,13 @@ module.exports = function createHaldus(deps) {
       if (openSnap.size >= MAX_OPEN_REQUESTS) return res.status(429).json({ error: lang === 'et' ? 'Sul on juba mitu vastuseta soovi. Oota vastust või tühista mõni soov.' : 'You already have several open requests. Wait for a reply or cancel one of them.' });
       const provider = providerId === homeProvider?.id ? homeProvider : await loadProvider(providerId);
       if (preferredDate && kind === 'visit' && svc.category === 'cleaning' && !urgent) {
-        const today = todayTallinnStr();
+        const today = todayTallinnStr(0, core.homeZone(order));
         const leadDays = provider?.availability?.leadDays;
         let upcomingVisitDates = [];
         const earliest = core.earliestBookableDate(today, leadDays);
         if (timeWindow !== 'with-visit' && earliest && preferredDate < earliest) {
           const upcoming = await upcomingBookingsForOrder(orderId);
-          upcomingVisitDates = upcoming.map((u) => tallinnDateStr(toDate(u.scheduledAt))).filter(Boolean);
+          upcomingVisitDates = upcoming.map((u) => tallinnDateStr(toDate(u.scheduledAt), core.homeZone(order))).filter(Boolean);
         }
         if (!core.isDateAllowedForRequest({ preferredDate, timeWindow, todayStr: today, leadDays, category: svc.category, kind, urgent, upcomingVisitDates })) {
           return res.status(400).json({ error: core.pick({
@@ -5723,7 +5749,7 @@ module.exports = function createHaldus(deps) {
 
       const d = core.parseDateStr(b.preferredDate);
       if (!d) return res.status(400).json({ error: 'Invalid preferredDate' });
-      if (b.preferredDate < todayTallinnStr(0)) return res.status(400).json({ error: lang === 'et' ? 'See päev on juba möödas. Vali päev tulevikus.' : 'That day has already passed. Pick a day in the future.' });
+      if (b.preferredDate < todayTallinnStr(0, core.homeZone(order))) return res.status(400).json({ error: lang === 'et' ? 'See päev on juba möödas. Vali päev tulevikus.' : 'That day has already passed. Pick a day in the future.' });
       const preferredTime = core.parseClock(b.preferredTime);
       const timeWindow = preferredTime
         ? core.windowForClock(preferredTime)
@@ -5875,7 +5901,7 @@ module.exports = function createHaldus(deps) {
       }
       const to = providerReplyTo(provider);
       if (to) {
-        const said = `Aeg sobib: ${formatDate(start, 'et')}, ${formatTime(start)}. Visiit on sinu kalendris.`;
+        const said = `Aeg sobib: ${formatWhen(start, 'et', core.homeZone(order))}, ${formatTime(start, core.homeZone(order))}. Visiit on sinu kalendris.`;
         const mail = requestMessageEmail({ toSide: 'provider', order, request, fromName: name, text: said, lang: 'et' });
         // The template has no push of its own; the specialist hears it the way she hears a new wish
         mail.push = push.message({ type: 'request_status', lang: core.langOf(provider), title: `${requestName(request, 'et')} · ${name || primaryName(order) || ''}`.trim(), body: said, url: `${HALDUS_URL}?tab=requests` });
@@ -6036,10 +6062,12 @@ module.exports = function createHaldus(deps) {
         if (!provider) return res.status(404).json({ error: 'Partnerit ei leitud' });
       }
       const change = core.housekeeperChange(orderDoc.data(), provider ? provider.id : null);
+      const zonePatch = provider ? core.homeZonePatch(orderDoc.data(), provider) : {};
       await orderRef.update({
         [field]: provider ? provider.id : null,
         [nameField]: provider ? provider.name : null,
         ...change.patch,
+        ...zonePatch,
         updatedAt: FieldValue.serverTimestamp(),
       });
 
@@ -6059,7 +6087,7 @@ module.exports = function createHaldus(deps) {
       // upcoming times (with calendar links) to everyone, both replying to the provider.
       let notified = false;
       if (b.notify === true && provider && role === 'cleaning') {
-        const order = { ...orderDoc.data(), providerId: provider.id, providerName: provider.name };
+        const order = { ...orderDoc.data(), providerId: provider.id, providerName: provider.name, ...zonePatch };
         const lang = langOf(order);
         const portalUrl = await issueClientToken(orderRef);
         await sendCustomerMail(order, welcomeEmail({ order, providerName: provider.name, portalUrl, lang, role }), { replyTo: providerReplyTo(provider) });

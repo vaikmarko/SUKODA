@@ -100,7 +100,7 @@ function makeStripe(log) {
 const onReq = { https: { onRequest: (f) => f }, pubsub: { schedule: () => ({ timeZone: () => ({ onRun: (f) => f }) }) }, firestore: { document: () => ({ onCreate: (f) => f, onWrite: (f) => f, onUpdate: (f) => f }) } };
 const functions = { runWith: () => ({ region: () => onReq }) };
 
-function boot(provider, { client = null, orders = {} } = {}) {
+function boot(provider, { client = null, orders = {}, deps = {} } = {}) {
   const log = [];
   const mails = [];
   const db = makeDb({ p1: { email: 'mari@example.com', name: 'Mari', sessionTokenHash: sha256(TOKEN), ...provider } });
@@ -112,6 +112,7 @@ function boot(provider, { client = null, orders = {} } = {}) {
     sendEmail: async (m) => { log.push('mail: ' + m.subject); mails.push(m); }, sendClientMagicLink: async () => {},
     getStripe: () => stripe, formatDate: () => '', formatTime: () => '', tallinnLocalDateTimeToISOString: () => '', tallinnParts: () => ({}),
     escapeHtml: (s) => String(s), calService: {}, NOTIFICATION_EMAIL: 'x@example.com',
+    ...deps,
   });
   async function call(pathname, body, headers = {}, fn = 'haldusApi') {
     const out = {};
@@ -467,4 +468,101 @@ test('only issueProviderToken writes the old session field and only findProvider
   assert.match(body('issueProviderToken'), /providerRef\.update\(\{ sessionTokenHash: hash/);
   assert.equal(src.match(/collection\('providers'\)\.where\('sessionTokenHash'/g).length, 1);
   assert.match(body('findProviderSession'), /collection\('providers'\)\.where\('sessionTokenHash'/);
+});
+
+// ── Time zone and country of a desk and its homes (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2) ──
+const providerByEmail = (b, email) => [...b.db._cols.providers.values()].find((p) => p.email === email);
+
+test('a new desk keeps the browser\'s time zone and the country it names; an unknown zone writes nothing', async () => {
+  const b = boot({});
+  const madrid = await b.call('/api/haldus/signup', { email: 'lucia@example.com', name: 'Lucía', lang: 'en', timeZone: 'Europe/Madrid' }, { authorization: '' });
+  assert.equal(madrid.status, 200, JSON.stringify(madrid.body));
+  const lucia = providerByEmail(b, 'lucia@example.com');
+  assert.deepEqual([lucia.timeZone, lucia.country], ['Europe/Madrid', 'ES']);
+  await b.call('/api/haldus/signup', { email: 'mars@example.com', name: 'Mars', lang: 'en', timeZone: 'Mars/Base' }, { authorization: '' });
+  const mars = providerByEmail(b, 'mars@example.com');
+  assert.ok(mars, 'the desk is made');
+  assert.deepEqual(['timeZone' in mars, 'country' in mars], [false, false], 'nothing stored is Tallinn and Estonia');
+  // A browser that hides its zone (Firefox with fingerprinting protection, Tor) says UTC from Tallinn: no zone is written
+  await b.call('/api/haldus/signup', { email: 'hidden@example.com', name: 'Hidden', lang: 'et', timeZone: 'UTC' }, { authorization: '' });
+  const hidden = providerByEmail(b, 'hidden@example.com');
+  assert.deepEqual([!!hidden, 'timeZone' in hidden, 'country' in hidden], [true, false, false]);
+  // An e-mail that already has a desk is not written, zone or not
+  const before = { ...b.db._cols.providers.get('p1') };
+  await b.call('/api/haldus/signup', { email: 'mari@example.com', name: 'Mari', timeZone: 'America/New_York' }, { authorization: '' });
+  assert.deepEqual(b.db._cols.providers.get('p1'), before);
+});
+
+test('a Madrid desk\'s home lives in Madrid: 10:00 is 09:00 UTC on Christmas Eve; an Estonian home skips the holiday', async (t) => {
+  // Thursday 24.12.2026 is Jõululaupäev; the schedule's horizon starts tomorrow, so „today“ is fixed here
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
+  const schedule = { frequency: 'weekly', anchorDate: '2026-12-24', time: '10:00', durationMin: 120 };
+  const add = async (desk) => {
+    const b = boot(desk, { deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+    const r = await b.call('/api/haldus/customers', { name: 'Ana', email: 'ana@example.com', address: 'Calle de Alcalá 45', schedule, sendWelcome: false });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const [order] = [...b.db._cols.orders.values()];
+    const visits = [...(b.db._cols.bookings || new Map()).values()].map((v) => v.scheduledAt.toDate().toISOString()).sort();
+    return { order, visits, skipped: r.body.skippedHolidays.map((x) => x.date), customer: r.body.customer };
+  };
+  const es = await add({ timeZone: 'Europe/Madrid', country: 'ES' });
+  assert.deepEqual([es.order.timeZone, es.order.country, es.customer.country], ['Europe/Madrid', 'ES', 'ES']);
+  assert.equal(es.visits[0], '2026-12-24T09:00:00.000Z', 'the holiday is an ordinary day in Spain');
+  assert.deepEqual(es.skipped, []);
+  const ee = await add({});
+  assert.deepEqual(['timeZone' in ee.order, 'country' in ee.order, ee.customer.country], [false, false, 'EE'], 'a desk from before leaves its home as it was');
+  assert.deepEqual(ee.skipped, ['2026-12-24']);
+  assert.equal(ee.visits[0], '2026-12-31T08:00:00.000Z', '10:00 in Tallinn, as before');
+});
+
+test('the household\'s link gives a home with no desk its desk\'s zone, and never moves an Estonian home that has one', async () => {
+  const lone = home();
+  const b = boot({ timeZone: 'America/Sao_Paulo', country: 'BR' }, { client: owner(lone), orders: { o1: lone } });
+  const kutse = (await b.call('/api/haldus/invite-partner', { role: 'cleaning', lang: 'en' })).body.url.match(/kutse=([A-Za-z0-9]{20})/)[1];
+  assert.deepEqual((await b.call('/api/haldus/invites/claim', { kutse })).body, { linked: true });
+  const row = b.db._cols.orders.get('o1');
+  assert.deepEqual([row.providerId, row.timeZone, row.country], ['p1', 'America/Sao_Paulo', 'BR']);
+  // A home that already has its Estonian housekeeper takes a pet sitter from São Paulo and stays on Tallinn
+  const kept = { ...home(), providerId: 'ee1', providerName: 'Kati' };
+  const k = boot({ timeZone: 'America/Sao_Paulo', country: 'BR', services: ['pets'] }, { client: owner(kept), orders: { o1: kept } });
+  const code = (await k.call('/api/haldus/invite-partner', { role: 'pets', lang: 'et' })).body.url.match(/kutse=([A-Za-z0-9]{20})/)[1];
+  assert.deepEqual((await k.call('/api/haldus/invites/claim', { kutse: code })).body, { linked: true });
+  const after = k.db._cols.orders.get('o1');
+  assert.deepEqual([after.petcareId, 'timeZone' in after, 'country' in after], ['p1', false, false]);
+});
+
+test('the desk is told its zone and country; a desk from before is Tallinn and Estonia', async () => {
+  // The same serializeProvider answers /api/haldus/me, whose queries this in-memory Firestore does not run
+  const me = async (desk) => {
+    const r = await boot(desk).call('/api/haldus/auth/validate', { token: TOKEN }, { authorization: '' });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    return r.body.provider;
+  };
+  const old = await me({});
+  assert.deepEqual([old.timeZone, old.country], ['Europe/Tallinn', 'EE']);
+  const ny = await me({ timeZone: 'America/New_York', country: 'US' });
+  assert.deepEqual([ny.timeZone, ny.country], ['America/New_York', 'US']);
+});
+
+test('a visit is „future“ and its extras share its day by the home\'s own calendar: New York at 20:00', async (t) => {
+  // 01:00 UTC on 4.12 is 20:00 on 3.12 in New York and already 03:00 on 4.12 in Tallinn
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-04T01:00:00Z') });
+  const at = (iso) => ({ toDate: () => new Date(iso), toMillis: () => Date.parse(iso) });
+  const visit = (iso, extra = {}) => ({ orderId: 'o1', providerId: 'p1', status: 'scheduled', scheduledAt: at(iso), ...extra });
+  const run = async (zone) => {
+    const order = { ...home(), providerId: 'p1', ...zone };
+    const b = boot(zone, { orders: { o1: order } });
+    b.db._cols.bookings = new Map(Object.entries({
+      tomorrow: visit('2026-12-04T14:00:00Z'), // 09:00 on 4.12 in New York, 16:00 on 4.12 in Tallinn
+      evening: visit('2026-12-03T23:00:00Z'), // 18:00 on 3.12 in New York, 01:00 on 4.12 in Tallinn
+      flowers: visit('2026-12-03T21:30:00Z', { kind: 'extra', serviceId: 'flowers' }), // 16:30 on 3.12 in New York, 23:30 on 3.12 in Tallinn
+    }));
+    const tomorrow = await b.call('/api/haldus/visits/tomorrow/done', {});
+    const evening = await b.call('/api/haldus/visits/evening/done', {});
+    assert.equal(evening.status, 200, JSON.stringify(evening.body));
+    return { tomorrow: tomorrow.status, flowers: b.db._cols.bookings.get('flowers').status };
+  };
+  assert.deepEqual(await run({ timeZone: 'America/New_York', country: 'US' }), { tomorrow: 400, flowers: 'completed' });
+  // An Estonian home keeps Tallinn's days, as before: 4.12 is today there, and 23:30 on 3.12 is another day
+  assert.deepEqual(await run({}), { tomorrow: 200, flowers: 'scheduled' });
 });

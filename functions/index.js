@@ -47,105 +47,20 @@ function tx(lang) {
 
 const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 
-function parseOffsetMinutes(offsetLabel) {
-  const match = /^GMT([+-])(\d{1,2})(?::?(\d{2}))?$/.exec(offsetLabel || '');
-  if (!match) return null;
-  const sign = match[1] === '-' ? -1 : 1;
-  const hours = Number(match[2]);
-  const minutes = Number(match[3] || '0');
-  return sign * ((hours * 60) + minutes);
+// The time helpers live in lib/haldus-core.js with their tests. These names stay because haldus.js receives them as
+// dependencies (and the handler tests stub them by name); the zone defaults to Tallinn, so a caller without one is unchanged.
+function tallinnLocalDateTimeToISOString(dateStr, timeStr, zone = TALLINN_TIME_ZONE) {
+  return haldusCore.localDateTimeToIso(dateStr, timeStr, zone);
 }
 
-function getTimeZoneOffsetMinutes(date, timeZone = TALLINN_TIME_ZONE) {
-  const d = date instanceof Date ? date : new Date(date);
-  const offsetFormatter = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    timeZoneName: 'shortOffset',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-  const offsetLabel = offsetFormatter.formatToParts(d).find((part) => part.type === 'timeZoneName')?.value;
-  const parsedOffset = parseOffsetMinutes(offsetLabel);
-  if (parsedOffset !== null) return parsedOffset;
-
-  const parts = tallinnParts(d);
-  const asUtcMs = Date.UTC(parts.year, parts.month, parts.day, parts.hour, parts.minute, 0);
-  return Math.round((asUtcMs - d.getTime()) / 60000);
+/** Parse a date into its components in `zone` (Europe/Tallinn unless the home has its own) */
+function tallinnParts(date, zone = TALLINN_TIME_ZONE) {
+  return haldusCore.zoneParts(date, zone);
 }
 
-function tallinnLocalDateTimeToISOString(dateStr, timeStr) {
-  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr || '');
-  const timeMatch = /^(\d{2}):(\d{2})$/.exec(timeStr || '');
-  if (!dateMatch || !timeMatch) {
-    throw new Error('Invalid Tallinn date/time');
-  }
-
-  const year = Number(dateMatch[1]);
-  const month = Number(dateMatch[2]);
-  const day = Number(dateMatch[3]);
-  const hour = Number(timeMatch[1]);
-  const minute = Number(timeMatch[2]);
-  const wallClockUtcMs = Date.UTC(year, month - 1, day, hour, minute, 0);
-
-  let resolvedMs = wallClockUtcMs;
-  for (let i = 0; i < 4; i += 1) {
-    const offsetMinutes = getTimeZoneOffsetMinutes(new Date(resolvedMs), TALLINN_TIME_ZONE);
-    const nextMs = wallClockUtcMs - (offsetMinutes * 60 * 1000);
-    if (nextMs === resolvedMs) break;
-    resolvedMs = nextMs;
-  }
-
-  const candidates = Array.from(new Set([
-    resolvedMs,
-    resolvedMs - (60 * 60 * 1000),
-    resolvedMs + (60 * 60 * 1000),
-  ])).filter((candidateMs) => {
-    const p = tallinnParts(new Date(candidateMs));
-    return (
-      p.year === year &&
-      p.month === month - 1 &&
-      p.day === day &&
-      p.hour === hour &&
-      p.minute === minute
-    );
-  }).sort((a, b) => a - b);
-
-  if (candidates.length === 0) {
-    throw new Error('Invalid Tallinn local time');
-  }
-
-  return new Date(candidates[0]).toISOString();
-}
-
-/** Parse a date into its Europe/Tallinn components */
-function tallinnParts(date) {
-  const d = date instanceof Date ? date : date.toDate ? date.toDate() : new Date(date);
-  const fmt = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'Europe/Tallinn',
-    year: 'numeric', month: 'numeric', day: 'numeric',
-    hour: 'numeric', minute: 'numeric', weekday: 'short',
-    hour12: false,
-  });
-  const parts = {};
-  for (const { type, value } of fmt.formatToParts(d)) {
-    parts[type] = value;
-  }
-  const wdMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-  return {
-    year: parseInt(parts.year),
-    month: parseInt(parts.month) - 1,
-    day: parseInt(parts.day),
-    weekday: wdMap[parts.weekday] ?? d.getDay(),
-    hour: parseInt(parts.hour === '24' ? '0' : parts.hour),
-    minute: parseInt(parts.minute),
-  };
-}
-
-/** Format date in the correct language (Europe/Tallinn timezone) */
-function formatDate(date, lang) {
-  const p = tallinnParts(date);
+/** Format date in the correct language, in `zone` (Europe/Tallinn unless the home has its own) */
+function formatDate(date, lang, zone = TALLINN_TIME_ZONE) {
+  const p = tallinnParts(date, zone);
   const t = tx(lang);
   if (lang === 'en') {
     return `${t.days[p.weekday]}, ${t.months[p.month]} ${p.day}, ${p.year}`;
@@ -153,11 +68,11 @@ function formatDate(date, lang) {
   return `${t.days[p.weekday]}, ${p.day}. ${t.months[p.month]} ${p.year}`;
 }
 
-/** Format time in Europe/Tallinn timezone */
-function formatTime(date) {
+/** Format time in `zone` (Europe/Tallinn unless the home has its own) */
+function formatTime(date, zone = TALLINN_TIME_ZONE) {
   const d = date instanceof Date ? date : date.toDate ? date.toDate() : new Date(date);
   return d.toLocaleTimeString('et-EE', {
-    timeZone: 'Europe/Tallinn',
+    timeZone: zone,
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
@@ -875,10 +790,8 @@ exports.calendarEvent = functions
       }
 
       const fmtICS = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-      const fmtLocalICS = (d) => {
-        const p = tallinnParts(d);
-        return `${String(p.year).padStart(4, '0')}${String(p.month + 1).padStart(2, '0')}${String(p.day).padStart(2, '0')}T${String(p.hour).padStart(2, '0')}${String(p.minute).padStart(2, '0')}00`;
-      };
+      // The file names the moment in Tallinn time with its VTIMEZONE, so a phone anywhere shows it in its own local time
+      const fmtLocalICS = (d) => haldusCore.icsLocalTime(d);
       const escapeICS = (value) => String(value || '')
         .replace(/\\/g, '\\\\')
         .replace(/\r?\n/g, '\\n')
@@ -1534,6 +1447,9 @@ exports.getClientProfile = functions
             contacts: Array.isArray(order.contacts) ? order.contacts : [],
             schedule: order.schedule ? { ...order.schedule, updatedAt: order.schedule.updatedAt?.toDate?.()?.toISOString() || null } : null,
             provider: provider ? { name: provider.name, businessName: provider.businessName || '', phone: provider.phone || '', email: provider.email } : null,
+            // The app shows every time in the home's zone and marks holidays of the home's country
+            timeZone: haldusCore.homeZone(order),
+            country: haldusCore.homeCountry(order),
             pausedAt: order.pausedAt?.toDate?.()?.toISOString() || null,
             pauseExpiresAt: order.pauseExpiresAt?.toDate?.()?.toISOString() || null,
             pauseReason: order.pauseReason || null,
@@ -1743,7 +1659,7 @@ exports.clientReschedule = functions
 
         const { orderId, order } = auth;
         const { bookingId, newStartTime, newDate, newTime: newLocalTime } = req.body;
-        const bookingStartTime = (newDate && newLocalTime) ? tallinnLocalDateTimeToISOString(newDate, newLocalTime) : newStartTime;
+        const bookingStartTime = (newDate && newLocalTime) ? tallinnLocalDateTimeToISOString(newDate, newLocalTime, haldusCore.homeZone(order)) : newStartTime;
 
         if (!bookingId || !bookingStartTime) {
           return res.status(400).json({ error: 'Missing bookingId or newStartTime' });
@@ -1824,10 +1740,11 @@ exports.clientReschedule = functions
           }
           const provider = await haldus.loadProvider(booking.providerId || order.providerId);
           if (provider?.email) {
+            const zone = haldusCore.homeZone(order);
             await sendEmail({
               to: provider.notifyEmail || provider.email,
               subject: `SUKODA | Klient muutis aega: ${order.customer?.name || ''}`,
-              html: `<p>${escapeHtml(order.customer?.name || 'Klient')} muutis oma visiidi aega.</p><p>Eelmine: ${oldStartDate ? escapeHtml(formatDate(oldStartDate, 'et') + ', ' + formatTime(oldStartDate)) : '-'}<br>Uus: ${escapeHtml(formatDate(newTime, 'et') + ', ' + formatTime(newTime))}</p><p><a href="https://sukoda.ee/haldus">Ava haldus</a></p>`,
+              html: `<p>${escapeHtml(order.customer?.name || 'Klient')} muutis oma visiidi aega.</p><p>Eelmine: ${oldStartDate ? escapeHtml(formatDate(oldStartDate, 'et', zone) + ', ' + formatTime(oldStartDate, zone)) : '-'}<br>Uus: ${escapeHtml(formatDate(newTime, 'et', zone) + ', ' + formatTime(newTime, zone))}</p><p><a href="https://sukoda.ee/haldus">Ava haldus</a></p>`,
             });
           }
         } catch (notifyErr) {
@@ -1899,7 +1816,6 @@ haldus = require('./haldus')({
   formatDate,
   formatTime,
   tallinnLocalDateTimeToISOString,
-  tallinnParts,
   escapeHtml,
   calService,
   NOTIFICATION_EMAIL,

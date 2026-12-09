@@ -66,3 +66,19 @@ test('a record reads day, month and year in each language', async () => {
   assert.equal(past('2025-03-14T10:00:00Z', 'et'), '14. märts 2025 12:00');
   assert.equal(past('2026-12-02', 'et'), '2. detsember');
 });
+
+test('the same moment reads in the page\'s own zone: Madrid and New York (lõik 2)', async () => {
+  const { formatUpcoming, formatRecord } = await load();
+  // 22:30 UTC on the 3rd: already 00:30 on the 4th in Tallinn, still the 3rd in Madrid (23:30) and New York (17:30)
+  const at = '2026-12-03T22:30:00Z';
+  const now = new Date('2026-12-03T20:00:00Z');
+  assert.equal(formatUpcoming(at, 'et', { now }), 'homme 00:30', 'Tallinn when no zone is given');
+  assert.equal(formatUpcoming(at, 'et', { now, timeZone: 'Europe/Madrid' }), 'täna 23:30');
+  assert.equal(formatUpcoming(at, 'en', { now, timeZone: 'America/New_York' }), 'today 17:30');
+  assert.equal(formatUpcoming('2026-12-11T09:00:00Z', 'et', { now: NOW, timeZone: 'Europe/Madrid' }), 'R 11. detsember 10:00');
+  assert.equal(formatUpcoming('2026-12-11', 'en', { now: NOW, timeZone: 'America/New_York' }), 'Fri 11 December', 'a bare day stays its own day');
+  assert.equal(formatRecord(at, 'et', { clock: true }), '4. detsember 2026 00:30');
+  assert.equal(formatRecord(at, 'et', { clock: true, timeZone: 'Europe/Madrid' }), '3. detsember 2026 23:30');
+  assert.equal(formatRecord(at, 'en', { clock: true, timeZone: 'America/New_York' }), '3 December 2026 17:30');
+  assert.equal(formatRecord('2026-03-14', 'en', { timeZone: 'America/Sao_Paulo' }), '14 March 2026');
+});

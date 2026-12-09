@@ -431,7 +431,7 @@ test('a reload leaves an open draft alone; the first load fills the form whateve
   const saved = { hours: { start: '09:00', end: '18:00' }, ownServices: [] };
   const me = () => ok({ provider: { name: 'Mari', availability: JSON.parse(JSON.stringify(saved)) }, customers: [], bookings: [], requests: [], catalogue: [], range: { from: '2026-10-01', to: '2027-03-01' } });
   const real = { T: globalThis.T, window: globalThis.window };
-  globalThis.T = () => ({ shiftDateString: (s) => s });
+  globalThis.T = () => ({ shiftDateString: (s) => s, useZone: () => false });
   globalThis.window = {};
   try {
     const d = withForm(desk({

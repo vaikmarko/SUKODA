@@ -330,6 +330,8 @@
             });
             if (res.ok) {
                 const data = await res.json();
+                // Every day and clock in the app is the home's own (lõik 2); a home without a zone is Tallinn
+                window.SUKODA_TIME.useZone(data.order.timeZone);
                 this.order = data.order;
                 this.viewer = data.viewer || null; // who is logged in: primary customer or a household member
                 this.bookings = data.bookings || [];
@@ -544,8 +546,7 @@
 
     // ---- Extras (lisateenused) ----
     todayStr() {
-        const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Tallinn', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
-        return p; // YYYY-MM-DD
+        return window.SUKODA_TIME.getDateString(); // YYYY-MM-DD in the home's zone
     },
     isAwayNow(p) {
         const t = this.todayStr();

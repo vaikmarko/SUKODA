@@ -6,8 +6,22 @@ import { formatUpcoming, formatRecord } from './kuupaev.mjs';
 window.SUKODA_QR = qrSvg;
 
 const TALLINN_TIME_ZONE = 'Europe/Tallinn';
+// The zone the page shows its days and clocks in: the desk's or the home's, as the API gives it (useZone).
+// Until then, and for every account without one, Tallinn (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2).
+let pageZone = TALLINN_TIME_ZONE;
 
-function getDatePartsInTimeZone(dateLike, timeZone = TALLINN_TIME_ZONE) {
+/** Show the page in `zone`; an unknown or missing one is Tallinn. True when the zone changed, so the page recounts today. */
+function useZone(zone) {
+  let next = TALLINN_TIME_ZONE;
+  try {
+    if (zone) { new Intl.DateTimeFormat('en-US', { timeZone: zone }); next = zone; }
+  } catch (e) { /* a zone this browser does not know: stay on Tallinn */ }
+  const changed = next !== pageZone;
+  pageZone = next;
+  return changed;
+}
+
+function getDatePartsInTimeZone(dateLike, timeZone = pageZone) {
   const date = dateLike instanceof Date ? dateLike : new Date(dateLike);
   const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone,
@@ -107,17 +121,17 @@ function resolveLocalDateTimeToIso(dateStr, timeStr, timeZone = TALLINN_TIME_ZON
   return new Date(candidates[0]).toISOString();
 }
 
-function formatDateInTimeZone(dateLike, locale, options = {}, timeZone = TALLINN_TIME_ZONE) {
+function formatDateInTimeZone(dateLike, locale, options = {}, timeZone = pageZone) {
   const date = dateLike instanceof Date ? dateLike : new Date(dateLike);
   return date.toLocaleDateString(locale, { ...options, timeZone });
 }
 
-function formatTimeInTimeZone(dateLike, locale, options = {}, timeZone = TALLINN_TIME_ZONE) {
+function formatTimeInTimeZone(dateLike, locale, options = {}, timeZone = pageZone) {
   const date = dateLike instanceof Date ? dateLike : new Date(dateLike);
   return date.toLocaleTimeString(locale, { ...options, timeZone });
 }
 
-function getDateStringInTimeZone(dateLike = new Date(), timeZone = TALLINN_TIME_ZONE) {
+function getDateStringInTimeZone(dateLike = new Date(), timeZone = pageZone) {
   const parts = getDatePartsInTimeZone(dateLike, timeZone);
   return `${parts.year}-${String(parts.month).padStart(2, '0')}-${String(parts.day).padStart(2, '0')}`;
 }
@@ -128,12 +142,13 @@ function shiftDateString(dateStr, days) {
   return date.toISOString().slice(0, 10);
 }
 
-function getYearMonthInTimeZone(dateLike = new Date(), timeZone = TALLINN_TIME_ZONE) {
+function getYearMonthInTimeZone(dateLike = new Date(), timeZone = pageZone) {
   return getDateStringInTimeZone(dateLike, timeZone).slice(0, 7);
 }
 
 window.SUKODA_TIME = {
-  timeZone: TALLINN_TIME_ZONE,
+  get timeZone() { return pageZone; },
+  useZone,
   getDateParts: getDatePartsInTimeZone,
   getDateString: getDateStringInTimeZone,
   getYearMonth: getYearMonthInTimeZone,
@@ -141,9 +156,10 @@ window.SUKODA_TIME = {
   formatDate: formatDateInTimeZone,
   formatTime: formatTimeInTimeZone,
   // The two date shapes of the app (portal-html.mdc "Dates"); pages never choose their own options
-  formatUpcoming,
-  formatRecord,
-  tallinnDateTimeToIso: (dateStr, timeStr) => resolveLocalDateTimeToIso(dateStr, timeStr, TALLINN_TIME_ZONE),
+  formatUpcoming: (dateLike, lang, options = {}) => formatUpcoming(dateLike, lang, { timeZone: pageZone, ...options }),
+  formatRecord: (dateLike, lang, options = {}) => formatRecord(dateLike, lang, { timeZone: pageZone, ...options }),
+  // The name stays for its callers; the date and time are read in the page's zone
+  tallinnDateTimeToIso: (dateStr, timeStr) => resolveLocalDateTimeToIso(dateStr, timeStr, pageZone),
 };
 
 window.Alpine = Alpine;
