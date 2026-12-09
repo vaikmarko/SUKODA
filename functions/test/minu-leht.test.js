@@ -490,3 +490,23 @@ test('a home outside Estonia has no flower preference to write, and its title ke
   assert.match(main, /^window\.SUKODA_SHORT_ADDRESS = shortAddress;$/m);
   assert.match(main, /^import \{ shortAddress \} from '\.\.\/\.\.\/functions\/lib\/aadress\.js';$/m);
 });
+
+test('a home outside Estonia leaves the Kodu profile card once linens and access are written: the flower field is not on its form', () => {
+  // The served kodu.js reads the page's own homeInEstonia (the same getter that hides the field)
+  const sandbox = {};
+  require('vm').createContext(sandbox);
+  require('vm').runInContext(fs.readFileSync(path.join(root, 'public/assets/js/minu/kodu.js'), 'utf8'), sandbox);
+  const card = (country) => {
+    const vm = app({
+      order: { country, status: 'paid', subscriptionStatus: 'active', provider: { name: 'Ana' } },
+      homeProfile: { linens: 'Esikukapis', access: 'Kood 1234', flowerPreference: '' },
+      extrasLoaded: true,
+      extras: { requests: [], away: [] },
+    });
+    vm.window.SUKODA_MINU.pickNextThing = sandbox.SUKODA_MINU.pickNextThing;
+    return vm.nextThing.kind;
+  };
+  assert.equal(card('ES'), 'calm');
+  assert.equal(card('EE'), 'profile', 'an Estonian home still asks for its flowers');
+  assert.equal(card(undefined), 'profile', 'an answer from before is Estonian');
+});

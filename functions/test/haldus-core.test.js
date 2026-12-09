@@ -2109,6 +2109,17 @@ test('a short address keeps the house number that Spain and Brazil write after a
   }
 });
 
+test('a Brazilian address keeps its house number when the neighbourhood follows it after a dash', () => {
+  // The way Brazil writes an address: number, a spaced dash, the neighbourhood, then the city
+  assert.equal(core.shortAddress('Av. Paulista, 1578 - Bela Vista, São Paulo - SP, 01310-200'), 'Av. Paulista, 1578');
+  assert.equal(core.shortAddress('Rua Augusta, 1200 - Consolação'), 'Rua Augusta, 1200');
+  assert.equal(core.shortAddress('Calle Mayor, 3 - 2º A, Madrid'), 'Calle Mayor, 3');
+  // A flat number written with a bare dash stays one number, and a street with its own number reads as before
+  assert.equal(core.shortAddress('Kesklinn, 5-3'), 'Kesklinn, 5-3');
+  assert.equal(core.shortAddress('Tartu mnt 52 - 14, Tallinn'), 'Tartu mnt 52 - 14');
+  assert.equal(core.shortAddress('Rua Augusta, apto 52 - Consolação'), 'Rua Augusta');
+});
+
 test('the Nordic upkeep and the new-build warranty are offered in Estonia only; an Estonian home keeps every item', () => {
   const nordic = ['warranty-inspection', 'floor-heating', 'sealant-check', 'heat-pump', 'gutters', 'chimney'];
   assert.deepEqual(core.maintenanceCatalogueFor('EE'), core.MAINTENANCE_CATALOGUE, 'Estonia sees what it saw before');

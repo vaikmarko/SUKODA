@@ -119,6 +119,16 @@ test('an empty home profile asks for linens, flowers and access', () => {
   assert.equal(card.action, 'Täida');
 });
 
+// docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 5.1: outside Estonia the form has no flower field to fill
+test('a home outside Estonia is not held on the profile card by the flower field it cannot fill', () => {
+  const filled = { linens: 'Esikukapis', flowerPreference: '', access: 'Kood 1234' };
+  assert.equal(pickNextThing(portal({ homeInEstonia: false, homeProfile: filled })).kind, 'calm');
+  assert.equal(pickNextThing(portal({ homeInEstonia: false, homeProfile: { ...filled, access: '' } })).kind, 'profile');
+  // An Estonian home, and an app without the getter, still asks for the flowers as before
+  assert.equal(pickNextThing(portal({ homeInEstonia: true, homeProfile: filled })).kind, 'profile');
+  assert.equal(pickNextThing(portal({ homeProfile: filled })).kind, 'profile');
+});
+
 test('a one-off or non-cleaning home skips linens/flowers setup and invites re-ordering', () => {
   const oneOff = pickNextThing(portal({
     order: { status: 'paid', source: 'manual', schedule: null },

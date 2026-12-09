@@ -461,6 +461,8 @@ Hispaania tekstid, keelekaustad ja `hreflang`, pere kirja keele valimine koduhoi
 
 **Seis 9.12.2026:** ehitatud ja testitud, paigaldamata. Plaanist erineb neli asja. Registreerumine näitab ametite kiipe ka siis, kui brauser vööndit ei näita (UTC), sest server ei kirjuta siis vööndit ja töölaud jääb Eesti töölauaks. Kutselink, mis annab rolli ette (`?role=`), seab selle rolli ka väljaspool Eestit, sest rolli valis pere. Töölaua lisateenuste vaikevalik jäi samaks: väljaspool Eestit ei anna server kataloogis lilli, nii et lillerida ei tule ka vaikevalikuga. Hinnanäidised on kolmes võtmes (`pricePh`, `cleanPricePh`, `ownPricePh`), sest eestikeelsed näidised 45 €, 65 € ja 20 € jäävad samaks. Garantii lause jääb kõigile, kuni Marko vastab küsimusele 5.
 
+**Ülevaatus 9.12.2026** parandas kaks asja. Väljaspool Eestit ei jää Kodu ekraan kaardile „Kolm asja enne esimest visiiti“ kinni, kui voodipesu ja sissepääs on kirjas, sest lillevälja seal pole. Brasiilia aadress hoiab maja numbri ka siis, kui linnaosa tuleb samas osas kriipsu järel: „Av. Paulista, 1578 - Bela Vista“ annab „Av. Paulista, 1578“. Lahtised tekstid on küsimuses 13.
+
 ### Mida koduhoidja ja pere märkavad
 
 - Väljaspool Eestit ei näe pere lilli, lilleeelistust ega Põhjamaa hooldustöid, ja registreerumine ei küsi ametit.
@@ -563,3 +565,4 @@ Ajakulu hinnang: lõik 1 poolteist päeva, lõik 2 kolm päeva, lõik 3 kaks pä
 10. **Kinnitatud visiit ei saa praegu meeldetuletust** (ainult `scheduled`). Kas see on nii mõeldud? Plaan seda ei muuda.
 11. **Kirjaga saadetud sisenemislink.** Iga link on nüüd oma sessioon ega asenda eelmist. Soovitus: avamata link kehtib 30 päeva, nagu kiri ütleb, ja esimene avamine teeb sellest selle seadme 90-päevase sessiooni. Teine võimalus: iga link kehtib 90 päeva nagu täna. Kuni vastuseta jääb 90.
 12. **Resendi päringupiir.** Mis on konto piir Resendi konsoolis? Kuni see pole teada, saadavad öised tööd meeldetuletusi järjest.
+13. **Lilled kolmes tekstis väljaspool Eestit.** Kodu kaart „Kolm asja enne esimest visiiti“ küsib „milliseid lilli eelistad“. Töölaua teenuste leht ütleb „Lillede summat saab klient tellides muuta“. Kinnitusakna näidis on „Toon lilled koristusega kaasa“. Väljaspool Eestit pole lilli, aga need kolm teksti jäävad kõigile. Soovitus: väljaspool Eestit kaardil „Kaks asja enne esimest visiiti“ ja tekst ilma lilledeta, teenuste lehel lause ilma lilledeta ja kinnitusaknas näidis ilma lilledeta. Mustandid kirjutatakse kolmes keeles ja kinnitab Marko.

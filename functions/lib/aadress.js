@@ -13,7 +13,9 @@ const HOUSE_NUMBER = /^\d{1,4}[A-Za-z]?(?:[-/]\d{1,4}[A-Za-z]?)?$/;
  */
 function shortAddress(address) {
   const parts = String(address || '').split(',').map((s) => s.trim());
-  if (parts.length > 1 && !/\d/.test(parts[0]) && HOUSE_NUMBER.test(parts[1])) return `${parts[0]}, ${parts[1]}`;
+  // Brazil writes the neighbourhood after a spaced dash in the same part: „Rua Augusta, 1200 - Consolação“
+  const number = parts.length > 1 ? parts[1].split(/\s+-\s+/)[0] : '';
+  if (!/\d/.test(parts[0]) && HOUSE_NUMBER.test(number)) return `${parts[0]}, ${number}`;
   return parts[0];
 }
 
