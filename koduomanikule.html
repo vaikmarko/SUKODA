@@ -165,32 +165,29 @@
         </div>
     </div>
 
-    <!-- The handler needs the resident's own address too (reply-to of the invitation), so the form asks for both. -->
+    <!-- The household shares a plain desk link from its own phone; nothing is mailed from this page (Marko 9.12.2026).
+         The link is built from this page's own address, so it moves with the domain. It ties no home: the housekeeper
+         adds the home on the desk and the household gets its sign-in link from there. -->
     <section id="kutsu" class="w-band" x-data="{
-        partnerEmail: '', email: '', sent: false, sending: false, error: '',
-        async submit() {
-            if (this.sending || !this.partnerEmail || !this.email) return;
-            this.sending = true; this.error = '';
-            try {
-                const res = await fetch('/api/haldus/invite-partner', {
-                    method: 'POST', headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ partnerEmail: this.partnerEmail, email: this.email, lang: this.lang }),
-                });
-                if (!res.ok) throw new Error('fail');
-                this.sent = true;
-            } catch (e) { this.error = this.t('sendError'); }
-            this.sending = false;
+        copied: false,
+        canShare: !!navigator.share,
+        get shareUrl() { return location.origin + '/haldus?alusta&role=cleaning&lang=' + this.lang; },
+        async share() {
+            try { await navigator.share({ text: this.t('shareText'), url: this.shareUrl }); } catch (e) { /* the link stays on screen with its copy button */ }
+        },
+        async copy() {
+            if (!navigator.clipboard) return;
+            try { await navigator.clipboard.writeText(this.t('shareText') + ' ' + this.shareUrl); this.copied = true; } catch (e) { /* the link stays on screen */ }
         }
     }">
         <div class="w-wrap">
-            <h2 class="w-h2-xl" x-text="sent ? t('sentTitle') : t('inviteCta')">Kutsu oma koduhoidja</h2>
-            <p class="w-lead" x-text="sent ? t('sentText') : t('inviteLead')">Talle on esimesed viis kodu tasuta, sulle alati.</p>
-            <form class="w-form" x-show="!sent" @submit.prevent="submit()">
-                <input class="w-input" type="email" x-model="partnerEmail" required autocomplete="off" inputmode="email" :placeholder="t('keeperEmail')" :aria-label="t('keeperEmail')">
-                <input class="w-input" type="email" x-model="email" required autocomplete="email" inputmode="email" :placeholder="t('yourEmail')" :aria-label="t('yourEmail')">
-                <button type="submit" class="w-btn" :disabled="sending" x-text="sending ? t('sendingShort') : t('sendInvite')">Saada kutse</button>
-            </form>
-            <p class="w-form-msg text-err" x-show="error" x-cloak x-text="error" role="alert"></p>
+            <h2 class="w-h2-xl" x-text="t('inviteCta')">Kutsu oma koduhoidja</h2>
+            <p class="w-lead" x-text="t('shareLead')">Saada talle link oma telefonist. Talle on esimesed viis kodu tasuta, sulle alati.</p>
+            <button type="button" class="w-btn" x-show="canShare" x-cloak @click="share()" x-text="t('shareButton')">Jaga linki</button>
+            <div class="w-form">
+                <input class="w-input" type="text" readonly :value="shareUrl" :aria-label="t('shareLinkLabel')" @focus="$el.select()">
+                <button type="button" class="w-btn-2" @click="copy()" x-text="copied ? t('copiedWord') : t('copyWord')">Kopeeri</button>
+            </div>
         </div>
     </section>
 
@@ -313,9 +310,9 @@
                 step1Eyebrow: { et: 'Sina', en: 'You', ru: 'Вы' },
                 step1Title: { et: 'Kutsu oma koduhoidja', en: 'Invite your housekeeper', ru: 'Пригласите специалиста' },
                 step1Text: {
-                    et: 'Kirjuta tema e-post. Saadame talle tasuta töölaua kutse.',
-                    en: 'Enter their e-mail. We send them an invitation to a free desk.',
-                    ru: 'Укажите его эл. почту. Мы отправим приглашение открыть бесплатный рабочий стол.',
+                    et: 'Saada talle link oma telefonist, näiteks WhatsAppis.',
+                    en: 'Send them the link from your phone, for example on WhatsApp.',
+                    ru: 'Отправьте ссылку со своего телефона, например в WhatsApp.',
                 },
                 step2Eyebrow: { et: 'Tema', en: 'Your housekeeper', ru: 'Специалист' },
                 step2Title: { et: 'Ta lisab sinu kodu', en: 'They add your home', ru: 'Добавляет ваш дом' },
@@ -358,21 +355,19 @@
                     ru: 'Ритм, цена и то, что входит в цену, записаны в одном месте.',
                 },
 
-                inviteLead: {
-                    et: 'Talle on esimesed viis kodu tasuta, sulle alati.',
-                    en: 'For them the first five homes are free. For you it is always free.',
-                    ru: 'Для специалиста первые пять домов бесплатно, для вас бесплатно всегда.',
+                shareLead: {
+                    et: 'Saada talle link oma telefonist. Talle on esimesed viis kodu tasuta, sulle alati.',
+                    en: 'Send them the link from your phone. For them the first five homes are free. For you it is always free.',
+                    ru: 'Отправьте ссылку со своего телефона. Для специалиста первые пять домов бесплатно, для вас бесплатно всегда.',
                 },
-                keeperEmail: { et: 'Koduhoidja e-post', en: 'Housekeeper’s e-mail', ru: 'Эл. почта специалиста' },
-                yourEmail: { et: 'Sinu e-post', en: 'Your e-mail', ru: 'Ваша эл. почта' },
-                sendInvite: { et: 'Saada kutse', en: 'Send invitation', ru: 'Отправить приглашение' },
-                sendingShort: { et: 'Saadan…', en: 'Sending…', ru: 'Отправка…' },
-                sendError: { et: 'Saatmine ebaõnnestus. Kontrolli aadresse või kirjuta tere@sukoda.ee.', en: 'Could not send. Check the addresses or write to tere@sukoda.ee.', ru: 'Не удалось отправить. Проверьте адреса или напишите на tere@sukoda.ee.' },
-                sentTitle: { et: 'Kutse saadetud.', en: 'Invitation sent.', ru: 'Приглашение отправлено.' },
-                sentText: {
-                    et: 'Kui koduhoidja sinu kodu lisab, saad sisenemislingi e-postile.',
-                    en: 'Once the housekeeper adds your home, your sign-in link arrives by e-mail.',
-                    ru: 'Когда специалист добавит ваш дом, ссылка для входа придёт на почту.',
+                shareButton: { et: 'Jaga linki', en: 'Share the link', ru: 'Поделиться ссылкой' },
+                shareLinkLabel: { et: 'Link koduhoidjale', en: 'Link for your housekeeper', ru: 'Ссылка для специалиста' },
+                copyWord: { et: 'Kopeeri', en: 'Copy', ru: 'Копировать' },
+                copiedWord: { et: 'Kopeeritud', en: 'Copied', ru: 'Скопировано' },
+                shareText: {
+                    et: 'Pane meie koristusajad SUKODA-sse, siis on need meil mõlemal telefonis. Sulle on esimesed viis kodu tasuta:',
+                    en: 'Add our cleaning times to SUKODA, then we both have them on our phones. Your first five homes are free:',
+                    ru: 'Добавьте время нашей уборки в SUKODA, тогда оно будет в телефоне у нас обоих. Первые пять домов для вас бесплатно:',
                 },
             },
             t(key, vars) {

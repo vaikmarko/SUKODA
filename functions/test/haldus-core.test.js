@@ -1627,3 +1627,30 @@ test('the old SUKODA-sells admin functions and the printed cards are gone, and a
   assert.match(haldus, /Uus kodu kutselingiga/);
   assert.ok(desk.includes('ilmub sinu kodude alla') && haldus.includes('on nüüd sinu kodude all'));
 });
+
+test('the limiter key is counted from the end of X-Forwarded-For, where a visitor cannot write', () => {
+  assert.equal(core.clientAddress('203.0.113.7', 1), '203.0.113.7');
+  // Whatever the visitor sent stays in front; the address the front end appended is at the end
+  assert.equal(core.clientAddress('1.1.1.1, 2.2.2.2, 203.0.113.7', 1), '203.0.113.7');
+  assert.equal(core.clientAddress('1.1.1.1,203.0.113.7,  35.191.0.9 ', 2), '203.0.113.7');
+  assert.equal(core.clientAddress(' 203.0.113.7 , ', 1), '203.0.113.7');
+  for (const [header, hops] of [['', 1], [undefined, 1], ['203.0.113.7', 2], ['203.0.113.7', 0], ['203.0.113.7', 1.5]]) {
+    assert.equal(core.clientAddress(header, hops), 'unknown', `${header} ${hops}`);
+  }
+  // The limiter goes through it once the count is measured (plan question 2); until then the key is the whole header
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const config = fs.readFileSync(path.join(__dirname, '../lib/config.js'), 'utf8');
+  assert.match(config, /const ip = FORWARDED_HOPS \? core\.clientAddress\(forwardedFor, FORWARDED_HOPS\) : \(forwardedFor \|\| req\.ip \|\| 'unknown'\);/);
+  assert.doesNotMatch(config, /console\.log\([^)]*forwardedFor/, 'the measurement logs the count, never the addresses');
+});
+
+test('the household page mails nothing: it shares a desk link built from its own address (Marko 9.12.2026)', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const page = fs.readFileSync(path.join(__dirname, '../../koduomanikule.html'), 'utf8');
+  assert.doesNotMatch(page, /fetch\(|type="email"/);
+  assert.match(page, /location\.origin \+ '\/haldus\?alusta&role=cleaning&lang=' \+ this\.lang/);
+  assert.match(page, /navigator\.share\(\{ text: this\.t\('shareText'\), url: this\.shareUrl \}\)/);
+  assert.match(page, /readonly :value="shareUrl"/, 'the link stays on screen');
+});

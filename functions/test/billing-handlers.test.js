@@ -1,7 +1,7 @@
 /**
  * The provider plan handlers and Stripe callbacks of functions/haldus.js, run as they are against an in-memory
  * Firestore and a fake Stripe: one paid plan per provider, a switch only on a confirmed request. Also the household's
- * invite link, which ties a home to a desk only after that desk has signed in.
+ * invite link, which ties a home to a desk only after that desk has signed in, and the desk's sessions, one per device.
  * Nothing here talks to the network.
  */
 const test = require('node:test');
@@ -25,6 +25,9 @@ try { require.resolve('firebase-admin/firestore', { paths: [TREE] }); } catch (_
   };
 }
 const createHaldus = require(path.join(TREE, 'haldus.js'));
+// A field patched with FieldValue.delete() leaves the stored row, as in Firestore
+const { FieldValue: FV } = require('firebase-admin/firestore');
+const deletes = (v) => v === undefined || (v && typeof v.isEqual === 'function' && v.isEqual(FV.delete()));
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const TOKEN = 'x'.repeat(40);
@@ -37,7 +40,11 @@ function makeDb(seed) {
     const docRef = (id) => ({
       id,
       async get() { return { exists: m.has(id), id, ref: docRef(id), data: () => m.get(id) }; },
-      async update(patch) { m.set(id, { ...m.get(id), ...patch }); },
+      async update(patch) {
+        const row = { ...m.get(id), ...patch };
+        for (const [k, v] of Object.entries(patch)) if (deletes(v)) delete row[k];
+        m.set(id, row);
+      },
       async set(v) { m.set(id, v); },
       async delete() { m.delete(id); },
     });
@@ -53,7 +60,7 @@ function makeDb(seed) {
     return { doc: docRef, where: (f, op, v) => query([[f, v]]), add };
   };
   // A transaction reads and writes straight through: one request at a time, so nothing interleaves here
-  const runTransaction = async (fn) => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v) => ref.set(v) });
+  const runTransaction = async (fn) => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v) => ref.set(v), delete: (ref) => ref.delete() });
   const batch = () => { const ops = []; return { delete(ref) { ops.push(() => ref.delete()); }, async commit() { for (const op of ops) await op(); } }; };
   return { collection: col, runTransaction, batch, _cols: cols };
 }
@@ -92,13 +99,14 @@ const functions = { runWith: () => ({ region: () => onReq }) };
 
 function boot(provider, { client = null, orders = {} } = {}) {
   const log = [];
+  const mails = [];
   const db = makeDb({ p1: { email: 'mari@example.com', name: 'Mari', sessionTokenHash: sha256(TOKEN), ...provider } });
   db._cols.orders = new Map(Object.entries(orders));
   const stripe = makeStripe(log);
   const haldus = createHaldus({
     functions, admin: {}, db, cors: (req, res, next) => next(), SECRETS: [], checkRateLimit: () => true,
     authenticateAdmin: async () => null, authenticateClient: async () => client,
-    sendEmail: async (m) => { log.push('mail: ' + m.subject); }, sendClientMagicLink: async () => {},
+    sendEmail: async (m) => { log.push('mail: ' + m.subject); mails.push(m); }, sendClientMagicLink: async () => {},
     getStripe: () => stripe, formatDate: () => '', formatTime: () => '', tallinnLocalDateTimeToISOString: () => '', tallinnParts: () => ({}),
     escapeHtml: (s) => String(s), calService: {}, NOTIFICATION_EMAIL: 'x@example.com',
   });
@@ -113,7 +121,7 @@ function boot(provider, { client = null, orders = {} } = {}) {
     return out;
   }
   const row = () => { const p = db._cols.providers.get('p1'); return { plan: p.plan, planSubscriptionId: p.planSubscriptionId, planStatus: p.planStatus }; };
-  return { haldus, stripe, db, log, call, row };
+  return { haldus, stripe, db, log, mails, call, row };
 }
 
 const newSub = (stripe, id, lookup, status = 'active') => {
@@ -284,13 +292,27 @@ test('an invite link older than 30 days, already taken or not a link ties nothin
   assert.equal(core.linkInviteOpen({ ...inv, createdAt: null }, now), false);
 });
 
-test('the invite mail goes out in the inviter\'s language', async () => {
-  for (const [lang, word] of [['ru', 'приглашает'], ['en', 'invites you'], ['et', 'kutsub sind']]) {
-    const b = boot({});
-    const r = await b.call('/api/haldus/invite-partner', { partnerEmail: 'tiina@example.com', email: 'kati@example.com', name: 'Kati', lang });
-    assert.equal(r.status, 200, lang);
-    assert.match(b.log.find((l) => l.startsWith('mail:')), new RegExp(word), lang);
-  }
+test('the invite route mails nobody: no sign-in gets 401, the owner gets the link even with an e-mail typed (Marko 9.12.2026)', async () => {
+  const b = boot({});
+  const stranger = await b.call('/api/haldus/invite-partner', { partnerEmail: 'tiina@example.com', email: 'kati@example.com', name: 'Kati', lang: 'et' }, { authorization: '' });
+  assert.equal(stranger.status, 401);
+  assert.deepEqual([b.mails.length, invites(b).length], [0, 0]);
+  // An old cached page of the owner's app may still send an address: the link comes back and nothing is mailed
+  const order = home();
+  const o = boot({}, { client: owner(order), orders: { o1: order } });
+  const r = await o.call('/api/haldus/invite-partner', { partnerEmail: 'tiina@example.com', role: 'cleaning', lang: 'en' });
+  assert.match(r.body.url, /\?alusta&kutse=[A-Za-z0-9]{20}&role=cleaning&lang=en$/);
+  assert.equal(o.mails.length, 0);
+  assert.deepEqual(invites(o).map(([, inv]) => inv.partnerEmail), ['']);
+});
+
+test('a household\'s link ties its home even to a desk that already has five homes (Marko 9.12.2026)', async () => {
+  const order = home();
+  const five = Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`h${n}`, { status: 'paid', providerId: 'p1', customer: { email: `h${n}@example.com` } }]));
+  const b = boot({ plan: 'free' }, { client: owner(order), orders: { o1: order, ...five } });
+  const kutse = (await b.call('/api/haldus/invite-partner', { role: 'cleaning', lang: 'et' })).body.url.match(/kutse=([A-Za-z0-9]{20})/)[1];
+  assert.deepEqual((await b.call('/api/haldus/invites/claim', { kutse })).body, { linked: true });
+  assert.equal(b.db._cols.orders.get('o1').providerId, 'p1');
 });
 
 test('a home handed over to a new owner drops the old owner\'s unused links', async () => {
@@ -303,4 +325,112 @@ test('a home handed over to a new owner drops the old owner\'s unused links', as
   assert.equal(b.db._cols.partnerInvites.has(kutse), false);
   assert.deepEqual((await b.call('/api/haldus/invites/claim', { kutse })).body, { linked: false });
   assert.equal(b.db._cols.orders.get('o1').petcareId, undefined);
+});
+
+// ── The desk's sessions: one per device (Marko 9.12.2026) ──
+const bearer = (tok) => ({ authorization: 'Bearer ' + tok });
+// Every desk route answers 401 to a token that is not signed in; this one changes nothing for an empty body
+const signedIn = async (b, tok) => (await b.call('/api/haldus/invites/claim', {}, bearer(tok))).status === 200;
+const sessions = (b) => [...(b.db._cols.providerSessions || new Map()).keys()];
+async function codeSignIn(b, email = 'mari@example.com') {
+  await b.db.collection('loginCodes').doc(sha256(email)).set({ codeHash: core.hashLoginCode(email, '123456'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience: 'desk' });
+  const r = await b.call('/api/haldus/login/verify', { email, code: '123456', app: 'desk' }, { authorization: '' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  return r.body.token;
+}
+
+test('two devices sign in with a code and both stay signed in, next to the session from before', async () => {
+  const b = boot({});
+  const phone = await codeSignIn(b);
+  const laptop = await codeSignIn(b);
+  assert.deepEqual(sessions(b).sort(), [phone, laptop, TOKEN].map(sha256).sort(), 'each sign-in made its own session');
+  for (const tok of [phone, laptop, TOKEN]) assert.equal(await signedIn(b, tok), true);
+  // Transition for one release: the old field holds the newest token, for code from before this release
+  assert.equal(b.db._cols.providers.get('p1').sessionTokenHash, sha256(laptop));
+});
+
+test('a sign-in link from the mail is its own session and opening it extends only that one', async () => {
+  const b = boot({});
+  const laptop = await codeSignIn(b);
+  const before = b.db._cols.providerSessions.get(sha256(laptop)).expiresAt.toMillis();
+  await b.call('/api/haldus/magic-link', { email: 'mari@example.com' }, { authorization: '' });
+  const link = b.mails.at(-1).html.match(/token=([0-9a-f]{64})/)[1];
+  const r = await b.call('/api/haldus/auth/validate', { token: link }, { authorization: '' });
+  assert.deepEqual([r.status, r.body.token, r.body.provider.id], [200, link, 'p1']);
+  assert.equal(await signedIn(b, laptop), true);
+  assert.equal(b.db._cols.providerSessions.get(sha256(laptop)).expiresAt.toMillis(), before);
+});
+
+test('signing up with an e-mail that already has a desk sends only the sign-in code and touches no session', async () => {
+  const b = boot({ lang: 'ru' });
+  const laptop = await codeSignIn(b);
+  const row = { ...b.db._cols.providers.get('p1') };
+  const held = sessions(b);
+  const r = await b.call('/api/haldus/signup', { email: 'Mari@Example.com', name: 'Mari', lang: 'et', kutse: 'A'.repeat(20) }, { authorization: '' });
+  assert.deepEqual(r.body, { sent: true, codeSent: true, existing: true });
+  assert.deepEqual(b.db._cols.providers.get('p1'), row, 'the desk is not written');
+  assert.equal(b.db._cols.providers.size, 1);
+  assert.deepEqual(sessions(b), held);
+  for (const tok of [laptop, TOKEN]) assert.equal(await signedIn(b, tok), true);
+  assert.equal(b.mails.length, 1);
+  assert.match(b.mails[0].subject, /Код для входа/, 'in the desk\'s own language');
+  assert.doesNotMatch(b.mails[0].html, /token=/);
+  assert.equal(b.db._cols.loginCodes.get(sha256('mari@example.com')).audience, 'desk');
+});
+
+test('logging out one device keeps the others, and the old field cannot bring that session back', async () => {
+  const b = boot({});
+  const phone = await codeSignIn(b);
+  const laptop = await codeSignIn(b);
+  assert.equal((await b.call('/api/haldus/logout', {}, bearer(laptop))).status, 200);
+  assert.equal(await signedIn(b, laptop), false);
+  assert.equal(b.db._cols.providers.get('p1').sessionTokenHash, undefined);
+  for (const tok of [phone, TOKEN]) assert.equal(await signedIn(b, tok), true);
+  assert.equal((await b.call('/api/haldus/logout', {}, bearer(laptop))).status, 401);
+});
+
+test('logout-all, a suspension and a deleted account end every session of the desk', async () => {
+  const all = boot({});
+  const phone = await codeSignIn(all);
+  assert.equal((await all.call('/api/haldus/logout-all', {}, bearer(phone))).status, 200);
+  for (const tok of [phone, TOKEN]) assert.equal(await signedIn(all, tok), false);
+  assert.deepEqual(sessions(all), []);
+
+  // Suspended in the admin and opened again: no old device comes back
+  const held = boot({});
+  const tablet = await codeSignIn(held);
+  const admin = (body) => held.call('/api/admin/providers/update', { providerId: 'p1', ...body }, {}, 'adminProvidersApi');
+  assert.equal((await admin({ status: 'disabled' })).status, 200);
+  assert.deepEqual(sessions(held), []);
+  await admin({ status: 'active' });
+  for (const tok of [tablet, TOKEN]) assert.equal(await signedIn(held, tok), false);
+
+  const gone = boot({});
+  const laptop = await codeSignIn(gone);
+  await gone.db.collection('loginCodes').doc(sha256('delete:mari@example.com')).set({ codeHash: core.hashLoginCode('mari@example.com', '654321'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience: 'delete' });
+  assert.equal((await gone.call('/api/haldus/account/delete', { code: '654321' }, bearer(laptop))).status, 200);
+  assert.deepEqual([gone.db._cols.providers.has('p1'), sessions(gone)], [false, []]);
+});
+
+test('a token from before sessions per device keeps working and moves over on first use; an expired one does not', async () => {
+  const b = boot({ sessionTokenExpiresAt: new Date(Date.now() + 86400000) });
+  assert.deepEqual(sessions(b), []);
+  assert.equal(await signedIn(b, TOKEN), true);
+  assert.deepEqual(sessions(b), [sha256(TOKEN)]);
+  assert.equal(b.db._cols.providerSessions.get(sha256(TOKEN)).providerId, 'p1');
+  // The same token is found in the new collection once the old field holds another device
+  b.db._cols.providers.set('p1', { ...b.db._cols.providers.get('p1'), sessionTokenHash: sha256('y'.repeat(40)) });
+  assert.equal(await signedIn(b, TOKEN), true);
+  const old = boot({ sessionTokenExpiresAt: new Date(Date.now() - 1000) });
+  assert.equal(await signedIn(old, TOKEN), false);
+  assert.deepEqual(sessions(old), []);
+});
+
+test('only issueProviderToken writes the old session field and only findProviderSession reads it', () => {
+  const src = require('fs').readFileSync(path.join(TREE, 'haldus.js'), 'utf8');
+  const body = (name) => { const at = src.indexOf(`async function ${name}(`); return src.slice(at, src.indexOf('\n  }\n', at)); };
+  assert.equal(src.match(/\.update\(\{ sessionTokenHash: hash/g).length, 4, 'one desk write next to the three home writes');
+  assert.match(body('issueProviderToken'), /providerRef\.update\(\{ sessionTokenHash: hash/);
+  assert.equal(src.match(/collection\('providers'\)\.where\('sessionTokenHash'/g).length, 1);
+  assert.match(body('findProviderSession'), /collection\('providers'\)\.where\('sessionTokenHash'/);
 });

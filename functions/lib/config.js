@@ -1,6 +1,7 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
 const { Resend } = require('resend');
+const core = require('./haldus-core');
 
 const ALLOWED_ORIGINS = [
   'https://sukoda.ee',
@@ -66,8 +67,29 @@ function rateLimit(key, maxRequests, windowMs) {
   return rateLimitStore[key].count <= maxRequests;
 }
 
+// The limiter counts per visitor address. A visitor can write anything at the start of X-Forwarded-For, so the key is
+// the address Google's front end appended, counted from the end of the header (core.clientAddress). How far from the
+// end depends on the path: through the Firebase Hosting rewrite the last entry can be Hosting's own address, and keying
+// on it would put every visitor in one counter and block sign-in for all. FORWARDED_HOPS is set only after the count is
+// measured on both paths (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, question 2); while it is 0 the whole
+// header stays the key, as before.
+const FORWARDED_HOPS = 0;
+
+// Temporary, for that measurement: once per instance and shape, how many addresses the header carries and which path
+// the request took. Never the addresses themselves.
+const forwardShapes = new Set();
+function noteForwardShape(req, forwardedFor) {
+  const count = String(forwardedFor || '').split(',').filter((s) => s.trim()).length;
+  const shape = `${count} ${req.headers['x-forwarded-host'] ? 'hosting' : 'direct'} ${String(req.headers.host || '').slice(0, 80)}`;
+  if (forwardShapes.size >= 8 || forwardShapes.has(shape)) return;
+  forwardShapes.add(shape);
+  console.log('x-forwarded-for shape', shape);
+}
+
 function checkRateLimit(req, res, limitName, maxRequests, windowMs) {
-  const ip = req.headers['x-forwarded-for'] || req.ip || 'unknown';
+  const forwardedFor = req.headers['x-forwarded-for'];
+  noteForwardShape(req, forwardedFor);
+  const ip = FORWARDED_HOPS ? core.clientAddress(forwardedFor, FORWARDED_HOPS) : (forwardedFor || req.ip || 'unknown');
   const key = `${limitName}:${ip}`;
   if (!rateLimit(key, maxRequests, windowMs)) {
     res.status(429).json({ error: 'Too many requests. Please try again later.' });

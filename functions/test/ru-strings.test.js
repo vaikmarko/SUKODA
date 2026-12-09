@@ -22,7 +22,7 @@ test('e-mails and push texts have the same keys in et, en and ru', () => {
 });
 
 test('every { et, en } text on the landing and code pages has ru', () => {
-  for (const rel of ['index.html', 'lunasta.html']) {
+  for (const rel of ['index.html', 'lunasta.html', 'koduomanikule.html']) {
     const missing = read(rel).split('\n')
       .map((line, i) => ({ line, n: i + 1 }))
       .filter(({ line }) => /\{\s*et:\s*'/.test(line) && !/\bru:\s*'/.test(line))

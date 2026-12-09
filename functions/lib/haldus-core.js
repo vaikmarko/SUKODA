@@ -1363,6 +1363,18 @@ function sessionExpiresAt(now, days = SESSION_DAYS) {
 }
 
 /**
+ * The visitor's address for the request limiter: the `hops`-th entry counted from the end of X-Forwarded-For.
+ * Whatever a visitor sends in the header stays at its start and every front end appends after it, so only the
+ * end cannot be forged; the first entry is anything the visitor wrote. 'unknown' when the header is too short.
+ */
+function clientAddress(forwardedFor, hops) {
+  const list = String(forwardedFor || '').split(',').map((s) => s.trim()).filter(Boolean);
+  const n = Number(hops);
+  if (!Number.isInteger(n) || n < 1 || list.length < n) return 'unknown';
+  return list[list.length - n];
+}
+
+/**
  * Check a stored code. `record.expiresAt` is a Date or ISO string.
  * Never returns the code. Reasons: missing, expired, locked, mismatch.
  */
@@ -2210,6 +2222,7 @@ module.exports = {
   hashLoginCode,
   loginCodeExpiresAt,
   sessionExpiresAt,
+  clientAddress,
   checkLoginCode,
   ownerKindOf,
   residentVisitPatch,

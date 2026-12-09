@@ -1687,27 +1687,66 @@ module.exports = function createHaldus(deps) {
   // Provider auth
   // ============================================================
 
+  // Every device has its own desk session, providerSessions/{sha256(token)}: signing in on the phone leaves the laptop
+  // signed in (Marko 9.12.2026, docs/plaanid/2026-12-09-rahvusvaheline-vundament.md 1.1). No client reads the collection.
+
+  /**
+   * The session behind a token, or null when it is unknown, expired, or its desk is gone or suspended.
+   * A token from before sessions per device (providers.sessionTokenHash) works until it expires and moves into
+   * providerSessions on first use with the same token, so the deploy signs nobody out.
+   */
+  async function findProviderSession(token) {
+    if (!token || token.length < 32) return null;
+    const ref = db.collection('providerSessions').doc(sha256(token));
+    const snap = await ref.get();
+    let providerDoc;
+    let expiresAt;
+    if (snap.exists) {
+      expiresAt = toDate(snap.data().expiresAt);
+      providerDoc = await db.collection('providers').doc(docId(snap.data().providerId)).get();
+      if (!providerDoc.exists) return null;
+    } else {
+      const legacy = await db.collection('providers').where('sessionTokenHash', '==', ref.id).limit(1).get();
+      if (legacy.empty) return null;
+      providerDoc = legacy.docs[0];
+      expiresAt = toDate(providerDoc.data().sessionTokenExpiresAt) || core.sessionExpiresAt(new Date());
+    }
+    const provider = providerDoc.data();
+    if (provider.status === 'disabled' || !expiresAt || expiresAt < new Date()) return null;
+    if (!snap.exists) await ref.set({ providerId: providerDoc.id, expiresAt: Timestamp.fromDate(expiresAt), createdAt: FieldValue.serverTimestamp() });
+    return { ref, providerDoc, provider: { id: providerDoc.id, ...provider } };
+  }
+
   async function authenticateProvider(req) {
     const authHeader = req.headers.authorization || '';
     if (!authHeader.startsWith('Bearer ')) return null;
-    const token = authHeader.slice(7);
-    if (!token || token.length < 32) return null;
-    const snap = await db.collection('providers').where('sessionTokenHash', '==', sha256(token)).limit(1).get();
-    if (snap.empty) return null;
-    const doc = snap.docs[0];
-    const provider = doc.data();
-    if (provider.status === 'disabled') return null;
-    const exp = toDate(provider.sessionTokenExpiresAt);
-    if (exp && exp < new Date()) return null;
-    return { id: doc.id, ...provider };
+    const session = await findProviderSession(authHeader.slice(7));
+    return session ? session.provider : null;
   }
 
+  /** A new session for one device; every other device of the desk keeps its own. */
   async function issueProviderToken(providerRef) {
     const { raw, hash } = newToken();
     const exp = new Date();
     exp.setDate(exp.getDate() + TOKEN_DAYS);
+    await db.collection('providerSessions').doc(hash).set({ providerId: providerRef.id, expiresAt: Timestamp.fromDate(exp), createdAt: FieldValue.serverTimestamp() });
+    // Transition for one release (plan 1.1): the old field gets the newest token too, so a request answered by code
+    // from before this release, or a rollback, still finds the device that signed in last. The device that held the
+    // old field so far moves to providerSessions first, so this sign-in signs it out nowhere.
+    const before = (await providerRef.get()).data() || {};
+    const beforeExp = toDate(before.sessionTokenExpiresAt) || core.sessionExpiresAt(new Date());
+    if (before.sessionTokenHash && beforeExp > new Date()) {
+      const held = db.collection('providerSessions').doc(before.sessionTokenHash);
+      if (!(await held.get()).exists) await held.set({ providerId: providerRef.id, expiresAt: Timestamp.fromDate(beforeExp), createdAt: FieldValue.serverTimestamp() });
+    }
     await providerRef.update({ sessionTokenHash: hash, sessionTokenExpiresAt: Timestamp.fromDate(exp) });
     return raw;
+  }
+
+  /** Every device of one desk signs out: logout-all, a suspension and a deleted account. */
+  async function endProviderSessions(providerId) {
+    const snap = await db.collection('providerSessions').where('providerId', '==', providerId).get();
+    await commitPatches(snap.docs.map((d) => [d.ref, 'delete']));
   }
 
   // The greeting names the cleaner as the one who invited, so only the cleaner's own home gets it.
@@ -3140,6 +3179,7 @@ module.exports = function createHaldus(deps) {
       await commitPatches(invites.docs.map((d) => [d.ref, 'delete']));
       await db.collection('loginCodes').doc(sha256(email)).delete();
     }
+    await endProviderSessions(provider.id);
     await db.collection('providers').doc(provider.id).delete();
     let mailed = 0;
     for (const order of told) {
@@ -3472,7 +3512,8 @@ module.exports = function createHaldus(deps) {
 
     /**
      * Self-serve onboarding for service providers: opens a desk immediately and sends both
-     * a 6-digit login code (for instant entry in the app/PWA) and a magic link.
+     * a 6-digit login code (for instant entry in the app/PWA) and a magic link. An e-mail that
+     * already has a desk gets only the sign-in code.
      */
     'POST /api/haldus/signup': async (req, res) => {
       if (!checkRateLimit(req, res, 'haldus-signup', 8, 600000)) return;
@@ -3495,13 +3536,26 @@ module.exports = function createHaldus(deps) {
 
       const dup = await db.collection('providers').where('email', '==', email).limit(1).get();
       let providerDoc = null;
-      let existing = false;
       if (!dup.empty) {
-        providerDoc = dup.docs[0];
-        existing = true;
-        if (providerDoc.data().status === 'disabled') {
+        if (dup.docs[0].data().status === 'disabled') {
           return res.status(200).json({ sent: true, codeSent: true, existing: true });
         }
+        // An e-mail that already has a desk gets the ordinary sign-in code and nothing else (Marko 9.12.2026): no link and
+        // no session here, so none of the desk's devices is touched. A session starts when the code is used (login/verify).
+        const code = core.generateLoginCode(crypto.randomInt(0, 1000000));
+        if (!code) {
+          return res.status(500).json({ error: { et: 'Koodi ei õnnestunud teha. Proovi uuesti.', en: 'Could not make a code. Try again.', ru: 'Не удалось создать код. Попробуйте снова.' } });
+        }
+        await db.collection('loginCodes').doc(sha256(email)).set({
+          codeHash: core.hashLoginCode(email, code),
+          expiresAt: Timestamp.fromDate(core.loginCodeExpiresAt(new Date())),
+          attempts: 0,
+          audience: 'desk',
+          createdAt: FieldValue.serverTimestamp(),
+        });
+        await sendEmail({ to: email, ...loginCodeEmail(code, core.langOf(dup.docs[0].data())) });
+        await rl.set({ lastSent: FieldValue.serverTimestamp(), count: FieldValue.increment(1) }, { merge: true });
+        return res.status(200).json({ sent: true, codeSent: true, existing: true });
       } else {
         let inviteCode = null;
         for (let attempt = 0; attempt < 4; attempt += 1) {
@@ -3555,92 +3609,34 @@ module.exports = function createHaldus(deps) {
         await sendEmail({ to: email, ...providerMagicLinkEmail(url) });
       }
       await rl.set({ lastSent: FieldValue.serverTimestamp(), count: FieldValue.increment(1) }, { merge: true });
-      res.status(200).json({ sent: true, codeSent: Boolean(code), existing });
+      res.status(200).json({ sent: true, codeSent: Boolean(code), existing: false });
     },
 
     /**
-     * A homeowner invites their own specialist to open a desk. When called by a signed-in homeowner,
-     * records `orderId` + `role` so the home connects automatically once the specialist signs in.
+     * A signed-in homeowner gets a link for their own specialist, shared from their own phone. The link ties the home
+     * to the first desk that signs in with it. Nothing is mailed from here (Marko 9.12.2026): the public page shares a
+     * plain desk link itself, and an old cached page that still sends `partnerEmail` gets 401 or the link, never a mail.
      */
     'POST /api/haldus/invite-partner': async (req, res) => {
       if (!checkRateLimit(req, res, 'haldus-invite', 8, 600000)) return;
       const b = req.body || {};
       const auth = await authenticateClient(req).catch(() => null);
-      const verifiedOwner = Boolean(auth && auth.viewer?.primary && portalRole(auth) === 'owner');
-      const partnerEmail = core.normalizeEmail(b.partnerEmail);
-      const email = verifiedOwner ? (core.normalizeEmail(auth.viewer?.email) || primaryEmail(auth.order)) : core.normalizeEmail(b.email);
-      const name = verifiedOwner ? (str(b.name, 120) || primaryName(auth.order)) : str(b.name, 120);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const verifiedOwner = Boolean(auth.viewer?.primary && portalRole(auth) === 'owner');
+      const email = core.normalizeEmail(auth.viewer?.email) || primaryEmail(auth.order);
+      const name = str(b.name, 120) || primaryName(auth.order);
       const role = core.canHoldCategory(b.role) && b.role !== 'warranty' && b.role !== 'building' ? b.role : 'cleaning';
       const L = core.langOf(b.lang);
       // A signed-in household shares a link from its own phone (Marko 9.12.2026): it knows the person's number, rarely their e-mail.
       // The invite's id is the code. It ties a desk only after that desk has signed in (POST /api/haldus/invites/claim).
-      if (auth && !b.partnerEmail) {
-        if (!verifiedOwner || !auth.orderId) return res.status(403).json({ error: { et: 'Kutset saab saata kodu omanik.', en: "Only the home's owner can send an invite.", ru: 'Приглашение может отправить владелец дома.' } });
-        // One open link per home and role, so pressing again shares the same link
-        const mine = await db.collection('partnerInvites').where('orderId', '==', auth.orderId).get();
-        const open = mine.docs.find((d) => d.data().role === role && core.linkInviteOpen(d.data()));
-        const id = open ? open.id : (await db.collection('partnerInvites').add({
-          partnerEmail: '', partnerName: '', email, name, role, orderId: auth.orderId, verifiedOwner: true, via: 'link', lang: L, createdAt: Timestamp.now(),
-        })).id;
-        return res.status(200).json({ url: `${HALDUS_URL}?alusta&kutse=${id}&role=${role}&lang=${L}` });
-      }
-      if (!core.isValidEmail(partnerEmail) || !core.isValidEmail(email)) return res.status(400).json({ error: { et: 'Kontrolli mõlemat e-posti aadressi', en: 'Check both e-mail addresses', ru: 'Проверьте оба адреса эл. почты' } });
-      const partnerName = str(b.partnerName, 120);
-      const who = name || email;
-      const qs = new URLSearchParams({ alusta: '1', email: partnerEmail, role, lang: L });
-      if (partnerName) qs.set('name', partnerName);
-      const url = `${HALDUS_URL}?${qs.toString()}`;
-      // The mail goes out in the inviter's language: the person they invite most likely shares it
-      const w = escapeHtml(who);
-      const M = {
-        et: { subject: `SUKODA | ${who} kutsub sind oma kodu rakendusse`, hi: 'Tere', lead: `${w} kasutab SUKODA rakendust ja soovib, et sinu visiidiajad, kalendrikutsed ja soovid liiguksid edaspidi rakenduse kaudu otse sinult.`, how: 'Töölaual näed kodu, paned paika ajad või korduva graafiku ning pere saab kalendrikutsed ja meeldetuletused ise. Alustamine on tasuta (0% vahendustasu) ja võtab minuti.', cta: 'Ava oma töölaud', reply: `Kui sul on küsimusi, vasta sellele kirjale. Vastus jõuab otse kutsujale (${w}).` },
-        en: { subject: `SUKODA | ${who} invites you to their home's app`, hi: 'Hello', lead: `${w} uses SUKODA and would like your visit times, calendar invites and requests to go through the app, straight from you.`, how: 'On the desk you see the home and set the times or a repeating schedule, and the household gets calendar invites and reminders on its own. Starting is free (0% commission) and takes a minute.', cta: 'Open your desk', reply: `Questions? Reply to this e-mail and it goes straight to ${w}.` },
-        ru: { subject: `SUKODA | ${who} приглашает вас в приложение своего дома`, hi: 'Здравствуйте', lead: `${w} пользуется SUKODA и хочет, чтобы время визитов, приглашения в календарь и просьбы шли через приложение, напрямую от вас.`, how: 'На рабочем столе вы видите дом, задаёте время или регулярный график, а семья сама получает приглашения в календарь и напоминания. Начать можно бесплатно (0% комиссии), это займёт минуту.', cta: 'Открыть рабочий стол', reply: `Если есть вопросы, ответьте на это письмо. Ответ получит ${w}.` },
-      }[L];
-      await sendEmail({
-        to: partnerEmail,
-        replyTo: email,
-        subject: M.subject,
-        html: wrap(
-          H2(`${M.hi}${partnerName ? ', ' + escapeHtml(firstName(partnerName)) : ''}.`)
-          + P(M.lead)
-          + P(M.how)
-          + `<div style="margin:32px 0;"><a href="${url}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${M.cta}</a></div>`
-          + P(M.reply, 'font-size:12px;'),
-          L,
-        ),
-      });
-      // If this specialist is already on SUKODA and the home owner invited them, link right away
-      let linkedNow = false;
-      if (verifiedOwner && auth?.orderId) {
-        const existingProv = await db.collection('providers').where('email', '==', partnerEmail).limit(1).get();
-        if (!existingProv.empty && existingProv.docs[0].data().status !== 'disabled') {
-          const pDoc = existingProv.docs[0];
-          const catDef = core.SERVICE_CATEGORIES[role];
-          if (catDef && !auth.order[catDef.orderField]) {
-            await db.collection('orders').doc(auth.orderId).update({
-              [catDef.orderField]: pDoc.id,
-              [catDef.nameField]: pDoc.data().name || partnerName || '',
-              [`connectedProviders.${role}`]: { providerId: pDoc.id, at: FieldValue.serverTimestamp(), via: 'invite' },
-              updatedAt: FieldValue.serverTimestamp(),
-            });
-            linkedNow = true;
-          }
-        }
-      }
-      await db.collection('partnerInvites').add({
-        partnerEmail,
-        partnerName,
-        email,
-        name,
-        role,
-        orderId: verifiedOwner ? auth.orderId : null,
-        verifiedOwner,
-        ...(linkedNow ? { claimedAt: FieldValue.serverTimestamp() } : {}),
-        lang: L,
-        createdAt: FieldValue.serverTimestamp(),
-      });
-      res.status(200).json({ sent: true, linked: linkedNow });
+      if (!verifiedOwner || !auth.orderId) return res.status(403).json({ error: { et: 'Kutset saab saata kodu omanik.', en: "Only the home's owner can send an invite.", ru: 'Приглашение может отправить владелец дома.' } });
+      // One open link per home and role, so pressing again shares the same link
+      const mine = await db.collection('partnerInvites').where('orderId', '==', auth.orderId).get();
+      const open = mine.docs.find((d) => d.data().role === role && core.linkInviteOpen(d.data()));
+      const id = open ? open.id : (await db.collection('partnerInvites').add({
+        partnerEmail: '', partnerName: '', email, name, role, orderId: auth.orderId, verifiedOwner: true, via: 'link', lang: L, createdAt: Timestamp.now(),
+      })).id;
+      return res.status(200).json({ url: `${HALDUS_URL}?alusta&kutse=${id}&role=${role}&lang=${L}` });
     },
 
     /** A household's invite link opened on a signed-in desk: the sign-in already proved the e-mail */
@@ -3658,24 +3654,36 @@ module.exports = function createHaldus(deps) {
     'POST /api/haldus/auth/validate': async (req, res) => {
       const token = String(req.body?.token || '');
       if (token.length < 32) return res.status(400).json({ error: 'Link ei kehti. Küsi uus sisenemislink.' });
-      const snap = await db.collection('providers').where('sessionTokenHash', '==', sha256(token)).limit(1).get();
-      if (snap.empty) return res.status(401).json({ error: 'Link ei kehti või on aegunud. Küsi uus sisenemislink.' });
-      const doc = snap.docs[0];
-      const p = doc.data();
-      if (p.status === 'disabled') return res.status(401).json({ error: 'Konto on suletud. Kirjuta tere@sukoda.ee.' });
-      const exp = toDate(p.sessionTokenExpiresAt);
-      if (exp && exp < new Date()) return res.status(401).json({ error: 'Link on aegunud. Küsi uus sisenemislink.' });
+      const session = await findProviderSession(token);
+      if (!session) return res.status(401).json({ error: 'Link ei kehti või on aegunud. Küsi uus sisenemislink.' });
+      // Only this device's session is extended
       const newExp = new Date();
       newExp.setDate(newExp.getDate() + TOKEN_DAYS);
-      await doc.ref.update({ sessionTokenExpiresAt: Timestamp.fromDate(newExp), lastLoginAt: FieldValue.serverTimestamp() });
-      await claimPartnerInvites(doc);
-      res.status(200).json({ token, provider: serializeProvider({ id: doc.id, ...p }) });
+      await session.ref.update({ expiresAt: Timestamp.fromDate(newExp) });
+      await session.providerDoc.ref.update({ lastLoginAt: FieldValue.serverTimestamp() });
+      await claimPartnerInvites(session.providerDoc);
+      res.status(200).json({ token, provider: serializeProvider(session.provider) });
+    },
+
+    /** „Logi välja“ on one device: its session ends, the desk's other devices stay signed in */
+    'POST /api/haldus/logout': async (req, res) => {
+      const authHeader = req.headers.authorization || '';
+      const session = authHeader.startsWith('Bearer ') ? await findProviderSession(authHeader.slice(7)) : null;
+      if (!session) return res.status(401).json({ error: 'Unauthorized' });
+      // The old field goes first: left behind, the fallback read would bring this session back
+      if (session.provider.sessionTokenHash === session.ref.id) {
+        await session.providerDoc.ref.update({ sessionTokenHash: FieldValue.delete(), sessionTokenExpiresAt: FieldValue.delete() });
+      }
+      await session.ref.delete();
+      res.status(200).json({ success: true });
     },
 
     'POST /api/haldus/logout-all': async (req, res) => {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
+      // The old field first, so the fallback read cannot move a session back while the rest are deleted
       await db.collection('providers').doc(provider.id).update({ sessionTokenHash: FieldValue.delete(), sessionTokenExpiresAt: FieldValue.delete() });
+      await endProviderSessions(provider.id);
       res.status(200).json({ success: true });
     },
 
@@ -5996,6 +6004,8 @@ module.exports = function createHaldus(deps) {
       if (Array.isArray(b.services)) update.services = b.services.filter((s) => core.canHoldCategory(s) || s === 'other');
       if (update.status === 'disabled') { update.sessionTokenHash = FieldValue.delete(); update.sessionTokenExpiresAt = FieldValue.delete(); }
       await ref.update(update);
+      // The status alone already locks the desk; the sessions go too, so reopening the account brings none of them back
+      if (update.status === 'disabled') await endProviderSessions(ref.id);
       res.status(200).json({ success: true });
     },
 

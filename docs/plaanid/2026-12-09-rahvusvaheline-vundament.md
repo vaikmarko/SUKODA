@@ -78,6 +78,8 @@ Need parandused on lõikudesse juba sisse kirjutatud.
 
 ## Lõik 1 [turva]: sessioon seadme kohta, registreerumine ei puutu sessiooni, avalik kutse ilma kirjata, piiraja võti
 
+**Seis 9.12.2026:** ehitatud ja testitud, paigaldamata. Plaanist erineb kaks asja. Enne vana välja ülekirjutamist kirjutab `issueProviderToken` seal oleva seadme sessiooni uude kogusse, sest muidu logiks telefonis sisenemine välja sülearvuti, mis pole pärast paigaldust veel ühtegi päringut teinud. Piiraja võti (1.4) on koodis olemas, aga konstant `FORWARDED_HOPS` on 0 ja võti on terve päis nagu täna, kuni ajutine logirida on näidanud aadresside arvu mõlemal teel (küsimus 2).
+
 ### Mida koduhoidja ja pere märkavad
 
 - Koduhoidja võib olla telefonis ja sülearvutis korraga sisse logitud. Sisselogimine ühes seadmes ei logi teist välja.
