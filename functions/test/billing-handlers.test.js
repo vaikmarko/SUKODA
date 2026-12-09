@@ -48,16 +48,29 @@ function makeDb(seed) {
       async set(v) { m.set(id, v); },
       async delete() { m.delete(id); },
     });
-    // A dotted field reads a nested value, and 'in' and 'array-contains' match as in Firestore (findLoginTarget uses both)
+    // A dotted field reads a nested value, and 'in' and 'array-contains' match as in Firestore (findLoginTarget uses both).
+    // A range compares moments, so the night jobs' windows read what Firestore would.
     const field = (d, f) => f.split('.').reduce((o, k) => (o == null ? undefined : o[k]), d);
-    const matches = (d, [f, op, v]) => (op === 'in' ? v.includes(field(d, f)) : op === 'array-contains' ? (field(d, f) || []).includes(v) : field(d, f) === v);
-    const query = (preds) => ({
-      where(f, op, v) { return query([...preds, [f, op, v]]); },
-      limit() { return this; },
-      orderBy() { return this; },
+    const ms = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : v instanceof Date ? v.getTime() : v);
+    const RANGE = { '>=': (a, b) => a >= b, '>': (a, b) => a > b, '<=': (a, b) => a <= b, '<': (a, b) => a < b };
+    const matches = (d, [f, op, v]) => {
+      if (RANGE[op]) { const a = ms(field(d, f)); return a != null && RANGE[op](a, ms(v)); }
+      return op === 'in' ? v.includes(field(d, f)) : op === 'array-contains' ? (field(d, f) || []).includes(v) : field(d, f) === v;
+    };
+    // orderBy('__name__'), startAfter(doc) and limit(n) page as Firestore does; other orders keep the stored order
+    const query = (preds, opts = {}) => ({
+      where(f, op, v) { return query([...preds, [f, op, v]], opts); },
+      limit(n) { return query(preds, { ...opts, limit: n }); },
+      orderBy(f) { return f === '__name__' ? query(preds, { ...opts, byId: true }) : this; },
+      startAfter(doc) { return query(preds, { ...opts, after: doc.id }); },
+      select() { return this; },
       async get() {
-        const docs = [...m.entries()].filter(([, d]) => preds.every((p) => matches(d, p))).map(([id, d]) => ({ id, data: () => d, ref: docRef(id) }));
-        return { empty: !docs.length, docs };
+        let rows = [...m.entries()].filter(([, d]) => preds.every((p) => matches(d, p)));
+        if (opts.byId) rows.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+        if (opts.after != null) rows = rows.filter(([id]) => id > opts.after);
+        if (opts.limit != null) rows = rows.slice(0, opts.limit);
+        const docs = rows.map(([id, d]) => ({ id, data: () => d, get: (f) => field(d, f), ref: docRef(id) }));
+        return { empty: !docs.length, size: docs.length, docs };
       },
     });
     const add = async (v) => { const id = crypto.randomBytes(15).toString('base64').replace(/[^A-Za-z0-9]/g, 'a').slice(0, 20); m.set(id, v); return docRef(id); };
@@ -634,4 +647,124 @@ test('a home\'s „today“ for its quote is its own: 22:00 on 3.12 in São Paul
   };
   assert.equal(await quote({ timeZone: 'America/Sao_Paulo', country: 'BR' }), '2026-12-04');
   assert.equal(await quote({}), '2026-12-05', 'an Estonian home counts Tallinn\'s day, as before');
+});
+
+// ------------------------------------------------------------
+// Hourly night jobs in each home's own time (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 3)
+// ------------------------------------------------------------
+
+const { Timestamp: TS } = require('firebase-admin/firestore');
+const stampAt = (iso) => TS.fromMillis(Date.parse(iso));
+const reminderVisit = (orderId, iso, extra = {}) => ({
+  orderId, status: 'scheduled', reminderSent: false, scheduledAt: stampAt(iso),
+  endTime: TS.fromMillis(Date.parse(iso) + 2 * 3600000), createdAt: stampAt('2026-12-02T10:00:00Z'), ...extra,
+});
+const homeIn = (email, zone = {}) => ({ status: 'paid', customer: { email, name: email.split('@')[0] }, ...zone });
+
+test('the day-before reminder comes in each home\'s own morning, once per visit; a visit before 08:00 is reminded the day before', async (t) => {
+  const b = boot({}, { orders: {
+    ee: homeIn('kati@example.com'),
+    es: homeIn('ana@example.com', { timeZone: 'Europe/Madrid', country: 'ES' }),
+    br: homeIn('bia@example.com', { timeZone: 'America/Sao_Paulo', country: 'BR' }),
+    us: homeIn('joe@example.com', { timeZone: 'America/New_York', country: 'US' }),
+  } });
+  b.db._cols.bookings = new Map(Object.entries({
+    early: reminderVisit('ee', '2026-12-10T05:00:00Z'), // 07:00 on 10.12 in Tallinn
+    later: reminderVisit('ee', '2026-12-11T05:00:00Z'), // 07:00 on 11.12 in Tallinn: the 08:00 job reminded it two days ahead
+    madrid: reminderVisit('es', '2026-12-10T09:00:00Z'), // 10:00 on 10.12 in Madrid
+    rio: reminderVisit('br', '2026-12-10T13:00:00Z'), // 10:00 on 10.12 in São Paulo
+    ny: reminderVisit('us', '2026-12-10T15:00:00Z'), // 10:00 on 10.12 in New York
+    // Added at 09:30 Tallinn for tomorrow: no reminder until Marko answers question 1, as before
+    added: reminderVisit('ee', '2026-12-10T10:00:00Z', { reminderArmedAt: stampAt('2026-12-09T07:30:00Z') }),
+  }));
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-09T05:00:00Z') });
+  const hour = async (iso) => { t.mock.timers.setTime(Date.parse(iso)); await b.haldus.sendVisitReminders(); };
+  const sent = () => b.mails.map((m) => m.to).sort();
+  await hour('2026-12-09T05:00:00Z'); // 07:00 in Tallinn
+  assert.deepEqual(sent(), []);
+  await hour('2026-12-09T06:00:00Z'); // 08:00 in Tallinn, 07:00 in Madrid
+  assert.deepEqual(sent(), ['kati@example.com']);
+  await hour('2026-12-09T06:00:00Z'); // Pub/Sub may start the same hour twice
+  await hour('2026-12-09T07:00:00Z'); // 08:00 in Madrid
+  assert.deepEqual(sent(), ['ana@example.com', 'kati@example.com']);
+  for (let h = 8; h <= 23; h += 1) await hour(`2026-12-09T${String(h).padStart(2, '0')}:00:00Z`);
+  assert.deepEqual(sent(), ['ana@example.com', 'bia@example.com', 'joe@example.com', 'kati@example.com'], 'one letter each');
+  const row = (id) => b.db._cols.bookings.get(id);
+  assert.deepEqual(['early', 'madrid', 'rio', 'ny', 'later', 'added'].map((id) => row(id).reminderSent), [true, true, true, true, false, false]);
+  // 11.12 in Tallinn is tomorrow on the 10th: its reminder comes then, once
+  await hour('2026-12-10T06:00:00Z');
+  await hour('2026-12-10T07:00:00Z');
+  assert.equal(b.mails.filter((m) => m.to === 'kati@example.com').length, 2);
+  assert.equal(row('later').reminderSent, true);
+});
+
+test('a reminder run that runs out of time leaves the rest to the next hour, and every visit still gets one letter', async (t) => {
+  const b = boot({}, { orders: { ee: homeIn('kati@example.com') } });
+  b.db._cols.bookings = new Map(['10', '11', '12', '13', '14'].map((h) => [`v${h}`, reminderVisit('ee', `2026-12-10T${String(h - 2).padStart(2, '0')}:00:00Z`)]));
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-09T06:00:00Z') });
+  // Each letter takes 200 s here: the 480 s budget is spent after the third
+  const clock = () => Date.parse('2026-12-09T06:00:00Z') + b.mails.length * 200000;
+  assert.deepEqual(await b.haldus.sendVisitReminders({ clock }), { sent: 3, left: 2 });
+  t.mock.timers.setTime(Date.parse('2026-12-09T07:00:00Z'));
+  assert.deepEqual(await b.haldus.sendVisitReminders(), { sent: 2, left: 0 });
+  assert.deepEqual(await b.haldus.sendVisitReminders(), { sent: 0, left: 0 });
+  assert.equal(b.mails.length, 5);
+  assert.ok([...b.db._cols.bookings.values()].every((v) => v.reminderSent === true));
+});
+
+test('the schedule is topped up once a day in each home\'s own 07:00 hour, page by page, and a second run sends nothing', async (t) => {
+  const schedule = { active: true, frequency: 'weekly', anchorDate: '2026-12-10', time: '10:00', durationMin: 120 };
+  const orders = {
+    ee: { ...homeIn('kati@example.com'), providerId: 'p1', schedule },
+    es: { ...homeIn('ana@example.com', { timeZone: 'Europe/Madrid', country: 'ES' }), schedule },
+    br: { ...homeIn('bia@example.com', { timeZone: 'America/Sao_Paulo', country: 'BR' }), schedule },
+  };
+  // Homes that are not due fill the first page, so the three are found on the second
+  for (let i = 0; i < 205; i += 1) orders[`a${String(i).padStart(3, '0')}`] = { status: 'cancelled', schedule };
+  const b = boot({}, { orders, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+  const run = b.haldus.functions.generateScheduledVisits;
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-09T04:00:00Z') });
+  const hour = async (iso) => { t.mock.timers.setTime(Date.parse(iso)); await run(); };
+  const visits = (id) => [...(b.db._cols.bookings || new Map()).values()].filter((v) => v.orderId === id).length;
+  const ranFor = (id) => b.db._cols.orders.get(id).scheduleRunFor;
+  const sent = () => b.mails.map((m) => m.to).sort();
+  await hour('2026-12-09T04:00:00Z'); // 06:00 in Tallinn: nobody yet
+  assert.deepEqual([visits('ee'), visits('es'), visits('br'), sent()], [0, 0, 0, []]);
+  await hour('2026-12-09T05:00:00Z'); // 07:00 in Tallinn, 06:00 in Madrid, 02:00 in São Paulo
+  assert.ok(visits('ee') > 0);
+  // Mari (p1) hears once that Christmas Eve, an Estonian holiday, was left out of the Tallinn home's Thursdays
+  assert.deepEqual([ranFor('ee'), visits('es'), visits('br'), sent()], ['2026-12-09', 0, 0, ['kati@example.com', 'mari@example.com']]);
+  const eeVisits = visits('ee');
+  await hour('2026-12-09T05:00:00Z'); // the same hour again
+  await hour('2026-12-09T06:00:00Z'); // 07:00 in Madrid
+  assert.deepEqual([visits('ee'), ranFor('es'), sent()], [eeVisits, '2026-12-09', ['ana@example.com', 'kati@example.com', 'mari@example.com']]);
+  // 10:00 in Madrid on Thursdays is 09:00 UTC in winter
+  assert.ok([...b.db._cols.bookings.values()].filter((v) => v.orderId === 'es').every((v) => v.scheduledAt.toDate().toISOString().endsWith('T09:00:00.000Z')));
+  // 22:00 UTC is already 00:00 on 10.12 in Tallinn and 19:00 on 9.12 in São Paulo, whose 07:00 came at 10:00 UTC
+  await hour('2026-12-09T10:00:00Z');
+  await hour('2026-12-09T22:00:00Z');
+  assert.deepEqual([ranFor('ee'), ranFor('es'), ranFor('br')], ['2026-12-09', '2026-12-09', '2026-12-09']);
+  assert.deepEqual(sent(), ['ana@example.com', 'bia@example.com', 'kati@example.com', 'mari@example.com'], 'one letter per home, the holiday only in Tallinn');
+  // The next day's 07:00 marks the home again; its dates exist, so nothing new is sent
+  await hour('2026-12-10T05:00:00Z');
+  assert.deepEqual([ranFor('ee'), visits('ee'), b.mails.length], ['2026-12-10', eeVisits, 4]);
+  assert.equal(ranFor('a000'), undefined, 'a home that is not paid is not touched');
+});
+
+test('a home whose top-up fails gets its marker back and is topped up in the next hour, once', async (t) => {
+  let fail = true;
+  const local = (...args) => { if (fail) throw new Error('boom'); return core.localDateTimeToIso(...args); };
+  const schedule = { active: true, frequency: 'weekly', anchorDate: '2026-12-10', time: '10:00', durationMin: 120 };
+  const b = boot({}, { orders: { ee: { ...homeIn('kati@example.com'), providerId: 'p1', schedule, scheduleRunFor: '2026-12-08' } }, deps: { tallinnLocalDateTimeToISOString: local } });
+  const run = b.haldus.functions.generateScheduledVisits;
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-09T05:00:00Z') });
+  await run();
+  assert.equal(b.db._cols.orders.get('ee').scheduleRunFor, '2026-12-08', 'the marker went back');
+  assert.equal((b.db._cols.bookings || new Map()).size, 0);
+  fail = false;
+  t.mock.timers.setTime(Date.parse('2026-12-09T06:00:00Z'));
+  await run();
+  await run();
+  assert.equal(b.db._cols.orders.get('ee').scheduleRunFor, '2026-12-09');
+  assert.equal(b.mails.filter((m) => m.to === 'kati@example.com').length, 1);
 });

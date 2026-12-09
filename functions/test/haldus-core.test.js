@@ -508,10 +508,11 @@ test('haldus.js makes a day or a moment without a zone no more often than it did
     }
     return lines;
   };
-  // What is left: the morning push, the flower orders and the maintenance reminders (crons, lõik 3) and plain dates
-  // (a wished day, a contract date, a maintenance date at noon UTC), which are the same calendar day in every zone of
-  // the plan. A home's „today“ (its terms, gifts, upkeep and quote) is the home's own, like every other day of it.
-  const ceiling = { tallinnLocalDateTimeToISOString: [3, 2], todayTallinnStr: [2, 3], tallinnDateStr: [2, 2], formatTime: [2, 0], formatWhen: [3, 11] };
+  // What is left: the flower orders and the maintenance reminders (crons that stay on Tallinn's clock, lõik 3) and
+  // plain dates (a wished day, a contract date, a maintenance date at noon UTC), which are the same calendar day in
+  // every zone of the plan. A home's „today“ (its terms, gifts, upkeep and quote) is the home's own, like every other
+  // day of it, and the morning push counts the desk's own day (lõik 3).
+  const ceiling = { tallinnLocalDateTimeToISOString: [3, 0], todayTallinnStr: [2, 2], tallinnDateStr: [2, 1], formatTime: [2, 0], formatWhen: [3, 11] };
   for (const [name, [zoneArg, most]] of Object.entries(ceiling)) {
     const lines = zoneless(name, zoneArg);
     assert.ok(lines.length <= most, `${name} without a zone at haldus.js:${lines.join(', ')} — pass core.homeZone(order) or core.zoneOf(provider)`);
@@ -541,7 +542,7 @@ test('morning push is one line per provider, counting homes, with no access note
   assert.deepEqual(core.morningRecipients(null, today), []);
 });
 
-test('07:00 cron sends morning push to the provider and does not put a door code in it', () => {
+test('the morning cron sends the push to the provider in its own 07:00 hour and does not put a door code in it', () => {
   const fs = require('node:fs');
   const path = require('node:path');
   const src = fs.readFileSync(path.join(__dirname, '../haldus.js'), 'utf8');
@@ -550,9 +551,14 @@ test('07:00 cron sends morning push to the provider and does not put a door code
   assert.ok(start > 0 && end > start);
   const job = src.slice(start, end);
   assert.equal(job.split("push.send('morning'").length - 1, 1);
-  assert.match(job, /sendMorningPushes\(providerCache\)/);
+  assert.match(job, /sendMorningPushes\(providerCache, nowMs\)/);
   assert.match(job, /audience: 'provider'/);
   assert.doesNotMatch(job, /access|uksekood|homeProfile/i);
+  // The provider's own day: due in its 07:00 hour, its visits dated in its zone
+  const push = job.slice(0, job.indexOf('const generateScheduledVisits'));
+  assert.match(push, /const zone = core\.zoneOf\(provider\);\s*if \(!core\.morningDue\(\{ zone, morningPushFor: provider\.morningPushFor, nowMs \}\)\) continue;/);
+  assert.match(push, /tallinnDateStr\(when, zone\)/);
+  assert.ok(push.indexOf('core.morningDue(') < push.indexOf("push.send('morning'"));
 });
 
 // The cron's reads and order need Firestore, so the source shape is pinned here and the run is /verify's.
@@ -579,16 +585,202 @@ test('07:00 cron reads only visits that can still block a date and does not make
   assert.ok(Number((src.match(/const SCHEDULE_HORIZON_DAYS = (\d+);/) || [])[1]) >= 45, 'the horizon is only ever raised');
   const cron = cut('const generateScheduledVisits = functions', 'const sendFlowerOrdersJob');
   assert.match(cron, /timeoutSeconds: 540/);
-  assert.match(cron, /const morning = sendMorningPushes\(providerCache\)\s*\.catch\(/, 'started, not awaited, and caught');
-  const push = cron.indexOf('sendMorningPushes(providerCache)');
+  assert.match(cron, /\.pubsub\.schedule\('0 \* \* \* \*'\)\s*\.timeZone\(/, 'every hour, with the chain the test stub expects');
+  assert.match(cron, /const morning = sendMorningPushes\(providerCache, nowMs\)\s*\.catch\(/, 'started, not awaited, and caught');
+  const push = cron.indexOf('sendMorningPushes(providerCache, nowMs)');
   assert.ok(push > 0 && push < cron.indexOf("db.collection('orders')"), 'the push starts before the homes are read');
   const digestAt = cron.indexOf('Object.entries(digest)');
   assert.ok(digestAt > 0 && cron.indexOf('await morning') > digestAt, 'the push is awaited only after the digest');
+  // The list is read a page at a time with only the fields that say whether a home is due
+  const list = cron.slice(cron.indexOf("db.collection('orders')"), digestAt);
+  assert.match(list, /\.orderBy\('__name__'\)\s*\.select\('status', 'pausedAt', 'timeZone', 'scheduleRunFor', 'providerId', 'schedule\.providerId'\)\s*\.limit\(SCHEDULE_PAGE\)/);
+  assert.match(list, /q\.startAfter\(last\)/);
+  assert.match(list, /core\.scheduleDue\(\{ zone: core\.homeZone\(/, 'the home\'s own zone, the same rule as its letters');
+  assert.match(list, /core\.runGroups\(core\.scheduleGroups\(due\), topUp, \{ concurrency: SCHEDULE_DESKS_AT_ONCE, stopAtMs \}\)/);
   // 540 s lets a long loop reach a home minutes after the list was read: a schedule saved or switched off meanwhile must win.
-  const loop = cron.slice(cron.indexOf('for (const doc of snap.docs)'), digestAt);
-  const reread = loop.indexOf('await doc.ref.get()');
+  const loop = cron.slice(cron.indexOf('const topUp = async'), cron.indexOf('let last = null'));
+  const reread = loop.indexOf('await tx.get(doc.ref)');
   assert.ok(reread > 0 && reread < loop.indexOf('syncSchedule('), 'each home is read again right before its sync');
-  assert.doesNotMatch(loop, /doc\.data\(\)/, 'not the home as it was when the list was read');
+  assert.doesNotMatch(loop, /doc\.data\(\)|doc\.get\(/, 'not the home as it was when the list was read');
+  // The home is taken for its today in the same transaction, before anything is created or sent, without updatedAt;
+  // a failure puts the marker back so the next hour tries again
+  const take = loop.indexOf('tx.update(doc.ref, { scheduleRunFor: today });');
+  assert.ok(take > reread && take < loop.indexOf('syncSchedule(') && take < loop.indexOf('notifyOrder('));
+  assert.match(loop, /String\(o\.scheduleRunFor\) >= today\)\) return null;/, 'a home already taken today is left alone');
+  const failed = loop.slice(loop.indexOf('} catch (e) {'));
+  assert.match(failed, /scheduleRunFor: taken\.before == null \? FieldValue\.delete\(\) : taken\.before/);
+});
+
+// ------------------------------------------------------------
+// Hourly night jobs in each home's own time (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 3)
+// ------------------------------------------------------------
+
+// The four zones of the plan's tests, with the UTC moment of 08:00 local on 9.12.2026 and of a 10:00 visit on 10.12
+const ZONES = {
+  'Europe/Tallinn': { eight: '2026-12-09T06:00:00Z', visit: '2026-12-10T08:00:00Z' },
+  'Europe/Madrid': { eight: '2026-12-09T07:00:00Z', visit: '2026-12-10T09:00:00Z' },
+  'America/Sao_Paulo': { eight: '2026-12-09T11:00:00Z', visit: '2026-12-10T13:00:00Z' },
+  'America/New_York': { eight: '2026-12-09T13:00:00Z', visit: '2026-12-10T15:00:00Z' },
+};
+const hoursAfter = (iso, h) => Date.parse(iso) + h * 3600000;
+
+test('a reminder is due on the home\'s day before, from its own 08:00 to 20:59: Tallinn, Madrid, São Paulo, New York', () => {
+  const armedMs = Date.parse('2026-12-01T12:00:00Z');
+  for (const [zone, { eight, visit }] of Object.entries(ZONES)) {
+    const due = (nowMs, visitIso = visit) => core.reminderDue({ visitMs: Date.parse(visitIso), zone, nowMs, armedMs });
+    assert.equal(due(hoursAfter(eight, -1 / 60)), false, `${zone} 07:59`);
+    assert.equal(due(hoursAfter(eight, 0)), true, `${zone} 08:00`);
+    assert.equal(due(hoursAfter(eight, 12 + 59 / 60)), true, `${zone} 20:59`);
+    assert.equal(due(hoursAfter(eight, 13)), false, `${zone} 21:00`);
+    assert.equal(due(hoursAfter(eight, 0), new Date(hoursAfter(visit, 24)).toISOString()), false, `${zone}: the day after tomorrow waits`);
+    assert.equal(due(hoursAfter(eight, 0), new Date(hoursAfter(visit, -24)).toISOString()), false, `${zone}: today's visit is not reminded`);
+  }
+  // A home without a zone is Tallinn
+  assert.equal(core.reminderDue({ visitMs: Date.parse(ZONES['Europe/Tallinn'].visit), nowMs: Date.parse('2026-12-09T06:00:00Z'), armedMs }), true);
+});
+
+test('a visit before 08:00 in Tallinn is reminded the day before at 08:00, not two days ahead', () => {
+  const visitMs = Date.parse('2026-12-10T05:00:00Z'); // 07:00 on 10.12 in Tallinn
+  const armedMs = Date.parse('2026-12-01T12:00:00Z');
+  assert.equal(core.reminderDue({ visitMs, nowMs: Date.parse('2026-12-08T06:00:00Z'), armedMs }), false, 'not on the 8th');
+  assert.equal(core.reminderDue({ visitMs, nowMs: Date.parse('2026-12-09T06:00:00Z'), armedMs }), true, 'on the 9th at 08:00');
+});
+
+test('a visit added, moved or brought back after 08:00 waits for Marko\'s answer to question 1; before 08:00 it is reminded', () => {
+  const zone = 'Europe/Madrid';
+  const visitMs = Date.parse(ZONES[zone].visit);
+  const at = (h) => hoursAfter(ZONES[zone].eight, h);
+  assert.equal(core.REMINDER_LATE, false, 'until Marko answers, as before');
+  assert.equal(core.reminderDue({ visitMs, zone, nowMs: at(2), armedMs: at(1.5) }), false, 'armed at 09:30');
+  assert.equal(core.reminderDue({ visitMs, zone, nowMs: at(2), armedMs: at(1.5), late: true }), true, 'yes to question 1');
+  assert.equal(core.reminderDue({ visitMs, zone, nowMs: at(13), armedMs: at(1.5), late: true }), false, 'but not after 20:59');
+  assert.equal(core.reminderDue({ visitMs, zone, nowMs: at(2), armedMs: at(-0.5) }), true, 'armed at 07:30: a run that timed out at 08:00 is finished at 09:00');
+  // A visit from before reminderArmedAt has its last move, else its creation; one with neither is old
+  const stamp = (h) => ({ toMillis: () => at(h) });
+  assert.equal(core.reminderArmedMs({ reminderArmedAt: stamp(1), rescheduledAt: stamp(-30), createdAt: stamp(-60) }), at(1));
+  assert.equal(core.reminderArmedMs({ rescheduledAt: stamp(1.5), createdAt: stamp(-60) }), at(1.5));
+  assert.equal(core.reminderArmedMs({ createdAt: new Date(at(-60)) }), at(-60));
+  assert.equal(core.reminderArmedMs({}), null);
+  assert.equal(core.reminderDue({ visitMs, zone, nowMs: at(2), armedMs: core.reminderArmedMs({}) }), true);
+});
+
+test('a home tops up its schedule once a day from its own 07:00; São Paulo\'s day is its own when Tallinn\'s has turned', () => {
+  const tallinn = (iso, lastRunFor) => core.scheduleDue({ zone: 'Europe/Tallinn', lastRunFor, nowMs: Date.parse(iso) });
+  assert.equal(tallinn('2026-12-09T04:59:00Z'), false, '06:59');
+  assert.equal(tallinn('2026-12-09T05:00:00Z'), true, '07:00');
+  assert.equal(tallinn('2026-12-09T05:00:00Z', '2026-12-08'), true, 'yesterday\'s run');
+  assert.equal(tallinn('2026-12-09T09:00:00Z', '2026-12-09'), false, 'a second time the same day');
+  assert.equal(core.scheduleDue({ lastRunFor: '2026-12-09', nowMs: Date.parse('2026-12-09T21:00:00Z') }), false, 'no zone is Tallinn');
+  // 01:00 on 10.12 in Tallinn is 20:00 on 9.12 in São Paulo
+  const now = Date.parse('2026-12-09T23:00:00Z');
+  assert.equal(core.scheduleDue({ zone: 'America/Sao_Paulo', lastRunFor: '2026-12-08', nowMs: now }), true);
+  assert.equal(core.scheduleDue({ zone: 'America/Sao_Paulo', lastRunFor: '2026-12-09', nowMs: now }), false);
+  assert.equal(core.scheduleDue({ zone: 'Europe/Madrid', nowMs: Date.parse('2026-12-09T05:59:00Z') }), false, '06:59 in Madrid');
+  assert.equal(core.scheduleDue({ zone: 'America/New_York', nowMs: Date.parse('2026-12-09T12:00:00Z') }), true, '07:00 in New York');
+});
+
+test('a desk\'s morning push is due only in its own 07:00 hour, once a day', () => {
+  const due = (iso, morningPushFor, zone = 'Europe/Madrid') => core.morningDue({ zone, morningPushFor, nowMs: Date.parse(iso) });
+  assert.equal(due('2026-12-09T05:59:00Z'), false, '06:59');
+  assert.equal(due('2026-12-09T06:00:00Z'), true, '07:00');
+  assert.equal(due('2026-12-09T06:59:00Z'), true, '07:59');
+  assert.equal(due('2026-12-09T07:00:00Z'), false, '08:00: a visit added later in the morning brings no push');
+  assert.equal(due('2026-12-09T06:30:00Z', '2026-12-09'), false, 'a second time the same day');
+  assert.equal(due('2026-12-09T05:00:00Z', '2026-12-08', 'Europe/Tallinn'), true, '07:00 in Tallinn, as before');
+  assert.equal(core.morningDue({ nowMs: Date.parse('2026-12-09T05:00:00Z') }), true, 'no zone is Tallinn');
+  assert.equal(due('2026-12-09T10:00:00Z', undefined, 'America/Sao_Paulo'), true, '07:00 in São Paulo');
+});
+
+test('one desk\'s homes are one group and go one after another; a home without a desk is a group of its own', () => {
+  const groups = core.scheduleGroups([
+    { id: 'a', providerId: 'p1' }, { id: 'b', providerId: 'p2' }, { id: 'c', providerId: 'p1' },
+    { id: 'd', providerId: '' }, { id: 'e' }, { id: 'f', providerId: 'p2' },
+  ]);
+  assert.deepEqual(groups.map((g) => g.map((h) => h.id)), [['a', 'c'], ['b', 'f'], ['d'], ['e']]);
+  assert.deepEqual(core.scheduleGroups(null), []);
+});
+
+test('a run that runs out of time after 400 of 1 000 homes is finished by the next hour, and every home is done once', async () => {
+  // 1 000 homes of 250 desks in four zones; the run's clock passes its budget after 400 top-ups
+  const zones = Object.keys(ZONES);
+  const homes = Array.from({ length: 1000 }, (_, i) => ({ id: `h${String(i).padStart(4, '0')}`, providerId: `p${i % 250}`, zone: zones[i % 4], lastRunFor: '2026-12-08' }));
+  const done = new Map();
+  const hour = async (iso, budget) => {
+    const nowMs = Date.parse(iso);
+    const due = homes.filter((h) => core.scheduleDue({ zone: h.zone, lastRunFor: h.lastRunFor, nowMs }));
+    let work = 0;
+    const running = new Set();
+    const r = await core.runGroups(core.scheduleGroups(due), async (h) => {
+      // One desk's homes never run side by side
+      assert.ok(!running.has(h.providerId), `${h.providerId} twice at once`);
+      running.add(h.providerId);
+      await new Promise((resolve) => setImmediate(resolve));
+      running.delete(h.providerId);
+      work += 1;
+      done.set(h.id, (done.get(h.id) || 0) + 1);
+      h.lastRunFor = core.localTodayStr(h.zone, 0, new Date(nowMs));
+    }, { concurrency: 5, stopAtMs: budget, clock: () => work });
+    return r;
+  };
+  // At 13:00 UTC every zone is past its 07:00
+  const first = await hour('2026-12-09T13:00:00Z', 400);
+  // The homes the other four lanes had already started still finish; nothing new starts after the budget
+  assert.ok(first.done >= 400 && first.done < 405, `${first.done}`);
+  assert.equal(first.done + first.left, 1000);
+  const second = await hour('2026-12-09T14:00:00Z', Infinity);
+  assert.deepEqual([second.done, second.left], [first.left, 0]);
+  const third = await hour('2026-12-09T15:00:00Z', Infinity);
+  assert.deepEqual([third.done, third.left], [0, 0]);
+  assert.equal(done.size, 1000);
+  assert.ok([...done.values()].every((n) => n === 1), 'each home once');
+});
+
+test('a failing home is counted and the rest of its desk\'s homes go on', async () => {
+  const seen = [];
+  const r = await core.runGroups([[1, 2, 3]], async (n) => { seen.push(n); if (n === 2) throw new Error('boom'); });
+  assert.deepEqual([r.done, r.failed, r.left, seen], [2, 1, 0, [1, 2, 3]]);
+});
+
+test('a letter is sent again only when Resend did not take it: 429 always, a 5xx only with an Idempotency-Key', () => {
+  assert.equal(core.mailRetry({ status: 429 }), true);
+  assert.equal(core.mailRetry({ status: 500 }), false, 'it may have gone out');
+  assert.equal(core.mailRetry({ status: 503, idempotent: true }), true);
+  assert.equal(core.mailRetry({ status: 422 }), false);
+  assert.equal(core.mailRetry({ status: 403, idempotent: true }), false);
+  assert.equal(core.mailRetry({}), false);
+  assert.deepEqual(core.MAIL_RETRY_DELAYS_MS, [1000, 3000], 'two more tries');
+});
+
+// The jobs' reads and order need Firestore, so their source shape is pinned here; the runs are in billing-handlers.test.js
+test('both hourly jobs run every hour for up to 540 s, and a reminder is taken before anything is sent', () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const haldus = fs.readFileSync(path.join(__dirname, '../haldus.js'), 'utf8');
+  const index = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  const cut = (src, from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${from} … ${to}`); return src.slice(a, b); };
+  const job = cut(index, 'exports.sendVisitReminders = functions', '.onRun(');
+  assert.match(job, /timeoutSeconds: 540/);
+  assert.match(job, /\.pubsub\.schedule\('0 \* \* \* \*'\)\s*\.timeZone\(/);
+  assert.match(cut(index, 'exports.sendVisitReminders = functions', 'LUXURY EMAIL'), /await haldus\.sendVisitReminders\(\)/);
+  const remind = cut(haldus, 'async function sendVisitReminders', '\n  }\n');
+  const take = remind.indexOf('reminderSent: true');
+  assert.ok(take > 0 && take < remind.indexOf('db.runTransaction') + 600 && remind.indexOf('db.runTransaction') < take, 'taken in the transaction');
+  assert.ok(take < remind.indexOf("sendVisitNotification('reminder'"), 'taken before the letter');
+  assert.doesNotMatch(remind, /reminderSent: false/, 'a failure after the take keeps the marker');
+  assert.match(remind, /core\.reminderDue\(\{ visitMs, zone: core\.homeZone\(order\)/, 'the home\'s own zone, the same rule as its letters');
+  // Every write that puts a visit back to waiting for its reminder says when
+  for (const [name, src] of [['haldus.js', haldus], ['index.js', index]]) {
+    const writes = [...src.matchAll(/reminderSent: false/g)];
+    assert.ok(writes.length >= 3, `${name}: ${writes.length}`);
+    for (const m of writes) {
+      const around = src.slice(m.index, m.index + 260);
+      assert.match(around, /reminderArmedAt: (admin\.firestore\.)?FieldValue\.serverTimestamp\(\)/, `${name}:${src.slice(0, m.index).split('\n').length}`);
+    }
+  }
+  // A letter Resend refused with 429 is tried again, and a failed one is kept with its number of tries
+  const send = cut(index, 'async function sendEmail', '\n}\n');
+  assert.match(send, /haldusCore\.mailRetry\(\{ status, idempotent: false \}\)/);
+  assert.equal(send.split('attempts,').length - 1, 2);
 });
 
 // ------------------------------------------------------------

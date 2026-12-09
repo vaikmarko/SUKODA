@@ -1131,6 +1131,63 @@ module.exports = function createHaldus(deps) {
     return notifyOrder(order, mail, { replyTo: PORTAL_REPLY_TO });
   }
 
+  // An hourly job stops starting new work after this, inside the 540 s limit; the next hour finishes the rest
+  const RUN_BUDGET_MS = 480 * 1000;
+
+  /**
+   * Hourly (index.js sendVisitReminders): the day-before reminder of each visit in its home's own morning
+   * (core.reminderDue). Visits go one at a time, since Resend's request limit is not known yet (question 12).
+   * One letter per visit across runs: a transaction takes the visit before anything is sent.
+   */
+  async function sendVisitReminders({ clock = Date.now } = {}) {
+    const startMs = clock();
+    const stopAtMs = startMs + RUN_BUDGET_MS;
+    // A home's tomorrow ends at most 41 hours after its 08:00 (a 25-hour autumn day); 48 h covers every zone
+    const snap = await db.collection('bookings')
+      .where('status', '==', 'scheduled')
+      .where('reminderSent', '==', false)
+      .where('scheduledAt', '>=', Timestamp.fromMillis(startMs))
+      .where('scheduledAt', '<=', Timestamp.fromMillis(startMs + 48 * 3600000))
+      .get();
+    const orders = {};
+    const providers = {};
+    let sent = 0; let left = 0;
+    for (const doc of snap.docs) {
+      if (clock() >= stopAtMs) { left += 1; continue; }
+      const b = doc.data();
+      try {
+        // 1. The home (its zone) and the provider are read first: a failed read leaves the visit to the next hour
+        if (b.orderId && !(b.orderId in orders)) {
+          const o = await db.collection('orders').doc(docId(b.orderId)).get();
+          orders[b.orderId] = o.exists ? o.data() : null;
+        }
+        const order = b.orderId ? orders[b.orderId] : null;
+        const visitMs = toDate(b.scheduledAt)?.getTime();
+        if (!core.reminderDue({ visitMs, zone: core.homeZone(order), nowMs: clock(), armedMs: core.reminderArmedMs(b) })) continue;
+        if (order && b.providerId && !(b.providerId in providers)) providers[b.providerId] = await loadProvider(b.providerId);
+        // 2. Taken in a transaction, only while it is still the same scheduled visit: a job Pub/Sub starts twice
+        // finds it taken. A visit with no home has nobody to remind; it is taken so no hour picks it again.
+        const taken = await db.runTransaction(async (tx) => {
+          const cur = await tx.get(doc.ref);
+          const c = cur.exists ? cur.data() : null;
+          if (!c || c.status !== 'scheduled' || c.reminderSent || toDate(c.scheduledAt)?.getTime() !== visitMs) return false;
+          tx.update(doc.ref, { reminderSent: true, updatedAt: FieldValue.serverTimestamp() });
+          return true;
+        });
+        if (!taken) continue;
+        if (!order) { console.warn('Reminder skipped, visit has no home:', doc.id); continue; }
+        // 3. Only then the letter and the push. A failure from here on keeps the marker: the letter may already
+        // have reached some of the contacts, and a second one is worse than none.
+        await sendVisitNotification('reminder', { order, booking: b, provider: providers[b.providerId] || null });
+        sent += 1;
+      } catch (e) {
+        console.error('sendVisitReminders: failed for', doc.id, e);
+      }
+    }
+    console.log(`sendVisitReminders: ${sent} sent of ${snap.docs.length}, ${left} left for the next hour`);
+    return { sent, left };
+  }
+
   // ============================================================
   // Bookings (visits)
   // ============================================================
@@ -1256,6 +1313,7 @@ module.exports = function createHaldus(deps) {
       source,
       isManualEntry: true,
       reminderSent: false,
+      reminderArmedAt: FieldValue.serverTimestamp(),
       scheduleOccurrence: scheduleOccurrence || null,
       requestId: requestId || null,
       createdAt: FieldValue.serverTimestamp(),
@@ -1382,6 +1440,8 @@ module.exports = function createHaldus(deps) {
       cancelledAt: FieldValue.delete(),
       cancelledBy: FieldValue.delete(),
       ...(reminderReset ? { reminderSent: false } : {}),
+      // On every move, also within 48 h: a visit moved to tomorrow after 08:00 waits like a new one (core.reminderDue)
+      reminderArmedAt: FieldValue.serverTimestamp(),
       ...(note != null ? { note: str(note, 500) } : {}),
       ...calUpdate,
       updatedAt: FieldValue.serverTimestamp(),
@@ -1510,7 +1570,7 @@ module.exports = function createHaldus(deps) {
       }
       await d.ref.update({
         status: 'scheduled', cancelReason: FieldValue.delete(), cancelledBy: FieldValue.delete(), cancelledAt: FieldValue.delete(), awayPeriodId: FieldValue.delete(),
-        reminderSent: false, updatedAt: FieldValue.serverTimestamp(),
+        reminderSent: false, reminderArmedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
       });
       restored += 1;
     }
@@ -6101,37 +6161,39 @@ module.exports = function createHaldus(deps) {
   };
 
   // ============================================================
-  // Cron: keep schedule-generated visits topped up (daily 07:00 Tallinn)
+  // Cron: keep schedule-generated visits topped up, every hour in each home's own 07:00 (lõik 3)
   // ============================================================
 
-  /** One morning push per provider who already has a live visit today. No e-mail. */
-  async function sendMorningPushes(providerCache) {
-    const today = todayTallinnStr(0);
-    const from = new Date(tallinnLocalDateTimeToISOString(today, '00:00'));
-    const to = new Date(new Date(tallinnLocalDateTimeToISOString(today, '23:59')).getTime() + 60000);
+  /** One morning push per provider who already has a live visit today, in the provider's own 07:00 hour. No e-mail. */
+  async function sendMorningPushes(providerCache, nowMs = Date.now()) {
+    // A desk whose clock reads 07:xx has its midnight at most 9 hours back and the next at most 18 hours ahead,
+    // also on a day the clock turns
     const snap = await db.collection('bookings')
       .where('status', 'in', ['scheduled', 'confirmed'])
-      .where('scheduledAt', '>=', Timestamp.fromDate(from))
-      .where('scheduledAt', '<', Timestamp.fromDate(to))
+      .where('scheduledAt', '>=', Timestamp.fromMillis(nowMs - 9 * 3600000))
+      .where('scheduledAt', '<', Timestamp.fromMillis(nowMs + 18 * 3600000))
       .get();
-    const visits = [];
+    const byProvider = {};
     for (const d of snap.docs) {
       const b = d.data();
-      const when = toDate(b.scheduledAt);
-      visits.push({
-        id: d.id,
-        providerId: b.providerId || '',
-        orderId: b.orderId || '',
-        status: b.status,
-        date: when ? tallinnDateStr(when) : '',
-      });
+      const providerId = String(b.providerId || '').trim();
+      if (providerId) (byProvider[providerId] = byProvider[providerId] || []).push({ id: d.id, ...b });
     }
-    for (const row of core.morningRecipients(visits, today)) {
-      const providerId = row.providerId;
+    for (const [providerId, rows] of Object.entries(byProvider)) {
       try {
         if (!providerCache[providerId]) providerCache[providerId] = await loadProvider(providerId);
         const provider = providerCache[providerId];
-        if (!provider || provider.morningPushFor === today) continue;
+        if (!provider) continue;
+        // The desk's own day and clock: its visits are dated in its zone
+        const zone = core.zoneOf(provider);
+        if (!core.morningDue({ zone, morningPushFor: provider.morningPushFor, nowMs })) continue;
+        const today = core.localTodayStr(zone, 0, new Date(nowMs));
+        const visits = rows.map((b) => {
+          const when = toDate(b.scheduledAt);
+          return { id: b.id, providerId, orderId: b.orderId || '', status: b.status, date: when ? tallinnDateStr(when, zone) : '' };
+        });
+        const row = core.morningRecipients(visits, today)[0];
+        if (!row) continue;
         const result = await push.send('morning', {
           lang: langOf(provider),
           vars: { count: row.count },
@@ -6150,26 +6212,41 @@ module.exports = function createHaldus(deps) {
     }
   }
 
+  // Homes are listed a page at a time with only the fields that say whether a home is due; each due home is read whole
+  const SCHEDULE_PAGE = 200;
+  const SCHEDULE_DESKS_AT_ONCE = 5;
+
   const generateScheduledVisits = functions
-    // 540 s is the 1st-gen maximum: the loop grows with the number of homes, and the default 60 s would cut it and the digest after it.
+    // Every hour: each home once a day after its own 07:00 (core.scheduleDue), each desk's push in its own 07:00 hour.
+    // 540 s is the 1st-gen maximum; no new home starts after RUN_BUDGET_MS and the next hour does the rest.
     .runWith({ secrets: SECRETS, timeoutSeconds: 540 }).region('europe-west1')
-    .pubsub.schedule('0 7 * * *')
+    .pubsub.schedule('0 * * * *')
     .timeZone('Europe/Tallinn')
     .onRun(async () => {
+      const nowMs = Date.now();
+      const stopAtMs = nowMs + RUN_BUDGET_MS;
       const providerCache = {};
       // The push counts today's visits and the loop adds visits from tomorrow on, so they run side by side:
       // a slow loop cannot hold back the 07:00 push, and a hung push endpoint cannot hold back the loop.
-      const morning = sendMorningPushes(providerCache)
+      const morning = sendMorningPushes(providerCache, nowMs)
         .catch((e) => console.error('generateScheduledVisits: morning push failed', e));
-      const snap = await db.collection('orders').where('schedule.active', '==', true).get();
       const digest = {}; // providerId → skipped[]
-      if (snap.empty) console.log('generateScheduledVisits: nothing to do');
-      for (const doc of snap.docs) {
-        if (doc.get('status') !== 'paid' || doc.get('pausedAt')) continue;
+      const topUp = async ({ doc }) => {
+        let taken = null;
         try {
-          // A long run reaches a home minutes after the list was read: a schedule saved or switched off meanwhile must win.
-          const order = (await doc.ref.get()).data();
-          if (!order) continue;
+          // The home is read again and taken for its today in one transaction. A long run reaches a home minutes after
+          // the list was read, so a schedule saved or switched off meanwhile wins, and a job Pub/Sub starts twice finds
+          // it taken. Not updatedAt: nothing the household or the desk sees changes.
+          const order = await db.runTransaction(async (tx) => {
+            const fresh = await tx.get(doc.ref);
+            const o = fresh.exists ? fresh.data() : null;
+            const today = o ? core.localTodayStr(core.homeZone(o), 0, new Date(nowMs)) : '';
+            if (!o || (o.scheduleRunFor && String(o.scheduleRunFor) >= today)) return null;
+            tx.update(doc.ref, { scheduleRunFor: today });
+            taken = { before: o.scheduleRunFor };
+            return o;
+          });
+          if (!order) return;
           const schedProviderId = order.schedule?.providerId || order.providerId || null;
           if (schedProviderId && !providerCache[schedProviderId]) providerCache[schedProviderId] = await loadProvider(schedProviderId);
           const provider = providerCache[schedProviderId] || null;
@@ -6184,8 +6261,37 @@ module.exports = function createHaldus(deps) {
           }
         } catch (e) {
           console.error(`generateScheduledVisits failed for ${doc.id}:`, e);
+          // The marker goes back, so the next hour tries again; syncSchedule skips the dates it already has.
+          // An instance that dies mid-run keeps it, and the home is topped up tomorrow: its dates reach 45 days ahead.
+          if (taken) {
+            await doc.ref.update({ scheduleRunFor: taken.before == null ? FieldValue.delete() : taken.before })
+              .catch((err) => console.error(`generateScheduledVisits: marker not put back for ${doc.id}`, err));
+          }
         }
+      };
+      let last = null; let seen = 0; let done = 0; let left = 0; let unread = false;
+      for (;;) {
+        let q = db.collection('orders').where('schedule.active', '==', true)
+          .orderBy('__name__')
+          .select('status', 'pausedAt', 'timeZone', 'scheduleRunFor', 'providerId', 'schedule.providerId')
+          .limit(SCHEDULE_PAGE);
+        if (last) q = q.startAfter(last);
+        const page = await q.get();
+        seen += page.docs.length;
+        const due = [];
+        for (const doc of page.docs) {
+          if (doc.get('status') !== 'paid' || doc.get('pausedAt')) continue;
+          if (!core.scheduleDue({ zone: core.homeZone({ timeZone: doc.get('timeZone') }), lastRunFor: doc.get('scheduleRunFor'), nowMs })) continue;
+          due.push({ id: doc.id, doc, providerId: doc.get('schedule.providerId') || doc.get('providerId') || '' });
+        }
+        // One page's desks finish before the next page is read, so a desk's homes never run side by side across pages
+        const r = await core.runGroups(core.scheduleGroups(due), topUp, { concurrency: SCHEDULE_DESKS_AT_ONCE, stopAtMs });
+        done += r.done; left += r.left;
+        if (page.docs.length < SCHEDULE_PAGE) break;
+        if (Date.now() >= stopAtMs) { unread = true; break; }
+        last = page.docs[page.docs.length - 1];
       }
+      console.log(`generateScheduledVisits: ${seen} homes listed, ${done} topped up, ${left}${unread ? ' and pages not read' : ''} left for the next hour`);
       for (const [providerId, skipped] of Object.entries(digest)) {
         const provider = providerCache[providerId];
         // Only nag once per skipped date: remember in provider doc
@@ -6230,6 +6336,7 @@ module.exports = function createHaldus(deps) {
     },
     // Helpers reused by index.js
     sendVisitNotification,
+    sendVisitReminders,
     resolveRecipients: core.resolveRecipients,
     serializeBooking,
     loadProvider,

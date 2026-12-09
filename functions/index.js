@@ -228,15 +228,26 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
     return;
   }
 
+  let attempts = 0;
   try {
     // Domain sukoda.ee is verified in Resend - DNS records configured in Zone.ee
-    const { data, error } = await getResend().emails.send({
-      from: fromHeader,
-      to,
-      subject,
-      html,
-      ...(replyTo ? { reply_to: replyTo } : {}),
-    });
+    let data; let error;
+    for (;;) {
+      attempts += 1;
+      ({ data, error } = await getResend().emails.send({
+        from: fromHeader,
+        to,
+        subject,
+        html,
+        ...(replyTo ? { reply_to: replyTo } : {}),
+      }));
+      // Only a 429 is sent again (haldusCore.mailRetry): resend@2.1.0 cannot add an Idempotency-Key without
+      // replacing its own headers, so a 5xx, which may have gone out, is not repeated.
+      const delay = haldusCore.MAIL_RETRY_DELAYS_MS[attempts - 1];
+      const status = error && (error.statusCode || (error.name === 'rate_limit_exceeded' ? 429 : 0));
+      if (!error || delay == null || !haldusCore.mailRetry({ status, idempotent: false })) break;
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
 
     if (error) {
       console.error('Resend error:', error);
@@ -245,6 +256,7 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
         message: { subject, html },
         replyTo: replyTo || null,
         error: error.message,
+        attempts,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
     } else {
@@ -258,6 +270,7 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
       message: { subject, html },
       replyTo: replyTo || null,
       error: error.message,
+      attempts,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
   }
@@ -553,6 +566,7 @@ async function handleCalBookingCreated(booking) {
     status: 'scheduled',
     isAutoScheduled: booking.metadata?.source === 'sukoda-auto-scheduler',
     reminderSent: false,
+    reminderArmedAt: admin.firestore.FieldValue.serverTimestamp(),
     createdAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp(),
   });
@@ -650,6 +664,7 @@ async function handleCalBookingRescheduled(booking) {
       endTime: admin.firestore.Timestamp.fromDate(new Date(booking.endTime)),
       status: 'scheduled',
       reminderSent: false, // Reset reminder for new time
+      reminderArmedAt: admin.firestore.FieldValue.serverTimestamp(),
       updatedAt: admin.firestore.FieldValue.serverTimestamp(),
     });
 
@@ -681,72 +696,25 @@ async function handleCalBookingRescheduled(booking) {
 }
 
 // ============================================================
-// REMINDER FUNCTION (runs daily at 08:00 EET)
+// REMINDER FUNCTION (every hour; each home in its own morning)
 // ============================================================
 
 /**
- * Send reminder emails 24-48h before scheduled visits
- * Runs daily at 08:00 Europe/Tallinn time
+ * The day-before reminder, every hour: each visit is reminded on the day before it, from 08:00 in its home's own
+ * time zone (haldus.sendVisitReminders, docs/plaanid/2026-12-09-rahvusvaheline-vundament.md lõik 3). A full hour is
+ * the same moment in every whole-hour zone, so the job's Tallinn zone only names when it starts.
  */
 exports.sendVisitReminders = functions
-  .runWith({ secrets: SECRETS }).region('europe-west1')
-  .pubsub.schedule('0 8 * * *')
+  .runWith({ secrets: SECRETS, timeoutSeconds: 540 }).region('europe-west1')
+  .pubsub.schedule('0 * * * *')
   .timeZone('Europe/Tallinn')
-  .onRun(async (context) => {
-    console.log('Reminder function started');
-
+  .onRun(async () => {
     try {
-      const now = new Date();
-      const tomorrow = new Date(now);
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const dayAfter = new Date(now);
-      dayAfter.setDate(dayAfter.getDate() + 2);
-
-      // Find bookings in the next 24-48h that haven't been reminded
-      const bookingsSnapshot = await db.collection('bookings')
-        .where('status', '==', 'scheduled')
-        .where('reminderSent', '==', false)
-        .where('scheduledAt', '>=', admin.firestore.Timestamp.fromDate(tomorrow))
-        .where('scheduledAt', '<=', admin.firestore.Timestamp.fromDate(dayAfter))
-        .get();
-
-      if (bookingsSnapshot.empty) {
-        console.log('No reminders to send');
-        return null;
-      }
-
-      console.log(`Sending ${bookingsSnapshot.size} reminders`);
-
-      for (const bookingDoc of bookingsSnapshot.docs) {
-        const booking = bookingDoc.data();
-
-        try {
-          // Every reminder goes to the home's contacts through the provider platform (letter + push).
-          // A visit with no home has nobody to remind: it is marked so the cron does not pick it again.
-          const orderDoc = booking.orderId ? await db.collection('orders').doc(booking.orderId).get() : null;
-          if (orderDoc && orderDoc.exists) {
-            await haldus.sendVisitNotification('reminder', { order: orderDoc.data(), booking });
-          } else {
-            console.warn('Reminder skipped, visit has no home:', bookingDoc.id);
-          }
-
-          await bookingDoc.ref.update({
-            reminderSent: true,
-            updatedAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-
-          console.log('Reminder handled for booking:', bookingDoc.id);
-        } catch (error) {
-          console.error('Failed to send reminder:', error);
-        }
-      }
-
-      console.log('Reminder function completed');
-      return null;
+      await haldus.sendVisitReminders();
     } catch (error) {
       console.error('Reminder function error:', error);
-      return null;
     }
+    return null;
   });
 
 // ============================================================
@@ -1726,6 +1694,8 @@ exports.clientReschedule = functions
           rescheduledBy: 'client',
           previousScheduledAt: oldScheduledAt,
           ...(newTime.getTime() - Date.now() > 48 * 60 * 60 * 1000 ? { reminderSent: false } : {}),
+          // On every move: a visit moved to tomorrow after 08:00 waits like a new one (haldusCore.reminderDue)
+          reminderArmedAt: admin.firestore.FieldValue.serverTimestamp(),
         });
 
         // Household contacts + assigned provider learn about the change

@@ -1178,6 +1178,123 @@ function morningRecipients(visits, today) {
 }
 
 // ------------------------------------------------------------
+// Hourly night jobs in each home's and desk's own time (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 3).
+// Every job runs each hour and these say what is due in this hour. A run that hits its time limit leaves the rest
+// unmarked, so the next hour finishes it, and a marker (reminderSent, scheduleRunFor, morningPushFor) keeps a second
+// run from sending anything again.
+// ------------------------------------------------------------
+
+/**
+ * Marko's question 1: a visit added or moved to tomorrow after 08:00 also gets its reminder, until 21:00. Until he
+ * answers it is no, so the same visits are reminded as before the hourly job.
+ */
+const REMINDER_LATE = false;
+const REMINDER_FROM_HOUR = 8;
+const REMINDER_UNTIL_HOUR = 21;
+const SCHEDULE_FROM_HOUR = 7;
+const MORNING_HOUR = 7;
+
+function msOf(v) {
+  if (v == null) return null;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (v instanceof Date) return v.getTime();
+  const ms = typeof v === 'number' ? v : Date.parse(v);
+  return Number.isFinite(ms) ? ms : null;
+}
+
+/**
+ * When a visit started waiting for its reminder. A visit from before reminderArmedAt existed has its last move or
+ * its creation; one with neither is old and counts as waiting long ago.
+ */
+function reminderArmedMs(booking) {
+  const b = booking || {};
+  return msOf(b.reminderArmedAt) ?? msOf(b.rescheduledAt) ?? msOf(b.createdAt);
+}
+
+/**
+ * The day-before reminder is due when the visit is on the home's tomorrow and the home's clock is between 08:00 and
+ * 20:59. The reminder letter says „homme“, so a visit before 08:00 is reminded the day before too, not two days ahead.
+ * A visit that started waiting after today's 08:00 waits for `late` (question 1); one that waited at 08:00 is still
+ * due at 09:00 when the 08:00 run ran out of time.
+ */
+function reminderDue({ visitMs, zone, nowMs, armedMs, late = REMINDER_LATE }) {
+  const z = zone || TALLINN_TIME_ZONE;
+  const now = new Date(nowMs);
+  const clock = zoneParts(now, z);
+  if (clock.hour < REMINDER_FROM_HOUR || clock.hour >= REMINDER_UNTIL_HOUR) return false;
+  if (!Number.isFinite(visitMs) || localDateStr(new Date(visitMs), z) !== localTodayStr(z, 1, now)) return false;
+  if (late || armedMs == null) return true;
+  const armed = zoneParts(new Date(armedMs), z);
+  const armedDay = localDateStr(new Date(armedMs), z);
+  const today = localTodayStr(z, 0, now);
+  return armedDay < today || (armedDay === today && armed.hour < REMINDER_FROM_HOUR);
+}
+
+/** A home tops up its schedule once a day, in the first hourly run at or after its own 07:00 */
+function scheduleDue({ zone, lastRunFor, nowMs }) {
+  const z = zone || TALLINN_TIME_ZONE;
+  const now = new Date(nowMs);
+  if (zoneParts(now, z).hour < SCHEDULE_FROM_HOUR) return false;
+  return !(lastRunFor && String(lastRunFor) >= localTodayStr(z, 0, now));
+}
+
+/**
+ * A desk's morning push goes only in its own 07:00 hour, as it did at 07:00 Tallinn: a later hour would also push a
+ * desk whose first visit of the day was added later in the morning.
+ */
+function morningDue({ zone, morningPushFor, nowMs }) {
+  const z = zone || TALLINN_TIME_ZONE;
+  const now = new Date(nowMs);
+  return zoneParts(now, z).hour === MORNING_HOUR && morningPushFor !== localTodayStr(z, 0, now);
+}
+
+/**
+ * Homes grouped by the desk that runs their schedule, in the order given. One desk's homes run one after another:
+ * two of them at once could both find the same free hour (findConflicts) and both take it. A home without a desk is
+ * a group of its own.
+ */
+function scheduleGroups(homes) {
+  const groups = new Map();
+  for (const h of Array.isArray(homes) ? homes : []) {
+    const key = String(h && h.providerId || '').trim() || `home:${h && h.id}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(h);
+  }
+  return [...groups.values()];
+}
+
+/**
+ * Runs `work` over every item of every group: at most `concurrency` groups at once, a group's items one after
+ * another, and nothing new started once `clock()` reaches `stopAtMs`. What was not started is left for the next hour.
+ * A failing item is counted and the rest go on.
+ */
+async function runGroups(groups, work, { concurrency = 1, stopAtMs = Infinity, clock = Date.now } = {}) {
+  const list = Array.isArray(groups) ? groups : [];
+  let next = 0; let done = 0; let failed = 0; let left = 0;
+  const lane = async () => {
+    while (next < list.length) {
+      const group = list[next];
+      next += 1;
+      for (let i = 0; i < group.length; i += 1) {
+        if (clock() >= stopAtMs) { left += group.length - i; break; }
+        try { await work(group[i]); done += 1; } catch (e) { failed += 1; }
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, list.length)) }, lane));
+  return { done, failed, left };
+}
+
+// Resend answers 429 when a letter was not taken, so it is safe to send again. A 5xx may have sent it already: only a
+// request with an Idempotency-Key can be repeated then. Any other 4xx will fail the same way again.
+const MAIL_RETRY_DELAYS_MS = [1000, 3000];
+function mailRetry({ status, idempotent = false } = {}) {
+  const s = Number(status);
+  if (s === 429) return true;
+  return s >= 500 && s < 600 && Boolean(idempotent);
+}
+
+// ------------------------------------------------------------
 // Misc
 // ------------------------------------------------------------
 
@@ -2545,6 +2662,15 @@ module.exports = {
   homeCountry,
   homeZonePatch,
   morningRecipients,
+  REMINDER_LATE,
+  reminderArmedMs,
+  reminderDue,
+  scheduleDue,
+  morningDue,
+  scheduleGroups,
+  runGroups,
+  MAIL_RETRY_DELAYS_MS,
+  mailRetry,
   ORDER_SIZES,
   SIZE_DEFAULT_DURATION,
   overlaps,
