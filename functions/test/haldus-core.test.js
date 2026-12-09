@@ -781,6 +781,45 @@ test('both hourly jobs run every hour for up to 540 s, and a reminder is taken b
   const send = cut(index, 'async function sendEmail', '\n}\n');
   assert.match(send, /haldusCore\.mailRetry\(\{ status, idempotent: false \}\)/);
   assert.equal(send.split('attempts,').length - 1, 2);
+  // A move re-arms the reminder also within 48 h, where reminderSent stays: a visit moved to tomorrow after 08:00
+  // waits like a new one instead of being reminded by the next hour on its creation time
+  for (const [src, from, to] of [[haldus, 'async function rescheduleVisit', 'const updated ='], [index, 'exports.clientReschedule', 'Household contacts']]) {
+    const move = cut(src, from, to);
+    assert.match(move, /^\s*reminderArmedAt: (admin\.firestore\.)?FieldValue\.serverTimestamp\(\),$/m, `${from}: on every move`);
+    assert.doesNotMatch(move, /\?\s*\{[^}]*reminderArmedAt/, `${from}: not only when the reminder is reset`);
+  }
+});
+
+// index.js loads Firebase and Stripe, so its sendEmail runs here on its own with a fake Resend
+test('a letter Resend refused with 429 goes again after 1 and 3 seconds; a 5xx or another refusal is kept after one try', async () => {
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const vm = require('node:vm');
+  const src = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  const from = src.indexOf('async function sendEmail(');
+  const to = src.indexOf('\n}\n', from);
+  assert.ok(from > 0 && to > from);
+  const run = async (answers) => {
+    const tries = []; const waits = []; const kept = [];
+    const sandbox = {
+      haldusCore: core,
+      EMAIL_FROM: 'SUKODA <tere@sukoda.ee>',
+      console: { log() {}, error() {} },
+      setTimeout: (fn, ms) => { waits.push(ms); fn(); },
+      getResend: () => ({ emails: { send: async (m) => { tries.push(m.to); return answers[Math.min(tries.length, answers.length) - 1]; } } }),
+      db: { collection: () => ({ add: async (row) => { kept.push(row.attempts); } }) },
+      admin: { firestore: { FieldValue: { serverTimestamp: () => null } } },
+    };
+    vm.createContext(sandbox);
+    vm.runInContext(`${src.slice(from, to + 2)}\nthis.sendEmail = sendEmail;`, sandbox);
+    await sandbox.sendEmail({ to: 'kati@example.com', subject: 'Homme', html: '<p>Homme</p>' });
+    return { tries: tries.length, waits, kept };
+  };
+  const busy = { data: null, error: { statusCode: 429, name: 'rate_limit_exceeded', message: 'Too many requests' } };
+  assert.deepEqual(await run([busy, { data: { id: 'm1' }, error: null }]), { tries: 2, waits: [1000], kept: [] });
+  assert.deepEqual(await run([busy]), { tries: 3, waits: [1000, 3000], kept: [3] });
+  assert.deepEqual(await run([{ data: null, error: { statusCode: 500, name: 'internal_server_error', message: 'x' } }]), { tries: 1, waits: [], kept: [1] });
+  assert.deepEqual(await run([{ data: null, error: { statusCode: 422, name: 'validation_error', message: 'x' } }]), { tries: 1, waits: [], kept: [1] });
 });
 
 // ------------------------------------------------------------
