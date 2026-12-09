@@ -274,10 +274,10 @@ module.exports = function createHaldus(deps) {
       pClient: 'Klient',
       pAwayBackSubj: (who) => `SUKODA | ${who} on siiski kodus`,
       pAwayBackTitle: 'Klient on siiski kodus',
-      pAwayBackIntro: (who, when) => `${who} on ${when} siiski kodus. Ära jäänud ajad on tagasi kalendris.`,
+      pAwayBackIntro: (who, when) => `${who} on siiski kodus: ${when}. Ärajäänud ajad on tagasi kalendris.`,
       pAwaySubj: (who, when) => `SUKODA | ${who} on eemal ${when}`,
       pAwayTitle: 'Klient on eemal',
-      pAwayIntro: (who, address, when) => `${who} (${address}) on eemal ${when}.`,
+      pAwayIntro: (who, address, when) => `${who} (${address}) on eemal: ${when}.`,
       pAwayNote: (note) => ` Märkus: „${note}“.`,
       pAwayRest: ' Need ajad jäävad ära ja graafik jätkub pärast eemalolekut.',
       pToday: 'täna',
@@ -325,9 +325,9 @@ module.exports = function createHaldus(deps) {
       pRowPayment: 'Makse',
       pPaid: (amount) => `${amount} on juba makstud`,
       pRowContact: 'Kontakt',
-      pDigestSubj: 'SUKODA | Koristusajad langevad riigipühale',
+      pDigestSubj: 'SUKODA | Koristusajad, mis jäid kalendrist välja',
       pDigestTitle: 'Vajab sinu otsust',
-      pDigestIntro: 'Need koristusajad langevad riigipühale, seepärast me neid kalendrisse ei pannud. Kui lähed sel päeval siiski koristama, lisa aeg käsitsi. Muidu lepi kliendiga kokku uus aeg.',
+      pDigestIntro: 'Neid koristusaegu me kalendrisse ei pannud, sest päev on riigipüha või aeg on juba võetud. Kui lähed sel päeval siiski koristama, lisa aeg käsitsi. Muidu lepi kliendiga kokku uus aeg.',
       pTaken: 'aeg on juba võetud',
       pMsgSubj: (svc, who) => `SUKODA | Sõnum: ${svc} — ${who}`,
       pMsgTitle: 'Klient kirjutas',
@@ -467,19 +467,19 @@ module.exports = function createHaldus(deps) {
       pAwayTitle: 'The client is away',
       pAwayIntro: (who, address, when) => `${who} (${address}) is away: ${when}.`,
       pAwayNote: (note) => ` Note: “${note}”.`,
-      pAwayRest: ' These visits are cancelled, and the schedule carries on after the away dates.',
+      pAwayRest: ' These visits are cancelled, and the schedule carries on after the away period.',
       pToday: 'today',
       pTomorrow: 'tomorrow',
       pDayAfter: 'the day after tomorrow',
       pVisit: 'Visit',
       pFlowers: 'Flowers',
       pAmount: 'Amount',
-      pSeasonal: 'A seasonal bouquet',
+      pSeasonal: 'Seasonal bouquet',
       pBuyOne: 'Buy a bouquet',
       pBuyMany: (n) => `Buy ${n} bouquets`,
       pFlowersOne: (who, when) => `${who} would like flowers. Visit: ${when}. Buy a bouquet and bring it along. The amount goes into the month’s summary once you mark the visit done.`,
       pFlowersMany: 'Your clients would like flowers. Buy the bouquets and bring them along. The amounts go into the month’s summary once you mark the visits done.',
-      pFlowersPushMany: (n, when) => `${n} bouquets, the first ${when}.`,
+      pFlowersPushMany: (n, when) => `${n} bouquets, the first one ${when}.`,
       pFlowersSubjOne: (who, when) => `SUKODA | Bring flowers: ${who}, ${when}`,
       pFlowersSubjMany: (n) => `SUKODA | Bring flowers: ${n} bouquets`,
       pLinkSubj: 'SUKODA Desk | Your sign-in link',
@@ -493,7 +493,7 @@ module.exports = function createHaldus(deps) {
       pReqWish: 'New wish',
       pReqReschedIntro: (who) => `${who} cancelled the current time and would like a new one. Confirm the new time on the desk.`,
       pReqQuestionIntro: (who) => `${who} sent a question. Reply on the desk; the client sees the reply in the app.`,
-      pReqIssueIntro: (who) => `${who} reported a fault. Suggest a time to take a look on the desk, or reply in writing.`,
+      pReqIssueIntro: (who) => `${who} reported a fault. On the desk, suggest a time for an inspection or reply in writing.`,
       pReqPlacedIntro: (who) => `${who} picked a time and it is already in your calendar. If the time does not suit you, change it on the desk.`,
       pReqWishIntro: (who) => `${who} would like a service. Confirm a time or reply on the desk.`,
       pSubjQuestion: 'Question',
@@ -501,21 +501,21 @@ module.exports = function createHaldus(deps) {
       pSubjWish: (svc) => `New wish: ${svc}`,
       pRowTopic: 'Topic',
       pRowCancelled: 'Cancelled',
-      pRowNow: 'Current time',
+      pRowNow: 'Booked time',
       pRowDay: 'Preferred day',
       pRowTime: 'Preferred time',
       pRowUrgency: 'Urgency',
-      pUrgent: 'Urgent — it gets in the way of daily life',
-      pRowFlowerSum: 'Flowers amount',
-      pRowAccess: 'Access this time',
+      pUrgent: 'Urgent — disrupts daily life',
+      pRowFlowerSum: 'Flower amount',
+      pRowAccess: 'Entry for this visit',
       pRowQuestion: 'Question',
       pRowDescription: 'Description',
       pRowPayment: 'Payment',
       pPaid: (amount) => `${amount} already paid`,
       pRowContact: 'Contact',
-      pDigestSubj: 'SUKODA | Cleaning times on a public holiday',
+      pDigestSubj: 'SUKODA | Cleaning times left out of your calendar',
       pDigestTitle: 'Needs your decision',
-      pDigestIntro: 'These cleaning times fall on a public holiday, so we did not put them in your calendar. If you do clean that day, add the time by hand. Otherwise agree a new time with the client.',
+      pDigestIntro: 'We did not put these cleaning times in your calendar because the day is a public holiday or the time is already taken. If you do clean that day, add the time by hand. Otherwise agree a new time with the client.',
       pTaken: 'the time is already taken',
       pMsgSubj: (svc, who) => `SUKODA | Message: ${svc} — ${who}`,
       pMsgTitle: 'The client wrote',
@@ -525,7 +525,7 @@ module.exports = function createHaldus(deps) {
       pPlanIntro: (name, price, homes) => `Your desk is now on the ${name} plan: ${price} € a month, ${homes ? `up to ${homes} homes` : 'unlimited homes'}. We send the invoice by e-mail every month. You can end the plan on the desk at any time; it then runs to the end of the month.`,
       pPlanEndedSubj: 'SUKODA | Your desk is now on the free plan',
       pPlanEndedTitle: 'Free plan',
-      pPlanEndedIntro: (n) => `Your paid plan has ended and your desk is now on the free plan: up to ${n} homes. Clients, times and data stay. You can add a new home when you have fewer than ${n} homes, or by choosing a paid plan again.`,
+      pPlanEndedIntro: (n) => `Your paid plan has ended and your desk is now on the free plan: up to ${n} homes. Clients, times and data stay. You can add a new home if you have fewer than ${n} homes or if you choose a paid plan again.`,
       pInvoiceSubj: (number, amount) => `SUKODA | Invoice ${number} · ${amount} €`,
       pInvoiceTitle: 'Invoice paid',
       pInvoiceIntro: (amount) => `The monthly desk payment of ${amount} € is paid.`,
@@ -654,7 +654,7 @@ module.exports = function createHaldus(deps) {
       pAwayTitle: 'Клиент в отъезде',
       pAwayIntro: (who, address, when) => `${who} в отъезде (${when}), адрес: ${address}.`,
       pAwayNote: (note) => ` Заметка: «${note}».`,
-      pAwayRest: ' Эти визиты отменены, после отъезда график продолжится.',
+      pAwayRest: ' Эти визиты отменены. Когда клиент вернётся, визиты продолжатся по графику.',
       pToday: 'сегодня',
       pTomorrow: 'завтра',
       pDayAfter: 'послезавтра',
@@ -664,8 +664,8 @@ module.exports = function createHaldus(deps) {
       pSeasonal: 'Сезонный букет',
       pBuyOne: 'Купите букет',
       pBuyMany: (n) => `Купите ${n} ${core.ruPlural(n, 'букет', 'букета', 'букетов')}`,
-      pFlowersOne: (who, when) => `${who} хочет цветы. Визит: ${when}. Купите букет и возьмите его с собой. Сумма попадёт в сводку месяца после отметки «Сделано».`,
-      pFlowersMany: 'Клиенты хотят цветы. Купите букеты и возьмите их с собой. Суммы попадут в сводку месяца после отметки «Сделано».',
+      pFlowersOne: (who, when) => `${who} просит цветы. Визит: ${when}. Купите букет и возьмите его с собой. Сумма попадёт в сводку месяца после отметки «Сделано».`,
+      pFlowersMany: 'Клиенты просят цветы. Купите букеты и возьмите их с собой. Суммы попадут в сводку месяца после отметки «Сделано».',
       pFlowersPushMany: (n, when) => `${n} ${core.ruPlural(n, 'букет', 'букета', 'букетов')}, первый — ${when}.`,
       pFlowersSubjOne: (who, when) => `SUKODA | Цветы с собой: ${who}, ${when}`,
       pFlowersSubjMany: (n) => `SUKODA | Цветы с собой: ${n} ${core.ruPlural(n, 'букет', 'букета', 'букетов')}`,
@@ -688,39 +688,39 @@ module.exports = function createHaldus(deps) {
       pSubjWish: (svc) => `Новая заявка: ${svc}`,
       pRowTopic: 'Тема',
       pRowCancelled: 'Отменяется',
-      pRowNow: 'Текущее время',
+      pRowNow: 'Назначенное время',
       pRowDay: 'Желаемый день',
       pRowTime: 'Желаемое время',
       pRowUrgency: 'Срочность',
-      pUrgent: 'Срочно — мешает в быту',
+      pUrgent: 'Срочно — мешает повседневной жизни',
       pRowFlowerSum: 'Сумма за цветы',
-      pRowAccess: 'Доступ в этот раз',
+      pRowAccess: 'Вход в этот раз',
       pRowQuestion: 'Вопрос',
       pRowDescription: 'Описание',
       pRowPayment: 'Оплата',
       pPaid: (amount) => `${amount} уже оплачено`,
       pRowContact: 'Контакт',
-      pDigestSubj: 'SUKODA | Уборки выпадают на государственный праздник',
+      pDigestSubj: 'SUKODA | Уборки, не внесённые в календарь',
       pDigestTitle: 'Нужно ваше решение',
-      pDigestIntro: 'Эти уборки выпадают на государственный праздник, поэтому мы не внесли их в календарь. Если вы всё же будете убирать в этот день, добавьте время вручную. Иначе договоритесь с клиентом о новом времени.',
+      pDigestIntro: 'Мы не внесли эти уборки в календарь: день выпадает на государственный праздник или время уже занято. Если вы всё же будете убирать в этот день, добавьте время вручную. Иначе договоритесь с клиентом о новом времени.',
       pTaken: 'время уже занято',
       pMsgSubj: (svc, who) => `SUKODA | Сообщение: ${svc} — ${who}`,
       pMsgTitle: 'Сообщение от клиента',
       pMsgIntro: (who, svc) => `${who} пишет вам по теме «${svc}». Ответьте на рабочем столе, клиент увидит ответ в приложении.`,
       pPlanSubj: (name) => `SUKODA | Тариф ${name} активен`,
       pPlanTitle: (name) => `Тариф ${name}`,
-      pPlanIntro: (name, price, homes) => `На вашем рабочем столе теперь тариф ${name}: ${price} € в месяц, ${homes ? `до ${homes} ${core.ruPlural(homes, 'дома', 'домов', 'домов')}` : 'без ограничения числа домов'}. Счёт приходит по электронной почте каждый месяц. Тариф можно отменить на рабочем столе в любое время, тогда он действует до конца месяца.`,
+      pPlanIntro: (name, price, homes) => `Теперь у вас тариф ${name}: ${price} € в месяц, ${homes ? `до ${homes} ${core.ruPlural(homes, 'дома', 'домов', 'домов')}` : 'без ограничения числа домов'}. Счёт приходит по электронной почте каждый месяц. Отменить тариф можно на рабочем столе в любое время, он продолжит действовать до конца месяца.`,
       pPlanEndedSubj: 'SUKODA | Рабочий стол теперь на бесплатном тарифе',
       pPlanEndedTitle: 'Бесплатный тариф',
-      pPlanEndedIntro: (n) => `Ваш платный тариф закончился, и рабочий стол теперь на бесплатном тарифе: до ${n} ${core.ruPlural(n, 'дома', 'домов', 'домов')}. Клиенты, время визитов и данные сохраняются. Новый дом можно добавить, когда домов меньше ${n}, или снова выбрав платный тариф.`,
+      pPlanEndedIntro: (n) => `Ваш платный тариф закончился, и рабочий стол теперь на бесплатном тарифе: до ${n} ${core.ruPlural(n, 'дома', 'домов', 'домов')}. Клиенты, время визитов и данные сохраняются. Добавить новый дом можно, если домов меньше ${n} или если вы снова выберете платный тариф.`,
       pInvoiceSubj: (number, amount) => `SUKODA | Счёт ${number} · ${amount} €`,
       pInvoiceTitle: 'Счёт оплачен',
-      pInvoiceIntro: (amount) => `Ежемесячный платёж за рабочий стол (${amount} €) оплачен.`,
+      pInvoiceIntro: (amount) => `Оплата рабочего стола за месяц получена: ${amount} €.`,
       pInvoicePdf: 'Скачать счёт (PDF)',
       pInvoiceWeb: 'Открыть счёт в браузере',
       pInviteSubj: (name) => `SUKODA | Новый дом по ссылке-приглашению: ${name}`,
       pInviteTitle: 'Новый дом по ссылке-приглашению',
-      pInviteIntro: (name) => `По вашей ссылке-приглашению пришли данные: ${name}. Дом теперь в вашем списке. Клиент получил ссылку на приложение по электронной почте. Добавьте график на рабочем столе, и клиент сразу увидит своё время.`,
+      pInviteIntro: (name) => `Новый клиент по вашей ссылке-приглашению: ${name}. Дом уже в вашем списке. Клиент получил ссылку на приложение по электронной почте. Добавьте график на рабочем столе, и клиент сразу увидит свои визиты.`,
       pHome: 'Дом',
       pInviteCode: 'Код приглашения',
       pCancelSubj: (svc, who) => `SUKODA | Заявка отменена: ${svc} — ${who}`,
@@ -5015,7 +5015,7 @@ module.exports = function createHaldus(deps) {
       const it = { ...items[idx] };
       if (b.intervalMonths != null) {
         const interval = Number(b.intervalMonths);
-        if (!core.MAINTENANCE_INTERVALS.includes(interval)) return { error: { et: 'Vali, kui tihti töö tuleb teha', en: 'Choose how often the job repeats', ru: 'Выберите, как часто нужна эта работа' }, status: 400 };
+        if (!core.MAINTENANCE_INTERVALS.includes(interval)) return { error: { et: 'Vali, kui tihti töö tuleb teha', en: 'Choose how often the job repeats', ru: 'Выберите, как часто делать эту работу' }, status: 400 };
         it.intervalMonths = interval;
         if (it.lastDoneAt) it.nextDueAt = core.toDateStr(core.addMonths(core.parseDateStr(it.lastDoneAt), interval));
       }
@@ -5973,7 +5973,7 @@ module.exports = function createHaldus(deps) {
       }
 
       const openSnap = await db.collection('serviceRequests').where('orderId', '==', orderId).where('status', '==', 'requested').get();
-      if (openSnap.size >= MAX_OPEN_REQUESTS) return res.status(429).json({ error: core.pick({ et: 'Sul on juba mitu vastuseta soovi. Oota vastust või tühista mõni soov.', en: 'You already have several open requests. Wait for a reply or cancel one of them.', ru: 'У вас уже несколько пожеланий без ответа. Дождитесь ответа или отмените одно из них.' }, lang) });
+      if (openSnap.size >= MAX_OPEN_REQUESTS) return res.status(429).json({ error: core.pick({ et: 'Sul on juba mitu vastuseta soovi. Oota vastust või võta mõni soov tagasi.', en: 'You already have several open requests. Wait for a reply or withdraw one of them.', ru: 'У вас уже несколько заявок без ответа. Дождитесь ответа или отзовите одну из них.' }, lang) });
       const provider = providerId === homeProvider?.id ? homeProvider : await loadProvider(providerId);
       if (preferredDate && kind === 'visit' && svc.category === 'cleaning' && !urgent) {
         const today = todayTallinnStr(0, core.homeZone(order));
@@ -6113,7 +6113,7 @@ module.exports = function createHaldus(deps) {
       const booking = bookingDoc.data();
       if (!core.visitCanMove(booking)) return res.status(400).json({ error: core.pick({ et: 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', en: 'This visit can no longer be changed. It is done or cancelled.', ru: 'Этот визит больше нельзя изменить: он выполнен или отменён.' }, lang) });
       const providerId = booking.providerId || order.providerId || null;
-      if (!providerId) return res.status(400).json({ error: core.pick({ et: 'Sellel visiidil ei ole veel koduhoidjat. Kirjuta tere@sukoda.ee.', en: 'This visit has no housekeeper yet. Write to tere@sukoda.ee.', ru: 'У этого визита пока нет специалиста по дому. Напишите на tere@sukoda.ee.' }, lang) });
+      if (!providerId) return res.status(400).json({ error: core.pick({ et: 'Sellel visiidil ei ole veel koduhoidjat. Kirjuta tere@sukoda.ee.', en: 'This visit has no housekeeper yet. Write to tere@sukoda.ee.', ru: 'Для этого визита ещё не назначен специалист по дому. Напишите на tere@sukoda.ee.' }, lang) });
 
       const d = core.parseDateStr(b.preferredDate);
       if (!d) return res.status(400).json({ error: 'Invalid preferredDate' });
@@ -6183,7 +6183,7 @@ module.exports = function createHaldus(deps) {
       const text = str(req.body?.text, 1500);
       if (text.length < 2) return res.status(400).json({ error: core.pick({ et: 'Kirjuta sõnum', en: 'Write a message', ru: 'Напишите сообщение' }, langOf(order)) });
       const r = doc.data();
-      if (r.status === 'cancelled') return res.status(400).json({ error: core.pick({ et: 'See soov on tühistatud. Sõnumit ei saa enam saata.', en: 'This request is cancelled. You cannot send a message any more.', ru: 'Это пожелание отменено. Отправить сообщение уже нельзя.' }, langOf(order)) });
+      if (r.status === 'cancelled') return res.status(400).json({ error: core.pick({ et: 'See soov on tühistatud. Sõnumit ei saa enam saata.', en: 'This request is cancelled. You cannot send a message any more.', ru: 'Эта заявка отменена. Отправить сообщение уже нельзя.' }, langOf(order)) });
       const name = auth.viewer?.name || primaryName(order) || '';
       const msg = await appendRequestMessage(ref, { by: 'client', name, text });
       // A follow-up on an answered or declined request puts it back on the partner's desk
@@ -6210,7 +6210,7 @@ module.exports = function createHaldus(deps) {
       const doc = await ref.get();
       if (!doc.exists || doc.data().orderId !== orderId) return res.status(404).json({ error: 'Not found' });
       const r = doc.data();
-      if (r.status !== 'requested') return res.status(400).json({ error: core.pick({ et: 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.', en: 'This time is already confirmed. Write on the request and the housekeeper cancels the time.', ru: 'Это время уже подтверждено. Напишите к пожеланию, и специалист по дому отменит время.' }, langOf(order)) });
+      if (r.status !== 'requested') return res.status(400).json({ error: core.pick({ et: 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.', en: 'This time is already confirmed. Write on the request and the housekeeper cancels the time.', ru: 'Это время уже подтверждено. Напишите сообщение в заявке, и специалист по дому отменит визит.' }, langOf(order)) });
       await ref.update({ status: 'cancelled', proposal: FieldValue.delete(), cancelledAt: FieldValue.serverTimestamp(), cancelledBy: 'client', updatedAt: FieldValue.serverTimestamp() });
       const provider = await loadProvider(r.providerId);
       const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
