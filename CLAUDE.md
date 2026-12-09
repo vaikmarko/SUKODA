@@ -32,8 +32,8 @@ Below is the way of working: how a change is made, checked and handed over. If i
 
 | Who | Decides |
 |---|---|
-| **Marko** | Product and behaviour, UI and UX, every text a resident or a provider sees, the stop conditions in `sukoda.mdc` §4 (money, who gets an e-mail or push, deleting data, auth, Firestore rules, the resident's and Cristelle's journeys), costs, and every deploy |
-| **Claude** | Technical choices the code or the plan answers: where code goes, names, query shape, tests. With no rule, take the simpler and safer choice and name it in the summary |
+| **Marko** | Product and behaviour, UI and UX, what a text promises or decides (prices, who gets what, which service exists where), the stop conditions in `sukoda.mdc` §4 (money, who gets an e-mail or push, deleting data, auth, Firestore rules, the resident's and Cristelle's journeys), costs, and every deploy |
+| **Claude** | Technical choices the code or the plan answers: where code goes, names, query shape, tests. The wording of every text in every language, through `/kirjuta` and `/keelekontroll`: Marko does not approve wording (Marko 9.12.2026). With no rule, take the simpler and safer choice and name it in the summary |
 
 Ask all questions at once, recommended option first.
 
@@ -56,13 +56,13 @@ A change goes through the skills in `.claude/skills/` in this order:
 
 `/brainstorm` (an idea, no plan yet) → `/ehitaplaaniga` (plan and first slice) → `/review` → `/verify` → `/shipit` (commit, checks, push, deploy on Marko's yes)
 
-`/kirjuta` is the procedure for Estonian text: use it whenever Estonian is written or corrected (UI strings, e-mail templates, plans, commit messages). `/design-review` is the read-only audit of every portal page for drift and density: run it before a demo, after a sprint, or when a page "feels busy".
+`/kirjuta` is the procedure for Estonian text: use it whenever Estonian is written or corrected (UI strings, e-mail templates, plans, commit messages). `/keelekontroll` is the machine gate for every text a resident or a provider sees, in every language: an editor agent per language, then a separate checker. It replaces asking Marko to approve wording; run it whenever user-visible text is added or changed, before shipping. `/design-review` is the read-only audit of every portal page for drift and density: run it before a demo, after a sprint, or when a page "feels busy".
 
 - `/design-visual-review` is the browser audit of what people see, every main page at 390 and 1280 px in et, en and ru: run it before a demo, after any change to fonts, tokens, `main.css` or `app-shell.css`, and when `/design-review` raises something only a browser can settle.
 - `/cto-review` is the engineering audit of the whole codebase (mega-files, pure logic and its tests, crons, indexes, cost at 500 paying providers): `pulse` monthly, the full review quarterly and before a big build such as the app or a new country.
 - `/ops-review` is the production audit (backups and a restore drill, secret names, access, the Resend domain, Stripe webhooks, bus factor): run it quarterly, before answering a partner's or the App Store's questions about data, and after an incident; its report stays out of this public repository.
 
-`/review` and `/verify` are mandatory when a change touches more than three files, money, scheduling, auth or sessions, e-mail or push, or Firestore rules.
+`/review` and `/verify` are mandatory when a change touches more than three files, money, scheduling, auth or sessions, e-mail or push, or Firestore rules. `/keelekontroll` is mandatory when a change adds or edits text a resident or a provider sees.
 
 Then the summary has a gates line and every gate has its evidence:
 

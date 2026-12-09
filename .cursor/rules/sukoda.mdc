@@ -47,7 +47,7 @@ Ask before proceeding when a decision affects: money (Stripe amounts, splits, re
 - Languages are `et | en | ru` everywhere. Every new user-facing string on the resident side exists in all three, through the page's `T` dictionary and `t()`, and so does every desk string (Russian in `assets/js/haldus-ru.js`). No new inline `lang === 'et'` ternaries. Details in `portal-html.mdc` and `functions.mdc`.
 - Design voice: the approved design (`docs/disain/`, "One look" in `portal-html.mdc`), tokens only (`text-muted`, `bg-paper`, `border-line`), `.p-go` / `.p-go-2` / `.p-link` for actions, `.p-row` for anything to open or set, `.eyebrow` for labels, no new `text-[Npx]`, no new raw hex. `npm run lint:ui` stays green.
 - Copy rule: every new sentence in the portal answers "what do I do now?" or "what happens next?"; otherwise delete it.
-- Estonian text goes through the `kirjuta` skill.
+- Estonian text goes through the `kirjuta` skill. Every user-visible text in every language goes through the `keelekontroll` skill; its editor and checker agents approve wording, Marko does not.
 
 ## 7. Secrets and deploy facts
 
