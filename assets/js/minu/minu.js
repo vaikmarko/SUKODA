@@ -175,7 +175,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                             </button>
                         </div>
                         <div class="p-rows mt-3.5" x-show="(partners && partners.length) || (viewer && viewer.primary) || viewer">
-                            <button type="button" class="p-row" id="mine-row-partners" x-show="partners.length" @click="openMine('partners')">
+                            <button type="button" class="p-row" id="mine-row-partners" x-show="partners.length || (viewer && viewer.primary && invitableRoles.length)" @click="openMine('partners')">
                                 <span class="p-row-name" x-text="t('homePeopleTitle')"></span>
                                 <span class="p-row-side">${mineChev}</span>
                             </button>
@@ -429,18 +429,31 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                             </div>
                         </div>
 
-                        <!-- Inimesed sinu kodu juures: the connected specialists -->
-                        <div x-show="minePane === 'partners' && partners.length" x-cloak class="p-rows mt-5">
-                            <template x-for="p in partners" :key="p.category">
-                                <div class="p-line h-pad is-static">
-                                    <div class="min-w-0">
-                                        <p class="eyebrow" x-text="p.label"></p>
-                                        <p class="mt-1 truncate" x-text="p.name + (p.businessName ? ' · ' + p.businessName : '')"></p>
-                                        <p class="text-sm text-muted mt-0.5 truncate" x-text="[p.phone, p.email].filter(Boolean).join(' · ')"></p>
+                        <!-- Inimesed sinu kodu juures: the connected specialists, and below them the invite for work nobody holds yet -->
+                        <div x-show="minePane === 'partners'" x-cloak>
+                            <div x-show="partners.length" class="p-rows mt-5">
+                                <template x-for="p in partners" :key="p.category">
+                                    <div class="p-line h-pad is-static">
+                                        <div class="min-w-0">
+                                            <p class="eyebrow" x-text="p.label"></p>
+                                            <p class="mt-1 truncate" x-text="p.name + (p.businessName ? ' · ' + p.businessName : '')"></p>
+                                            <p class="text-sm text-muted mt-0.5 truncate" x-text="[p.phone, p.email].filter(Boolean).join(' · ')"></p>
+                                        </div>
+                                        <button type="button" class="p-link shrink-0" x-show="viewer && viewer.primary && p.canDisconnect" @click="disconnectPartner(p)" x-text="t('docRemove')"></button>
                                     </div>
-                                    <button type="button" class="p-link shrink-0" x-show="viewer && viewer.primary && p.canDisconnect" @click="disconnectPartner(p)" x-text="t('docRemove')"></button>
+                                </template>
+                            </div>
+                            <!-- Kes veel käib: an invite link the household sends from its own phone (Marko 9.12.2026) -->
+                            <div :class="partners.length ? 'mt-8' : 'mt-5'" x-show="viewer && viewer.primary && invitableRoles.length" x-cloak>
+                                <p class="eyebrow" x-text="t('whoElseComes')"></p>
+                                <p class="text-sm text-muted mt-2" x-text="t('invitePeopleLead')"></p>
+                                <div class="flex flex-wrap gap-x-5 mt-1">
+                                    <template x-for="c in invitableRoles" :key="c.id">
+                                        <button type="button" class="p-link" :disabled="!!inviteBusy" @click="sendHomeInvite(c.id)" x-text="inviteBusy === c.id ? t('telliSending') : c.label"></button>
+                                    </template>
                                 </div>
-                            </template>
+                                ${inviteBox}
+                            </div>
                         </div>
 
                         <!-- Pere: the household's contacts. A card shows its fields while it is edited or new -->
@@ -492,17 +505,6 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                             <p x-show="contactsError" x-cloak class="text-sm text-err mt-3" role="alert" x-text="contactsError"></p>
                             <p x-show="contactsSaved" x-cloak x-transition class="text-sm mt-3" role="status" x-text="t('saved')"></p>
                             <button type="button" class="p-go is-wide mt-4" x-show="viewer && viewer.primary && contactsEditing" @click="saveContacts()" :disabled="contactsSaving" x-text="contactsSaving ? t('docSaving') : t('save')"></button>
-                            <!-- Kes veel käib: an invite link the household sends from its own phone (Marko 9.12.2026) -->
-                            <div class="mt-8" x-show="viewer && viewer.primary && invitableRoles.length" x-cloak>
-                                <p class="eyebrow" x-text="t('whoElseComes')"></p>
-                                <p class="text-sm text-muted mt-2" x-text="t('invitePeopleLead')"></p>
-                                <div class="flex flex-wrap gap-x-5 mt-1">
-                                    <template x-for="c in invitableRoles" :key="c.id">
-                                        <button type="button" class="p-link" :disabled="!!inviteBusy" @click="sendHomeInvite(c.id)" x-text="inviteBusy === c.id ? t('telliSending') : c.label"></button>
-                                    </template>
-                                </div>
-                                ${inviteBox}
-                            </div>
                         </div>
 
                         <!-- Anna kodu üle: openMine('handover') sets handoverOpen -->

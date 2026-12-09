@@ -342,3 +342,10 @@ test('two actions side by side are a black one first and a white one second, bot
     assert.ok(attr(link[0], ':aria-expanded'), key + ' opens a list without saying so');
   }
 });
+
+test('the invite for work nobody holds sits under „Inimesed sinu kodu juures“, reachable before anyone is connected (Marko 9.12.2026)', () => {
+  assert.match(pane('partners'), /sendHomeInvite\(c\.id\)/, 'the invite is on the people at home');
+  assert.doesNotMatch(pane('people'), /sendHomeInvite|whoElseComes/, 'Pere is the household only');
+  const row = tags(minu.html, 'button').find((t) => attr(t, 'id') === 'mine-row-partners');
+  assert.equal(attr(row, 'x-show'), 'partners.length || (viewer && viewer.primary && invitableRoles.length)', 'a home with nobody yet still opens the screen to invite');
+});
