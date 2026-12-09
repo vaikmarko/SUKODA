@@ -1839,10 +1839,10 @@ test('flowers are a wish the housekeeper brings: no shop is ordered from, tied o
   assert.match(src, /for \(const \[cat, def\] of core\.HELD_CATEGORIES\) \{\n\s+if \(order\[def\.orderField\] === provider\.id\) return \{ ref, order, role: cat \};/);
 
   // The daily job only reminds the housekeeper of a bouquet a resident asked for
-  const job = src.slice(src.indexOf('async function sendFlowerOrders()'), src.indexOf('// Provider-facing (ET)'));
+  const job = src.slice(src.indexOf('async function sendFlowerOrders()'), src.indexOf('function providerMailLang('));
   assert.ok(job.length > 500 && job.length < 4000, 'job not read');
   assert.match(job, /if \(b\.serviceId !== 'flowers' \|\| b\.flowerReminderSentAt \|\| !b\.orderId\) continue;/);
-  assert.match(job, /cleanerFlowersReminderEmail\(\{ items \}\)/);
+  assert.match(job, /cleanerFlowersReminderEmail\(\{ provider, items \}\)/);
   assert.match(job, /\(core\.FLOWER_REMINDER_DAYS \+ 1\) \* 86400000/);
   assert.equal((job.match(/sendEmail\(/g) || []).length, 1, 'one mail: the reminder');
   assert.doesNotMatch(job, /florist|flowerOrder|'cancelled'/);

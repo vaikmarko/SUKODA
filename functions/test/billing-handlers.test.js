@@ -847,3 +847,86 @@ test('each desk gets one morning push in its own 07:00 hour, counting the homes 
   assert.deepEqual(pushes, [['morning', 2, '2026-12-09T05'], ['morning', 1, '2026-12-09T10']]);
   assert.deepEqual([b.db._cols.providers.get('p1').morningPushFor, b.db._cols.providers.get('p2').morningPushFor], ['2026-12-09', '2026-12-09']);
 });
+
+// ---- The housekeeper's mails and pushes in her desk's language; the resident's errors in the home's ----
+
+const EST_WORDS = /[õäöüšžÕÄÖÜŠŽ]|\b(Tere|Klient|kell|Ava|töölaud|Sinu|soov|Visiit|Aadress|Kontakt|Märkus|Teenus|Kodu|pakett|Kutsekood|Lilled|Makse|Kiirus|Teade|Küsimus)\b/;
+const CYRILLIC = /[А-Яа-яЁё]/;
+const mailText = (m) => [m.subject, String(m.html).replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' '), m.push ? `${m.push.title} ${m.push.body}` : ''].join(' ');
+
+function providerMails(lang) {
+  const E = boot({}).haldus.emails;
+  const provider = { id: 'p1', name: 'Kodukord', contactName: 'Anna', email: 'anna@example.com', ...(lang ? { lang } : {}) };
+  const order = { customer: { name: 'Mari Kask', email: 'kati@example.com', address: 'Pikk 1', phone: '+372 5555 5555' }, providerId: 'p1', inviteCode: 'AB12CD' };
+  const start = new Date('2026-12-15T08:00:00Z');
+  // Templates that take the desk's language directly get it as providerMailLang would pass it
+  const L = lang || 'et';
+  return {
+    away: E.awayProviderEmail({ provider, order, period: { from: '2026-12-20', to: '2026-12-27', note: 'Key next door' }, cancelled: [{ scheduledAt: start }] }),
+    awayRemoved: E.awayProviderEmail({ provider, order, period: { from: '2026-12-20', to: '2026-12-27' }, removed: true }),
+    flowersOne: E.cleanerFlowersReminderEmail({ provider, items: [{ order, booking: { scheduledAt: start, price: '35 €' }, wish: '' }] }),
+    flowersTwo: E.cleanerFlowersReminderEmail({ provider, items: [{ order, booking: { scheduledAt: start } }, { order, booking: { scheduledAt: start } }] }),
+    signIn: E.providerMagicLinkEmail('https://sukoda.ee/haldus?token=x', L),
+    wish: E.providerNewRequestEmail({ lang: L, order, request: { serviceId: 'windows', preferredDate: '2026-12-18', timeWindow: 'morning', note: 'Please', urgent: true } }),
+    placed: E.providerNewRequestEmail({ lang: L, order, placed: true, request: { serviceId: 'windows', payment: { status: 'paid', residentCents: 4500 } } }),
+    question: E.providerNewRequestEmail({ lang: L, order, request: { serviceId: 'home-manual', note: 'Where is the fuse box?' } }),
+    issue: E.providerNewRequestEmail({ lang: L, order, request: { serviceId: 'warranty-claim', note: 'The tap drips', targetScheduledAt: start } }),
+    reschedule: E.providerNewRequestEmail({ lang: L, order, request: { type: 'reschedule', targetScheduledAt: start } }),
+    digest: E.providerDigestEmail({ provider, skipped: [{ customerName: 'Mari Kask', date: '2026-12-31', taken: true }] }),
+    message: E.requestMessageEmail({ toSide: 'provider', order, request: { serviceId: 'windows' }, fromName: 'Mari', text: 'Hi', lang: L }),
+    cancelled: E.requestCancelledProviderEmail({ lang: L, request: { serviceId: 'windows', customerName: 'Mari Kask' } }),
+    accepted: E.proposalAcceptedProviderEmail({ provider, order, request: { serviceId: 'windows' }, fromName: 'Mari', start }),
+    plan: E.planActivatedEmail({ provider, plan: 'pro' }),
+    planEnded: E.planEndedEmail({ provider }),
+    invoice: E.planInvoiceEmail({ provider, invoice: { amount_paid: 900, number: 'A-1', invoice_pdf: 'https://x/pdf', hosted_invoice_url: 'https://x/h' } }),
+    invite: E.inviteProviderEmail({ provider, order }),
+  };
+}
+
+test('every mail and push to the housekeeper is in her desk language, and a desk with none stays Estonian', () => {
+  for (const L of ['en', 'ru']) {
+    for (const [name, m] of Object.entries(providerMails(L))) {
+      const text = mailText(m);
+      assert.equal(text.match(EST_WORDS), null, `${L} ${name} carries Estonian: ${(text.match(EST_WORDS) || [])[0]}`);
+      if (L === 'en') assert.ok(!CYRILLIC.test(text), `en ${name} carries Cyrillic`);
+      if (L === 'ru') assert.ok(CYRILLIC.test(m.subject) && CYRILLIC.test(String(m.html)), `ru ${name} is not Russian`);
+      if (m.push) assert.equal(m.push.lang, L, `${L} ${name} push`);
+    }
+  }
+  const et = providerMails(undefined);
+  for (const [name, m] of Object.entries(et)) {
+    assert.ok(!CYRILLIC.test(mailText(m)), `et ${name} carries Cyrillic`);
+    if (m.push) assert.equal(m.push.lang, 'et', `et ${name} push`);
+  }
+  assert.match(et.wish.html, /Ava töölaud/);
+  assert.equal(et.digest.html.includes('(aeg on juba võetud)'), true);
+  assert.equal(et.invoice.subject, 'SUKODA | Arve A-1 · 9,00 €');
+  assert.equal(providerMails('en').invoice.subject, 'SUKODA | Invoice A-1 · 9.00 €');
+});
+
+test('a question to a Russian desk reaches her in Russian, and SUKODA\'s copy reads Estonian', async () => {
+  // A question goes to the home's warranty contact; here that is her
+  const order = { status: 'paid', providerId: 'p1', warrantyId: 'p1', lang: 'en', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
+  const b = boot({ lang: 'ru', name: 'Nadežda' }, { client: owner(order), orders: { o1: order } });
+  const r = await b.call('/api/me/requests', { serviceId: 'home-manual', note: 'Where is the fuse box?' }, {}, 'portalExtrasApi');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const toHer = b.mails.find((m) => m.to === 'mari@example.com');
+  const toUs = b.mails.find((m) => m.to === 'x@example.com');
+  assert.match(toHer.subject, /Вопрос/);
+  assert.equal(mailText(toHer).match(EST_WORDS), null);
+  assert.match(toUs.subject, /Küsimus/);
+  assert.ok(!CYRILLIC.test(toUs.subject));
+});
+
+test('a Russian home hears the request and upkeep errors in Russian, an Estonian one as before', async () => {
+  const ru = { status: 'cancelled', lang: 'ru', customer: { name: 'Kati', email: 'kati@example.com' }, maintenance: [] };
+  const b = boot({}, { client: owner(ru), orders: { o1: ru } });
+  const inactive = await b.call('/api/me/requests', { serviceId: 'windows' }, {}, 'portalExtrasApi');
+  assert.equal(inactive.body.error, 'Ваш дом сейчас не активен. Напишите на tere@sukoda.ee.');
+  const missing = await b.call('/api/me/maintenance', { action: 'done', itemId: 'nope' }, {}, 'portalExtrasApi');
+  assert.equal(missing.status, 404);
+  assert.deepEqual(missing.body.error, { et: 'Tööd ei leitud', en: 'Job not found', ru: 'Работа не найдена' });
+  const et = { ...ru, lang: 'et' };
+  const e = boot({}, { client: owner(et), orders: { o1: et } });
+  assert.equal((await e.call('/api/me/requests', { serviceId: 'windows' }, {}, 'portalExtrasApi')).body.error, 'Sinu kodu ei ole praegu aktiivne. Kirjuta tere@sukoda.ee.');
+});

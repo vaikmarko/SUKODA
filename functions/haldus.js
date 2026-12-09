@@ -12,6 +12,7 @@
 
 const crypto = require('crypto');
 const core = require('./lib/haldus-core');
+const keeled = require('./lib/keeled');
 const ui = require('./lib/email-ui');
 const push = require('./push');
 
@@ -161,7 +162,7 @@ module.exports = function createHaldus(deps) {
   }
 
   // ============================================================
-  // Email copy (customer-facing: ET/EN/RU via pick; provider-facing: ET)
+  // Email copy: the resident's in the home's language (langOf(order)), the housekeeper's in her desk's (providerMailLang)
   // ============================================================
 
   const T = {
@@ -268,6 +269,89 @@ module.exports = function createHaldus(deps) {
       subjAwayRemoved: 'SUKODA | Eemalolek on kustutatud',
       awayRemovedTitle: 'Eemalolek on kustutatud',
       awayRemovedIntro: (p) => (p ? `${p} teab, et oled siiski kodus. Visiidid jätkuvad tavapäraselt.` : 'Visiidid jätkuvad tavapäraselt.'),
+      // ---- To the housekeeper, in her desk's language (langOf(provider)); a copy to SUKODA's inbox reads Estonian ----
+      pOpenDesk: 'Ava töölaud',
+      pClient: 'Klient',
+      pAwayBackSubj: (who) => `SUKODA | ${who} on siiski kodus`,
+      pAwayBackTitle: 'Klient on siiski kodus',
+      pAwayBackIntro: (who, when) => `${who} on ${when} siiski kodus. Ära jäänud ajad on tagasi kalendris.`,
+      pAwaySubj: (who, when) => `SUKODA | ${who} on eemal ${when}`,
+      pAwayTitle: 'Klient on eemal',
+      pAwayIntro: (who, address, when) => `${who} (${address}) on eemal ${when}.`,
+      pAwayNote: (note) => ` Märkus: „${note}“.`,
+      pAwayRest: ' Need ajad jäävad ära ja graafik jätkub pärast eemalolekut.',
+      pToday: 'täna',
+      pTomorrow: 'homme',
+      pDayAfter: 'ülehomme',
+      pVisit: 'Visiit',
+      pFlowers: 'Lilled',
+      pAmount: 'Summa',
+      pSeasonal: 'Hooajaline kimp',
+      pBuyOne: 'Osta kimp',
+      pBuyMany: (n) => `Osta ${n} kimpu`,
+      pFlowersOne: (who, when) => `${who} soovib lilli. Visiit: ${when}. Osta kimp ja võta kaasa. Summa lisandub kuu kokkuvõttesse, kui märgid visiidi tehtuks.`,
+      pFlowersMany: 'Kliendid soovivad lilli. Osta kimbud ja võta kaasa. Summa lisandub kuu kokkuvõttesse, kui märgid visiidi tehtuks.',
+      pFlowersPushMany: (n, when) => `${n} kimpu, esimene ${when}.`,
+      pFlowersSubjOne: (who, when) => `SUKODA | Lilled kaasa: ${who}, ${when}`,
+      pFlowersSubjMany: (n) => `SUKODA | Lilled kaasa: ${n} kimpu`,
+      pLinkSubj: 'SUKODA Töölaud | Sinu sisenemislink',
+      pLinkTitle: 'Sinu sisenemislink',
+      pLinkIntro: 'Vajuta nuppu ja ava oma töölaud. Link kehtib 30 päeva.',
+      pSoon: 'Esimesel võimalusel',
+      pReqResched: 'Uus aeg ootab kinnitust',
+      pReqQuestion: 'Uus küsimus',
+      pReqIssue: 'Uus teade',
+      pReqPlaced: 'Aeg on kalendris',
+      pReqWish: 'Uus soov',
+      pReqReschedIntro: (who) => `${who} tühistas senise aja ja soovib uut. Kinnita uus aeg töölaual.`,
+      pReqQuestionIntro: (who) => `${who} saatis küsimuse. Vasta töölaual, klient näeb vastust rakenduses.`,
+      pReqIssueIntro: (who) => `${who} teatas puudusest. Paku töölaual ülevaatuseks aeg või vasta talle kirjalikult.`,
+      pReqPlacedIntro: (who) => `${who} valis aja ja see on juba sinu kalendris. Kui aeg ei sobi, muuda seda töölaual.`,
+      pReqWishIntro: (who) => `${who} soovib teenust. Kinnita aeg või vasta töölaual.`,
+      pSubjQuestion: 'Küsimus',
+      pSubjIssue: (svc) => `Teade: ${svc}`,
+      pSubjWish: (svc) => `Uus soov: ${svc}`,
+      pRowTopic: 'Teema',
+      pRowCancelled: 'Jääb ära',
+      pRowNow: 'Praegune aeg',
+      pRowDay: 'Soovitud päev',
+      pRowTime: 'Soovitud aeg',
+      pRowUrgency: 'Kiirus',
+      pUrgent: 'Kiire — segab igapäevaelu',
+      pRowFlowerSum: 'Lillede summa',
+      pRowAccess: 'Sissepääs sellel korral',
+      pRowQuestion: 'Küsimus',
+      pRowDescription: 'Kirjeldus',
+      pRowPayment: 'Makse',
+      pPaid: (amount) => `${amount} on juba makstud`,
+      pRowContact: 'Kontakt',
+      pDigestSubj: 'SUKODA | Koristusajad langevad riigipühale',
+      pDigestTitle: 'Vajab sinu otsust',
+      pDigestIntro: 'Need koristusajad langevad riigipühale, seepärast me neid kalendrisse ei pannud. Kui lähed sel päeval siiski koristama, lisa aeg käsitsi. Muidu lepi kliendiga kokku uus aeg.',
+      pTaken: 'aeg on juba võetud',
+      pMsgSubj: (svc, who) => `SUKODA | Sõnum: ${svc} — ${who}`,
+      pMsgTitle: 'Klient kirjutas',
+      pMsgIntro: (who, svc) => `${who} kirjutas sulle teemal „${svc}“. Vasta töölaual, klient näeb vastust rakenduses.`,
+      pPlanSubj: (name) => `SUKODA | Pakett ${name} on aktiivne`,
+      pPlanTitle: (name) => `Pakett ${name}`,
+      pPlanIntro: (name, price, homes) => `Sinu töölaual on nüüd pakett ${name}: ${price} € kuus, ${homes ? `kuni ${homes} kodu` : 'piiramatult kodusid'}. Arve saadame iga kuu e-postiga. Paketi saad töölaual igal ajal lõpetada, siis kehtib see kuu lõpuni.`,
+      pPlanEndedSubj: 'SUKODA | Töölaud on nüüd tasuta paketis',
+      pPlanEndedTitle: 'Tasuta pakett',
+      pPlanEndedIntro: (n) => `Sinu tasuline pakett lõppes ja töölaud on nüüd tasuta paketis: kuni ${n} kodu. Kliendid, ajad ja andmed jäävad alles. Uue kodu saad lisada, kui kodusid on alla ${n} või kui valid uuesti tasulise paketi.`,
+      pInvoiceSubj: (number, amount) => `SUKODA | Arve ${number} · ${amount} €`,
+      pInvoiceTitle: 'Arve tasutud',
+      pInvoiceIntro: (amount) => `Töölaua kuumakse ${amount} € on tasutud.`,
+      pInvoicePdf: 'Laadi arve alla (PDF)',
+      pInvoiceWeb: 'Vaata arvet veebis',
+      pInviteSubj: (name) => `SUKODA | Uus kodu kutselingiga: ${name}`,
+      pInviteTitle: 'Uus kodu kutselingiga',
+      pInviteIntro: (name) => `${name} kirjutas sinu kutselingi kaudu oma andmed ja on nüüd sinu kodude all. Klient sai e-postiga rakenduse lingi. Lisa töölaual graafik, siis saab klient oma ajad kohe kätte.`,
+      pHome: 'Kodu',
+      pInviteCode: 'Kutsekood',
+      pCancelSubj: (svc, who) => `SUKODA | Soov tühistatud: ${svc} — ${who}`,
+      pCancelTitle: 'Soov tühistatud',
+      pCancelIntro: (who, svc) => `${who} tühistas oma soovi „${svc}“. Sul pole vaja midagi teha.`,
+      pAccepted: (when, time) => `Aeg sobib: ${when}, ${time}. Visiit on sinu kalendris.`,
     },
     en: {
       hello: (n) => (n ? `Hello, ${n}.` : 'Hello.'),
@@ -373,6 +457,89 @@ module.exports = function createHaldus(deps) {
       subjAwayRemoved: 'SUKODA | Away period removed',
       awayRemovedTitle: 'Away period removed',
       awayRemovedIntro: (p) => (p ? `${p} knows you are home after all. Visits continue as usual.` : 'Visits continue as usual.'),
+      // ---- To the housekeeper ----
+      pOpenDesk: 'Open the desk',
+      pClient: 'Client',
+      pAwayBackSubj: (who) => `SUKODA | ${who} is at home after all`,
+      pAwayBackTitle: 'The client is at home after all',
+      pAwayBackIntro: (who, when) => `${who} is at home after all: ${when}. The cancelled visits are back in your calendar.`,
+      pAwaySubj: (who, when) => `SUKODA | ${who} is away ${when}`,
+      pAwayTitle: 'The client is away',
+      pAwayIntro: (who, address, when) => `${who} (${address}) is away: ${when}.`,
+      pAwayNote: (note) => ` Note: “${note}”.`,
+      pAwayRest: ' These visits are cancelled, and the schedule carries on after the away dates.',
+      pToday: 'today',
+      pTomorrow: 'tomorrow',
+      pDayAfter: 'the day after tomorrow',
+      pVisit: 'Visit',
+      pFlowers: 'Flowers',
+      pAmount: 'Amount',
+      pSeasonal: 'A seasonal bouquet',
+      pBuyOne: 'Buy a bouquet',
+      pBuyMany: (n) => `Buy ${n} bouquets`,
+      pFlowersOne: (who, when) => `${who} would like flowers. Visit: ${when}. Buy a bouquet and bring it along. The amount goes into the month’s summary once you mark the visit done.`,
+      pFlowersMany: 'Your clients would like flowers. Buy the bouquets and bring them along. The amounts go into the month’s summary once you mark the visits done.',
+      pFlowersPushMany: (n, when) => `${n} bouquets, the first ${when}.`,
+      pFlowersSubjOne: (who, when) => `SUKODA | Bring flowers: ${who}, ${when}`,
+      pFlowersSubjMany: (n) => `SUKODA | Bring flowers: ${n} bouquets`,
+      pLinkSubj: 'SUKODA Desk | Your sign-in link',
+      pLinkTitle: 'Your sign-in link',
+      pLinkIntro: 'Press the button to open your desk. The link is valid for 30 days.',
+      pSoon: 'As soon as possible',
+      pReqResched: 'A new time to confirm',
+      pReqQuestion: 'New question',
+      pReqIssue: 'New report',
+      pReqPlaced: 'The time is in your calendar',
+      pReqWish: 'New wish',
+      pReqReschedIntro: (who) => `${who} cancelled the current time and would like a new one. Confirm the new time on the desk.`,
+      pReqQuestionIntro: (who) => `${who} sent a question. Reply on the desk; the client sees the reply in the app.`,
+      pReqIssueIntro: (who) => `${who} reported a fault. Suggest a time to take a look on the desk, or reply in writing.`,
+      pReqPlacedIntro: (who) => `${who} picked a time and it is already in your calendar. If the time does not suit you, change it on the desk.`,
+      pReqWishIntro: (who) => `${who} would like a service. Confirm a time or reply on the desk.`,
+      pSubjQuestion: 'Question',
+      pSubjIssue: (svc) => `Report: ${svc}`,
+      pSubjWish: (svc) => `New wish: ${svc}`,
+      pRowTopic: 'Topic',
+      pRowCancelled: 'Cancelled',
+      pRowNow: 'Current time',
+      pRowDay: 'Preferred day',
+      pRowTime: 'Preferred time',
+      pRowUrgency: 'Urgency',
+      pUrgent: 'Urgent — it gets in the way of daily life',
+      pRowFlowerSum: 'Flowers amount',
+      pRowAccess: 'Access this time',
+      pRowQuestion: 'Question',
+      pRowDescription: 'Description',
+      pRowPayment: 'Payment',
+      pPaid: (amount) => `${amount} already paid`,
+      pRowContact: 'Contact',
+      pDigestSubj: 'SUKODA | Cleaning times on a public holiday',
+      pDigestTitle: 'Needs your decision',
+      pDigestIntro: 'These cleaning times fall on a public holiday, so we did not put them in your calendar. If you do clean that day, add the time by hand. Otherwise agree a new time with the client.',
+      pTaken: 'the time is already taken',
+      pMsgSubj: (svc, who) => `SUKODA | Message: ${svc} — ${who}`,
+      pMsgTitle: 'The client wrote',
+      pMsgIntro: (who, svc) => `${who} wrote to you about “${svc}”. Reply on the desk; the client sees the reply in the app.`,
+      pPlanSubj: (name) => `SUKODA | The ${name} plan is active`,
+      pPlanTitle: (name) => `${name} plan`,
+      pPlanIntro: (name, price, homes) => `Your desk is now on the ${name} plan: ${price} € a month, ${homes ? `up to ${homes} homes` : 'unlimited homes'}. We send the invoice by e-mail every month. You can end the plan on the desk at any time; it then runs to the end of the month.`,
+      pPlanEndedSubj: 'SUKODA | Your desk is now on the free plan',
+      pPlanEndedTitle: 'Free plan',
+      pPlanEndedIntro: (n) => `Your paid plan has ended and your desk is now on the free plan: up to ${n} homes. Clients, times and data stay. You can add a new home when you have fewer than ${n} homes, or by choosing a paid plan again.`,
+      pInvoiceSubj: (number, amount) => `SUKODA | Invoice ${number} · ${amount} €`,
+      pInvoiceTitle: 'Invoice paid',
+      pInvoiceIntro: (amount) => `The monthly desk payment of ${amount} € is paid.`,
+      pInvoicePdf: 'Download the invoice (PDF)',
+      pInvoiceWeb: 'View the invoice online',
+      pInviteSubj: (name) => `SUKODA | New home through your invite link: ${name}`,
+      pInviteTitle: 'New home through your invite link',
+      pInviteIntro: (name) => `${name} filled in their details through your invite link and is now among your homes. The client got the app link by e-mail. Add a schedule on the desk and the client sees their times straight away.`,
+      pHome: 'Home',
+      pInviteCode: 'Invite code',
+      pCancelSubj: (svc, who) => `SUKODA | Wish cancelled: ${svc} — ${who}`,
+      pCancelTitle: 'Wish cancelled',
+      pCancelIntro: (who, svc) => `${who} cancelled the wish “${svc}”. There is nothing for you to do.`,
+      pAccepted: (when, time) => `That works: ${when}, ${time}. The visit is in your calendar.`,
     },
     ru: {
       hello: (n) => (n ? `Здравствуйте, ${n}.` : 'Здравствуйте.'),
@@ -477,6 +644,89 @@ module.exports = function createHaldus(deps) {
       subjAwayRemoved: 'SUKODA | Отсутствие снято',
       awayRemovedTitle: 'Отсутствие снято',
       awayRemovedIntro: (p) => (p ? `${p} знает, что вы всё же дома. Визиты продолжатся как обычно.` : 'Визиты продолжатся как обычно.'),
+      // ---- Специалисту по дому ----
+      pOpenDesk: 'Открыть рабочий стол',
+      pClient: 'Клиент',
+      pAwayBackSubj: (who) => `SUKODA | ${who} всё же дома`,
+      pAwayBackTitle: 'Клиент всё же дома',
+      pAwayBackIntro: (who, when) => `${who} всё же дома (${when}). Отменённые визиты снова в календаре.`,
+      pAwaySubj: (who, when) => `SUKODA | ${who} в отъезде ${when}`,
+      pAwayTitle: 'Клиент в отъезде',
+      pAwayIntro: (who, address, when) => `${who} в отъезде (${when}), адрес: ${address}.`,
+      pAwayNote: (note) => ` Заметка: «${note}».`,
+      pAwayRest: ' Эти визиты отменены, после отъезда график продолжится.',
+      pToday: 'сегодня',
+      pTomorrow: 'завтра',
+      pDayAfter: 'послезавтра',
+      pVisit: 'Визит',
+      pFlowers: 'Цветы',
+      pAmount: 'Сумма',
+      pSeasonal: 'Сезонный букет',
+      pBuyOne: 'Купите букет',
+      pBuyMany: (n) => `Купите ${n} ${core.ruPlural(n, 'букет', 'букета', 'букетов')}`,
+      pFlowersOne: (who, when) => `${who} хочет цветы. Визит: ${when}. Купите букет и возьмите его с собой. Сумма попадёт в сводку месяца после отметки «Сделано».`,
+      pFlowersMany: 'Клиенты хотят цветы. Купите букеты и возьмите их с собой. Суммы попадут в сводку месяца после отметки «Сделано».',
+      pFlowersPushMany: (n, when) => `${n} ${core.ruPlural(n, 'букет', 'букета', 'букетов')}, первый — ${when}.`,
+      pFlowersSubjOne: (who, when) => `SUKODA | Цветы с собой: ${who}, ${when}`,
+      pFlowersSubjMany: (n) => `SUKODA | Цветы с собой: ${n} ${core.ruPlural(n, 'букет', 'букета', 'букетов')}`,
+      pLinkSubj: 'SUKODA Рабочий стол | Ваша ссылка для входа',
+      pLinkTitle: 'Ваша ссылка для входа',
+      pLinkIntro: 'Нажмите кнопку, чтобы открыть рабочий стол. Ссылка действует 30 дней.',
+      pSoon: 'При первой возможности',
+      pReqResched: 'Новое время ждёт подтверждения',
+      pReqQuestion: 'Новый вопрос',
+      pReqIssue: 'Новое обращение',
+      pReqPlaced: 'Время уже в календаре',
+      pReqWish: 'Новая заявка',
+      pReqReschedIntro: (who) => `${who} хочет перенести визит, прежнее время отменено. Подтвердите новое время на рабочем столе.`,
+      pReqQuestionIntro: (who) => `${who} задаёт вопрос. Ответьте на рабочем столе, клиент увидит ответ в приложении.`,
+      pReqIssueIntro: (who) => `${who} сообщает о неисправности. Предложите на рабочем столе время для осмотра или ответьте письменно.`,
+      pReqPlacedIntro: (who) => `${who}: время выбрано и уже стоит в вашем календаре. Если оно не подходит, измените его на рабочем столе.`,
+      pReqWishIntro: (who) => `${who} хочет заказать услугу. Подтвердите время или ответьте на рабочем столе.`,
+      pSubjQuestion: 'Вопрос',
+      pSubjIssue: (svc) => `Обращение: ${svc}`,
+      pSubjWish: (svc) => `Новая заявка: ${svc}`,
+      pRowTopic: 'Тема',
+      pRowCancelled: 'Отменяется',
+      pRowNow: 'Текущее время',
+      pRowDay: 'Желаемый день',
+      pRowTime: 'Желаемое время',
+      pRowUrgency: 'Срочность',
+      pUrgent: 'Срочно — мешает в быту',
+      pRowFlowerSum: 'Сумма за цветы',
+      pRowAccess: 'Доступ в этот раз',
+      pRowQuestion: 'Вопрос',
+      pRowDescription: 'Описание',
+      pRowPayment: 'Оплата',
+      pPaid: (amount) => `${amount} уже оплачено`,
+      pRowContact: 'Контакт',
+      pDigestSubj: 'SUKODA | Уборки выпадают на государственный праздник',
+      pDigestTitle: 'Нужно ваше решение',
+      pDigestIntro: 'Эти уборки выпадают на государственный праздник, поэтому мы не внесли их в календарь. Если вы всё же будете убирать в этот день, добавьте время вручную. Иначе договоритесь с клиентом о новом времени.',
+      pTaken: 'время уже занято',
+      pMsgSubj: (svc, who) => `SUKODA | Сообщение: ${svc} — ${who}`,
+      pMsgTitle: 'Сообщение от клиента',
+      pMsgIntro: (who, svc) => `${who} пишет вам по теме «${svc}». Ответьте на рабочем столе, клиент увидит ответ в приложении.`,
+      pPlanSubj: (name) => `SUKODA | Тариф ${name} активен`,
+      pPlanTitle: (name) => `Тариф ${name}`,
+      pPlanIntro: (name, price, homes) => `На вашем рабочем столе теперь тариф ${name}: ${price} € в месяц, ${homes ? `до ${homes} ${core.ruPlural(homes, 'дома', 'домов', 'домов')}` : 'без ограничения числа домов'}. Счёт приходит по электронной почте каждый месяц. Тариф можно отменить на рабочем столе в любое время, тогда он действует до конца месяца.`,
+      pPlanEndedSubj: 'SUKODA | Рабочий стол теперь на бесплатном тарифе',
+      pPlanEndedTitle: 'Бесплатный тариф',
+      pPlanEndedIntro: (n) => `Ваш платный тариф закончился, и рабочий стол теперь на бесплатном тарифе: до ${n} ${core.ruPlural(n, 'дома', 'домов', 'домов')}. Клиенты, время визитов и данные сохраняются. Новый дом можно добавить, когда домов меньше ${n}, или снова выбрав платный тариф.`,
+      pInvoiceSubj: (number, amount) => `SUKODA | Счёт ${number} · ${amount} €`,
+      pInvoiceTitle: 'Счёт оплачен',
+      pInvoiceIntro: (amount) => `Ежемесячный платёж за рабочий стол (${amount} €) оплачен.`,
+      pInvoicePdf: 'Скачать счёт (PDF)',
+      pInvoiceWeb: 'Открыть счёт в браузере',
+      pInviteSubj: (name) => `SUKODA | Новый дом по ссылке-приглашению: ${name}`,
+      pInviteTitle: 'Новый дом по ссылке-приглашению',
+      pInviteIntro: (name) => `По вашей ссылке-приглашению пришли данные: ${name}. Дом теперь в вашем списке. Клиент получил ссылку на приложение по электронной почте. Добавьте график на рабочем столе, и клиент сразу увидит своё время.`,
+      pHome: 'Дом',
+      pInviteCode: 'Код приглашения',
+      pCancelSubj: (svc, who) => `SUKODA | Заявка отменена: ${svc} — ${who}`,
+      pCancelTitle: 'Заявка отменена',
+      pCancelIntro: (who, svc) => `${who}: заявка «${svc}» отменена. Вам ничего делать не нужно.`,
+      pAccepted: (when, time) => `Подходит: ${when}, ${time}. Визит в вашем календаре.`,
     },
   };
 
@@ -697,11 +947,12 @@ module.exports = function createHaldus(deps) {
   }
 
   const dateOnly = (s) => new Date(`${s}T12:00:00Z`);
-  /** "15.–22. sept" — for subjects and chips */
-  function periodShort(period) {
-    const f = new Intl.DateTimeFormat('et-EE', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  /** "15.–22. sept" — for subjects and chips; "20–27 Dec" and "20–27 дек." in the reader's own language */
+  function periodShort(period, lang = 'et') {
+    const f = new Intl.DateTimeFormat(keeled.localeOf(lang), { day: 'numeric', month: 'short', timeZone: 'UTC' });
     const a = dateOnly(period.from); const b = dateOnly(period.to);
     if (period.from === period.to) return f.format(a);
+    if (core.langOf(lang) !== 'et') return f.formatRange(a, b);
     if (a.getUTCMonth() === b.getUTCMonth()) return `${a.getUTCDate()}.–${f.format(b)}`;
     return `${f.format(a)} – ${f.format(b)}`;
   }
@@ -736,21 +987,24 @@ module.exports = function createHaldus(deps) {
 
   /** Provider: customer marked themselves away */
   function awayProviderEmail({ provider, order, period, cancelled, removed }) {
-    const who = primaryName(order) || 'Klient';
+    const L = langOf(provider);
+    const tt = t(L);
+    const who = primaryName(order) || tt.pClient;
+    const hello = tt.hello(escapeHtml(greetName(provider)));
     const rows = (cancelled || []).map((b) => {
       const s = toDate(b.scheduledAt);
-      return `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;">${escapeHtml(formatWhen(s, 'et', core.homeZone(order)))} · kell ${escapeHtml(formatTime(s, core.homeZone(order)))}</li>`;
+      return `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;">${escapeHtml(formatWhen(s, L, core.homeZone(order)))} · ${tt.at} ${escapeHtml(formatTime(s, core.homeZone(order)))}</li>`;
     }).join('');
     if (removed) {
       return {
-        subject: `SUKODA | ${who} on siiski kodus`,
-        html: providerWrap('Klient on siiski kodus', `Tere, ${escapeHtml(greetName(provider))}. ${escapeHtml(who)} on ${escapeHtml(periodLabel(period, 'et'))} siiski kodus. Ära jäänud ajad on tagasi kalendris.`, ''),
+        subject: tt.pAwayBackSubj(who),
+        html: providerWrap(tt.pAwayBackTitle, `${hello} ${tt.pAwayBackIntro(escapeHtml(who), escapeHtml(periodLabel(period, L)))}`, '', undefined, L),
       };
     }
     return {
-      subject: `SUKODA | ${who} on eemal ${periodShort(period)}`,
-      html: providerWrap('Klient on eemal', `Tere, ${escapeHtml(greetName(provider))}. ${escapeHtml(who)} (${escapeHtml(primaryAddress(order) || '')}) on eemal <strong style="color:#141312;font-weight:400;">${escapeHtml(periodLabel(period, 'et'))}</strong>.${period.note ? ` Märkus: „${escapeHtml(period.note)}“.` : ''} Need ajad jäävad ära ja graafik jätkub pärast eemalolekut.`,
-        rows ? `<ul style="list-style:none;padding:0;margin:0;background:#FFFFFF;padding:12px 28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</ul>` : `<p style="color:#5F5A54;font-size:15px;">Sellesse aega ei jäänud ühtegi visiiti.</p>`),
+      subject: tt.pAwaySubj(who, periodShort(period, L)),
+      html: providerWrap(tt.pAwayTitle, `${hello} ${tt.pAwayIntro(escapeHtml(who), escapeHtml(primaryAddress(order) || ''), `<strong style="color:#141312;font-weight:400;">${escapeHtml(periodLabel(period, L))}</strong>`)}${period.note ? tt.pAwayNote(escapeHtml(period.note)) : ''}${tt.pAwayRest}`,
+        rows ? `<ul style="list-style:none;padding:0;margin:0;background:#FFFFFF;padding:12px 28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</ul>` : `<p style="color:#5F5A54;font-size:15px;">${tt.awayNone}</p>`, undefined, L),
     };
   }
 
@@ -906,35 +1160,37 @@ module.exports = function createHaldus(deps) {
    * To the cleaner who buys the bouquet herself: what to buy, for whom, by when and for how much.
    * items: [{ order, booking, wish }]
    */
-  function cleanerFlowersReminderEmail({ items }) {
+  function cleanerFlowersReminderEmail({ provider, items }) {
+    const L = langOf(provider);
+    const tt = t(L);
     const dayWord = (start, zone) => {
       const days = Math.round((core.parseDateStr(tallinnDateStr(start, zone)) - core.parseDateStr(todayTallinnStr(0, zone))) / 86400000);
-      return days === 0 ? 'täna' : days === 1 ? 'homme' : days === 2 ? 'ülehomme' : formatWhen(start, 'et', zone);
+      return days === 0 ? tt.pToday : days === 1 ? tt.pTomorrow : days === 2 ? tt.pDayAfter : formatWhen(start, L, zone);
     };
     const body = items.map(({ order, booking, wish }) => {
       const start = toDate(booking.scheduledAt);
       const zone = core.homeZone(order);
       return `<div style="background:#FFFFFF;padding:20px 24px;margin-bottom:14px;border: 1px solid #E6E0D8;border-radius: 20px;">
         ${LABEL(escapeHtml(primaryName(order) || primaryEmail(order)))}
-        ${ROW('Visiit', `${escapeHtml(formatWhen(start, 'et', zone))}, ${escapeHtml(formatTime(start, zone))}`)}
-        ${ROW('Lilled', escapeHtml(wish || 'Hooajaline kimp'))}
-        ${booking.price ? ROW('Summa', escapeHtml(booking.price)) : ''}
-        ${ROW('Aadress', escapeHtml(primaryAddress(order) || '-'))}
+        ${ROW(tt.pVisit, `${escapeHtml(formatWhen(start, L, zone))}, ${escapeHtml(formatTime(start, zone))}`)}
+        ${ROW(tt.pFlowers, escapeHtml(wish || tt.pSeasonal))}
+        ${booking.price ? ROW(tt.pAmount, escapeHtml(booking.price)) : ''}
+        ${ROW(tt.address, escapeHtml(primaryAddress(order) || '-'))}
       </div>`;
     }).join('');
     const first = items[0];
     const when = dayWord(toDate(first.booking.scheduledAt), core.homeZone(first.order));
-    const title = items.length > 1 ? `Osta ${items.length} kimpu` : 'Osta kimp';
+    const title = items.length > 1 ? tt.pBuyMany(items.length) : tt.pBuyOne;
     const intro = items.length > 1
-      ? `Kliendid soovivad lilli. Osta kimbud ja võta kaasa. Summa lisandub kuu kokkuvõttesse, kui märgid visiidi tehtuks.`
-      : `${escapeHtml(primaryName(first.order) || 'Klient')} soovib lilli. Visiit: ${escapeHtml(when)}. Osta kimp ja võta kaasa. Summa lisandub kuu kokkuvõttesse, kui märgid visiidi tehtuks.`;
+      ? tt.pFlowersMany
+      : tt.pFlowersOne(escapeHtml(primaryName(first.order) || tt.pClient), escapeHtml(when));
     const pushBody = items.length > 1
-      ? `${items.length} kimpu, esimene ${when}.`
-      : `${primaryName(first.order) || 'Klient'}, ${when}${first.booking.price ? ', ' + first.booking.price : ''}.`;
+      ? tt.pFlowersPushMany(items.length, when)
+      : `${primaryName(first.order) || tt.pClient}, ${when}${first.booking.price ? ', ' + first.booking.price : ''}.`;
     return {
-      subject: items.length > 1 ? `SUKODA | Lilled kaasa: ${items.length} kimpu` : `SUKODA | Lilled kaasa: ${primaryName(first.order) || primaryEmail(first.order)}, ${when}`,
-      html: providerWrap(title, intro, body),
-      push: push.message({ type: 'new_request', lang: 'et', title, body: pushBody, url: `${HALDUS_URL}?tab=today`, audience: 'provider' }),
+      subject: items.length > 1 ? tt.pFlowersSubjMany(items.length) : tt.pFlowersSubjOne(primaryName(first.order) || primaryEmail(first.order), when),
+      html: providerWrap(title, intro, body, undefined, L),
+      push: push.message({ type: 'new_request', lang: L, title, body: pushBody, url: `${HALDUS_URL}?tab=today`, audience: 'provider' }),
     };
   }
 
@@ -973,7 +1229,7 @@ module.exports = function createHaldus(deps) {
     let reminded = 0;
     for (const { provider, items } of Object.values(reminders)) {
       items.sort((x, y) => toDate(x.booking.scheduledAt) - toDate(y.booking.scheduledAt));
-      const mail = cleanerFlowersReminderEmail({ items });
+      const mail = cleanerFlowersReminderEmail({ provider, items });
       try {
         await sendEmail({ to: providerReplyTo(provider), subject: mail.subject, html: mail.html });
         await deliverMailPush(provider, mail);
@@ -985,73 +1241,88 @@ module.exports = function createHaldus(deps) {
     return { reminded };
   }
 
-  // Provider-facing (ET)
-  function providerWrap(title, intro, bodyHtml, cta = { href: HALDUS_URL, label: 'Ava töölaud' }) {
+  /** The housekeeper's mail language: her desk's; a mail that goes to SUKODA's inbox instead (no address of hers) is Estonian */
+  function providerMailLang(provider) {
+    return providerReplyTo(provider) ? langOf(provider) : 'et';
+  }
+
+  // Provider-facing, in `lang` (the desk's); the button opens the desk unless `cta` says otherwise
+  function providerWrap(title, intro, bodyHtml, cta, lang = 'et') {
+    const label = cta && cta.label ? cta.label : t(lang).pOpenDesk;
     return wrap(
       H2(title) + P(intro) + bodyHtml
-      + `<div style="margin-top:28px;"><a href="${cta.href}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${cta.label}</a></div>`,
-      'et',
+      + `<div style="margin-top:28px;"><a href="${(cta && cta.href) || HALDUS_URL}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${label}</a></div>`,
+      lang,
     );
   }
 
-  function providerMagicLinkEmail(url) {
+  function providerMagicLinkEmail(url, lang) {
+    const L = langOf(lang);
+    const tt = t(L);
     return {
-      subject: 'SUKODA Töölaud | Sinu sisenemislink',
-      html: providerWrap('Sinu sisenemislink', 'Vajuta nuppu ja ava oma töölaud. Link kehtib 30 päeva.', '', { href: url, label: 'Ava töölaud' }),
+      subject: tt.pLinkSubj,
+      html: providerWrap(tt.pLinkTitle, tt.pLinkIntro, '', { href: url }, L),
     };
   }
 
-  function providerNewRequestEmail({ order, request, placed }) {
-    const svc = requestName(request, 'et');
-    const when = request.preferredDate ? formatWhen(core.parseDateStr(request.preferredDate), 'et') : 'Esimesel võimalusel';
+  /** `lang`: providerMailLang(provider) for her, 'et' for SUKODA's copy */
+  function providerNewRequestEmail({ order, request, placed, lang }) {
+    const L = langOf(lang);
+    const tt = t(L);
+    const svc = requestName(request, L);
+    const when = request.preferredDate ? formatWhen(core.parseDateStr(request.preferredDate), L) : tt.pSoon;
     const target = toDate(request.targetScheduledAt);
     const isReschedule = request.type === 'reschedule';
     const kind = isReschedule ? 'visit' : core.serviceKind(request.serviceId);
-    const senderName = request.submittedBy?.name || request.customerName || primaryName(order) || 'Klient';
+    const senderName = request.submittedBy?.name || request.customerName || primaryName(order) || tt.pClient;
     const who = escapeHtml(senderName);
-    const title = isReschedule ? 'Uus aeg ootab kinnitust' : kind === 'question' ? 'Uus küsimus' : kind === 'issue' ? 'Uus teade' : (placed ? 'Aeg on kalendris' : 'Uus soov');
+    const title = isReschedule ? tt.pReqResched : kind === 'question' ? tt.pReqQuestion : kind === 'issue' ? tt.pReqIssue : (placed ? tt.pReqPlaced : tt.pReqWish);
     const intro = isReschedule
-      ? `${who} tühistas senise aja ja soovib uut. Kinnita uus aeg töölaual.`
+      ? tt.pReqReschedIntro(who)
       : kind === 'question'
-        ? `${who} saatis küsimuse. Vasta töölaual, klient näeb vastust rakenduses.`
+        ? tt.pReqQuestionIntro(who)
         : kind === 'issue'
-          ? `${who} teatas puudusest. Paku töölaual ülevaatuseks aeg või vasta talle kirjalikult.`
+          ? tt.pReqIssueIntro(who)
           : placed
-            ? `${who} valis aja ja see on juba sinu kalendris. Kui aeg ei sobi, muuda seda töölaual.`
-            : `${who} soovib teenust. Kinnita aeg või vasta töölaual.`;
+            ? tt.pReqPlacedIntro(who)
+            : tt.pReqWishIntro(who);
     // Subject: what and who, without repeating the kind when the service name already says it
-    const subjectLead = isReschedule ? 'Uus aeg ootab kinnitust' : kind === 'question' ? 'Küsimus' : kind === 'issue' ? (/pöördumin/i.test(svc) ? svc : `Teade: ${svc}`) : `Uus soov: ${svc}`;
+    const subjectLead = isReschedule ? tt.pReqResched : kind === 'question' ? tt.pSubjQuestion : kind === 'issue' ? (/pöördumin/i.test(requestName(request, 'et')) ? svc : tt.pSubjIssue(svc)) : tt.pSubjWish(svc);
+    const timeLabel = core.requestedTimeLabel(request.preferredTime, request.timeWindow, L);
     return {
       subject: `SUKODA | ${subjectLead} — ${primaryName(order) || primaryEmail(order)}`,
       push: push.message({
-        type: 'new_request', lang: 'et', title, body: intro, url: `${HALDUS_URL}?tab=requests`, audience: 'provider',
+        type: 'new_request', lang: L, title, body: intro, url: `${HALDUS_URL}?tab=requests`, audience: 'provider',
       }),
       html: providerWrap(title, intro,
         `<div style="background:#FFFFFF;padding:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
-          ${LABEL(isReschedule ? 'Visiit' : kind === 'question' ? 'Teema' : 'Teenus')}
+          ${LABEL(isReschedule ? tt.pVisit : kind === 'question' ? tt.pRowTopic : tt.service)}
           <p style="margin:0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(svc)}</p>
-          ${target ? ROW(isReschedule ? 'Jääb ära' : 'Praegune aeg', `${escapeHtml(formatWhen(target, 'et', core.homeZone(order)))}, ${escapeHtml(formatTime(target, core.homeZone(order)))}`) : ''}
-          ${kind !== 'question' ? ROW('Soovitud päev', escapeHtml(when)) : ''}
-          ${kind !== 'question' && core.requestedTimeLabel(request.preferredTime, request.timeWindow, 'et') ? ROW('Soovitud aeg', escapeHtml(core.requestedTimeLabel(request.preferredTime, request.timeWindow, 'et'))) : ''}
-          ${request.urgent ? ROW('Kiirus', 'Kiire — segab igapäevaelu') : ''}
-          ${request.serviceId === 'flowers' && request.price ? ROW('Lillede summa', escapeHtml(request.price)) : ''}
-          ${request.flowerPrice ? ROW('Lillede summa', escapeHtml(request.flowerPrice)) : ''}
-          ${request.access ? ROW('Sissepääs sellel korral', escapeHtml(request.access)) : ''}
-          ${request.note ? ROW(kind === 'question' ? 'Küsimus' : kind === 'issue' ? 'Kirjeldus' : 'Märkus', escapeHtml(request.note)) : ''}
-          ${request.payment?.status === 'paid' ? ROW('Makse', escapeHtml(`${euroLabel(request.payment.residentCents) || ''} on juba makstud`.trim())) : ''}
-          ${ROW('Aadress', escapeHtml(primaryAddress(order) || '-'))}
-          ${ROW('Kontakt', `${escapeHtml(primaryEmail(order))}${order.customer?.phone ? ' · ' + escapeHtml(order.customer.phone) : ''}`)}
+          ${target ? ROW(isReschedule ? tt.pRowCancelled : tt.pRowNow, `${escapeHtml(formatWhen(target, L, core.homeZone(order)))}, ${escapeHtml(formatTime(target, core.homeZone(order)))}`) : ''}
+          ${kind !== 'question' ? ROW(tt.pRowDay, escapeHtml(when)) : ''}
+          ${kind !== 'question' && timeLabel ? ROW(tt.pRowTime, escapeHtml(timeLabel)) : ''}
+          ${request.urgent ? ROW(tt.pRowUrgency, tt.pUrgent) : ''}
+          ${request.serviceId === 'flowers' && request.price ? ROW(tt.pRowFlowerSum, escapeHtml(request.price)) : ''}
+          ${request.flowerPrice ? ROW(tt.pRowFlowerSum, escapeHtml(request.flowerPrice)) : ''}
+          ${request.access ? ROW(tt.pRowAccess, escapeHtml(request.access)) : ''}
+          ${request.note ? ROW(kind === 'question' ? tt.pRowQuestion : kind === 'issue' ? tt.pRowDescription : tt.note, escapeHtml(request.note)) : ''}
+          ${request.payment?.status === 'paid' ? ROW(tt.pRowPayment, escapeHtml(tt.pPaid(euroLabel(request.payment.residentCents) || '').trim())) : ''}
+          ${ROW(tt.address, escapeHtml(primaryAddress(order) || '-'))}
+          ${ROW(tt.pRowContact, `${escapeHtml(primaryEmail(order))}${order.customer?.phone ? ' · ' + escapeHtml(order.customer.phone) : ''}`)}
         </div>`,
-        { href: `${HALDUS_URL}?tab=requests`, label: 'Ava töölaud' }),
+        { href: `${HALDUS_URL}?tab=requests` }, L),
     };
   }
 
   function providerDigestEmail({ provider, skipped }) {
-    const rows = skipped.map((s) => `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;"><strong style="color:#141312;font-weight:400;">${escapeHtml(s.customerName)}</strong> — ${escapeHtml(s.date)} (${escapeHtml(s.holiday)})</li>`).join('');
+    const L = langOf(provider);
+    const tt = t(L);
+    // A skipped date is a holiday (its Estonian name) or a time already taken (`taken`, said in her language)
+    const rows = skipped.map((s) => `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;"><strong style="color:#141312;font-weight:400;">${escapeHtml(s.customerName)}</strong> — ${escapeHtml(s.date)} (${escapeHtml(s.taken ? tt.pTaken : s.holiday)})</li>`).join('');
     return {
-      subject: 'SUKODA | Koristusajad langevad riigipühale',
-      html: providerWrap('Vajab sinu otsust', `Tere, ${escapeHtml(greetName(provider))}. Need koristusajad langevad riigipühale, seepärast me neid kalendrisse ei pannud. Kui lähed sel päeval siiski koristama, lisa aeg käsitsi. Muidu lepi kliendiga kokku uus aeg.`,
-        `<ul style="list-style:none;padding:0;margin:0;background:#FFFFFF;padding:12px 28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</ul>`),
+      subject: tt.pDigestSubj,
+      html: providerWrap(tt.pDigestTitle, `${tt.hello(escapeHtml(greetName(provider)))} ${tt.pDigestIntro}`,
+        `<ul style="list-style:none;padding:0;margin:0;background:#FFFFFF;padding:12px 28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</ul>`, undefined, L),
     };
   }
 
@@ -1375,7 +1646,7 @@ module.exports = function createHaldus(deps) {
       const end = new Date(start.getTime() + durationMin * 60000);
       if (provider?.id) {
         const busy = await findConflicts(provider.id, start, end);
-        if (busy.length) { skipped.push({ date: dateStr, holiday: 'aeg on juba võetud' }); continue; }
+        if (busy.length) { skipped.push({ date: dateStr, taken: true }); continue; }
       }
       const booking = await createVisit({
         order, orderId, provider, start,
@@ -1485,7 +1756,7 @@ module.exports = function createHaldus(deps) {
       if (!released) continue;
       const provider = await loadProvider(request.providerId);
       const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to, ...providerNewRequestEmail({ order, request }) });
+      await sendEmail({ to, ...providerNewRequestEmail({ order, request, lang: providerMailLang(provider) }) });
     }
   }
 
@@ -1828,7 +2099,7 @@ module.exports = function createHaldus(deps) {
   async function sendProviderMagicLink(providerDoc) {
     const raw = await issueProviderToken(providerDoc.ref);
     const url = `${HALDUS_URL}?token=${raw}`;
-    await sendEmail({ to: providerDoc.data().email, ...providerMagicLinkEmail(url) });
+    await sendEmail({ to: providerDoc.data().email, ...providerMagicLinkEmail(url, langOf(providerDoc.data())) });
     return url;
   }
 
@@ -2037,7 +2308,7 @@ module.exports = function createHaldus(deps) {
     const threadName = by === 'client' ? byName : provider.name;
     const threadText = message || (by === 'client'
       ? `${core.pick({ et: 'Aeg sobib', en: 'The time suits me', ru: 'Время подходит' }, lang)}: ${formatWhen(start, lang, core.homeZone(order))}, ${formatTime(start, core.homeZone(order))}`
-      : `Aeg kinnitatud: ${formatWhen(start, 'et', core.homeZone(order))}, ${formatTime(start, core.homeZone(order))}`);
+      : `${core.pick({ et: 'Aeg kinnitatud', en: 'Time confirmed', ru: 'Время подтверждено' }, lang)}: ${formatWhen(start, lang, core.homeZone(order))}, ${formatTime(start, core.homeZone(order))}`);
     const said = by === 'provider' ? { providerMessage: message || '' } : {};
     const done = { proposal: FieldValue.delete(), placingAt: FieldValue.delete(), confirmedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() };
 
@@ -2143,15 +2414,38 @@ module.exports = function createHaldus(deps) {
     return msg;
   }
 
+  /** To the housekeeper: the resident cancelled a wish she had not answered yet. `lang`: providerMailLang(provider) */
+  function requestCancelledProviderEmail({ request, lang }) {
+    const L = langOf(lang);
+    const tt = t(L);
+    const svc = requestName(request, L);
+    return {
+      subject: tt.pCancelSubj(svc, request.customerName || request.customerEmail),
+      html: providerWrap(tt.pCancelTitle, tt.pCancelIntro(escapeHtml(request.customerName || tt.pClient), escapeHtml(svc)), '', undefined, L),
+    };
+  }
+
+  /** To the housekeeper: the resident took the time she suggested. Mail and push in her desk's language */
+  function proposalAcceptedProviderEmail({ provider, order, request, fromName, start }) {
+    const L = langOf(provider);
+    const said = t(L).pAccepted(formatWhen(start, L, core.homeZone(order)), formatTime(start, core.homeZone(order)));
+    const mail = requestMessageEmail({ toSide: 'provider', order, request, fromName, text: said, lang: L });
+    // The template has no push of its own; the specialist hears it the way she hears a new wish
+    mail.push = push.message({ type: 'request_status', lang: L, title: `${requestName(request, L)} · ${fromName || primaryName(order) || ''}`.trim(), body: said, url: `${HALDUS_URL}?tab=requests` });
+    return mail;
+  }
+
   function requestMessageEmail({ toSide, order, request, requestId, fromName, text, lang }) {
     const svc = requestName(request, lang);
     const title = core.pick({ et: `Uus sõnum: ${svc}`, en: `New message: ${svc}`, ru: `Новое сообщение: ${svc}` }, lang);
     if (toSide === 'provider') {
+      // `lang` is the desk's here (providerMailLang)
+      const pt = t(lang);
       return {
-        subject: `SUKODA | Sõnum: ${requestName(request, 'et')} — ${primaryName(order) || primaryEmail(order)}`,
-        html: providerWrap('Klient kirjutas', `${escapeHtml(fromName || primaryName(order) || 'Klient')} kirjutas sulle teemal „${escapeHtml(requestName(request, 'et'))}“. Vasta töölaual, klient näeb vastust rakenduses.`,
+        subject: pt.pMsgSubj(svc, primaryName(order) || primaryEmail(order)),
+        html: providerWrap(pt.pMsgTitle, pt.pMsgIntro(escapeHtml(fromName || primaryName(order) || pt.pClient), escapeHtml(svc)),
           `<div style="background:#FFFFFF;padding:20px 24px;margin:16px 0;font-size:15px;line-height:1.6;color:#141312;border: 1px solid #E6E0D8;border-radius: 20px;">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`,
-          { href: `${HALDUS_URL}?tab=requests`, label: 'Ava töölaud' }),
+          { href: `${HALDUS_URL}?tab=requests` }, langOf(lang)),
       };
     }
     const tt = t(lang);
@@ -2253,39 +2547,47 @@ module.exports = function createHaldus(deps) {
   }
 
   function planActivatedEmail({ provider, plan }) {
+    const L = langOf(provider);
+    const tt = t(L);
     const p = core.PROVIDER_PLANS[plan];
+    const name = core.pick(p.names, L) || p.name;
     return {
-      subject: `SUKODA | Pakett ${p.name} on aktiivne`,
+      subject: tt.pPlanSubj(name),
       html: wrap(
-        H2(`Pakett ${p.name}`)
-        + P(`Tere, ${escapeHtml(greetName(provider))}. Sinu töölaual on nüüd pakett <strong style="color:#141312;font-weight:normal;">${p.name}</strong>: ${p.price} € kuus, ${p.homes ? `kuni ${p.homes} kodu` : 'piiramatult kodusid'}. Arve saadame iga kuu e-postiga. Paketi saad töölaual igal ajal lõpetada, siis kehtib see kuu lõpuni.`)
-        + `<div style="margin:32px 0;"><a href="${HALDUS_URL}?tab=account" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">Ava töölaud</a></div>`,
-        'et',
+        H2(tt.pPlanTitle(name))
+        + P(`${tt.hello(escapeHtml(greetName(provider)))} ${tt.pPlanIntro(`<strong style="color:#141312;font-weight:normal;">${name}</strong>`, p.price, p.homes)}`)
+        + `<div style="margin:32px 0;"><a href="${HALDUS_URL}?tab=account" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${tt.pOpenDesk}</a></div>`,
+        L,
       ),
     };
   }
 
   function planEndedEmail({ provider }) {
+    const L = langOf(provider);
+    const tt = t(L);
     return {
-      subject: 'SUKODA | Töölaud on nüüd tasuta paketis',
+      subject: tt.pPlanEndedSubj,
       html: wrap(
-        H2('Tasuta pakett')
-        + P(`Tere, ${escapeHtml(greetName(provider))}. Sinu tasuline pakett lõppes ja töölaud on nüüd tasuta paketis: kuni ${core.PROVIDER_PLANS.free.homes} kodu. Kliendid, ajad ja andmed jäävad alles. Uue kodu saad lisada, kui kodusid on alla ${core.PROVIDER_PLANS.free.homes} või kui valid uuesti tasulise paketi.`)
-        + `<div style="margin:32px 0;"><a href="${HALDUS_URL}?tab=account" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">Ava töölaud</a></div>`,
-        'et',
+        H2(tt.pPlanEndedTitle)
+        + P(`${tt.hello(escapeHtml(greetName(provider)))} ${tt.pPlanEndedIntro(core.PROVIDER_PLANS.free.homes)}`)
+        + `<div style="margin:32px 0;"><a href="${HALDUS_URL}?tab=account" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${tt.pOpenDesk}</a></div>`,
+        L,
       ),
     };
   }
 
   function planInvoiceEmail({ provider, invoice }) {
-    const amount = (invoice.amount_paid / 100).toFixed(2).replace('.', ',');
+    const L = langOf(provider);
+    const tt = t(L);
+    // 9,00 € in Estonian and Russian, 9.00 € in English
+    const amount = (invoice.amount_paid / 100).toFixed(2).replace('.', L === 'en' ? '.' : ',');
     return {
-      subject: `SUKODA | Arve ${invoice.number || ''} · ${amount} €`,
+      subject: tt.pInvoiceSubj(invoice.number || '', amount),
       html: wrap(
-        H2('Arve tasutud')
-        + P(`Tere, ${escapeHtml(greetName(provider))}. Töölaua kuumakse ${amount} € on tasutud.`)
-        + `<div style="margin:32px 0;">${invoice.invoice_pdf ? `<a href="${invoice.invoice_pdf}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">Laadi arve alla (PDF)</a>` : ''}${invoice.hosted_invoice_url ? `<p style="margin:16px 0 0 0;"><a href="${invoice.hosted_invoice_url}" style="color:#5F5A54;font-size:13px;">Vaata arvet veebis</a></p>` : ''}</div>`,
-        'et',
+        H2(tt.pInvoiceTitle)
+        + P(`${tt.hello(escapeHtml(greetName(provider)))} ${tt.pInvoiceIntro(amount)}`)
+        + `<div style="margin:32px 0;">${invoice.invoice_pdf ? `<a href="${invoice.invoice_pdf}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${tt.pInvoicePdf}</a>` : ''}${invoice.hosted_invoice_url ? `<p style="margin:16px 0 0 0;"><a href="${invoice.hosted_invoice_url}" style="color:#5F5A54;font-size:13px;">${tt.pInvoiceWeb}</a></p>` : ''}</div>`,
+        L,
       ),
     };
   }
@@ -2624,19 +2926,21 @@ module.exports = function createHaldus(deps) {
   }
 
   function inviteProviderEmail({ provider, order }) {
+    const L = langOf(provider);
+    const tt = t(L);
     const name = primaryName(order) || primaryEmail(order);
     return {
-      subject: `SUKODA | Uus kodu kutselingiga: ${name}`,
-      html: providerWrap('Uus kodu kutselingiga',
-        `Tere, ${escapeHtml(greetName(provider))}. ${escapeHtml(name)} kirjutas sinu kutselingi kaudu oma andmed ja on nüüd sinu kodude all. Klient sai e-postiga rakenduse lingi. Lisa töölaual graafik, siis saab klient oma ajad kohe kätte.`,
+      subject: tt.pInviteSubj(name),
+      html: providerWrap(tt.pInviteTitle,
+        `${tt.hello(escapeHtml(greetName(provider)))} ${tt.pInviteIntro(escapeHtml(name))}`,
         `<div style="background:#FFFFFF;padding:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
-          ${LABEL('Kodu')}
+          ${LABEL(tt.pHome)}
           <p style="margin:0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(name)}</p>
-          ${ROW('Aadress', escapeHtml(primaryAddress(order) || '-'))}
-          ${ROW('Kontakt', `${escapeHtml(primaryEmail(order))}${order.customer?.phone ? ' · ' + escapeHtml(order.customer.phone) : ''}`)}
-          ${ROW('Kutsekood', escapeHtml(order.inviteCode || ''))}
+          ${ROW(tt.address, escapeHtml(primaryAddress(order) || '-'))}
+          ${ROW(tt.pRowContact, `${escapeHtml(primaryEmail(order))}${order.customer?.phone ? ' · ' + escapeHtml(order.customer.phone) : ''}`)}
+          ${ROW(tt.pInviteCode, escapeHtml(order.inviteCode || ''))}
         </div>`,
-        { href: `${HALDUS_URL}?tab=customers`, label: 'Ava töölaud' }),
+        { href: `${HALDUS_URL}?tab=customers` }, L),
     };
   }
 
@@ -3695,7 +3999,7 @@ module.exports = function createHaldus(deps) {
         });
         await sendEmail({ to: email, ...providerSignupAccessEmail({ code, url, lang: lang || langOf(providerDoc.data()) }) });
       } else {
-        await sendEmail({ to: email, ...providerMagicLinkEmail(url) });
+        await sendEmail({ to: email, ...providerMagicLinkEmail(url, lang || langOf(providerDoc.data())) });
       }
       await rl.set({ lastSent: FieldValue.serverTimestamp(), count: FieldValue.increment(1) }, { merge: true });
       res.status(200).json({ sent: true, codeSent: Boolean(code), existing: false });
@@ -4066,7 +4370,7 @@ module.exports = function createHaldus(deps) {
       const acc = await accessOrder(provider, b.orderId);
       if (!acc || !canManageHome(acc.order, acc.role, provider.id)) return res.status(404).json({ error: 'Klienti ei leitud' });
       const { ref, order } = acc;
-      const r = applyMaintenanceAction(order, b, { by: 'provider', lang: 'et' });
+      const r = applyMaintenanceAction(order, b, { by: 'provider' });
       if (r.error) return res.status(r.status || 400).json({ error: r.error });
       await ref.update({ maintenance: r.items, maintenanceNextDue: core.maintenanceNextDue(r.items), updatedAt: FieldValue.serverTimestamp() });
       if (r.done) {
@@ -4683,16 +4987,16 @@ module.exports = function createHaldus(deps) {
    * One place for every change to a home's upkeep list, from either side.
    * body: { action: 'add'|'done'|'update'|'remove', itemId?, catalogId?, name?, intervalMonths?, lastDoneAt?, date?, note?, doneBy? }
    * Returns { items, done } or { error, status }. `done` is the completed item when action === 'done'.
+   * Its own errors are { et, en, ru }: the desk and the resident app each show the one in their reader's language.
    */
-  function applyMaintenanceAction(order, b, { by, lang }) {
-    const et = lang !== 'en';
+  function applyMaintenanceAction(order, b, { by }) {
     const today = todayTallinnStr(0, core.homeZone(order));
     const items = Array.isArray(order.maintenance) ? [...order.maintenance] : [];
     const idx = items.findIndex((it) => it.id === String(b.itemId || ''));
     const canAssignProvider = !!order.providerId;
     if (b.action === 'add') {
-      if (items.length >= core.MAX_MAINTENANCE_ITEMS) return { error: et ? `Nimekirjas võib olla kuni ${core.MAX_MAINTENANCE_ITEMS} tööd` : `The list can hold up to ${core.MAX_MAINTENANCE_ITEMS} jobs`, status: 400 };
-      if (b.catalogId && items.some((it) => it.catalogId === b.catalogId)) return { error: et ? 'See töö on juba nimekirjas' : 'This job is already on the list', status: 400 };
+      if (items.length >= core.MAX_MAINTENANCE_ITEMS) return { error: { et: `Nimekirjas võib olla kuni ${core.MAX_MAINTENANCE_ITEMS} tööd`, en: `The list can hold up to ${core.MAX_MAINTENANCE_ITEMS} jobs`, ru: `В списке может быть не больше ${core.MAX_MAINTENANCE_ITEMS} работ` }, status: 400 };
+      if (b.catalogId && items.some((it) => it.catalogId === b.catalogId)) return { error: { et: 'See töö on juba nimekirjas', en: 'This job is already on the list', ru: 'Эта работа уже в списке' }, status: 400 };
       // The provider adds what she does herself; the household adds its own unless it says otherwise
       const doneBy = by === 'provider' ? (b.doneBy === 'home' ? 'home' : 'provider') : (b.doneBy === 'provider' && canAssignProvider ? 'provider' : 'home');
       const r = core.sanitizeMaintenanceItem({ ...b, doneBy }, today);
@@ -4700,7 +5004,7 @@ module.exports = function createHaldus(deps) {
       items.push(r.item);
       return { items };
     }
-    if (idx < 0) return { error: et ? 'Tööd ei leitud' : 'Job not found', status: 404 };
+    if (idx < 0) return { error: { et: 'Tööd ei leitud', en: 'Job not found', ru: 'Работа не найдена' }, status: 404 };
     if (b.action === 'done') {
       const r = core.completeMaintenanceItem(items[idx], b.date, today);
       if (r.error) return { error: r.error, status: 400 };
@@ -4711,7 +5015,7 @@ module.exports = function createHaldus(deps) {
       const it = { ...items[idx] };
       if (b.intervalMonths != null) {
         const interval = Number(b.intervalMonths);
-        if (!core.MAINTENANCE_INTERVALS.includes(interval)) return { error: et ? 'Vali, kui tihti töö tuleb teha' : 'Choose how often the job repeats', status: 400 };
+        if (!core.MAINTENANCE_INTERVALS.includes(interval)) return { error: { et: 'Vali, kui tihti töö tuleb teha', en: 'Choose how often the job repeats', ru: 'Выберите, как часто нужна эта работа' }, status: 400 };
         it.intervalMonths = interval;
         if (it.lastDoneAt) it.nextDueAt = core.toDateStr(core.addMonths(core.parseDateStr(it.lastDoneAt), interval));
       }
@@ -5123,13 +5427,15 @@ module.exports = function createHaldus(deps) {
     if (!placed) {
       await notifyRequest(order, request, requestReceivedEmail({ order, request, requestId: ref.id, providerName: provider?.name || '', lang }), { replyTo: PORTAL_REPLY_TO });
     }
-    const providerMail = providerNewRequestEmail({ order, request, placed });
+    const providerMail = providerNewRequestEmail({ order, request, placed, lang: providerMailLang(provider) });
     const providerTo = providerReplyTo(provider);
     if (providerTo) {
       await sendEmail({ to: providerTo, ...providerMail });
       await deliverMailPush(provider, providerMail);
     }
-    if (providerTo !== NOTIFICATION_EMAIL) await sendEmail({ to: NOTIFICATION_EMAIL, ...providerMail, subject: `${providerMail.subject}${providerTo ? '' : ' (suunamata — SUKODA käsitleb)'}` });
+    // SUKODA's copy is Estonian whatever the desk's language
+    const opsMail = providerNewRequestEmail({ order, request, placed, lang: 'et' });
+    if (providerTo !== NOTIFICATION_EMAIL) await sendEmail({ to: NOTIFICATION_EMAIL, ...opsMail, subject: `${opsMail.subject}${providerTo ? '' : ' (suunamata — SUKODA käsitleb)'}` });
     return placed;
   }
 
@@ -5299,7 +5605,7 @@ module.exports = function createHaldus(deps) {
         await db.collection('orders').doc(orderId).update({ maintenanceReminders: b.enabled !== false, updatedAt: FieldValue.serverTimestamp() });
         return res.status(200).json({ success: true, maintenance: serializeMaintenance({ ...order, maintenanceReminders: b.enabled !== false }, lang, ctx) });
       }
-      const r = applyMaintenanceAction(order, b, { by: 'home', lang });
+      const r = applyMaintenanceAction(order, b, { by: 'home' });
       if (r.error) return res.status(r.status || 400).json({ error: r.error });
       await db.collection('orders').doc(orderId).update({ maintenance: r.items, maintenanceNextDue: core.maintenanceNextDue(r.items), updatedAt: FieldValue.serverTimestamp() });
       res.status(200).json({ success: true, maintenance: serializeMaintenance({ ...order, maintenance: r.items }, lang, ctx) });
@@ -5332,7 +5638,7 @@ module.exports = function createHaldus(deps) {
       const auth = await authenticateClient(req);
       if (!auth) return res.status(401).json({ error: 'Unauthorized' });
       const { orderId, order } = auth;
-      if (order.status !== 'paid') return res.status(400).json({ error: langOf(order) === 'et' ? 'Sinu kodu ei ole praegu aktiivne. Kirjuta tere@sukoda.ee.' : 'Your home is not active right now. Write to tere@sukoda.ee.' });
+      if (order.status !== 'paid') return res.status(400).json({ error: core.pick({ et: 'Sinu kodu ei ole praegu aktiivne. Kirjuta tere@sukoda.ee.', en: 'Your home is not active right now. Write to tere@sukoda.ee.', ru: 'Ваш дом сейчас не активен. Напишите на tere@sukoda.ee.' }, langOf(order)) });
       const provider = await loadProvider(order.providerId);
       const r = await addAwayPeriod({ orderRef: db.collection('orders').doc(orderId), order, input: req.body || {}, provider, by: 'customer' });
       if (r.error) return res.status(r.status || 400).json({ error: r.error });
@@ -5603,7 +5909,7 @@ module.exports = function createHaldus(deps) {
 
       const svc = core.getService(b.serviceId);
       if (!svc) return res.status(400).json({ error: 'Unknown service' });
-      if (order.status !== 'paid') return res.status(400).json({ error: lang === 'et' ? 'Sinu kodu ei ole praegu aktiivne. Kirjuta tere@sukoda.ee.' : 'Your home is not active right now. Write to tere@sukoda.ee.' });
+      if (order.status !== 'paid') return res.status(400).json({ error: core.pick({ et: 'Sinu kodu ei ole praegu aktiivne. Kirjuta tere@sukoda.ee.', en: 'Your home is not active right now. Write to tere@sukoda.ee.', ru: 'Ваш дом сейчас не активен. Напишите на tere@sukoda.ee.' }, lang) });
 
       let preferredDate = null;
       if (b.preferredDate) {
@@ -5611,8 +5917,8 @@ module.exports = function createHaldus(deps) {
         if (!d) return res.status(400).json({ error: 'Invalid preferredDate' });
         const today = todayTallinnStr(0, core.homeZone(order));
         const max = todayTallinnStr(120, core.homeZone(order));
-        if (b.preferredDate < today) return res.status(400).json({ error: lang === 'et' ? 'See päev on juba möödas. Vali päev tulevikus.' : 'That day has already passed. Pick a day in the future.' });
-        if (b.preferredDate > max) return res.status(400).json({ error: lang === 'et' ? 'Vali päev järgmise 4 kuu sees' : 'Pick a day within the next 4 months' });
+        if (b.preferredDate < today) return res.status(400).json({ error: core.pick({ et: 'See päev on juba möödas. Vali päev tulevikus.', en: 'That day has already passed. Pick a day in the future.', ru: 'Этот день уже прошёл. Выберите день в будущем.' }, lang) });
+        if (b.preferredDate > max) return res.status(400).json({ error: core.pick({ et: 'Vali päev järgmise 4 kuu sees', en: 'Pick a day within the next 4 months', ru: 'Выберите день в ближайшие 4 месяца' }, lang) });
         preferredDate = b.preferredDate;
       }
       const timeWindow = core.TIME_WINDOWS[b.timeWindow] ? b.timeWindow : 'any';
@@ -5627,7 +5933,7 @@ module.exports = function createHaldus(deps) {
       const access = str(b.access, 400);
       const urgent = b.urgent === true;
       const kind = svc.kind || 'visit';
-      if (!ownService && (svc.id === 'other' || kind !== 'visit') && note.length < 5) return res.status(400).json({ error: lang === 'et' ? (kind === 'question' ? 'Kirjuta oma küsimus' : 'Kirjelda, mis on katki ja kus') : (kind === 'question' ? 'Write your question' : 'Describe what is wrong and where') });
+      if (!ownService && (svc.id === 'other' || kind !== 'visit') && note.length < 5) return res.status(400).json({ error: core.pick((kind === 'question' ? { et: 'Kirjuta oma küsimus', en: 'Write your question', ru: 'Напишите свой вопрос' } : { et: 'Kirjelda, mis on katki ja kus', en: 'Describe what is wrong and where', ru: 'Опишите, что сломалось и где' }), lang) });
       if (kind === 'question') preferredDate = null;
 
       const homeProvider = order.providerId ? await loadProvider(order.providerId) : null;
@@ -5665,7 +5971,7 @@ module.exports = function createHaldus(deps) {
       }
 
       const openSnap = await db.collection('serviceRequests').where('orderId', '==', orderId).where('status', '==', 'requested').get();
-      if (openSnap.size >= MAX_OPEN_REQUESTS) return res.status(429).json({ error: lang === 'et' ? 'Sul on juba mitu vastuseta soovi. Oota vastust või tühista mõni soov.' : 'You already have several open requests. Wait for a reply or cancel one of them.' });
+      if (openSnap.size >= MAX_OPEN_REQUESTS) return res.status(429).json({ error: core.pick({ et: 'Sul on juba mitu vastuseta soovi. Oota vastust või tühista mõni soov.', en: 'You already have several open requests. Wait for a reply or cancel one of them.', ru: 'У вас уже несколько пожеланий без ответа. Дождитесь ответа или отмените одно из них.' }, lang) });
       const provider = providerId === homeProvider?.id ? homeProvider : await loadProvider(providerId);
       if (preferredDate && kind === 'visit' && svc.category === 'cleaning' && !urgent) {
         const today = todayTallinnStr(0, core.homeZone(order));
@@ -5803,13 +6109,13 @@ module.exports = function createHaldus(deps) {
       const bookingDoc = await bookingRef.get();
       if (!bookingDoc.exists || bookingDoc.data().orderId !== orderId) return res.status(404).json({ error: 'Booking not found' });
       const booking = bookingDoc.data();
-      if (!core.visitCanMove(booking)) return res.status(400).json({ error: lang === 'et' ? 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.' : 'This visit can no longer be changed. It is done or cancelled.' });
+      if (!core.visitCanMove(booking)) return res.status(400).json({ error: core.pick({ et: 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', en: 'This visit can no longer be changed. It is done or cancelled.', ru: 'Этот визит больше нельзя изменить: он выполнен или отменён.' }, lang) });
       const providerId = booking.providerId || order.providerId || null;
-      if (!providerId) return res.status(400).json({ error: lang === 'et' ? 'Sellel visiidil ei ole veel koduhoidjat. Kirjuta tere@sukoda.ee.' : 'This visit has no housekeeper yet. Write to tere@sukoda.ee.' });
+      if (!providerId) return res.status(400).json({ error: core.pick({ et: 'Sellel visiidil ei ole veel koduhoidjat. Kirjuta tere@sukoda.ee.', en: 'This visit has no housekeeper yet. Write to tere@sukoda.ee.', ru: 'У этого визита пока нет специалиста по дому. Напишите на tere@sukoda.ee.' }, lang) });
 
       const d = core.parseDateStr(b.preferredDate);
       if (!d) return res.status(400).json({ error: 'Invalid preferredDate' });
-      if (b.preferredDate < todayTallinnStr(0, core.homeZone(order))) return res.status(400).json({ error: lang === 'et' ? 'See päev on juba möödas. Vali päev tulevikus.' : 'That day has already passed. Pick a day in the future.' });
+      if (b.preferredDate < todayTallinnStr(0, core.homeZone(order))) return res.status(400).json({ error: core.pick({ et: 'See päev on juba möödas. Vali päev tulevikus.', en: 'That day has already passed. Pick a day in the future.', ru: 'Этот день уже прошёл. Выберите день в будущем.' }, lang) });
       const preferredTime = core.parseClock(b.preferredTime);
       const timeWindow = preferredTime
         ? core.windowForClock(preferredTime)
@@ -5819,7 +6125,7 @@ module.exports = function createHaldus(deps) {
       // One open reschedule request per visit
       const open = await db.collection('serviceRequests').where('orderId', '==', orderId).where('status', '==', 'requested').get();
       if (open.docs.some((x) => x.data().type === 'reschedule' && x.data().targetBookingId === bookingRef.id)) {
-        return res.status(409).json({ error: lang === 'et' ? 'Sa oled sellele visiidile juba uut aega küsinud. Oota vastust.' : 'You have already asked for a new time for this visit. Wait for the reply.' });
+        return res.status(409).json({ error: core.pick({ et: 'Sa oled sellele visiidile juba uut aega küsinud. Oota vastust.', en: 'You have already asked for a new time for this visit. Wait for the reply.', ru: 'Вы уже попросили новое время для этого визита. Дождитесь ответа.' }, lang) });
       }
 
       const provider = await loadProvider(providerId);
@@ -5855,7 +6161,7 @@ module.exports = function createHaldus(deps) {
       await releaseVisitForNewTime(bookingRef, booking);
 
       await notifyRequest(order, request, requestReceivedEmail({ order, request, requestId: ref.id, providerName: provider?.name || '', lang }), { replyTo: PORTAL_REPLY_TO });
-      const providerMail = providerNewRequestEmail({ order, request });
+      const providerMail = providerNewRequestEmail({ order, request, lang: providerMailLang(provider) });
       const providerTo = providerReplyTo(provider) || NOTIFICATION_EMAIL;
       await sendEmail({ to: providerTo, ...providerMail });
       if (provider) await deliverMailPush(provider, providerMail);
@@ -5873,9 +6179,9 @@ module.exports = function createHaldus(deps) {
       const doc = await ref.get();
       if (!doc.exists || doc.data().orderId !== orderId) return res.status(404).json({ error: 'Not found' });
       const text = str(req.body?.text, 1500);
-      if (text.length < 2) return res.status(400).json({ error: langOf(order) === 'et' ? 'Kirjuta sõnum' : 'Write a message' });
+      if (text.length < 2) return res.status(400).json({ error: core.pick({ et: 'Kirjuta sõnum', en: 'Write a message', ru: 'Напишите сообщение' }, langOf(order)) });
       const r = doc.data();
-      if (r.status === 'cancelled') return res.status(400).json({ error: langOf(order) === 'et' ? 'See soov on tühistatud. Sõnumit ei saa enam saata.' : 'This request is cancelled. You cannot send a message any more.' });
+      if (r.status === 'cancelled') return res.status(400).json({ error: core.pick({ et: 'See soov on tühistatud. Sõnumit ei saa enam saata.', en: 'This request is cancelled. You cannot send a message any more.', ru: 'Это пожелание отменено. Отправить сообщение уже нельзя.' }, langOf(order)) });
       const name = auth.viewer?.name || primaryName(order) || '';
       const msg = await appendRequestMessage(ref, { by: 'client', name, text });
       // A follow-up on an answered or declined request puts it back on the partner's desk
@@ -5889,7 +6195,7 @@ module.exports = function createHaldus(deps) {
       }
       const provider = await loadProvider(r.providerId);
       const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to, ...requestMessageEmail({ toSide: 'provider', order, request: r, fromName: name, text, lang: 'et' }) });
+      await sendEmail({ to, ...requestMessageEmail({ toSide: 'provider', order, request: r, fromName: name, text, lang: providerMailLang(provider) }) });
       const fresh = await ref.get();
       res.status(200).json({ success: true, request: { ...serializeRequest(ref.id, fresh.data()), serviceName: requestName(fresh.data(), langOf(order)) }, message: { ...msg, at: msg.at.toISOString() } });
     },
@@ -5902,11 +6208,11 @@ module.exports = function createHaldus(deps) {
       const doc = await ref.get();
       if (!doc.exists || doc.data().orderId !== orderId) return res.status(404).json({ error: 'Not found' });
       const r = doc.data();
-      if (r.status !== 'requested') return res.status(400).json({ error: langOf(order) === 'et' ? 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.' : 'This time is already confirmed. Write on the request and the housekeeper cancels the time.' });
+      if (r.status !== 'requested') return res.status(400).json({ error: core.pick({ et: 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.', en: 'This time is already confirmed. Write on the request and the housekeeper cancels the time.', ru: 'Это время уже подтверждено. Напишите к пожеланию, и специалист по дому отменит время.' }, langOf(order)) });
       await ref.update({ status: 'cancelled', proposal: FieldValue.delete(), cancelledAt: FieldValue.serverTimestamp(), cancelledBy: 'client', updatedAt: FieldValue.serverTimestamp() });
       const provider = await loadProvider(r.providerId);
       const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to, subject: `SUKODA | Soov tühistatud: ${requestName(r, 'et')} — ${r.customerName || r.customerEmail}`, html: providerWrap('Soov tühistatud', `${escapeHtml(r.customerName || 'Klient')} tühistas oma soovi „${escapeHtml(requestName(r, 'et'))}“. Sul pole vaja midagi teha.`, '') });
+      await sendEmail({ to, ...requestCancelledProviderEmail({ request: r, lang: providerMailLang(provider) }) });
       res.status(200).json({ success: true });
     },
     /**
@@ -5961,10 +6267,7 @@ module.exports = function createHaldus(deps) {
       }
       const to = providerReplyTo(provider);
       if (to) {
-        const said = `Aeg sobib: ${formatWhen(start, 'et', core.homeZone(order))}, ${formatTime(start, core.homeZone(order))}. Visiit on sinu kalendris.`;
-        const mail = requestMessageEmail({ toSide: 'provider', order, request, fromName: name, text: said, lang: 'et' });
-        // The template has no push of its own; the specialist hears it the way she hears a new wish
-        mail.push = push.message({ type: 'request_status', lang: core.langOf(provider), title: `${requestName(request, 'et')} · ${name || primaryName(order) || ''}`.trim(), body: said, url: `${HALDUS_URL}?tab=requests` });
+        const mail = proposalAcceptedProviderEmail({ provider, order, request, fromName: name, start });
         try { await sendEmail({ to, subject: mail.subject, html: mail.html }); await deliverMailPush(provider, mail); } catch (e) { console.error('accept notice to provider failed', e); }
       }
       const fresh = await ref.get();
@@ -6324,7 +6627,9 @@ module.exports = function createHaldus(deps) {
     completeHomePayment,
     sendProviderMagicLink,
     // Templates, for the look test and the local preview (scripts/email-preview.js). Nothing here sends.
-    emails: { visitEmail, scheduleEmail, welcomeEmail, requestReceivedEmail, requestAnsweredEmail, requestDeclinedEmail, requestMessageEmail, providerNewRequestEmail, providerSignupAccessEmail, loginCodeEmail, providerMagicLinkEmail, planActivatedEmail, visitDoneEmail },
+    emails: { visitEmail, scheduleEmail, welcomeEmail, requestReceivedEmail, requestAnsweredEmail, requestDeclinedEmail, requestMessageEmail, providerNewRequestEmail, providerSignupAccessEmail, loginCodeEmail, providerMagicLinkEmail, planActivatedEmail, visitDoneEmail,
+      awayProviderEmail, cleanerFlowersReminderEmail, providerDigestEmail, planEndedEmail, planInvoiceEmail, inviteProviderEmail,
+      requestCancelledProviderEmail, proposalAcceptedProviderEmail },
     functions: {
       haldusApi: router(haldusHandlers, { rateLimitName: 'haldus', rateLimitMax: 120 }),
       portalExtrasApi: router(portalHandlers, { rateLimitName: 'portal-extras', rateLimitMax: 60 }),

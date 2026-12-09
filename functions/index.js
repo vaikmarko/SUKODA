@@ -1260,7 +1260,7 @@ async function sendClientMagicLink(normalizedEmail) {
     const portalUrl = `https://sukoda.ee/minu?token=${rawToken}`;
     await sendEmail({
       to: normalizedEmail,
-      subject: lang === 'et' ? 'SUKODA | Sinu sisenemislink' : 'SUKODA | Your sign-in link',
+      subject: haldusCore.pick({ et: 'SUKODA | Sinu sisenemislink', en: 'SUKODA | Your sign-in link', ru: 'SUKODA | Ваша ссылка для входа' }, lang),
       html: `
         <!DOCTYPE html>
         <html>
@@ -1270,16 +1270,16 @@ async function sendClientMagicLink(normalizedEmail) {
             ${emailHeader()}
             <div style="padding: 44px 40px; ">
               <h2 style="color: #141312; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 32px; margin: 0 0 20px 0;">
-                ${lang === 'et' ? 'Sinu sisenemislink' : 'Your sign-in link'}
+                ${haldusCore.pick({ et: 'Sinu sisenemislink', en: 'Your sign-in link', ru: 'Ваша ссылка для входа' }, lang)}
               </h2>
               <p style="color: #5F5A54; line-height: 1.7; margin: 0 0 32px 0; font-size: 15px;">
-                ${lang === 'et' ? 'Vajuta nuppu ja ava oma kodu rakendus.' : 'Press the button to open your home app.'}
+                ${haldusCore.pick({ et: 'Vajuta nuppu ja ava oma kodu rakendus.', en: 'Press the button to open your home app.', ru: 'Нажмите кнопку, чтобы открыть приложение вашего дома.' }, lang)}
               </p>
               <a href="${portalUrl}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">
-                ${lang === 'et' ? 'Ava rakendus' : 'Open the app'}
+                ${haldusCore.pick({ et: 'Ava rakendus', en: 'Open the app', ru: 'Открыть приложение' }, lang)}
               </a>
               <p style="color: #5F5A54; font-size: 12px; margin: 24px 0 0 0;">
-                ${lang === 'et' ? 'Link kehtib 30 päeva.' : 'This link is valid for 30 days.'}
+                ${haldusCore.pick({ et: 'Link kehtib 30 päeva.', en: 'This link is valid for 30 days.', ru: 'Ссылка действует 30 дней.' }, lang)}
               </p>
             </div>
             ${emailFooter(lang)}
