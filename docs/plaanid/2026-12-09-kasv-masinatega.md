@@ -183,16 +183,15 @@ Kui grupi admin hoiatab või postitus eemaldatakse, jätame selle grupi 30 päev
 
 ## Sinu otsused
 
-Tehtud 9.12.2026: hind (5 kodu tasuta, Pro 9 €), Stuudio kaob, lisatasuga teenuseid ei ehita, pere kutse käib lingina.
+Tehtud 9.12.2026: hind (5 kodu tasuta, Pro 9 €), Stuudio kaob, lisatasuga teenuseid ei ehita, pere kutse käib lingina. Avalik leht /koduomanikule jagab linki ega saada võõrale kirja. Igal seadmel on oma sessioon ja registreerumine olemasoleva e-postiga saadab ainult koodi. Pere kutsutud kodu võib ületada 5 tasuta kodu piiri.
 
 1. **Domeen.** Soovitus on `sukoda.app`, riigidomeenid ainult suunamisena. Ost on sinu käik.
-2. **Sõnad igas keeles** (vundamendi punkt 6) enne, kui tõlkija alustab.
+2. **Sõnad igas keeles** (vundamendi punkt 6): tabel on failis `2026-12-09-sonad.md` ja ootab sinu kinnitust, enne kui tõlkija alustab.
 3. **Väravakatse Hispaanias** koos emakeelse ülevaatajaga ja 100–150 € reklaamiga, kui vundament on valmis.
 4. **10 vestlust koduhoidjatega,** kahe nädala õpe enne katset.
 5. **Facebooki reegel:** agent kirjutab, sina saadad. Automaatset postitamist ei ole.
 6. **Visiidikirjad äpiteadeteks.** See muudab, kes ja mis kanali kaudu teate saab.
 7. **Sõna eesti keeles.** Pere ütleb „koristaja“, inimesed otsivad „koristaja“. Me ütleme „koduhoidja“ (sinu otsus 23.11.2026). Sõnumite juht soovitab peresuunalises tekstis ja otsingulehtedel kasutada sõna „koristaja“.
-8. **Kas pere kutsutud kodu võib ületada 5 tasuta kodu piiri?** E-posti kutse puhul on see juba nii. Soovitus: jah, sest see kodu tuli pere kaudu.
 
 ## Allikad
 
