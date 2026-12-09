@@ -112,11 +112,11 @@ test('only the store apps are store apps', () => {
 });
 
 test('at the home limit the web points to a bigger plan, a store app only states the limit', () => {
-  const web = core.planCapMessage('Tasuta', 3, false);
-  assert.equal(web.error.et, 'Paketis „Tasuta“ on kuni 3 kodu. Vali suurem pakett, et lisada rohkem.');
+  const web = core.planCapMessage('Tasuta', 5, false);
+  assert.equal(web.error.et, 'Paketis „Tasuta“ on kuni 5 kodu. Vali Pro, et lisada rohkem.');
   assert.equal(web.upgrade, true);
-  const store = core.planCapMessage('Tasuta', 3, true);
-  assert.equal(store.error.et, 'Paketis „Tasuta“ on kuni 3 kodu.');
+  const store = core.planCapMessage('Tasuta', 5, true);
+  assert.equal(store.error.et, 'Paketis „Tasuta“ on kuni 5 kodu.');
   assert.equal(store.upgrade, false);
   // The desk speaks et, en and ru: each language states the limit, and only the web adds the way to a bigger plan
   for (const lang of ['et', 'en', 'ru']) {

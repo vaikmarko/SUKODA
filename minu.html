@@ -223,6 +223,11 @@
     telliRhythm: 'once',
     telliQuote: null,
     telliBusy: false,
+    inviteBusy: '',
+    inviteRole: '',
+    inviteUrls: {},
+    inviteDidCopy: false,
+    inviteError: '',
     telliError: '',
     telliDone: '',
 
@@ -807,6 +812,58 @@
         const service = this.serviceById(this.telliServiceId);
         return !!service && !this.isOrderable(service);
     },
+    /** Roles a household can invite its own person into; flowers, warranty and the building are not one person's job */
+    get invitableRoles() {
+        return (this.extras.categories || []).filter((c) => ['cleaning', 'handyman', 'childcare', 'pets', 'garden'].includes(c.id) && c.orderable === false);
+    },
+    /** Only the home's owner may invite; a member or tenant keeps the „Soovin“ path */
+    get telliInvitable() {
+        return !!(this.viewer && this.viewer.primary) && !!this.telliInviteRole;
+    },
+    get telliInviteRole() {
+        const s = this.serviceById(this.telliServiceId);
+        return s && ['cleaning', 'handyman', 'childcare', 'pets', 'garden'].includes(s.category) ? s.category : '';
+    },
+    /** The link ties the first desk that signs in with it to this home; the household sends it from its own phone */
+    async sendHomeInvite(role) {
+        if (this.inviteBusy || !role) return;
+        this.inviteRole = role;
+        this.inviteError = '';
+        this.inviteDidCopy = false;
+        let url = this.inviteUrls[role];
+        if (!url) {
+            this.inviteBusy = role;
+            try {
+                const res = await fetch('/api/haldus/invite-partner', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.token },
+                    body: JSON.stringify({ role, lang: this.lang }),
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.url) throw new Error(this.failText(res, data, this.t('telliFailed')));
+                url = data.url;
+                this.inviteUrls = { ...this.inviteUrls, [role]: url };
+            } catch (e) {
+                this.inviteError = this.caughtText(e, this.t('telliFailed'));
+                return;
+            } finally {
+                this.inviteBusy = '';
+            }
+        }
+        if (navigator.share) {
+            try {
+                await navigator.share({ text: this.t('inviteShareText'), url });
+            } catch (e) { /* the link stays on screen with its copy button */ }
+        }
+    },
+    async copyHomeInvite(role) {
+        const url = this.inviteUrls[role];
+        if (!url || !navigator.clipboard) return;
+        try {
+            await navigator.clipboard.writeText(this.t('inviteShareText') + ' ' + url);
+            this.inviteDidCopy = true;
+        } catch (e) { /* the link stays on screen */ }
+    },
     get telliNoted() {
         if (!this.telliGathering) return false;
         if (this.telliDone) return true;
@@ -880,6 +937,9 @@
         // A form screen takes the focus to its title; „‹ Telli“ gives it back to the row
         this.focusShown(this.telliOpen ? 'telli-title' : 'telli-row-' + was);
         this.telliPanel = this.telliOpen || 'clean';
+        this.inviteRole = '';
+        this.inviteError = '';
+        this.inviteDidCopy = false;
         this.telliDone = '';
         this.telliError = '';
         this.telliNote = '';
@@ -1850,6 +1910,9 @@
     openMine(id) {
         this.minePane = id;
         this.linkCopied = false;
+        this.inviteRole = '';
+        this.inviteError = '';
+        this.inviteDidCopy = false;
         if (id === 'upkeep') this.upkeepOpen = true;
         if (id === 'handover') this.handoverOpen = true;
         if (id === 'delete') this.deleteOpen = true;

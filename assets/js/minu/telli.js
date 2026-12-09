@@ -51,6 +51,9 @@ add({
   noted: { et: 'Huvi on kirjas. Seda teenust veel ei ole. Anname teada, kui see avaneb.', en: 'Your interest is noted. This service is not here yet. We will tell you when it opens.', ru: 'Интерес записан. Этой услуги пока нет. Мы сообщим, когда она появится.' },
   gatherLead: { et: 'Seda teenust veel ei ole. Kui soovid, paneme huvi kirja.', en: 'This service is not here yet. If you want it, we note your interest.', ru: 'Этой услуги пока нет. Если она вам нужна, мы запишем интерес.' },
   wantIt: { et: 'Soovin', en: 'I want this', ru: 'Хочу' },
+  inviteLead: { et: 'Saada kutse inimesele, kes seda sinu kodus teeb. Kui ta liitub, saad selle siin kohe tellida. Talle on alustamine tasuta.', en: 'Send an invite to the person who does this in your home. Once they join, you can book it here right away. Starting is free for them.', ru: 'Отправьте приглашение человеку, который делает это у вас дома. Когда человек присоединится, это можно будет сразу заказать здесь. Начать можно бесплатно.' },
+  inviteSend: { et: 'Saada kutse', en: 'Send the invite', ru: 'Отправить приглашение' },
+  inviteShareText: { et: 'Meie kodu on nüüd SUKODA-s. Seal on meie ajad ja soovid ühes kohas. Sulle on alustamine tasuta:', en: 'Our home is on SUKODA now. Our times and requests are in one place there. Starting is free for you:', ru: 'Наш дом теперь в SUKODA. Там все наши визиты и просьбы в одном месте. Начать можно бесплатно:' },
   noPrice: { et: 'Sellel teenusel ei ole veel hinda, seepärast ei saa seda praegu tellida.', en: 'This service has no price yet, so it cannot be ordered right now.', ru: 'У этой услуги пока нет цены, поэтому заказать её сейчас нельзя.' },
   paidBack: { et: 'Makse õnnestus. Aeg on näha Kodu vaates.', en: 'Payment done. The time is shown on the Home tab.', ru: 'Оплата прошла. Время видно на вкладке «Главная».' },
   payCancelled: { et: 'Makse jäi pooleli. Koristust ei tellitud, proovi uuesti.', en: 'The payment was not completed. The clean was not ordered, try again.', ru: 'Оплата не завершена. Уборка не заказана, попробуйте снова.' },
@@ -142,8 +145,22 @@ const extraWhenFields = `
     </div>
     <div x-show="!canAttachToNextClean || telliTiming === 'pick'">${dayFields()}</div>
 </div>`;
-const gatherLead = `<p x-show="telliGathering && !telliNoted" x-cloak class="text-sm text-muted mt-4" x-text="t('gatherLead')"></p>`;
-const gatherDone = `<p x-show="telliNoted" x-cloak class="text-sm mt-4" x-text="t('noted')"></p>`;
+// The invite link stays on screen with its copy button once it exists: a share sheet the browser refuses after the
+// wait for the server loses nothing. The same box sits under Konto › Inimesed (minu.js)
+const inviteBox = `<div class="p-sheet mt-3.5 py-1.5 pl-5 pr-1.5 flex items-center justify-between gap-3" x-show="inviteUrls[inviteRole]" x-cloak>
+                        <span class="min-w-0 truncate" x-text="inviteUrls[inviteRole]"></span>
+                        <button type="button" class="p-go-2 shrink-0" @click="copyHomeInvite(inviteRole)" x-text="inviteDidCopy ? t('copiedWord') : t('copyWord')"></button>
+                    </div>
+                    <p x-show="inviteError" x-cloak class="text-sm text-err mt-3" role="alert" x-text="inviteError"></p>`;
+
+// A service nobody holds yet: the household sends its own person a link that ties them to this home (Marko 9.12.2026)
+const gatherLead = `<div x-show="telliGathering && telliInvitable" x-cloak class="mt-4">
+                    <p class="text-sm text-muted" x-text="t('inviteLead')"></p>
+                    <button type="button" class="p-go is-wide mt-6" :disabled="!!inviteBusy" @click="sendHomeInvite(telliInviteRole)" x-text="inviteBusy ? t('telliSending') : t('inviteSend')"></button>
+                    ${inviteBox}
+                </div>
+                <p x-show="telliGathering && !telliInvitable && !telliNoted" x-cloak class="text-sm text-muted mt-4" x-text="t('gatherLead')"></p>`;
+const gatherDone = `<p x-show="telliNoted && !telliInvitable" x-cloak class="text-sm mt-4" x-text="t('noted')"></p>`;
 
 function offerRows(listExpr) {
   return `
@@ -244,7 +261,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
 
             <form x-show="telliOpen === 'clean'" x-cloak @submit.prevent="submitTelli()">
                 ${gatherLead}
-                <div x-show="!telliNoted">
+                <div x-show="!telliNoted && !(telliGathering && telliInvitable)">
                     <div class="mt-5" x-show="!telliGathering && telliPay && !includedCleanLine">
                         <p class="eyebrow" x-text="t('rhythmLabel')"></p>
                         <div class="grid grid-cols-2 gap-2 mt-2.5">
@@ -294,7 +311,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
 
             <form x-show="telliOpen === 'fix'" x-cloak @submit.prevent="submitTelli()">
                 ${gatherLead}
-                <div x-show="!telliNoted">
+                <div x-show="!telliNoted && !(telliGathering && telliInvitable)">
                     <label class="eyebrow mt-5" for="telli-note-fix" x-text="t('orderNote')"></label>
                     <textarea id="telli-note-fix" x-model="telliNote" rows="4" maxlength="500" :placeholder="t('orderNotePhFix')" class="p-area"></textarea>
                     ${whenFields}
@@ -315,7 +332,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
 
             <form x-show="telliOpen && telliOpen !== 'clean' && telliOpen !== 'fix' && telliOpen !== 'note'" x-cloak @submit.prevent="submitTelli()">
                 ${gatherLead}
-                <div x-show="!telliNoted">
+                <div x-show="!telliNoted && !(telliGathering && telliInvitable)">
                     <div x-show="telliOpen === 'flowers'">
                         <p class="eyebrow mt-5" x-text="t('bouquet')"></p>
                         ${choiceButtons}

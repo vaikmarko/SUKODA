@@ -34,6 +34,8 @@ add({
   lastDoneField: { et: 'Viimati tehtud', en: 'Last done', ru: 'Последний раз' },
   reminderMail: { et: 'Saada mulle meeldetuletus e-postiga kaks nädalat enne tähtaega.', en: 'Send me an e-mail reminder two weeks before the due date.', ru: 'Присылать мне напоминание по почте за две недели до срока.' },
   whoNotified: { et: 'Pere', en: 'Household', ru: 'Семья' },
+  whoElseComes: { et: 'Kes sinu kodus veel käib?', en: 'Who else comes to your home?', ru: 'Кто ещё приходит к вам домой?' },
+  invitePeopleLead: { et: 'Vali töö ja saada kutse inimesele, kes seda sinu kodus teeb.', en: 'Choose the work and send an invite to the person who does it in your home.', ru: 'Выберите вид работы и отправьте приглашение человеку, который делает её у вас дома.' },
   whoElse: { et: 'Saavad samad kalendrikutsed ja pääsevad oma e-postiga rakendusse.', en: 'Receive the same calendar invites and sign in with their own e-mail.', ru: 'Получают те же приглашения в календарь и входят по своей эл. почте.' },
   ownerBadge: { et: 'Omanik', en: 'Owner', ru: 'Владелец' },
   newPerson: { et: 'Uus inimene', en: 'New person', ru: 'Новый человек' },
@@ -121,6 +123,13 @@ add({
 
 const mineChev = `<svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>`;
 const mineBack = `<svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>`;
+
+// The same box as under Telli (telli.js): the invite link with its copy button, kept on screen
+const inviteBox = `<div class="p-sheet mt-3.5 py-1.5 pl-5 pr-1.5 flex items-center justify-between gap-3" x-show="inviteUrls[inviteRole]" x-cloak>
+                                    <span class="min-w-0 truncate" x-text="inviteUrls[inviteRole]"></span>
+                                    <button type="button" class="p-go-2 shrink-0" @click="copyHomeInvite(inviteRole)" x-text="inviteDidCopy ? t('copiedWord') : t('copyWord')"></button>
+                                </div>
+                                <p x-show="inviteError" x-cloak class="text-sm text-err mt-3" role="alert" x-text="inviteError"></p>`;
 
 export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0">
                     <div x-show="!minePane" class="max-w-xl">
@@ -483,6 +492,17 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                             <p x-show="contactsError" x-cloak class="text-sm text-err mt-3" role="alert" x-text="contactsError"></p>
                             <p x-show="contactsSaved" x-cloak x-transition class="text-sm mt-3" role="status" x-text="t('saved')"></p>
                             <button type="button" class="p-go is-wide mt-4" x-show="viewer && viewer.primary && contactsEditing" @click="saveContacts()" :disabled="contactsSaving" x-text="contactsSaving ? t('docSaving') : t('save')"></button>
+                            <!-- Kes veel käib: an invite link the household sends from its own phone (Marko 9.12.2026) -->
+                            <div class="mt-8" x-show="viewer && viewer.primary && invitableRoles.length" x-cloak>
+                                <p class="eyebrow" x-text="t('whoElseComes')"></p>
+                                <p class="text-sm text-muted mt-2" x-text="t('invitePeopleLead')"></p>
+                                <div class="flex flex-wrap gap-x-5 mt-1">
+                                    <template x-for="c in invitableRoles" :key="c.id">
+                                        <button type="button" class="p-link" :disabled="!!inviteBusy" @click="sendHomeInvite(c.id)" x-text="inviteBusy === c.id ? t('telliSending') : c.label"></button>
+                                    </template>
+                                </div>
+                                ${inviteBox}
+                            </div>
                         </div>
 
                         <!-- Anna kodu üle: openMine('handover') sets handoverOpen -->

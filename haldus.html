@@ -73,7 +73,7 @@
                         <label class="eyebrow mt-5" for="signup-city" x-text="t('areaLabel')"></label>
                         <input id="signup-city" type="text" x-model="signupForm.city" autocomplete="address-level2" class="p-field" :placeholder="t('areaPh')">
                         <!-- Alusta.html: the currency is shown and locked, the platform bills in euros only. -->
-                        <div class="p-rows mt-5"><div class="p-line h-pad" x-show="signupPlan" x-cloak><span x-text="t('planLabel')"></span><span class="text-muted" x-text="t(signupPlan === 'studio' ? 'planPickStudio' : 'planPickPro')"></span></div><div class="p-line h-pad"><span x-text="t('currencyLabel')"></span><span class="text-muted">EUR</span></div></div>
+                        <div class="p-rows mt-5"><div class="p-line h-pad" x-show="signupPlan" x-cloak><span x-text="t('planLabel')"></span><span class="text-muted" x-text="t('planPickPro')"></span></div><div class="p-line h-pad"><span x-text="t('currencyLabel')"></span><span class="text-muted">EUR</span></div></div>
                         <p x-show="loginError" x-cloak class="text-sm text-err mt-3" x-text="loginError" role="alert"></p>
                     </form>
                 </div>
@@ -821,7 +821,7 @@
                         </div>
                     </div>
 
-                    <!-- Kutsu kolleeg (docs/disain/ekraanid/KutsuKolleeg.html): one free Standard month for both
+                    <!-- Kutsu kolleeg (docs/disain/ekraanid/KutsuKolleeg.html): one free Pro month for both
                          (docs/plaanid/2026-11-23-partneripakett-ja-kolleegi-kutse.md) -->
                     <div class="max-w-xl pb-28" x-show="accountOpen === 'colleague'" x-cloak>
                         <button type="button" class="p-back" @click="closeAccount()"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabAccount')"></span></button>
@@ -1393,13 +1393,12 @@
             addOwnChip: { et: '+ Lisa oma', en: '+ Add your own' },
             currencyLabel: { et: 'Valuuta', en: 'Currency' },
             planLabel: { et: 'Pakett', en: 'Plan' },
-            planPickPro: { et: 'Standard · 19 € kuus', en: 'Standard · 19 € a month' },
-            planPickStudio: { et: 'Stuudio · 39 € kuus', en: 'Studio · 39 € a month' },
+            planPickPro: { et: 'Pro · 9 € kuus', en: 'Pro · 9 € a month' },
             signupPays: { et: 'Maksad kaardiga pärast koodi sisestamist. Lõpetada saad igal ajal.', en: 'You pay by card after entering the code. Cancel any time.' },
             pricingTitle: { et: 'Pane hinnad paika', en: 'Set your prices' },
             skipStep: { et: 'Jäta vahele', en: 'Skip' },
             opening: { et: 'Avan…', en: 'Opening…' },
-            signupPricing: { et: 'Kuni kolm kodu on tasuta. Neljandast kodust alates 19 € kuus.', en: 'Up to three homes are free. From the fourth home, 19 € a month.' },
+            signupPricing: { et: 'Kuni viis kodu on tasuta. Kuuendast kodust alates 9 € kuus.', en: 'Up to five homes are free. From the sixth home, 9 € a month.' },
             fullNamePh: { et: 'Ees- ja perekonnanimi', en: 'First and last name' },
             staySignedIn: { et: 'Jääd selles seadmes sisse logituks.', en: 'You stay signed in on this device.' },
             linkSent: { et: 'Link on saadetud. Ava oma e-post.', en: 'The link is sent. Open your e-mail.' },
@@ -1761,14 +1760,15 @@
             colleagueTitle: { et: 'Kutsu kolleeg', en: 'Invite a colleague' },
             colleagueSub: { et: 'Kuu tasuta mõlemale', en: 'A free month for both of you' },
             colleagueLead: { et: 'Tead koduhoidjat, kes peab aegu märkmikus? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.', en: 'Know a housekeeper who keeps times in a notebook? Send them the link. Their clients and prices stay their own.' },
-            colleagueGift: { et: 'Kui kolleeg lisab oma esimese kliendi, saate mõlemad ühe kuu Standardit tasuta.', en: 'When your colleague adds their first client, you both get a month of Standard free.' },
+            colleagueGift: { et: 'Kui kolleeg lisab oma esimese kliendi, saate mõlemad ühe kuu Pro paketti tasuta.', en: 'When your colleague adds their first client, you both get a month of Pro free.' },
             shareLink: { et: 'Jaga linki', en: 'Share the link' },
             colleagueCopied: { et: 'Link on kopeeritud. Saada see kolleegile.', en: 'The link is copied. Send it to your colleague.' },
             colleagueWaiting: { et: 'Ootab esimest klienti', en: 'Waiting for a first client' },
             colleagueRewarded: { et: 'Liitus · kuu teenitud', en: 'Joined · month earned' },
             freeUntil: { et: 'tasuta kuni {date}', en: 'free until {date}' },
-            colleagueRewardToast: { et: '{name} lisas esimese kliendi. Teil mõlemal on nüüd kuu Standardit tasuta.', en: '{name} added a first client. You both have a free month of Standard now.' },
-            freeMonthToast: { et: 'Sul on Standard tasuta kuni {date}.', en: 'You have Standard free until {date}.' },
+            colleagueRewardToast: { et: '{name} lisas esimese kliendi. Teil mõlemal on nüüd kuu Pro paketti tasuta.', en: '{name} added a first client. You both have a free month of Pro now.' },
+            freeMonthToast: { et: 'Sul on Pro tasuta kuni {date}.', en: 'You have Pro free until {date}.' },
+            inviteHomeAdded: { et: 'Uus kodu on sinu kodude all.', en: 'The new home is on your list.' },
             currentPlan: { et: 'Praegune', en: 'Current' },
             perMonth: { et: '€/kuus', en: '€/month' },
             switchPlan: { et: 'Vaheta', en: 'Switch' },
@@ -1779,7 +1779,7 @@
             switching: { et: 'Vahetan…', en: 'Switching…' },
             resuming: { et: 'Jätkan…', en: 'Resuming…' },
             planNote: { et: 'Makse võetakse kaardilt igal kuul. Arve tuleb e-postile ja on siin all. Käibemaks lisandub, kui käibemaks kohaldub.', en: 'The card is charged each month. The invoice arrives by e-mail and is listed below. VAT is added when VAT applies.' },
-            planGoFreeAsk: { et: 'Lähed tasuta paketile perioodi lõpus. Kliendid ja andmed jäävad alles. Uusi kodusid saad lisada kuni 3. Kinnitad?', en: 'You move to the free plan at the end of the period. Clients and data stay. You can add up to 3 homes. Confirm?' },
+            planGoFreeAsk: { et: 'Lähed tasuta paketile perioodi lõpus. Kliendid ja andmed jäävad alles. Uusi kodusid saad lisada kuni 5. Kinnitad?', en: 'You move to the free plan at the end of the period. Clients and data stay. You can add up to 5 homes. Confirm?' },
             planSwitchAsk: { et: 'Vahetan paketi: {name}, {price} €/kuus. Vahe arvestatakse jooksva perioodi eest proportsionaalselt.', en: 'Switch the plan: {name}, {price} €/month. The difference is charged pro rata for the current period.' },
             planSwitched: { et: 'Pakett on vahetatud: {name}.', en: 'The plan is switched: {name}.' },
             planEnds: { et: 'Pakett lõpeb perioodi lõpus.', en: 'The plan ends at the end of the period.' },
@@ -1883,8 +1883,8 @@
                 includedExtras: [],
             }, availSaving: false, availError: '',
             profileForm: { name: '', businessName: '', phone: '', city: '', notifyEmail: '', services: ['cleaning'] }, profileSaving: false, profileError: '', maintenanceIntervals: [1, 2, 3, 6, 12, 24],
-            signupMode: new URLSearchParams(location.search).get('alusta') != null, signupForm: { name: '', businessName: '', email: '', phone: '', services: ['cleaning'], city: '', kolleeg: '' },
-            // Alusta.html: an own service typed at signup and the one-time price step after it (afterEntry). signupPlan: the paid plan picked on the landing page, ?pakett=pro|studio.
+            signupMode: new URLSearchParams(location.search).get('alusta') != null, signupForm: { name: '', businessName: '', email: '', phone: '', services: ['cleaning'], city: '', kolleeg: '', kutse: '' },
+            // Alusta.html: an own service typed at signup and the one-time price step after it (afterEntry). signupPlan: the paid plan picked on the landing page, ?pakett=pro.
             signupOwn: '', signupOwnOpen: false, pricingStep: false, signupPlan: '',
             signupServices: [
                 { id: 'cleaning', key: 'svcSignCleaning' }, { id: 'handyman', key: 'svcSignHandyman' }, { id: 'garden', key: 'svcSignGarden' },
@@ -1944,7 +1944,10 @@
                     }
                 }
                 const storedLang = localStorage.getItem('sukoda_lang');
-                this.lang = (storedLang === 'en' || storedLang === 'ru') ? storedLang : 'et';
+                // An invite link carries the inviter's language; a language the person chose before wins
+                const urlLang = new URLSearchParams(location.search).get('lang');
+                const firstLang = storedLang || urlLang;
+                this.lang = (firstLang === 'en' || firstLang === 'ru') ? firstLang : 'et';
                 document.documentElement.lang = this.lang;
                 this.nowTick = Date.now();
                 setInterval(() => { this.nowTick = Date.now(); }, 30000);
@@ -1954,7 +1957,13 @@
                 if (params.get('email')) this.signupForm.email = params.get('email').trim();
                 if (params.get('name')) this.signupForm.name = params.get('name').trim();
                 if (params.get('kolleeg')) this.signupForm.kolleeg = params.get('kolleeg').trim().slice(0, 40);
-                if (['pro', 'studio'].includes(params.get('pakett'))) this.signupPlan = params.get('pakett');
+                // A household's invite link: the home is tied once the desk is signed in (afterEntry), so the e-mail is proven.
+                // Kept in this browser too, so signing in by „Mul on juba ligipääs“ or after an old session still takes it
+                if (params.get('kutse')) {
+                    this.signupForm.kutse = params.get('kutse').trim().slice(0, 40);
+                    try { localStorage.setItem('sukoda_kutse', this.signupForm.kutse); } catch (e) { /* private mode */ }
+                }
+                if (params.get('pakett') === 'pro') this.signupPlan = 'pro';
                 const askedRole = params.get('role');
                 if (askedRole && this.signupServices.some((s) => s.id === askedRole)) {
                     this.signupForm.services = [askedRole];
@@ -2102,6 +2111,18 @@
                 landing page (Stripe Checkout) and the price step. The note is left by signup() on this device, so it
                 also works through the link in the mail; the price step survives the trip to Stripe and back. */
             async afterEntry() {
+                let kutse = this.signupForm.kutse;
+                try { kutse = kutse || localStorage.getItem('sukoda_kutse') || ''; } catch (e) { /* private mode */ }
+                if (kutse) {
+                    this.signupForm.kutse = '';
+                    try {
+                        const res = await this.api('/api/haldus/invites/claim', { method: 'POST', body: JSON.stringify({ kutse }) });
+                        // Any answer settles the code; a lost connection keeps it for the next entry
+                        try { localStorage.removeItem('sukoda_kutse'); } catch (e) { /* private mode */ }
+                        const d = await res.json().catch(() => ({}));
+                        if (res.ok && d.linked) { this.showToast(this.t('inviteHomeAdded')); await this.loadData(); }
+                    } catch (e) { console.error(e); }
+                }
                 const KEY = 'sukoda_signup_step';
                 let note = null;
                 try { note = JSON.parse(localStorage.getItem(KEY) || 'null'); localStorage.removeItem(KEY); } catch { note = null; }
@@ -2118,7 +2139,7 @@
                     // Saved now, so the service is kept even when the price step is skipped.
                     await this.saveAvailability(true);
                 }
-                if (['pro', 'studio'].includes(plan) && this.billing.purchase !== false) {
+                if (plan === 'pro' && this.billing.purchase !== false) {
                     // A live subscription is never switched from a link: the provider does that on Konto, with the question.
                     if (this.billing.hasSubscription) { this.activeTab = 'account'; this.accountOpen = 'plan'; return; }
                     try {

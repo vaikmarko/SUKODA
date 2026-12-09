@@ -1203,14 +1203,14 @@ function maintenanceNextDue(items) {
  * Paid plans are Stripe subscriptions created on demand by lookup key, so no dashboard setup is needed.
  */
 const PROVIDER_PLANS = {
-  free: { id: 'free', name: 'Tasuta', names: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно' }, price: 0, homes: 3, lookupKey: null, blurb: { et: 'Kuni 3 kodu. Kõik võimalused, ajapiiranguta.', en: 'Up to 3 homes. Every feature, no time limit.', ru: 'До 3 домов. Все возможности, без ограничения по времени.' } },
-  pro: { id: 'pro', name: 'Standard', names: { et: 'Standard', en: 'Standard', ru: 'Стандарт' }, price: 19, homes: 20, lookupKey: 'sukoda_provider_pro_monthly', blurb: { et: 'Kuni 20 kodu. Lõpeta igal ajal.', en: 'Up to 20 homes. Cancel any time.', ru: 'До 20 домов. Отмена в любое время.' } },
-  studio: { id: 'studio', name: 'Stuudio', names: { et: 'Stuudio', en: 'Studio', ru: 'Студия' }, price: 39, homes: null, lookupKey: 'sukoda_provider_studio_monthly', blurb: { et: 'Piiramatult kodusid. Lõpeta igal ajal.', en: 'Unlimited homes. Cancel any time.', ru: 'Без ограничения числа домов. Отмена в любое время.' } },
+  free: { id: 'free', name: 'Tasuta', names: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно' }, price: 0, homes: 5, lookupKey: null, blurb: { et: 'Kuni 5 kodu. Kõik võimalused, ajapiiranguta.', en: 'Up to 5 homes. Every feature, no time limit.', ru: 'До 5 домов. Все возможности, без ограничения по времени.' } },
+  // A new lookup key (Marko 9.12.2026): Stripe still holds the old 19 € price under the old key, and checkout would find it
+  pro: { id: 'pro', name: 'Pro', names: { et: 'Pro', en: 'Pro', ru: 'Pro' }, price: 9, homes: null, lookupKey: 'sukoda_provider_pro9_monthly', blurb: { et: 'Piiramatult kodusid. Lõpeta igal ajal.', en: 'Unlimited homes. Cancel any time.', ru: 'Без ограничения числа домов. Отмена в любое время.' } },
 };
 const PLAN_ACTIVE_STATUSES = ['active', 'trialing', 'past_due'];
 
 /** Plans a provider can pick on the desk */
-const SELF_SERVE_PLANS = ['free', 'pro', 'studio'];
+const SELF_SERVE_PLANS = ['free', 'pro'];
 
 /**
  * The plan cards the desk shows. The desk picks its language from `names` and `blurbs` (decision 13 of
@@ -1269,14 +1269,14 @@ function effectivePlan(provider, now = new Date()) {
   return grantUntil(provider, now) ? provider.planGrant.plan : 'free';
 }
 
-// One free month of Standard for both sides of a colleague invite (Marko 23.11.2026)
+// One free month of Pro for both sides of a colleague invite (Marko 23.11.2026)
 const REFERRAL_PLAN = 'pro';
 const REFERRAL_DAYS = 30;
-const REFERRAL_CREDIT_CENTS = 1900;
+const REFERRAL_CREDIT_CENTS = 900;
 
 /**
  * What one free month means for this desk. A paying desk gets the month as Stripe credit against its next invoice;
- * any other desk gets Standard for 30 days, counted on from a month it already has.
+ * any other desk gets Pro for 30 days, counted on from a month it already has.
  */
 function referralReward(provider, now = new Date()) {
   if (paidPlan(provider) !== 'free' && provider?.stripeCustomerId) return { kind: 'credit', cents: REFERRAL_CREDIT_CENTS };
@@ -1290,6 +1290,16 @@ function referralInviter(inviter, newEmail) {
   if (normalizeEmail(inviter.email) === normalizeEmail(newEmail)) return null;
   return inviter.id || null;
 }
+// A household's invite link (Marko 9.12.2026): one person may take it, within 30 days
+const INVITE_LINK_DAYS = 30;
+
+/** Whether an invite link can still tie a desk to its home: made by the home's owner, untaken, not older than 30 days */
+function linkInviteOpen(inv, now = new Date()) {
+  if (!inv || inv.via !== 'link' || !inv.verifiedOwner || !inv.orderId || inv.claimedAt || inv.partnerEmail) return false;
+  const made = inv.createdAt && typeof inv.createdAt.toMillis === 'function' ? inv.createdAt.toMillis() : 0;
+  return made > 0 && now.getTime() - made <= INVITE_LINK_DAYS * 86400000;
+}
+
 function planLimit(planId) {
   const p = PROVIDER_PLANS[planId] || PROVIDER_PLANS.free;
   return p.homes === null ? Infinity : p.homes;
@@ -1313,9 +1323,9 @@ function planCapMessage(planName, limit, inStore) {
   if (inStore) return { error: base, upgrade: false };
   return {
     error: {
-      et: `${base.et} Vali suurem pakett, et lisada rohkem.`,
-      en: `${base.en} Choose a bigger plan to add more.`,
-      ru: `${base.ru} Чтобы добавить ещё, выберите тариф с большим числом домов.`,
+      et: `${base.et} Vali Pro, et lisada rohkem.`,
+      en: `${base.en} Choose Pro to add more.`,
+      ru: `${base.ru} Чтобы добавить ещё, выберите тариф Pro.`,
     },
     upgrade: true,
   };
@@ -2188,6 +2198,8 @@ module.exports = {
   referralInviter,
   REFERRAL_CREDIT_CENTS,
   planLimit,
+  linkInviteOpen,
+  INVITE_LINK_DAYS,
   planByLookupKey,
   storeApp,
   planCapMessage,

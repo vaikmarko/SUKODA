@@ -57,7 +57,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 | Graafik: korduvad visiidid, pühad, eemalolek, konfliktikontroll, cron 07:00 | Olemas | `haldus.js` `syncSchedule`, `generateScheduledVisits` |
 | Meeldetuletused (rütm esmaspäeviti e-kirjaga; iga päev 09:00 tuletab töö koduhoidjale meelde kimbu osta, kui elanik on visiidiks lilli soovinud) | Olemas, ainult e-kiri | `sendMaintenanceReminders`, `sendFlowerOrders` |
 | Tegija kutsekood → kodu (`/lunasta`). Trükitud kutse- ja kinkekaardid kadusid 8.12.2026, sest neid ei jagatud | Olemas | `lunasta.html`, lunastaHandlers |
-| Stripe: tegija plaanid 0/19/39 €, kodu teenuse makse, kinkekaardid (vana pere püsitellimuse ostuvoog on arhiivis, silt `arhiiv/vana-tellimisvoog`) | Olemas | `functions/index.js`, billing |
+| Stripe: tegija plaanid 0 € (kuni 5 kodu) ja Pro 9 € (piiramatult), kodu teenuse makse, kinkekaardid (vana pere püsitellimuse ostuvoog on arhiivis, silt `arhiiv/vana-tellimisvoog`) | Olemas | `functions/index.js`, billing |
 | Arco demo: Kodulahe kodu, garantiimeeskond töölaual (`enterprise` plaan), PDF-id | Eemaldatud 23.11.2026 | |
 | Hausingu liides (Keycloak client-credentials, `POST /v1/general-tickets/ai-categorized`, staatuse pollimine) | Olemas teises projektis, TypeScript | `../the-list-services/functions/api/_hausing.ts` |
 | Magic-link sisenemine, token localStorage’is | Olemas; PWA-s iOS-il ei tööta (vt 3.1) | `minu.html`, `haldus.html`, `portalSessions` |
@@ -176,7 +176,7 @@ flowchart LR
 - **Stripe Payment Element** Apple Pay / Google Pay’ga (domeenikinnitus sukoda.ee). Lilled ja lisad ühe maksena visiidiga. Rütmi puhul kaart salvestatakse (SetupIntent), makse võetakse visiidi kinnitamisel, mitte kuu ette — elanik näeb alati, mille eest.
 - **Kingituse loogika:** tellimusel arvutatakse `sponsorCents` (kingituse rida) ja `residentCents` (ülejäänu). Kui kingitus katab kõik, ei küsi me kaarti üldse. Kasutatud kingitused lähevad samale käsitsi arvele, mida Marko Arcile saadab. Toode arvet ei koosta.
 - **KM ja raamatupidamine (otsus 24.09):** Cristelle on OÜ ja ei ole käibemaksukohustuslane. Oma klientide arve on tema ja kliendi vahel. Elaniku hinnad, mida SUKODA vahendab, on km-ga (24 %). Stripe Tax ei ole Cristelle’i oma klientide tee.
-- **Tegija plaanid** jäävad: 0 € kuni 3 kodu, 19 € kuni 20, 39 € piiramatult — ainult tema enda kutsutud kodud loevad. Arco ja SUKODA saadetud kodud plaani ei lähe.
+- **Tegija plaanid** (Marko 9.12.2026): 0 € kuni 5 kodu, Pro 9 € kuus piiramatult — ainult tema enda kutsutud kodud loevad. Arco ja SUKODA saadetud kodud plaani ei lähe.
 
 ### 3.4 Dokumendid ja kodupass
 
@@ -364,7 +364,7 @@ Eestis on klassikalised teenuste vahendusturud (kus platvorm otsib võõraid teg
 
 1. **Null käsitööd operaatorile (0% vahendustasu, puhas SaaS tööriist):**
    - Marko ei otsi käsitsi töötajaid, ei vahenda võõraid ega sekku arveldusse. Kokkulepped ja arved käivad 100% otse pere ja spetsialisti vahel.
-   - Äriloogika on läbipaistev tarkvaratellimus spetsialistile: **0 € / kuu** (kuni 3 kodu) → **19 € / kuu** (kuni 20 kodu) → **39 € / kuu** (piiramatult kodusid), lisaks B2B uusarenduste kodupassid (nt Arco Vara).
+   - Äriloogika on läbipaistev tarkvaratellimus spetsialistile: **0 € / kuu** (kuni 5 kodu) → **Pro 9 € / kuu** (piiramatult kodusid), lisaks B2B uusarenduste kodupassid (nt Arco Vara).
 2. **„Instagrami printsiip“ — terav fookus pinnal, universaalne mootor all:**
    - Avalehe ja esmase kogemuse terav fookus on **regulaarsel koduhooldusel / koristusel** (kõige sagedasem rütm, kõige suurem SMS-ide, võtmete ja kalendrite valu).
    - Sama puhas mootor (`orders` kodu-objekt + kategooriapõhised rollid + ajagraafik + vestlus) kannab aga kõiki kodu ja pere usaldatud inimesi ühe katuse all: **koristus**, **lapsehoid** (`childcare`), **lemmikloomad / koerajalutus** (`pets`), **remondimees** (`handyman`) ning **aed ja õu** (`garden`). Lilled ei ole roll: need toob koduhoidja elaniku soovil (`docs/plaanid/2026-12-08-lilled-ilma-poeta.md`).

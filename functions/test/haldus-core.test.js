@@ -36,7 +36,7 @@ test('service categories, time windows, document categories, plans: et+en+ru', (
 });
 
 test('the desk names the plans as the landing page does, in every language', () => {
-  // Decision 13 of docs/plaanid/2026-12-02-500-koduhoidjat.md: Free/Standard/Studio and Бесплатно/Стандарт/Студия
+  // Decision 13 of docs/plaanid/2026-12-02-500-koduhoidjat.md; one paid plan, Pro, since 10.12.2026
   const html = require('fs').readFileSync(require('path').join(__dirname, '../../index.html'), 'utf8');
   const landing = (key) => {
     const m = html.match(new RegExp(`${key}: \\{ et: '([^']*)', en: '([^']*)', ru: '([^']*)' \\}`));
@@ -44,9 +44,19 @@ test('the desk names the plans as the landing page does, in every language', () 
     return { et: m[1], en: m[2], ru: m[3] };
   };
   assert.deepEqual(core.PROVIDER_PLANS.free.names, landing('planFree'));
-  assert.deepEqual(core.PROVIDER_PLANS.pro.names, landing('planStandard'));
-  assert.deepEqual(core.PROVIDER_PLANS.studio.names, landing('planStudio'));
+  assert.deepEqual(core.PROVIDER_PLANS.pro.names, landing('planPro'));
+  assert.deepEqual(core.SELF_SERVE_PLANS, ['free', 'pro']);
   for (const p of Object.values(core.PROVIDER_PLANS)) assert.equal(p.name, p.names.et, `${p.id}: the e-mails' name is the Estonian one`);
+  // The price and the free homes are written into the pages as text: they follow PROVIDER_PLANS, so a price change moves them all
+  const { free, pro } = core.PROVIDER_PLANS;
+  assert.match(html, new RegExp(`<p class="w-price">${pro.price} € <small`), 'landing Pro price');
+  for (const l of ['et', 'en', 'ru']) assert.match(landing('planFreeHomes')[l], new RegExp(`\\b${free.homes}\\b`), `landing free homes ${l}`);
+  const desk = require('fs').readFileSync(require('path').join(__dirname, '../../haldus.html'), 'utf8');
+  const deskRu = require('fs').readFileSync(require('path').join(__dirname, '../../assets/js/haldus-ru.js'), 'utf8');
+  assert.match(desk, new RegExp(`planPickPro: \\{ et: 'Pro · ${pro.price} € kuus', en: 'Pro · ${pro.price} € a month' \\}`));
+  assert.match(deskRu, new RegExp(`planPickPro: 'Pro · ${pro.price} € в месяц'`));
+  assert.match(desk, new RegExp(`signupPricing: \\{ et: '[^']*[^0-9]${pro.price} €[^']*', en: '[^']*[^0-9]${pro.price} €`));
+  assert.equal(core.REFERRAL_CREDIT_CENTS, pro.price * 100, 'the colleague month is worth one Pro month');
 });
 
 test('planCards gives the desk every language and keeps the Estonian fields an older page reads', () => {
@@ -631,10 +641,10 @@ test('effectivePlan: an admin-made desk is a free desk; paid plan counts only wh
   assert.equal(core.effectivePlan({ plan: 'pro', planStatus: 'canceled' }), 'free');
   assert.equal(core.effectivePlan({ plan: 'weird' }), 'free');
   assert.equal(core.effectivePlan(null), 'free');
-  assert.equal(core.planLimit('free'), 3);
-  assert.equal(core.planLimit('pro'), 20);
-  assert.equal(core.planLimit('studio'), Infinity);
-  assert.equal(core.planByLookupKey('sukoda_provider_pro_monthly').id, 'pro');
+  assert.equal(core.planLimit('free'), 5);
+  assert.equal(core.planLimit('pro'), Infinity);
+  assert.equal(core.planLimit('studio'), 5, 'a plan that is not sold counts as Free');
+  assert.equal(core.planByLookupKey('sukoda_provider_pro9_monthly').id, 'pro');
   assert.equal(core.planByLookupKey('nope'), null);
 });
 
@@ -1050,7 +1060,7 @@ test('primaryTrade, providerInviteCode and toggleInvoicedHome support all trades
   assert.equal(JSON.stringify(card).includes('555'), false);
 });
 
-test('colleague invite: a free desk gets Standard for 30 days, counted on from a month it already has', () => {
+test('colleague invite: a free desk gets Pro for 30 days, counted on from a month it already has', () => {
   const now = new Date('2026-11-23T10:00:00Z');
   const first = core.referralReward({ plan: 'free' }, now);
   assert.deepEqual(first, { kind: 'grant', planGrant: { plan: 'pro', until: '2026-12-23' } });
@@ -1062,11 +1072,11 @@ test('colleague invite: a free desk gets Standard for 30 days, counted on from a
   assert.equal(core.grantUntil({ planGrant: { plan: 'nope', until: '2030-01-01' } }, now), null);
 });
 
-test('colleague invite: a paying desk gets one Standard month as Stripe credit, never a lower plan', () => {
+test('colleague invite: a paying desk gets one Pro month as Stripe credit, never a lower plan', () => {
   const now = new Date('2026-11-23T10:00:00Z');
-  const paying = { plan: 'studio', planStatus: 'active', stripeCustomerId: 'cus_1', planGrant: { plan: 'pro', until: '2026-12-30' } };
-  assert.deepEqual(core.referralReward(paying, now), { kind: 'credit', cents: 1900 });
-  assert.equal(core.effectivePlan(paying, now), 'studio');
+  const paying = { plan: 'pro', planStatus: 'active', stripeCustomerId: 'cus_1', planGrant: { plan: 'pro', until: '2026-12-30' } };
+  assert.deepEqual(core.referralReward(paying, now), { kind: 'credit', cents: core.PROVIDER_PLANS.pro.price * 100 });
+  assert.equal(core.effectivePlan(paying, now), 'pro');
   assert.equal(core.referralReward({ plan: 'pro', planStatus: 'canceled', stripeCustomerId: 'cus_1' }, now).kind, 'grant');
 });
 
@@ -1269,7 +1279,7 @@ test('one paid plan per provider: checkout takes over a live subscription and re
   assert.equal(core.livePlanSubscription([plan('a', 'canceled'), plan('b', 'incomplete'), plan('c', 'active', 'other')]), null);
   assert.equal(core.livePlanSubscription(undefined), null);
   const page = (id, planId, status = 'open', kind = 'provider_plan', terms = 't') => ({ id, status, url: 'https://pay/' + id, metadata: { kind, plan: planId, terms } });
-  const open = core.openPlanCheckouts([page('s1', 'studio'), page('s2', 'pro'), page('s3', 'pro', 'complete'), page('s4', 'pro', 'open', 'gift'), page('s5', 'pro', 'open', 'provider_plan', 'old')], 'pro', 't');
+  const open = core.openPlanCheckouts([page('s1', 'team'), page('s2', 'pro'), page('s3', 'pro', 'complete'), page('s4', 'pro', 'open', 'gift'), page('s5', 'pro', 'open', 'provider_plan', 'old')], 'pro', 't');
   assert.equal(open.reuse.id, 's2');
   assert.deepEqual(open.expire.map((s) => s.id), ['s1', 's5'], 'a page opened with other terms is closed, not reused');
   assert.deepEqual(core.openPlanCheckouts([], 'pro'), { reuse: null, expire: [] });
@@ -1530,7 +1540,7 @@ test('the admin housekeeper change uses housekeeperChange for the schedule and t
 test('the operator sees the payment state from Stripe and the free month date', () => {
   const now = new Date('2026-12-08T10:00:00Z');
   assert.deepEqual(core.adminPlanState({ plan: 'pro', planStatus: 'active' }, now), { plan: 'pro', state: 'paying', until: null });
-  assert.deepEqual(core.adminPlanState({ plan: 'studio', planStatus: 'trialing' }, now), { plan: 'studio', state: 'trial', until: null });
+  assert.deepEqual(core.adminPlanState({ plan: 'pro', planStatus: 'trialing' }, now), { plan: 'pro', state: 'trial', until: null });
   assert.deepEqual(core.adminPlanState({ plan: 'pro', planStatus: 'past_due' }, now), { plan: 'pro', state: 'late', until: null });
   assert.deepEqual(core.adminPlanState({ plan: 'pro', planStatus: 'canceled' }, now), { plan: 'free', state: 'free', until: null });
   assert.deepEqual(core.adminPlanState({ planGrant: { plan: 'pro', until: '2027-01-05' } }, now), { plan: 'pro', state: 'grant', until: '2027-01-05' });

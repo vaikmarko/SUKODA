@@ -184,7 +184,7 @@
     }">
         <div class="w-wrap">
             <h2 class="w-h2-xl" x-text="sent ? t('sentTitle') : t('inviteCta')">Kutsu oma koduhoidja</h2>
-            <p class="w-lead" x-text="sent ? t('sentText') : t('inviteLead')">Talle on esimesed kolm kodu tasuta, sulle alati.</p>
+            <p class="w-lead" x-text="sent ? t('sentText') : t('inviteLead')">Talle on esimesed viis kodu tasuta, sulle alati.</p>
             <form class="w-form" x-show="!sent" @submit.prevent="submit()">
                 <input class="w-input" type="email" x-model="partnerEmail" required autocomplete="off" inputmode="email" :placeholder="t('keeperEmail')" :aria-label="t('keeperEmail')">
                 <input class="w-input" type="email" x-model="email" required autocomplete="email" inputmode="email" :placeholder="t('yourEmail')" :aria-label="t('yourEmail')">
@@ -359,9 +359,9 @@
                 },
 
                 inviteLead: {
-                    et: 'Talle on esimesed kolm kodu tasuta, sulle alati.',
-                    en: 'For them the first three homes are free. For you it is always free.',
-                    ru: 'Для специалиста первые три дома бесплатно, для вас бесплатно всегда.',
+                    et: 'Talle on esimesed viis kodu tasuta, sulle alati.',
+                    en: 'For them the first five homes are free. For you it is always free.',
+                    ru: 'Для специалиста первые пять домов бесплатно, для вас бесплатно всегда.',
                 },
                 keeperEmail: { et: 'Koduhoidja e-post', en: 'Housekeeper’s e-mail', ru: 'Эл. почта специалиста' },
                 yourEmail: { et: 'Sinu e-post', en: 'Your e-mail', ru: 'Ваша эл. почта' },

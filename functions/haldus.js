@@ -2446,7 +2446,7 @@ module.exports = function createHaldus(deps) {
     return { id: doc.id, ...doc.data() };
   }
 
-  /** One free month to one desk: Stripe credit when it pays, otherwise Standard for 30 days (core.referralReward). */
+  /** One free month to one desk: Stripe credit when it pays, otherwise Pro for 30 days (core.referralReward). */
   async function giveFreeMonth(providerId, colleagueId) {
     const ref = db.collection('providers').doc(providerId);
     const snap = await ref.get();
@@ -2798,6 +2798,41 @@ module.exports = function createHaldus(deps) {
   }
 
   /**
+   * Ties one invite's home to the desk when nobody holds that role yet; the invite is marked taken either way.
+   * One transaction (functions.mdc): two desks opening the same link at once cannot both take the slot.
+   * `open` re-checks the invite inside the transaction; `email` is written as its taker for a link invite.
+   */
+  async function tieInvitedHome(invRef, providerId, p, { open, email } = {}) {
+    return db.runTransaction(async (tx) => {
+      const invSnap = await tx.get(invRef);
+      const inv = invSnap.exists ? invSnap.data() : null;
+      if (!inv || !open(inv)) return false;
+      const role = core.canHoldCategory(inv.role) ? inv.role : core.primaryTrade(p);
+      const catDef = core.SERVICE_CATEGORIES[role];
+      if (!catDef) return false;
+      const orderRef = db.collection('orders').doc(String(inv.orderId));
+      const orderSnap = await tx.get(orderRef);
+      const taken = { claimedAt: FieldValue.serverTimestamp(), ...(email ? { partnerEmail: email } : {}) };
+      if (!orderSnap.exists) {
+        tx.update(invRef, taken);
+        return false;
+      }
+      const order = orderSnap.data();
+      const tied = !order[catDef.orderField] && ['paid', 'cancelling'].includes(order.status);
+      if (tied) {
+        tx.update(orderRef, {
+          [catDef.orderField]: providerId,
+          [catDef.nameField]: p.name || '',
+          [`connectedProviders.${role}`]: { providerId, at: FieldValue.serverTimestamp(), via: 'invite' },
+          updatedAt: FieldValue.serverTimestamp(),
+        });
+      }
+      tx.update(invRef, { ...taken, providerId });
+      return tied;
+    });
+  }
+
+  /**
    * When an authenticated homeowner invited a specialist (`partnerInvites` with `verifiedOwner: true`),
    * verifying that e-mail automatically connects the specialist to the inviting home.
    */
@@ -2819,26 +2854,7 @@ module.exports = function createHaldus(deps) {
           await invDoc.ref.update({ claimedAt: FieldValue.serverTimestamp() });
           continue;
         }
-        const role = core.canHoldCategory(inv.role) ? inv.role : core.primaryTrade(p);
-        const catDef = core.SERVICE_CATEGORIES[role];
-        if (!catDef) continue;
-        const orderRef = db.collection('orders').doc(String(inv.orderId));
-        const orderSnap = await orderRef.get();
-        if (!orderSnap.exists) {
-          await invDoc.ref.update({ claimedAt: FieldValue.serverTimestamp() });
-          continue;
-        }
-        const order = orderSnap.data();
-        if (!order[catDef.orderField] && ['paid', 'cancelling'].includes(order.status)) {
-          await orderRef.update({
-            [catDef.orderField]: providerId,
-            [catDef.nameField]: p.name || '',
-            [`connectedProviders.${role}`]: { providerId, at: FieldValue.serverTimestamp(), via: 'invite' },
-            updatedAt: FieldValue.serverTimestamp(),
-          });
-          claimed += 1;
-        }
-        await invDoc.ref.update({ claimedAt: FieldValue.serverTimestamp(), providerId });
+        if (await tieInvitedHome(invDoc.ref, providerId, p, { open: (fresh) => !fresh.claimedAt })) claimed += 1;
       }
       return claimed;
     } catch (e) {
@@ -3468,6 +3484,8 @@ module.exports = function createHaldus(deps) {
       if (!core.isValidEmail(email)) return res.status(400).json({ error: { et: 'E-posti aadress ei ole õige', en: 'Enter a valid e-mail address', ru: 'Введите корректный адрес эл. почты' } });
       const services = (Array.isArray(b.services) ? b.services : []).filter((s) => core.canHoldCategory(s));
 
+      // A household's invite code rides on the sign-in link; the signed-in desk claims it, so a typed e-mail never takes it
+      const kutse = /^[A-Za-z0-9]{20}$/.test(str(b.kutse, 40)) ? str(b.kutse, 40) : '';
       const rl = db.collection('rateLimits').doc(`signup_code_${sha256(email)}`);
       const rlDoc = await rl.get();
       const lastSent = toDate(rlDoc.data()?.lastSent) || new Date(0);
@@ -3522,7 +3540,7 @@ module.exports = function createHaldus(deps) {
       }
 
       const rawToken = await issueProviderToken(providerDoc.ref);
-      const url = `${HALDUS_URL}?token=${rawToken}`;
+      const url = `${HALDUS_URL}?token=${rawToken}${kutse ? `&kutse=${kutse}` : ''}`;
       const code = core.generateLoginCode(crypto.randomInt(0, 1000000));
       if (code) {
         await db.collection('loginCodes').doc(sha256(email)).set({
@@ -3551,25 +3569,45 @@ module.exports = function createHaldus(deps) {
       const verifiedOwner = Boolean(auth && auth.viewer?.primary && portalRole(auth) === 'owner');
       const partnerEmail = core.normalizeEmail(b.partnerEmail);
       const email = verifiedOwner ? (core.normalizeEmail(auth.viewer?.email) || primaryEmail(auth.order)) : core.normalizeEmail(b.email);
-      if (!core.isValidEmail(partnerEmail) || !core.isValidEmail(email)) return res.status(400).json({ error: 'Kontrolli mõlemat e-posti aadressi' });
-      const partnerName = str(b.partnerName, 120);
       const name = verifiedOwner ? (str(b.name, 120) || primaryName(auth.order)) : str(b.name, 120);
       const role = core.canHoldCategory(b.role) && b.role !== 'warranty' && b.role !== 'building' ? b.role : 'cleaning';
+      const L = core.langOf(b.lang);
+      // A signed-in household shares a link from its own phone (Marko 9.12.2026): it knows the person's number, rarely their e-mail.
+      // The invite's id is the code. It ties a desk only after that desk has signed in (POST /api/haldus/invites/claim).
+      if (auth && !b.partnerEmail) {
+        if (!verifiedOwner || !auth.orderId) return res.status(403).json({ error: { et: 'Kutset saab saata kodu omanik.', en: "Only the home's owner can send an invite.", ru: 'Приглашение может отправить владелец дома.' } });
+        // One open link per home and role, so pressing again shares the same link
+        const mine = await db.collection('partnerInvites').where('orderId', '==', auth.orderId).get();
+        const open = mine.docs.find((d) => d.data().role === role && core.linkInviteOpen(d.data()));
+        const id = open ? open.id : (await db.collection('partnerInvites').add({
+          partnerEmail: '', partnerName: '', email, name, role, orderId: auth.orderId, verifiedOwner: true, via: 'link', lang: L, createdAt: Timestamp.now(),
+        })).id;
+        return res.status(200).json({ url: `${HALDUS_URL}?alusta&kutse=${id}&role=${role}&lang=${L}` });
+      }
+      if (!core.isValidEmail(partnerEmail) || !core.isValidEmail(email)) return res.status(400).json({ error: { et: 'Kontrolli mõlemat e-posti aadressi', en: 'Check both e-mail addresses', ru: 'Проверьте оба адреса эл. почты' } });
+      const partnerName = str(b.partnerName, 120);
       const who = name || email;
-      const qs = new URLSearchParams({ alusta: '1', email: partnerEmail, role });
+      const qs = new URLSearchParams({ alusta: '1', email: partnerEmail, role, lang: L });
       if (partnerName) qs.set('name', partnerName);
       const url = `${HALDUS_URL}?${qs.toString()}`;
+      // The mail goes out in the inviter's language: the person they invite most likely shares it
+      const w = escapeHtml(who);
+      const M = {
+        et: { subject: `SUKODA | ${who} kutsub sind oma kodu rakendusse`, hi: 'Tere', lead: `${w} kasutab SUKODA rakendust ja soovib, et sinu visiidiajad, kalendrikutsed ja soovid liiguksid edaspidi rakenduse kaudu otse sinult.`, how: 'Töölaual näed kodu, paned paika ajad või korduva graafiku ning pere saab kalendrikutsed ja meeldetuletused ise. Alustamine on tasuta (0% vahendustasu) ja võtab minuti.', cta: 'Ava oma töölaud', reply: `Kui sul on küsimusi, vasta sellele kirjale. Vastus jõuab otse kutsujale (${w}).` },
+        en: { subject: `SUKODA | ${who} invites you to their home's app`, hi: 'Hello', lead: `${w} uses SUKODA and would like your visit times, calendar invites and requests to go through the app, straight from you.`, how: 'On the desk you see the home and set the times or a repeating schedule, and the household gets calendar invites and reminders on its own. Starting is free (0% commission) and takes a minute.', cta: 'Open your desk', reply: `Questions? Reply to this e-mail and it goes straight to ${w}.` },
+        ru: { subject: `SUKODA | ${who} приглашает вас в приложение своего дома`, hi: 'Здравствуйте', lead: `${w} пользуется SUKODA и хочет, чтобы время визитов, приглашения в календарь и просьбы шли через приложение, напрямую от вас.`, how: 'На рабочем столе вы видите дом, задаёте время или регулярный график, а семья сама получает приглашения в календарь и напоминания. Начать можно бесплатно (0% комиссии), это займёт минуту.', cta: 'Открыть рабочий стол', reply: `Если есть вопросы, ответьте на это письмо. Ответ получит ${w}.` },
+      }[L];
       await sendEmail({
         to: partnerEmail,
         replyTo: email,
-        subject: `SUKODA | ${who} kutsub sind oma kodu rakendusse`,
+        subject: M.subject,
         html: wrap(
-          H2(`Tere${partnerName ? ', ' + escapeHtml(firstName(partnerName)) : ''}.`)
-          + P(`${escapeHtml(who)} kasutab SUKODA rakendust ja soovib, et sinu visiidiajad, kalendrikutsed ja soovid liiguksid edaspidi rakenduse kaudu otse sinult.`)
-          + P('Töölaual näed kodu, paned paika ajad või korduva graafiku ning pere saab kalendrikutsed ja meeldetuletused ise. Alustamine on tasuta (0% vahendustasu) ja võtab minuti.')
-          + `<div style="margin:32px 0;"><a href="${url}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">Ava oma töölaud</a></div>`
-          + P(`Kui sul on küsimusi, vasta sellele kirjale. Vastus jõuab otse kutsujale (${escapeHtml(who)}).`, 'font-size:12px;'),
-          'et',
+          H2(`${M.hi}${partnerName ? ', ' + escapeHtml(firstName(partnerName)) : ''}.`)
+          + P(M.lead)
+          + P(M.how)
+          + `<div style="margin:32px 0;"><a href="${url}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${M.cta}</a></div>`
+          + P(M.reply, 'font-size:12px;'),
+          L,
         ),
       });
       // If this specialist is already on SUKODA and the home owner invited them, link right away
@@ -3599,10 +3637,22 @@ module.exports = function createHaldus(deps) {
         orderId: verifiedOwner ? auth.orderId : null,
         verifiedOwner,
         ...(linkedNow ? { claimedAt: FieldValue.serverTimestamp() } : {}),
-        lang: core.langOf(b.lang),
+        lang: L,
         createdAt: FieldValue.serverTimestamp(),
       });
       res.status(200).json({ sent: true, linked: linkedNow });
+    },
+
+    /** A household's invite link opened on a signed-in desk: the sign-in already proved the e-mail */
+    'POST /api/haldus/invites/claim': async (req, res) => {
+      if (!checkRateLimit(req, res, 'haldus-invite-claim', 20, 600000)) return;
+      const provider = await authenticateProvider(req);
+      if (!provider) return res.status(401).json({ error: 'Unauthorized' });
+      const kutse = str(req.body?.kutse, 40);
+      if (!/^[A-Za-z0-9]{20}$/.test(kutse)) return res.status(200).json({ linked: false });
+      const ref = db.collection('partnerInvites').doc(kutse);
+      const linked = await tieInvitedHome(ref, provider.id, provider, { open: (inv) => core.linkInviteOpen(inv), email: core.normalizeEmail(provider.email) });
+      res.status(200).json({ linked });
     },
 
     'POST /api/haldus/auth/validate': async (req, res) => {
@@ -3760,7 +3810,7 @@ module.exports = function createHaldus(deps) {
         })),
         maintenanceIntervals: core.MAINTENANCE_INTERVALS,
         billing: billingInfo,
-        // Colleague invite: one free Standard month for both once the colleague adds a first client
+        // Colleague invite: one free Pro month for both once the colleague adds a first client
         colleagueUrl: provider.inviteCode ? `${HALDUS_URL}?alusta&kolleeg=${encodeURIComponent(provider.inviteCode)}` : null,
         colleagues: colleagueSnap.docs.map((d) => ({ name: d.data().businessName || d.data().name || '', rewarded: !!d.data().referralRewardedAt })),
         serverTime: new Date().toISOString(),
@@ -5385,6 +5435,9 @@ module.exports = function createHaldus(deps) {
         console.error('handover mail failed', orderId, e);
         return res.status(502).json({ error: 'mail' });
       }
+      // An unused invite of the old owner must not tie a person into the new owner's home: gone before the home changes hands
+      const openInvites = await db.collection('partnerInvites').where('orderId', '==', orderId).get();
+      await Promise.all(openInvites.docs.filter((d) => !d.data().claimedAt).map((d) => d.ref.delete()));
       const ref = db.collection('orders').doc(orderId);
       await ref.update({
         customer: sale.customer,

@@ -419,3 +419,39 @@ test('a role dot and the label on the home photo use the palette', () => {
   assert.ok(!/class="eyebrow [^"]*text-paper/.test(page) && page.includes('<p class="eyebrow is-light" x-text="brand?.project"></p>'));
   assert.match(css, /\.eyebrow\.is-light \{ color: var\(--color-paper\); \}/);
 });
+
+test('the invite to a household\'s own person: owner only, one link kept on screen, never the browser\'s own words', async () => {
+  const catalogue = [{ id: 'small-repairs', category: 'handyman' }, { id: 'pet-sitting', category: 'pets' }, { id: 'flowers', category: 'flowers' }];
+  const categories = [{ id: 'handyman', orderable: false }, { id: 'pets', orderable: false }, { id: 'cleaning', orderable: true }, { id: 'flowers', orderable: false }];
+  const base = { token: 't', lang: 'ru', extras: { catalogue, categories }, viewer: { primary: true } };
+  const vm = app({ ...base, telliOpen: 'fix' });
+  assert.deepEqual(vm.invitableRoles.map((c) => c.id), ['handyman', 'pets'], 'only work nobody holds, and no flowers');
+  assert.equal(vm.telliInvitable, true);
+  assert.equal(app({ ...base, telliOpen: 'fix', viewer: { primary: false } }).telliInvitable, false, 'a member keeps „Soovin“');
+  // The browser refuses the share sheet after the wait: the link stays on screen, no error shown
+  const nav = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  const env = { document: globalThis.document, raf: globalThis.requestAnimationFrame };
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { share: async () => { throw new Error('The request is not allowed by the user agent'); } } });
+  try {
+    await withFetch(reply(200, { url: 'https://sukoda.ee/haldus?alusta&kutse=abc&role=handyman&lang=ru' }), async (calls) => {
+      await vm.sendHomeInvite('handyman');
+      await vm.sendHomeInvite('handyman');
+      assert.deepEqual(calls, [['/api/haldus/invite-partner', { role: 'handyman', lang: 'ru' }]], 'a second press reuses the link');
+    });
+    assert.deepEqual([vm.inviteUrls[vm.inviteRole], vm.inviteError, vm.inviteBusy], ['https://sukoda.ee/haldus?alusta&kutse=abc&role=handyman&lang=ru', '', '']);
+    // A refusal from the server reads in the reader's language; a lost connection is netFail
+    const other = app({ ...base });
+    await withFetch(reply(403, { error: { et: 'Kutset saab saata kodu omanik.', en: 'x', ru: 'Приглашение может отправить владелец дома.' } }), () => other.sendHomeInvite('pets'));
+    assert.equal(other.inviteError, 'Приглашение может отправить владелец дома.');
+    await withFetch(new TypeError('Failed to fetch'), () => other.sendHomeInvite('pets'));
+    assert.equal(other.inviteError, dict.netFail.ru);
+    // Another pane: the old link and its note leave the screen (setTelliOpen clears the same fields)
+    globalThis.requestAnimationFrame = (f) => f();
+    globalThis.document = { getElementById: () => null };
+    vm.openMine('people');
+    assert.deepEqual([vm.inviteRole, vm.inviteError], ['', '']);
+  } finally {
+    if (nav) Object.defineProperty(globalThis, 'navigator', nav); else delete globalThis.navigator;
+    globalThis.document = env.document; globalThis.requestAnimationFrame = env.raf;
+  }
+});

@@ -23,7 +23,7 @@
     <meta property="og:url" content="https://sukoda.ee">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="description" content="Ajad, meeldetuletused ja kuu kokkuvõte tekivad ise. Klient teab alati, millal sa tuled. Kolm esimest kodu on tasuta.">
+    <meta name="description" content="Ajad, meeldetuletused ja kuu kokkuvõte tekivad ise. Klient teab alati, millal sa tuled. Viis esimest kodu on tasuta.">
     <meta property="og:locale" content="et_EE">
     <meta property="og:site_name" content="SUKODA">
     
@@ -107,7 +107,7 @@
                         <a class="w-btn" href="/haldus?alusta" x-text="t('openDesk')">Ava tasuta töölaud</a>
                         <a class="w-btn-2" href="/lunasta" x-text="t('haveInvite')">Mul on kutse</a>
                     </div>
-                    <p class="w-small" x-text="t('threeFree')">Kolm esimest kodu on tasuta.</p>
+                    <p class="w-small" x-text="t('fiveFree')">Viis esimest kodu on tasuta.</p>
                 </div>
                 <div class="w-hero-art">
                     <div class="w-note" aria-hidden="true">
@@ -235,20 +235,14 @@
                     <div class="w-plan is-main">
                         <p class="eyebrow" x-text="t('planFree')">Tasuta</p>
                         <p class="w-price">0 €</p>
-                        <p class="w-plan-homes" x-text="t('planFreeHomes')">Kuni 3 kodu</p>
+                        <p class="w-plan-homes" x-text="t('planFreeHomes')">Kuni 5 kodu</p>
                         <a class="w-btn is-wide" href="/haldus?alusta" x-text="t('openDesk')">Ava tasuta töölaud</a>
                     </div>
                     <div class="w-plan">
-                        <p class="eyebrow" x-text="t('planStandard')">Standard</p>
-                        <p class="w-price">19 € <small x-text="t('perMonth')">kuus</small></p>
-                        <p class="w-plan-homes" x-text="t('planStandardHomes')">Kuni 20 kodu</p>
-                        <a class="w-btn-2 is-wide" href="/haldus?alusta&amp;pakett=pro" x-text="t('pickStandard')">Vali Standard</a>
-                    </div>
-                    <div class="w-plan">
-                        <p class="eyebrow" x-text="t('planStudio')">Stuudio</p>
-                        <p class="w-price">39 € <small x-text="t('perMonth')">kuus</small></p>
-                        <p class="w-plan-homes" x-text="t('planStudioHomes')">Piiramatult kodusid</p>
-                        <a class="w-btn-2 is-wide" href="/haldus?alusta&amp;pakett=studio" x-text="t('pickStudio')">Vali Stuudio</a>
+                        <p class="eyebrow" x-text="t('planPro')">Pro</p>
+                        <p class="w-price">9 € <small x-text="t('perMonth')">kuus</small></p>
+                        <p class="w-plan-homes" x-text="t('planProHomes')">Piiramatult kodusid</p>
+                        <a class="w-btn-2 is-wide" href="/haldus?alusta&amp;pakett=pro" x-text="t('pickPro')">Vali Pro</a>
                     </div>
                 </div>
             </section>
@@ -257,7 +251,7 @@
 
     <section id="alusta" class="w-band">
         <div class="w-wrap">
-            <h2 class="w-h2-xl" x-text="t('threeFree')">Kolm esimest kodu on tasuta.</h2>
+            <h2 class="w-h2-xl" x-text="t('fiveFree')">Viis esimest kodu on tasuta.</h2>
             <a class="w-btn" href="/haldus?alusta" x-text="t('openDesk')">Ava tasuta töölaud</a>
         </div>
     </section>
@@ -381,7 +375,7 @@
                     ru: 'Расписание, напоминания и итог месяца формируются сами. Клиент всегда знает, когда вы придёте, а ваши вечера свободны.',
                 },
                 openDesk: { et: 'Ava tasuta töölaud', en: 'Open a free desk', ru: 'Открыть бесплатный рабочий стол' },
-                threeFree: { et: 'Kolm esimest kodu on tasuta.', en: 'The first three homes are free.', ru: 'Первые три дома бесплатно.' },
+                fiveFree: { et: 'Viis esimest kodu on tasuta.', en: 'The first five homes are free.', ru: 'Первые пять домов бесплатно.' },
                 noteFrom: { et: 'Anna kirjutas', en: 'Anna wrote', ru: 'Анна написала' },
                 noteText: { et: 'Aitäh, Kristi. Kodu on nagu uus.', en: 'Thank you, Kristi. The home feels like new.', ru: 'Спасибо, Кристи. Дом как новый.' },
 
@@ -512,14 +506,11 @@
                     ru: 'Весь заработок остаётся вам. Вы платите только за рабочий стол.',
                 },
                 planFree: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно' },
-                planFreeHomes: { et: 'Kuni 3 kodu', en: 'Up to 3 homes', ru: 'До 3 домов' },
-                planStandard: { et: 'Standard', en: 'Standard', ru: 'Стандарт' },
-                planStandardHomes: { et: 'Kuni 20 kodu', en: 'Up to 20 homes', ru: 'До 20 домов' },
-                planStudio: { et: 'Stuudio', en: 'Studio', ru: 'Студия' },
-                planStudioHomes: { et: 'Piiramatult kodusid', en: 'Unlimited homes', ru: 'Без ограничения числа домов' },
+                planFreeHomes: { et: 'Kuni 5 kodu', en: 'Up to 5 homes', ru: 'До 5 домов' },
+                planPro: { et: 'Pro', en: 'Pro', ru: 'Pro' },
+                planProHomes: { et: 'Piiramatult kodusid', en: 'Unlimited homes', ru: 'Без ограничения числа домов' },
                 perMonth: { et: 'kuus', en: 'a month', ru: 'в месяц' },
-                pickStandard: { et: 'Vali Standard', en: 'Choose Standard', ru: 'Выбрать Стандарт' },
-                pickStudio: { et: 'Vali Stuudio', en: 'Choose Studio', ru: 'Выбрать Студию' },
+                pickPro: { et: 'Vali Pro', en: 'Choose Pro', ru: 'Выбрать Pro' },
             },
             t(key, vars) {
                 const row = this.T[key] || {};

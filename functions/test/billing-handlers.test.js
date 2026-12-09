@@ -1,6 +1,7 @@
 /**
  * The provider plan handlers and Stripe callbacks of functions/haldus.js, run as they are against an in-memory
- * Firestore and a fake Stripe: one paid plan per provider, a switch only on a confirmed request.
+ * Firestore and a fake Stripe: one paid plan per provider, a switch only on a confirmed request. Also the household's
+ * invite link, which ties a home to a desk only after that desk has signed in.
  * Nothing here talks to the network.
  */
 const test = require('node:test');
@@ -35,9 +36,10 @@ function makeDb(seed) {
     const m = cols[name];
     const docRef = (id) => ({
       id,
-      async get() { return { exists: m.has(id), id, data: () => m.get(id) }; },
+      async get() { return { exists: m.has(id), id, ref: docRef(id), data: () => m.get(id) }; },
       async update(patch) { m.set(id, { ...m.get(id), ...patch }); },
       async set(v) { m.set(id, v); },
+      async delete() { m.delete(id); },
     });
     const query = (preds) => ({
       where(f, op, v) { return query([...preds, [f, v]]); },
@@ -47,9 +49,13 @@ function makeDb(seed) {
         return { empty: !docs.length, docs };
       },
     });
-    return { doc: docRef, where: (f, op, v) => query([[f, v]]) };
+    const add = async (v) => { const id = crypto.randomBytes(15).toString('base64').replace(/[^A-Za-z0-9]/g, 'a').slice(0, 20); m.set(id, v); return docRef(id); };
+    return { doc: docRef, where: (f, op, v) => query([[f, v]]), add };
   };
-  return { collection: col, _cols: cols };
+  // A transaction reads and writes straight through: one request at a time, so nothing interleaves here
+  const runTransaction = async (fn) => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v) => ref.set(v) });
+  const batch = () => { const ops = []; return { delete(ref) { ops.push(() => ref.delete()); }, async commit() { for (const op of ops) await op(); } }; };
+  return { collection: col, runTransaction, batch, _cols: cols };
 }
 
 function makeStripe(log) {
@@ -84,22 +90,23 @@ function makeStripe(log) {
 const onReq = { https: { onRequest: (f) => f }, pubsub: { schedule: () => ({ timeZone: () => ({ onRun: (f) => f }) }) }, firestore: { document: () => ({ onCreate: (f) => f, onWrite: (f) => f, onUpdate: (f) => f }) } };
 const functions = { runWith: () => ({ region: () => onReq }) };
 
-function boot(provider) {
+function boot(provider, { client = null, orders = {} } = {}) {
   const log = [];
   const db = makeDb({ p1: { email: 'mari@example.com', name: 'Mari', sessionTokenHash: sha256(TOKEN), ...provider } });
+  db._cols.orders = new Map(Object.entries(orders));
   const stripe = makeStripe(log);
   const haldus = createHaldus({
     functions, admin: {}, db, cors: (req, res, next) => next(), SECRETS: [], checkRateLimit: () => true,
-    authenticateAdmin: async () => null, authenticateClient: async () => null,
+    authenticateAdmin: async () => null, authenticateClient: async () => client,
     sendEmail: async (m) => { log.push('mail: ' + m.subject); }, sendClientMagicLink: async () => {},
     getStripe: () => stripe, formatDate: () => '', formatTime: () => '', tallinnLocalDateTimeToISOString: () => '', tallinnParts: () => ({}),
     escapeHtml: (s) => String(s), calService: {}, NOTIFICATION_EMAIL: 'x@example.com',
   });
-  async function call(pathname, body, headers = {}) {
+  async function call(pathname, body, headers = {}, fn = 'haldusApi') {
     const out = {};
     const res = { headersSent: false, status(c) { out.status = c; return this; }, json(b) { out.body = b; this.headersSent = true; return this; } };
     await new Promise((resolve) => {
-      const r = haldus.functions.haldusApi({ method: 'POST', path: pathname, body, headers: { authorization: 'Bearer ' + TOKEN, ...headers } }, res);
+      const r = haldus.functions[fn]({ method: 'POST', path: pathname, body, headers: { authorization: 'Bearer ' + TOKEN, ...headers } }, res);
       // the router resolves inside cors(); poll for the answer
       const t = setInterval(() => { if (res.headersSent) { clearInterval(t); resolve(r); } }, 2);
     });
@@ -110,24 +117,28 @@ function boot(provider) {
 }
 
 const newSub = (stripe, id, lookup, status = 'active') => {
-  const s = { id, status, cancel_at_period_end: false, current_period_end: 1800000000, metadata: { kind: 'provider_plan', providerId: 'p1', plan: lookup.includes('studio') ? 'studio' : 'pro' }, items: { data: [{ id: 'si_' + id, price: { id: 'price_' + lookup, lookup_key: lookup } }] } };
+  const s = { id, status, cancel_at_period_end: false, current_period_end: 1800000000, metadata: { kind: 'provider_plan', providerId: 'p1', plan: lookup === otherKey ? 'team' : 'pro' }, items: { data: [{ id: 'si_' + id, price: { id: 'price_' + lookup, lookup_key: lookup } }] } };
   stripe._subs.set(id, s);
   return s;
 };
 
 const core = require('../lib/haldus-core.js');
-const studioKey = core.PROVIDER_PLANS.studio.lookupKey;
 const proKey = core.PROVIDER_PLANS.pro.lookupKey;
+// One paid plan is sold (Marko 9.12.2026). A paid plan that is not Pro stands for a row Stripe set some other way
+const otherKey = 'sukoda_provider_team_monthly';
+const oldProKey = 'sukoda_provider_pro_monthly';
 const checkout = (b, body) => b.call('/api/haldus/billing/checkout', body);
 const count = (b, word) => b.log.filter((l) => l.startsWith(word)).length;
 
-test('a second press opens the same payment page; another plan closes the first page before opening its own', async () => {
+test('a second press opens the same payment page; a page opened with other terms is closed before a new one opens', async () => {
   const b = boot({ stripeCustomerId: 'cus_1', plan: 'free' });
   const first = await checkout(b, { plan: 'pro' });
   const again = await checkout(b, { plan: 'pro' });
   assert.equal(again.body.url, first.body.url);
   assert.equal(count(b, 'sessions.create'), 1);
-  const other = await checkout(b, { plan: 'studio' });
+  // One paid plan since 10.12.2026: a page from before a price change is the "other" page now
+  b.stripe.checkout.sessions._all[0].metadata.terms = 'old';
+  const other = await checkout(b, { plan: 'pro' });
   assert.notEqual(other.body.url, first.body.url);
   assert.deepEqual(b.stripe.checkout.sessions._all.map((c) => c.status), ['expired', 'open']);
 });
@@ -136,7 +147,8 @@ test('a page that cannot be closed may be the one being paid, so no second page 
   const b = boot({ stripeCustomerId: 'cus_1', plan: 'free' });
   await checkout(b, { plan: 'pro' });
   b.stripe.checkout.sessions._failExpire = true;
-  const r = await checkout(b, { plan: 'studio' });
+  b.stripe.checkout.sessions._all[0].metadata.terms = 'old';
+  const r = await checkout(b, { plan: 'pro' });
   assert.equal(r.status, 409);
   assert.deepEqual(Object.keys(r.body.error), ['et', 'en', 'ru']);
   assert.equal(count(b, 'sessions.create'), 1);
@@ -144,12 +156,12 @@ test('a page that cannot be closed may be the one being paid, so no second page 
 
 test('a plan already paid at Stripe is taken over before the webhook lands: no second payment page, no second subscription', async () => {
   const b = boot({ stripeCustomerId: 'cus_1', plan: 'free' });
-  await checkout(b, { plan: 'studio' });
-  newSub(b.stripe, 'sub_A', studioKey);
+  await checkout(b, { plan: 'pro' });
+  newSub(b.stripe, 'sub_A', proKey);
   b.stripe.checkout.sessions._all[0].status = 'complete';
-  const r = await checkout(b, { plan: 'studio' });
-  assert.deepEqual(r.body, { success: true, active: true, plan: 'studio' });
-  assert.deepEqual(b.row(), { plan: 'studio', planSubscriptionId: 'sub_A', planStatus: 'active' });
+  const r = await checkout(b, { plan: 'pro' });
+  assert.deepEqual(r.body, { success: true, active: true, plan: 'pro' });
+  assert.deepEqual(b.row(), { plan: 'pro', planSubscriptionId: 'sub_A', planStatus: 'active' });
   assert.equal(count(b, 'sessions.create'), 1);
   // Past due is taken over too, but the desk is not told the payment went through
   const late = boot({ stripeCustomerId: 'cus_1', plan: 'free' });
@@ -158,19 +170,19 @@ test('a plan already paid at Stripe is taken over before the webhook lands: no s
 });
 
 test('a paid plan is switched only on a confirmed request, and nothing is written at Stripe before the yes', async () => {
-  const b = boot({ stripeCustomerId: 'cus_1', plan: 'studio', planSubscriptionId: 'sub_A', planStatus: 'active' });
-  newSub(b.stripe, 'sub_A', studioKey);
+  const b = boot({ stripeCustomerId: 'cus_1', plan: 'team', planSubscriptionId: 'sub_A', planStatus: 'active' });
+  newSub(b.stripe, 'sub_A', otherKey);
   for (const body of [{ plan: 'pro' }, { plan: 'pro', confirm: 'true' }]) {
     const r = await checkout(b, body);
     assert.deepEqual([r.status, r.body.code], [409, 'CONFIRM_SWITCH']);
   }
   assert.equal(count(b, 'subscriptions.update'), 0);
-  assert.equal(b.row().plan, 'studio');
+  assert.equal(b.row().plan, 'team');
   const yes = await checkout(b, { plan: 'pro', confirm: true });
   assert.deepEqual([yes.body.switched, b.row().plan, count(b, 'subscriptions.update')], [true, 'pro', 1]);
   // Taken over and then another paid plan asked without a yes: the same question
   const stale = boot({ stripeCustomerId: 'cus_1', plan: 'free' });
-  newSub(stale.stripe, 'sub_A', studioKey);
+  newSub(stale.stripe, 'sub_A', otherKey);
   assert.equal((await checkout(stale, { plan: 'pro' })).body.code, 'CONFIRM_SWITCH');
 });
 
@@ -178,12 +190,12 @@ test('only the subscription the provider is on moves the plan; a second live one
   const b = boot({ stripeCustomerId: 'cus_1', plan: 'pro', planSubscriptionId: 'sub_A', planStatus: 'active' });
   newSub(b.stripe, 'sub_A', proKey);
   await b.haldus.billing.onSubscriptionUpdate({ id: 'sub_OLD', status: 'canceled', metadata: { providerId: 'p1' } });
-  await b.haldus.billing.onSubscriptionUpdate({ ...newSub(b.stripe, 'sub_B', studioKey), status: 'active' });
+  await b.haldus.billing.onSubscriptionUpdate({ ...newSub(b.stripe, 'sub_B', otherKey), status: 'active' });
   assert.deepEqual(b.row(), { plan: 'pro', planSubscriptionId: 'sub_A', planStatus: 'active' }, 'news about another subscription changes nothing');
   // The followed one ends while sub_B still bills: the row follows sub_B, no „plan ended“ mail
   b.stripe._subs.get('sub_A').status = 'canceled';
   await b.haldus.billing.onSubscriptionUpdate(b.stripe._subs.get('sub_A'));
-  assert.deepEqual(b.row(), { plan: 'studio', planSubscriptionId: 'sub_B', planStatus: 'active' });
+  assert.deepEqual(b.row(), { plan: 'team', planSubscriptionId: 'sub_B', planStatus: 'active' });
   assert.equal(count(b, 'mail:'), 0);
   // The last one ends: Free, and the mail goes out
   b.stripe._subs.get('sub_B').status = 'canceled';
@@ -191,7 +203,7 @@ test('only the subscription the provider is on moves the plan; a second live one
   assert.deepEqual([b.row().plan, b.row().planSubscriptionId, count(b, 'mail:')], ['free', null, 1]);
   // A row that waits on an unfinished subscription is not handed a foreign ended one
   const waiting = boot({ stripeCustomerId: 'cus_1', plan: 'free', planSubscriptionId: 'sub_X', planStatus: 'incomplete' });
-  await waiting.haldus.billing.onSubscriptionUpdate({ id: 'sub_Y', status: 'canceled', metadata: { providerId: 'p1', plan: 'studio' } });
+  await waiting.haldus.billing.onSubscriptionUpdate({ id: 'sub_Y', status: 'canceled', metadata: { providerId: 'p1', plan: 'team' } });
   assert.equal(waiting.row().planSubscriptionId, 'sub_X');
 });
 
@@ -201,4 +213,94 @@ test('the plan errors read in three languages', async () => {
     assert.equal(r.status, 400);
     assert.deepEqual(Object.keys(r.body.error), ['et', 'en', 'ru']);
   }
+});
+
+test('a desk on the old 19 € Pro price still reads as Pro and moves to the 9 € price without a question', async () => {
+  const b = boot({ stripeCustomerId: 'cus_1', plan: 'free' });
+  newSub(b.stripe, 'sub_A', oldProKey);
+  const r = await checkout(b, { plan: 'pro' });
+  assert.deepEqual([r.status, b.row().plan], [200, 'pro']);
+  const again = await checkout(b, { plan: 'pro' });
+  assert.equal(again.body.switched, true);
+  assert.equal(b.stripe._subs.get('sub_A').items.data[0].price.lookup_key, proKey);
+  assert.equal(count(b, 'sessions.create'), 0);
+});
+
+// ── The household's invite link ──
+const home = () => ({ status: 'paid', customer: { email: 'kati@example.com', name: 'Kati' } });
+const owner = (order) => ({ orderId: 'o1', order, viewer: { primary: true, email: 'kati@example.com' } });
+const invites = (b) => [...(b.db._cols.partnerInvites || new Map()).entries()];
+
+test('the home\'s owner gets one link per role in their language; nobody else gets one, and no mail goes out', async () => {
+  const order = home();
+  const b = boot({ status: 'disabled' }, { client: owner(order), orders: { o1: order } });
+  const first = await b.call('/api/haldus/invite-partner', { role: 'pets', lang: 'ru' });
+  assert.match(first.body.url, /\?alusta&kutse=[A-Za-z0-9]{20}&role=pets&lang=ru$/);
+  const again = await b.call('/api/haldus/invite-partner', { role: 'pets', lang: 'ru' });
+  assert.equal(again.body.url, first.body.url, 'pressing again shares the same link');
+  assert.equal(invites(b).length, 1);
+  const [, inv] = invites(b)[0];
+  assert.deepEqual([inv.via, inv.orderId, inv.partnerEmail, inv.role], ['link', 'o1', '', 'pets']);
+  assert.equal(count(b, 'mail:'), 0);
+  // A member of the household is not the owner: a sentence in three languages, no link
+  const member = boot({ status: 'disabled' }, { client: { orderId: 'o1', order, viewer: { primary: false, email: 'jaan@example.com' } } });
+  const no = await member.call('/api/haldus/invite-partner', { role: 'pets' });
+  assert.equal(no.status, 403);
+  assert.deepEqual(Object.keys(no.body.error), ['et', 'en', 'ru']);
+  assert.equal(invites(member).length, 0);
+});
+
+test('a signed-in desk takes the link once; a typed e-mail at signup takes nothing', async () => {
+  const order = home();
+  const b = boot({}, { client: owner(order), orders: { o1: order } });
+  const url = (await b.call('/api/haldus/invite-partner', { role: 'cleaning', lang: 'et' })).body.url;
+  const kutse = url.match(/kutse=([A-Za-z0-9]{20})/)[1];
+  // Signup only carries the code on to the sign-in link
+  const signup = await b.call('/api/haldus/signup', { email: 'vale@example.com', name: 'Vale', kutse, services: ['cleaning'] });
+  assert.equal(signup.status, 200, JSON.stringify(signup.body));
+  assert.equal(b.db._cols.partnerInvites.get(kutse).partnerEmail, '', 'a typed e-mail does not take the invite');
+  // Mari signs in on her desk and opens the link
+  const r = await b.call('/api/haldus/invites/claim', { kutse });
+  assert.deepEqual(r.body, { linked: true });
+  assert.deepEqual([order.providerId, order.providerName], [undefined, undefined], 'the seed object is not the stored row');
+  const row = b.db._cols.orders.get('o1');
+  assert.deepEqual([row.providerId, row.providerName], ['p1', 'Mari']);
+  assert.equal(b.db._cols.partnerInvites.get(kutse).partnerEmail, 'mari@example.com');
+  // A taken link ties nothing more, even once the home has nobody in that role again
+  b.db._cols.orders.set('o1', { ...row, providerId: '' });
+  assert.deepEqual((await b.call('/api/haldus/invites/claim', { kutse })).body, { linked: false });
+  assert.equal(b.db._cols.orders.get('o1').providerId, '');
+});
+
+test('an invite link older than 30 days, already taken or not a link ties nothing', async () => {
+  const now = new Date('2026-12-09T10:00:00Z');
+  const at = (days) => ({ toMillis: () => now.getTime() - days * 86400000 });
+  const inv = { via: 'link', verifiedOwner: true, orderId: 'o1', partnerEmail: '', createdAt: at(10) };
+  assert.equal(core.linkInviteOpen(inv, now), true);
+  assert.equal(core.linkInviteOpen({ ...inv, createdAt: at(31) }, now), false);
+  assert.equal(core.linkInviteOpen({ ...inv, claimedAt: at(1) }, now), false);
+  assert.equal(core.linkInviteOpen({ ...inv, partnerEmail: 'x@example.com' }, now), false);
+  assert.equal(core.linkInviteOpen({ ...inv, via: 'email' }, now), false);
+  assert.equal(core.linkInviteOpen({ ...inv, createdAt: null }, now), false);
+});
+
+test('the invite mail goes out in the inviter\'s language', async () => {
+  for (const [lang, word] of [['ru', 'приглашает'], ['en', 'invites you'], ['et', 'kutsub sind']]) {
+    const b = boot({});
+    const r = await b.call('/api/haldus/invite-partner', { partnerEmail: 'tiina@example.com', email: 'kati@example.com', name: 'Kati', lang });
+    assert.equal(r.status, 200, lang);
+    assert.match(b.log.find((l) => l.startsWith('mail:')), new RegExp(word), lang);
+  }
+});
+
+test('a home handed over to a new owner drops the old owner\'s unused links', async () => {
+  const order = home();
+  const b = boot({}, { client: owner(order), orders: { o1: order } });
+  const url = (await b.call('/api/haldus/invite-partner', { role: 'pets', lang: 'et' })).body.url;
+  const kutse = url.match(/kutse=([A-Za-z0-9]{20})/)[1];
+  const r = await b.call('/api/me/handover', { confirm: true, name: 'Uus Omanik', email: 'uus@example.com' }, {}, 'portalExtrasApi');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(b.db._cols.partnerInvites.has(kutse), false);
+  assert.deepEqual((await b.call('/api/haldus/invites/claim', { kutse })).body, { linked: false });
+  assert.equal(b.db._cols.orders.get('o1').petcareId, undefined);
 });
