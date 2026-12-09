@@ -24,7 +24,7 @@ Päris andmebaas (30.11.2026): 3 koduhoidja hallatavat kodu (`source: manual`, `
 | admin-lehe visiidinupud (`adminBookVisit`, `cancelVisit`, `rescheduleVisit`, `adminCancelBooking`, `cancelOrder`, `markVisitComplete`, `adminLogVisit`, `getAdminSlots`, `getAdminFollowups`) | `admin.html` | töötavad, saadavad vana kirja |
 | cal.com (`calWebhook`, `getPublicSlots`, `clientReschedule`, `calService` kutsed `haldus.js`-is ja `pauseSubscription`-is) | visiit, millel on `calBookingUid`; `minu.html` näitab vana ajamuutmist ainult siis, kui `booking.hasCal` või demokonto | päris kodudes ei käivitu |
 
-Jääb alles, sest on kasutusel: `stripeWebhook` ja `processStripeWebhookEvent` (`provider_plan`, `home_service`), `sendVisitReminders` (uus haru), `calendarEvent`, `estateInquiry`, `waitlist`, `sendMagicLink`, `validatePortalToken`, `getClientProfile`, `updateHomeProfile`, `pauseSubscription`, `resumeSubscription`, `logoutAllDevices`, `generatePhysicalGiftCards`, `getAdminOrders`, `getAdminBookings`, `getOrderBookings`, `updateOrderFlag` ja kõik `haldus.functions.*`.
+Jääb alles, sest on kasutusel: `stripeWebhook` ja `processStripeWebhookEvent` (`provider_plan`, `home_service`), `sendVisitReminders` (uus haru), `calendarEvent`, `waitlist`, `sendMagicLink`, `validatePortalToken`, `getClientProfile`, `updateHomeProfile`, `pauseSubscription`, `resumeSubscription`, `logoutAllDevices`, `generatePhysicalGiftCards`, `getAdminOrders`, `getAdminBookings`, `getOrderBookings`, `updateOrderFlag` ja kõik `haldus.functions.*`.
 
 ## Lõigud
 

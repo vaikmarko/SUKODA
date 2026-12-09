@@ -8,15 +8,6 @@ const waitlistSchema = z.object({
   lang: z.enum(['et', 'en']).optional().default('et'),
 });
 
-const estateInquirySchema = z.object({
-  name: z.string().min(1).max(200),
-  email: z.string().email().max(320),
-  phone: z.string().max(30).optional().default(''),
-  additionalInfo: z.string().max(2000).optional().default(''),
-  selectedRhythm: z.string().max(50).optional().default(''),
-  lang: z.enum(['et', 'en']).optional().default('et'),
-});
-
 function validate(schema, data) {
   const result = schema.safeParse(data);
   if (!result.success) {
@@ -28,6 +19,5 @@ function validate(schema, data) {
 
 module.exports = {
   waitlistSchema,
-  estateInquirySchema,
   validate,
 };

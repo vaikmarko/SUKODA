@@ -11,7 +11,7 @@ const {
   authenticateAdmin, checkRateLimit,
 } = require('./lib/config');
 const calService = require('./cal-service');
-const { waitlistSchema, estateInquirySchema, validate } = require('./lib/schemas');
+const { waitlistSchema, validate } = require('./lib/schemas');
 const haldusCore = require('./lib/haldus-core');
 const emailUi = require('./lib/email-ui');
 // Provider portal module — initialised at the bottom of this file once shared helpers exist
@@ -815,86 +815,6 @@ exports.calendarEvent = functions
       res.set('Content-Type', 'text/calendar; charset=utf-8; method=PUBLISH');
       res.set('Content-Disposition', 'attachment; filename="sukoda-visit.ics"');
       return res.status(200).send(icsContent);
-    });
-  });
-
-// ============================================================
-
-/**
- * Estate inquiry — bespoke 5+ room / house requests
- * Body: { name, email, phone?, additionalInfo?, selectedRhythm, lang }
- */
-exports.estateInquiry = functions
-  .runWith({ secrets: SECRETS }).region('europe-west1')
-  .https.onRequest((req, res) => {
-    cors(req, res, async () => {
-      if (!checkRateLimit(req, res, 'estateInquiry', 5, 60000)) return;
-      if (req.method !== 'POST') {
-        return res.status(405).json({ error: 'Method not allowed' });
-      }
-
-      const eiv = validate(estateInquirySchema, req.body);
-      if (!eiv.ok) {
-        return res.status(400).json({ error: eiv.error });
-      }
-      const { name, email, phone, additionalInfo, selectedRhythm, lang } = eiv.data;
-
-      try {
-        await db.collection('estate_inquiries').add({
-          name,
-          email,
-          phone: phone || null,
-          additionalInfo: additionalInfo || null,
-          selectedRhythm: selectedRhythm || null,
-          lang: lang || 'et',
-          status: 'new',
-          createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-
-        await sendEmail({
-          to: NOTIFICATION_EMAIL,
-          subject: `SUKODA | Rätseplahendus — ${name}`,
-          html: `
-            <div style="font-family: Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; max-width: 500px; padding: 20px;">
-              <h2 style="color: #141312; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-weight: 400; border-bottom: 1px solid #D1C9BF; padding-bottom: 10px;">Uus rätseplahenduse päring</h2>
-              <table style="width: 100%; margin: 16px 0;">
-                <tr><td style="padding: 6px 0; color: #5F5A54;">Nimi:</td><td style="padding: 6px 0;"><strong>${escapeHtml(name)}</strong></td></tr>
-                <tr><td style="padding: 6px 0; color: #5F5A54;">E-post:</td><td style="padding: 6px 0;"><strong>${escapeHtml(email)}</strong></td></tr>
-                ${phone ? `<tr><td style="padding: 6px 0; color: #5F5A54;">Telefon:</td><td style="padding: 6px 0;">${escapeHtml(phone)}</td></tr>` : ''}
-                ${selectedRhythm ? `<tr><td style="padding: 6px 0; color: #5F5A54;">Rütm:</td><td style="padding: 6px 0;">${escapeHtml(selectedRhythm)}</td></tr>` : ''}
-                ${additionalInfo ? `<tr><td style="padding: 6px 0; color: #5F5A54;">Lisainfo:</td><td style="padding: 6px 0;">${escapeHtml(additionalInfo)}</td></tr>` : ''}
-              </table>
-              <p style="color: #5F5A54; font-size: 13px; font-style: italic;">Palun vasta 24 tunni jooksul.</p>
-            </div>
-          `,
-        });
-
-        await sendEmail({
-          to: email,
-          subject: lang === 'en' ? 'SUKODA | Your inquiry has been received' : 'SUKODA | Sinu päring on vastu võetud',
-          html: `
-            <div style="font-family: Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; max-width: 500px; padding: 20px;">
-              <h2 style="color: #141312; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-weight: 400; border-bottom: 1px solid #D1C9BF; padding-bottom: 10px;">
-                ${lang === 'en' ? 'Thank you for your inquiry' : 'Täname päringu eest'}
-              </h2>
-              <p style="color: #5F5A54; line-height: 1.6;">
-                ${lang === 'en'
-                  ? `Dear ${escapeHtml(name)}, we have received your bespoke home care inquiry. A member of our team will be in touch within 24 hours to discuss your needs.`
-                  : `${escapeHtml(name)}, oleme sinu rätseplahenduse päringu kätte saanud. Võtame sinuga ühendust 24 tunni jooksul, et arutada sinu soove.`
-                }
-              </p>
-              <p style="color: #5F5A54; font-size: 13px; margin-top: 20px;">SUKODA — tere@sukoda.ee</p>
-            </div>
-          `,
-        });
-
-        console.log('Estate inquiry saved:', email);
-        res.status(200).json({ success: true });
-
-      } catch (error) {
-        console.error('Estate inquiry error:', error);
-        res.status(500).json({ error: error.message });
-      }
     });
   });
 

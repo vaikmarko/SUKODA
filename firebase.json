@@ -252,13 +252,6 @@
         }
       },
       {
-        "source": "/api/estate-inquiry",
-        "function": {
-          "functionId": "estateInquiry",
-          "region": "europe-west1"
-        }
-      },
-      {
         "source": "/api/waitlist",
         "function": {
           "functionId": "waitlist",

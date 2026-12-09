@@ -424,7 +424,7 @@ Täna on eesti keeles 12 kirja ja 3 push-teadet:
   - soovi lõime tekst „Aeg kinnitatud: …“ (1932), mis kirjutatakse lõime, kui koduhoidja aja kinnitab, ja mida pere näeb äpis;
   - sisenemislingi kiri `index.js`-is (1382–1401).
 - `mailLang` (4657) ei kutsu keegi, seda ei tõlgita.
-- Vana päringuvorm `estateInquiry` (`index.js:946`) on küsimus 6.
+- Vana päringuvorm `estateInquiry` on eemaldatud (küsimus 6).
 
 ### Üks paarsuse test (`functions/test/keeled.test.js`)
 
@@ -558,7 +558,7 @@ Ajakulu hinnang: lõik 1 poolteist päeva, lõik 2 kolm päeva, lõik 3 kaks pä
 3. **Esimese keele järjekord.** Soovitus: Eesti ajavööndis kõigepealt eesti keel ja alles siis brauseri keel. Siis näeb Eesti külastaja inglise brauseriga ka edaspidi eestikeelset lehte. Eesti kasutaja näeb välismaal uues seadmes esimesena brauseri keelt. Teine võimalus: brauseri keel enne vööndit, mis muudaks Eestis inglise brauseriga külastaja esimese keele.
 4. **Tekstid.** `/koduomanikule` jagamisploki mustandid (lõik 1.3), koduhoidja 12 kirja en- ja ru-tekstid (lõik 4), neutraalsed kohahoidjad (lõik 5.2) ning sisenemislingi kirja „30 päeva“, kuigi sessioon kehtib 90 päeva (vt ka küsimus 11).
 5. **Garantii lause sissepääsu vihjes.** Soovitus: üks lause kõigile ilma garantiita, sest Arco ja garantii on kehtetud ning nii ei teki riigi järgi haru. Teine võimalus: Eestis jääb tänane lause. Kuni vastuseta jääb lause kõigile nagu täna.
-6. **Vana päringuvorm `/api/estate-inquiry`.** Sellel pole lehte, see on kontsjerži aja jäänus. Soovitus: eemaldada funktsioon `estateInquiry` ja selle ümbersuunamine `firebase.json`-ist. Tootmisest kustutamine on sinu jah-sõna.
+6. **Vana päringuvorm `/api/estate-inquiry`.** Sellel pole lehte, see on kontsjerži aja jäänus. Soovitus: eemaldada funktsioon `estateInquiry` ja selle ümbersuunamine `firebase.json`-ist. Tootmisest kustutamine on sinu jah-sõna. **Tehtud (Marko 9.12.2026):** funktsioon ja ümbersuunamine on eemaldatud.
 7. **TTL-reegel** `providerSessions.expiresAt` peal: soovitus jah, see on üks seadistus konsoolis.
 8. **Hoolduse ja lillede tööd jäävad Tallinna kellaajale,** kuni tuleb USA või Brasiilia. Madridis on see kell 07:00.
 9. **Iga tunni lugemiste hind** (umbes 2 $ päevas 10 000 koduhoidja juures). Soovitus: praegu nii, `scheduleNextRunAt` ja indeks alles siis, kui koduhoidjaid on üle 3 000.
