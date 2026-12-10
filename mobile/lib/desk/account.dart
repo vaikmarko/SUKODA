@@ -1,4 +1,7 @@
+import 'dart:math';
+
 import '../dates.dart';
+import 'calendar.dart';
 import 'today.dart';
 
 // today.dart keeps these private: JavaScript truthiness for the web's `a || b`
@@ -8,10 +11,15 @@ String _str(Object? v) => _truthy(v) ? '$v' : '';
 /// JSON's Number.isInteger: 14 and 14.0 are whole numbers
 int? _whole(Object? v) => v is int ? v : (v is double && v == v.roundToDouble() ? v.toInt() : null);
 
-/// The catalogue rows a cleaner offers when nothing is saved (haldus.html availFormFrom)
+/// The catalogue rows a cleaner offers when nothing is saved (haldus.html availFormFrom), in the order Teenused ja
+/// hinnad lists them (cleanerExtraRows, the same list)
 const defaultOfferedExtras = [
   'windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'linens', 'ironing', 'laundry', 'rugs', 'away-care', 'flowers', 'extra-clean',
 ];
+
+/// A catalogue row's „Hinnas sees“ box (haldus.html:607): the clean is the visit itself and the client picks the flower
+/// amount, so not on those two (the server drops them too, haldus-core.js sanitizeAvailability)
+bool includable(Object? id) => id != 'extra-clean' && id != 'flowers';
 
 /// Minu andmed's chips (haldus.html editableServices): the trade and its word
 const editableServices = [
@@ -52,8 +60,11 @@ class AvailForm {
     ownServices = own is List ? [for (final x in own) if (x is Map) {for (final e in x.entries) '${e.key}': e.value}] : [];
   }
 
-  /// What Services and prices edits (osa 5b): Tööaeg sends these as the last load has them, not as the form opened
+  /// What Tööaeg does not edit: it sends these as the last load has them, not as the form opened
   static const serviceKeys = ['bio', 'openForNewClients', 'offeredExtras', 'extraPrices', 'includedExtras', 'ownServices'];
+
+  /// What Teenused ja hinnad edits (osa 5b): it sends the rest as the last load has them
+  static const priceKeys = ['offeredExtras', 'extraPrices', 'includedExtras', 'ownServices'];
 
   late int leadDays, maxPerDay;
   late List<int> days;
@@ -70,6 +81,30 @@ class AvailForm {
     } else {
       days = [...days, n]..sort();
     }
+  }
+
+  /// toggleOfferedExtra (haldus.html:3429): a row taken off loses its „Hinnas sees“ tick, so it comes back unticked;
+  /// its typed price stays in the form, as on the web. A row added goes last. New lists, so nothing else shares them
+  void toggleExtra(String id) {
+    if (offeredExtras.contains(id)) {
+      offeredExtras = [for (final x in offeredExtras) if (x != id) x];
+      includedExtras = [for (final x in includedExtras) if (x != id) x];
+    } else {
+      offeredExtras = [...offeredExtras, id];
+    }
+  }
+
+  /// The „Hinnas sees“ box of a catalogue row, as the web's x-model on the array: ticked goes last
+  void toggleIncluded(String id) =>
+      includedExtras = includedExtras.contains(id) ? [for (final x in includedExtras) if (x != id) x] : [...includedExtras, id];
+
+  /// addOwnService (haldus.html:3394): an empty row with an id the server takes (own-[a-z0-9]{4,16}, haldus-core.js)
+  Map<String, dynamic> addOwn([Random? random]) {
+    final r = random ?? Random();
+    const abc = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    final row = <String, dynamic>{'id': 'own-${String.fromCharCodes([for (var i = 0; i < 8; i++) abc.codeUnitAt(r.nextInt(abc.length))])}', 'name': '', 'price': ''};
+    ownServices = [...ownServices, row];
+    return row;
   }
 
   /// The form in the web's shape, for the copy test
@@ -147,6 +182,27 @@ class ProfileForm {
 extension Account on DeskView {
   /// Tööaeg as saved, as the web's availForm outside its own view (decision 8)
   AvailForm get savedWork => AvailForm.from(provider?['availability']);
+
+  /// cleanerExtraRows (haldus.html:3425): the cleaner's catalogue rows in the web's order, those this desk's catalogue
+  /// has. Flowers come only to a cleaner in Estonia (haldus.js GET me)
+  List<Map<String, dynamic>> get cleanerExtraRows => [
+        for (final id in defaultOfferedExtras) ...catalogue.where((s) => s['id'] == id).take(1),
+      ];
+
+  /// offeredRows (3390): the rows she offers, Koristus first, the price every home starts from
+  List<Map<String, dynamic>> offeredRows(AvailForm f) {
+    final rows = cleanerExtraRows.where((s) => f.offeredExtras.contains(s['id'])).toList();
+    return [...rows.where((s) => s['id'] == 'extra-clean'), ...rows.where((s) => s['id'] != 'extra-clean')];
+  }
+
+  /// addableRows (3401): the rows she does not offer yet
+  List<Map<String, dynamic>> addableRows(AvailForm f) => cleanerExtraRows.where((s) => !f.offeredExtras.contains(s['id'])).toList();
+
+  /// svcHint (2272): the catalogue's price hint in the desk's language, else the Estonian
+  String svcHint(Map s) {
+    final key = 'priceHint${lang.substring(0, 1).toUpperCase()}${lang.substring(1)}';
+    return _str(_truthy(s[key]) ? s[key] : s['priceHint']);
+  }
 
   List<Map<String, dynamic>> get myAwayPeriods => [
         for (final x in (provider?['awayPeriods'] as List?) ?? const []) if (x is Map<String, dynamic>) x,

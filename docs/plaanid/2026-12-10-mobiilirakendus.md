@@ -34,7 +34,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
-| 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale |
+| 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
@@ -1137,6 +1137,83 @@ Toimingu ajal on tagasi lukus, nupud puhkavad ja vajutatud nupp näitab oma sõn
 - `mobile/lib/dates.dart`;
 - `mobile/assets/texts.json`;
 - testid ja `functions/test/fixtures/desk-account.json`, `functions/test/toolaud-kopia.test.js`.
+
+### Osa 5b: Teenused ja hinnad
+
+Selle pärast ei pea puhastuse koduhoidja enam brauserit avama, et valida, milliseid lisateenuseid tema kodud saavad tellida, panna neile hinnad, märkida „Hinnas sees“ või lisada oma teenus.
+
+**Konto rida (5b):** „Teenused ja hinnad“ on ainult puhastuse koduhoidjal (`isCleaningProvider`), esimeses plokis enne „Tööaeg“ (`haldus.html:672`), kõrval ainult nool.
+
+**Loogika (5b)** on failis `desk/account.dart`, veebi koopiad:
+- `cleanerExtraRows` (`3425`): kataloogi read veebi järjekorras, ainult need, mis `GET /me` kataloogis on. Lilled on seal ainult Eesti koristajal (`haldus.js:4705`);
+- `offeredRows` (`3390`): pakutud read, „Koristus“ (`extra-clean`) esimesena; `addableRows` (`3401`): pakkumata read;
+- `AvailForm.toggleExtra(id)` (`3429`): eemaldatud rida kaotab ka „Hinnas sees“ linnukese, hind jääb vormi alles nagu veebis; lisatud rida läheb nimekirja lõppu;
+- `AvailForm.addOwn()` (`3394`): uus rida `{id: 'own-' + 8 märki a–z ja 0–9, name: '', price: ''}`. Server võtab id ainult kujul `own-[a-z0-9]{4,16}` (`haldus-core.js:1993`);
+- `svcHint` (`2272`): kataloogi `priceHint` töölaua keeles, muidu eesti oma, nagu `svcName`.
+
+**Salvestus (5b):** `saveServices(f)` saadab `POST /api/haldus/availability`. Keha on viimase laadimise `availability` (`AvailForm.from(...).body()`) ja vormi neli hinnavälja (`AvailForm.priceKeys`: `offeredExtras`, `extraPrices`, `includedExtras`, `ownServices`). Nimeta oma teenus jääb välja (`3482`).
+- 200: vastuse `availability` läheb töölauale ja tuleb teade `saved`. Laadimist ei ole, nagu tööajal.
+- Viga: vea rida vormi all, vorm jääb alles.
+- Kadunud vastus: salvestus kirjutab sama `availability` uuesti ega saada kellelegi kirja, seega uus vajutus saadab lihtsalt uuesti, nagu tööaeg.
+- Server lõikab hinna 40 ja nime 60 märgini, oma teenuseid jääb kuni 12 ja „Hinnas sees“ ei kehti Koristuse ega lillede real (`haldus-core.js:1973–1996`). Vastusest tuleb see, mis jäi.
+- Kadunud vastus (võrguta, 5xx või ajapiir) laadib lisaks taustal andmed, sest server võis salvestuse kirja panna. Ilma selleta jääks töölauale vana `availability` ja järgmine Tööaja salvestus saadaks vanad hinnad tagasi. Laadimine avatud vormi ei muuda. Tööaja salvestusel (5a) oli sama auk teistpidi, seega teeb sama laadimise ka tema. Vormi pärast 200 ei muudeta: nimeta oma teenus jääb vormi näha, nagu veebis (küsimus Markole).
+
+**Kuhu salvestus jõuab (5b).** `availability`-t kirjutab ainult `POST /api/haldus/availability` (`haldus.js:4611`). Seemneskriptid ja `functions/index.js` seda ei kirjuta ja `providers`-il pole Firestore'i päästikut. Salvestus ise kirja ega teadet ei saada. Salvestatut loevad:
+- pere äpp (`GET /api/me/extras`, `haldus.js:6020`): rida, mida ta ei paku, kaob tellimisnimekirjast kõigis tema kodudes, ka SUKODA kaudu tulnutes (`cleanerOffersExtra`). Hinnad, „Hinnas sees“ ja oma teenused jõuavad ainult tema enda kodudesse (`residentProviderPrices`, `cleanerIncludedLabel`, `residentPriceHint`), lillede hind igasse koju (`cleanerPriceFor`);
+- töölaud: soovi kinnitamise hind ja „Hinnas sees“ (`requests.dart`) ning „Lisa visiidi“ hinna eeltäide (`calendar.dart`) loevad `provider.availability`-t, nii et 200 annab neile uue hinna kohe;
+- juba paigutatud visiit hoiab oma hinda ja „Hinnas sees“ märki. Muudatus kehtib uutele soovidele ja visiitidele.
+
+**Raha (5b).** Kaardimakse summa ei muutu. Tema hind ja „Hinnas sees“ kehtivad ainult tema toodud kodus, kus kaarti ei võeta. SUKODA kaudu tulnud kodus kannab visiit makstud hinda. Lilli ei võeta kaardiga kunagi. Rea eemaldamine võtab SUKODA kodudelt võimaluse seda teenust tellida, veebis on praegu sama (küsimus Markole).
+
+**Ekraan (5b)** `ServicesScreen` on failis `desk/account_screen.dart` (`haldus.html:597–648`):
+- pealkiri `servicesTitle`, juhend `servicesLead`;
+- pakutud read ühel lehel (`.p-line.h-pad`): vasakul nimi ja selle all „Hinnas sees“ märkeruut (mitte Koristuse ja lillede real), ekraanilugejale „{nimi}: Hinnas sees“; paremal hinna väli (`.h-price-in`: 104 × 44 px ja kõrgem suurema kirjaga, raadius 12, tekst paremal, 40 märki), kohatäitjaks `svcHint` või `pricePh`, nimeks „{nimi} Hind“. Linnukese korral hinna välja ei ole. Rist 44 px, nimeks `removeService`;
+- oma teenused teisel lehel: nime väli ilma ääreta (60 märki, `ownServicePh`), „Hinnas sees“, hind (`ownPricePh`) ja rist;
+- kui ühtki rida ei ole, `servicesEmpty`;
+- „+ Lisa teenus“ (`.p-go-2`) avab ja sulgeb valiku. Esimene rida „Oma teenus“ / „nimi ja hind“ lisab tühja rea ja fookus läheb selle nimele. Siis pakkumata read nime ja `svcHint`-iga: vajutus lisab rea ja sulgeb valiku;
+- „Salvesta“ on ekraani allservas väljaspool kerimist, nagu veebi `.p-order-bar` ja rakenduse „Lisa klient“. Vea rida on otse selle kohal ja teade nende kohal. Vajutus sulgeb klaviatuuri, nagu veebi nupp võtab väljalt fookuse. Salvestamise ajal on nupul „Salvestan…“ (`savingProfile`) ning kõik nupud, linnukesed ja väljad on puhkeasendis;
+- iga rida, ka oma teenus, on seotud oma id-ga ja välja tekst tuleb vormist. Keskmise rea eemaldamine ei vii nime ega hinda naaberreale. Tagasi lisatud kataloogirida näitab oma endist hinda, nagu veebis. Oma teenuste leht on samuti seotud. Kui kataloogi leht kaob või tuleb valikust tagasi, jääb nime väli alles ja klaviatuur ei sulgu. Rida on kitsal ja laial kujul sama ülesehitusega, nii et linnuke ei sulge klaviatuuri;
+- kitsal telefonil: kui nime või „Hinnas sees“ pikim sõna ei mahu hinnavälja ja risti kõrvale, läheb hinnaväli nime alla omale reale ja rist jääb nime kõrvale. Sõna laius mõõdetakse nagu `PRow`-l osas 5a. Rakenduse Interiga jääb nimele 320 px telefonil umbes 72 px, 390 px juures 142 px: „Süvapuhastus“ ei mahu 360 px juures ja „electrodomésticos“ ka 390 px juures (küsimus Markole).
+
+`PCheck` saab valikulise ekraanilugeja nime ja teksti stiili, sest veebi silt on „Hinnas sees“ 16 px hallis, aga ekraanilugeja kuuleb ka teenuse nime.
+
+**Tekstid (5b):** uued `desk.*` võtmed tulevad veebist sõna-sõnalt: `servicesTitle`, `servicesLead`, `servicesEmpty`, `addService`, `ownServiceRow`, `ownServiceHint`, `ownServicePh`, `ownPricePh`, `removeService`. `pricingTitle`, `skipStep` ja `doneClose` tulevad osas 5e koos hinnasammuga. Uusi `app.*` tekste ei ole.
+
+**Veebist erineb (5b):**
+- Teenused saadab tööaja väljad (ka hinnarea `priceNote`, mida pere näeb) viimasest laadimisest, veeb vormi avamise seisust (otsus 8). Teises seadmes vahepeal muudetud tööaeg jääb alles, kui rakendus on vahepeal laadinud. Aken on viimasest laadimisest: kogu aeg, mil rakendus on esiplaanil, või alla minuti pärast taustast naasmist. Veebi aken pole kunagi kitsam.
+- Vea rida on alumisel ribal nupu kohal, punases ja ekraanilugejale kohe kuuldav (nagu veebi Tööaeg); veebi teenuste vaates on see vormi lõpus aktsentvärvis.
+- Hinnasamm (`pricingStep`, „Pane hinnad paika“ ja „Jäta vahele“) tuleb osas 5e.
+- Kitsal telefonil on hinnaväli omal real, veebis valgub sõna hinnavälja alla.
+- Salvestamise ajal on linnukesed ja väljad puhkeasendis; veebis saab välju edasi muuta ja see, mis siis kirjutati, salvestusse ei jõua.
+- Hinna ja nime pikkus loetakse märkidena nagu telefon neid näitab, server lõikab UTF-16 ühikute järgi: emoji hinnas või nimes võib serveris lüheneda. Päris hindadel see ei juhtu ja veebis sellist väärtust ei teki.
+
+**Veebi vead, mida rakendus näitab, mitte ei paranda (5b):**
+- `servicesLead` räägib lilledest ka Eestist väljas olevale koristajale, kellel lilli pole, ja ütleb, et hinnad kehtivad enda klientidele, kuigi lillede hind kehtib igas kodus.
+- Hinnavälja vihje ei mahu välja ka veebis: „alates 35 €“ ja „hind kokkuleppel“ lõigatakse.
+- Veebi teenuste „Salvesta“ on fikseeritud riba, mis `main.css:650` järgi jääb iOS-i klaviatuuri alla.
+- Veebi Tööaeg, mille leht laaditi enne rakenduse hinnasalvestust, kirjutab rakenduse uued hinnad üle (nagu 5a-s), ja veebi Teenused, mille vaade avati enne rakenduse Tööaja salvestust, kirjutab rakenduse uue tööaja üle: veeb saadab alati kogu vormi.
+
+**Testid (5b):**
+- koopiatest `desk-account.json`-is: samad töölauad, lisaks sammud „rida maha“, „rida juurde“, „oma teenus“ (veebi `Math.random` asendatud), „hind“, „Hinnas sees“ ja salvestuse keha; vaates `offeredRows`, `addableRows`, nimed ja vihjed igas keeles. Madridi koristajal lilli ei ole, uuel koristajal on kõik read vaikimisi pakutud. Veebi poolel käivad sammud lehe enda sidumiste kaudu: „Hinnas sees“ ja hinnaväli peavad sel hetkel nähtaval olema, oma rea väljad ja eemaldamine loetakse `haldus.html`-ist;
+- olek: keha on viimase laadimise tööaeg ja vormi hinnad; 200 paneb vastuse töölauale ilma laadimiseta; nimeta oma teenus jääb välja; teine vajutus salvestamise ajal ei saada midagi; 401; kadunud vastus laadib ja pärast seda saadab Tööaeg laadimisest tulnud hinnad (ja vastupidi);
+- ekraan: Konto rida ainult koristajal; iga kontroll läbi ekraani (hind, linnuke peidab hinna ja äravõtmine toob endise tagasi, rist, oma teenus ja selle nimi, kataloogist lisamine sulgeb valiku), keha; keskmise oma teenuse eemaldamine jätab teiste nimed ja hinnad paigale; eemaldatud ja tagasi lisatud rida näitab endist hinda; „Salvesta“ on näha pika nimekirja ülaosas; tühja korral `servicesEmpty`; salvestamise ajal „Salvestan…“ ja puhkeasend; vea rida; ülevoolu maatriks 320 ja 390 px juures neljas keeles;
+- kitsal telefonil on hinnaväli nime all risti kõrval ja linnuke ega kaduv plokk ei sulge nime klaviatuuri; hinnaväli on 104 × 44 ja 130 % kirjaga kõrgem;
+- `row_words_test.dart`: Teenused ja hinnad 320, 360, 368 ja 390 px juures et, en, ru ja es keeles, ka paksu kirjaga (368 px juures saadab „Süvapuhastuse“ välja alla ainult paks kiri): iga teenuse nimi ja „Hinnas sees“ on tervete sõnadena ja hinnaväli on 104 px. Ülevoolu maatriks seda ei näe, sest keskelt murdunud sõna ei ole ülevool.
+
+**Kontroll (5b)** emulaatoris:
+- hind, „Hinnas sees“, eemaldamine ja oma teenus: `providers/{id}.availability` enne ja pärast, tööaja väljad jäävad samaks;
+- pere saab uue hinna: tema oma kodu (`providerBroughtHome`) `residentProviderPrices` (`haldus-core.js:2103`) annab salvestatud Firestore'ist uue hinna, „Hinnas sees“ oma teenuse sildi ja ilma nimeta rida ei ole; SUKODA kodus tema hinda ei ole;
+- salvestamine ilma võrguta: Firestore ei muutu;
+- ekraanipildid et, en, ru ja es keeles.
+
+**Failid (5b):** `mobile/lib/desk/account.dart`, `desk/account_screen.dart`, `desk/desk_state.dart`, `shells.dart` (Konto rida), `widgets.dart` (`PCheck`), `mobile/assets/texts.json`, testid (ka `row_words_test.dart`) ja `functions/test/toolaud-kopia.test.js` koos `desk-account.json`-iga.
+
+**Küsimused Markole (5b), soovitus esimesena:**
+1. Kas rakendus võib kitsal telefonil panna hinnavälja nime alla omale reale, kui nimi või „Hinnas sees“ muidu murduks keset sõna (nii on ehitatud), ja kas veeb saab sama paranduse oma lõiguna? Teine variant on hoida veebi paigutus ja lasta sõnadel keskelt murduda.
+2. Kas vorm jääb pärast salvestamist mustandiks nagu veebis (nii on ehitatud), või näitab see kohe, mis salvestus: nimeta oma teenus ja 13. oma teenus kaovad?
+3. Kas server võiks `availability` salvestusel jätta alles väljad, mida päring ei saada (oma väike lõik ja `functions:haldusApi` deploy enne poeversiooni)? Siis saadab Tööaeg ainult tööaja ja Teenused ainult hinnad, ja kahe salvestuse vahelt kaob vana andmete tagasikirjutamine.
+4. Kas koduhoidja rea eemaldamine peab peitma teenuse ka kodudes, mis tulid SUKODA kaudu ja maksavad kaardiga? Praegu peidab, veebis on sama ja 5b seda ei muuda.
+5. Kataloogi soovitushind („alates 45 €“, „hind kokkuleppel“) ei mahu hinnavälja ka veebis ja hispaania keeles jääb alles ainult „desde…“. Kas soovitushind võiks olla rea nime all halli tekstina, nagu „+ Lisa teenus“ valikus (soovitus, veebi ja rakenduse ühine väike lõik)? Teine variant on hoida see vihjena väljas.
 
 ### Lõigud 5–9
 

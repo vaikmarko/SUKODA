@@ -2261,6 +2261,60 @@
     "ru": "Питомцы",
     "es": "Mascotas"
   },
+  "desk.servicesTitle": {
+    "et": "Teenused ja hinnad",
+    "en": "Services and prices",
+    "ru": "Услуги и цены",
+    "es": "Servicios y precios"
+  },
+  "desk.servicesLead": {
+    "et": "Klient näeb neid oma äpis. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi see „Hinnas sees“. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.",
+    "en": "Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”. Prices and “Included in the price” apply to your own clients.",
+    "ru": "Клиенты видят их в своём приложении. Сумму на цветы клиент может изменить при заказе. Если вы делаете что-то при каждом визите, отметьте «Включено в цену». Цены и «Включено в цену» действуют для ваших собственных клиентов.",
+    "es": "El cliente los ve en su app. Al pedir flores, el cliente puede cambiar el importe. Si haces algo en cada visita, márcalo como «Incluido en el precio». Los precios y la opción «Incluido en el precio» se aplican a tus propios clientes."
+  },
+  "desk.servicesEmpty": {
+    "et": "Lisa teenused, mida pakud. Sinu enda klient näeb neid koos hinnaga.",
+    "en": "Add the services you offer. Your own clients see them with the price.",
+    "ru": "Добавьте услуги, которые вы предлагаете. Ваши собственные клиенты увидят их вместе с ценой.",
+    "es": "Añade los servicios que ofreces. Tus propios clientes los ven con su precio."
+  },
+  "desk.addService": {
+    "et": "Lisa teenus",
+    "en": "Add a service",
+    "ru": "Добавить услугу",
+    "es": "Añadir servicio"
+  },
+  "desk.ownServiceRow": {
+    "et": "Oma teenus",
+    "en": "Your own service",
+    "ru": "Своя услуга",
+    "es": "Servicio propio"
+  },
+  "desk.ownServiceHint": {
+    "et": "nimi ja hind",
+    "en": "name and price",
+    "ru": "название и цена",
+    "es": "nombre y precio"
+  },
+  "desk.ownServicePh": {
+    "et": "Teenuse nimi",
+    "en": "Service name",
+    "ru": "Название услуги",
+    "es": "Nombre del servicio"
+  },
+  "desk.ownPricePh": {
+    "et": "20 €",
+    "en": "20 €",
+    "ru": "20 €",
+    "es": "20 €"
+  },
+  "desk.removeService": {
+    "et": "Eemalda {name}",
+    "en": "Remove {name}",
+    "ru": "Убрать: {name}",
+    "es": "Quitar {name}"
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",

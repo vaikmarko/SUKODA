@@ -1276,7 +1276,8 @@ class DeskState extends ChangeNotifier {
   }
 
   /// Tööaeg „Salvesta“ (haldus.html saveAvailability): the whole availability, the answer's on the desk at once and no
-  /// load, as the web. It writes the same over and mails no one, so a lost answer is said and the same press sends again.
+  /// load, as the web. It writes the same over and mails no one, so a lost answer is said, loads (_availFailed), and the
+  /// same press sends again.
   /// The services' fields come from the last load, not from the form's opening: a price changed on the web meanwhile
   /// stays (plan osa 5a, Veebist erineb).
   Future<String?> saveWork(AvailForm f) async {
@@ -1284,7 +1285,37 @@ class DeskState extends ChangeNotifier {
     try {
       final latest = AvailForm.from(view.provider?['availability']).body();
       final r = await api.post('/api/haldus/availability', {...f.body(), for (final k in AvailForm.serviceKeys) k: latest[k]});
-      if (!r.ok) return r.status == 401 ? '' : _errOf(r, 'desk.saveFailed');
+      if (!r.ok) return _availFailed(r);
+      if (r.data['availability'] is Map<String, dynamic>) _patchProvider({'availability': r.data['availability']});
+      _say(t('desk.saved'));
+      return null;
+    } finally {
+      _end();
+    }
+  }
+
+  /// A failed Tööaeg or Teenused save. A lost answer (no network, 5xx, the time limit) may have saved: the load after it
+  /// brings what the server holds, or the other of the two would send this one's old fields back (plan osa 5b). The open
+  /// form stays as typed. A 4xx saved nothing, and 401 has ended the session.
+  String _availFailed(ApiResult r) {
+    if (r.status == 401) return '';
+    if (r.offline || r.status >= 500) _reloadAfter = true;
+    return _errOf(r, 'desk.saveFailed');
+  }
+
+  /// Teenused ja hinnad „Salvesta“ (haldus.html saveAvailability, osa 5b): the form's four price fields and the rest as
+  /// the last load has them, so working hours saved elsewhere meanwhile stay. As Tööaeg: the answer's on the desk at once
+  /// with no load; a lost answer is said and then loads (_availFailed). The same press again only writes the same and mails
+  /// no one.
+  Future<String?> saveServices(AvailForm f) async {
+    if (!_begin('services me')) return '';
+    try {
+      final mine = f.body();
+      final r = await api.post('/api/haldus/availability', {
+        ...AvailForm.from(view.provider?['availability']).body(),
+        for (final k in AvailForm.priceKeys) k: mine[k],
+      });
+      if (!r.ok) return _availFailed(r);
       if (r.data['availability'] is Map<String, dynamic>) _patchProvider({'availability': r.data['availability']});
       _say(t('desk.saved'));
       return null;

@@ -646,7 +646,8 @@ async function partView(desk, kase, setNow) {
 }
 
 const ACCOUNT_METHODS = ['availFormFrom', 'toggleWorkDay', 'allWeekdayChoices', 'availFormOpen', 'resetAvailDraft', 'saveAvailability',
-  'saveProviderAway', 'removeProviderAway', 'saveProfile', 'toggleProfileService', 'fmtDateShort', 'openAccount', 'okJson', 'caughtText'];
+  'saveProviderAway', 'removeProviderAway', 'saveProfile', 'toggleProfileService', 'fmtDateShort', 'openAccount', 'okJson', 'caughtText',
+  'cleanerExtraRows', 'offeredRows', 'addableRows', 'toggleOfferedExtra', 'addOwnService', 'ownField', 'svcName', 'svcHint'];
 
 const ACCOUNT_AWAY = html.match(/x-for="ap in \(provider\?\.awayPeriods \|\| \[\]\)"[\s\S]*?<span><span x-text="([^"]*)"><\/span><span x-show="([^"]*)" x-text="([^"]*)"><\/span><\/span>/);
 assert.ok(ACCOUNT_AWAY, 'a period\'s row on Puhkus või eemalolek is not found in haldus.html');
@@ -655,6 +656,12 @@ const ACCOUNT_EXPR = {
   meta: pageExpr(/<p class="p-row-meta" x-text="([^"]*)" x-show="isCleaningProvider"><\/p>/, 'Konto card\'s second line'),
   work: pageExpr(/id="acc-row-work"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'Tööaeg row\'s side'),
   away: pageExpr(/id="acc-row-away"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'Eemalolek row\'s side'),
+  services: pageExpr(/id="acc-row-services" x-show="([^"]*)"/, 'Teenused ja hinnad row\'s condition'),
+  // A catalogue row's „Hinnas sees“ box (haldus.html:607): not on Koristus and flowers
+  included: pageExpr(/<label x-show="([^"]*)" class="flex items-start gap-2 py-3 text-base text-muted"><input type="checkbox" class="mt-1 accent-black" :value="ex\.id" x-model="availForm\.includedExtras"/, 'a service row\'s „Hinnas sees“'),
+  // The fields the steps type into, held to the page: what shows them and the model they write
+  priceShown: pageExpr(/<input x-show="([^"]*)" type="text" maxlength="40" class="h-price-in" :placeholder="svcHint\(ex\) \|\| t\('pricePh'\)" [^>]*x-model="availForm\.extraPrices\[ex\.id\]">/, 'a service row\'s price'),
+  ownFields: pageExpr(/<template x-for="\(own, i\) in availForm\.ownServices" :key="own\.id">([\s\S]*?)<\/template>/, 'an own service\'s row'),
   awayLine: `__text(${ACCOUNT_AWAY[1]}) + ((${ACCOUNT_AWAY[2]}) ? __text(${ACCOUNT_AWAY[3]}) : '')`,
   // loadData fills Minu andmed from the answer `d`; the page's own literal
   profile: pageExpr(/this\.profileForm = (\{[\s\S]*?\n {20}\});/, 'loadData\'s profileForm'),
@@ -671,6 +678,7 @@ function accountDesk(me, lang) {
   Object.assign(d, {
     activeTab: 'account', accountOpen: '', pricingStep: false, availSaving: false, availError: '', profileSaving: false, profileError: '',
     providerAway: { from: '', to: '', busy: false, removing: '', error: '', saved: false }, editableServices: EDITABLE_SERVICES,
+    servicePickerOpen: true,
     $nextTick() {}, calls: [], answers: [], logout() { this.calls.push({ logout: true }); },
     async loadData() { this.calls.push({ reload: true }); },
     async api(url, opts) {
@@ -681,6 +689,8 @@ function accountDesk(me, lang) {
     },
   });
   globalThis.document = { getElementById: () => null };
+  // loadData's this.catalogue = d.catalogue: Teenused ja hinnad lists its rows
+  d.catalogue = me.catalogue || [];
   d.availForm = d.availFormFrom(me.provider.availability);
   d.profileForm = new Function('d', `return (${ACCOUNT_EXPR.profile});`).call(d, me);
   return d;
@@ -694,15 +704,28 @@ async function accountView(desk, kase, setNow) {
   if (kase.view === 'konto') {
     return JSON.parse(JSON.stringify({
       name: d.provider.name, meta: d.isCleaningProvider ? run(d, ACCOUNT_EXPR.meta) : '', work: run(d, ACCOUNT_EXPR.work), away: run(d, ACCOUNT_EXPR.away),
+      services: Boolean(run(d, ACCOUNT_EXPR.services)),
       days: d.allWeekdayChoices, forms: (kase.saved || []).map((saved) => d.availFormFrom(saved)),
     }));
   }
-  d.openAccount(kase.view);
+  // Teenused ja hinnad is a view of its own (openView), the rest open inside Konto
+  if (kase.view === 'services') d.activeTab = 'services'; else d.openAccount(kase.view);
   // Copies: the page's toggles change its lists in place, and a step's want is the form at that step
   const copy = (x) => JSON.parse(JSON.stringify(x));
   const work = () => copy(d.availForm);
   const want = { steps: [] };
-  if (kase.view === 'work') want.form = work();
+  if (kase.view === 'work' || kase.view === 'services') want.form = work();
+  const rows = () => ({
+    offered: d.offeredRows.map((ex) => ({ id: ex.id, name: d.svcName(ex), hint: d.svcHint(ex), included: Boolean(run(d, ACCOUNT_EXPR.included, { ex })) })),
+    addable: d.addableRows.map((ex) => ({ id: ex.id, name: d.svcName(ex), hint: d.svcHint(ex) })),
+  });
+  if (kase.view === 'services') Object.assign(want, rows());
+  const own = (id) => d.availForm.ownServices.find((o) => o.id === id);
+  const offered = (id) => d.offeredRows.find((ex) => ex.id === id);
+  const ownRow = ACCOUNT_EXPR.ownFields;
+  for (const model of ['own.name', 'own.included', 'own.price']) assert.ok(ownRow.includes(`x-model="${model}"`), `an own row writes ${model}`);
+  const ownPriceShown = ownRow.match(/<input x-show="([^"]*)" type="text" maxlength="40" class="h-price-in"/)[1];
+  const removeOwn = ownRow.match(/<button type="button" class="w-11 h-11[^"]*" @click="([^"]*)"/)[1];
   if (kase.view === 'away') want.periods = (d.provider.awayPeriods || []).map((ap) => ({ id: ap.id, line: run(d, ACCOUNT_EXPR.awayLine, { ap }) }));
   if (kase.view === 'profile') want.form = copy(d.profileForm);
   // A save: the requests it sends with the step's answers, its toasts, error line and status line, and the form after
@@ -738,6 +761,36 @@ async function accountView(desk, kase, setNow) {
       want.steps.push({ form: copy(d.profileForm) });
     } else if (step.saveProfile) {
       await press(step, () => d.saveProfile(), () => ({ error: d.profileError }));
+    } else if (step.extra) {
+      d.toggleOfferedExtra(step.extra);
+      want.steps.push({ ...rows(), offeredExtras: [...d.availForm.offeredExtras], includedExtras: [...d.availForm.includedExtras] });
+    } else if (step.included) {
+      assert.ok(run(d, ACCOUNT_EXPR.included, { ex: offered(step.included) }), `${kase.name}: „Hinnas sees“ shows on ${step.included}`);
+      // The box's x-model on the array, as Alpine ^3 writes it: ticked goes last, unticked is filtered out
+      const list = d.availForm.includedExtras;
+      if (list.includes(step.included)) list.splice(list.indexOf(step.included), 1); else list.push(step.included);
+      want.steps.push({ includedExtras: [...list] });
+    } else if (step.price) {
+      assert.ok(run(d, ACCOUNT_EXPR.priceShown, { ex: offered(step.price.id) }), `${kase.name}: the price field of ${step.price.id} shows`);
+      d.availForm.extraPrices[step.price.id] = step.price.value;
+      want.steps.push({ extraPrices: copy(d.availForm.extraPrices) });
+    } else if (step.own) {
+      // Its id is random on both sides: the step names it, and the app's own test pins its shape
+      d.addOwnService();
+      const row = d.availForm.ownServices[d.availForm.ownServices.length - 1];
+      const { id, ...added } = copy(row);
+      want.steps.push({ added, idTaken: /^own-[a-z0-9]{4,16}$/.test(id), servicePickerOpen: d.servicePickerOpen });
+      row.id = step.own;
+    } else if (step.ownEdit) {
+      const { id, ...rest } = step.ownEdit;
+      if ('price' in rest) assert.ok(run(d, ownPriceShown, { own: own(id) }), `${kase.name}: the price field of ${id} shows`);
+      Object.assign(own(id), rest);
+      want.steps.push({ ownServices: copy(d.availForm.ownServices) });
+    } else if (step.removeOwn) {
+      run(d, removeOwn, { own: own(step.removeOwn), i: d.availForm.ownServices.indexOf(own(step.removeOwn)) });
+      want.steps.push({ ownServices: copy(d.availForm.ownServices) });
+    } else if (step.saveServices) {
+      await press(step, () => d.saveAvailability(), () => ({ error: d.availError, availability: copy(d.provider.availability) }));
     }
   }
   return JSON.parse(JSON.stringify(want));
@@ -897,7 +950,16 @@ test('the app\'s copies of the desk\'s Konto logic answer as haldus.html does', 
   assert.ok(kontos.some((c) => c.want.meta && !c.want.meta.includes('·')), 'Konto of a cleaner with no districts');
   for (const { code } of LANGUAGES) assert.ok(kontos.some((c) => c.lang === code && c.want.away.split(', ').length >= 12), `every month in ${code}`);
   assert.ok(ACCOUNT.desks.some((d) => (d.me.provider.services || []).every((x) => x === 'flowers') && d.cases.some((c) => c.view === 'profile')));
-  for (const [view, save] of [['work', 'saveWork'], ['away', 'saveAway'], ['profile', 'saveProfile']]) {
+  // Teenused ja hinnad in every language, and a cleaner whose catalogue has no flowers (Madrid)
+  for (const { code } of LANGUAGES) assert.ok(cases.some((c) => c.view === 'services' && c.lang === code), `services in ${code}`);
+  assert.ok(cases.some((c) => c.view === 'services' && c.want.offered.length + c.want.addable.length > 0 && ![...c.want.offered, ...c.want.addable].some((r) => r.id === 'flowers')));
+  assert.ok(cases.some((c) => c.view === 'services' && c.want.steps.some((s) => s.offered && !s.offered.length)), 'every row taken off');
+  for (const [what, has] of [['an own service added', (s) => s.added], ['a box ticked', (s) => s.includedExtras && !s.offered],
+    ['a price typed', (s) => s.extraPrices], ['an own service edited', (s) => s.ownServices]]) {
+    assert.ok(cases.some((c) => c.view === 'services' && c.want.steps.some(has)), what);
+  }
+  assert.ok(cases.some((c) => c.view === 'services' && !c.want.addable.length), 'a new cleaner offers every row');
+  for (const [view, save] of [['work', 'saveWork'], ['away', 'saveAway'], ['profile', 'saveProfile'], ['services', 'saveServices']]) {
     assert.ok(cases.filter((c) => c.view === view).flatMap((c) => c.steps).filter((s) => s[save]).length >= 3, `three saves on ${view}`);
   }
   for (const desk of ACCOUNT.desks) {

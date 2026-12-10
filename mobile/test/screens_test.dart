@@ -95,6 +95,7 @@ final screens = <String, Widget Function(AppState s)>{
   'eemalolek, every field and the error': (s) => _desk(s, deskRhythm()),
   'konto, every row': (s) => _desk(s, deskKonto()),
   'tööaeg and the error': (s) => _desk(s, deskKonto()),
+  'teenused, the choice and the error': (s) => _desk(s, deskServices()),
   'oma eemalolek and the error': (s) => _desk(s, deskKonto()),
   'minu andmed and the error': (s) => _desk(s, deskKonto()),
   'lisa klient, every field and the warning': (s) => _desk(s, deskHomes()),
@@ -232,6 +233,11 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await _push(tester, WorkScreen(state: s, desk: s.desk!));
     await _saveAndErr(tester, s);
   },
+  'teenused, the choice and the error': (tester, s) async {
+    await _push(tester, ServicesScreen(state: s, desk: s.desk!));
+    await _tapText(tester, '+ ${s.t('desk.addService')}');
+    await _saveAndErr(tester, s);
+  },
   'oma eemalolek and the error': (tester, s) async {
     await _push(tester, MyAwayScreen(state: s, desk: s.desk!));
     for (final (at, day) in [(0, '22'), (1, '31')]) {
@@ -287,6 +293,7 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'kodu rütm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'eemalolek, every field and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'tööaeg and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'teenused, the choice and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'oma eemalolek and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'minu andmed and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'lisa klient, every field and the warning': (req) => req.url.path == '/api/haldus/customers' ? json(409, _elsewhere) : null,
@@ -316,6 +323,7 @@ const _spanish = {
   'eemalolek, every field and the error',
   'konto, every row',
   'tööaeg and the error',
+  'teenused, the choice and the error',
   'oma eemalolek and the error',
   'minu andmed and the error',
 };
@@ -416,6 +424,24 @@ Map<String, dynamic> deskKonto() {
       {'id': 'ap5', 'from': '2027-06-15', 'to': '2027-07-31', 'note': ''},
     ],
   };
+  return me;
+}
+
+/// Teenused ja hinnad with every cleaner row: GET me's catalogue as the copy fixture has it (Liis, a cleaner in Estonia),
+/// nine rows offered with prices and ticks, two left to add, and two own services
+Map<String, dynamic> deskServices() {
+  final me = deskKonto();
+  final fixture = jsonDecode(File('../functions/test/fixtures/desk-account.json').readAsStringSync()) as Map<String, dynamic>;
+  final liis = (fixture['desks'] as List).firstWhere((d) => '${d['name']}'.startsWith('Liis'));
+  me['catalogue'] = liis['me']['catalogue'];
+  final av = (me['provider'] as Map<String, dynamic>)['availability'] as Map<String, dynamic>;
+  av['offeredExtras'] = ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'linens', 'ironing', 'away-care', 'flowers', 'extra-clean'];
+  av['extraPrices'] = {'windows': '45 €', 'away-care': '15 € visiit', 'extra-clean': '140 €', 'linens': '20 €'};
+  av['includedExtras'] = ['linens'];
+  av['ownServices'] = [
+    {'id': 'own-aa11bb22', 'name': 'Kardinate pesemine ja triikimine kevadel', 'price': '35 €'},
+    {'id': 'own-cc33dd44', 'name': 'Taimede kastmine', 'price': '', 'included': true},
+  ];
   return me;
 }
 
@@ -2492,8 +2518,8 @@ void main() {
   group('Konto', () {
     /// The desk on deskMorning with deskKonto() against a server that keeps it: Tööaeg and Minu andmed are written as
     /// sent, an away period moves one visit, a removal answers the live list. `gate` holds their answers.
-    Future<Rig> onKonto(WidgetTester tester, {Completer<void>? gate, String? refuse}) async {
-      final data = deskKonto();
+    Future<Rig> onKonto(WidgetTester tester, {Completer<void>? gate, String? refuse, Map<String, dynamic>? me}) async {
+      final data = me ?? deskKonto();
       final provider = data['provider'] as Map<String, dynamic>;
       final rig = Rig(
         session: Session('k' * 40, desk: true),
@@ -2651,6 +2677,237 @@ void main() {
       expect(find.text('14. dets – 16. dets'), findsNothing);
       expect(find.text('Eemalolek on eemaldatud.'), findsOneWidget);
       expect(find.text('Eemalolek on kirjas. Visiidid liikusid edasi ja kliendid said teate.'), findsNothing);
+    });
+
+    /// Teenused ja hinnad's controls by what a screen reader hears
+    Finder svc(String label) => find.bySemanticsLabel(label);
+    Finder priceOf(String name) => find.descendant(
+        of: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == '$name Hind'), matching: find.byType(TextField));
+    Future<void> tapSvc(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Teenused ja hinnad: the row is a cleaner\'s only', (tester) async {
+      final handyman = deskKonto();
+      (handyman['provider'] as Map<String, dynamic>)['services'] = ['handyman', 'garden'];
+      await onKonto(tester, me: handyman);
+      expect(find.text('Teenused ja hinnad'), findsNothing);
+      expect(find.text('Tööaeg'), findsOneWidget);
+    });
+
+    testWidgets('Teenused ja hinnad: every control through the screen, and what it sends', (tester) async {
+      final rig = await onKonto(tester, me: deskServices());
+      await go(tester, 'Teenused ja hinnad');
+      await tester.pumpAndSettle();
+      // „Salvesta“ is under the thumb at once, below a list that runs past the screen (the web's .p-order-bar)
+      expect(tester.getRect(find.byType(PGo)).bottom, lessThanOrEqualTo(900));
+      expect(tester.getRect(find.text('+ Lisa teenus')).top, greaterThan(900));
+      // Koristus first and without „Hinnas sees“, as flowers; the rest in the web's order with their box
+      expect(svc('Koristus: Hinnas sees'), findsNothing);
+      expect(svc('Värsked lilled: Hinnas sees'), findsNothing);
+      expect(tester.getTopLeft(find.text('Koristus')).dy, lessThan(tester.getTopLeft(find.text('Aknad ja rõdu')).dy));
+      // A catalogue field's hint is its guide price, an own row's the web's placeholder
+      expect(tester.widget<TextField>(priceOf('Süvapuhastus')).decoration!.hintText, 'alates 89 €');
+      expect(tester.widget<TextField>(priceOf('Kardinate pesemine ja triikimine kevadel')).decoration!.hintText, rig.state.t('desk.ownPricePh'));
+      // Linens and Taimede kastmine are ticked: no price field; a typed price stays in the form
+      expect(priceOf('Voodipesu vahetus'), findsNothing);
+      expect(priceOf('Taimede kastmine'), findsNothing);
+      await tester.enterText(priceOf('Aknad ja rõdu'), '50 €');
+      await tapSvc(tester, svc('Aknad ja rõdu: Hinnas sees'));
+      expect(priceOf('Aknad ja rõdu'), findsNothing);
+      await tapSvc(tester, svc('Aknad ja rõdu: Hinnas sees'));
+      expect(tester.widget<TextField>(priceOf('Aknad ja rõdu')).controller!.text, '50 €');
+      await tapSvc(tester, svc('Voodipesu vahetus: Hinnas sees'));
+      await tester.enterText(priceOf('Voodipesu vahetus'), '22 €');
+      // A row off, and on again from the choice: it goes last, the choice closes; the button closes it too
+      await tapSvc(tester, svc('Eemalda Süvapuhastus'));
+      expect(find.text('Süvapuhastus'), findsNothing);
+      await go(tester, '+ Lisa teenus');
+      await tester.pumpAndSettle();
+      expect(find.text('nimi ja hind'), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is PRow && w.name == 'Vaibad' && w.side == 'hind kokkuleppel'), findsOneWidget);
+      await go(tester, '+ Lisa teenus');
+      await tester.pumpAndSettle();
+      expect(find.text('nimi ja hind'), findsNothing);
+      await go(tester, '+ Lisa teenus');
+      await tester.pumpAndSettle();
+      await go(tester, 'Vaibad');
+      await tester.pumpAndSettle();
+      expect(find.text('nimi ja hind'), findsNothing);
+      expect(svc('Vaibad: Hinnas sees'), findsOneWidget);
+      // Taken off and put back, a row shows the price typed before, as the web keeps it in the form
+      await tapSvc(tester, svc('Eemalda Aknad ja rõdu'));
+      await go(tester, '+ Lisa teenus');
+      await tester.pumpAndSettle();
+      await go(tester, 'Aknad ja rõdu');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(priceOf('Aknad ja rõdu')).controller!.text, '50 €');
+      // An own service: an empty row with the cursor in its name
+      await go(tester, '+ Lisa teenus');
+      await tester.pumpAndSettle();
+      await go(tester, 'Oma teenus');
+      await tester.pumpAndSettle();
+      final name = find.byWidgetPredicate((w) => w is TextField && w.maxLength == 60 && w.controller!.text.isEmpty);
+      expect(tester.widget<TextField>(name).focusNode!.hasFocus, isTrue);
+      await tester.enterText(name, 'Kardinad');
+      await tester.pump();
+      await tester.enterText(priceOf('Kardinad'), '10 €');
+      // Ticked and unticked, an own row's price comes back as typed: each field keeps its own words
+      await tapSvc(tester, svc('Kardinate pesemine ja triikimine kevadel: Hinnas sees'));
+      expect(priceOf('Kardinate pesemine ja triikimine kevadel'), findsNothing);
+      await tapSvc(tester, svc('Kardinate pesemine ja triikimine kevadel: Hinnas sees'));
+      expect(tester.widget<TextField>(priceOf('Kardinate pesemine ja triikimine kevadel')).controller!.text, '35 €');
+      // The middle row goes: the rows after it keep their words, and the name being typed keeps its keyboard
+      final kardinad = find.byWidgetPredicate((w) => w is TextField && w.maxLength == 60 && w.controller!.text == 'Kardinad');
+      await tester.showKeyboard(kardinad);
+      await tapSvc(tester, svc('Eemalda Taimede kastmine'));
+      expect(find.text('Taimede kastmine'), findsNothing);
+      expect(tester.widget<TextField>(kardinad).focusNode!.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+      expect(tester.widget<TextField>(priceOf('Kardinad')).controller!.text, '10 €');
+      // One more, left without a name: it stays out of what is sent
+      await go(tester, '+ Lisa teenus');
+      await tester.pumpAndSettle();
+      await go(tester, 'Oma teenus');
+      await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await go(tester, 'Salvesta');
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      final b = jsonDecode(rig.calls.singleWhere((c) => c.method == 'POST').body) as Map<String, dynamic>;
+      expect(b['offeredExtras'], ['fridge-oven', 'appliance-care', 'linens', 'ironing', 'away-care', 'flowers', 'extra-clean', 'rugs', 'windows']);
+      expect(b['includedExtras'], <String>[]);
+      expect(b['extraPrices'], {'windows': '50 €', 'away-care': '15 € visiit', 'extra-clean': '140 €', 'linens': '22 €'});
+      expect([for (final o in b['ownServices'] as List) (o['name'], o['price'], o['included'])], [
+        ('Kardinate pesemine ja triikimine kevadel', '35 €', false),
+        ('Kardinad', '10 €', null),
+      ]);
+      // Tööaeg's fields go as saved
+      expect(b['hours'], {'start': '07:30', 'end': '19:30'});
+      expect(find.text('Salvestatud'), findsOneWidget);
+      // The toast sits above the bar, not over „Salvesta“
+      expect(tester.getRect(find.text('Salvestatud')).bottom, lessThan(tester.getRect(find.byType(PGo)).top));
+    });
+
+    testWidgets('Teenused ja hinnad: every row off says what to do, the error stays right above „Salvesta“', (tester) async {
+      final me = deskServices();
+      final av = (me['provider'] as Map<String, dynamic>)['availability'] as Map<String, dynamic>;
+      av['offeredExtras'] = ['windows'];
+      av['ownServices'] = [
+        {'id': 'own-aa11bb22', 'name': 'Taimede kastmine', 'price': ''},
+      ];
+      await onKonto(tester, me: me, refuse: '/api/haldus/availability');
+      await go(tester, 'Teenused ja hinnad');
+      await tester.pumpAndSettle();
+      await tapSvc(tester, svc('Eemalda Aknad ja rõdu'));
+      // An own service is still offered
+      expect(find.textContaining('Lisa teenused, mida pakud'), findsNothing);
+      await tapSvc(tester, svc('Eemalda Taimede kastmine'));
+      expect(find.textContaining('Lisa teenused, mida pakud'), findsOneWidget);
+      await go(tester, 'Salvesta');
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      const err = 'Liiga palju katseid. Proovi mõne minuti pärast uuesti.';
+      expect(find.text(err), findsOneWidget);
+      expect(tester.getRect(find.text(err)).bottom, lessThanOrEqualTo(tester.getRect(find.byType(PGo)).top));
+      expect(find.textContaining('Lisa teenused, mida pakud'), findsOneWidget);
+    });
+
+    testWidgets('Teenused ja hinnad: while it saves the button says so, every row, box, field and the choice rest, the way back waits', (tester) async {
+      final gate = Completer<void>();
+      await onKonto(tester, me: deskServices(), gate: gate);
+      await go(tester, 'Teenused ja hinnad');
+      await tester.pumpAndSettle();
+      await go(tester, '+ Lisa teenus');
+      await tester.pumpAndSettle();
+      await go(tester, 'Salvesta');
+      await tester.pump();
+      expect(find.text('Salvestan…'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
+      for (final row in ['Oma teenus', 'Vaibad', 'Pesupesemine']) {
+        expect(tester.widget<PRow>(find.byWidgetPredicate((w) => w is PRow && w.name == row)).onTap, isNull, reason: row);
+      }
+      for (final label in ['Eemalda Aknad ja rõdu', 'Eemalda Taimede kastmine']) {
+        expect(tester.getSemantics(svc(label)), isSemantics(isButton: true, hasEnabledState: true, isEnabled: false), reason: label);
+      }
+      for (final label in ['Aknad ja rõdu: Hinnas sees', 'Taimede kastmine: Hinnas sees']) {
+        expect(tester.getSemantics(svc(label)), isSemantics(hasCheckedState: true, hasEnabledState: true, isEnabled: false), reason: label);
+      }
+      // What is typed now would not be in the save
+      expect(tester.widget<TextField>(priceOf('Aknad ja rõdu')).readOnly, isTrue);
+      expect(tester.widget<TextField>(find.byWidgetPredicate((w) => w is TextField && w.maxLength == 60).first).readOnly, isTrue);
+      await tester.ensureVisible(svc('Aknad ja rõdu: Hinnas sees'));
+      await tester.pumpAndSettle();
+      await tester.tap(svc('Aknad ja rõdu: Hinnas sees'));
+      await tester.pump();
+      expect(priceOf('Aknad ja rõdu'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.text('Salvestan…'), findsOneWidget);
+      gate.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text('Salvesta'), findsOneWidget);
+      expect(tester.widget<TextField>(priceOf('Aknad ja rõdu')).readOnly, isFalse);
+    });
+
+    testWidgets('Teenused ja hinnad on a narrow phone: the field goes under the name, and a box or a block that goes keeps the keyboard', (tester) async {
+      final me = deskServices();
+      final av = (me['provider'] as Map<String, dynamic>)['availability'] as Map<String, dynamic>;
+      av['offeredExtras'] = ['windows'];
+      final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: (_) async => json(200, {}));
+      await show(tester, _desk(rig.state, me), 320, height: 900);
+      await _push(tester, ServicesScreen(state: rig.state, desk: rig.state.desk!));
+      const name = 'Kardinate pesemine ja triikimine kevadel';
+      // Under the name, its right edge where it stands beside a name: the cross and a 12 px gap to its left
+      expect(tester.getRect(priceOf(name)).top, greaterThan(tester.getRect(svc('$name: Hinnas sees')).top));
+      expect(tester.getRect(priceOf(name)).right, tester.getRect(svc('Eemalda $name')).left - 12);
+      final field = find.byWidgetPredicate((w) => w is TextField && w.maxLength == 60 && w.controller!.text == name);
+      await tester.showKeyboard(field);
+      // Ticked, the line loses its field row; the name being typed keeps its keyboard
+      await tapSvc(tester, svc('$name: Hinnas sees'));
+      expect(priceOf(name), findsNothing);
+      expect(tester.testTextInput.isVisible, isTrue);
+      // The catalogue block goes with its last row: the own block after it keeps the keyboard too
+      await tapSvc(tester, svc('Eemalda Aknad ja rõdu'));
+      expect(find.text('Aknad ja rõdu'), findsNothing);
+      expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+      // It comes back from the picker, which closes: the own block is found again and the name keeps its keyboard
+      await tapSvc(tester, find.text('+ Lisa teenus'));
+      await tapSvc(tester, find.text('Aknad ja rõdu'));
+      expect(svc('Eemalda Aknad ja rõdu'), findsOneWidget);
+      expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+      expect(tester.testTextInput.isVisible, isTrue);
+      // „Salvesta“ closes the keyboard once, before the fields rest
+      await tester.tap(find.text('Salvesta'));
+      await tester.pump();
+      expect(tester.testTextInput.isVisible, isFalse);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(tester.testTextInput.isVisible, isFalse);
+    });
+
+    testWidgets('Teenused ja hinnad: the price field is 104 × 44 and grows with the phone\'s text size', (tester) async {
+      for (final (scale, tall) in [(1.0, false), (1.3, true)]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: (_) async => json(200, {}));
+        await show(tester, _desk(rig.state, deskServices()), 390, height: 900);
+        await _push(tester, ServicesScreen(state: rig.state, desk: rig.state.desk!));
+        final size = tester.getSize(priceOf('Aknad ja rõdu'));
+        expect(size.width, 104, reason: '$scale');
+        // As the web's .h-price-in: 2.75 rem, which grows with the root text
+        expect(size.height, tall ? greaterThan(44) : 44, reason: '$scale');
+        // 390 px in Estonian: beside the name, level with it, not under „Hinnas sees“
+        if (!tall) expect(tester.getRect(priceOf('Aknad ja rõdu')).top, lessThan(tester.getRect(svc('Aknad ja rõdu: Hinnas sees')).top));
+        await tester.pumpWidget(const SizedBox());
+      }
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
     });
 
     testWidgets('Minu andmed: every field goes as written, the last trade stays on, and the controls rest while it saves', (tester) async {

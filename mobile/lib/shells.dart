@@ -148,7 +148,11 @@ class DeskAccount extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           if (v != null) ...[
-            PRows(children: [PRow(name: s.t('desk.workTitle'), side: v.workSide, trailing: chev, onTap: () => open(AccountPart.work))]),
+            PRows(children: [
+              // Teenused ja hinnad: a cleaner's own prices (haldus.html:672, osa 5b)
+              if (v.isCleaningProvider) PRow(name: s.t('desk.servicesTitle'), trailing: chev, onTap: () => open(AccountPart.services)),
+              PRow(name: s.t('desk.workTitle'), side: v.workSide, trailing: chev, onTap: () => open(AccountPart.work)),
+            ]),
             const SizedBox(height: 12),
           ],
           PRows(children: [

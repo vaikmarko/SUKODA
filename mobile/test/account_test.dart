@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:sukoda/app_state.dart';
 import 'package:sukoda/dates.dart';
 import 'package:sukoda/desk/account.dart';
+import 'package:sukoda/desk/calendar.dart' show Calendar;
 import 'package:sukoda/desk/home_parts.dart';
 import 'package:sukoda/session.dart';
 
@@ -74,15 +75,28 @@ void main() {
             'away': v.awaySide,
             'days': [for (final d in v.weekdayChoices) {'n': d.n, 'label': d.label, 'long': d.long}],
             'forms': [for (final saved in (k['saved'] as List?) ?? const []) AvailForm.from(saved).toJson()],
+            'services': v.isCleaningProvider,
           }, want);
           return;
         }
 
         final work = v.savedWork;
+        // Teenused ja hinnad: the rows as the screen lists them, the box where it has one
+        Map<String, dynamic> rows() => {
+              'offered': [
+                for (final ex in state.view.offeredRows(work))
+                  {'id': ex['id'], 'name': state.view.svcName(ex), 'hint': state.view.svcHint(ex), 'included': includable(ex['id'])},
+              ],
+              'addable': [
+                for (final ex in state.view.addableRows(work)) {'id': ex['id'], 'name': state.view.svcName(ex), 'hint': state.view.svcHint(ex)},
+              ],
+            };
+        Map<String, dynamic> own(String id) => work.ownServices.firstWhere((o) => o['id'] == id);
         final away = AwayForm();
         final profile = ProfileForm.from(v.provider);
         var saved = false;
-        if (view == 'work') expect(work.toJson(), want['form']);
+        if (view == 'work' || view == 'services') expect(work.toJson(), want['form']);
+        if (view == 'services') expect(rows(), {'offered': want['offered'], 'addable': want['addable']});
         if (view == 'away') {
           expect([for (final p in v.myAwayPeriods) {'id': p['id'], 'line': v.awayLine(p)}], want['periods']);
         }
@@ -151,6 +165,31 @@ void main() {
             expect(profile.toJson(), w['form'], reason: 'step $i');
           } else if (step['saveProfile'] == true) {
             await press(i, step['answers'] as List, () => state.saveProfile(profile), w);
+          } else if (step['extra'] case final String id) {
+            work.toggleExtra(id);
+            expect({...rows(), 'offeredExtras': work.offeredExtras, 'includedExtras': work.includedExtras}, w, reason: 'step $i');
+          } else if (step['included'] case final String id) {
+            work.toggleIncluded(id);
+            expect(work.includedExtras, w['includedExtras'], reason: 'step $i');
+          } else if (step['price'] case final Map<String, dynamic> p) {
+            work.extraPrices['${p['id']}'] = p['value'];
+            expect(work.extraPrices, w['extraPrices'], reason: 'step $i');
+          } else if (step['own'] case final String id) {
+            final row = work.addOwn();
+            expect({'added': {'name': row['name'], 'price': row['price']}, 'idTaken': RegExp(r'^own-[a-z0-9]{4,16}$').hasMatch('${row['id']}')},
+                {'added': w['added'], 'idTaken': w['idTaken']}, reason: 'step $i');
+            // The web closes its choice; the screen test proves the app's does too
+            expect(w['servicePickerOpen'], isFalse);
+            row['id'] = id;
+          } else if (step['ownEdit'] case final Map<String, dynamic> e) {
+            own('${e['id']}').addAll({for (final x in e.entries) if (x.key != 'id') x.key: x.value});
+            expect(work.ownServices, w['ownServices'], reason: 'step $i');
+          } else if (step['removeOwn'] case final String id) {
+            work.ownServices = [for (final o in work.ownServices) if (o['id'] != id) o];
+            expect(work.ownServices, w['ownServices'], reason: 'step $i');
+          } else if (step['saveServices'] == true) {
+            await press(i, step['answers'] as List, () => state.saveServices(work), w);
+            expect(state.view.provider?['availability'], w['availability'], reason: 'step $i');
           } else {
             fail('an unknown step $step');
           }

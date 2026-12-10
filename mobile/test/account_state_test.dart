@@ -161,6 +161,111 @@ void main() {
     expect(s.bodies.last['maxPerDay'], 6);
   });
 
+  test('Teenused sends its four fields and the working hours of the last load, and puts the answer on the desk without a load', () async {
+    final s = Server();
+    final rig = await rigFor(s);
+    final desk = rig.state.desk!;
+    final f = desk.view.savedWork;
+    f
+      ..toggleExtra('linens')
+      ..toggleIncluded('linens')
+      ..extraPrices['windows'] = '30 €'
+      ..addOwn()['price'] = '5 €';
+    f.addOwn().addAll({'name': 'Kardinad', 'included': true});
+    // Tööaeg saved on the web while the form is open, every field of it; the app has loaded since
+    final av = s.provider['availability'] as Map<String, dynamic>;
+    av.addAll(<String, Object>{
+      'days': [1, 2, 3], 'hours': {'start': '07:00', 'end': '15:00'}, 'leadDays': 7, 'maxPerDay': 2, 'districts': ['Nõmme'],
+      'priceNote': '3 tuba 70 €', 'bio': 'Uus tutvustus', 'openForNewClients': false,
+    });
+    await desk.load();
+    rig.calls.clear();
+    expect(await desk.saveServices(f), isNull);
+    await settle();
+    expect(rig.paths, ['POST /api/haldus/availability']);
+    final b = rig.body(0);
+    Map<String, dynamic> work(Map<String, dynamic> x) => {...x}..removeWhere((k, _) => AvailForm.priceKeys.contains(k));
+    expect(work(b), {
+      'days': [1, 2, 3], 'hours': {'start': '07:00', 'end': '15:00'}, 'leadDays': 7, 'maxPerDay': 2, 'districts': ['Nõmme'],
+      'priceNote': '3 tuba 70 €', 'bio': 'Uus tutvustus', 'openForNewClients': false,
+    });
+    expect(b['offeredExtras'], ['windows', 'flowers', 'linens']);
+    expect(b['includedExtras'], ['linens']);
+    expect(b['extraPrices'], {'windows': '30 €'});
+    // The row with no name stays out, as the web's filter
+    expect([for (final o in b['ownServices'] as List) o['name']], ['Triikimine', 'Kardinad']);
+    expect((b['ownServices'] as List).last['included'], isTrue);
+    expect(((desk.view.provider?['availability'] as Map)['extraPrices'] as Map)['windows'], '30 €');
+    expect(desk.toast, 'Salvestatud');
+  });
+
+  test('a new own service has an id the server takes, a fresh one each time', () {
+    final f = AvailForm.from(null);
+    final ids = {for (var i = 0; i < 200; i++) '${f.addOwn()['id']}'};
+    expect(ids.length, 200);
+    for (final id in ids) {
+      expect(id, matches(RegExp(r'^own-[a-z0-9]{8}$')));
+    }
+  });
+
+  test('a lost Teenused answer is said, and the same press sends the same again', () async {
+    final s = Server()..mode = 'lost';
+    final rig = await rigFor(s);
+    final desk = rig.state.desk!;
+    final f = desk.view.savedWork..extraPrices['windows'] = '40 €';
+    expect(await desk.saveServices(f), 'Salvestamine ei õnnestunud. Proovi uuesti.');
+    s.mode = 'ok';
+    expect(await desk.saveServices(f), isNull);
+    expect(rig.paths.where((p) => p.startsWith('POST')).length, 2);
+    expect((s.bodies.last['extraPrices'] as Map)['windows'], '40 €');
+  });
+
+  test('a lost Teenused answer that saved loads, so Tööaeg then sends the new prices, not the old', () async {
+    final s = Server()..mode = 'lost';
+    final rig = await rigFor(s);
+    final desk = rig.state.desk!;
+    final f = desk.view.savedWork..extraPrices['windows'] = '40 €';
+    rig.calls.clear();
+    expect(await desk.saveServices(f), 'Salvestamine ei õnnestunud. Proovi uuesti.');
+    await settle();
+    expect(rig.paths, ['POST /api/haldus/availability', 'GET /api/haldus/me']);
+    // She leaves the screen and saves her hours
+    s.mode = 'ok';
+    expect(await desk.saveWork(desk.view.savedWork..end = '18:00'), isNull);
+    expect((s.bodies.last['extraPrices'] as Map)['windows'], '40 €');
+    expect(s.bodies.last['hours'], {'start': '08:00', 'end': '18:00'});
+  });
+
+  test('a lost Tööaeg answer that saved loads, so Teenused then sends the new hours, not the old', () async {
+    final s = Server()..mode = 'offline';
+    final rig = await rigFor(s);
+    final desk = rig.state.desk!;
+    rig.calls.clear();
+    // Nothing reached the server: the load finds the old hours and the next save sends them
+    expect(await desk.saveWork(desk.view.savedWork..end = '18:00'), netFail);
+    await settle();
+    expect(rig.paths.last, 'GET /api/haldus/me');
+    // A timeout after the write
+    s.mode = 'lost';
+    expect(await desk.saveWork(desk.view.savedWork..end = '19:00'), 'Salvestamine ei õnnestunud. Proovi uuesti.');
+    await settle();
+    expect(rig.paths.last, 'GET /api/haldus/me');
+    s.mode = 'ok';
+    expect(await desk.saveServices(desk.view.savedWork..extraPrices['windows'] = '40 €'), isNull);
+    expect(s.bodies.last['hours'], {'start': '08:00', 'end': '19:00'});
+  });
+
+  test('a refused Konto availability save saved nothing and loads nothing', () async {
+    final s = Server()..mode = 'bad';
+    final rig = await rigFor(s);
+    final desk = rig.state.desk!;
+    rig.calls.clear();
+    expect(await desk.saveServices(desk.view.savedWork), 'See aeg kattub teise eemalolekuga');
+    expect(await desk.saveWork(desk.view.savedWork), 'See aeg kattub teise eemalolekuga');
+    await settle();
+    expect(rig.paths, ['POST /api/haldus/availability', 'POST /api/haldus/availability']);
+  });
+
   test('Minu andmed sends the form and loads', () async {
     final s = Server();
     final rig = await rigFor(s);
@@ -314,34 +419,36 @@ void main() {
     expect(rig.paths, ['GET /api/haldus/me', 'POST /api/haldus/availability', 'GET /api/haldus/me']);
   });
 
-  test('a second press while a Konto save runs sends nothing: Tööaeg, Minu andmed, Märgi eemalolek and Eemalda', () async {
+  test('a second press while a Konto save runs sends nothing: Tööaeg, Teenused, Minu andmed, Märgi eemalolek and Eemalda', () async {
     final s = Server();
     final rig = await rigFor(s);
     final desk = rig.state.desk!;
     final away = AwayForm()
       ..from = '2027-01-10'
       ..to = '2027-01-10';
-    final presses = <String, Future<String?> Function()>{
-      'availability': () => desk.saveWork(desk.view.savedWork),
-      'profile': () => desk.saveProfile(ProfileForm.from(desk.view.provider)),
-      'away': () => desk.addMyAway(away),
-      'away/remove': () => desk.removeMyAway(desk.view.myAwayPeriods.first),
+    // Each press and the path it posts to
+    final presses = <String, (String, Future<String?> Function())>{
+      'work': ('availability', () => desk.saveWork(desk.view.savedWork)),
+      'services': ('availability', () => desk.saveServices(desk.view.savedWork)),
+      'profile': ('profile', () => desk.saveProfile(ProfileForm.from(desk.view.provider))),
+      'away': ('away', () => desk.addMyAway(away)),
+      'remove': ('away/remove', () => desk.removeMyAway(desk.view.myAwayPeriods.first)),
     };
     for (final e in presses.entries) {
       s.postGate = Completer<void>();
       rig.calls.clear();
-      final first = e.value();
+      final first = e.value.$2();
       await settle();
       expect(desk.busyId, isNotEmpty);
       // The same press and every other one: none sends while the first runs
       for (final again in presses.values) {
-        expect(await again(), '', reason: '${e.key}: a press while busy');
+        expect(await again.$2(), '', reason: '${e.key}: a press while busy');
       }
       s.postGate!.complete();
       s.postGate = null;
       expect(await first, isNull, reason: e.key);
       await settle();
-      expect(rig.paths.where((p) => p.startsWith('POST')), ['POST /api/haldus/${e.key}']);
+      expect(rig.paths.where((p) => p.startsWith('POST')), ['POST /api/haldus/${e.value.$1}']);
     }
   });
 
@@ -397,6 +504,7 @@ void main() {
       ..from = '2027-01-10'
       ..to = '2027-01-10';
     expect(await desk.saveWork(desk.view.savedWork), '');
+    expect(await desk.saveServices(desk.view.savedWork), '');
     expect(await desk.saveProfile(ProfileForm.from(desk.view.provider)), '');
     expect(await desk.addMyAway(away), '');
     expect(await desk.removeMyAway(desk.view.myAwayPeriods.single), '');

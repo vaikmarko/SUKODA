@@ -17,6 +17,7 @@ abstract final class Icons24 {
   static const chevRight = '$_open<path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>';
   static const chevLeft = '$_open<path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>';
   static const chevDown = '$_open<path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>';
+  static const cross = '$_open<path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>';
   static const tick =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 }
@@ -228,7 +229,7 @@ class PRow extends StatelessWidget {
                 // Measured as Text draws it: the default style, the scale, and bold when the phone asks for it
                 var style = DefaultTextStyle.of(context).style.merge(Txt.rowName);
                 if (MediaQuery.boldTextOf(context)) style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
-                final word = side == null ? 0.0 : _longestWord(name, style, MediaQuery.textScalerOf(context));
+                final word = side == null ? 0.0 : longestWord(name, style, MediaQuery.textScalerOf(context));
                 final cap = (box.maxWidth - 12 - word).clamp(box.maxWidth * 0.3, box.maxWidth * 0.65);
                 return Row(children: [
                   Expanded(child: Text(name, style: Txt.rowName)),
@@ -252,7 +253,8 @@ class PRow extends StatelessWidget {
 }
 
 /// The widest word of a row's name, in the style its Text draws it with (the default style merged)
-double _longestWord(String name, TextStyle style, TextScaler scaler) {
+/// The widest word of `name` as drawn: a flex item's min-content, which the web never breaks
+double longestWord(String name, TextStyle style, TextScaler scaler) {
   var most = 0.0;
   for (final w in name.split(RegExp(r'\s+'))) {
     final p = TextPainter(text: TextSpan(text: w, style: style), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
@@ -672,27 +674,40 @@ Future<T?> pickFromList<T>(BuildContext context, {required String title, require
 
 /// The web's <label><input type="checkbox" class="accent-black"> …</label>: at least 44 px tall
 class PCheck extends StatelessWidget {
-  const PCheck({super.key, required this.label, required this.value, required this.onChanged});
+  const PCheck({super.key, required this.label, required this.value, required this.onChanged, this.semanticLabel, this.style, this.enabled = true});
   final String label;
   final bool value;
   final ValueChanged<bool> onChanged;
+
+  /// Off while a save runs: the box looks and is heard resting, as the buttons beside it
+  final bool enabled;
+
+  /// Where the words start: the compact box (40 − 8 px) and its 4 px gap
+  static const labelInset = 36.0;
+
+  /// What a screen reader hears when the words are not enough: „Aknad ja rõdu: Hinnas sees“ (haldus.html:607)
+  final String? semanticLabel;
+
+  /// The words' style: 14 px, or the web's 16 px grey under a service (text-base text-muted)
+  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) => Semantics(
         container: true,
         checked: value,
-        label: label,
+        enabled: enabled,
+        label: semanticLabel ?? label,
         excludeSemantics: true,
-        onTap: () => onChanged(!value),
+        onTap: enabled ? () => onChanged(!value) : null,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => onChanged(!value),
+          onTap: enabled ? () => onChanged(!value) : null,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Row(children: [
               Checkbox(
                 value: value,
-                onChanged: (v) => onChanged(v ?? false),
+                onChanged: enabled ? (v) => onChanged(v ?? false) : null,
                 activeColor: C.black,
                 checkColor: C.paper,
                 side: const BorderSide(color: C.lineStrong, width: 1.5),
@@ -700,7 +715,7 @@ class PCheck extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
               ),
               const SizedBox(width: 4),
-              Expanded(child: Text(label, style: sans(14))),
+              Expanded(child: Text(label, style: style ?? sans(14))),
             ]),
           ),
         ),
