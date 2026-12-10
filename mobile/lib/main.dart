@@ -1,0 +1,116 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'api.dart';
+import 'app_state.dart';
+import 'languages.dart';
+import 'session.dart';
+import 'shells.dart';
+import 'sign_in.dart';
+import 'texts.dart';
+import 'theme.dart';
+import 'widgets.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  LicenseRegistry.addLicense(() async* {
+    yield LicenseEntryWithLineBreaks(['Cormorant Garamond', 'Inter'], await rootBundle.loadString('assets/fonts/OFL.txt'));
+  });
+  final prefs = await SharedPrefs.load();
+  final texts = await Texts.load();
+  String? zone;
+  try {
+    zone = (await FlutterTimezone.getLocalTimezone()).identifier;
+  } catch (_) {
+    // No zone: the phone's languages decide
+  }
+  final state = AppState(
+    api: Api(),
+    store: SecureSessionStore(prefs),
+    prefs: prefs,
+    texts: texts,
+    deviceZone: zone,
+    deviceLanguages: [for (final l in PlatformDispatcher.instance.locales) l.toLanguageTag()],
+  );
+  runApp(SukodaApp(state: state));
+  state.start();
+}
+
+class SukodaApp extends StatefulWidget {
+  const SukodaApp({super.key, required this.state});
+  final AppState state;
+
+  @override
+  State<SukodaApp> createState() => _SukodaAppState();
+}
+
+class _SukodaAppState extends State<SukodaApp> {
+  final _nav = GlobalKey<NavigatorState>();
+  late Phase _phase = widget.state.phase;
+  late String _lang = widget.state.lang;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.state.addListener(_onState);
+  }
+
+  @override
+  void dispose() {
+    widget.state.removeListener(_onState);
+    super.dispose();
+  }
+
+  /// A new phase (signed out, the other view) closes the screens opened over the old one, such as Konto
+  void _onState() {
+    // The phone's own words (Kleebi, Vali kõik) follow the app's language
+    if (widget.state.lang != _lang) setState(() => _lang = widget.state.lang);
+    if (widget.state.phase == _phase) return;
+    _phase = widget.state.phase;
+    _nav.currentState?.popUntil((route) => route.isFirst);
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+        navigatorKey: _nav,
+        title: 'SUKODA',
+        debugShowCheckedModeBanner: false,
+        theme: sukodaTheme(),
+        locale: Locale(_lang),
+        supportedLocales: [for (final l in languages) Locale(l.code)],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: ListenableBuilder(listenable: widget.state, builder: (context, _) => _phaseScreen(widget.state)),
+      );
+}
+
+Widget _phaseScreen(AppState s) => switch (s.phase) {
+      Phase.loading => const Scaffold(body: Center(child: WLogo())),
+      Phase.signedOut => SignInScreen(state: s),
+      Phase.desk => DeskShell(state: s),
+      Phase.home => HomeShell(state: s),
+      Phase.failed => FailedScreen(state: s),
+    };
+
+/// The session stays when the server cannot be reached: the reason and „Proovi uuesti“ (Marko 10.12.2026)
+class FailedScreen extends StatelessWidget {
+  const FailedScreen({super.key, required this.state});
+  final AppState state;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const WLogo(),
+              const SizedBox(height: 24),
+              Semantics(liveRegion: true, child: Text(state.failText, style: Txt.lead)),
+              const Spacer(),
+              PGo(label: state.t('app.retry'), onPressed: state.retry),
+            ]),
+          ),
+        ),
+      );
+}

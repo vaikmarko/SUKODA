@@ -1,0 +1,84 @@
+name: sukoda
+description: "SUKODA"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  flutter_svg: ^2.5.1
+  flutter_timezone: ^5.1.1
+  http: ^1.6.0
+  material_ui: ^1.1.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/texts.json
+    - assets/fonts/OFL.txt
+  # Static instances of the web fonts (assets/fonts/*.woff2), one file per weight. Flutter cannot split a family by
+  # Unicode range as the web does, so Cyrillic is its own family and the theme names it as the fallback.
+  fonts:
+    - family: CormorantGaramond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-300.ttf
+          weight: 300
+        - asset: assets/fonts/CormorantGaramond-400.ttf
+          weight: 400
+        - asset: assets/fonts/CormorantGaramond-500.ttf
+          weight: 500
+        - asset: assets/fonts/CormorantGaramond-600.ttf
+          weight: 600
+        - asset: assets/fonts/CormorantGaramond-300-Italic.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/CormorantGaramond-400-Italic.ttf
+          weight: 400
+          style: italic
+    - family: CormorantGaramondCyrillic
+      fonts:
+        - asset: assets/fonts/CormorantGaramondCyrillic-300.ttf
+          weight: 300
+        - asset: assets/fonts/CormorantGaramondCyrillic-400.ttf
+          weight: 400
+        - asset: assets/fonts/CormorantGaramondCyrillic-500.ttf
+          weight: 500
+        - asset: assets/fonts/CormorantGaramondCyrillic-600.ttf
+          weight: 600
+        - asset: assets/fonts/CormorantGaramondCyrillic-300-Italic.ttf
+          weight: 300
+          style: italic
+        - asset: assets/fonts/CormorantGaramondCyrillic-400-Italic.ttf
+          weight: 400
+          style: italic
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-300.ttf
+          weight: 300
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+    - family: InterCyrillic
+      fonts:
+        - asset: assets/fonts/InterCyrillic-300.ttf
+          weight: 300
+        - asset: assets/fonts/InterCyrillic-400.ttf
+          weight: 400
+        - asset: assets/fonts/InterCyrillic-500.ttf
+          weight: 500
+        # The web has no 600 face (it thickens 500); without one here Russian buttons would be lighter than Estonian
+        - asset: assets/fonts/InterCyrillic-600.ttf
+          weight: 600

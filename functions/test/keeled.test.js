@@ -14,6 +14,7 @@ const core = require('../lib/haldus-core');
 const root = path.join(__dirname, '../..');
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const OTHER = keeled.CODES.filter((c) => c !== 'et');
+const FIRST_LANGUAGE = JSON.parse(read('functions/test/fixtures/first-language.json')).cases;
 
 test('the list is et, en and ru, each named in itself with its Intl locale', () => {
   assert.deepEqual(keeled.LANGUAGES, [
@@ -28,24 +29,8 @@ test('the list is et, en and ru, each named in itself with its Intl locale', () 
 
 test('the first language: chosen before, then ?lang, then Estonian in the Tallinn zone, then the browser, then English', () => {
   const f = keeled.firstLanguage;
-  const rows = [
-    // [stored, url, browser, timeZone] → language
-    [['ru', 'en', ['et-EE'], 'Europe/Tallinn'], 'ru'],
-    [['en', 'ru', null, 'Europe/Madrid'], 'en'],
-    [[null, 'ru', ['en-US'], 'Europe/Tallinn'], 'ru'],
-    [['es', 'ru', null, 'Europe/Madrid'], 'ru'],
-    [[null, 'es', ['en-US', 'ru'], 'Europe/Tallinn'], 'et'],
-    [[null, null, ['en-US', 'en'], 'Europe/Tallinn'], 'et'],
-    [[null, null, ['ru-RU', 'en'], 'Europe/Riga'], 'ru'],
-    [[null, null, ['es-ES', 'es'], 'Europe/Madrid'], 'en'],
-    [[null, null, ['es-ES', 'ru'], 'Europe/Madrid'], 'ru'],
-    [[null, null, 'et', 'UTC'], 'et'],
-    [[null, null, ['EN-gb'], 'America/Sao_Paulo'], 'en'],
-    [[null, null, [], ''], 'en'],
-  ];
-  for (const [[stored, url, browser, timeZone], want] of rows) {
-    assert.equal(f({ stored, url, browser, timeZone }), want, JSON.stringify({ stored, url, browser, timeZone }));
-  }
+  // The cases live in a file the app's test reads too (mobile/test/languages_test.dart)
+  for (const { want, ...input } of FIRST_LANGUAGE) assert.equal(f(input), want, JSON.stringify(input));
   assert.equal(f(), 'en', 'no input');
   assert.equal(f({}), 'en');
 });
@@ -121,16 +106,34 @@ test('the store shells keep a copy of the list and the first-language rule, the 
   const fn = app.match(/\n {2}(function firstLanguage\(o\) \{[\s\S]*?\n {2}\})\n/);
   assert.ok(fn, 'firstLanguage not found in public/app.js');
   const copy = vm.runInNewContext(`var LANGS = ${JSON.stringify(keeled.CODES)}; (${fn[1]})`);
-  const inputs = [
-    {}, { stored: 'ru' }, { stored: 'es', url: 'en' }, { url: 'ru', timeZone: 'Europe/Tallinn' },
-    { browser: ['en-US'], timeZone: 'Europe/Tallinn' }, { browser: ['es-ES', 'ru-RU'], timeZone: 'Europe/Madrid' },
-    { browser: 'ru', timeZone: 'UTC' }, { browser: ['es'], timeZone: 'Europe/Madrid' },
-  ];
-  for (const o of inputs) assert.equal(copy(o), keeled.firstLanguage(o), JSON.stringify(o));
+  for (const { want, ...o } of FIRST_LANGUAGE) assert.equal(copy(o), want, JSON.stringify(o));
   for (const page of ['public/app.html', 'public/too.html']) {
     const rows = [...read(page).matchAll(/data-lang="(\w+)" lang="(\w+)"><span>([^<]+)<\/span>/g)].map((m) => ({ code: m[1], tag: m[2], name: m[3] }));
     assert.deepEqual(rows, keeled.LANGUAGES.map((l) => ({ code: l.code, tag: l.code, name: l.name })), page);
   }
+});
+
+test('the app language list is keeled.js', () => {
+  // mobile/lib/languages.dart copies the list; its firstLanguage reads the same fixture in the app's own test
+  const src = read('mobile/lib/languages.dart');
+  const rows = [...src.matchAll(/Language\('(\w+)', '([^']+)', '([\w-]+)'\)/g)].map((m) => ({ code: m[1], name: m[2], locale: m[3] }));
+  assert.deepEqual(rows, keeled.LANGUAGES);
+  // A row in another shape would slip past the pattern: every `Language(` but the constructor is a row it read
+  assert.equal(src.match(/\bLanguage\(/g).length - 1, rows.length, 'a row of languages.dart the pattern cannot read');
+});
+
+test('an app text with a web key is the web\'s text in every language', () => {
+  // shell.* is public/app.js, desk.* the desk, home.* the resident app; app.* belongs to the app alone
+  const web = { shell: shellRows(), desk: deskRows(), home: residentRows() };
+  const differ = [];
+  for (const [key, row] of Object.entries(appRows())) {
+    const [ns, name] = key.split('.');
+    if (ns === 'app') continue;
+    assert.ok(web[ns], `${key}: unknown surface ${ns}`);
+    assert.ok(web[ns][name], `${key}: no such key on the web`);
+    for (const code of keeled.CODES) if (row[code] !== web[ns][name][code]) differ.push(`${key}.${code}: ${row[code]} / ${web[ns][name][code]}`);
+  }
+  assert.deepEqual(differ, []);
 });
 
 // ---- One parity test over every surface ----
@@ -185,6 +188,18 @@ function residentRows() {
   return { ...(sandbox.SUKODA_MINU && sandbox.SUKODA_MINU.dict), ...sandbox.dict };
 }
 
+/** The texts of the store app, one file: { key: { et, en, ru } } */
+function appRows() {
+  return JSON.parse(read('mobile/assets/texts.json'));
+}
+
+/** The T of public/app.js, the sign-in shell the store app ports */
+function shellRows() {
+  const m = read('public/app.js').match(/var T = (\{[\s\S]*?\n {2}\});/);
+  assert.ok(m, 'T not found in public/app.js');
+  return vm.runInNewContext('(' + m[1] + ')');
+}
+
 /** A web page's T, from its component as Alpine creates it */
 function pageRows(rel, factory) {
   const html = read(rel);
@@ -230,6 +245,7 @@ test('every language of the list after et has every text et has, with the same {
     ...parity('koduomanikule.html', pageRows('koduomanikule.html', 'landing')),
     ...parity('lunasta.html', pageRows('lunasta.html', 'lunastaApp')),
     ...parity('404.html', pageRows('404.html', 'notFoundPage')),
+    ...parity('app', appRows()),
   ];
   for (const name of ['SERVICE_CATALOGUE', 'MAINTENANCE_CATALOGUE', 'TIME_WINDOWS', 'PROVIDER_PLANS', 'INCLUDED_LABEL', 'SERVICE_CATEGORIES']) {
     const rows = catalogueRows(name, core[name]);
@@ -244,7 +260,7 @@ test('every language of the list after et has every text et has, with the same {
 test('a sample text outside et names no Estonian number or place, and no field writes one by hand (lõik 5.2)', () => {
   const estonian = /\+372|Tallinn|Viimsi|Kristiine|Kesklinn|Таллин|Виймси|Кристийне/;
   const found = [];
-  for (const [surface, rows] of [['desk', deskRows()], ['resident', residentRows()]]) {
+  for (const [surface, rows] of [['desk', deskRows()], ['resident', residentRows()], ['app', appRows()]]) {
     for (const [k, row] of Object.entries(rows)) {
       for (const code of OTHER) if (typeof row?.[code] === 'string' && estonian.test(row[code])) found.push(`${surface} ${k}.${code}: ${row[code]}`);
     }

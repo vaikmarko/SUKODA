@@ -1,0 +1,172 @@
+{
+  "shell.langLabel": {
+    "et": "Keel",
+    "en": "Language",
+    "ru": "Язык"
+  },
+  "shell.signTitle": {
+    "et": "Sisene",
+    "en": "Sign in",
+    "ru": "Войти"
+  },
+  "shell.signLead": {
+    "et": "Kirjuta oma e-post. Saadame sulle kuuekohalise koodi.",
+    "en": "Enter your e-mail. We send you a six-digit code.",
+    "ru": "Укажите свою эл. почту. Мы отправим вам шестизначный код."
+  },
+  "shell.signReady": {
+    "et": "Saadame kuuekohalise koodi aadressile {email}.",
+    "en": "We send a six-digit code to {email}.",
+    "ru": "Мы отправим шестизначный код на {email}."
+  },
+  "shell.emailLabel": {
+    "et": "E-post",
+    "en": "E-mail",
+    "ru": "Эл. почта"
+  },
+  "shell.sendCode": {
+    "et": "Saada kood",
+    "en": "Send the code",
+    "ru": "Отправить код"
+  },
+  "shell.codeTitle": {
+    "et": "Sisesta kood",
+    "en": "Enter the code",
+    "ru": "Введите код"
+  },
+  "shell.codeWhere": {
+    "et": "Saatsime koodi aadressile {email}.",
+    "en": "We sent the code to {email}.",
+    "ru": "Мы отправили код на {email}."
+  },
+  "shell.newCode": {
+    "et": "Saada uus kood",
+    "en": "Send a new code",
+    "ru": "Отправить новый код"
+  },
+  "shell.codeLabel": {
+    "et": "Kood",
+    "en": "Code",
+    "ru": "Код"
+  },
+  "shell.stay": {
+    "et": "Jääd selles seadmes sisse logituks.",
+    "en": "You stay signed in on this device.",
+    "ru": "На этом устройстве вы останетесь в системе."
+  },
+  "shell.enter": {
+    "et": "Sisene",
+    "en": "Sign in",
+    "ru": "Войти"
+  },
+  "shell.sending": {
+    "et": "Saadan…",
+    "en": "Sending…",
+    "ru": "Отправка…"
+  },
+  "shell.checking": {
+    "et": "Kontrollin…",
+    "en": "Checking…",
+    "ru": "Проверка…"
+  },
+  "shell.emailFail": {
+    "et": "Kirjuta e-post.",
+    "en": "Enter an e-mail.",
+    "ru": "Укажите эл. почту."
+  },
+  "shell.mailFail": {
+    "et": "Kirja ei õnnestunud saata. Proovi uuesti.",
+    "en": "The e-mail could not be sent. Try again.",
+    "ru": "Письмо не удалось отправить. Попробуйте снова."
+  },
+  "shell.codeFail": {
+    "et": "Kood ei sobi. Kontrolli kirja või küsi uus.",
+    "en": "That code does not work. Check the e-mail or ask for a new one.",
+    "ru": "Код не подошёл. Проверьте письмо или запросите новый."
+  },
+  "shell.errMany": {
+    "et": "Liiga palju katseid. Proovi mõne minuti pärast uuesti.",
+    "en": "Too many attempts. Try again in a few minutes.",
+    "ru": "Слишком много попыток. Попробуйте через несколько минут."
+  },
+  "shell.netFail": {
+    "et": "Ühendust ei ole. Kontrolli võrku ja proovi uuesti.",
+    "en": "No connection. Check the network and try again.",
+    "ru": "Нет соединения. Проверьте сеть и попробуйте снова."
+  },
+  "desk.deskWord": {
+    "et": "Töölaud",
+    "en": "Desk",
+    "ru": "Рабочий стол"
+  },
+  "desk.tabToday": {
+    "et": "Tööd",
+    "en": "Jobs",
+    "ru": "Работы"
+  },
+  "desk.tabWishes": {
+    "et": "Soovid",
+    "en": "Wishes",
+    "ru": "Заявки"
+  },
+  "desk.tabHomes": {
+    "et": "Kodud",
+    "en": "Homes",
+    "ru": "Дома"
+  },
+  "desk.tabAccount": {
+    "et": "Konto",
+    "en": "Account",
+    "ru": "Аккаунт"
+  },
+  "desk.langLabel": {
+    "et": "Keel",
+    "en": "Language",
+    "ru": "Язык"
+  },
+  "desk.logOut": {
+    "et": "Logi välja",
+    "en": "Log out",
+    "ru": "Выйти"
+  },
+  "home.navMain": {
+    "et": "Peamenüü",
+    "en": "Main navigation",
+    "ru": "Главное меню"
+  },
+  "home.tabKodu": {
+    "et": "Kodu",
+    "en": "Home",
+    "ru": "Главная"
+  },
+  "home.tabServices": {
+    "et": "Telli",
+    "en": "Book",
+    "ru": "Услуги"
+  },
+  "home.tabMine": {
+    "et": "Konto",
+    "en": "Account",
+    "ru": "Профиль"
+  },
+  "home.langLabel": {
+    "et": "Keel",
+    "en": "Language",
+    "ru": "Язык"
+  },
+  "home.logOut": {
+    "et": "Logi välja",
+    "en": "Log out",
+    "ru": "Выйти"
+  },
+  "app.loadFail": {
+    "et": "Andmeid ei õnnestunud laadida. Proovi uuesti.",
+    "en": "Could not load the data. Try again.",
+    "ru": "Не удалось загрузить данные. Попробуйте снова."
+  },
+  "app.retry": {
+    "et": "Proovi uuesti",
+    "en": "Try again",
+    "ru": "Попробовать снова"
+  }
+}

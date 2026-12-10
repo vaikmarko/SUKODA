@@ -1,0 +1,85 @@
+import 'package:material_ui/material_ui.dart';
+
+/// The tokens of assets/css/main.css (@theme). No other colour is used in the app.
+abstract final class C {
+  static const black = Color(0xFF141312);
+  static const paper = Color(0xFFFAF8F5);
+  static const cream = Color(0xFFF3EFE9);
+  static const accent = Color(0xFF8F6E43);
+  static const muted = Color(0xFF5F5A54);
+  static const line = Color(0xFFE6E0D8);
+  static const lineStrong = Color(0xFFD1C9BF);
+  static const err = Color(0xFF9E382B);
+  // Cards and fields are plain white in the web too (no token there)
+  static const white = Color(0xFFFFFFFF);
+}
+
+/// The two families of the web, each with its Cyrillic file as the fallback (the web splits them by unicode-range)
+abstract final class F {
+  static const serif = 'CormorantGaramond';
+  static const sans = 'Inter';
+  static const serifFallback = ['CormorantGaramondCyrillic', 'Georgia'];
+  static const sansFallback = ['InterCyrillic'];
+}
+
+TextStyle serif(double size, {FontWeight weight = FontWeight.w500, double height = 1.05, Color color = C.black, double? spacing}) =>
+    TextStyle(
+      fontFamily: F.serif,
+      fontFamilyFallback: F.serifFallback,
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      color: color,
+      letterSpacing: spacing,
+      fontFeatures: const [FontFeature.liningFigures()],
+    );
+
+TextStyle sans(double size, {FontWeight weight = FontWeight.w400, double height = 1.5, Color color = C.black, double? spacing}) =>
+    TextStyle(
+      fontFamily: F.sans,
+      fontFamilyFallback: F.sansFallback,
+      fontSize: size,
+      fontWeight: weight,
+      height: height,
+      color: color,
+      letterSpacing: spacing,
+    );
+
+/// The type scale of the portal classes (main.css, app-shell.css)
+abstract final class Txt {
+  static final logo = serif(30, weight: FontWeight.w300, height: 1, spacing: 30 * 0.08); // .w-logo
+  static final shellTitle = serif(44); // .p-h in app-shell.css
+  static final homeTitle = serif(40); // .p-home-title
+  static final subTitle = serif(36); // .p-sub-title
+  static final lead = sans(16, color: C.muted); // .lead
+  static final eyebrow = sans(11, height: 1.4, color: C.muted, spacing: 11 * 0.16); // .eyebrow, upper case
+  static final rowName = sans(16, weight: FontWeight.w500, height: 1.3); // .p-row-name
+  static final rowMeta = sans(14, height: 1.4, color: C.muted); // .p-row-meta
+  static final rowSide = sans(15, color: C.muted); // .p-row-side.text-muted
+  static final link = sans(15).copyWith(decoration: TextDecoration.underline, decorationColor: C.black); // .p-link
+  static final small = sans(14, height: 1.45); // .err, .card-line, .note
+  static final codeCell = serif(32, weight: FontWeight.w400, height: 1); // .cells span
+  static final dock = sans(11, weight: FontWeight.w500, height: 1); // .p-dock-btn
+  // .p-go asks for Inter 600, which the web has no file for; the browser draws it bold from the 500 face
+  static final go = sans(16, weight: FontWeight.w600, height: 1, color: C.paper);
+  static final go2 = sans(15, weight: FontWeight.w500, height: 1); // .p-go-2
+}
+
+ThemeData sukodaTheme() {
+  final base = ThemeData(useMaterial3: true, brightness: Brightness.light);
+  return base.copyWith(
+    scaffoldBackgroundColor: C.paper,
+    colorScheme: base.colorScheme.copyWith(
+      primary: C.black,
+      onPrimary: C.paper,
+      secondary: C.accent,
+      surface: C.paper,
+      onSurface: C.black,
+      error: C.err,
+    ),
+    textTheme: base.textTheme.apply(fontFamily: F.sans, fontFamilyFallback: F.sansFallback, bodyColor: C.black, displayColor: C.black),
+    textSelectionTheme: const TextSelectionThemeData(cursorColor: C.accent, selectionColor: C.cream, selectionHandleColor: C.accent),
+    splashFactory: NoSplash.splashFactory,
+    highlightColor: Colors.transparent,
+  );
+}

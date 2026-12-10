@@ -43,7 +43,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 5. **Kõik suhtlus toimub rakenduses, e-kiri ja push ainult teatavad.** Eilne probleem („vastad e-kirjale ja portaalis pole sisu“) lahendatakse lõplikult: iga teade viib rakenduse kaardile, vastamine käib seal.
 6. **Viis teavitust, mitte voog.** Hommikune päev (tegijale), uus soov (tegijale), homne visiit (elanikule), rütmi tähtaeg (kellele määratud), pöördumise staatus (elanikule). Kõik muu on rakenduses nähtav, mitte saadetav.
 7. **Üks hääl, üks kirjasuurus.** Disainisüsteem lukku (tüpograafia, värvid, kaardi kuju, nupp). Ükski uus ekraan ei too uut fonti ega uut lauset lehe äärde. Copy-reegel: iga lause vastab küsimusele „mida ma nüüd teen?“ — muidu maha.
-8. **Ei ehita seda, mida turult saab.** Ei oma juturobotit, ei Arco piletilauda, ei App Store’i äppi, ei CRM-i, ei React-ümberkirjutust. Progressiivne veebirakendus olemasoleva `minu.html` / `haldus.html` peale.
+8. **Ei ehita seda, mida turult saab.** Ei oma juturobotit, ei Arco piletilauda, ei App Store’i äppi, ei CRM-i, ei React-ümberkirjutust. Progressiivne veebirakendus olemasoleva `minu.html` / `haldus.html` peale. **Muudetud 10.12.2026:** poerakendus on otsustatud (§10.5). See kasutab samu API-sid ega korda äriloogikat.
 
 ---
 
@@ -343,7 +343,7 @@ Lause laua taha: *Viis eurot kodu kohta kuus, kaks aastat, pluss üheksa eurot a
 
 ## 9. Mida me teadlikult ei tee
 
-Oma juturobot persoonaga; Arco veateadete töölaud; App Store / Play; CRM ja müügitoru tarkvara; kuutasu elanikult; React/Next ümberkirjutus; dokumentide ainus koopia meie serveris; halduri kasutajakonto; teenuste kataloogi kasvatamine enne, kui tellimise vaade on puhas.
+Oma juturobot persoonaga; Arco veateadete töölaud; ~~App Store / Play~~ (muudetud 10.12.2026: poerakendus tuleb, §10.5); CRM ja müügitoru tarkvara; kuutasu elanikult; React/Next ümberkirjutus; dokumentide ainus koopia meie serveris; halduri kasutajakonto; teenuste kataloogi kasvatamine enne, kui tellimise vaade on puhas.
 
 ---
 
@@ -382,6 +382,7 @@ Eestis on klassikalised teenuste vahendusturud (kus platvorm otsib võõraid teg
    - Täna töötab SUKODA kiire mobiilisõbraliku PWA-na (pöidla-all oleva alumise tabbariga nii `/minu` kui ka `/haldus` vaates).
    - Järgmise etapina ehitatakse ühe koodibaasiga **Flutteri rakendus** (App Store + Google Play), mis kasutab täpselt samu olemasolevaid JSON API lõpp-punkte (`/api/me/*`, `/api/haldus/*`), 6-kohalist sisenemiskoodi ja Firebase Cloud Messaging (FCM) push-teavitusi — null äriloogika dubleerimist.
    - **Kinnitatud 2.12.2026:** Flutter. Capacitor praeguste lehtedega kaaluti ja jäi kõrvale. Rakendus saadab päise `X-Sukoda-App` ise. Enne poodi on vaja ülevaatuskontot, universaalseid linke, privaatsusvastuseid ja kirja paketi piiril (`docs/plaanid/2026-12-02-500-koduhoidjat.md`).
+   - **Otsustatud 10.12.2026:** App Store'is avaldame rakenduse sõbra Apple'i arendajakonto alt ja kanname selle hiljem Epic Ship OÜ kontole üle. Google Play konto on Epic Ship OÜ organisatsioonikonto. Esimene poeversioon teeb kõike, mida veeb: töölaud ja pere rakendus täies mahus, paketi ost jääb veebi. Plaan on üheksas lõigus failis `docs/plaanid/2026-12-10-mobiilirakendus.md`. Lõik 1 (kest ja sisenemine) on ehitatud kausta `mobile/`.
 6. **Laienemine ja turundus (otsustatud 2.12.2026):**
    - Esimesena laieneme Soome. Kotitalousvähennys annab perele tagasi 40% tööjõukulust, kui arvel on tööjõu osa eraldi. Vaja on soome keelt ja sellist arvet.
    - Facebooki gruppides kirjutab agent postitused ja vastused eesti ja vene keeles valmis ning inimene postitab oma nimega. Automaatset postitamist ei ole.

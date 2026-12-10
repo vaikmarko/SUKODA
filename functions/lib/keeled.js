@@ -10,6 +10,7 @@
  *   - the e-mails and pushes to residents and providers: T.<code> in functions/haldus.js;
  *   - the catalogues in functions/lib/haldus-core.js;
  *   - the copy in public/app.js and the buttons of public/app.html and public/too.html (they skip Vite).
+ *   - the store app: the <code> key in mobile/assets/texts.json and a row in mobile/lib/languages.dart.
  * functions/test/keeled.test.js names whatever is still missing.
  */
 

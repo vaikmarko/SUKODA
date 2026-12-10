@@ -48,6 +48,8 @@ function appShellRoute(root) {
 export default defineConfig({
   plugins: [qrForBrowser(), appShellRoute(__dirname), tailwindcss()],
   server: {
+    // The Flutter app (mobile/) builds tens of thousands of files of its own; the dev server has nothing to reload there
+    watch: { ignored: ['**/mobile/**'] },
     proxy: {
       '/api': { target: 'https://sukoda.ee', changeOrigin: true, secure: true },
     },

@@ -6,6 +6,7 @@
 @source not "../../.cursor";
 @source not "../../*.md";
 @source not "../../scripts";
+@source not "../../mobile";
 
 @theme {
   --color-black: #141312;

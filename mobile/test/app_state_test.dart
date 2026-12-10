@@ -1,0 +1,337 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:sukoda/app_state.dart';
+import 'package:sukoda/session.dart';
+
+import 'fakes.dart';
+
+const deskMe = {'provider': {'name': 'Mari Maasikas'}, 'customers': [], 'bookings': []};
+const homeMe = {'order': {'id': 'o1'}};
+final session = 'a' * 40;
+
+void main() {
+  test('every signed-in request carries X-Sukoda-App and the bearer token', () async {
+    final rig = Rig(
+      session: Session(session, desk: true),
+      answer: (req) async => req.url.path == '/api/haldus/me' ? json(200, deskMe) : json(200, {'token': session}),
+    );
+    await rig.state.start();
+    await rig.state.setLang('ru');
+    expect(rig.paths, ['POST /api/haldus/auth/validate', 'GET /api/haldus/me', 'POST /api/haldus/profile']);
+    for (final c in rig.calls) {
+      expect(c.headers['X-Sukoda-App'], 'ios', reason: c.url.path);
+      expect(c.headers['Authorization'], 'Bearer $session', reason: c.url.path);
+      expect(c.url.host, 'sukoda.test');
+    }
+    expect(rig.calls[0].headers['Content-Type'], startsWith('application/json'));
+    expect(rig.body(0), {'token': session});
+  });
+
+  test('a sign-in request carries X-Sukoda-App and no bearer', () async {
+    final rig = Rig(answer: (_) async => json(200, {'sent': true}));
+    await rig.state.start();
+    await rig.state.sendCode(' kodu@example.test ');
+    expect(rig.paths, ['POST /api/haldus/login/code']);
+    expect(rig.calls[0].headers['X-Sukoda-App'], 'ios');
+    expect(rig.calls[0].headers.containsKey('Authorization'), isFalse);
+    expect(rig.body(0), {'email': 'kodu@example.test'});
+    expect(rig.state.step, SignStep.code);
+    expect(rig.prefs.values[AppState.pendingKey], 'kodu@example.test', reason: 'the e-mail waits for its code across a restart');
+  });
+
+  test('verify sends no app field and opens the desk when desk is true, the home otherwise', () async {
+    for (final desk in [true, false]) {
+      final rig = Rig(
+        prefs: {AppState.pendingKey: 'kodu@example.test'},
+        answer: (req) async => switch (req.url.path) {
+          '/api/haldus/login/verify' => json(200, {'token': session, 'desk': desk}),
+          '/api/haldus/me' => json(200, deskMe),
+          '/api/me' => json(200, homeMe),
+          _ => json(404, {}),
+        },
+      );
+      await rig.state.start();
+      expect(rig.state.step, SignStep.code);
+      await rig.state.verify('123456');
+      expect(rig.body(0), {'email': 'kodu@example.test', 'code': '123456'});
+      expect(rig.state.phase, desk ? Phase.desk : Phase.home);
+      expect(rig.paths.last, desk ? 'GET /api/haldus/me' : 'GET /api/me');
+      expect(rig.paths, isNot(contains('POST /api/haldus/auth/validate')), reason: 'a new session needs no renewal');
+      expect(rig.store.session?.token, session);
+      expect(rig.store.session?.desk, desk);
+      expect(rig.prefs.values.containsKey(AppState.pendingKey), isFalse);
+    }
+  });
+
+  test('one verify in flight: a second tap or the autofill sends nothing', () async {
+    final reply = Completer<http.Response>();
+    final rig = Rig(
+      prefs: {AppState.pendingKey: 'kodu@example.test'},
+      answer: (req) => req.url.path == '/api/haldus/login/verify' ? reply.future : Future.value(json(200, homeMe)),
+    );
+    await rig.state.start();
+    final first = rig.state.verify('123456');
+    await rig.state.verify('123456');
+    await rig.state.sendCode('kodu@example.test');
+    expect(rig.state.busy, isTrue);
+    reply.complete(json(200, {'token': session, 'desk': false}));
+    await first;
+    expect(rig.paths.where((p) => p == 'POST /api/haldus/login/verify').length, 1);
+    expect(rig.paths, isNot(contains('POST /api/haldus/login/code')));
+    expect(rig.state.phase, Phase.home);
+  });
+
+  group('error texts follow the web table', () {
+    Future<String> emailStep(http.Response Function() answer, {String lang = 'et'}) async {
+      final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => answer());
+      await rig.state.start();
+      await rig.state.sendCode('kodu@example.test');
+      expect(rig.state.step, SignStep.email, reason: 'a failed send stays on the e-mail step');
+      expect(rig.state.busy, isFalse, reason: 'the person can try again');
+      return rig.state.signError;
+    }
+
+    Future<String> codeStep(Future<http.Response> Function() answer, {String lang = 'et'}) async {
+      final rig = Rig(prefs: {AppState.langKey: lang, AppState.pendingKey: 'kodu@example.test'}, answer: (_) => answer());
+      await rig.state.start();
+      await rig.state.verify('123456');
+      expect(rig.state.step, SignStep.code);
+      expect(rig.store.session, isNull);
+      expect(rig.state.busy, isFalse, reason: 'the person can type the code again');
+      return rig.state.signError;
+    }
+
+    test('429 with a plain string says too many attempts in the reader\'s language', () async {
+      http.Response limited() => json(429, {'error': 'Too many requests. Please try again later.'});
+      expect(await emailStep(limited), 'Liiga palju katseid. Proovi mõne minuti pärast uuesti.');
+      expect(await codeStep(() async => limited(), lang: 'en'), 'Too many attempts. Try again in a few minutes.');
+    });
+
+    test('a 429 that carries the server\'s own sentence keeps it', () async {
+      http.Response own() => json(429, {'error': {'et': 'Oota minut.', 'en': 'Wait a minute.', 'ru': 'Подождите минуту.'}});
+      expect(await emailStep(own, lang: 'ru'), 'Подождите минуту.');
+    });
+
+    test('a lost connection or a timeout is named as one, never as a wrong code', () async {
+      expect(await codeStep(() => Future.error(http.ClientException('down'))), 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.');
+      expect(await codeStep(() => Future.error(TimeoutException('45 s')), lang: 'ru'), 'Нет соединения. Проверьте сеть и попробуйте снова.');
+      // package:http wraps only some socket errors: a hotel Wi-Fi login page or a wrong phone clock fails TLS
+      expect(await codeStep(() => Future.error(const HandshakeException('cert'))), 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.');
+      expect(await emailStep(() => throw const SocketException('reset')), 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.');
+    });
+
+    test('the server\'s own sentence is shown, a plain refusal gets the screen\'s sentence', () async {
+      http.Response own() => json(400, {'error': {'et': 'Sisesta e-posti aadress.', 'en': 'Enter your e-mail address.', 'ru': 'Введите адрес эл. почты.'}});
+      expect(await emailStep(own, lang: 'en'), 'Enter your e-mail address.');
+      expect(await codeStep(() async => json(400, {'error': 'Invalid code'})), 'Kood ei sobi. Kontrolli kirja või küsi uus.');
+      expect(await emailStep(() => http.Response('<html>502</html>', 502)), 'Kirja ei õnnestunud saata. Proovi uuesti.');
+    });
+
+    test('a wrong e-mail or code shape is caught before any request', () async {
+      final rig = Rig(answer: (_) async => json(500, {}));
+      await rig.state.start();
+      await rig.state.sendCode('kodu');
+      expect(rig.state.signError, 'Kirjuta e-post.');
+      rig.state.email = 'kodu@example.test';
+      rig.state.step = SignStep.code;
+      await rig.state.verify('12a456');
+      expect(rig.state.signError, 'Kood ei sobi. Kontrolli kirja või küsi uus.');
+      expect(rig.calls, isEmpty);
+    });
+  });
+
+  test('a stored desk session calls auth/validate once and opens the desk', () async {
+    final rig = Rig(
+      session: Session(session, desk: true),
+      answer: (req) async => req.url.path == '/api/haldus/me' ? json(200, deskMe) : json(200, {'token': session}),
+    );
+    await rig.state.start();
+    expect(rig.paths, ['POST /api/haldus/auth/validate', 'GET /api/haldus/me']);
+    expect(rig.state.phase, Phase.desk);
+    expect(rig.state.deskData?['provider'], {'name': 'Mari Maasikas'});
+  });
+
+  test('a stored home session opens the home', () async {
+    final rig = Rig(session: Session(session, desk: false), answer: (_) async => json(200, homeMe));
+    await rig.state.start();
+    expect(rig.paths, ['GET /api/me']);
+    expect(rig.state.phase, Phase.home);
+  });
+
+  test('a 401 or a validate 400 removes the token and shows sign-in', () async {
+    for (final (desk, path, status) in [(true, '/api/haldus/auth/validate', 400), (true, '/api/haldus/auth/validate', 401), (true, '/api/haldus/me', 401), (false, '/api/me', 401)]) {
+      final rig = Rig(
+        session: Session(session, desk: desk),
+        answer: (req) async => req.url.path == path ? json(status, {'error': 'Unauthorized'}) : json(200, deskMe),
+      );
+      await rig.state.start();
+      expect(rig.state.phase, Phase.signedOut, reason: '$path $status');
+      expect(rig.store.session, isNull, reason: '$path $status');
+      expect(rig.api.token, isNull);
+    }
+  });
+
+  test('a timeout, 429 or 5xx on start keeps the token and offers retry', () async {
+    final answers = <Future<http.Response> Function()>[
+      () => Future.error(TimeoutException('45 s')),
+      () => Future.error(http.ClientException('down')),
+      () => Future.error(const HandshakeException('cert')),
+      () => Future.error(const SocketException('reset')),
+      () async => json(429, {'error': 'Too many requests'}),
+      () async => http.Response('<html>503</html>', 503),
+    ];
+    for (final (i, answer) in answers.indexed) {
+      for (final desk in [true, false]) {
+        final rig = Rig(session: Session(session, desk: desk), answer: (_) => answer());
+        await rig.state.start();
+        expect(rig.state.phase, Phase.failed, reason: 'answer $i desk $desk');
+        expect(rig.store.session?.token, session, reason: 'answer $i desk $desk');
+        expect(rig.state.failText, isNot(contains('Too many requests')));
+      }
+    }
+    final rig = Rig(session: Session(session, desk: false), answer: (_) => Future.error(http.ClientException('down')));
+    await rig.state.start();
+    expect(rig.state.failText, 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.');
+  });
+
+  test('a desk whose validate works and whose /me fails keeps the token and offers retry', () async {
+    final answers = <Future<http.Response> Function()>[
+      () => Future.error(TimeoutException('45 s')),
+      () async => json(429, {'error': 'Too many requests'}),
+      () async => http.Response('', 503),
+    ];
+    for (final (i, answer) in answers.indexed) {
+      final rig = Rig(
+        session: Session(session, desk: true),
+        answer: (req) => req.url.path == '/api/haldus/me' ? answer() : Future.value(json(200, {'ok': true})),
+      );
+      await rig.state.start();
+      expect(rig.paths, ['POST /api/haldus/auth/validate', 'GET /api/haldus/me'], reason: 'answer $i');
+      expect(rig.state.phase, Phase.failed, reason: 'answer $i');
+      expect(rig.store.session?.token, session, reason: 'answer $i');
+    }
+  });
+
+  testWidgets('a server that never answers is a lost connection after 45 s', (tester) async {
+    final rig = Rig(session: Session(session, desk: false), answer: (_) => Completer<http.Response>().future);
+    unawaited(rig.state.start());
+    await tester.pump(const Duration(seconds: 44));
+    expect(rig.state.phase, Phase.loading);
+    await tester.pump(const Duration(seconds: 2));
+    expect(rig.state.phase, Phase.failed);
+    expect(rig.state.failText, 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.');
+    expect(rig.store.session?.token, session);
+  });
+
+  test('a phone store that cannot be read or written never leaves the app stuck', () async {
+    final rig = Rig(
+      store: BrokenStore(),
+      prefs: {AppState.pendingKey: 'desk@example.test'},
+      answer: (req) async => switch (req.url.path) {
+        '/api/haldus/login/verify' => json(200, {'token': session, 'desk': true}),
+        _ => json(200, deskMe),
+      },
+    );
+    await rig.state.start();
+    expect(rig.state.phase, Phase.signedOut, reason: 'no session it can read: sign in');
+    await rig.state.verify('123456');
+    expect(rig.state.phase, Phase.desk, reason: 'the code is spent: the session holds for this run');
+    expect(rig.state.busy, isFalse);
+  });
+
+  test('retry after a failed start opens the view once the server answers', () async {
+    var up = false;
+    final rig = Rig(
+      session: Session(session, desk: false),
+      answer: (_) async => up ? json(200, homeMe) : http.Response('', 503),
+    );
+    await rig.state.start();
+    expect(rig.state.phase, Phase.failed);
+    expect(rig.state.failText, 'Andmeid ei õnnestunud laadida. Proovi uuesti.');
+    up = true;
+    await rig.state.retry();
+    expect(rig.state.phase, Phase.home);
+  });
+
+  test('choosing a language signed in posts it to the role\'s endpoint', () async {
+    for (final desk in [true, false]) {
+      final rig = Rig(session: Session(session, desk: desk), answer: (req) async => json(200, desk ? deskMe : homeMe));
+      await rig.state.start();
+      await rig.state.setLang('en');
+      expect(rig.paths.last, desk ? 'POST /api/haldus/profile' : 'POST /api/me/lang');
+      expect(rig.body(rig.calls.length - 1), {'lang': 'en'});
+      expect(rig.prefs.values[AppState.langKey], 'en');
+      expect(rig.state.t('desk.logOut'), 'Log out');
+    }
+  });
+
+  test('a language the server could not save stays on the phone', () async {
+    final rig = Rig(
+      session: Session(session, desk: false),
+      answer: (req) async => req.url.path == '/api/me/lang' ? http.Response('', 503) : json(200, homeMe),
+    );
+    await rig.state.start();
+    await rig.state.setLang('ru');
+    expect(rig.state.lang, 'ru');
+    expect(rig.prefs.values[AppState.langKey], 'ru');
+    expect(rig.state.phase, Phase.home);
+  });
+
+  test('the first guess is never posted', () async {
+    final rig = Rig(session: Session(session, desk: true), zone: 'Europe/Madrid', languages: ['ru-RU'], answer: (req) async => json(200, deskMe));
+    expect(rig.state.lang, 'ru');
+    await rig.state.start();
+    expect(rig.paths, isNot(contains('POST /api/haldus/profile')));
+    expect(rig.prefs.values.containsKey(AppState.langKey), isFalse);
+    // The sign-in screen's own picker is this phone only
+    final out = Rig(answer: (_) async => json(200, {}));
+    await out.state.start();
+    await out.state.setSignInLang('en');
+    expect(out.calls, isEmpty);
+    expect(out.prefs.values[AppState.langKey], 'en');
+  });
+
+  test('logout on the desk ends the session on the server and removes the token, also offline', () async {
+    for (final offline in [false, true]) {
+      final rig = Rig(
+        session: Session(session, desk: true),
+        answer: (req) async {
+          if (req.url.path == '/api/haldus/logout' && offline) throw http.ClientException('down');
+          return req.url.path == '/api/haldus/me' ? json(200, deskMe) : json(200, {'token': session, 'success': true});
+        },
+      );
+      await rig.state.start();
+      await rig.state.signOut();
+      await settle();
+      expect(rig.paths.last, 'POST /api/haldus/logout');
+      expect(rig.calls.last.headers['Authorization'], 'Bearer $session', reason: 'the request names this device');
+      expect(rig.store.session, isNull);
+      expect(rig.state.phase, Phase.signedOut);
+      expect(rig.state.step, SignStep.email);
+      expect(rig.state.deskData, isNull);
+    }
+  });
+
+  test('logout on the home removes the token on the phone', () async {
+    final rig = Rig(session: Session(session, desk: false), answer: (_) async => json(200, homeMe));
+    await rig.state.start();
+    await rig.state.signOut();
+    await settle();
+    expect(rig.paths, ['GET /api/me']);
+    expect(rig.store.session, isNull);
+    expect(rig.state.homeData, isNull);
+    expect(rig.state.phase, Phase.signedOut);
+  });
+
+  test('„Saada uus kood“ goes back to the e-mail step with the address kept', () async {
+    final rig = Rig(prefs: {AppState.pendingKey: 'kodu@example.test'}, answer: (_) async => json(200, {}));
+    await rig.state.start();
+    rig.state.backToEmail();
+    expect(rig.state.step, SignStep.email);
+    expect(rig.state.email, 'kodu@example.test');
+    expect(rig.state.t('shell.signReady', {'email': rig.state.email}), 'Saadame kuuekohalise koodi aadressile kodu@example.test.');
+  });
+}
