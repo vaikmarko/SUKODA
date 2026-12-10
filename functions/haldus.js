@@ -1758,7 +1758,7 @@ module.exports = function createHaldus(deps) {
   }
 
   // The rows under the clash warning in every language; the desk shows its own (haldus.html inLang). The Estonian
-  // `label` stays as it was: conflictError reads its prefix, and a desk page from before the deploy shows it.
+  // `label` stays too and keeps its prefix ('Sinu…', 'Selles…'): conflictError reads it, and a desk page from before the deploy shows it.
   const CLASH_ROW = {
     own: { et: 'Sinu kalender', en: 'Your calendar', ru: 'Ваш календарь', es: 'Tu calendario' },
     home: { et: 'Selles kodus', en: 'At this home', ru: 'В этом доме', es: 'En esta casa' },
@@ -1786,10 +1786,11 @@ module.exports = function createHaldus(deps) {
       const be = toDate(b.endTime) || new Date(bs.getTime() + 2 * 3600000);
       if (!core.overlaps(start, end, bs, be)) continue;
       const labels = Object.fromEntries(core.LANGS.map((l) => {
-        const what = b.title || (b.serviceId ? core.serviceName(b.serviceId, l) : core.pick(CLASH_ROW.cleaning, l));
-        // after the first part a row goes on in lower case, as the desk's own rows do (haldus.html visitJobLine)
-        return [l, [core.pick(CLASH_ROW.home, l), b.providerName || core.pick(CLASH_ROW.someone, l),
-          what.charAt(0).toLocaleLowerCase(l) + what.slice(1)].join(' · ')];
+        // after the first part a row goes on in lower case, as the desk's own rows do (haldus.html visitJobLine);
+        // a name the provider typed stays as she typed it ("IKEA kapp")
+        const named = b.serviceId ? core.serviceName(b.serviceId, l) : core.pick(CLASH_ROW.cleaning, l);
+        const what = b.title || named.charAt(0).toLocaleLowerCase(l) + named.slice(1);
+        return [l, [core.pick(CLASH_ROW.home, l), b.providerName || core.pick(CLASH_ROW.someone, l), what].join(' · ')];
       }));
       out.push({ ...serializeBooking(doc.id, b), label: labels.et, labels });
     }

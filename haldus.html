@@ -194,7 +194,7 @@
                 </section>
 
                 <p x-show="globalError" x-cloak class="mb-6 p-4 p-badge-err border border-line text-sm font-sans" x-text="globalError" role="alert"></p>
-                <p x-show="toast" x-cloak x-transition class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-black text-paper px-6 py-3 text-xs font-sans tracking-wide shadow-lg" x-text="toast"></p>
+                <p x-show="toast" x-cloak x-transition class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-black text-paper px-6 py-3 text-xs font-sans tracking-wide shadow-lg pointer-events-none" x-text="toast"></p>
 
                 <!-- ─────────── TÄNA ─────────── -->
                 <div x-show="activeTab === 'today'">
@@ -2225,11 +2225,11 @@
                 } catch { this.del.error = this.t('netFail'); } finally { this.del.busy = ''; }
             },
 
-                        showToast(msg) {
-                            // a long sentence (an error with an address in it) stays long enough to read; a newer toast is not cut short by an older timer
-                            this.toast = msg; clearTimeout(this.toastTimer);
-                            this.toastTimer = setTimeout(() => { this.toast = ''; }, Math.min(9000, Math.max(3200, String(msg || '').length * 70)));
-                        },
+            showToast(msg) {
+                // a long sentence (an error with an address in it) stays long enough to read; a newer toast is not cut short by an older timer
+                this.toast = msg; clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => { this.toast = ''; }, Math.min(9000, Math.max(3200, String(msg || '').length * 70)));
+            },
 
             // ---------- derived ----------
             get activeCustomers() { return this.customers.filter((c) => c.status === 'paid'); },

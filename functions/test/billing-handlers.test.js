@@ -1582,10 +1582,12 @@ test('the desk\'s client, visit and sign-in errors read in every language', asyn
   inEvery(clash, 'Sul on samal ajal teine visiit');
   b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', type: 'reschedule', targetBookingId: 'nope', serviceId: 'windows' }]]);
   inEvery(await b.call('/api/haldus/requests/confirm', { requestId: 'r1', date: '2030-01-08', time: '10:00' }), 'Algset visiiti ei leitud. Visiit võib olla tühistatud.');
-  // The rows under the clash warning name her calendar and the other visit in every language; the Estonian `label` stays
-  assert.deepEqual([clash.body.conflicts[0].label, clash.body.conflicts[0].labels.es], ['Sinu kalender · Other', 'Tu calendario · Other']);
+  // The rows under the clash warning name her calendar and the other visit in every language; the Estonian `label` keeps its prefix
+  assert.equal(clash.body.conflicts[0].label, 'Sinu kalender · Other');
+  assert.deepEqual(clash.body.conflicts[0].labels, { et: 'Sinu kalender · Other', en: 'Your calendar · Other', ru: 'Ваш календарь · Other', es: 'Tu calendario · Other' });
   b.db._cols.bookings.set('v3', { orderId: 'o1', providerId: 'p2', providerName: 'Jaan', serviceId: 'windows', status: 'scheduled', scheduledAt: at, endTime: new Date(at.getTime() + 3600e3) });
   b.db._cols.bookings.set('v4', { orderId: 'o1', providerId: 'p3', status: 'scheduled', scheduledAt: at, endTime: new Date(at.getTime() + 3600e3) });
+  b.db._cols.bookings.set('v5', { orderId: 'o1', providerId: 'p4', providerName: 'Mari', serviceId: 'own-1', title: 'IKEA kapp', status: 'scheduled', scheduledAt: at, endTime: new Date(at.getTime() + 3600e3) });
   const both = await b.call('/api/haldus/visits', { orderId: 'o1', date: '2030-01-07', time: '10:00' });
   inEvery(both, 'See aeg kattub sinu kalendriga ja selle kodu teise visiidiga');
   const rows = Object.fromEntries(both.body.conflicts.map((c) => [c.id, c]));
@@ -1593,7 +1595,10 @@ test('the desk\'s client, visit and sign-in errors read in every language', asyn
   const lower = (x, l) => x.charAt(0).toLocaleLowerCase(l) + x.slice(1);
   assert.deepEqual([rows.v3.label, rows.v3.labels.es], ['Selles kodus · Jaan · ' + lower(core.serviceName('windows', 'et'), 'et'), 'En esta casa · Jaan · ' + lower(core.serviceName('windows', 'es'), 'es')]);
   assert.match(rows.v3.labels.en, /^At this home · Jaan · [a-z]/);
-  assert.deepEqual([rows.v4.label, rows.v4.labels.ru], ['Selles kodus · teine spetsialist · koristus', 'В этом доме · другой специалист · уборка']);
+  assert.equal(rows.v4.label, 'Selles kodus · teine spetsialist · koristus');
+  assert.deepEqual(rows.v4.labels, { et: 'Selles kodus · teine spetsialist · koristus', en: 'At this home · another specialist · cleaning', ru: 'В этом доме · другой специалист · уборка', es: 'En esta casa · otro profesional · limpieza' });
+  // A name the provider typed stays as she typed it
+  assert.deepEqual([rows.v5.labels.et, rows.v5.labels.en], ['Selles kodus · Mari · IKEA kapp', 'At this home · Mari · IKEA kapp']);
   // The client is away that day; a home that came through SUKODA is ended by SUKODA
   order.awayPeriods = [{ id: 'a1', from: '2030-01-10', to: '2030-01-10' }];
   const away = await b.call('/api/haldus/visits', { orderId: 'o1', date: '2030-01-10', time: '10:00' });
