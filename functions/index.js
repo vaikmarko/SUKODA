@@ -1483,7 +1483,12 @@ exports.clientReschedule = functions
         minTime.setHours(minTime.getHours() + MIN_BOOKING_LEAD_HOURS);
         if (newTime < minTime) {
           return res.status(400).json({
-            error: `Uut aega saab valida vähemalt ${MIN_BOOKING_LEAD_HOURS}h ette`,
+            error: {
+              et: `Uut aega saab valida vähemalt ${MIN_BOOKING_LEAD_HOURS}h ette`,
+              en: `Pick a new time at least ${MIN_BOOKING_LEAD_HOURS} hours from now.`,
+              ru: `Новое время должно быть не раньше чем через ${MIN_BOOKING_LEAD_HOURS} ч.`,
+              es: `Puedes elegir una hora nueva con al menos ${MIN_BOOKING_LEAD_HOURS} horas de antelación.`,
+            },
           });
         }
 

@@ -766,7 +766,7 @@ test('adding a client answers every failure in the desk\'s own language', async 
   assert.equal((await addClient(new TypeError('Load failed'))).m.error, T.netFail.et);
   const out = await addClient(reply(401, { error: 'Unauthorized' }));
   assert.deepEqual([out.d.loggedOut, out.m.saving], [true, false]);
-  // The server answers these in Estonian only; an English or Russian desk reads its own sentence
+  // These two the desk says in its own words, by their code, whatever language the server sends
   const exists = await addClient(reply(409, { code: 'EXISTING_ORDER', error: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas.' }), 'en');
   assert.deepEqual([exists.m.existingWarning, exists.m.error], [T.clientExists.en, '']);
   // A failure is scrolled into view: the form is longer than a phone screen
@@ -776,7 +776,9 @@ test('adding a client answers every failure in the desk\'s own language', async 
   assert.match(html, /id="add-client-error" x-show="customerModal\.error"/);
   const mine = await addClient(reply(409, { code: 'ALREADY_MINE', error: 'See klient on juba sinu nimekirjas' }), 'ru');
   assert.deepEqual([mine.m.error, mine.d.loads], [T.clientMine.ru, 1]);
-  assert.equal((await addClient(reply(400, { error: 'E-posti aadress ei ole õige' }), 'en')).m.error, T.clientCheck.en);
+  // A contact or schedule check (haldus-core) is still one Estonian sentence: the desk says its own; the rest come in every language
+  assert.equal((await addClient(reply(400, { error: 'E-posti aadress ei ole õige: jaan@' }), 'en')).m.error, T.clientCheck.en);
+  assert.equal((await addClient(reply(400, { error: { et: 'Nimi on kohustuslik', en: 'Name is required.' } }), 'en')).m.error, 'Name is required.');
   const full = await addClient(reply(402, { error: { et: 'Piir on täis', en: 'The limit is reached' }, upgrade: true }), 'en');
   assert.deepEqual([full.m.error, full.m.upgrade], ['The limit is reached', true]);
 });

@@ -3092,7 +3092,7 @@
                     if (res.status === 409 && d.code === 'EXISTING_ORDER') { m.existingWarning = this.t('clientExists'); return; }
                     if (res.status === 409 && d.code === 'ALREADY_MINE') { m.error = this.t('clientMine'); await this.loadData(this.range.from, this.range.to); return; }
                     if (res.status === 402) { m.error = this.errText(d); m.upgrade = !!d.upgrade; return; }
-                    // Every 400 on this route answers in Estonian only (functions/haldus.js createHome), so the desk says its own sentence
+                    // A 400 from the shared contact or schedule check (haldus-core) is still one Estonian sentence, so the desk says its own
                     if (res.status === 400 && typeof d.error === 'string') { m.error = this.t('clientCheck'); return; }
                     if (!res.ok) { m.error = this.failText(res, d); return; }
                     const orderId = d.customer && d.customer.id;

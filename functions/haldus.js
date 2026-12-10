@@ -1673,12 +1673,25 @@ module.exports = function createHaldus(deps) {
   // Bookings (visits)
   // ============================================================
 
+  // Errors that repeat across handlers, in every language; the desk (haldus.html errText) and the family pages
+  // (lunasta.html, minu.html errText) show their own. One table, so the same sentence reads the same everywhere.
+  const ERR = {
+    client: { et: 'Klienti ei leitud', en: 'Client not found.', ru: 'Клиент не найден.', es: 'No se ha encontrado al cliente.' },
+    visit: { et: 'Visiiti ei leitud', en: 'Visit not found.', ru: 'Визит не найден.', es: 'No se ha encontrado la visita.' },
+    original: { et: 'Algset visiiti ei leitud. Visiit võib olla tühistatud.', en: 'The original visit was not found. It may have been cancelled.', ru: 'Исходный визит не найден. Возможно, его отменили.', es: 'No se ha encontrado la visita original. Puede que se haya cancelado.' },
+    badTime: { et: 'Kuupäev või kellaaeg ei ole õige', en: 'The date or time is not valid.', ru: 'Дата или время указаны неверно.', es: 'La fecha o la hora no son válidas.' },
+    name: { et: 'Nimi on kohustuslik', en: 'Name is required.', ru: 'Укажите имя.', es: 'Escribe el nombre.' },
+    email: { et: 'E-posti aadress ei ole õige', en: 'The e-mail address is not valid.', ru: 'Адрес эл. почты указан неверно.', es: 'La dirección de correo no es válida.' },
+    address: { et: 'Aadress on kohustuslik', en: 'Address is required.', ru: 'Укажите адрес.', es: 'Escribe la dirección.' },
+    code: { et: 'Sisesta kood', en: 'Enter the code.', ru: 'Введите код.', es: 'Escribe el código.' },
+  };
+
   // The desk's answers about a wish, in every language; the desk shows its own (haldus.html errText)
   const WISH_ERR = {
     gone: { et: 'Soovi ei leitud', en: 'Wish not found.', ru: 'Заявка не найдена.', es: 'No se ha encontrado la solicitud.' },
     answered: { et: 'Sellele soovile on juba vastatud', en: 'This wish has already been answered.', ru: 'На эту заявку уже ответили.', es: 'Ya se ha respondido a esta solicitud.' },
-    noHome: { et: 'Klienti ei leitud', en: 'Client not found.', ru: 'Клиент не найден.', es: 'No se ha encontrado al cliente.' },
-    badTime: { et: 'Kuupäev või kellaaeg ei ole õige', en: 'The date or time is not valid.', ru: 'Дата или время указаны неверно.', es: 'La fecha o la hora no son válidas.' },
+    noHome: ERR.client,
+    badTime: ERR.badTime,
     past: { et: 'See aeg on juba möödas. Vali aeg tulevikus.', en: 'That time has already passed. Pick a time in the future.', ru: 'Это время уже прошло. Выберите время в будущем.', es: 'Esa hora ya ha pasado. Elige una hora futura.' },
     busy: { et: 'Klient kinnitab seda aega just praegu. Proovi hetke pärast uuesti.', en: 'The client is confirming this time right now. Try again in a moment.', ru: 'Клиент как раз подтверждает это время. Попробуйте ещё раз через минуту.', es: 'El cliente está confirmando esta hora ahora mismo. Inténtalo de nuevo en un momento.' },
     cancelled: { et: 'Klient tühistas selle soovi. Sõnumit ei saa enam saata.', en: 'The client cancelled this wish. You can no longer send a message.', ru: 'Клиент отменил эту заявку. Отправить сообщение уже нельзя.', es: 'El cliente ha cancelado esta solicitud. Ya no se pueden enviar mensajes.' },
@@ -1779,9 +1792,9 @@ module.exports = function createHaldus(deps) {
   function conflictError(conflicts) {
     const home = conflicts.some((c) => String(c.label || '').startsWith('Selles'));
     const own = conflicts.some((c) => String(c.label || '').startsWith('Sinu'));
-    if (home && own) return 'See aeg kattub sinu kalendriga ja selle kodu teise visiidiga';
-    if (home) return 'Sel ajal on selles kodus juba teine visiit';
-    return 'Sul on samal ajal teine visiit';
+    if (home && own) return { et: 'See aeg kattub sinu kalendriga ja selle kodu teise visiidiga', en: 'This time overlaps a visit in your calendar and another visit at this home.', ru: 'Это время пересекается с вашим календарём и с другим визитом в этом доме.', es: 'Esta hora coincide con otra visita tuya y con otra en esta casa.' };
+    if (home) return { et: 'Sel ajal on selles kodus juba teine visiit', en: 'There is already another visit at this home at that time.', ru: 'В это время в этом доме уже есть другой визит.', es: 'A esa hora ya hay otra visita en esta casa.' };
+    return { et: 'Sul on samal ajal teine visiit', en: 'You have another visit at the same time.', ru: 'У вас в это же время другой визит.', es: 'Tienes otra visita a la misma hora.' };
   }
 
   function bookingBase(order, orderId, provider) {
@@ -1897,8 +1910,8 @@ module.exports = function createHaldus(deps) {
    * reminder reset and customer notification. Returns { updated } or { error, status, ... }.
    */
   async function rescheduleVisit({ provider, ref, booking, order, start, durationMin, note, force, notify = true, by = 'provider' }) {
-    if (!core.visitCanMove(booking)) return { error: 'Seda visiiti ei saa enam muuta', status: 400 };
-    if (start < new Date()) return { error: 'Uus aeg on juba möödas. Vali aeg tulevikus.', status: 400 };
+    if (!core.visitCanMove(booking)) return { error: { et: 'Seda visiiti ei saa enam muuta', en: 'This visit can no longer be changed.', ru: 'Этот визит уже нельзя изменить.', es: 'Esta visita ya no se puede cambiar.' }, status: 400 };
+    if (start < new Date()) return { error: { et: 'Uus aeg on juba möödas. Vali aeg tulevikus.', en: 'The new time has already passed. Pick a time in the future.', ru: 'Новое время уже прошло. Выберите время в будущем.', es: 'La nueva hora ya ha pasado. Elige una hora futura.' }, status: 400 };
     const oldStart = toDate(booking.scheduledAt);
     const oldEnd = toDate(booking.endTime);
     const dur = Number.isInteger(Number(durationMin)) && Number(durationMin) >= 15
@@ -2054,7 +2067,7 @@ module.exports = function createHaldus(deps) {
    */
   async function removeAwayPeriod({ orderRef, order, periodId, provider, by }) {
     const period = (order.awayPeriods || []).find((p) => p.id === periodId);
-    if (!period) return { error: 'Eemalolekut ei leitud', status: 404 };
+    if (!period) return { error: { et: 'Eemalolekut ei leitud', en: 'Away period not found.', ru: 'Отъезд не найден.', es: 'No se ha encontrado la ausencia.' }, status: 404 };
     const awayPeriods = (order.awayPeriods || []).filter((p) => p.id !== periodId);
     await orderRef.update({ awayPeriods, updatedAt: FieldValue.serverTimestamp() });
 
@@ -2584,7 +2597,7 @@ module.exports = function createHaldus(deps) {
     let excludeId;
     if (request.type === 'reschedule') {
       const target = await accessBooking(provider, request.targetBookingId);
-      if (!target) return { error: 'Algset visiiti ei leitud. Visiit võib olla tühistatud.', status: 404 };
+      if (!target) return { error: ERR.original, status: 404 };
       const oldStart = toDate(target.booking.scheduledAt);
       const oldEnd = toDate(target.booking.endTime);
       dur = Number.isInteger(Number(durationMin)) && Number(durationMin) >= 15 ? Math.min(600, Number(durationMin)) : (oldStart && oldEnd ? Math.round((oldEnd - oldStart) / 60000) : 180);
@@ -2626,7 +2639,7 @@ module.exports = function createHaldus(deps) {
     // Reschedule request → move the existing visit instead of creating a new one
     if (request.type === 'reschedule') {
       const target = await accessBooking(provider, request.targetBookingId);
-      if (!target) return { error: 'Algset visiiti ei leitud. Visiit võib olla tühistatud.', status: 404 };
+      if (!target) return { error: ERR.original, status: 404 };
       const result = await rescheduleVisit({ provider, ref: target.ref, booking: target.booking, order, start, durationMin, force: force || by === 'client', notify: true, by });
       if (result.error) return result;
       // The ask was "move my visit" — once moved it is done. The visit itself carries the new time; nothing stays open.
@@ -3020,9 +3033,9 @@ module.exports = function createHaldus(deps) {
     const size = core.ORDER_SIZES.includes(b.size) ? b.size : 'medium';
     // The desk's form sends no language: outside Estonia the family hears the desk's, in Estonia Estonian (Marko 9.12.2026)
     const lang = core.langOf({ lang: b.lang || (core.countryOf(provider) !== 'EE' ? provider.lang : '') });
-    if (!name) throw new HomeError(400, { error: 'Nimi on kohustuslik' });
-    if (!core.isValidEmail(email)) throw new HomeError(400, { error: 'E-posti aadress ei ole õige' });
-    if (!address) throw new HomeError(400, { error: 'Aadress on kohustuslik' });
+    if (!name) throw new HomeError(400, { error: ERR.name });
+    if (!core.isValidEmail(email)) throw new HomeError(400, { error: ERR.email });
+    if (!address) throw new HomeError(400, { error: ERR.address });
 
     // Plan cap: stated up front, enforced here, nowhere else
     if (enforcePlanCap) {
@@ -3060,13 +3073,13 @@ module.exports = function createHaldus(deps) {
         ...(defaultServiceId ? { serviceId: defaultServiceId } : {}),
       };
     } else if (b.oneOffVisit && b.oneOffVisit.date && b.oneOffVisit.time) {
-      if (!core.parseDateStr(b.oneOffVisit.date)) throw new HomeError(400, { error: 'Kuupäev ei ole õige' });
+      if (!core.parseDateStr(b.oneOffVisit.date)) throw new HomeError(400, { error: { et: 'Kuupäev ei ole õige', en: 'The date is not valid.', ru: 'Дата указана неверно.', es: 'La fecha no es válida.' } });
       try {
         oneOffStart = new Date(tallinnLocalDateTimeToISOString(b.oneOffVisit.date, b.oneOffVisit.time, zone));
       } catch {
-        throw new HomeError(400, { error: 'Kuupäev või kellaaeg ei ole õige' });
+        throw new HomeError(400, { error: ERR.badTime });
       }
-      if (Number.isNaN(oneOffStart.getTime())) throw new HomeError(400, { error: 'Kuupäev või kellaaeg ei ole õige' });
+      if (Number.isNaN(oneOffStart.getTime())) throw new HomeError(400, { error: ERR.badTime });
     }
 
     // Duplicate guard: same email already active somewhere
@@ -3076,10 +3089,15 @@ module.exports = function createHaldus(deps) {
       .limit(3)
       .get();
     const mine = dupSnap.docs.find((d) => d.data()[orderField] === provider.id || d.data().providerId === provider.id);
-    if (mine) throw new HomeError(409, { error: 'See klient on juba sinu nimekirjas', code: 'ALREADY_MINE', orderId: mine.id });
+    if (mine) throw new HomeError(409, { error: { et: 'See klient on juba sinu nimekirjas', en: 'This client is already on your list.', ru: 'Этот клиент уже есть в вашем списке.', es: 'Este cliente ya está en tu lista.' }, code: 'ALREADY_MINE', orderId: mine.id });
     if (!dupSnap.empty && !b.force) {
       throw new HomeError(409, {
-        error: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas. Kui see on kindlasti uus klient, salvesta uuesti ja kinnita.',
+        error: {
+          et: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas. Kui see on kindlasti uus klient, salvesta uuesti ja kinnita.',
+          en: 'A home with this e-mail address is already in SUKODA. If this really is a new client, save again and confirm.',
+          ru: 'Дом с этим адресом эл. почты уже есть в SUKODA. Если это точно новый клиент, сохраните ещё раз и подтвердите.',
+          es: 'Ya hay una casa con este correo en SUKODA. Si de verdad es un cliente nuevo, guarda otra vez y confirma.',
+        },
         code: 'EXISTING_ORDER',
       });
     }
@@ -3291,7 +3309,7 @@ module.exports = function createHaldus(deps) {
   const lunastaHandlers = {
     'POST /api/lunasta/validate': async (req, res) => {
       const code = normalizeCardCode(req.body?.code);
-      if (!code) return res.status(400).json({ state: 'notfound', error: 'Sisesta kood' });
+      if (!code) return res.status(400).json({ state: 'notfound', error: ERR.code });
       const v = await validateCard(code);
       res.status(200).json({ state: v.state, code, provider: v.provider || null });
     },
@@ -3300,10 +3318,10 @@ module.exports = function createHaldus(deps) {
       if (!checkRateLimit(req, res, 'lunasta-redeem', 10, 600000)) return;
       const b = req.body || {};
       const code = normalizeCardCode(b.code);
-      if (!code) return res.status(400).json({ state: 'notfound', error: 'Sisesta kood' });
-      if (b.consent !== true) return res.status(400).json({ error: 'Nõustu tingimustega, et jätkata' });
+      if (!code) return res.status(400).json({ state: 'notfound', error: ERR.code });
+      if (b.consent !== true) return res.status(400).json({ error: { et: 'Nõustu tingimustega, et jätkata', en: 'Agree to the terms to continue.', ru: 'Примите условия, чтобы продолжить.', es: 'Acepta las condiciones para continuar.' } });
       const v = await validateCard(code);
-      if (v.state !== 'invite') return res.status(409).json({ state: v.state, error: 'Seda kutset ei saa praegu kasutada' });
+      if (v.state !== 'invite') return res.status(409).json({ state: v.state, error: { et: 'Seda kutset ei saa praegu kasutada', en: 'This invite cannot be used right now.', ru: 'Это приглашение сейчас нельзя использовать.', es: 'Esta invitación no se puede usar ahora mismo.' } });
       const provider = v.providerDoc;
       const role = core.primaryTrade(provider);
       const catDef = core.SERVICE_CATEGORIES[role] || core.SERVICE_CATEGORIES.cleaning;
@@ -3311,9 +3329,9 @@ module.exports = function createHaldus(deps) {
       const nameField = catDef.nameField;
 
       // Cheap checks before touching anything
-      if (!str(b.name, 200)) return res.status(400).json({ error: 'Nimi on kohustuslik' });
-      if (!core.isValidEmail(core.normalizeEmail(b.email))) return res.status(400).json({ error: 'E-posti aadress ei ole õige' });
-      if (!str(b.address, 500)) return res.status(400).json({ error: 'Aadress on kohustuslik' });
+      if (!str(b.name, 200)) return res.status(400).json({ error: ERR.name });
+      if (!core.isValidEmail(core.normalizeEmail(b.email))) return res.status(400).json({ error: ERR.email });
+      if (!str(b.address, 500)) return res.status(400).json({ error: ERR.address });
 
       // Household: one optional second contact ("kes veel saab teavitusi")
       const contacts = [];
@@ -3321,13 +3339,13 @@ module.exports = function createHaldus(deps) {
         contacts.push({ name: str(b.contact2.name, 120), email: core.normalizeEmail(b.contact2.email), notify: true });
       }
       const contactsCheck = core.sanitizeContacts(contacts);
-      if (contactsCheck.error) return res.status(400).json({ error: 'Teise kontakti e-posti aadress ei ole õige' });
+      if (contactsCheck.error) return res.status(400).json({ error: { et: 'Teise kontakti e-posti aadress ei ole õige', en: 'The second household member’s e-mail address is not valid.', ru: 'Адрес эл. почты второго члена семьи указан неверно.', es: 'El correo del segundo miembro de la familia no es válido.' } });
 
       // Already a home with this provider → no duplicate, point to the portal instead
       const email = core.normalizeEmail(b.email);
       const dup = await db.collection('orders').where('customer.email', '==', email).where('status', 'in', ['paid', 'cancelling']).limit(3).get();
       if (dup.docs.some((d) => d.data()[orderField] === provider.id || d.data().providerId === provider.id)) {
-        return res.status(409).json({ state: 'already', error: 'Selle e-posti aadressiga on kodu selle spetsialisti juures juba olemas. Sisene rakendusse sama aadressiga.', code: 'ALREADY_MINE' });
+        return res.status(409).json({ state: 'already', error: { et: 'Selle e-posti aadressiga on kodu selle spetsialisti juures juba olemas. Sisene rakendusse sama aadressiga.', en: 'This specialist already has a home with this e-mail address. Sign in to the app with the same address.', ru: 'Дом с этим адресом эл. почты уже есть у этого специалиста. Войдите в приложение, указав этот же адрес.', es: 'Este profesional ya tiene una casa con este correo. Entra en la app con el mismo correo.' }, code: 'ALREADY_MINE' });
       }
 
       // The household already has a home in SUKODA and this role slot is free:
@@ -3374,7 +3392,7 @@ module.exports = function createHaldus(deps) {
       } catch (e) {
         if (e instanceof HomeError) {
           if (e.status === 402) return res.status(409).json({ state: 'provider_full', provider: v.provider });
-          if (e.status === 409) return res.status(409).json({ state: 'already', error: 'Selle e-posti aadressiga on kodu juba olemas. Sisene rakendusse sama aadressiga.', code: e.body.code });
+          if (e.status === 409) return res.status(409).json({ state: 'already', error: { et: 'Selle e-posti aadressiga on kodu juba olemas. Sisene rakendusse sama aadressiga.', en: 'A home with this e-mail address already exists. Sign in to the app with the same address.', ru: 'Дом с этим адресом эл. почты уже есть. Войдите в приложение, указав этот же адрес.', es: 'Ya hay una casa con este correo. Entra en la app con el mismo correo.' }, code: e.body.code });
           return res.status(e.status).json(e.body);
         }
         throw e;
@@ -4258,7 +4276,7 @@ module.exports = function createHaldus(deps) {
     'POST /api/haldus/magic-link': async (req, res) => {
       if (!checkRateLimit(req, res, 'haldus-magic', 5, 300000)) return;
       const email = core.normalizeEmail(req.body?.email);
-      if (!core.isValidEmail(email)) return res.status(400).json({ error: 'E-posti aadress ei ole õige' });
+      if (!core.isValidEmail(email)) return res.status(400).json({ error: ERR.email });
 
       const rl = db.collection('rateLimits').doc(`haldus_magic_${sha256(email)}`);
       const rlDoc = await rl.get();
@@ -4427,9 +4445,9 @@ module.exports = function createHaldus(deps) {
 
     'POST /api/haldus/auth/validate': async (req, res) => {
       const token = String(req.body?.token || '');
-      if (token.length < 32) return res.status(400).json({ error: 'Link ei kehti. Küsi uus sisenemislink.' });
+      if (token.length < 32) return res.status(400).json({ error: { et: 'Link ei kehti. Küsi uus sisenemislink.', en: 'This link is not valid. Ask for a new sign-in link.', ru: 'Ссылка недействительна. Запросите новую ссылку для входа.', es: 'El enlace no es válido. Pide un enlace de acceso nuevo.' } });
       const session = await findProviderSession(token);
-      if (!session) return res.status(401).json({ error: 'Link ei kehti või on aegunud. Küsi uus sisenemislink.' });
+      if (!session) return res.status(401).json({ error: { et: 'Link ei kehti või on aegunud. Küsi uus sisenemislink.', en: 'This link is not valid or has expired. Ask for a new sign-in link.', ru: 'Ссылка недействительна или устарела. Запросите новую ссылку для входа.', es: 'El enlace no es válido o ha caducado. Pide un enlace de acceso nuevo.' } });
       // Only this device's session is extended
       const newExp = new Date();
       newExp.setDate(newExp.getDate() + TOKEN_DAYS);
@@ -4657,13 +4675,13 @@ module.exports = function createHaldus(deps) {
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
       const acc = await accessOrder(provider, b.orderId);
-      if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
+      if (!acc) return res.status(404).json({ error: ERR.client });
       const { ref, order } = acc;
 
       // Only the home's managing provider edits the home itself; other partners keep their own notes
       const canEditHome = canManageHome(order, acc.role, provider.id);
       if (!canEditHome) {
-        if (b.providerNotes == null) return res.status(403).json({ error: 'Kodu andmeid muudab koduhoidja. Sina saad muuta ainult oma märkmeid.' });
+        if (b.providerNotes == null) return res.status(403).json({ error: { et: 'Kodu andmeid muudab koduhoidja. Sina saad muuta ainult oma märkmeid.', en: 'Only the housekeeper can change this home’s details. You can change your own notes.', ru: 'Данные дома меняет специалист по дому. Вы можете менять только свои заметки.', es: 'Los datos de la casa los cambia la limpiadora. Solo puedes cambiar tus propias notas.' } });
         await ref.update({ [`providerNotesBy.${provider.id}`]: str(b.providerNotes, 1000), updatedAt: FieldValue.serverTimestamp() });
         const fresh = await ref.get();
         return res.status(200).json({ success: true, customer: serializeCustomer(ref.id, fresh.data(), acc.role, provider.id) });
@@ -4678,7 +4696,7 @@ module.exports = function createHaldus(deps) {
       if (b.additionalInfo != null) { customer.additionalInfo = str(b.additionalInfo, 1000); touchedCustomer = true; }
       if (b.email != null && order.source === 'manual') {
         const e = core.normalizeEmail(b.email);
-        if (!core.isValidEmail(e)) return res.status(400).json({ error: 'E-posti aadress ei ole õige' });
+        if (!core.isValidEmail(e)) return res.status(400).json({ error: ERR.email });
         customer.email = e; touchedCustomer = true;
         // A corrected address signs the owner's devices out (decision 6): device sessions by their address
         // (core.portalViewer), and the order's old slot here, or it would move over to the new address
@@ -4688,11 +4706,11 @@ module.exports = function createHaldus(deps) {
         }
       }
       if (touchedCustomer) {
-        if (!customer.name) return res.status(400).json({ error: 'Nimi on kohustuslik' });
+        if (!customer.name) return res.status(400).json({ error: ERR.name });
         update.customer = customer;
       }
       if (b.size != null) {
-        if (!core.ORDER_SIZES.includes(b.size)) return res.status(400).json({ error: 'Vali kodu suurus' });
+        if (!core.ORDER_SIZES.includes(b.size)) return res.status(400).json({ error: { et: 'Vali kodu suurus', en: 'Choose the home size.', ru: 'Выберите размер дома.', es: 'Elige el tamaño de la casa.' } });
         update.size = b.size;
       }
       if (b.contacts != null) {
@@ -4732,7 +4750,7 @@ module.exports = function createHaldus(deps) {
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
       const acc = await accessOrder(provider, b.orderId);
-      if (!acc || !canManageHome(acc.order, acc.role, provider.id)) return res.status(404).json({ error: 'Klienti ei leitud' });
+      if (!acc || !canManageHome(acc.order, acc.role, provider.id)) return res.status(404).json({ error: ERR.client });
       const r = await addAwayPeriod({ orderRef: acc.ref, order: acc.order, input: b, provider, by: 'provider' });
       if (r.error) return res.status(r.status || 400).json({ error: r.error });
       res.status(200).json({ success: true, ...r });
@@ -4743,7 +4761,7 @@ module.exports = function createHaldus(deps) {
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
       const acc = await accessOrder(provider, b.orderId);
-      if (!acc || !canManageHome(acc.order, acc.role, provider.id)) return res.status(404).json({ error: 'Klienti ei leitud' });
+      if (!acc || !canManageHome(acc.order, acc.role, provider.id)) return res.status(404).json({ error: ERR.client });
       const r = await removeAwayPeriod({ orderRef: acc.ref, order: acc.order, periodId: String(b.periodId || ''), provider, by: 'provider' });
       if (r.error) return res.status(r.status || 400).json({ error: r.error });
       res.status(200).json({ success: true, ...r });
@@ -4758,7 +4776,7 @@ module.exports = function createHaldus(deps) {
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
       const acc = await accessOrder(provider, b.orderId);
-      if (!acc || !canManageHome(acc.order, acc.role, provider.id)) return res.status(404).json({ error: 'Klienti ei leitud' });
+      if (!acc || !canManageHome(acc.order, acc.role, provider.id)) return res.status(404).json({ error: ERR.client });
       const { ref, order } = acc;
       const r = applyMaintenanceAction(order, b, { by: 'provider' });
       if (r.error) return res.status(r.status || 400).json({ error: r.error });
@@ -4773,7 +4791,7 @@ module.exports = function createHaldus(deps) {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const acc = await accessOrder(provider, req.body?.orderId);
-      if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
+      if (!acc) return res.status(404).json({ error: ERR.client });
       const { ref, order } = acc;
       if (!canManageHome(order, acc.role, provider.id)) {
         // A secondary specialist connected to this home can detach themselves without cancelling the home
@@ -4790,10 +4808,10 @@ module.exports = function createHaldus(deps) {
           await ref.update({ [catDef.orderField]: null, [catDef.nameField]: '', updatedAt: FieldValue.serverTimestamp() });
           return res.status(200).json({ success: true, cancelledVisits: dropped });
         }
-        return res.status(403).json({ error: 'Kodu saab arhiveerida ainult kodu lisanud spetsialist.' });
+        return res.status(403).json({ error: { et: 'Kodu saab arhiveerida ainult kodu lisanud spetsialist.', en: 'Only the specialist who added the home can end the partnership.', ru: 'Завершить сотрудничество может только специалист, который добавил этот дом.', es: 'Solo el profesional que añadió la casa puede terminar la colaboración.' } });
       }
       if (order.source !== 'manual') {
-        return res.status(400).json({ error: 'See klient tuli SUKODA kaudu ja tema kodu lõpetab SUKODA. Kirjuta tere@sukoda.ee.' });
+        return res.status(400).json({ error: { et: 'See klient tuli SUKODA kaudu ja tema kodu lõpetab SUKODA. Kirjuta tere@sukoda.ee.', en: 'This client came through SUKODA, so only SUKODA can end the partnership. Write to tere@sukoda.ee.', ru: 'Этот клиент пришёл через SUKODA, поэтому сотрудничество с ним завершает SUKODA. Напишите на tere@sukoda.ee.', es: 'Este cliente llegó a través de SUKODA, así que es SUKODA quien termina la colaboración. Escribe a tere@sukoda.ee.' } });
       }
       const upcoming = await upcomingBookingsForOrder(ref.id);
       for (const u of upcoming) {
@@ -4810,12 +4828,12 @@ module.exports = function createHaldus(deps) {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const acc = await accessOrder(provider, req.body?.orderId);
-      if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
+      if (!acc) return res.status(404).json({ error: ERR.client });
       if (!canManageHome(acc.order, acc.role, provider.id) || acc.order.source !== 'manual') {
-        return res.status(403).json({ error: 'Rakenduse lingi saab uuesti saata ainult kodu lisanud spetsialist. Klient saab sisse ka oma e-postiga.' });
+        return res.status(403).json({ error: { et: 'Rakenduse lingi saab uuesti saata ainult kodu lisanud spetsialist. Klient saab sisse ka oma e-postiga.', en: 'Only the specialist who added the home can send the client the link again. The client can also sign in with their own e-mail.', ru: 'Отправить ссылку клиенту ещё раз может только специалист, который добавил этот дом. Клиент может войти и по своей эл. почте.', es: 'Solo el profesional que añadió la casa puede reenviar el enlace al cliente. El cliente también puede entrar con su propio correo.' } });
       }
       const email = primaryEmail(acc.order);
-      if (!core.isValidEmail(email)) return res.status(400).json({ error: 'Kliendil ei ole e-posti aadressi' });
+      if (!core.isValidEmail(email)) return res.status(400).json({ error: { et: 'Kliendil ei ole e-posti aadressi', en: 'The client has no e-mail address.', ru: 'У клиента нет адреса эл. почты.', es: 'El cliente no tiene correo electrónico.' } });
       const portalUrl = await issueClientToken(acc.ref, TOKEN_DAYS, invitedByCleaner(acc.order, acc.role));
       await sendCustomerMail(acc.order, welcomeEmail({ order: acc.order, providerName: provider.name, portalUrl, lang: langOf(acc.order), role: acc.role }), { to: email, replyTo: providerReplyTo(provider) });
       res.status(200).json({ success: true, inviteUrl: portalUrl });
@@ -4827,7 +4845,7 @@ module.exports = function createHaldus(deps) {
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
       const acc = await accessOrder(provider, b.orderId);
-      if (!acc || !canManageHome(acc.order, acc.role, provider.id)) return res.status(404).json({ error: 'Klienti ei leitud' });
+      if (!acc || !canManageHome(acc.order, acc.role, provider.id)) return res.status(404).json({ error: ERR.client });
       const { ref, order } = acc;
 
       const s = core.sanitizeSchedule(b.schedule);
@@ -4895,12 +4913,12 @@ module.exports = function createHaldus(deps) {
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
       const acc = await accessOrder(provider, b.orderId);
-      if (!acc) return res.status(404).json({ error: 'Klienti ei leitud' });
+      if (!acc) return res.status(404).json({ error: ERR.client });
       const { ref, order } = acc;
-      if (order.status !== 'paid') return res.status(400).json({ error: 'See kodu ei ole aktiivne' });
+      if (order.status !== 'paid') return res.status(400).json({ error: { et: 'See kodu ei ole aktiivne', en: 'This home is not active.', ru: 'Этот дом не активен.', es: 'Esta casa no está activa.' } });
 
       let start;
-      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time, core.homeZone(order))); } catch { return res.status(400).json({ error: 'Kuupäev või kellaaeg ei ole õige' }); }
+      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time, core.homeZone(order))); } catch { return res.status(400).json({ error: ERR.badTime }); }
       const durationMin = Number.isInteger(Number(b.durationMin)) ? Math.min(600, Math.max(15, Number(b.durationMin))) : (order.schedule?.durationMin || core.SIZE_DEFAULT_DURATION[order.size] || 180);
       const end = new Date(start.getTime() + durationMin * 60000);
       const serviceId = b.serviceId && core.getService(b.serviceId) ? b.serviceId : null;
@@ -4908,15 +4926,15 @@ module.exports = function createHaldus(deps) {
       const visitCat = serviceId ? core.getService(serviceId).category : 'cleaning';
       const cleanerFlowers = acc.role === 'cleaning' && visitCat === 'flowers' && providerServices(provider).includes('cleaning');
       if (!cleanerFlowers && (visitCat !== acc.role || !providerServices(provider).includes(visitCat))) {
-        return res.status(403).json({ error: 'Saad lisada ainult oma teenuse visiite' });
+        return res.status(403).json({ error: { et: 'Saad lisada ainult oma teenuse visiite', en: 'You can only add visits for your own service.', ru: 'Вы можете добавлять визиты только по своей услуге.', es: 'Solo puedes añadir visitas de tu propio servicio.' } });
       }
       const markCompleted = b.completed === true;
 
-      if (!markCompleted && start < new Date()) return res.status(400).json({ error: 'See aeg on juba möödas. Möödunud visiidi saad lisada märkega „tehtud“.' });
-      if (markCompleted && start > new Date()) return res.status(400).json({ error: 'Tehtud visiit ei saa olla tulevikus. Vali möödunud aeg.' });
+      if (!markCompleted && start < new Date()) return res.status(400).json({ error: { et: 'See aeg on juba möödas. Möödunud visiidi saad lisada märkega „tehtud“.', en: 'That time has already passed. You can add a past visit as completed.', ru: 'Это время уже прошло. Прошедший визит можно добавить с отметкой «Сделано».', es: 'Esa hora ya ha pasado. Puedes añadir una visita pasada marcada como «hecha».' } });
+      if (markCompleted && start > new Date()) return res.status(400).json({ error: { et: 'Tehtud visiit ei saa olla tulevikus. Vali möödunud aeg.', en: 'A completed visit cannot be in the future. Pick a past time.', ru: 'Выполненный визит не может быть в будущем. Выберите прошедшее время.', es: 'Una visita hecha no puede ser futura. Elige una hora pasada.' } });
 
       if (!markCompleted) {
-        if (core.isDateAway(order.awayPeriods, b.date) && !b.force) return res.status(409).json({ error: 'Klient on sel päeval eemal. Vali teine päev või kinnita aeg siiski.', code: 'AWAY', conflicts: [] });
+        if (core.isDateAway(order.awayPeriods, b.date) && !b.force) return res.status(409).json({ error: { et: 'Klient on sel päeval eemal. Vali teine päev või kinnita aeg siiski.', en: 'The client is away that day. Pick another day or confirm the time anyway.', ru: 'Клиент в этот день в отъезде. Выберите другой день или всё равно подтвердите время.', es: 'El cliente está fuera ese día. Elige otro día o confirma la hora de todos modos.' }, code: 'AWAY', conflicts: [] });
         const conflicts = await slotConflicts(provider.id, ref.id, start, end);
         if (conflicts.length && !b.force) return res.status(409).json({ error: conflictError(conflicts), code: 'CONFLICT', conflicts });
       }
@@ -4943,11 +4961,11 @@ module.exports = function createHaldus(deps) {
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
       const acc = await accessBooking(provider, b.bookingId);
-      if (!acc) return res.status(404).json({ error: 'Visiiti ei leitud' });
+      if (!acc) return res.status(404).json({ error: ERR.visit });
       const { ref, booking, order } = acc;
 
       let start;
-      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time, core.homeZone(order))); } catch { return res.status(400).json({ error: 'Kuupäev või kellaaeg ei ole õige' }); }
+      try { start = new Date(tallinnLocalDateTimeToISOString(b.date, b.time, core.homeZone(order))); } catch { return res.status(400).json({ error: ERR.badTime }); }
       const result = await rescheduleVisit({ provider, ref, booking, order, start, durationMin: b.durationMin, note: b.note, force: b.force, notify: b.notify !== false });
       if (result.error) return res.status(result.status).json(result);
       res.status(200).json({ success: true, booking: serializeBooking(ref.id, result.updated) });
@@ -4958,9 +4976,9 @@ module.exports = function createHaldus(deps) {
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
       const acc = await accessBooking(provider, b.bookingId);
-      if (!acc) return res.status(404).json({ error: 'Visiiti ei leitud' });
+      if (!acc) return res.status(404).json({ error: ERR.visit });
       const { ref, booking, order } = acc;
-      if (!['scheduled', 'confirmed'].includes(booking.status)) return res.status(400).json({ error: 'See visiit on juba tehtud või tühistatud' });
+      if (!['scheduled', 'confirmed'].includes(booking.status)) return res.status(400).json({ error: { et: 'See visiit on juba tehtud või tühistatud', en: 'This visit is already done or cancelled.', ru: 'Этот визит уже выполнен или отменён.', es: 'Esta visita ya está hecha o cancelada.' } });
 
       if (booking.calBookingUid) {
         try { await calService.cancelBooking(booking.calBookingUid, 'Cancelled by provider'); } catch (e) { console.error('Cal.com cancel failed:', e); }
@@ -4982,10 +5000,10 @@ module.exports = function createHaldus(deps) {
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const b = req.body || {};
       const acc = await accessBooking(provider, b.bookingId);
-      if (!acc) return res.status(404).json({ error: 'Visiiti ei leitud' });
+      if (!acc) return res.status(404).json({ error: ERR.visit });
       const { ref, booking, order } = acc;
       if (booking.status === 'completed') return res.status(200).json({ success: true });
-      if (booking.status === 'cancelled') return res.status(400).json({ error: 'Tühistatud visiiti ei saa tehtuks märkida' });
+      if (booking.status === 'cancelled') return res.status(400).json({ error: { et: 'Tühistatud visiiti ei saa tehtuks märkida', en: 'A cancelled visit cannot be marked done.', ru: 'Отменённый визит нельзя отметить как выполненный.', es: 'Una visita cancelada no se puede marcar como hecha.' } });
       const note = b.note != null ? str(b.note, 500) : '';
       const clientNote = str(b.clientNote, 500);
       await ref.update({
@@ -5055,7 +5073,7 @@ module.exports = function createHaldus(deps) {
         req.body?.orderId,
         typeof req.body?.invoiced === 'boolean' ? req.body.invoiced : undefined,
       );
-      if (resToggle.error) return res.status(400).json({ error: 'Vigased andmed' });
+      if (resToggle.error) return res.status(400).json({ error: { et: 'Vigased andmed', en: 'The data is not valid.', ru: 'Неверные данные.', es: 'Los datos no son válidos.' } });
       await db.collection('providers').doc(provider.id).update({
         invoicedMonths: resToggle.invoicedMonths,
         updatedAt: FieldValue.serverTimestamp(),
@@ -5067,7 +5085,7 @@ module.exports = function createHaldus(deps) {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       const acc = await accessBooking(provider, req.body?.bookingId);
-      if (!acc) return res.status(404).json({ error: 'Visiiti ei leitud' });
+      if (!acc) return res.status(404).json({ error: ERR.visit });
       await acc.ref.update({ note: str(req.body?.note, 500), updatedAt: FieldValue.serverTimestamp() });
       res.status(200).json({ success: true });
     },

@@ -1532,3 +1532,89 @@ test('a visit for a catalogue service carries its name in every language; a titl
   assert.equal(byId.v2.serviceNames, null);
   assert.equal(byId.v2.serviceName, 'Kardinad');
 });
+
+// Every language of functions/lib/keeled.js, and the Estonian word for word as it was before it became an object
+const inEvery = (r, et) => {
+  assert.equal(typeof r.body.error, 'object', JSON.stringify(r.body));
+  assert.deepEqual(Object.keys(r.body.error || {}), core.LANGS, JSON.stringify(r.body));
+  assert.equal(r.body.error.et, et);
+  for (const l of core.LANGS) assert.ok(String(r.body.error[l]).trim(), l);
+};
+
+test('a family that types a wrong e-mail on the invite link reads the error in its own language', async () => {
+  const b = boot({ inviteCode: 'SKKUTSE', services: ['cleaning'] });
+  const redeem = (over) => b.call('/api/lunasta/redeem', { code: 'SKKUTSE', consent: true, name: 'Ana', email: 'ana@example.com', address: 'Calle de Alcalá 45', lang: 'es', ...over }, {}, 'lunastaApi');
+  const bad = await redeem({ email: 'ana@gmail' });
+  assert.equal(bad.status, 400);
+  inEvery(bad, 'E-posti aadress ei ole õige');
+  inEvery(await redeem({ contact2: { name: 'Luis', email: 'luis@' } }), 'Teise kontakti e-posti aadress ei ole õige');
+  inEvery(await redeem({ consent: false }), 'Nõustu tingimustega, et jätkata');
+  inEvery(await b.call('/api/lunasta/validate', { code: '' }, {}, 'lunastaApi'), 'Sisesta kood');
+});
+
+test('the desk\'s client, visit and sign-in errors read in every language', async () => {
+  const order = { status: 'paid', providerId: 'p1', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
+  const b = boot({ lang: 'es', services: ['cleaning'] }, { orders: { o1: order }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+  b.db._cols.bookings = new Map([['v1', { orderId: 'o1', providerId: 'p1', status: 'completed', scheduledAt: new Date(Date.now() - 864e5) }]]);
+  // A new client without a name (createHome)
+  const noName = await b.call('/api/haldus/customers', { name: '', email: 'ana@example.com', address: 'Calle 1' });
+  assert.equal(noName.status, 400);
+  inEvery(noName, 'Nimi on kohustuslik');
+  // A client that is not hers, and a visit that is not hers
+  const noClient = await b.call('/api/haldus/customers/update', { orderId: 'nope', name: 'X' });
+  assert.equal(noClient.status, 404);
+  inEvery(noClient, 'Klienti ei leitud');
+  inEvery(await b.call('/api/haldus/visits/cancel', { bookingId: 'nope' }), 'Visiiti ei leitud');
+  // A visit in the past without „tehtud“, and a done visit moved (rescheduleVisit)
+  inEvery(await b.call('/api/haldus/visits', { orderId: 'o1', date: '2020-01-06', time: '10:00' }), 'See aeg on juba möödas. Möödunud visiidi saad lisada märkega „tehtud“.');
+  inEvery(await b.call('/api/haldus/visits/reschedule', { bookingId: 'v1', date: '2030-01-07', time: '10:00' }), 'Seda visiiti ei saa enam muuta');
+  // Signing in, and a month the invoice list does not know
+  inEvery(await b.call('/api/haldus/magic-link', { email: 'mari@' }), 'E-posti aadress ei ole õige');
+  inEvery(await b.call('/api/haldus/auth/validate', { token: 'short' }), 'Link ei kehti. Küsi uus sisenemislink.');
+  inEvery(await b.call('/api/haldus/invoices/mark', { month: 'x', orderId: 'o1' }), 'Vigased andmed');
+  inEvery(await b.call('/api/haldus/visits/complete', { bookingId: 'nope' }), 'Visiiti ei leitud');
+  inEvery(await b.call('/api/haldus/customers/archive', { orderId: 'nope' }), 'Klienti ei leitud');
+  // Her own visit elsewhere at the same time (conflictError), and a wish to move a visit that is gone (placeRequest)
+  const at = new Date(core.localDateTimeToIso('2030-01-07', '10:00', 'Europe/Tallinn'));
+  b.db._cols.bookings.set('v2', { orderId: 'o9', providerId: 'p1', status: 'scheduled', customerName: 'Other', scheduledAt: at, endTime: new Date(at.getTime() + 3 * 3600e3) });
+  const clash = await b.call('/api/haldus/visits', { orderId: 'o1', date: '2030-01-07', time: '10:00' });
+  assert.deepEqual([clash.status, clash.body.code], [409, 'CONFLICT']);
+  inEvery(clash, 'Sul on samal ajal teine visiit');
+  b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', type: 'reschedule', targetBookingId: 'nope', serviceId: 'windows' }]]);
+  inEvery(await b.call('/api/haldus/requests/confirm', { requestId: 'r1', date: '2030-01-08', time: '10:00' }), 'Algset visiiti ei leitud. Visiit võib olla tühistatud.');
+});
+
+test('a family removing an away period that is gone reads it in its own language', async () => {
+  const order = { ...home(), providerId: 'p1', lang: 'es', awayPeriods: [] };
+  const b = boot({}, { client: owner(order), orders: { o1: order } });
+  const r = await b.call('/api/me/away/remove', { periodId: 'nope' }, {}, 'portalExtrasApi');
+  assert.equal(r.status, 404);
+  inEvery(r, 'Eemalolekut ei leitud');
+});
+
+test('no error in haldus.js or index.js that a desk or a family can read is left as one sentence in one language', () => {
+  const fs = require('fs');
+  const full = fs.readFileSync(path.join(TREE, 'haldus.js'), 'utf8');
+  // The operator's own page (admin.html) reads a plain string and is Estonian only, so its handlers keep theirs
+  const admin = full.match(/\n  const adminHandlers = \{[\s\S]*?\n  \};\n/);
+  assert.ok(admin && admin[0].includes("'POST /api/admin/assign-provider'") && !admin[0].includes('adminProvidersApi'), 'the cut is the admin block and nothing after it');
+  const haldus = full.replace(admin[0], '\n');
+  const index = fs.readFileSync(path.join(TREE, 'index.js'), 'utf8');
+  // The only plain strings left: technical English the pages replace with their own sentence (errText, failText),
+  // and the family's accept-proposal answer, picked in the home's language before it is sent.
+  // Not covered here: the sentences the haldus-core checks (sanitizeContacts, sanitizeSchedule, upkeep) return.
+  const TECHNICAL = new Set(['Active subscription', 'Booking not found', 'Failed to create new booking', 'Failed to queue webhook event', 'Forbidden',
+    'Inactive home', 'Invalid category', 'Invalid email', 'Invalid home profile data', 'Invalid or expired token', 'Invalid preferredDate',
+    'Invalid signature', 'Invalid size', 'Invalid token', 'Method not allowed', 'Missing bookingId or newStartTime', 'Missing city', 'Not found',
+    'Server error', 'Subscription is already paused', 'Subscription is not active', 'Subscription is not paused', 'Unauthorized', 'Unknown action',
+    'Unknown home type', 'Unknown service', 'Webhook not configured', 'confirm', 'mail', '${core.pick(taken, lang)} ${core.pick(next, lang)}']);
+  const plain = [];
+  for (const [file, src] of [['haldus.js', haldus], ['index.js', index]]) {
+    for (const m of src.matchAll(/(?:[{,]|^)\s*error:\s*(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/gm)) if (!TECHNICAL.has(m[2])) plain.push(`${file}: ${m[2]}`);
+  }
+  // The clash sentence of a 409 is an error too, though it is returned from a helper
+  const clash = haldus.match(/function conflictError[\s\S]*?\n  }/);
+  assert.ok(clash, 'conflictError is where it was');
+  for (const m of clash[0].matchAll(/return\s*(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g)) plain.push(`conflictError: ${m[2]}`);
+  assert.deepEqual(plain, []);
+});
