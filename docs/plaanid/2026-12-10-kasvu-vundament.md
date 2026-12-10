@@ -18,7 +18,7 @@ Mida testida: (1) emulaatoris /haldus?alusta&utm_source=proov kaudu loodud töö
    - Kell 07:30 postitab bot #hommik kanalisse eilsed arvud.
    - #häired saab nelja liiki teateid. Öise töö viga. Vahele jäänud käivitus: iga öine töö kirjutab südamelöögi ja valvur kontrollib, et see pole vana. API 5xx-viga, sama viga kuni korra tunnis. Stripe'i webhooki viga.
    - Privaatsusleht ei muutu: Slacki ei lähe isikuandmeid. Anthropic ja Slack nimetatakse töötlejana koos agentidega (Marko 10.12.2026).
-3. **Väljalase ühe käsuga ja Crashlytics.** Androidi väljalase tehakse kohe (Marko 10.12.2026), vt „Tehniline plaan (lõik 3: Android)“. **Töövoog Release on `main`-is 10.12.2026 ja ootab Marko käike 1–6.** iOS, poe tekstid ja Crashlytics tehakse mobiiliplaani (`docs/plaanid/2026-12-10-mobiilirakendus.md`) lõigu 9 sees, et kaks plaani ei muudaks korraga kausta `mobile/`. Nõuded:
+3. **Väljalase ühe käsuga ja Crashlytics.** Androidi väljalase tehakse kohe (Marko 10.12.2026), vt „Tehniline plaan (lõik 3: Android)“. **Töövoog Release on `main`-is. 10.12.2026 said käigud 1–4 tehtud: rakendus SUKODA (`ee.sukoda.app`) on Play Console'is, versioon 1.0.0 on sisemisel testrajal ja testijate nimekiri on „SUKODA testijad“. Ootel on käigud 5–6 (teenusekonto), pärast neid viib silt ehituse ise testijateni.** iOS, poe tekstid ja Crashlytics tehakse mobiiliplaani (`docs/plaanid/2026-12-10-mobiilirakendus.md`) lõigu 9 sees, et kaks plaani ei muudaks korraga kausta `mobile/`. Nõuded:
    - Fastlane GitHub Actionsis: uus silt saadab äpi TestFlighti ja Play sisemisele rajale.
    - Avalikuks teeb versiooni Marko klõps.
    - Poe tekstid on failidena hoidlas.
@@ -285,6 +285,7 @@ Mobiilisessioon ei muuda neid faile. See lepitakse temaga kokku enne ehitamist.
 - Rakenduse allkirjavõti on Google'i käes (Play App Signing). Universaalsete linkide SHA-256 (mobiiliplaani lõigud 8 ja 9) võetakse Console'i lehelt „App integrity“, mitte meie AAB-ist.
 - Silt `app-v*` viib ehituse testijate telefoni. Selle paneb ainult Marko või keegi tema sõnaga, nagu deploy.
 - Kaotatud üleslaadimisvõtme saab Play toe kaudu vahetada, aga see võtab päevi. Seepärast läheb see varukoopiasse.
+- Kuni poe leht pole täidetud ja Play pole rakendust üle vaadanud, näevad testijad ajutist nime „ee.sukoda.app (unreviewed)“. Poe leht tuleb mobiiliplaani lõigus 9.
 
 ## Otsused
 
