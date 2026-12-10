@@ -194,7 +194,7 @@
                 </section>
 
                 <p x-show="globalError" x-cloak class="mb-6 p-4 p-badge-err border border-line text-sm font-sans" x-text="globalError" role="alert"></p>
-                <p x-show="toast" x-cloak x-transition class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-black text-paper px-6 py-3 text-xs font-sans tracking-wide shadow-lg" x-text="toast"></p>
+                <p x-show="toast" x-cloak x-transition class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-black text-paper px-6 py-3 text-xs font-sans tracking-wide shadow-lg pointer-events-none" x-text="toast"></p>
 
                 <!-- ─────────── TÄNA ─────────── -->
                 <div x-show="activeTab === 'today'">
@@ -586,7 +586,7 @@
                         <textarea id="propose-msg" x-model="propose.message" rows="3" maxlength="300" class="p-area"></textarea>
                         <div x-show="propose.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
-                            <template x-for="c in propose.conflicts" :key="c.id"><p class="text-muted" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
+                            <template x-for="c in propose.conflicts" :key="c.id"><p class="text-muted" x-text="inLang(c.labels, c.label) || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
                             <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="propose.force"> <span x-text="t('proposeAnyway')"></span></label>
                         </div>
                         <p x-show="propose.error" x-cloak class="text-sm text-err mt-3" x-text="propose.error" role="alert"></p>
@@ -928,7 +928,7 @@
                         </div>
                         <div x-show="visitModal.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
-                            <template x-for="c in visitModal.conflicts" :key="c.id"><p class="text-muted" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
+                            <template x-for="c in visitModal.conflicts" :key="c.id"><p class="text-muted" x-text="inLang(c.labels, c.label) || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
                             <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="visitModal.force"> <span x-text="t('saveAnyway')"></span></label>
                         </div>
                         <label x-show="!visitModal.completed" class="flex items-center gap-2 mt-4 min-h-11 text-muted"><input type="checkbox" class="accent-black" x-model="visitModal.notify"> <span x-text="t('notifyClient')"></span></label>
@@ -1317,7 +1317,7 @@
                         <div class="mt-6"><label class="eyebrow" for="confirm-msg" x-text="t('messageClient')"></label><input id="confirm-msg" type="text" x-model="confirmModal.message" class="p-field" :placeholder="isCleaningProvider ? t('msgPhClean') : t('msgPhVisit')"></div>
                         <div x-show="confirmModal.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
-                            <template x-for="c in confirmModal.conflicts" :key="c.id"><p class="text-muted" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
+                            <template x-for="c in confirmModal.conflicts" :key="c.id"><p class="text-muted" x-text="inLang(c.labels, c.label) || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
                             <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="confirmModal.force"> <span x-text="t('confirmAnyway')"></span></label>
                         </div>
                         <p x-show="confirmModal.error" x-cloak class="text-sm text-err mt-3" x-text="confirmModal.error" role="alert"></p>
@@ -1543,7 +1543,6 @@
             adding: { et: 'Lisan…', en: 'Adding…' },
             clientExists: { et: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas. Kui see on uus klient, märgi „Jah, lisa uue kliendina“ ja vajuta uuesti „Lisa klient“.', en: 'A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again.' },
             clientMine: { et: 'See klient on juba sinu kodude all.', en: 'This client is already under your homes.' },
-            clientCheck: { et: 'Kontrolli nime, e-posti aadressi ja aadressi.', en: 'Check the name, e-mail address and address.' },
             exportCsv: { et: 'Laadi tabel alla (CSV)', en: 'Download CSV' },
             markInvoiced: { et: 'Märgi saadetuks', en: 'Mark invoiced' },
             invoiceSentDone: { et: 'Arve saadetud', en: 'Invoiced' },
@@ -2225,7 +2224,11 @@
                 } catch { this.del.error = this.t('netFail'); } finally { this.del.busy = ''; }
             },
 
-                        showToast(msg) { this.toast = msg; setTimeout(() => { this.toast = ''; }, 3200); },
+            showToast(msg) {
+                // a long sentence (an error with an address in it) stays long enough to read; a newer toast is not cut short by an older timer
+                this.toast = msg; clearTimeout(this.toastTimer);
+                this.toastTimer = setTimeout(() => { this.toast = ''; }, Math.min(9000, Math.max(3200, String(msg || '').length * 70)));
+            },
 
             // ---------- derived ----------
             get activeCustomers() { return this.customers.filter((c) => c.status === 'paid'); },
@@ -3092,8 +3095,6 @@
                     if (res.status === 409 && d.code === 'EXISTING_ORDER') { m.existingWarning = this.t('clientExists'); return; }
                     if (res.status === 409 && d.code === 'ALREADY_MINE') { m.error = this.t('clientMine'); await this.loadData(this.range.from, this.range.to); return; }
                     if (res.status === 402) { m.error = this.errText(d); m.upgrade = !!d.upgrade; return; }
-                    // A 400 from the shared contact or schedule check (haldus-core) is still one Estonian sentence, so the desk says its own
-                    if (res.status === 400 && typeof d.error === 'string') { m.error = this.t('clientCheck'); return; }
                     if (!res.ok) { m.error = this.failText(res, d); return; }
                     const orderId = d.customer && d.customer.id;
                     let missed = false;

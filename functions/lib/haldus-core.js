@@ -631,14 +631,34 @@ function isValidEmail(email) {
   return e.length >= 5 && e.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 }
 
+// What the contact, schedule and upkeep checks answer, in every language of keeled.js: the handlers pass it on as it is,
+// and the desk and the family app's upkeep (errText) show the reader's own. One table, so a sentence reads the same in each check.
+const CHECK_ERR = {
+  contactsShape: { et: 'Kontaktide nimekiri ei ole õiges kujus', en: 'The contact list is not in the right format', ru: 'Список контактов в неверном формате', es: 'La lista de contactos no tiene el formato correcto' },
+  contactsMax: { et: `Kuni ${MAX_CONTACTS} kontakti`, en: `Up to ${MAX_CONTACTS} contacts`, ru: `Не больше ${MAX_CONTACTS} контактов`, es: `Como máximo, ${MAX_CONTACTS} contactos` },
+  contactEmail: (email) => ({ et: `E-posti aadress ei ole õige: ${email}`, en: `The e-mail address is not valid: ${email}`, ru: `Адрес эл. почты указан неверно: ${email}`, es: `La dirección de correo no es válida: ${email}` }),
+  schedule: { et: 'Graafik on täitmata', en: 'The schedule is not filled in', ru: 'График не заполнен', es: 'Falta rellenar el horario' },
+  frequency: { et: 'Vali koristuse sagedus', en: 'Choose how often the visits repeat', ru: 'Выберите, как часто повторяются визиты', es: 'Elige cada cuánto se repiten las visitas' },
+  anchor: { et: 'Vali esimese koristuse kuupäev', en: 'Pick the date of the first visit', ru: 'Выберите дату первого визита', es: 'Elige la fecha de la primera visita' },
+  time: { et: 'Vali kellaaeg', en: 'Pick a time', ru: 'Выберите время', es: 'Elige la hora' },
+  duration: { et: 'Kestus peab olema 30 kuni 600 minutit', en: 'The duration must be 30 to 600 minutes', ru: 'Длительность должна быть от 30 до 600 минут', es: 'La duración debe ser de 30 a 600 minutos' },
+  jobName: { et: 'Kirjuta töö nimi', en: 'Enter the name of the job', ru: 'Впишите название работы', es: 'Escribe el nombre del trabajo' },
+  jobUnknown: { et: 'Sellist tööd ei ole nimekirjas', en: 'There is no such job on the list', ru: 'Такой работы нет в списке', es: 'Ese trabajo no está en la lista' },
+  // The same words as applyMaintenanceAction in haldus.js gives when the interval is changed later
+  interval: { et: 'Vali, kui tihti töö tuleb teha', en: 'Choose how often the job repeats', ru: 'Выберите, как часто делать эту работу', es: 'Elige cada cuánto hay que hacer el trabajo' },
+  date: { et: 'Kuupäev ei ole õige', en: 'The date is not valid', ru: 'Дата указана неверно', es: 'La fecha no es válida' },
+  future: { et: 'Kuupäev ei saa olla tulevikus', en: 'The date cannot be in the future', ru: 'Дата не может быть в будущем', es: 'La fecha no puede ser futura' },
+  past: { et: 'Alguskuupäev ei saa olla minevikus', en: 'The start date cannot be in the past', ru: 'Дата начала не может быть в прошлом', es: 'La fecha de inicio no puede ser anterior a hoy' },
+};
+
 /**
  * Sanitize an incoming contacts array. Drops entries without a name,
  * normalizes emails, caps the count. Returns { contacts, error }.
  */
 function sanitizeContacts(input) {
   if (input == null) return { contacts: [] };
-  if (!Array.isArray(input)) return { error: 'Kontaktide nimekiri ei ole õiges kujus' };
-  if (input.length > MAX_CONTACTS) return { error: `Kuni ${MAX_CONTACTS} kontakti` };
+  if (!Array.isArray(input)) return { error: CHECK_ERR.contactsShape };
+  if (input.length > MAX_CONTACTS) return { error: CHECK_ERR.contactsMax };
 
   const contacts = [];
   const seenEmails = new Set();
@@ -648,7 +668,7 @@ function sanitizeContacts(input) {
     const email = normalizeEmail(raw.email).slice(0, 320);
     const phone = String(raw.phone || '').trim().slice(0, 40);
     if (!name && !email) continue;
-    if (email && !isValidEmail(email)) return { error: `E-posti aadress ei ole õige: ${email}` };
+    if (email && !isValidEmail(email)) return { error: CHECK_ERR.contactEmail(email) };
     if (email && seenEmails.has(email)) continue;
     if (email) seenEmails.add(email);
     contacts.push({
@@ -808,21 +828,21 @@ function addDays(d, n) {
 
 /** Validate + normalize a schedule rule coming from the provider UI */
 function sanitizeSchedule(input) {
-  if (!input || typeof input !== 'object') return { error: 'Graafik on täitmata' };
+  if (!input || typeof input !== 'object') return { error: CHECK_ERR.schedule };
   if (input.active === false) return { schedule: { active: false } };
 
   const frequency = String(input.frequency || '');
-  if (!FREQUENCIES.includes(frequency)) return { error: 'Vali koristuse sagedus' };
+  if (!FREQUENCIES.includes(frequency)) return { error: CHECK_ERR.frequency };
 
   const anchor = parseDateStr(input.anchorDate);
-  if (!anchor) return { error: 'Vali esimese koristuse kuupäev' };
+  if (!anchor) return { error: CHECK_ERR.anchor };
 
   const time = String(input.time || '');
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { error: 'Vali kellaaeg' };
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return { error: CHECK_ERR.time };
 
   const durationMin = Number(input.durationMin);
   if (!Number.isInteger(durationMin) || durationMin < 30 || durationMin > 600) {
-    return { error: 'Kestus peab olema 30 kuni 600 minutit' };
+    return { error: CHECK_ERR.duration };
   }
 
   const price = String(input.price || '').trim().slice(0, 60);
@@ -1447,18 +1467,18 @@ function addMonths(d, n) {
  * Returns { item } or { error }.
  */
 function sanitizeMaintenanceItem(input, todayStr) {
-  if (!input || typeof input !== 'object') return { error: 'Kirjuta töö nimi' };
+  if (!input || typeof input !== 'object') return { error: CHECK_ERR.jobName };
   const cat = input.catalogId ? MAINTENANCE_BY_ID[String(input.catalogId)] : null;
-  if (input.catalogId && !cat) return { error: 'Sellist tööd ei ole nimekirjas' };
+  if (input.catalogId && !cat) return { error: CHECK_ERR.jobUnknown };
   const name = String(input.name || '').trim().slice(0, 80);
-  if (!cat && name.length < 2) return { error: 'Kirjuta töö nimi' };
+  if (!cat && name.length < 2) return { error: CHECK_ERR.jobName };
   const intervalMonths = Number(input.intervalMonths || cat?.intervalMonths || 6);
-  if (!MAINTENANCE_INTERVALS.includes(intervalMonths)) return { error: 'Vali, kui tihti töö tuleb teha' };
+  if (!MAINTENANCE_INTERVALS.includes(intervalMonths)) return { error: CHECK_ERR.interval };
   let lastDoneAt = null;
   if (input.lastDoneAt) {
     const d = parseDateStr(input.lastDoneAt);
-    if (!d) return { error: 'Kuupäev ei ole õige' };
-    if (input.lastDoneAt > todayStr) return { error: 'Kuupäev ei saa olla tulevikus' };
+    if (!d) return { error: CHECK_ERR.date };
+    if (input.lastDoneAt > todayStr) return { error: CHECK_ERR.future };
     lastDoneAt = input.lastDoneAt;
   }
   let nextDueAt = todayStr;
@@ -1466,8 +1486,8 @@ function sanitizeMaintenanceItem(input, todayStr) {
     nextDueAt = toDateStr(addMonths(parseDateStr(lastDoneAt), intervalMonths));
   } else if (input.startsAt) {
     const start = parseDateStr(input.startsAt);
-    if (!start) return { error: 'Kuupäev ei ole õige' };
-    if (input.startsAt < todayStr) return { error: 'Alguskuupäev ei saa olla minevikus' };
+    if (!start) return { error: CHECK_ERR.date };
+    if (input.startsAt < todayStr) return { error: CHECK_ERR.past };
     nextDueAt = input.startsAt;
   }
   return {
@@ -1491,7 +1511,7 @@ function sanitizeMaintenanceItem(input, todayStr) {
 /** Mark done on `dateStr` (defaults to today) → next due rolls forward from that date */
 function completeMaintenanceItem(item, dateStr, todayStr) {
   const when = dateStr && parseDateStr(dateStr) ? dateStr : todayStr;
-  if (when > todayStr) return { error: 'Kuupäev ei saa olla tulevikus' };
+  if (when > todayStr) return { error: CHECK_ERR.future };
   return { item: { ...item, lastDoneAt: when, nextDueAt: toDateStr(addMonths(parseDateStr(when), item.intervalMonths)), remindedFor: null } };
 }
 

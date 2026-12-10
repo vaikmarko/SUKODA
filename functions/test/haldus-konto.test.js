@@ -776,8 +776,12 @@ test('adding a client answers every failure in the desk\'s own language', async 
   assert.match(html, /id="add-client-error" x-show="customerModal\.error"/);
   const mine = await addClient(reply(409, { code: 'ALREADY_MINE', error: 'See klient on juba sinu nimekirjas' }), 'ru');
   assert.deepEqual([mine.m.error, mine.d.loads], [T.clientMine.ru, 1]);
-  // A contact or schedule check (haldus-core) is still one Estonian sentence: the desk says its own; the rest come in every language
-  assert.equal((await addClient(reply(400, { error: 'E-posti aadress ei ole õige: jaan@' }), 'en')).m.error, T.clientCheck.en);
+  // Every 400 comes in every language, the shared contact and schedule checks (haldus-core) too: the desk shows its own
+  const core = require('../lib/haldus-core');
+  const badContact = core.sanitizeContacts([{ name: 'Jaan', email: 'jaan@' }]).error;
+  assert.equal((await addClient(reply(400, { error: badContact }), 'ru')).m.error, badContact.ru);
+  const noDate = core.sanitizeSchedule({ frequency: 'weekly' }).error;
+  assert.equal((await addClient(reply(400, { error: noDate }), 'es')).m.error, noDate.es);
   assert.equal((await addClient(reply(400, { error: { et: 'Nimi on kohustuslik', en: 'Name is required.' } }), 'en')).m.error, 'Name is required.');
   const full = await addClient(reply(402, { error: { et: 'Piir on täis', en: 'The limit is reached' }, upgrade: true }), 'en');
   assert.deepEqual([full.m.error, full.m.upgrade], ['The limit is reached', true]);
@@ -1513,6 +1517,20 @@ test('a Spanish desk previews a weekly and a monthly schedule in Spanish', async
     assert.match(d.schedulePreview({ frequency: 'weekly', anchorDate: '2026-12-10', time: '09:00' }), /^Cada jueves a las 09:00, a partir del 10 de diciembre\./);
     assert.match(d.schedulePreview({ frequency: 'monthly', anchorDate: '2026-12-10', time: '09:00' }), /^Cada mes, el 2\.º jueves a las 09:00\./);
   } finally { globalThis.T = realT; }
+});
+
+test('a long toast stays long enough to read, and a newer toast is not cut short by an older one', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const d = { toast: '', showToast: deskMethod('showToast') };
+  d.showToast('Salvestatud');
+  t.mock.timers.tick(3199); assert.equal(d.toast, 'Salvestatud');
+  t.mock.timers.tick(1); assert.equal(d.toast, '');
+  const long = 'See klient tuli SUKODA kaudu, seega saab koostöö lõpetada ainult SUKODA. Kirjuta tere@sukoda.ee.';
+  d.showToast(long);
+  t.mock.timers.tick(3200); assert.equal(d.toast, long);
+  t.mock.timers.tick(9000); assert.equal(d.toast, '');
+  d.showToast('A'); t.mock.timers.tick(3000); d.showToast(long); t.mock.timers.tick(300);
+  assert.equal(d.toast, long);
 });
 
 test('the desk names a wish, a visit and a statement line in its own language; a name she wrote stays', () => {
