@@ -2225,7 +2225,11 @@
                 } catch { this.del.error = this.t('netFail'); } finally { this.del.busy = ''; }
             },
 
-                        showToast(msg) { this.toast = msg; setTimeout(() => { this.toast = ''; }, 3200); },
+                        showToast(msg) {
+                            // a long sentence (an error with an address in it) stays long enough to read; a newer toast is not cut short by an older timer
+                            this.toast = msg; clearTimeout(this.toastTimer);
+                            this.toastTimer = setTimeout(() => { this.toast = ''; }, Math.min(9000, Math.max(3200, String(msg || '').length * 70)));
+                        },
 
             // ---------- derived ----------
             get activeCustomers() { return this.customers.filter((c) => c.status === 'paid'); },

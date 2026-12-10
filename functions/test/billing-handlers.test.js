@@ -1590,7 +1590,9 @@ test('the desk\'s client, visit and sign-in errors read in every language', asyn
   inEvery(both, 'See aeg kattub sinu kalendriga ja selle kodu teise visiidiga');
   const rows = Object.fromEntries(both.body.conflicts.map((c) => [c.id, c]));
   assert.deepEqual(Object.keys(rows.v3.labels), core.LANGS);
-  assert.deepEqual([rows.v3.label, rows.v3.labels.es], ['Selles kodus · Jaan · ' + core.serviceName('windows', 'et'), 'En esta casa · Jaan · ' + core.serviceName('windows', 'es')]);
+  const lower = (x, l) => x.charAt(0).toLocaleLowerCase(l) + x.slice(1);
+  assert.deepEqual([rows.v3.label, rows.v3.labels.es], ['Selles kodus · Jaan · ' + lower(core.serviceName('windows', 'et'), 'et'), 'En esta casa · Jaan · ' + lower(core.serviceName('windows', 'es'), 'es')]);
+  assert.match(rows.v3.labels.en, /^At this home · Jaan · [a-z]/);
   assert.deepEqual([rows.v4.label, rows.v4.labels.ru], ['Selles kodus · teine spetsialist · koristus', 'В этом доме · другой специалист · уборка']);
   // The client is away that day; a home that came through SUKODA is ended by SUKODA
   order.awayPeriods = [{ id: 'a1', from: '2030-01-10', to: '2030-01-10' }];

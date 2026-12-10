@@ -1785,11 +1785,12 @@ module.exports = function createHaldus(deps) {
       const bs = toDate(b.scheduledAt);
       const be = toDate(b.endTime) || new Date(bs.getTime() + 2 * 3600000);
       if (!core.overlaps(start, end, bs, be)) continue;
-      const labels = Object.fromEntries(core.LANGS.map((l) => [l, [
-        core.pick(CLASH_ROW.home, l),
-        b.providerName || core.pick(CLASH_ROW.someone, l),
-        b.title || (b.serviceId ? core.serviceName(b.serviceId, l) : core.pick(CLASH_ROW.cleaning, l)),
-      ].join(' · ')]));
+      const labels = Object.fromEntries(core.LANGS.map((l) => {
+        const what = b.title || (b.serviceId ? core.serviceName(b.serviceId, l) : core.pick(CLASH_ROW.cleaning, l));
+        // after the first part a row goes on in lower case, as the desk's own rows do (haldus.html visitJobLine)
+        return [l, [core.pick(CLASH_ROW.home, l), b.providerName || core.pick(CLASH_ROW.someone, l),
+          what.charAt(0).toLocaleLowerCase(l) + what.slice(1)].join(' · ')];
+      }));
       out.push({ ...serializeBooking(doc.id, b), label: labels.et, labels });
     }
     return out;
