@@ -1618,3 +1618,123 @@ test('no error in haldus.js or index.js that a desk or a family can read is left
   for (const m of clash[0].matchAll(/return\s*(['"`])((?:\\.|(?!\1)[^\\\n])*)\1/g)) plain.push(`conflictError: ${m[2]}`);
   assert.deepEqual(plain, []);
 });
+
+// /lunasta is open to anyone who holds a desk's public invite code, so the address typed there proves nothing:
+// the desk joins an existing home only when its owner confirms the mailed link (Marko 10.12.2026)
+const herHome = (extra = {}) => ({ status: 'paid', type: 'subscription', source: 'manual', providerId: 'p2', createdBy: 'provider:p2', lang: 'ru',
+  customer: { email: 'ohver@example.com', name: 'Ohver', address: 'Saladuse 7', phone: '+372 5555 0000' }, contacts: [], contactEmails: [], ...extra });
+const handyDesk = { services: ['handyman'], inviteCode: 'SK-KOODABCD' };
+const redeem = (b, email = 'ohver@example.com') => b.call('/api/lunasta/redeem', { code: 'SK-KOODABCD', name: 'Keegi', email, address: 'Tee 1', consent: true }, { authorization: '' }, 'lunastaApi');
+const toHer = (b) => b.mails.filter((m) => m.to === 'ohver@example.com');
+const joinToken = (b) => (toHer(b).map((m) => m.html).join('').match(/kinnita=([a-f0-9]{64})/) || [])[1];
+const joinCall = (b, token, confirm) => b.call('/api/lunasta/join', { token, ...(confirm ? { confirm: true } : {}) }, { authorization: '' }, 'lunastaApi');
+
+test('a desk\'s invite code does not attach the desk to a home of the address someone typed', async () => {
+  const b = boot(handyDesk, { orders: { v1: herHome() } });
+  const r = await redeem(b);
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(b.db._cols.orders.get('v1').handymanId, undefined, 'her home does not get the desk');
+  assert.equal([...(b.db._cols.portalSessions || new Map()).values()].some((s) => s.orderId === 'v1'), false, 'nobody gets a session for her home');
+  const fresh = await redeem(boot(handyDesk), 'uus@example.com');
+  assert.deepEqual([r.status, Object.keys(r.body).sort()], [fresh.status, Object.keys(fresh.body).sort()], 'the answer is the one an address without a home gets');
+  const toDesk = b.mails.filter((m) => m.to === 'mari@example.com').map((m) => m.html).join('');
+  assert.doesNotMatch(toDesk, /Saladuse 7|5555 0000/, 'the desk is not mailed her address or phone');
+  // One letter to her, in her home's language, with a confirm link and no sign-in link; a reply reaches SUKODA
+  const mail = toHer(b);
+  assert.equal(mail.length, 1);
+  assert.match(mail[0].html, /\/lunasta\?kinnita=[a-f0-9]{64}&lang=ru"/);
+  assert.match(mail[0].subject, /Подтвердите нового специалиста/);
+  assert.doesNotMatch(mail[0].html, /token=/);
+  assert.equal(mail[0].replyTo, undefined);
+});
+
+test('the home\'s owner adds the desk with the mailed link, once', async () => {
+  const b = boot(handyDesk, { orders: { v1: herHome() } });
+  await redeem(b);
+  const token = joinToken(b);
+  const peek = await joinCall(b, token);
+  assert.equal(peek.status, 200, JSON.stringify(peek.body));
+  assert.deepEqual([peek.body.state, peek.body.provider.name, peek.body.address], ['join', 'Mari', 'Saladuse 7']);
+  assert.equal(b.db._cols.orders.get('v1').handymanId, undefined, 'opening the link writes nothing');
+  const ok = await joinCall(b, token, true);
+  assert.equal(ok.status, 200, JSON.stringify(ok.body));
+  const home = b.db._cols.orders.get('v1');
+  assert.deepEqual([home.handymanId, home.handymanName, home.providerId], ['p1', 'Mari', 'p2']);
+  assert.equal(b.mails.filter((m) => m.to === 'mari@example.com').length, 1, 'the desk hears once, after the confirm');
+  assert.equal(b.db._cols.homeJoins.size, 0, 'a used link is gone');
+  // A lunasta session opens only its own home (decision 7)
+  const s = await b.haldus.findHomeSession(ok.body.url.match(/token=([a-f0-9]{64})/)[1]);
+  assert.deepEqual([s.orderId, s.viewer.role, s.verified], ['v1', 'owner', false]);
+  // Once: also after the desk has left the home again
+  b.db._cols.orders.get('v1').handymanId = null;
+  assert.deepEqual([(await joinCall(b, token, true)).body.state, (await joinCall(b, token)).body.state], ['joinGone', 'joinGone'], 'the link works once');
+  assert.equal(b.db._cols.orders.get('v1').handymanId, null);
+});
+
+test('a mailed join link stops when the slot was taken, the desk is off or changed trade, the home closed, its e-mail changed or it expired', async () => {
+  const cases = {
+    taken: (b) => { b.db._cols.orders.get('v1').handymanId = 'p3'; },
+    off: (b) => { b.db._cols.providers.get('p1').status = 'disabled'; },
+    retrade: (b) => { b.db._cols.providers.get('p1').services = ['cleaning']; },
+    closed: (b) => { b.db._cols.orders.get('v1').status = 'cancelled'; },
+    moved: (b) => { b.db._cols.orders.get('v1').customer.email = 'uus@example.com'; },
+    expired: (b) => { for (const j of b.db._cols.homeJoins.values()) j.expiresAt = new Date(Date.now() - 1000); },
+  };
+  for (const confirm of [false, true]) {
+    for (const [name, change] of Object.entries(cases)) {
+      const b = boot(handyDesk, { orders: { v1: herHome() } });
+      await redeem(b);
+      const token = joinToken(b);
+      change(b);
+      const r = await joinCall(b, token, confirm);
+      assert.deepEqual([r.status, r.body.state, r.body.address], [404, 'joinGone', undefined], `${name}, confirm ${confirm}`);
+      const home = b.db._cols.orders.get('v1');
+      assert.deepEqual([home.handymanId === 'p1', home.providerId], [false, 'p2'], `${name}, confirm ${confirm}`);
+      assert.equal(b.db._cols.homeJoins.size, 0, `${name}, confirm ${confirm}: the link is gone`);
+    }
+  }
+  assert.equal((await joinCall(boot(handyDesk), 'nonsense', true)).body.state, 'joinGone');
+});
+
+test('a full desk keeps the mailed link for later and joins no home', async () => {
+  const full = Object.fromEntries(Array.from({ length: core.planLimit('free') }, (_, i) => [`h${i}`, { status: 'paid', type: 'subscription', handymanId: 'p1', customer: { email: `k${i}@example.com` } }]));
+  const b = boot(handyDesk, { orders: { v1: herHome() } });
+  await redeem(b);
+  for (const [id, o] of Object.entries(full)) b.db._cols.orders.set(id, o);
+  const r = await joinCall(b, joinToken(b), true);
+  assert.deepEqual([r.status, r.body.state, b.db._cols.homeJoins.size], [409, 'provider_full', 1]);
+  assert.equal(b.db._cols.orders.get('v1').handymanId, undefined);
+});
+
+test('a second redeem within a day mails the owner no second link; a day later, or another desk, does', async () => {
+  const b = boot(handyDesk, { orders: { v1: herHome() } });
+  await redeem(b);
+  const again = await redeem(b);
+  assert.equal(again.status, 200, JSON.stringify(again.body));
+  assert.equal(toHer(b).length, 1);
+  assert.equal(b.db._cols.homeJoins.size, 1);
+  for (const j of b.db._cols.homeJoins.values()) j.createdAt = new Date(Date.now() - 25 * 3600000);
+  await redeem(b);
+  assert.equal(toHer(b).length, 2, 'a day later');
+  for (const j of b.db._cols.homeJoins.values()) j.providerId = 'p9';
+  await redeem(b);
+  assert.equal(toHer(b).length, 3, 'another desk\'s link holds nothing back');
+});
+
+test('a join link whose mail failed holds no new link back', async () => {
+  const b = boot(handyDesk, { orders: { v1: herHome() }, deps: { sendEmail: async (m) => { if (m.to === 'ohver@example.com') throw new Error('Resend down'); } } });
+  const r = await redeem(b);
+  assert.deepEqual([r.status, r.body.welcomeSent, b.db._cols.homeJoins.size], [200, false, 0]);
+});
+
+test('a deleted resident leaves no open join link', async () => {
+  const bucket = { deleteFiles: async () => {}, file: () => ({ delete: async () => {} }) };
+  const b = boot(handyDesk, { client: HOME, orders: { v1: herHome() }, deps: { admin: { storage: () => ({ bucket: () => bucket }) } } });
+  await redeem(b);
+  assert.equal(b.db._cols.homeJoins.size, 1);
+  const tok = await homeSignIn(b, 'ohver@example.com');
+  await b.db.collection('loginCodes').doc(sha256('delete:ohver@example.com')).set({ codeHash: core.hashLoginCode('ohver@example.com', '654321'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience: 'delete' });
+  const r = await b.call('/api/haldus/account/delete', { code: '654321' }, bearer(tok));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(b.db._cols.homeJoins.size, 0);
+});

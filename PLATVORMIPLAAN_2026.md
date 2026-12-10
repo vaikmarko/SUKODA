@@ -56,7 +56,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 | Teenuste kataloog 6 kategoorias, kodu rütm (14 hooldusrida, kuus Põhjamaa rida ainult Eesti kodudele, intervallid 1–24 kuud, `doneBy: home/provider`), dokumentide kategooriad | Olemas, sisu kinnitatud | `functions/lib/haldus-core.js` |
 | Graafik: korduvad visiidid, pühad, eemalolek, konfliktikontroll, cron iga tund (kodu kohalik 07:00) | Olemas | `haldus.js` `syncSchedule`, `generateScheduledVisits` |
 | Meeldetuletused (rütm esmaspäeviti e-kirjaga; iga päev 09:00 tuletab töö koduhoidjale meelde kimbu osta, kui elanik on visiidiks lilli soovinud) | Olemas, ainult e-kiri | `sendMaintenanceReminders`, `sendFlowerOrders` |
-| Tegija kutsekood → kodu (`/lunasta`). Trükitud kutse- ja kinkekaardid kadusid 8.12.2026, sest neid ei jagatud | Olemas | `lunasta.html`, lunastaHandlers |
+| Tegija kutsekood → kodu (`/lunasta`). Trükitud kutse- ja kinkekaardid kadusid 8.12.2026, sest neid ei jagatud. Kui sisestatud aadressil on juba kodu, lisab kood tegija sinna alles pärast seda, kui omanik on kirjas olevast lingist kinnitanud (10.12.2026, `docs/plaanid/2026-12-10-lunasta-kinnitus.md`) | Olemas | `lunasta.html`, lunastaHandlers |
 | Stripe: tegija plaanid 0 € (kuni 5 kodu) ja Pro 9 € (piiramatult), kodu teenuse makse, kinkekaardid (vana pere püsitellimuse ostuvoog on arhiivis, silt `arhiiv/vana-tellimisvoog`) | Olemas | `functions/index.js`, billing |
 | Arco demo: Kodulahe kodu, garantiimeeskond töölaual (`enterprise` plaan), PDF-id | Eemaldatud 23.11.2026 | |
 | Hausingu liides (Keycloak client-credentials, `POST /v1/general-tickets/ai-categorized`, staatuse pollimine) | Olemas teises projektis, TypeScript | `../the-list-services/functions/api/_hausing.ts` |

@@ -231,6 +231,12 @@ module.exports = function createHaldus(deps) {
       welcomeBtn: 'Ava rakendus',
       welcomeContacts: 'Kui nupp ei tööta, mine aadressile sukoda.ee/app ja sisesta e-posti aadress, millele see kiri tuli. Saadame sulle kuuekohalise koodi.',
 
+      subjJoin: (p) => `SUKODA | Lisa ${p} oma kodu juurde`,
+      joinTitle: (p) => `Lisa ${p} oma kodu juurde`,
+      joinIntro: (p) => `Sinu e-posti aadressiga vastati kutsele, mille saatis ${p}. Kui see olid sina, kinnita ja ta näeb sinu kodu andmeid ning saab sulle aegu lisada.`,
+      joinBtn: 'Kinnita',
+      joinIgnore: 'Kui see polnud sina, ei pea sa midagi tegema: ilma kinnituseta ei avane sinu kodu kellelegi. Link kehtib seitse päeva.',
+
       subjRequestReceived: (s) => `SUKODA | Soov vastu võetud: ${s}`,
       subjQuestionSent: (s) => `SUKODA | Küsimus saadetud: ${s}`,
       subjIssueSent: (s) => `SUKODA | Teade saadetud: ${s}`,
@@ -420,6 +426,12 @@ module.exports = function createHaldus(deps) {
       welcomeFirst: (when) => `The first visit is ${when}.`,
       welcomeBtn: 'Open the app',
       welcomeContacts: 'If the button does not open, go to sukoda.ee/app and enter the same e-mail address. We will send you a six-digit code.',
+
+      subjJoin: (p) => `SUKODA | Add ${p} to your home`,
+      joinTitle: (p) => `Add ${p} to your home`,
+      joinIntro: (p) => `Your e-mail address was used to respond to an invitation from ${p}. If that was you, confirm, and ${p} can see your home’s details and schedule your visits.`,
+      joinBtn: 'Confirm',
+      joinIgnore: 'If that was not you, you do not need to do anything: without your confirmation, nobody is added to your home. The link is valid for seven days.',
 
       subjRequestReceived: (s) => `SUKODA | Request received: ${s}`,
       subjQuestionSent: (s) => `SUKODA | Question sent: ${s}`,
@@ -612,6 +624,12 @@ module.exports = function createHaldus(deps) {
       welcomeBtn: 'Открыть приложение',
       welcomeContacts: 'Если кнопка не открывается, зайдите на sukoda.ee/app и введите тот же адрес эл. почты. Мы отправим вам шестизначный код.',
 
+      subjJoin: (p) => `SUKODA | Подтвердите нового специалиста: ${p}`,
+      joinTitle: (p) => `Новый специалист для вашего дома — ${p}`,
+      joinIntro: (p) => `На приглашение специалиста (${p}) ответили, указав ваш адрес эл. почты. Если это были вы, подтвердите, и ${p} увидит данные вашего дома и сможет назначать вам время визитов.`,
+      joinBtn: 'Подтвердить',
+      joinIgnore: 'Если это были не вы, просто проигнорируйте это письмо: без подтверждения ваш дом никому не откроется. Ссылка действует семь дней.',
+
       subjRequestReceived: (s) => `SUKODA | Заявка принята: ${s}`,
       subjQuestionSent: (s) => `SUKODA | Вопрос отправлен: ${s}`,
       subjIssueSent: (s) => `SUKODA | Обращение отправлено: ${s}`,
@@ -801,6 +819,12 @@ module.exports = function createHaldus(deps) {
       welcomeFirst: (when) => `Primera visita: ${when.charAt(0).toLowerCase()}${when.slice(1)}.`,
       welcomeBtn: 'Abrir la app',
       welcomeContacts: 'Si el botón no funciona, ve a sukoda.ee/app y escribe el correo electrónico al que llegó este mensaje. Te enviaremos un código de seis dígitos.',
+
+      subjJoin: (p) => `SUKODA | Añade a ${p} a tu casa`,
+      joinTitle: (p) => `Añade a ${p} a tu casa`,
+      joinIntro: (p) => `Se ha usado tu correo electrónico para responder a una invitación de ${p}. Si has sido tú, confirma y ${p} verá los datos de tu casa y podrá añadir las horas de tus visitas.`,
+      joinBtn: 'Confirmar',
+      joinIgnore: 'Si no has sido tú, ignora este correo: sin tu confirmación, nadie obtendrá acceso a tu casa en la app. El enlace es válido durante siete días.',
 
       subjRequestReceived: (s) => `SUKODA | Solicitud recibida: ${s}`,
       subjQuestionSent: (s) => `SUKODA | Pregunta enviada: ${s}`,
@@ -1153,6 +1177,22 @@ module.exports = function createHaldus(deps) {
       lang, brandOf(order),
     );
     return { subject: brandSubject(order, tt.subjWelcome), html };
+  }
+
+  /**
+   * The home's owner confirms a specialist whose invite code was used with this address (/lunasta, Marko 10.12.2026).
+   * The name comes straight from the desk, not through faceOf: the letter is about who would join.
+   */
+  function joinHomeEmail({ order, providerName, url, lang }) {
+    const tt = t(lang);
+    const p = String(providerName || '').trim();
+    const html = wrap(
+      H2(escapeHtml(tt.joinTitle(p))) + P(`${tt.hello(escapeHtml(firstName(primaryName(order))))} ${escapeHtml(tt.joinIntro(p))}`)
+      + `<div style="margin:32px 0;">${ui.BTN(url, tt.joinBtn)}</div>`
+      + P(tt.joinIgnore, 'font-size:13px;'),
+      lang, brandOf(order),
+    );
+    return { subject: brandSubject(order, tt.subjJoin(p)), html };
   }
 
   const dateOnly = (s) => new Date(`${s}T12:00:00Z`);
@@ -3306,6 +3346,10 @@ module.exports = function createHaldus(deps) {
     };
   }
 
+  // A mailed join link (homeJoins/{sha256(token)}) works once, for a week; a second one goes out a day later at the earliest
+  const JOIN_DAYS = 7;
+  const JOIN_RESEND_MS = 24 * 3600000;
+
   const lunastaHandlers = {
     'POST /api/lunasta/validate': async (req, res) => {
       const code = normalizeCardCode(req.body?.code);
@@ -3326,7 +3370,6 @@ module.exports = function createHaldus(deps) {
       const role = core.primaryTrade(provider);
       const catDef = core.SERVICE_CATEGORIES[role] || core.SERVICE_CATEGORIES.cleaning;
       const orderField = catDef.orderField;
-      const nameField = catDef.nameField;
 
       // Cheap checks before touching anything
       if (!str(b.name, 200)) return res.status(400).json({ error: ERR.name });
@@ -3348,34 +3391,36 @@ module.exports = function createHaldus(deps) {
         return res.status(409).json({ state: 'already', error: { et: 'Selle e-posti aadressiga on kodu selle spetsialisti juures juba olemas. Sisene rakendusse sama aadressiga.', en: 'This specialist already has a home with this e-mail address. Sign in to the app with the same address.', ru: 'Дом с этим адресом эл. почты уже есть у этого специалиста. Войдите в приложение, указав этот же адрес.', es: 'Este profesional ya tiene una casa con este correo. Entra en la app con el mismo correo.' }, code: 'ALREADY_MINE' });
       }
 
-      // The household already has a home in SUKODA and this role slot is free:
-      // attach this specialist to the existing home so all services live under one roof.
+      // The household already has a home in SUKODA and this role slot is free. The code is public and the typed
+      // address proves nothing, so the specialist joins that home only when its owner confirms the mailed link
+      // (POST /api/lunasta/join, Marko 10.12.2026). The answer is the one a new home gets.
       const attachable = dup.docs.find((d) => (d.data().type || 'subscription') === 'subscription' && !d.data()[orderField]);
       if (attachable) {
-        const plan = core.effectivePlan(provider);
-        const limit = core.planLimit(plan);
-        if (limit !== Infinity) {
-          const homes = activeHomeCount(await loadProviderOrders(provider.id));
-          if (homes >= limit) return res.status(409).json({ state: 'provider_full', provider: v.provider });
+        const order = attachable.data();
+        const now = Date.now();
+        // One mail a day per home and desk, so a public code cannot flood the owner
+        const open = await db.collection('homeJoins').where('orderId', '==', attachable.id).get();
+        const recent = open.docs.some((d) => d.data().providerId === provider.id && (toDate(d.data().createdAt)?.getTime() || 0) > now - JOIN_RESEND_MS);
+        let welcomeSent = recent;
+        if (!recent) {
+          const token = newToken();
+          const L = langOf(order);
+          await db.collection('homeJoins').doc(token.hash).set({
+            orderId: attachable.id, providerId: provider.id, role, code, email: primaryEmail(order),
+            expiresAt: Timestamp.fromMillis(now + JOIN_DAYS * 86400000), createdAt: Timestamp.fromMillis(now),
+          });
+          // No replyTo: the letter may answer a stranger's typing, so a reply reaches SUKODA, not the desk
+          try {
+            await sendEmail({ to: primaryEmail(order), ...joinHomeEmail({ order, providerName: provider.name, url: `${SITE}/lunasta?kinnita=${token.raw}&lang=${L}`, lang: L }) });
+            welcomeSent = true;
+          } catch (e) {
+            // sendEmail keeps a Resend error to itself (Slack, `mail`) and throws only when even that fails;
+            // then nobody got the link, so it must not hold the next one back for a day
+            console.error('lunasta: join mail failed', attachable.id, e);
+            await db.collection('homeJoins').doc(token.hash).delete();
+          }
         }
-        const zonePatch = core.homeZonePatch(attachable.data(), provider);
-        await attachable.ref.update({
-          [orderField]: provider.id,
-          [nameField]: provider.name || '',
-          ...zonePatch,
-          updatedAt: FieldValue.serverTimestamp(),
-        });
-        const mergedOrder = { ...attachable.data(), [orderField]: provider.id, [nameField]: provider.name || '', ...zonePatch };
-        let welcomeSent = false;
-        try {
-          const portalUrl = await issueClientToken(attachable.ref, TOKEN_DAYS, invitedByCleaner(mergedOrder, role));
-          await sendEmail({ to: email, ...welcomeEmail({ order: mergedOrder, providerName: provider.name, portalUrl, lang: core.langOf({ lang: b.lang || mergedOrder.lang }), role }), replyTo: providerReplyTo(provider) });
-          welcomeSent = true;
-        } catch (e) { console.error('Attach welcome mail failed:', e); }
-        try {
-          await sendEmail({ to: providerReplyTo(provider) || provider.email, ...inviteProviderEmail({ provider, order: { ...mergedOrder, inviteCode: code } }) });
-        } catch (e) { console.error('Attach provider mail failed:', e); }
-        return res.status(200).json({ state: 'done', success: true, attached: true, provider: v.provider, welcomeSent, email });
+        return res.status(200).json({ state: 'done', success: true, provider: v.provider, welcomeSent, email });
       }
 
       let home;
@@ -3401,6 +3446,52 @@ module.exports = function createHaldus(deps) {
         await sendEmail({ to: providerReplyTo(provider) || provider.email, ...inviteProviderEmail({ provider, order: home.orderData }) });
       } catch (e) { console.error('Invite provider mail failed (non-fatal):', e); }
       return res.status(200).json({ state: 'done', success: true, provider: v.provider, welcomeSent: home.welcomeSent, email: home.orderData.customer.email });
+    },
+
+    /**
+     * The owner's mailed link from redeem. Without `confirm` it only says who would join which home, so a mail scanner
+     * opening the link ties nothing. With `confirm` the desk joins, if the home still has the owner the link was mailed
+     * to and the slot is still free, and the owner gets a session for this home only (decision 7).
+     */
+    'POST /api/lunasta/join': async (req, res) => {
+      const token = String(req.body?.token || '');
+      const gone = () => res.status(404).json({ state: 'joinGone' });
+      if (!/^[a-f0-9]{64}$/.test(token)) return gone();
+      const ref = db.collection('homeJoins').doc(sha256(token));
+      const snap = await ref.get();
+      const join = snap.exists ? snap.data() : null;
+      if (!join) return gone();
+      if (!(toDate(join.expiresAt) > new Date())) { await ref.delete(); return gone(); }
+      const v = await validateCard(join.code);
+      if (v.state === 'provider_full') return res.status(409).json({ state: 'provider_full', provider: v.provider });
+      const provider = v.providerDoc;
+      if (v.state !== 'invite' || provider.id !== join.providerId || core.primaryTrade(provider) !== join.role) { await ref.delete(); return gone(); }
+      const catDef = core.SERVICE_CATEGORIES[join.role] || core.SERVICE_CATEGORIES.cleaning;
+      const orderRef = db.collection('orders').doc(String(join.orderId));
+      const free = (o) => Boolean(o) && ['paid', 'cancelling'].includes(o.status) && primaryEmail(o) === join.email && !o[catDef.orderField];
+      if (!req.body?.confirm) {
+        const o = (await orderRef.get()).data();
+        if (!free(o)) { await ref.delete(); return gone(); }
+        return res.status(200).json({ state: 'join', provider: v.provider, address: primaryAddress(o) });
+      }
+      const joined = await db.runTransaction(async (tx) => {
+        const again = await tx.get(ref);
+        const oSnap = await tx.get(orderRef);
+        if (!again.exists) return null;
+        tx.delete(ref);
+        const o = oSnap.exists ? oSnap.data() : null;
+        if (!free(o)) return null;
+        const zonePatch = core.homeZonePatch(o, provider);
+        const patch = { [catDef.orderField]: provider.id, [catDef.nameField]: provider.name || '', ...zonePatch };
+        tx.update(orderRef, { ...patch, updatedAt: FieldValue.serverTimestamp() });
+        return { ...o, ...patch };
+      });
+      if (!joined) return gone();
+      try {
+        await sendEmail({ to: providerReplyTo(provider) || provider.email, ...inviteProviderEmail({ provider, order: { ...joined, inviteCode: join.code } }) });
+      } catch (e) { console.error('lunasta: join desk mail failed', join.orderId, e); }
+      const url = await issueClientToken(orderRef, TOKEN_DAYS, invitedByCleaner(joined, join.role));
+      return res.status(200).json({ state: 'joined', url });
     },
   };
 
@@ -3870,6 +3961,8 @@ module.exports = function createHaldus(deps) {
       await commitPatches(sessions.docs.map((d) => [d.ref, 'delete']));
       const invites = await db.collection('partnerInvites').where('orderId', '==', r.id).get();
       await commitPatches(invites.docs.map((d) => [d.ref, 'delete']));
+      const joins = await db.collection('homeJoins').where('orderId', '==', r.id).get();
+      await commitPatches(joins.docs.map((d) => [d.ref, 'delete']));
       if (core.keepsHomeRecord(r.order)) {
         for (const path of core.residentFilesToDelete(r.order)) {
           await docsBucket().file(path).delete({ ignoreNotFound: true });

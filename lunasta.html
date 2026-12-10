@@ -82,8 +82,23 @@
             </form>
         </div>
 
+        <!-- 2b. The owner's mailed link: who joins which home, one button (Marko 10.12.2026) -->
+        <div x-show="state === 'peeking'" x-cloak class="mt-8">
+            <p class="text-muted" x-show="!error" x-text="t('checking')"></p>
+            <p x-show="error" class="text-sm text-err" x-text="error" role="alert"></p>
+            <button type="button" x-show="error" @click="peekJoin()" class="p-go is-wide mt-6" x-text="t('retry')"></button>
+        </div>
+        <div x-show="state === 'join' || state === 'joining'" x-cloak class="mt-8">
+            <h1 class="p-sub-title" x-text="t('joinTitle', { name: provider.firstName })"></h1>
+            <p class="text-sm text-muted mt-2" x-show="providerFullName() !== provider.firstName" x-text="providerFullName()"></p>
+            <p class="text-sm text-muted mt-2" x-text="joinAddress"></p>
+            <p class="text-muted mt-3 leading-relaxed" x-text="t('joinText', { name: provider.firstName })"></p>
+            <p x-show="error" x-cloak class="text-sm text-err mt-4" x-text="error" role="alert"></p>
+            <button type="button" @click="join()" :disabled="state === 'joining'" class="p-go is-wide mt-6" x-text="state === 'joining' ? t('confirming') : t('joinGo')"></button>
+        </div>
+
         <!-- 3. Outcomes: one sentence on what happened, one sentence on what to do, one button -->
-        <div x-show="['done', 'already', 'provider_full'].includes(state)" x-cloak class="mt-8">
+        <div x-show="['done', 'already', 'provider_full', 'joinGone'].includes(state)" x-cloak class="mt-8">
             <h1 class="p-sub-title" x-text="outcome().title"></h1>
             <p class="text-muted mt-3 leading-relaxed" x-text="outcome().text"></p>
             <a :href="outcome().href" class="p-go is-wide mt-6" x-text="outcome().cta"></a>
@@ -123,8 +138,10 @@
             lang: window.SUKODA_FIRST_LANG(),
             langs: window.SUKODA_LANGS,
             langOpen: false,
-            state: 'input', // input | checking | invite | sending | done | already | provider_full
+            state: 'input', // input | checking | invite | sending | done | already | provider_full | peeking | join | joining | joinGone
             code: '',
+            joinToken: '',
+            joinAddress: '',
             error: '',
             provider: { firstName: '', name: '', businessName: '' },
             form: { name: '', email: '', phone: '', address: '', size: 'medium', weekday: 2, time: '10:00', flowerPreference: '', linens: '', contact2: { name: '', email: '' }, consent: false },
@@ -164,7 +181,14 @@
                 otherCode: { et: 'Sisesta teine kood', en: 'Enter another code', ru: 'Ввести другой код', es: 'Escribir otro código' },
 
                 doneInviteTitle: { et: 'Sinu kodu on portaalis.', en: 'Your home is in the portal.', ru: 'Ваш дом в портале.', es: 'Tu casa ya está en la app de SUKODA.' },
-                doneInviteText: { et: 'Saatsime aadressile {email} sisenemislingi. {name} lisab ajad ja iga visiit jõuab sulle kalendrikutsena.', en: 'We sent a login link to {email}. {name} adds the times and every visit arrives as a calendar invite.', ru: 'Мы отправили ссылку для входа на {email}. {name} добавит время визитов, и каждый визит придёт приглашением в календарь.', es: 'Hemos enviado un enlace de acceso a {email}. {name} añadirá las horas y cada visita te llegará como invitación de calendario.' },
+                doneInviteText: { et: 'Saatsime aadressile {email} kirja. Ava kirjas olev link. {name} lisab ajad ja iga visiit jõuab sulle kalendrikutsena.', en: 'We sent an e-mail to {email}. Open the link in it. {name} will schedule your visits, and each one will arrive as a calendar invite.', ru: 'Мы отправили письмо на {email}. Откройте ссылку в нём. {name} назначит время визитов, и на каждый визит вам придёт приглашение в календарь.', es: 'Hemos enviado un correo a {email}. Abre el enlace que contiene. {name} añadirá las horas y cada visita te llegará como invitación de calendario.' },
+                joinTitle: { et: 'Lisa {name} oma kodu juurde', en: 'Add {name} to your home', ru: 'Новый специалист для вашего дома — {name}', es: 'Añade a {name} a tu casa' },
+                joinText: { et: 'Kui kinnitad, näeb {name} sinu kodu andmeid ja saab sulle aegu lisada.', en: 'Once you confirm, {name} can see your home’s details and schedule your visits.', ru: 'После подтверждения {name} увидит данные вашего дома и сможет назначать вам время визитов.', es: 'Cuando confirmes, {name} verá los datos de tu casa y podrá añadir las horas de tus visitas.' },
+                joinGo: { et: 'Kinnita', en: 'Confirm', ru: 'Подтвердить', es: 'Confirmar' },
+                joinGoneTitle: { et: 'See link ei kehti enam.', en: 'This link no longer works.', ru: 'Эта ссылка больше не действует.', es: 'Este enlace ya no es válido.' },
+                joinGoneText: { et: 'Linki saab kasutada üks kord seitsme päeva jooksul. Oma kodu ja selle spetsialiste näed portaalis.', en: 'The link works only once and expires after seven days. You can see your home and its specialists in the portal.', ru: 'Ссылка одноразовая и действует семь дней. Свой дом и его специалистов вы найдёте в портале.', es: 'El enlace es de un solo uso y es válido durante siete días. Verás tu casa y a sus profesionales en la app.' },
+                confirming: { et: 'Kinnitan…', en: 'Confirming…', ru: 'Подтверждение…', es: 'Confirmando…' },
+                retry: { et: 'Proovi uuesti', en: 'Try again', ru: 'Попробовать снова', es: 'Intentar de nuevo' },
                 login: { et: 'Sisene portaali', en: 'Log in to the portal', ru: 'Войти в портал', es: 'Iniciar sesión' },
                 fullTitle: { et: '{name} töölaud on praegu täis.', en: '{name}’s desk is currently full.', ru: '{name}: рабочий стол сейчас заполнен.', es: 'La agenda de {name} está llena por ahora.' },
                 fullText: { et: 'Anna sellest {name}-le teada, et ta saaks oma paketti uuendada ja sinu kodu vastu võtta.', en: 'Let {name} know so they can upgrade their plan and add your home.', ru: 'Сообщите об этом специалисту ({name}), чтобы он сменил тариф и добавил ваш дом.', es: 'Avisa a {name} para que cambie de plan y pueda añadir tu casa.' },
@@ -185,6 +209,13 @@
                 document.documentElement.lang = this.lang;
                 // Code may arrive as ?code= / ?kood=, as a hash (#SK-XXXXXXXX) or appended to the path (/lunasta/SK-...)
                 const p = new URLSearchParams(location.search);
+                // The owner's mailed link: the token leaves the address bar at once, so no other page receives it as a referrer
+                if (p.get('kinnita')) {
+                    this.joinToken = p.get('kinnita');
+                    history.replaceState({}, '', '/lunasta');
+                    this.peekJoin();
+                    return;
+                }
                 const fromPath = location.pathname.replace(/^\/lunasta\/?/, '').split('/')[0];
                 const raw = p.get('code') || p.get('kood') || (location.hash || '').replace(/^#/, '') || fromPath || '';
                 if (raw) { this.code = decodeURIComponent(raw).trim().toUpperCase(); this.check(); }
@@ -247,6 +278,35 @@
                 }
             },
 
+            // Who would join which home; nothing is written until the button
+            // A failure keeps the token in memory and offers the same check again: the address bar no longer has it
+            async peekJoin() {
+                this.error = ''; this.state = 'peeking';
+                try {
+                    const r = await this.post('/api/lunasta/join', { token: this.joinToken });
+                    if (r.data.provider) this.provider = r.data.provider;
+                    if (r.data.state === 'join') { this.joinAddress = r.data.address || ''; this.state = 'join'; return; }
+                    if (r.data.state === 'provider_full' || r.data.state === 'joinGone') { this.state = r.data.state; return; }
+                    this.error = this.t(r.status === 429 ? 'errMany' : 'errFail');
+                } catch (e) {
+                    this.error = this.t('errNet');
+                }
+            },
+
+            async join() {
+                this.error = ''; this.state = 'joining';
+                try {
+                    const r = await this.post('/api/lunasta/join', { token: this.joinToken, confirm: true });
+                    if (r.ok && r.data.url) { location.href = r.data.url; return; }
+                    if (r.data.state === 'provider_full' || r.data.state === 'joinGone') { this.state = r.data.state; return; }
+                    this.error = this.t(r.status === 429 ? 'errMany' : 'errFail');
+                    this.state = 'join';
+                } catch (e) {
+                    this.error = this.t('errNet');
+                    this.state = 'join';
+                }
+            },
+
             reset() {
                 this.state = 'input'; this.code = ''; this.error = '';
                 history.replaceState({}, '', '/lunasta');
@@ -257,7 +317,8 @@
                 const first = this.provider.firstName || '';
                 switch (this.state) {
                     case 'done': return { title: this.t('doneInviteTitle'), text: this.t('doneInviteText', { email: this.doneEmail, name: first }), href: '/app?email=' + encodeURIComponent(this.doneEmail), cta: this.t('login'), second: '' };
-                    case 'provider_full': return { title: this.t('fullTitle', { name: first || 'Partner' }), text: this.t('fullText', { name: first || 'partner' }).trim(), href: '/lunasta', cta: this.t('otherCode'), second: '' };
+                    case 'provider_full': return { title: this.t('fullTitle', { name: first || 'Partner' }), text: this.t('fullText', { name: first || 'partner' }).trim(), href: this.joinToken ? '/app' : '/lunasta', cta: this.t(this.joinToken ? 'login' : 'otherCode'), second: '' };
+                    case 'joinGone': return { title: this.t('joinGoneTitle'), text: this.t('joinGoneText'), href: '/app', cta: this.t('login'), second: '' };
                     case 'already': return { title: this.t('alreadyTitle'), text: this.t('alreadyText'), href: '/app?email=' + encodeURIComponent(this.form.email || ''), cta: this.t('login'), second: this.t('otherCode'), secondHref: '' };
                     default: return { title: '', text: '', href: '/lunasta', cta: '', second: '' };
                 }
