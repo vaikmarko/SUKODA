@@ -212,8 +212,8 @@ Slacki lähevad ainult koondarvud, tööde ja aadresside nimed ning vea liik (`T
 
 Kui see haru on `main`-is, ei lähe ükski funktsioonide deploy läbi enne, kui saladus `SLACK_BOT_TOKEN` on olemas. See kehtib ka mobiilisessiooni deploy'de kohta. Seepärast:
 
-1. Slacki rakendus SUKODA õigusega `chat:write`: Claude teeb selle valmis, paigaldus on Marko klõps.
-2. `firebase functions:secrets:set SLACK_BOT_TOKEN`, väärtus rakenduse lehelt. Selle teeb Marko, sest võti ei käi Claude'i kaudu.
+1. Slacki rakendus SUKODA õigusega `chat:write`: tehtud 10.12.2026 (rakendus A0CR4V7P093). Slacki manifestileht pakub ainult nuppu „Create and Install“, seega rakendus on tööruumis juba paigaldatud.
+2. `firebase functions:secrets:set SLACK_BOT_TOKEN`. Väärtus on „Bot User OAuth Token“ (`xoxb-…`) lehel https://api.slack.com/apps/A0CR4V7P093/oauth. Selle teeb Marko, sest võti ei käi Claude'i kaudu.
 3. Bot kutsutakse kanalitesse #hommik ja #häired.
 4. Mobiilirakenduse lõik 2 läheb `main`-i enne. See haru tehakse selle peale uuesti (`index.js`-is ja `haldus.js`-is on samad failid) ja läheb `main`-i alles pärast sammu 2.
 5. Deploy: kõik funktsioonid (`npm run deploy:functions`), sest `SECRETS` muutub kõigil. Ka võtme vahetus tähendab kõigi funktsioonide uut deploy'd.
