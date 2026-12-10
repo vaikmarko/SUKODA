@@ -31,14 +31,14 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | # | Lõik | Vajab | Tulemus |
 |---|---|---|---|
 | 1 | **Kest ja sisenemine** ✅ 10.12.2026 | – | Kaust `mobile/`, välimus, kolm keelt, API klient päisega `X-Sukoda-App`, e-post → kood → töölaud või kodu, sessioon püsib ja pikeneb, keel serverisse, „Logi välja“, CI-töö |
-| 2 | **Server poodide jaoks** | – | Ülevaatuskonto (töölaud ja pere), pere omaniku sessioon seadme kohta ja pere väljalogimine, kiri paketi piiril, surnud push-tokenite eemaldamine |
+| 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | Tööd, visiidikaart, Tehtud, Ei saanud sisse, Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | Kodud ja otsing, kodu kaart koos alamekraanidega, kliendi lisamine, visiidi lisamine, ümberpanek ja tühistamine, kutse QR-koodi ja jagamisega, Kalender |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
-| 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy` |
-| 9 | **Poodi** | 8, Team ID, SHA-256 | Poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
+| 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
+| 9 | **Poodi** | 8, Team ID, SHA-256 | Ülevaatuskonto andmed (`scripts/seed-review.js`), poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
 
 Lõigud 3–5 ja 6–7 ei puutu samu faile ja neid saab ehitada korraga. Lõik 6 eeldab lõiku 2: ilma pere omaniku sessioonita seadme kohta logib iga kirjalink rakenduse välja. Veeb ei muutu üheski lõigus. Server muutub lõikudes 2 ja 8.
 
@@ -125,15 +125,91 @@ Lõigud 3–5 ja 6–7 ei puutu samu faile ja neid saab ehitada korraga. Lõik 6
   - „Proovi uuesti“ ekraanil on ainult see nupp. Kui server vastab sellele kontole pidevalt veaga, ei pääse inimene teise kontoga sisse muud moodi kui rakendus kustutades. Kas sinna tuleb ka link „Logi välja“?
   - Veebi sisenemisel on rida „Sul on kutsekood? Ava see siin“ (`/app`) või „Uus spetsialist? Ava tasuta töölaud“ (`/too`). Rakenduses seda rida ei ole. Tundmatu aadress saab vastuseks „saatsime koodi“, kuigi kirja ei tule. Kas rakendus näitab mõlemat rida, ühte neutraalset rida või mitte midagi, ja kas kutsekood avaneb brauseris või rakenduses?
 
-### Lõik 2: server poodide jaoks (kava, täpsustan enne ehitamist)
+### Lõik 2: server poodide jaoks
 
-- **Ülevaatuskonto** (otsus 7, 2.12): kaks aadressi, demotöölaud ja ühe demokodu omanik, ning üks kood failis `functions/.env` (`APP_REVIEW_EMAILS`, `APP_REVIEW_CODE`), nagu VAPID-võtmed, mitte saladustes. Saladus seotakse iga funktsiooniga ja puuduv saladus nurjaks iga funktsiooni paigalduse.
-  - `login/code` kirjutab neile aadressidele tavalise `loginCodes` dokumendi koodi `APP_REVIEW_CODE` räsiga. Kirja ei saadeta ja 10 minuti vaikus ei kehti. `verify` ei muutu: 5 vale koodi järel kood lukustub (`haldus-core.js:1653`), kuni see uuesti seemendatakse.
-  - Demoandmed on eraldi demotöölaud ja demokodu, mitte sinu `vaikmarko+demo`. Demokodu on koduhoidja enda klient, nii et pere Telli ei näita kaardimakset.
-  - `scripts/seed-review.js` taastab konto ja andmed enne iga esitamist, sest ülevaataja proovib konto kustutamist. Seda jooksutab Marko või Claude sinu jah-sõnaga, sest see kirjutab tootmisesse.
-- **Pere omaniku sessioon seadme kohta** (otsus 1): iga koht, mis täna kirjutab `orders.sessionTokenHash`, annab uue `portalSessions` dokumendi ega puutu teisi seadmeid. Need kohad: `issueLoginSession` (`haldus.js:3370`), `issueClientToken` (`:2094`, kutsujad `:2812`, `:3010`, `:4430`, `:6458`), `homes/open` (`:5684`), `index.js:1175`, `index.js:1675`, lunasta. Dokument salvestab sama vaataja (`primary`, `role`), mida tellimuse väli täna annab, ja `resolvePortalSession` tagastab selle (`index.js:1041–1050`). Muidu kaotaks omanik õigused, mis on ainult omanikul: üleandmine (`:5833`), pere (`:5881`), tegija lahtisidumine (`:5792`), tegija kutse (`:4019`) ja konto kustutamine (`:3427`). Iga neist saab testi. Üleandmine (`:5859`) ja `logout-all` lõpetavad kõik seadmed. Tellimuse väljal olevad sessioonid kehtivad aegumiseni. Pere väljalogimine läheb teele `POST /api/haldus/logout`, mis on juba `/api/haldus/**` all, nii et `firebase.json` ei muutu.
-- **Kiri paketi piiril** (otsus 8, 2.12): kui `POST /api/haldus/customers` vastab rakendusele 402, saab koduhoidja kirja veebitöölaua lingiga aadressile `notifyEmail || email` (`haldus.js:1392`). Kõige rohkem üks kiri 24 tunni jooksul: tempel `providers.planCapMailAt` kirjutatakse tehingus enne saatmist. Test: `two 402s in a row send one mail`. Rakenduse 402 tekst ei maini kirja ega veebi (Apple 3.1.3).
-- **Surnud push-tokenid:** token eemaldatakse ainult vastuste `registration-token-not-registered` ja `invalid-registration-token` peale, mitte `invalid-argument` peale (see tuleb ka vigasest teatest). Eemaldamine käib `FieldValue.arrayRemove`-iga salvestatud objekti kohta, sest `mergeTokens` kirjutab terve massiivi (`push.js:297`) ja vahepeal lisatud token kaoks muidu ära. Veebi `gone` aadressid samamoodi.
+Lõigus on kolm osa. Kõik on serveris ja veebis ei muutu midagi. Rakenduses muutub üks rida: pere „Logi välja“ lõpetab ka serveris selle seadme sessiooni. Kaks varem siia kavandatud osa liiguvad hilisemasse lõiku:
+- **Surnud push-tokenite eemaldamine läheb lõiku 8.** Rakenduse tokenid tekivad alles seal. Eemaldamiseks peab iga teate saatja teadma, mis dokumendile token kuulub, ja `deliverMailPush` saab praegu ainult andmed ilma dokumendi viiteta (üheksa kutsujat).
+- **`scripts/seed-review.js` läheb lõiku 9.** Skripti jooksutatakse ainult enne poodi saatmist ja demoandmed peavad siis vastama valmis ekraanidele.
+
+**A. Pere omaniku sessioon seadme kohta** (otsus 1)
+
+Praegu on omanikul tellimuse peal üks pesa (`orders.sessionTokenHash`, `sessionTokenExpiresAt`). Iga uus sisenemine, kirjalink, „Ava see kodu“ ja üleandmine kirjutab pesa üle ja logib omaniku teised seadmed välja. Pereliikmete sessioonid on juba seadme kohta, igaüks oma dokumendis (`portalSessions/{sha256(token)}`).
+
+- **Omaniku seadme sessioon** on samas kogus: `portalSessions/{sha256(token)}` = `{ orderId, owner: true, email, expiresAt, createdAt }`. `email` on kodu omaniku aadress sessiooni andmise hetkel: `core.ownerEmail(order)`, kingitusel saaja, muidu `customer.email`. `haldus.js` `primaryEmail` kutsub sama funktsiooni.
+- **Kes sessiooniga sisse saab, otsustab puhas funktsioon** `core.portalViewer(session, order, now)`. See tagastab vaataja või `null`:
+  - aegunud sessioon → `null`;
+  - `owner: true` ja `email` on endiselt kodu omaniku aadress → omaniku vaataja tellimusest täpselt nagu pesast täna (`{ email: customer.email, name: customer.name, primary: true, role: 'owner' }`). Staatust ei kontrollita, nagu pesalgi. Kui omanik vahetub (üleandmine, koduhoidja parandab kodu e-posti, kustutamine), lõpevad vana aadressi sessioonid ise ja ükski tee ei pea neid eraldi kustutama (otsus 6);
+  - muidu pereliige nagu täna: peab olema kodu kontaktide hulgas ja kodu peab olema `paid` või `cancelling`, roll tuleb `viewerRole`-ist.
+- **Otsing kolib `haldus.js`-i:** `findHomeSession(token)` on töölaua `findProviderSession`-i kõrval, et käsitlejate testid jooksutaksid päris otsingut. `index.js` `authenticateClient` ja `validatePortalToken` kutsuvad seda ning `resolvePortalSession` kaob. Alla 32 märgi pikk token annab `null`, nagu täna.
+- **Pesa kolib esimesel kasutamisel ümber**, nagu töölaua vana sessioon. Kui `portalSessions/{hash}` puudub, otsitakse pesa (`subscription`, siis `gift`). Kehtiva pesa korral kirjutatakse `portalSessions/{sama räsi}` (`owner: true`, `email: ownerEmail(order)`) ja pesa väljad kustutatakse. Inimene jääb sisse ja pesa lugemise saab 90 päeva pärast eemaldada. `GET /api/me` ei pikenda enam pesa ja kirjutab kõigile ainult `residentSeenAt`-i.
+- **Uue seadme sessiooni annab ainult `issueOwnerSession(orderId, email, expiresAt)`** (`haldus.js`). See tagastab tokeni ja `createHaldus` ekspordib selle. Kutsujad:
+  - `sendClientMagicLink` (`index.js`, 30 päeva);
+  - `issueClientToken` (90 päeva), mis loeb tellimuse, et teada omaniku aadressi. Seda kutsuvad tervituskiri, lunasta olemasolevasse koju, „Saada link uuesti“ ja admini määramine;
+  - `issueLoginSession` (koodiga sisenemine);
+  - `POST /api/me/homes/open`;
+  - üleandmine.
+- **Teised kodud** (otsus 7): sessioonil on väli `verified`. See on `true` ainult siis, kui inimene tõestas postkasti: koodiga sisenemine (`issueLoginSession`), kirja sisenemislink (`sendClientMagicLink`, ka pereliikmel) või „Ava see kodu“ sellisest sessioonist. `findHomeSession` tagastab selle. `GET /api/me/homes` näitab muul sessioonil ainult oma kodu ja `POST /api/me/homes/open` vastab teise kodu kohta 404. Varasemad pereliikme sessioonid on ilma väljata, nii et mitme koduga pereliige siseneb korra uuesti koodiga.
+- **Üleandmine** kustutab kõigepealt tellimuse kõik `portalSessions`. Seejärel saab uus omanik oma seadme sessiooni ja tellimuse uuendus tühjendab pesa. Uue omaniku sessioon on seotud uue aadressiga ega lase kedagi sisse enne, kui tellimus on üle antud. Link läheb kirjaga nagu täna.
+- **Koduhoidja parandab kodu e-posti** (`customers/update`): uuendus kustutab ka vana pesa, muidu koliks see esimesel kasutamisel uue aadressi alla (otsus 6).
+- **Muutumata jäävad** `logoutAllDevices` (keerab pesa ja kustutab tellimuse kõik `portalSessions`), `deleteResidentAccount`, `scripts/seed-demo-account.js` (kirjutab pesa, mis kolib esimesel avamisel ümber) ja `firestore.rules`.
+- **Pere „Logi välja“:** `POST /api/haldus/logout`. Kui töölaua sessiooni ei leita, otsib see kodu sessiooni (`findHomeSession`) ja kustutab `portalSessions/{hash}`. Kui sessioon leitakse, on vastus 200, muidu 401. Rakenduse `signOut` saadab päringu nüüd ka kodu puhul. Veebi väljalogimine jääb kohalikuks.
+- **Väljaminek:** kõik funktsioonid korraga (`npm run deploy:functions`) põhikaustast, mitte `.claude/worktrees/` alt, sest `functions/.env` ei ole git'is. Vana `authenticateClient` loeks omaniku sessiooni pereliikme omana. Tagasi pöörata ei saa kadudeta. Vana kood loeb omaniku seadme sessiooni pereliikme omana, nii et omanik kaotab üleandmise ja pere haldamise õiguse. Kingituse saaja, lõpetatud kodu omanik ja suurtähtedega salvestatud aadressiga omanik logitakse välja. Viga parandatakse edasi ja välja logitud inimene siseneb uuesti koodiga.
+- **Pesa lõpp:** 90 päeva pärast väljaminekut eemaldatakse pesa lugemine (`moveOwnerSlot`), `logoutAllDevices` pesa kirjutus ja `scripts/seed-demo-account.js` pesa. Kuupäev kirjutatakse siia väljaminekul.
+- **Teadaolevad piirid:** üks kirjalink kahes seadmes on üks sessioon, nii et „Logi välja“ ühes seadmes lõpetab mõlemad. Koduhoidja näeb tervituslinki (`inviteUrl`) ja see on omaniku sessioon, mis kehtib, kuni seda 90 päeva ei kasutata või kodu e-post muutub (otsus 5).
+
+**B. Ülevaatuskonto kood** (otsus 7, 2.12)
+
+- **Seadistus** on failis `functions/.env`, mis ei ole git'is (`.gitignore:20`) ja kus on juba VAPID-võtmed: `APP_REVIEW_EMAILS` (komaga eraldatud aadressid) ja `APP_REVIEW_CODE` (kuus numbrit). Marko lisab need enne poodi saatmist (lõik 9). Kui neid pole, ei muutu midagi. `index.js` annab need `createHaldus`-ile sõltuvusena `reviewLogin: { emails, code }`, nii et testid saavad oma väärtused anda.
+- `core.reviewCode(email, cfg)` tagastab koodi ainult siis, kui aadress on loendis ja kood on täpselt kuus numbrit. Muidu tagastab see `null`.
+- **`login/code`** ülevaatuse aadressile, enne 10 minuti vaikust: kehtivat koodi ei kirjutata üle, ka katsete arvu mitte. Uus kood (ülevaatuse koodi räsi, 10 minutit, `attempts: 0`, sihtmärgi `audience`) kirjutatakse ainult siis, kui koodi pole (eelmine sisenemine kustutas selle) või see on aegunud. Kirja ei saadeta ja `rateLimits` tempel jääb kirjutamata. Ülevaataja saab pärast väljalogimist kohe uuesti sisse ja koodi saab ära arvata kõige rohkem 5 korda 10 minuti jooksul.
+- **`account/delete-code`** annab ülevaatuse aadressile sama koodi ega saada kirja, sest ülevaataja proovib konto kustutamist (Apple 5.1.1(v)). Kehtivat koodi ei kirjutata ka siin üle.
+- Kindlat koodi saab arvata umbes 720 korda päevas, seega seatakse see ainult poe ülevaatuse ajaks ja võetakse pärast ära (`firebase deploy --only functions:haldusApi`). Loendis on ainult demoaadressid.
+- `login/verify` ja `account/delete` ei muutu.
+
+**C. Kiri paketi piiril** (otsus 8, 2.12)
+
+- Kui `POST /api/haldus/customers` saab `createHome`-ilt 402 ja päring tuleb rakendusest (`core.storeApp(req.headers['x-sukoda-app'])`), saadetakse enne vastamist `mailPlanCap(provider)`. Selle viga vastust ei muuda. Veebis on paketi valik vastuses endas (`upgrade: true`) ja kirja ei saadeta.
+- `mailPlanCap`: tehing dokumendil `providers/{id}`. `core.planCapMailDue(planCapMailAt, nowMs)` on tõene, kui tempel puudub või on vanem kui 24 tundi. Siis kirjutatakse kõigepealt `planCapMailAt` ja alles seejärel saadetakse kiri aadressile `providerReplyTo(provider)` (`notifyEmail`, muidu `email`) töölaua keeles. Uus väli `providers.planCapMailAt`: kirjutab ja loeb ainult `mailPlanCap`.
+- Kiri `planCapEmail({ provider, limit })` on kujult nagu `planEndedEmail`. Uued `T` võtmed et, en ja ru keeles: `pPlanCapSubj`, `pPlanCapTitle`, `pPlanCapIntro(n)`. Nupp on olemasolev `pOpenDesk` lingiga `${HALDUS_URL}?tab=account&pakett=1`. Veeb loeb parameetrit `pakett` ainult väärtusega `pro` (`haldus.html:1980`), nii et `1` ei tee midagi. iOS-i universaalsed lingid saavad selle päringu järgi lingi välja jätta. Androidi App Links vaatavad ainult teed: kui lõik 8 võtab `/haldus` rakenduse alla, saab see kiri oma tee (näiteks ümbersuunamine `/pakett`). Vanad kirjad avavad siis rakenduses Konto, kus pakett on näha ilma ostuta. Sisu: tasuta paketis on kuni N kodu, Pro paketiga saab lisada kodusid piiramatult ja paketi saab valida veebitöölaual. Hinda kiri ei nimeta. Rakenduse 402 tekst ei muutu ega maini kirja ega veebi (Apple 3.1.3).
+
+**Testid (iga väide on testi nimi)**
+- `haldus-core.test.js`:
+  - `an owner device session gives the owner's view while its address owns the home, also on a gift home`;
+  - `a member session needs the person listed and a paid or cancelling home`;
+  - `an expired session gives no view`;
+  - `the review code answers only the listed addresses and only six digits`;
+  - `the plan limit mail is due once a day`.
+- `billing-handlers.test.js`, päris `findHomeSession`-iga:
+  - `two code sign-ins of the owner keep both devices signed in`;
+  - `an old slot token moves into a device session on first use and stays signed in`;
+  - `a welcome link resent and homes/open add a device and sign no one out`;
+  - `an owner session ends when the desk changes the home's e-mail` (ka vana pesa);
+  - `using a home session extends it`;
+  - `a welcome link opens only its own home; a code sign-in opens every home of the address`;
+  - `handover ends every device of the old home and gives the new owner one`;
+  - `logout with a home token ends only that device`;
+  - `the review address gets the fixed code at once and again, with no mail`;
+  - `four wrong tries and a new code request leave one try`;
+  - `a locked review code stays locked until it expires`;
+  - `a valid review delete code is left as it is, its tries included`;
+  - `index.js signs homes in and issues owner sessions only through haldus.js`;
+  - `the review address gets the same code to delete the account, with no mail`;
+  - `two 402s in a row from the app send one mail, and the web sends none`;
+  - `a failed plan limit mail still answers 402`.
+- Olemasolevad testid, mis muutuvad:
+  - `billing-handlers.test.js:488` loeb `haldus.js`-is neli pesa kirjutust. Uus väide: `haldus.js` kirjutab pesasse ainult töölaual (`issueProviderToken`), kodu pesa ainult tühjendatakse;
+  - `kasv.test.js:159`: `GET /api/me` kirjutab kõigile ainult `residentSeenAt`-i;
+  - `mobile/test/app_state_test.dart:318`: kodu „Logi välja“ saadab `POST /api/haldus/logout` ja kustutab tokeni ka võrguta.
+
+**Failid, mida tohib puutuda:** `functions/index.js` (`authenticateClient`, `validatePortalToken`, `resolvePortalSession` kaob, `sendClientMagicLink`, `getClientProfile`, `createHaldus`-i sõltuvused), `functions/haldus.js` (sõltuvused ja eksport, `T` võtmed, `primaryEmail`, `issueClientToken`, `issueLoginSession`, `login/code`, `account/delete-code`, `logout`, `customers`, `homes/open`, `handover`, uued `findHomeSession`, `authenticateHome`, `issueOwnerSession`, `planCapEmail`, `mailPlanCap`), `functions/lib/haldus-core.js`, `functions/test/haldus-core.test.js`, `functions/test/billing-handlers.test.js`, `functions/test/kasv.test.js`, `mobile/lib/app_state.dart`, `mobile/test/app_state_test.dart`, `docs/NATIIVNE-RAKENDUS.md` (pere väljalogimine ja ülevaatuse kood) ning see plaan. Teine sessioon töötab kasvuplaani lõiguga 2 peamiselt uues failis `functions/lib/slack.js`. Kolm osa on samades failides ja testiplokkides, nii et lõik läheb ühe commit'ina nagu lõik 1.
+
+**Kontroll (`/verify`)**: `npm run check`, `flutter test`. Emulaatoris: omanik siseneb koodiga kahes seadmes (rakendus ja `curl`), mõlemad näevad `GET /api/me`, ühe „Logi välja“ jätab teise sisse. Ülevaatuse aadress saab koodi ilma kirjata kaks korda järjest. Rakenduse päisega kuues kodu tasuta paketis annab 402 ja ühe kirja (`mail` kogusse, sest Resendi võtit emulaatoris pole), teine katse kirja ei anna.
+
+**Seis 10.12.2026: ehitatud.** Ehitamisel muutus plaan nii:
+- `/review` leidis augu, mis oli olemas ka varem: koduhoidja võis lisada kodu teise inimese aadressiga ja selle tervituslingiga avada sama aadressi teised kodud omanikuna. Marko otsustas, et link avab ainult oma kodu (otsus 7). Teine ülevaatus leidis samast perest veel ühe: kingituse saaja koodiga sessioon nägi ja avas ostja kodusid, sest omaniku vaade kannab kingitusel ostja aadressi. Kodude loend ja avamine kasutavad nüüd omaniku enda aadressi, nagu konto kustutamine.
+- Kodu e-posti parandus tühjendab ka vana pesa. Pesa kolimine on eraldi funktsioon `moveOwnerSlot`, mis loeb sessiooni uuesti, kui sama pesa kolib kaks päringut korraga. Üleandmine annab uue omaniku sessiooni enne tellimuse uuendust. Kustutamise kood ülevaatuse aadressile jääb kehtivana alles koos valede katsete arvuga.
+- Emulaatoris (`demo-sukoda`): omanik sisenes koodiga kahes seadmes, ühe väljalogimine jättis teise sisse. Link nägi ainult oma kodu ja teise kodu avamine andis 404, koodiga sessioon nägi ja avas mõlemad. Ülevaatuse aadress sai kaks korda vastuse ilma kirjata, kindla koodiga sisse ja teine aadress sama koodiga mitte. Rakenduse kaks 402-t andsid ühe templi ja ühe kirjakatse, veebi 402 mitte ühtegi. Kiri ise emulaatoris ei salvestunud: `sendEmail` varutee kasutab `admin.firestore.FieldValue`-t, mida emulaatoris pole (sama viga nagu lõigus 1). Kirja sisu katab keelte test.
+- Vene kirjas oli eitus („не ограничено“). See on nüüd jaatav, nagu pakkumise tekstid peavad olema.
 
 ### Lõigud 3–9
 
@@ -159,6 +235,9 @@ Marko 10.12.2026:
 2. **Apple'i ja Google'iga sisselogimine: alles pärast ülekannet.** Esimeses poeversioonis sisenetakse e-posti koodiga. Apple'iga sisselogimine oleks seotud sõbra kontoga ja teeks ülekande keerulisemaks.
 3. **Võrguta: „Võrku pole“ ja „Proovi uuesti“.** Andmed on ainult mälus ning uksekoodid ja aadressid ei jää telefoni kettale.
 4. **Android SDK ja emulaator:** paigaldatakse Homebrew'ga ja Marko nõustus Google'i SDK litsentsidega. Xcode'i paigaldab Marko App Store'ist.
+5. **Tervituslink töötab igas seadmes** (lõik 2). Pere saab sama kirja uuesti klõpsata. Koduhoidja koopia kehtib, kuni pere logib kõigist seadmetest välja, kodu e-post muutub või linki pole 90 päeva kasutatud.
+6. **Kodu e-posti muutus logib omaniku seadmed välja** (lõik 2). Valele aadressile läinud link lakkab kohe töötamast ja uue aadressiga sisenetakse koodiga.
+7. **Link avab ainult oma kodu** (lõik 2). Koduhoidja võis tervituslingi jaoks sisestada ükskõik millise aadressi. Seetõttu näeb ja avab sama aadressi teisi kodusid ainult sessioon, mis tõestas postkasti: e-posti kood või kirjas saadetud sisenemislink. Tervituslink, lunasta, admini link, üleandmise link ja vana pesa avavad ainult oma kodu. Auk oli olemas ka varem.
 
 ## Väljaspool skoopi
 

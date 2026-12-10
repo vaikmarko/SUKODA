@@ -315,15 +315,24 @@ void main() {
     }
   });
 
-  test('logout on the home removes the token on the phone', () async {
-    final rig = Rig(session: Session(session, desk: false), answer: (_) async => json(200, homeMe));
-    await rig.state.start();
-    await rig.state.signOut();
-    await settle();
-    expect(rig.paths, ['GET /api/me']);
-    expect(rig.store.session, isNull);
-    expect(rig.state.homeData, isNull);
-    expect(rig.state.phase, Phase.signedOut);
+  test('logout on the home ends this device\'s session on the server and removes the token, also offline', () async {
+    for (final offline in [false, true]) {
+      final rig = Rig(
+        session: Session(session, desk: false),
+        answer: (req) async {
+          if (req.url.path == '/api/haldus/logout' && offline) throw http.ClientException('down');
+          return req.url.path == '/api/me' ? json(200, homeMe) : json(200, {'success': true});
+        },
+      );
+      await rig.state.start();
+      await rig.state.signOut();
+      await settle();
+      expect(rig.paths, ['GET /api/me', 'POST /api/haldus/logout']);
+      expect(rig.calls.last.headers['Authorization'], 'Bearer $session', reason: 'the request names this device');
+      expect(rig.store.session, isNull);
+      expect(rig.state.homeData, isNull);
+      expect(rig.state.phase, Phase.signedOut);
+    }
   });
 
   test('„Saada uus kood“ goes back to the e-mail step with the address kept', () async {

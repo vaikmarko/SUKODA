@@ -155,10 +155,9 @@ test('signup writes the source on a new desk only, from the server-side facts an
 test('the family view marks when a home was last opened, in GET /api/me only', () => {
   const index = read('../index.js');
   const me = index.slice(index.indexOf('exports.getClientProfile'), index.indexOf('exports.getClientProfile') + 2500);
-  // The owner's session refresh and a member's open both mark it
-  const owner = me.slice(me.indexOf('if (auth.viewer?.primary !== false) {'), me.indexOf('} else {'));
-  assert.match(owner, /sessionTokenExpiresAt: [^\n]+\n\s+residentSeenAt: admin\.firestore\.FieldValue\.serverTimestamp\(\)/);
-  assert.match(me.slice(me.indexOf('} else {')), /^\} else \{\s+try \{\s+await db\.collection\('orders'\)\.doc\(orderId\)\.update\(\{ residentSeenAt: admin\.firestore\.FieldValue\.serverTimestamp\(\) \}\)/);
+  // Every open marks it, owner or household; sessions refresh in haldus.findHomeSession, not on the order
+  assert.match(me, /try \{\s+await db\.collection\('orders'\)\.doc\(orderId\)\.update\(\{ residentSeenAt: admin\.firestore\.FieldValue\.serverTimestamp\(\) \}\)/);
+  assert.doesNotMatch(me, /sessionTokenExpiresAt/);
   assert.equal((index.match(/residentSeenAt/g) || []).length, (me.match(/residentSeenAt/g) || []).length, 'no other path writes it');
   assert.match(index, /exports\.computeGrowthStats = haldus\.functions\.computeGrowthStats;/);
 });

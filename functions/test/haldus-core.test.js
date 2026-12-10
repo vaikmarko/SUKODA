@@ -1107,6 +1107,77 @@ test('login code is six digits, expires, and rejects a wrong or locked code', ()
   assert.equal(extended.toISOString(), '2026-12-30T08:00:00.000Z');
 });
 
+// ── Home sessions per device (docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 2) ──
+const NOW = new Date('2026-12-10T12:00:00Z');
+const LATER = new Date('2027-01-10T12:00:00Z');
+const homeOrder = (extra = {}) => ({
+  status: 'paid', type: 'subscription', customer: { email: 'kati@kodu.ee', name: 'Kati' },
+  contacts: [{ email: 'jaan@kodu.ee', name: 'Jaan' }, { email: 'uur@kodu.ee', role: 'tenant' }],
+  contactEmails: ['jaan@kodu.ee', 'uur@kodu.ee'], ...extra,
+});
+
+test('an owner device session gives the owner\'s view while its address owns the home, also on a gift home', () => {
+  const owner = { orderId: 'o1', owner: true, email: 'kati@kodu.ee', expiresAt: LATER };
+  const view = { email: 'kati@kodu.ee', name: 'Kati', primary: true, role: 'owner' };
+  assert.deepEqual(core.portalViewer(owner, homeOrder(), NOW), view);
+  assert.deepEqual(core.portalViewer({ ...owner, email: 'Kati@Kodu.ee' }, homeOrder(), NOW), view);
+  // No status is asked, as the order's single slot asked none
+  assert.deepEqual(core.portalViewer(owner, homeOrder({ status: 'cancelled' }), NOW), view);
+  // The home changed owner or the desk corrected its e-mail: the old address's sessions end
+  assert.equal(core.portalViewer(owner, homeOrder({ customer: { email: 'uus@kodu.ee', name: 'Uus' } }), NOW), null);
+  assert.equal(core.portalViewer({ ...owner, email: undefined }, homeOrder(), NOW), null);
+  assert.equal(core.portalViewer(owner, homeOrder({ customer: { name: 'Kati' } }), NOW), null, 'a home with no owner address has no owner session');
+  // A gift's owner is its recipient; the view is the order's, as the slot gave it
+  const gift = homeOrder({ type: 'gift', status: 'redeemed', recipient: { email: 'saaja@kodu.ee' }, contactEmails: [] });
+  assert.deepEqual(core.portalViewer({ ...owner, email: 'saaja@kodu.ee' }, gift, NOW), view);
+  assert.equal(core.portalViewer(owner, gift, NOW), null, 'the buyer is not the owner of a gift');
+  // Firestore hands a Timestamp; a session without an end lives on, as the slot did
+  assert.equal(core.portalViewer({ ...owner, expiresAt: { toMillis: () => LATER.getTime() } }, homeOrder(), NOW).primary, true);
+  assert.equal(core.portalViewer({ ...owner, expiresAt: undefined }, homeOrder(), NOW).primary, true);
+  assert.equal(core.ownerEmail(gift), 'saaja@kodu.ee');
+  assert.equal(core.ownerEmail(homeOrder({ type: 'gift' })), 'kati@kodu.ee', 'a gift not yet given is the buyer\'s');
+});
+
+test('a member session needs the person listed and a paid or cancelling home', () => {
+  const jaan = { orderId: 'o1', email: 'jaan@kodu.ee', name: 'Jaan', expiresAt: LATER };
+  assert.deepEqual(core.portalViewer(jaan, homeOrder(), NOW), { email: 'jaan@kodu.ee', name: 'Jaan', primary: false, role: 'member' });
+  assert.equal(core.portalViewer({ ...jaan, email: 'uur@kodu.ee' }, homeOrder(), NOW).role, 'tenant');
+  assert.equal(core.portalViewer(jaan, homeOrder({ status: 'cancelling' }), NOW).primary, false);
+  assert.equal(core.portalViewer(jaan, homeOrder({ status: 'cancelled' }), NOW), null);
+  assert.equal(core.portalViewer(jaan, homeOrder({ contactEmails: ['uur@kodu.ee'] }), NOW), null, 'removed from the household');
+  // owner must be exactly true: any other value is a member session
+  assert.equal(core.portalViewer({ ...jaan, owner: 'yes' }, homeOrder(), NOW).primary, false);
+});
+
+test('an expired session gives no view', () => {
+  const past = new Date('2026-12-01T00:00:00Z');
+  assert.equal(core.portalViewer({ orderId: 'o1', owner: true, email: 'kati@kodu.ee', expiresAt: past }, homeOrder(), NOW), null);
+  assert.equal(core.portalViewer({ orderId: 'o1', email: 'jaan@kodu.ee', expiresAt: past }, homeOrder(), NOW), null);
+  assert.equal(core.portalViewer(null, homeOrder(), NOW), null);
+  assert.equal(core.portalViewer({ orderId: 'o1', owner: true, email: 'kati@kodu.ee', expiresAt: LATER }, null, NOW), null);
+});
+
+test('the review code answers only the listed addresses and only six digits', () => {
+  const cfg = { emails: 'Arvustus@Sukoda.ee, kodu-arvustus@sukoda.ee', code: '482915' };
+  assert.equal(core.reviewCode('arvustus@sukoda.ee', cfg), '482915');
+  assert.equal(core.reviewCode(' KODU-arvustus@sukoda.ee ', cfg), '482915');
+  assert.equal(core.reviewCode('kati@kodu.ee', cfg), null);
+  assert.equal(core.reviewCode('', cfg), null);
+  assert.equal(core.reviewCode('arvustus@sukoda.ee', { ...cfg, code: '12345' }), null);
+  assert.equal(core.reviewCode('arvustus@sukoda.ee', { ...cfg, code: '12345a' }), null);
+  assert.equal(core.reviewCode('arvustus@sukoda.ee', { emails: '', code: '482915' }), null);
+  assert.equal(core.reviewCode('arvustus@sukoda.ee', undefined), null, 'not set up: nothing changes');
+});
+
+test('the plan limit mail is due once a day', () => {
+  const now = NOW.getTime();
+  assert.equal(core.planCapMailDue(undefined, now), true);
+  assert.equal(core.planCapMailDue(null, now), true);
+  assert.equal(core.planCapMailDue(new Date(now - 23 * 3600e3), now), false);
+  assert.equal(core.planCapMailDue({ toMillis: () => now - 60e3 }, now), false);
+  assert.equal(core.planCapMailDue(new Date(now - 24 * 3600e3), now), true);
+});
+
 test('visit split never charges and keeps sponsor, resident and provider in balance', () => {
   const gift = core.splitVisitPayment({ priceCents: 4500, sponsorCentsAvailable: 4500, ownerKind: 'developer' });
   assert.equal(gift.charged, false);

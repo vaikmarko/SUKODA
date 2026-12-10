@@ -219,10 +219,10 @@ class AppState extends ChangeNotifier {
     await prefs.setString(langKey, code);
   }
 
-  /// „Logi välja“. The desk ends this device's session on the server; the home has no such call yet (plan lõik 2),
-  /// so its token leaves the phone as on the web. The token goes even when the server cannot be reached.
+  /// „Logi välja“ ends this device's session on the server, desk or home (plan lõik 2); the other devices stay
+  /// signed in. The token leaves the phone even when the server cannot be reached.
   Future<void> signOut() async {
-    if (phase == Phase.desk && api.token != null) {
+    if (api.token != null) {
       // Not awaited: the web sends it with keepalive and does not wait either
       api.post('/api/haldus/logout').ignore();
     }

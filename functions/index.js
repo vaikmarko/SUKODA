@@ -982,69 +982,12 @@ exports.getPublicSlots = functions
 // ============================================================
 
 /**
- * Authenticate client portal request via session token.
- * Returns { orderId, order } or null.
+ * Authenticate a client portal request by its session token: { orderId, order, viewer } or null.
+ * The lookup is haldus.findHomeSession (one session per device, docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 2);
+ * it runs at request time, after haldus is made below.
  */
 async function authenticateClient(req) {
-  const authHeader = req.headers.authorization || '';
-  if (!authHeader.startsWith('Bearer ')) return null;
-
-  const token = authHeader.slice(7);
-  if (!token || token.length < 32) return null;
-
-  const crypto = require('crypto');
-  const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-
-  let ordersSnapshot = await db.collection('orders')
-    .where('sessionTokenHash', '==', tokenHash)
-    .where('type', '==', 'subscription')
-    .limit(1)
-    .get();
-
-  if (ordersSnapshot.empty) {
-    ordersSnapshot = await db.collection('orders')
-      .where('sessionTokenHash', '==', tokenHash)
-      .where('type', '==', 'gift')
-      .limit(1)
-      .get();
-  }
-
-  if (ordersSnapshot.empty) {
-    // Household member session (contacts log in with their own e-mail; see portalSessions)
-    const s = await resolvePortalSession(tokenHash);
-    if (!s) return null;
-    return { orderId: s.orderId, order: s.order, viewer: s.viewer };
-  }
-
-  const orderDoc = ordersSnapshot.docs[0];
-  const order = orderDoc.data();
-
-  const expiresAt = order.sessionTokenExpiresAt?.toDate?.();
-  if (expiresAt && expiresAt < new Date()) return null;
-
-  return { orderId: orderDoc.id, order, viewer: { email: order.customer?.email || null, name: order.customer?.name || '', primary: true, role: 'owner' } };
-}
-
-/**
- * Sessions for household contacts live in portalSessions/{tokenHash}: { orderId, email, name, expiresAt }.
- * The order's own sessionTokenHash stays the primary customer's session (welcome links, resend, etc.).
- * Returns { orderId, order, viewer } or null; refreshes expiry on use.
- */
-async function resolvePortalSession(tokenHash) {
-  const doc = await db.collection('portalSessions').doc(tokenHash).get();
-  if (!doc.exists) return null;
-  const s = doc.data();
-  const exp = s.expiresAt?.toDate?.();
-  if (exp && exp < new Date()) return null;
-  const orderDoc = await db.collection('orders').doc(s.orderId).get();
-  if (!orderDoc.exists) return null;
-  const order = orderDoc.data();
-  const stillMember = (order.contactEmails || []).includes(s.email) || order.customer?.email === s.email;
-  if (!stillMember || !['paid', 'cancelling'].includes(order.status)) return null;
-  const newExpiry = haldusCore.sessionExpiresAt(new Date());
-  await doc.ref.update({ expiresAt: admin.firestore.Timestamp.fromDate(newExpiry), lastSeenAt: admin.firestore.FieldValue.serverTimestamp() });
-  const role = haldusCore.viewerRole(order, s.email);
-  return { orderId: orderDoc.id, order, viewer: { email: s.email, name: s.name || '', primary: false, role } };
+  return haldus.authenticateHome(req);
 }
 
 // --- POST /api/auth/validate ---
@@ -1061,49 +1004,9 @@ exports.validatePortalToken = functions
           return res.status(400).json({ error: 'Invalid token' });
         }
 
-        const crypto = require('crypto');
-        const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
-
-        let ordersSnapshot = await db.collection('orders')
-          .where('sessionTokenHash', '==', tokenHash)
-          .where('type', '==', 'subscription')
-          .limit(1)
-          .get();
-
-        if (ordersSnapshot.empty) {
-          ordersSnapshot = await db.collection('orders')
-            .where('sessionTokenHash', '==', tokenHash)
-            .where('type', '==', 'gift')
-            .limit(1)
-            .get();
-        }
-
-        if (ordersSnapshot.empty) {
-          const s = await resolvePortalSession(tokenHash);
-          if (!s) return res.status(401).json({ error: 'Invalid or expired token' });
-          return res.status(200).json({ token, orderId: s.orderId, name: s.viewer.name || s.order.customer?.name || '', viewer: s.viewer });
-        }
-
-        const orderDoc = ordersSnapshot.docs[0];
-        const order = orderDoc.data();
-
-        const expiresAt = order.sessionTokenExpiresAt?.toDate?.();
-        if (expiresAt && expiresAt < new Date()) {
-          return res.status(401).json({ error: 'Token expired' });
-        }
-
-        // Refresh token expiry on use (90 days from this visit)
-        const newExpiry = haldusCore.sessionExpiresAt(new Date());
-        await orderDoc.ref.update({
-          sessionTokenExpiresAt: admin.firestore.Timestamp.fromDate(newExpiry),
-        });
-
-        res.status(200).json({
-          token,
-          orderId: orderDoc.id,
-          name: order.customer?.name || '',
-          viewer: { email: order.customer?.email || null, name: order.customer?.name || '', primary: true, role: 'owner' },
-        });
+        const s = await haldus.findHomeSession(token);
+        if (!s) return res.status(401).json({ error: 'Invalid or expired token' });
+        res.status(200).json({ token, orderId: s.orderId, name: s.viewer.name || s.order.customer?.name || '', viewer: s.viewer });
       } catch (error) {
         console.error('Token validation error:', error);
         res.status(500).json({ error: 'Server error' });
@@ -1167,14 +1070,13 @@ async function sendClientMagicLink(normalizedEmail) {
     if (memberOf) {
       const contact = (order.contacts || []).find((c) => (c.email || '').toLowerCase() === normalizedEmail);
       await db.collection('portalSessions').doc(tokenHash).set({
-        orderId: orderDoc.id, email: normalizedEmail, name: contact?.name || '',
+        // verified: the link went to this mailbox, so the address's other homes open too (decision 7)
+        orderId: orderDoc.id, email: normalizedEmail, name: contact?.name || '', verified: true,
         expiresAt: admin.firestore.Timestamp.fromDate(tokenExpiry), createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
     } else {
-      await orderDoc.ref.update({
-        sessionTokenHash: tokenHash,
-        sessionTokenExpiresAt: admin.firestore.Timestamp.fromDate(tokenExpiry),
-      });
+      // The owner's session for this one device; their other devices stay signed in (plan 2026-12-10-mobiilirakendus, lõik 2)
+      await haldus.issueOwnerSession(orderDoc.id, normalizedEmail, tokenExpiry, { token: { raw: rawToken, hash: tokenHash }, verified: true });
     }
 
     const portalUrl = `https://sukoda.ee/minu?token=${rawToken}`;
@@ -1281,21 +1183,12 @@ exports.getClientProfile = functions
 
         const { orderId, order } = auth;
 
-        // Refresh token expiry on use (same as validatePortalToken); member sessions refresh in resolvePortalSession.
-        // residentSeenAt: the home's view was opened (web or app), read only by the nightly growth counts
-        // (docs/plaanid/2026-12-10-kasvu-vundament.md); a member's mark failing never fails the view
-        if (auth.viewer?.primary !== false) {
-          const newExpiry = haldusCore.sessionExpiresAt(new Date());
-          await db.collection('orders').doc(orderId).update({
-            sessionTokenExpiresAt: admin.firestore.Timestamp.fromDate(newExpiry),
-            residentSeenAt: admin.firestore.FieldValue.serverTimestamp(),
-          });
-        } else {
-          try {
-            await db.collection('orders').doc(orderId).update({ residentSeenAt: admin.firestore.FieldValue.serverTimestamp() });
-          } catch (e) {
-            console.error('getClientProfile: residentSeenAt not written', orderId, e.message);
-          }
+        // Sessions refresh in haldus.findHomeSession. residentSeenAt: the home's view was opened (web or app), read
+        // only by the nightly growth counts (docs/plaanid/2026-12-10-kasvu-vundament.md); failing never fails the view
+        try {
+          await db.collection('orders').doc(orderId).update({ residentSeenAt: admin.firestore.FieldValue.serverTimestamp() });
+        } catch (e) {
+          console.error('getClientProfile: residentSeenAt not written', orderId, e.message);
         }
 
         const bookingsSnapshot = await db.collection('bookings')
@@ -1718,6 +1611,8 @@ haldus = require('./haldus')({
   escapeHtml,
   calService,
   NOTIFICATION_EMAIL,
+  // Store review sign-in (docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 2): functions/.env, not in git; unset → off
+  reviewLogin: { emails: process.env.APP_REVIEW_EMAILS || '', code: process.env.APP_REVIEW_CODE || '' },
 });
 
 exports.haldusApi = haldus.functions.haldusApi;

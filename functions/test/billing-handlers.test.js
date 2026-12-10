@@ -32,6 +32,7 @@ const deletes = (v) => v === undefined || (v && typeof v.isEqual === 'function' 
 const unionOf = (v) => (v && v.methodName === 'FieldValue.arrayUnion' && Array.isArray(v.elements) ? v.elements : null);
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const HOME = 'real home lookup';
 const TOKEN = 'x'.repeat(40);
 
 function makeDb(seed) {
@@ -129,17 +130,18 @@ function boot(provider, { client = null, orders = {}, deps = {} } = {}) {
   const stripe = makeStripe(log);
   const haldus = createHaldus({
     functions, admin: {}, db, cors: (req, res, next) => next(), SECRETS: [], checkRateLimit: () => true,
-    authenticateAdmin: async () => null, authenticateClient: async () => client,
+    // client HOME runs the real home lookup (haldus.authenticateHome), any other value is what the stub signs in
+    authenticateAdmin: async () => null, authenticateClient: client === HOME ? (req) => haldus.authenticateHome(req) : async () => client,
     sendEmail: async (m) => { log.push('mail: ' + m.subject); mails.push(m); }, sendClientMagicLink: async () => {},
     getStripe: () => stripe, formatDate: () => '', formatTime: () => '', tallinnLocalDateTimeToISOString: () => '', tallinnParts: () => ({}),
     escapeHtml: (s) => String(s), calService: {}, NOTIFICATION_EMAIL: 'x@example.com',
     ...deps,
   });
-  async function call(pathname, body, headers = {}, fn = 'haldusApi') {
+  async function call(pathname, body, headers = {}, fn = 'haldusApi', method = 'POST') {
     const out = {};
     const res = { headersSent: false, status(c) { out.status = c; return this; }, json(b) { out.body = b; this.headersSent = true; return this; } };
     await new Promise((resolve) => {
-      const r = haldus.functions[fn]({ method: 'POST', path: pathname, body, headers: { authorization: 'Bearer ' + TOKEN, ...headers } }, res);
+      const r = haldus.functions[fn]({ method, path: pathname, body, headers: { authorization: 'Bearer ' + TOKEN, ...headers } }, res);
       // the router resolves inside cors(); poll for the answer
       const t = setInterval(() => { if (res.headersSent) { clearInterval(t); resolve(r); } }, 2);
     });
@@ -482,13 +484,19 @@ test('a token from before sessions per device keeps working and moves over on fi
   assert.deepEqual(sessions(old), []);
 });
 
-test('only issueProviderToken writes the old session field and only findProviderSession reads it', () => {
+test('only issueProviderToken writes the old session field; the old slots are read only by the two lookups', () => {
   const src = require('fs').readFileSync(path.join(TREE, 'haldus.js'), 'utf8');
   const body = (name) => { const at = src.indexOf(`async function ${name}(`); return src.slice(at, src.indexOf('\n  }\n', at)); };
-  assert.equal(src.match(/\.update\(\{ sessionTokenHash: hash/g).length, 4, 'one desk write next to the three home writes');
+  assert.equal(src.match(/\.update\(\{ sessionTokenHash: hash/g).length, 1, 'the desk only: a home gets a device session (plan 2026-12-10-mobiilirakendus, lõik 2)');
   assert.match(body('issueProviderToken'), /providerRef\.update\(\{ sessionTokenHash: hash/);
   assert.equal(src.match(/collection\('providers'\)\.where\('sessionTokenHash'/g).length, 1);
   assert.match(body('findProviderSession'), /collection\('providers'\)\.where\('sessionTokenHash'/);
+  // The home's old slot is read in one place, which moves it into a device session; index.js reads no session itself
+  assert.equal(src.match(/collection\('orders'\)\.where\('sessionTokenHash'/g).length, 2);
+  assert.equal(body('moveOwnerSlot').match(/collection\('orders'\)\.where\('sessionTokenHash'/g).length, 2);
+  const index = require('fs').readFileSync(path.join(TREE, 'index.js'), 'utf8');
+  assert.equal((index.match(/where\('sessionTokenHash'/g) || []).length, 0);
+  assert.equal((index.match(/portalSessions'\)\.doc\([^)]*\)\.set\(/g) || []).length, 1, 'index.js writes a member session; an owner session is haldus.issueOwnerSession');
 });
 
 // ── Time zone and country of a desk and its homes (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2) ──
@@ -898,6 +906,7 @@ function providerMails(lang) {
     accepted: E.proposalAcceptedProviderEmail({ provider, order, request: { serviceId: 'windows' }, fromName: 'Mari', start }),
     plan: E.planActivatedEmail({ provider, plan: 'pro' }),
     planEnded: E.planEndedEmail({ provider }),
+    capReached: E.planCapEmail({ provider, limit: 5 }),
     invoice: E.planInvoiceEmail({ provider, invoice: { amount_paid: 900, number: 'A-1', invoice_pdf: 'https://x/pdf', hosted_invoice_url: 'https://x/h' } }),
     invite: E.inviteProviderEmail({ provider, order }),
   };
@@ -1149,4 +1158,289 @@ test('the nightly growth counts: a desk that fails to load is logged by id and c
   assert.equal(stats.errors, 1);
   assert.deepEqual([stats.gate28.total, stats.gate28.passed], [1, 0]);
   assert.ok(logged.mock.calls.some((c) => c.arguments.includes('bad')), 'the desk id is in the log');
+});
+
+// ── The plan limit in the app comes by mail, once a day (docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 2) ──
+test('two 402s in a row from the app send one mail, and the web sends none', async () => {
+  const orders = Object.fromEntries([1, 2, 3, 4, 5].map((i) => [`h${i}`, { status: 'paid', providerId: 'p1', customer: { email: `k${i}@example.com` } }]));
+  const b = boot({ lang: 'en', notifyEmail: 'too@example.com' }, { orders });
+  const add = { name: 'Uus', email: 'uus@example.com', address: 'Tee 1' };
+  const web = await b.call('/api/haldus/customers', add);
+  assert.deepEqual([web.status, web.body.upgrade], [402, true]);
+  assert.equal(b.mails.length, 0, 'the web answer offers Pro itself');
+  const app = { 'x-sukoda-app': 'ios' };
+  const first = await b.call('/api/haldus/customers', add, app);
+  const second = await b.call('/api/haldus/customers', add, app);
+  assert.deepEqual([first.status, second.status, first.body.upgrade], [402, 402, false]);
+  assert.equal(b.mails.length, 1);
+  assert.equal(b.mails[0].to, 'too@example.com', 'the desk\'s own mail address');
+  assert.match(b.mails[0].subject, /Choose Pro/);
+  assert.match(b.mails[0].html, /\?tab=account&pakett=1/);
+  assert.doesNotMatch(b.mails[0].html, /€/, 'no price in the mail');
+  // A day later the next try mails again
+  b.db._cols.providers.get('p1').planCapMailAt = new Date(Date.now() - 25 * 3600e3);
+  await b.call('/api/haldus/customers', add, { 'x-sukoda-app': 'android' });
+  assert.equal(b.mails.length, 2);
+});
+
+test('a failed plan limit mail still answers 402', async () => {
+  const orders = Object.fromEntries([1, 2, 3, 4, 5].map((i) => [`h${i}`, { status: 'paid', providerId: 'p1' }]));
+  const b = boot({}, { orders, deps: { sendEmail: async () => { throw new Error('resend down'); } } });
+  const orig = console.error;
+  console.error = () => {};
+  try {
+    const r = await b.call('/api/haldus/customers', { name: 'Uus', email: 'uus@example.com', address: 'Tee 1' }, { 'x-sukoda-app': 'ios' });
+    assert.equal(r.status, 402);
+    assert.ok(b.db._cols.providers.get('p1').planCapMailAt, 'stamped before the mail: a failed mail is not retried on every tap');
+  } finally {
+    console.error = orig;
+  }
+});
+
+// ── Store review sign-in: listed addresses, one fixed code, no mail (docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 2) ──
+const REVIEW = { emails: 'arvustus@example.com, mari@example.com', code: '482915' };
+const reviewCodeRow = (b, id) => (b.db._cols.loginCodes || new Map()).get(id);
+
+test('the review address gets the fixed code at once and again, with no mail', async () => {
+  const b = boot({}, { deps: { reviewLogin: REVIEW } });
+  const ask = () => b.call('/api/haldus/login/code', { email: 'Mari@example.com' }, { authorization: '' });
+  const verify = () => b.call('/api/haldus/login/verify', { email: 'mari@example.com', code: '482915', app: 'desk' }, { authorization: '' });
+  assert.equal((await ask()).status, 200);
+  const first = await verify();
+  assert.equal(first.status, 200, JSON.stringify(first.body));
+  assert.ok(first.body.token);
+  // Signed out and straight back in: the ten-minute quiet period is not for this address
+  assert.equal((await ask()).status, 200);
+  assert.equal((await verify()).status, 200);
+  assert.equal(b.mails.length, 0);
+  // Everyone else still gets a code by mail
+  const other = boot({ email: 'teine@example.com' }, { deps: { reviewLogin: REVIEW } });
+  await other.call('/api/haldus/login/code', { email: 'teine@example.com' }, { authorization: '' });
+  assert.equal(other.mails.length, 1);
+  // Not set up: the listed address is an ordinary one
+  const off = boot({}, {});
+  await off.call('/api/haldus/login/code', { email: 'mari@example.com' }, { authorization: '' });
+  assert.equal(off.mails.length, 1);
+});
+
+test('a locked review code stays locked until it expires', async () => {
+  const b = boot({}, { deps: { reviewLogin: REVIEW } });
+  const id = sha256('mari@example.com');
+  const ask = () => b.call('/api/haldus/login/code', { email: 'mari@example.com' }, { authorization: '' });
+  const verify = () => b.call('/api/haldus/login/verify', { email: 'mari@example.com', code: '482915', app: 'desk' }, { authorization: '' });
+  await ask();
+  reviewCodeRow(b, id).attempts = 5; // five wrong tries
+  await ask();
+  assert.equal(reviewCodeRow(b, id).attempts, 5, 'asking again does not reset the tries');
+  assert.equal((await verify()).status, 401);
+  reviewCodeRow(b, id).expiresAt = new Date(Date.now() - 1000);
+  await ask();
+  assert.equal((await verify()).status, 200, 'after ten minutes a fresh code');
+});
+
+test('the review address gets the same code to delete the account, with no mail', async () => {
+  const b = boot({}, { deps: { reviewLogin: REVIEW } });
+  const r = await b.call('/api/haldus/account/delete-code', {});
+  assert.deepEqual([r.status, r.body.email], [200, 'mari@example.com']);
+  assert.equal(reviewCodeRow(b, sha256('delete:mari@example.com')).codeHash, core.hashLoginCode('mari@example.com', '482915'));
+  assert.equal(b.mails.length, 0);
+  const off = boot({}, {});
+  await off.call('/api/haldus/account/delete-code', {});
+  assert.equal(off.mails.length, 1);
+});
+
+test('four wrong tries and a new code request leave one try', async () => {
+  const b = boot({}, { deps: { reviewLogin: REVIEW } });
+  const id = sha256('mari@example.com');
+  const ask = () => b.call('/api/haldus/login/code', { email: 'mari@example.com' }, { authorization: '' });
+  await ask();
+  reviewCodeRow(b, id).attempts = 4;
+  await ask();
+  assert.equal(reviewCodeRow(b, id).attempts, 4, 'asking again adds no tries');
+});
+
+// ── A home's sessions, one per device (docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 2), with the real lookup ──
+const deskHome = (extra = {}) => ({
+  status: 'paid', type: 'subscription', source: 'manual', providerId: 'p1', createdBy: 'provider:p1', lang: 'et',
+  customer: { email: 'kati@example.com', name: 'Kati' },
+  contacts: [{ email: 'jaan@example.com', name: 'Jaan' }], contactEmails: ['jaan@example.com'], ...extra,
+});
+const ownerView = { email: 'kati@example.com', name: 'Kati', primary: true, role: 'owner' };
+const viewerOf = async (b, tok) => (await b.haldus.findHomeSession(tok))?.viewer || null;
+async function homeSignIn(b, email) {
+  await b.db.collection('loginCodes').doc(sha256(email)).set({ codeHash: core.hashLoginCode(email, '123456'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience: 'home' });
+  const r = await b.call('/api/haldus/login/verify', { email, code: '123456', app: 'home' }, { authorization: '' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  return r.body.token;
+}
+
+test('two code sign-ins of the owner keep both devices signed in', async () => {
+  const b = boot({}, { client: HOME, orders: { o1: deskHome() } });
+  const phone = await homeSignIn(b, 'kati@example.com');
+  const laptop = await homeSignIn(b, 'kati@example.com');
+  assert.notEqual(phone, laptop);
+  assert.deepEqual(await viewerOf(b, phone), ownerView);
+  assert.deepEqual(await viewerOf(b, laptop), ownerView);
+  assert.equal(b.db._cols.orders.get('o1').sessionTokenHash, undefined, 'the order holds no session');
+  const jaan = await homeSignIn(b, 'jaan@example.com');
+  assert.deepEqual(await viewerOf(b, jaan), { email: 'jaan@example.com', name: 'Jaan', primary: false, role: 'member' });
+  assert.equal(await viewerOf(b, 'short'), null);
+});
+
+test('an old slot token moves into a device session on first use and stays signed in', async () => {
+  const SLOT = 'a'.repeat(64);
+  const b = boot({}, { client: HOME, orders: { o1: deskHome({ sessionTokenHash: sha256(SLOT), sessionTokenExpiresAt: new Date(Date.now() + 86400e3) }) } });
+  assert.deepEqual(await viewerOf(b, SLOT), ownerView);
+  const moved = b.db._cols.portalSessions.get(sha256(SLOT));
+  assert.deepEqual([moved.orderId, moved.owner, moved.email], ['o1', true, 'kati@example.com']);
+  assert.equal(b.db._cols.orders.get('o1').sessionTokenHash, undefined);
+  assert.deepEqual(await viewerOf(b, SLOT), ownerView, 'still signed in');
+  // A gift's slot moves with its recipient's address
+  const gift = boot({}, { client: HOME, orders: { g1: deskHome({ type: 'gift', status: 'redeemed', recipient: { email: 'saaja@example.com' }, sessionTokenHash: sha256(SLOT), sessionTokenExpiresAt: new Date(Date.now() + 86400e3) }) } });
+  assert.equal((await viewerOf(gift, SLOT)).primary, true);
+  assert.equal(gift.db._cols.portalSessions.get(sha256(SLOT)).email, 'saaja@example.com');
+  // An expired slot signs no one in and moves nowhere
+  const old = boot({}, { client: HOME, orders: { o1: deskHome({ sessionTokenHash: sha256(SLOT), sessionTokenExpiresAt: new Date(Date.now() - 1000) }) } });
+  assert.equal(await viewerOf(old, SLOT), null);
+  assert.equal((old.db._cols.portalSessions || new Map()).size, 0);
+});
+
+test('a welcome link resent and homes/open add a device and sign no one out', async () => {
+  const b = boot({}, { client: HOME, orders: { o1: deskHome() } });
+  const phone = await homeSignIn(b, 'kati@example.com');
+  const r = await b.call('/api/haldus/customers/resend-portal', { orderId: 'o1' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  const link = r.body.inviteUrl.match(/token=([a-f0-9]{64})/)[1];
+  assert.deepEqual(await viewerOf(b, link), ownerView);
+  assert.deepEqual(await viewerOf(b, phone), ownerView, 'the phone stays signed in');
+  const open = await b.call('/api/me/homes/open', { orderId: 'o1' }, bearer(phone), 'portalExtrasApi');
+  assert.equal(open.status, 200, JSON.stringify(open.body));
+  for (const tok of [phone, link, open.body.token]) assert.deepEqual(await viewerOf(b, tok), ownerView);
+});
+
+test('an owner session ends when the desk changes the home\'s e-mail', async () => {
+  const b = boot({}, { client: HOME, orders: { o1: deskHome() } });
+  const phone = await homeSignIn(b, 'kati@example.com');
+  const r = await b.call('/api/haldus/customers/update', { orderId: 'o1', email: 'kadi@example.com' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(await viewerOf(b, phone), null);
+  const fresh = await homeSignIn(b, 'kadi@example.com');
+  assert.equal((await viewerOf(b, fresh)).email, 'kadi@example.com');
+  // A link from before sessions per device ends too, rather than moving over to the new address
+  const SLOT = 'c'.repeat(64);
+  const old = boot({}, { client: HOME, orders: { o1: deskHome({ sessionTokenHash: sha256(SLOT), sessionTokenExpiresAt: new Date(Date.now() + 86400e3) }) } });
+  await old.call('/api/haldus/customers/update', { orderId: 'o1', email: 'kadi@example.com' });
+  assert.equal(await viewerOf(old, SLOT), null);
+  // A name change alone signs no one out
+  const same = boot({}, { client: HOME, orders: { o1: deskHome({ sessionTokenHash: sha256(SLOT), sessionTokenExpiresAt: new Date(Date.now() + 86400e3) }) } });
+  await same.call('/api/haldus/customers/update', { orderId: 'o1', name: 'Kati Kask', email: 'KATI@example.com' });
+  assert.equal((await viewerOf(same, SLOT)).primary, true);
+});
+
+test('handover ends every device of the old home and gives the new owner one', async () => {
+  const SLOT = 'd'.repeat(64);
+  const b = boot({}, { client: HOME, orders: { o1: deskHome({ sessionTokenHash: sha256(SLOT), sessionTokenExpiresAt: new Date(Date.now() + 86400e3) }) } });
+  const phone = await homeSignIn(b, 'kati@example.com');
+  const laptop = await homeSignIn(b, 'kati@example.com');
+  const jaan = await homeSignIn(b, 'jaan@example.com');
+  const r = await b.call('/api/me/handover', { confirm: true, name: 'Uus Omanik', email: 'uus@example.com' }, bearer(phone), 'portalExtrasApi');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  for (const tok of [phone, laptop, jaan, SLOT]) assert.equal(await viewerOf(b, tok), null, 'an old welcome link of the old owner too');
+  const link = b.mails.find((m) => m.to === 'uus@example.com').html.match(/token=([a-f0-9]{64})/)[1];
+  assert.deepEqual(await viewerOf(b, link), { email: 'uus@example.com', name: 'Uus Omanik', primary: true, role: 'owner' });
+  assert.deepEqual([...b.db._cols.portalSessions.keys()], [sha256(link)], 'the old home\'s sessions are gone');
+  assert.equal((await b.haldus.findHomeSession(link)).verified, false, 'a mailed handover link opens only this home (decision 7)');
+});
+
+test('logout with a home token ends only that device', async () => {
+  const b = boot({}, { client: HOME, orders: { o1: deskHome() } });
+  const phone = await homeSignIn(b, 'kati@example.com');
+  const laptop = await homeSignIn(b, 'kati@example.com');
+  assert.equal((await b.call('/api/haldus/logout', {}, bearer(phone))).status, 200);
+  assert.equal(await viewerOf(b, phone), null);
+  assert.deepEqual(await viewerOf(b, laptop), ownerView);
+  assert.equal((await b.call('/api/haldus/logout', {}, bearer(phone))).status, 401);
+  assert.equal(await signedIn(b, TOKEN), true, 'the desk is not touched');
+});
+
+test('using a home session extends it', async () => {
+  const b = boot({}, { client: HOME, orders: { o1: deskHome() } });
+  const phone = await homeSignIn(b, 'kati@example.com');
+  b.db._cols.portalSessions.get(sha256(phone)).expiresAt = new Date(Date.now() + 86400e3);
+  await viewerOf(b, phone);
+  const exp = b.db._cols.portalSessions.get(sha256(phone)).expiresAt;
+  assert.ok(exp.toMillis() > Date.now() + 80 * 86400e3);
+});
+
+test('a valid review delete code is left as it is, its tries included', async () => {
+  const b = boot({}, { deps: { reviewLogin: REVIEW } });
+  const id = sha256('delete:mari@example.com');
+  await b.call('/api/haldus/account/delete-code', {});
+  const row = reviewCodeRow(b, id);
+  row.attempts = 4;
+  row.createdAt = new Date(Date.now() - 120e3); // past the one-minute quiet period
+  await b.call('/api/haldus/account/delete-code', {});
+  assert.equal(reviewCodeRow(b, id).attempts, 4);
+});
+
+test('index.js signs homes in and issues owner sessions only through haldus.js', () => {
+  const index = require('fs').readFileSync(path.join(TREE, 'index.js'), 'utf8');
+  const fn = (name) => { const at = index.indexOf(`async function ${name}(`); return index.slice(at, index.indexOf('\n}\n', at)); };
+  assert.match(fn('authenticateClient'), /^async function authenticateClient\(req\) \{\n\s+return haldus\.authenticateHome\(req\);$/);
+  const validate = index.slice(index.indexOf('exports.validatePortalToken'), index.indexOf('exports.validatePortalToken') + 1500);
+  assert.match(validate, /const s = await haldus\.findHomeSession\(token\);/);
+  assert.match(fn('sendClientMagicLink'), /haldus\.issueOwnerSession\(orderDoc\.id, normalizedEmail, tokenExpiry, \{ token: \{ raw: rawToken, hash: tokenHash \}, verified: true \}\)/);
+  assert.match(fn('sendClientMagicLink'), /name: contact\?\.name \|\| '', verified: true,/, 'the mailed link proves the mailbox for a member too');
+  // logout-all ends every session of the home, the owner's devices included
+  const all = index.slice(index.indexOf('exports.logoutAllDevices'), index.indexOf('exports.logoutAllDevices') + 2000);
+  assert.match(all, /collection\('portalSessions'\)\.where\('orderId', '==', orderId\)\.get\(\);\n\s+await Promise\.all\(sessions\.docs\.map\(\(d\) => d\.ref\.delete\(\)\)\);/);
+});
+
+test('a welcome link opens only its own home; a code sign-in opens every home of the address', async () => {
+  // Another desk's client: the desk below types her address for a home of its own (decision 7)
+  const theirs = { status: 'paid', type: 'subscription', providerId: 'p2', customer: { email: 'ohver@example.com', name: 'Ohver' }, contacts: [], contactEmails: [] };
+  const b = boot({}, { client: HOME, orders: { v1: theirs } });
+  const add = await b.call('/api/haldus/customers', { name: 'Ohver', email: 'ohver@example.com', address: 'Tee 1', force: true });
+  assert.equal(add.status, 200, JSON.stringify(add.body));
+  const link = add.body.inviteUrl.match(/token=([a-f0-9]{64})/)[1];
+  const listed = await b.call('/api/me/homes', undefined, bearer(link), 'portalExtrasApi', 'GET');
+  assert.deepEqual(listed.body.homes.map((h) => h.current), [true], 'only the home the link is for; her other home is not listed');
+  assert.equal((await b.call('/api/me/homes/open', { orderId: 'v1' }, bearer(link), 'portalExtrasApi')).status, 404);
+  // She signs in with a code: both homes, and the other one opens with the same reach
+  const own = await homeSignIn(b, 'ohver@example.com');
+  const all = await b.call('/api/me/homes', undefined, bearer(own), 'portalExtrasApi', 'GET');
+  assert.equal(all.body.homes.length, 2);
+  const open = await b.call('/api/me/homes/open', { orderId: 'v1' }, bearer(own), 'portalExtrasApi');
+  assert.equal(open.status, 200, JSON.stringify(open.body));
+  assert.equal((await b.haldus.findHomeSession(open.body.token)).verified, true);
+  // A link reopening its own home stays a link
+  const again = await b.call('/api/me/homes/open', { orderId: listed.body.homes[0].id }, bearer(link), 'portalExtrasApi');
+  assert.equal(again.status, 200, JSON.stringify(again.body));
+  assert.equal((await b.haldus.findHomeSession(again.body.token)).verified, false);
+  // An old slot is a link of unknown origin: its own home only
+  const SLOT = 'e'.repeat(64);
+  const old = boot({}, { client: HOME, orders: { o1: deskHome({ sessionTokenHash: sha256(SLOT), sessionTokenExpiresAt: new Date(Date.now() + 86400e3) }) } });
+  assert.equal((await old.haldus.findHomeSession(SLOT)).verified, false);
+});
+
+test('a household member signed in with a code opens every home of the address, verified', async () => {
+  const b = boot({}, { client: HOME, orders: { o1: deskHome(), o2: deskHome({ providerId: 'p2', customer: { email: 'mari@example.com', name: 'Mari' } }) } });
+  const jaan = await homeSignIn(b, 'jaan@example.com');
+  assert.equal((await b.haldus.findHomeSession(jaan)).verified, true);
+  const other = (await b.haldus.findHomeSession(jaan)).orderId === 'o1' ? 'o2' : 'o1';
+  const open = await b.call('/api/me/homes/open', { orderId: other }, bearer(jaan), 'portalExtrasApi');
+  assert.equal(open.status, 200, JSON.stringify(open.body));
+  const s = await b.haldus.findHomeSession(open.body.token);
+  assert.deepEqual([s.orderId, s.verified, s.viewer.role], [other, true, 'member']);
+});
+
+test('a gift recipient signed in with a code sees no home of the buyer', async () => {
+  const gift = deskHome({ type: 'gift', status: 'paid', giftRedeemed: true, recipient: { email: 'saaja@example.com', name: 'Saaja' }, customer: { email: 'ostja@example.com', name: 'Ostja' }, contacts: [], contactEmails: [] });
+  const buyers = deskHome({ providerId: 'p2', customer: { email: 'ostja@example.com', name: 'Ostja' }, contacts: [], contactEmails: [] });
+  const b = boot({}, { client: HOME, orders: { g1: gift, b1: buyers } });
+  const tok = await homeSignIn(b, 'saaja@example.com');
+  assert.equal((await b.haldus.findHomeSession(tok)).orderId, 'g1');
+  const listed = await b.call('/api/me/homes', undefined, bearer(tok), 'portalExtrasApi', 'GET');
+  assert.equal(listed.body.homes.some((h) => h.id === 'b1'), false, 'the buyer\'s own home is not listed');
+  assert.equal((await b.call('/api/me/homes/open', { orderId: 'b1' }, bearer(tok), 'portalExtrasApi')).status, 404);
 });

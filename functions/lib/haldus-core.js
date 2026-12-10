@@ -667,6 +667,12 @@ function randomId() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 }
 
+/** The home owner's address: a gift's recipient, otherwise the customer. */
+function ownerEmail(order) {
+  if (!order) return '';
+  return normalizeEmail(order.type === 'gift' ? (order.recipient?.email || order.customer?.email) : order.customer?.email);
+}
+
 /** Owner of the home, a tenant on it, or another household contact. */
 function viewerRole(order, email) {
   const e = normalizeEmail(email);
@@ -1702,6 +1708,47 @@ function checkLoginCode({ email, code, record, now }) {
   return { ok: true };
 }
 
+/**
+ * Who a home device session (portalSessions/{hash}) signs in, or null (docs/plaanid/2026-12-10-mobiilirakendus.md,
+ * lõik 2). An owner session (owner: true) holds while its address is still the home's owner: a handover, a corrected
+ * e-mail or a deleted account ends it with no path having to find it (decision 6). It then gives exactly what the
+ * order's single slot gave before: the customer's view, no status asked. A household member must still be listed
+ * and the home paid or cancelling.
+ */
+function portalViewer(session, order, now) {
+  if (!session || !order) return null;
+  const exp = msOf(session.expiresAt);
+  if (exp != null && exp < new Date(now).getTime()) return null;
+  if (session.owner === true) {
+    const owner = ownerEmail(order);
+    if (!owner || normalizeEmail(session.email) !== owner) return null;
+    return { email: order.customer?.email || null, name: order.customer?.name || '', primary: true, role: 'owner' };
+  }
+  const stillMember = (order.contactEmails || []).includes(session.email) || order.customer?.email === session.email;
+  if (!stillMember || !['paid', 'cancelling'].includes(order.status)) return null;
+  return { email: session.email, name: session.name || '', primary: false, role: viewerRole(order, session.email) };
+}
+
+/**
+ * App Store and Google Play review: the listed addresses sign in with one fixed code from functions/.env
+ * (APP_REVIEW_EMAILS, APP_REVIEW_CODE), no mail. Not set up, or not exactly six digits: null, nothing changes.
+ */
+function reviewCode(email, cfg) {
+  const code = String(cfg?.code || '').trim();
+  if (!/^\d{6}$/.test(code)) return null;
+  const e = normalizeEmail(email);
+  if (!e) return null;
+  const list = String(cfg?.emails || '').split(',').map((x) => normalizeEmail(x)).filter(Boolean);
+  return list.includes(e) ? code : null;
+}
+
+/** The desk's plan-limit mail from the app goes at most once a day: due with no stamp or one 24 h old. */
+const PLAN_CAP_MAIL_MS = 24 * 60 * 60 * 1000;
+function planCapMailDue(lastAt, nowMs) {
+  const last = msOf(lastAt);
+  return last == null || nowMs - last >= PLAN_CAP_MAIL_MS;
+}
+
 const COMMISSION_RATE = 0.3;
 const STRIPE_PERCENT = 0.015;
 const STRIPE_FIXED_CENTS = 25;
@@ -2655,6 +2702,9 @@ module.exports = {
   sessionExpiresAt,
   clientAddress,
   checkLoginCode,
+  portalViewer,
+  reviewCode,
+  planCapMailDue,
   ownerKindOf,
   residentVisitPatch,
   providerVisitPatch,
@@ -2758,6 +2808,7 @@ module.exports = {
   resolveRecipients,
   resolveRequestRecipients,
   viewerRole,
+  ownerEmail,
   withoutOwnership,
   homesForEmail,
   saleCustomer,

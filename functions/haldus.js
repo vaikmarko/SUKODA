@@ -35,6 +35,7 @@ module.exports = function createHaldus(deps) {
     escapeHtml,
     calService,
     NOTIFICATION_EMAIL,
+    reviewLogin,
   } = deps;
 
   const SITE = 'https://sukoda.ee';
@@ -108,8 +109,7 @@ module.exports = function createHaldus(deps) {
   }
 
   function primaryEmail(order) {
-    if (!order) return '';
-    return core.normalizeEmail(order.type === 'gift' ? (order.recipient?.email || order.customer?.email) : order.customer?.email);
+    return core.ownerEmail(order);
   }
 
   function primaryAddress(order) {
@@ -338,6 +338,9 @@ module.exports = function createHaldus(deps) {
       pPlanEndedSubj: 'SUKODA | Töölaud on nüüd tasuta paketis',
       pPlanEndedTitle: 'Tasuta pakett',
       pPlanEndedIntro: (n) => `Sinu tasuline pakett lõppes ja töölaud on nüüd tasuta paketis: kuni ${n} kodu. Kliendid, ajad ja andmed jäävad alles. Uue kodu saad lisada, kui kodusid on alla ${n} või kui valid uuesti tasulise paketi.`,
+      pPlanCapSubj: 'SUKODA | Uue kodu lisamiseks vali Pro',
+      pPlanCapTitle: 'Tasuta paketi piir',
+      pPlanCapIntro: (n) => `Tahtsid rakenduses uue kodu lisada. Tasuta paketis on kuni ${n} kodu ja see piir on käes. Pro paketis on kodusid piiramatult. Paketi saad valida veebitöölaual, Konto all.`,
       pInvoiceSubj: (number, amount) => `SUKODA | Arve ${number} · ${amount} €`,
       pInvoiceTitle: 'Arve tasutud',
       pInvoiceIntro: (amount) => `Töölaua kuumakse ${amount} € on tasutud.`,
@@ -526,6 +529,9 @@ module.exports = function createHaldus(deps) {
       pPlanEndedSubj: 'SUKODA | Your desk is now on the free plan',
       pPlanEndedTitle: 'Free plan',
       pPlanEndedIntro: (n) => `Your paid plan has ended and your desk is now on the free plan: up to ${n} homes. Clients, times and data stay. You can add a new home if you have fewer than ${n} homes or if you choose a paid plan again.`,
+      pPlanCapSubj: 'SUKODA | Choose Pro to add a new home',
+      pPlanCapTitle: 'Free plan limit',
+      pPlanCapIntro: (n) => `You tried to add a new home in the app. The free plan includes up to ${n} homes, and you have reached that limit. Pro has unlimited homes. You can choose it on the web desk, under Account.`,
       pInvoiceSubj: (number, amount) => `SUKODA | Invoice ${number} · ${amount} €`,
       pInvoiceTitle: 'Invoice paid',
       pInvoiceIntro: (amount) => `The monthly desk payment of ${amount} € is paid.`,
@@ -713,6 +719,9 @@ module.exports = function createHaldus(deps) {
       pPlanEndedSubj: 'SUKODA | Рабочий стол теперь на бесплатном тарифе',
       pPlanEndedTitle: 'Бесплатный тариф',
       pPlanEndedIntro: (n) => `Ваш платный тариф закончился, и рабочий стол теперь на бесплатном тарифе: до ${n} ${core.ruPlural(n, 'дома', 'домов', 'домов')}. Клиенты, время визитов и данные сохраняются. Добавить новый дом можно, если домов меньше ${n} или если вы снова выберете платный тариф.`,
+      pPlanCapSubj: 'SUKODA | Чтобы добавить новый дом, выберите тариф Pro',
+      pPlanCapTitle: 'Лимит бесплатного тарифа',
+      pPlanCapIntro: (n) => `Вы хотели добавить новый дом в приложении. В бесплатном тарифе до ${n} ${core.ruPlural(n, 'дома', 'домов', 'домов')}, и этот лимит достигнут. В тарифе Pro домов может быть сколько угодно. Выбрать его можно в веб-версии рабочего стола, в разделе «Аккаунт».`,
       pInvoiceSubj: (number, amount) => `SUKODA | Счёт ${number} · ${amount} €`,
       pInvoiceTitle: 'Счёт оплачен',
       pInvoiceIntro: (amount) => `Оплата рабочего стола за месяц получена: ${amount} €.`,
@@ -2087,11 +2096,75 @@ module.exports = function createHaldus(deps) {
 
   // The greeting names the cleaner as the one who invited, so only the cleaner's own home gets it.
   const invitedByCleaner = (order, role) => role === 'cleaning' && core.providerBroughtHome(order);
+  /**
+   * The home owner's session for one device: portalSessions/{hash} with owner: true, so signing in here signs no
+   * other device out (plan 2026-12-10-mobiilirakendus, lõik 2). `email` is the owner's address now; the session
+   * ends when it no longer is (core.portalViewer). The only writer of owner sessions; index.js calls it too.
+   * `verified`: the person proved the mailbox (a code, a mailed sign-in link). Only such a session sees the address's
+   * other homes: a welcome link is also shown to the desk, which may have typed any address (decision 7).
+   */
+  async function issueOwnerSession(orderId, email, expiresAt, { token = newToken(), verified = false } = {}) {
+    await db.collection('portalSessions').doc(token.hash).set({ orderId, owner: true, email: core.normalizeEmail(email), verified, expiresAt: Timestamp.fromDate(expiresAt), createdAt: FieldValue.serverTimestamp() });
+    return token.raw;
+  }
+
+  /**
+   * The order's older single owner slot (sessionTokenHash) behind this hash, moved into portalSessions/{hash} as an
+   * owner session, as the desk's old session moved (findProviderSession); the slot fields go. When the slot is gone
+   * because another request just moved it, that request's session; null: no valid slot.
+   */
+  async function moveOwnerSlot(hash, ref) {
+    let slot = await db.collection('orders').where('sessionTokenHash', '==', hash).where('type', '==', 'subscription').limit(1).get();
+    if (slot.empty) slot = await db.collection('orders').where('sessionTokenHash', '==', hash).where('type', '==', 'gift').limit(1).get();
+    if (slot.empty) {
+      // Another request may have moved it a moment ago (two tabs opened at once): its session is there now
+      const again = await ref.get();
+      return again.exists ? again.data() : null;
+    }
+    const orderDoc = slot.docs[0];
+    const exp = toDate(orderDoc.data().sessionTokenExpiresAt);
+    if (exp && exp < new Date()) return null;
+    const session = { orderId: orderDoc.id, owner: true, email: primaryEmail(orderDoc.data()), expiresAt: Timestamp.fromDate(core.sessionExpiresAt(new Date())), createdAt: FieldValue.serverTimestamp() };
+    await ref.set(session);
+    await orderDoc.ref.update({ sessionTokenHash: FieldValue.delete(), sessionTokenExpiresAt: FieldValue.delete() });
+    return session;
+  }
+
+  /**
+   * The home session behind a token, or null: { orderId, order, viewer, verified }. Sessions live one per device in
+   * portalSessions; the order's old slot moves there on first use, so the person stays signed in and the slot can be
+   * read no more after 90 days. Refreshes the session's expiry on use. Here and not in index.js, so the handler
+   * tests run the real lookup.
+   */
+  async function findHomeSession(token) {
+    if (typeof token !== 'string' || token.length < 32) return null;
+    const hash = sha256(token);
+    const ref = db.collection('portalSessions').doc(hash);
+    const snap = await ref.get();
+    const session = snap.exists ? snap.data() : await moveOwnerSlot(hash, ref);
+    if (!session) return null;
+    const orderDoc = await db.collection('orders').doc(session.orderId).get();
+    if (!orderDoc.exists) return null;
+    const order = orderDoc.data();
+    const viewer = core.portalViewer(session, order, new Date());
+    if (!viewer) return null;
+    // update, not set: a session deleted meanwhile (handover, logout-all) stays deleted
+    await ref.update({ expiresAt: Timestamp.fromDate(core.sessionExpiresAt(new Date())), lastSeenAt: FieldValue.serverTimestamp() });
+    // verified: the address's other homes are for this session too (GET /api/me/homes, homes/open; decision 7)
+    return { orderId: orderDoc.id, order, viewer, verified: session.verified === true };
+  }
+
+  /** The household's request: its bearer token's home session, or null. index.js authenticateClient is this. */
+  async function authenticateHome(req) {
+    const authHeader = req.headers.authorization || '';
+    return authHeader.startsWith('Bearer ') ? findHomeSession(authHeader.slice(7)) : null;
+  }
+
   async function issueClientToken(orderRef, days = TOKEN_DAYS, greet = false) {
-    const { raw, hash } = newToken();
     const exp = new Date();
     exp.setDate(exp.getDate() + days);
-    await orderRef.update({ sessionTokenHash: hash, sessionTokenExpiresAt: Timestamp.fromDate(exp) });
+    // Read after the caller's writes: the owner's address as it is now
+    const raw = await issueOwnerSession(orderRef.id, primaryEmail((await orderRef.get()).data()), exp);
     // kutse=1: the resident app greets with "{cleaner} invited you" on this link (Kutse.html).
     return `${PORTAL_URL}?token=${raw}${greet ? '&kutse=1' : ''}`;
   }
@@ -2574,6 +2647,40 @@ module.exports = function createHaldus(deps) {
         L,
       ),
     };
+  }
+
+  /**
+   * The app states the limit and nothing more (Apple 3.1.3); this mail, outside the app, points to the web desk.
+   * `pakett=1` marks the link so the app's universal links leave it to the browser (plan lõik 8).
+   */
+  function planCapEmail({ provider, limit }) {
+    const L = langOf(provider);
+    const tt = t(L);
+    return {
+      subject: tt.pPlanCapSubj,
+      html: wrap(
+        H2(tt.pPlanCapTitle)
+        + P(`${tt.hello(escapeHtml(greetName(provider)))} ${tt.pPlanCapIntro(limit)}`)
+        + `<div style="margin:32px 0;"><a href="${HALDUS_URL}?tab=account&pakett=1" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${tt.pOpenDesk}</a></div>`,
+        L,
+      ),
+    };
+  }
+
+  /** At most one plan-limit mail a day: the stamp is written in a transaction before the mail goes, so two taps send one. */
+  async function mailPlanCap(provider, limit) {
+    const ref = db.collection('providers').doc(provider.id);
+    const now = Date.now();
+    const due = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(ref);
+      if (!snap.exists || !core.planCapMailDue(snap.data().planCapMailAt, now)) return false;
+      tx.update(ref, { planCapMailAt: Timestamp.fromMillis(now) });
+      return true;
+    });
+    if (!due) return;
+    const to = providerReplyTo(provider);
+    if (!to) return;
+    await sendEmail({ to, ...planCapEmail({ provider, limit }) });
   }
 
   function planInvoiceEmail({ provider, invoice }) {
@@ -3355,20 +3462,18 @@ module.exports = function createHaldus(deps) {
     if (target.audience === 'desk') {
       return { token: await issueProviderToken(target.providerDoc.ref), desk: true };
     }
+    if (!target.member) return { token: await issueOwnerSession(target.orderDoc.id, primaryEmail(target.orderDoc.data()), exp.toDate(), { verified: true }), desk: false };
     const { raw, hash } = newToken();
-    if (target.member) {
-      const order = target.orderDoc.data();
-      const contact = (order.contacts || []).find((c) => core.normalizeEmail(c.email) === email);
-      await db.collection('portalSessions').doc(hash).set({
-        orderId: target.orderDoc.id,
-        email,
-        name: contact?.name || '',
-        expiresAt: exp,
-        createdAt: FieldValue.serverTimestamp(),
-      });
-    } else {
-      await target.orderDoc.ref.update({ sessionTokenHash: hash, sessionTokenExpiresAt: exp });
-    }
+    const order = target.orderDoc.data();
+    const contact = (order.contacts || []).find((c) => core.normalizeEmail(c.email) === email);
+    await db.collection('portalSessions').doc(hash).set({
+      orderId: target.orderDoc.id,
+      email,
+      name: contact?.name || '',
+      verified: true,
+      expiresAt: exp,
+      createdAt: FieldValue.serverTimestamp(),
+    });
     return { token: raw, desk: false };
   }
 
@@ -3693,6 +3798,25 @@ module.exports = function createHaldus(deps) {
       const email = core.normalizeEmail(req.body?.email);
       const badMail = { error: { et: 'Sisesta e-posti aadress.', en: 'Enter your e-mail address.', ru: 'Введите адрес эл. почты.' } };
       if (!core.isValidEmail(email)) return res.status(400).json(badMail);
+      // App Store and Google Play review: one fixed code from functions/.env, no mail and no quiet period, so the
+      // reviewer can sign in again after signing out (signing in deletes the code).
+      const review = core.reviewCode(email, reviewLogin);
+      if (review) {
+        const target = await findLoginTarget(email);
+        if (!target) return res.status(200).json({ sent: true });
+        const ref = db.collection('loginCodes').doc(sha256(email));
+        // A code still valid is left as it is, its count of wrong tries included: asking again never adds tries
+        const curExp = toDate((await ref.get()).data()?.expiresAt);
+        if (curExp && curExp > new Date()) return res.status(200).json({ sent: true });
+        await ref.set({
+          codeHash: core.hashLoginCode(email, review),
+          expiresAt: Timestamp.fromDate(core.loginCodeExpiresAt(new Date())),
+          attempts: 0,
+          audience: target.audience,
+          createdAt: FieldValue.serverTimestamp(),
+        });
+        return res.status(200).json({ sent: true });
+      }
       const rl = db.collection('rateLimits').doc(`login_code_${sha256(email)}`);
       const rlDoc = await rl.get();
       const lastSent = toDate(rlDoc.data()?.lastSent) || new Date(0);
@@ -3825,7 +3949,11 @@ module.exports = function createHaldus(deps) {
       const prev = await ref.get();
       const sentAt = toDate(prev.data()?.createdAt);
       if (sentAt && sentAt > new Date(Date.now() - 60 * 1000)) return res.status(200).json({ sent: true, email: acc.email });
-      const code = core.generateLoginCode(crypto.randomInt(0, 1000000));
+      // The store reviewer tries deleting the account (Apple 5.1.1(v)) with the same fixed code, and gets no mail
+      const review = core.reviewCode(acc.email, reviewLogin);
+      // As in login/code: a valid review code is left as it is, its count of wrong tries included
+      if (review && toDate(prev.data()?.expiresAt) > new Date()) return res.status(200).json({ sent: true, email: acc.email });
+      const code = review || core.generateLoginCode(crypto.randomInt(0, 1000000));
       if (!code) return res.status(500).json({ error: { et: 'Koodi ei õnnestunud teha. Proovi uuesti.', en: 'Could not make a code. Try again.', ru: 'Не удалось создать код. Попробуйте снова.' } });
       await ref.set({
         codeHash: core.hashLoginCode(acc.email, code),
@@ -3834,6 +3962,7 @@ module.exports = function createHaldus(deps) {
         audience: 'delete',
         createdAt: FieldValue.serverTimestamp(),
       });
+      if (review) return res.status(200).json({ sent: true, email: acc.email });
       try {
         await sendEmail({ to: acc.email, ...deleteCodeEmail(code, acc.lang) });
       } catch (e) {
@@ -4067,7 +4196,13 @@ module.exports = function createHaldus(deps) {
     'POST /api/haldus/logout': async (req, res) => {
       const authHeader = req.headers.authorization || '';
       const session = authHeader.startsWith('Bearer ') ? await findProviderSession(authHeader.slice(7)) : null;
-      if (!session) return res.status(401).json({ error: 'Unauthorized' });
+      if (!session) {
+        // A home's device (the app's „Logi välja“): this session ends, every other device of the home stays signed in
+        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+        if (!(await findHomeSession(token))) return res.status(401).json({ error: 'Unauthorized' });
+        await db.collection('portalSessions').doc(sha256(token)).delete();
+        return res.status(200).json({ success: true });
+      }
       // The old field goes first: left behind, the fallback read would bring this session back
       if (session.provider.sessionTokenHash === session.ref.id) {
         await session.providerDoc.ref.update({ sessionTokenHash: FieldValue.delete(), sessionTokenExpiresAt: FieldValue.delete() });
@@ -4258,6 +4393,10 @@ module.exports = function createHaldus(deps) {
       try {
         home = await createHome({ provider, input: b, createdBy: `provider:${provider.id}`, sendWelcome: b.sendWelcome !== false, inStore: core.storeApp(req.headers['x-sukoda-app']) });
       } catch (e) {
+        // In the app the limit comes by mail (decision 8, 2.12); the web answer itself offers Pro. A failed mail changes no answer.
+        if (e instanceof HomeError && e.status === 402 && core.storeApp(req.headers['x-sukoda-app'])) {
+          try { await mailPlanCap(provider, e.body.limit); } catch (err) { console.error('plan cap mail failed', provider.id, err && err.message); }
+        }
         if (e instanceof HomeError) return res.status(e.status).json(e.body);
         throw e;
       }
@@ -4301,6 +4440,12 @@ module.exports = function createHaldus(deps) {
         const e = core.normalizeEmail(b.email);
         if (!core.isValidEmail(e)) return res.status(400).json({ error: 'E-posti aadress ei ole õige' });
         customer.email = e; touchedCustomer = true;
+        // A corrected address signs the owner's devices out (decision 6): device sessions by their address
+        // (core.portalViewer), and the order's old slot here, or it would move over to the new address
+        if (e !== core.normalizeEmail(order.customer?.email)) {
+          update.sessionTokenHash = FieldValue.delete();
+          update.sessionTokenExpiresAt = FieldValue.delete();
+        }
       }
       if (touchedCustomer) {
         if (!customer.name) return res.status(400).json({ error: 'Nimi on kohustuslik' });
@@ -5665,7 +5810,10 @@ module.exports = function createHaldus(deps) {
     'GET /api/me/homes': async (req, res) => {
       const auth = await authenticateClient(req);
       if (!auth) return res.status(401).json({ error: 'Unauthorized' });
-      const homes = await homesForViewer(auth.viewer?.email);
+      // A session from a link sees only its own home (decision 7). The owner's address, as in deletionAccount: a
+      // gift's owner viewer carries the buyer's e-mail, and the recipient proved only their own mailbox.
+      const address = auth.viewer?.primary ? primaryEmail(auth.order) : auth.viewer?.email;
+      const homes = (await homesForViewer(address)).filter((h) => auth.verified || h.id === auth.orderId);
       res.status(200).json({
         homes: homes.map((h) => ({ ...h, current: h.id === auth.orderId })),
       });
@@ -5674,28 +5822,30 @@ module.exports = function createHaldus(deps) {
     'POST /api/me/homes/open': async (req, res) => {
       const auth = await authenticateClient(req);
       if (!auth) return res.status(401).json({ error: 'Unauthorized' });
-      const email = core.normalizeEmail(auth.viewer?.email);
+      // The owner's address, not a gift buyer's (see GET /api/me/homes)
+      const email = core.normalizeEmail(auth.viewer?.primary ? primaryEmail(auth.order) : auth.viewer?.email);
       const orderId = String(req.body?.orderId || '').slice(0, 80);
+      // A session from a link opens only its own home (decision 7); the address's other homes need a sign-in
+      if (!auth.verified && orderId !== auth.orderId) return res.status(404).json({ error: 'Not found' });
       const homes = await homesForViewer(email);
       const home = homes.find((h) => h.id === orderId);
       if (!home) return res.status(404).json({ error: 'Not found' });
       const snap = await db.collection('orders').doc(orderId).get();
       if (!snap.exists) return res.status(404).json({ error: 'Not found' });
       const order = snap.data();
+      const verified = auth.verified === true;
+      if (home.role === 'owner') return res.status(200).json({ token: await issueOwnerSession(orderId, primaryEmail(order), core.sessionExpiresAt(new Date()), { verified }) });
       const exp = Timestamp.fromDate(core.sessionExpiresAt(new Date()));
       const { raw, hash } = newToken();
-      if (home.role === 'owner') {
-        await snap.ref.update({ sessionTokenHash: hash, sessionTokenExpiresAt: exp });
-      } else {
-        const contact = (order.contacts || []).find((c) => core.normalizeEmail(c.email) === email);
-        await db.collection('portalSessions').doc(hash).set({
-          orderId,
-          email,
-          name: contact?.name || auth.viewer?.name || '',
-          expiresAt: exp,
-          createdAt: FieldValue.serverTimestamp(),
-        });
-      }
+      const contact = (order.contacts || []).find((c) => core.normalizeEmail(c.email) === email);
+      await db.collection('portalSessions').doc(hash).set({
+        orderId,
+        email,
+        name: contact?.name || auth.viewer?.name || '',
+        verified,
+        expiresAt: exp,
+        createdAt: FieldValue.serverTimestamp(),
+      });
       res.status(200).json({ token: raw });
     },
 
@@ -5854,14 +6004,20 @@ module.exports = function createHaldus(deps) {
       // An unused invite of the old owner must not tie a person into the new owner's home: gone before the home changes hands
       const openInvites = await db.collection('partnerInvites').where('orderId', '==', orderId).get();
       await Promise.all(openInvites.docs.filter((d) => !d.data().claimedAt).map((d) => d.ref.delete()));
+      // Every device of the old home signs out, the old owner's and the household's; the new owner's session comes
+      // after, or it would go with them. Bound to the new address, it signs nobody in before the update lands, and
+      // the mailed link works whatever fails after it.
       const ref = db.collection('orders').doc(orderId);
+      const oldSessions = await db.collection('portalSessions').where('orderId', '==', orderId).get();
+      await commitPatches(oldSessions.docs.map((d) => [d.ref, 'delete']));
+      await issueOwnerSession(orderId, primaryEmail({ ...order, customer: sale.customer }), core.sessionExpiresAt(new Date()), { token: { raw, hash } });
       await ref.update({
         customer: sale.customer,
         contacts: [],
         contactEmails: [],
         homeProfile: sale.homeProfile,
-        sessionTokenHash: hash,
-        sessionTokenExpiresAt: Timestamp.fromDate(core.sessionExpiresAt(new Date())),
+        sessionTokenHash: FieldValue.delete(),
+        sessionTokenExpiresAt: FieldValue.delete(),
         handedOverAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
@@ -6729,7 +6885,7 @@ module.exports = function createHaldus(deps) {
     sendProviderMagicLink,
     // Templates, for the look test and the local preview (scripts/email-preview.js). Nothing here sends.
     emails: { visitEmail, scheduleEmail, welcomeEmail, requestReceivedEmail, requestAnsweredEmail, requestDeclinedEmail, requestMessageEmail, providerNewRequestEmail, providerSignupAccessEmail, loginCodeEmail, providerMagicLinkEmail, planActivatedEmail, visitDoneEmail,
-      awayProviderEmail, cleanerFlowersReminderEmail, providerDigestEmail, planEndedEmail, planInvoiceEmail, inviteProviderEmail,
+      awayProviderEmail, cleanerFlowersReminderEmail, providerDigestEmail, planEndedEmail, planCapEmail, planInvoiceEmail, inviteProviderEmail,
       requestCancelledProviderEmail, proposalAcceptedProviderEmail },
     functions: {
       haldusApi: router(haldusHandlers, { rateLimitName: 'haldus', rateLimitMax: 120 }),
@@ -6743,6 +6899,10 @@ module.exports = function createHaldus(deps) {
     },
     // For a by-hand run of one day (functions:shell, the emulator check)
     growthStatsFor,
+    // Home sessions, one per device (plan 2026-12-10-mobiilirakendus, lõik 2): index.js signs in and issues with these
+    findHomeSession,
+    authenticateHome,
+    issueOwnerSession,
     // Helpers reused by index.js
     sendVisitNotification,
     sendVisitReminders,
