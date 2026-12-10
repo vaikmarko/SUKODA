@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../api.dart';
 import '../dates.dart';
+import 'account.dart';
 import 'add_client.dart';
 import 'home_parts.dart';
 import 'requests.dart';
@@ -1115,7 +1116,7 @@ class DeskState extends ChangeNotifier {
   /// as the answer's counts are not known. A 400 or 404 loads in the background: the screen has no pull, and the family
   /// writes the same lists from the portal, so „juba nimekirjas“ or „Tööd ei leitud“ says the screen is old (as osa 3b).
   Future<String?> _press(
-    Map<String, dynamic> c,
+    Map<String, dynamic>? c,
     String busy,
     String lost,
     String path,
@@ -1125,7 +1126,8 @@ class DeskState extends ChangeNotifier {
     String? quiet,
     bool reload = false,
   }) async {
-    final id = c['id'];
+    // Konto's own lists (osa 5a) have no home: their key is „me“ and the body no orderId
+    final id = c == null ? 'me' : c['id'];
     if (!_begin('$busy $id')) return '';
     final key = '$lost $id';
     var again = false;
@@ -1140,7 +1142,7 @@ class DeskState extends ChangeNotifier {
           return null;
         }
       }
-      final r = await api.post(path, {'orderId': id, ...body});
+      final r = await api.post(path, {if (c != null) 'orderId': id, ...body});
       if (r.ok) {
         _lostPress.remove(key);
         ok(r.data);
@@ -1260,6 +1262,97 @@ class DeskState extends ChangeNotifier {
       _say(view.awayRemovedText(d));
     });
   }
+
+  // ---------- Konto: Tööaeg, Eemalolek and Minu andmed (osa 5a) ----------
+
+  /// The desk's own fields a 200 carries go on the provider at once, as _patchHome does on a home
+  void _patchProvider(Map<String, dynamic> fields) {
+    final p = me['provider'];
+    if (p is! Map<String, dynamic>) return;
+    if (_loading > 0) _reloadAfter = true;
+    _seq++;
+    me['provider'] = {...p, ...fields};
+    _changed();
+  }
+
+  /// Tööaeg „Salvesta“ (haldus.html saveAvailability): the whole availability, the answer's on the desk at once and no
+  /// load, as the web. It writes the same over and mails no one, so a lost answer is said and the same press sends again.
+  /// The services' fields come from the last load, not from the form's opening: a price changed on the web meanwhile
+  /// stays (plan osa 5a, Veebist erineb).
+  Future<String?> saveWork(AvailForm f) async {
+    if (!_begin('work me')) return '';
+    try {
+      final latest = AvailForm.from(view.provider?['availability']).body();
+      final r = await api.post('/api/haldus/availability', {...f.body(), for (final k in AvailForm.serviceKeys) k: latest[k]});
+      if (!r.ok) return r.status == 401 ? '' : _errOf(r, 'desk.saveFailed');
+      if (r.data['availability'] is Map<String, dynamic>) _patchProvider({'availability': r.data['availability']});
+      _say(t('desk.saved'));
+      return null;
+    } finally {
+      _end();
+    }
+  }
+
+  /// Minu andmed „Salvesta“ (haldus.html saveProfile): the form, then a load, as the web. It mails no one. What was sent
+  /// goes on the desk at once: if the load fails, the form reopens with the saved values, not the old ones, and a later
+  /// save does not write the old name back (the web keeps its form until a load succeeds).
+  Future<String?> saveProfile(ProfileForm f) async {
+    if (!_begin('profile me')) return '';
+    var reload = false;
+    try {
+      final sent = f.toJson();
+      final r = await api.post('/api/haldus/profile', sent);
+      if (!r.ok) return r.status == 401 ? '' : _errOf(r, 'desk.saveFailed');
+      // As the server keeps them (haldus.js POST profile): trimmed, the e-mail in small letters, none: the sign-in one
+      final notify = '${sent['notifyEmail']}'.trim().toLowerCase();
+      _patchProvider({
+        for (final k in ['name', 'businessName', 'phone', 'city']) k: '${sent[k]}'.trim(),
+        'services': sent['services'],
+        'notifyEmail': notify.isEmpty ? (view.provider?['email']) : notify,
+      });
+      _say(t('desk.saved'));
+      reload = true;
+      return null;
+    } finally {
+      _end();
+      if (reload) unawaited(load());
+    }
+  }
+
+  /// What the last „Märgi eemalolek“ that saved says under its form. The web's awaySaved tells her the families were
+  /// mailed: only an answer that counts a moved visit knows that (haldus.js applyProviderAway mails those homes), so
+  /// nothing moved or a lost answer says „Salvestatud“, as osa 4e (plan osa 5a, küsimus Markole 1).
+  String myAwaySaid = '';
+
+  /// „Märgi eemalolek“ (haldus.html saveProviderAway). The server moves the visits in the period and mails each family
+  /// whose visit moved, so a lost answer loads and looks for a period of these dates that was not there, as osa 4e.
+  /// The answer holds only counts: the period and the moved visits come with the load.
+  Future<String?> addMyAway(AwayForm f) async {
+    final from = f.from, to = f.to.isEmpty ? f.from : f.to;
+    final had = {for (final p in view.myAwayPeriods) p['id']};
+    var moved = false;
+    final r = await _press(null, 'myaway:add', 'myaway:add:$from:$to', '/api/haldus/away', {'from': from, 'to': to},
+        () => view.myAwayPeriods.any((p) => p['from'] == from && p['to'] == to && !had.contains(p['id'])),
+        reload: true, ok: (d) => moved = d['moved'] is num && (d['moved'] as num) > 0);
+    if (r == null) {
+      myAwaySaid = t(moved ? 'desk.awaySaved' : 'desk.saved');
+      f
+        ..from = ''
+        ..to = '';
+    }
+    return r;
+  }
+
+  /// A period's „Eemalda“ (haldus.html removeProviderAway), with no question, as the web. The period leaves her own list
+  /// at once: the answer's list is cut by Tallinn's day (haldus.js liveAway gets no zone), so in Madrid at 23:30 it would
+  /// hide a period that ends today. The visits it moved stay where they are.
+  Future<String?> removeMyAway(Map<String, dynamic> p) =>
+      _press(null, 'myaway:${p['id']}', 'myaway:${p['id']}', '/api/haldus/away/remove', {'periodId': p['id']},
+          () => !view.myAwayPeriods.any((x) => x['id'] == p['id']),
+          quiet: t('desk.awayRemovedProvider'), reload: true, ok: (_) {
+        _patchProvider({'awayPeriods': [for (final x in view.myAwayPeriods) if (x['id'] != p['id']) x]});
+        _say(t('desk.awayRemovedProvider'));
+      });
 
   @override
   void dispose() {

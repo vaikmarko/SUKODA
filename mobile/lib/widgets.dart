@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -219,22 +221,45 @@ class PRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 72),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              child: Row(children: [
-                Expanded(child: Text(name, style: Txt.rowName)),
-                if (side != null || trailing != null) const SizedBox(width: 12),
-                if (side != null)
-                  ConstrainedBox(
-                    // .p-row-side keeps at most 65 % of the row, so a long Russian value wraps inside it
-                    constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
-                    child: Text(side!, style: Txt.rowSide, textAlign: TextAlign.right),
-                  ),
-                if (side != null && trailing != null) const SizedBox(width: 8),
-                ?trailing,
-              ]),
+              child: LayoutBuilder(builder: (context, box) {
+                // .p-row-side, its chevron inside, keeps at most 65 % of the row, so a long value wraps inside it; the
+                // name keeps its longest word, as a flex item's min-content, so „Puhkus või eemalolek“ never breaks in
+                // a word. Under 30 % the side stops giving way: a word that long breaks, as on the web it spills.
+                // Measured as Text draws it: the default style, the scale, and bold when the phone asks for it
+                var style = DefaultTextStyle.of(context).style.merge(Txt.rowName);
+                if (MediaQuery.boldTextOf(context)) style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+                final word = side == null ? 0.0 : _longestWord(name, style, MediaQuery.textScalerOf(context));
+                final cap = (box.maxWidth - 12 - word).clamp(box.maxWidth * 0.3, box.maxWidth * 0.65);
+                return Row(children: [
+                  Expanded(child: Text(name, style: Txt.rowName)),
+                  if (side != null || trailing != null) const SizedBox(width: 12),
+                  if (side != null)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: cap),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Flexible(child: Text(side!, style: Txt.rowSide, textAlign: TextAlign.right)),
+                        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+                      ]),
+                    )
+                  else
+                    ?trailing,
+                ]);
+              }),
             ),
           ),
         ),
       );
+}
+
+/// The widest word of a row's name, in the style its Text draws it with (the default style merged)
+double _longestWord(String name, TextStyle style, TextScaler scaler) {
+  var most = 0.0;
+  for (final w in name.split(RegExp(r'\s+'))) {
+    final p = TextPainter(text: TextSpan(text: w, style: style), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+    most = math.max(most, p.width);
+    p.dispose();
+  }
+  return most;
 }
 
 /// .p-sheet: the white card

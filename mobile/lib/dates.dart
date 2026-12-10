@@ -225,6 +225,26 @@ String monthYear(String month, String lang) {
   return lang == 'en' ? s : s[0].toLowerCase() + s.substring(1);
 }
 
+// The month after a day number in Intl's short form: Russian in the genitive („14 мая“)
+final _monthsShort = {
+  'et': 'jaan veebr märts apr mai juuni juuli aug sept okt nov dets'.split(' '),
+  'en': 'Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec'.split(' '),
+  'ru': 'янв. февр. мар. апр. мая июн. июл. авг. сент. окт. нояб. дек.'.split(' '),
+  'es': 'ene feb mar abr may jun jul ago sept oct nov dic'.split(' '),
+};
+
+/// haldus.html fmtDateShort: Intl's { day: 'numeric', month: 'short' } in the desk's zone, „14. dets“, „14 Dec“,
+/// „14 дек.“, „14 dic“, with the year when it is not this year: „4. sept 2027“, „4 сент. 2027 г.“
+String formatShort(Object? dateLike, String lang, {DateTime? now, String zone = tallinnZone}) {
+  final at = dateLike == '' ? null : _asDate(dateLike);
+  if (at == null) return '';
+  final code = _monthsShort.containsKey(lang) ? lang : 'et';
+  final w = _wordsOf(code);
+  final d = _inZone(at, zone);
+  final year = d.year == _inZone(now ?? DateTime.now(), zone).year ? '' : ' ${d.year}${w.yearSuffix}';
+  return '${d.day}${code == 'et' ? '. ' : ' '}${_monthsShort[code]![d.month - 1]}$year';
+}
+
 /// A YYYY-MM-DD day's weekday as Intl's { weekday: 'long' } writes it: „teisipäev“, „Tuesday“, „вторник“, „martes“.
 String weekdayName(String day, String lang) => _wordsOf(lang).weekdays[DateTime.parse('${day}T12:00:00Z').weekday - 1];
 

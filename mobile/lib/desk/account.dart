@@ -1,0 +1,182 @@
+import '../dates.dart';
+import 'today.dart';
+
+// today.dart keeps these private: JavaScript truthiness for the web's `a || b`
+bool _truthy(Object? v) => !(v == null || v == false || v == '' || v == 0 || (v is double && v.isNaN));
+String _str(Object? v) => _truthy(v) ? '$v' : '';
+
+/// JSON's Number.isInteger: 14 and 14.0 are whole numbers
+int? _whole(Object? v) => v is int ? v : (v is double && v == v.roundToDouble() ? v.toInt() : null);
+
+/// The catalogue rows a cleaner offers when nothing is saved (haldus.html availFormFrom)
+const defaultOfferedExtras = [
+  'windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'linens', 'ironing', 'laundry', 'rugs', 'away-care', 'flowers', 'extra-clean',
+];
+
+/// Minu andmed's chips (haldus.html editableServices): the trade and its word
+const editableServices = [
+  ('cleaning', 'desk.svcSignCleaning'),
+  ('handyman', 'desk.svcSignHandyman'),
+  ('garden', 'desk.svcSignGarden'),
+  ('childcare', 'desk.svcSignChildcare'),
+  ('pets', 'desk.svcSignPets'),
+];
+
+/// Tööaeg's form, the web's availForm (haldus.html availFormFrom): the saved availability with its defaults. Tööaeg
+/// edits the days, hours, limits, districts and price line; the rest goes back as it was saved, because the server
+/// writes the whole availability and gives a missing field its default (haldus-core.js sanitizeAvailability; only
+/// includedExtras stays as stored, availabilityUpdate).
+class AvailForm {
+  AvailForm.from(Object? saved) {
+    final av = saved is Map ? saved : const {};
+    leadDays = _whole(av['leadDays']) ?? 14;
+    maxPerDay = _whole(av['maxPerDay']) ?? 4;
+    final d = av['days'];
+    days = d is List && d.isNotEmpty ? [for (final x in d) if (_whole(x) != null) _whole(x)!] : [1, 2, 3, 4, 5];
+    final h = av['hours'];
+    final ok = h is Map && _truthy(h['start']) && _truthy(h['end']);
+    start = ok ? '${h['start']}' : '08:00';
+    end = ok ? '${h['end']}' : '17:00';
+    final ds = av['districts'];
+    districtsText = ds is List ? ds.map(_str).join(', ') : '';
+    priceNote = _str(av['priceNote']);
+    bio = _str(av['bio']);
+    openForNewClients = av['openForNewClients'] == true;
+    final o = av['offeredExtras'];
+    offeredExtras = o is List ? [for (final x in o) '$x'] : [...defaultOfferedExtras];
+    final p = av['extraPrices'];
+    extraPrices = p is Map ? {for (final e in p.entries) '${e.key}': e.value} : {};
+    final i = av['includedExtras'];
+    includedExtras = i is List ? [for (final x in i) '$x'] : [];
+    final own = av['ownServices'];
+    ownServices = own is List ? [for (final x in own) if (x is Map) {for (final e in x.entries) '${e.key}': e.value}] : [];
+  }
+
+  /// What Services and prices edits (osa 5b): Tööaeg sends these as the last load has them, not as the form opened
+  static const serviceKeys = ['bio', 'openForNewClients', 'offeredExtras', 'extraPrices', 'includedExtras', 'ownServices'];
+
+  late int leadDays, maxPerDay;
+  late List<int> days;
+  late String start, end, districtsText, priceNote, bio;
+  late bool openForNewClients;
+  late List<String> offeredExtras, includedExtras;
+  late Map<String, dynamic> extraPrices;
+  late List<Map<String, dynamic>> ownServices;
+
+  /// toggleWorkDay: a day on or off; the last one stays, and the days keep the week's order
+  void toggleDay(int n) {
+    if (days.contains(n)) {
+      if (days.length > 1) days.remove(n);
+    } else {
+      days = [...days, n]..sort();
+    }
+  }
+
+  /// The form in the web's shape, for the copy test
+  Map<String, dynamic> toJson() => {
+        'leadDays': leadDays,
+        'maxPerDay': maxPerDay,
+        'days': days,
+        'hours': {'start': start, 'end': end},
+        'districtsText': districtsText,
+        'priceNote': priceNote,
+        'bio': bio,
+        'openForNewClients': openForNewClients,
+        'offeredExtras': offeredExtras,
+        'extraPrices': extraPrices,
+        'includedExtras': includedExtras,
+        'ownServices': ownServices,
+      };
+
+  /// saveAvailability's body: districts from the text by its commas, an own service with no name left out
+  Map<String, dynamic> body() => {
+        'leadDays': leadDays,
+        'maxPerDay': maxPerDay,
+        'days': days,
+        'hours': {'start': start, 'end': end},
+        'districts': [for (final s in districtsText.split(',')) if (s.trim().isNotEmpty) s.trim()],
+        'priceNote': priceNote,
+        'bio': bio,
+        'openForNewClients': openForNewClients,
+        'offeredExtras': offeredExtras,
+        'extraPrices': extraPrices,
+        'includedExtras': includedExtras,
+        'ownServices': [for (final o in ownServices) if (_str(o['name']).trim().isNotEmpty) o],
+      };
+}
+
+/// Minu andmed's form, the web's profileForm (haldus.html loadData)
+class ProfileForm {
+  ProfileForm.from(Object? provider) {
+    final p = provider is Map ? provider : const {};
+    name = _str(p['name']);
+    businessName = _str(p['businessName']);
+    phone = _str(p['phone']);
+    city = _str(p['city']);
+    notifyEmail = _str(p['notifyEmail']);
+    // Only what the chips can show: a flowers service saved before it was dropped must not count as a choice
+    final s = p['services'];
+    final shown = [for (final id in s is List ? s : const []) if (editableServices.any((e) => e.$1 == id)) '$id'];
+    services = shown.isEmpty ? ['cleaning'] : shown;
+  }
+
+  late String name, businessName, phone, city, notifyEmail;
+  late List<String> services;
+
+  /// toggleProfileService: on or off; the last one stays
+  void toggle(String id) {
+    if (services.contains(id)) {
+      if (services.length > 1) services.remove(id);
+    } else {
+      services = [...services, id];
+    }
+  }
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'businessName': businessName,
+        'phone': phone,
+        'city': city,
+        'notifyEmail': notifyEmail,
+        // A copy: after a 200 the sent body goes on the desk, and toggle takes a chip off this list in place
+        'services': [...services],
+      };
+}
+
+/// Konto (haldus.html 653–706) and its screens
+extension Account on DeskView {
+  /// Tööaeg as saved, as the web's availForm outside its own view (decision 8)
+  AvailForm get savedWork => AvailForm.from(provider?['availability']);
+
+  List<Map<String, dynamic>> get myAwayPeriods => [
+        for (final x in (provider?['awayPeriods'] as List?) ?? const []) if (x is Map<String, dynamic>) x,
+      ];
+
+  /// fmtDateShort in the desk's zone and language
+  String fmtDateShort(Object? v) => _truthy(v) ? formatShort(v, lang, now: now, zone: zone) : '';
+
+  /// The card's second line (haldus.html:658): the trade and the districts, for a cleaner only
+  String get accountMeta =>
+      isCleaningProvider ? [t('desk.svcSignCleaning'), savedWork.districtsText].where(_truthy).join(' · ') : '';
+
+  /// Tööaeg's row side (673): the saved hours
+  String get workSide {
+    final w = savedWork;
+    return '${w.start}–${w.end}';
+  }
+
+  /// Eemalolek's row side (694): each period short, its end after a dash
+  String get awaySide => myAwayPeriods
+      .map((ap) => fmtDateShort(ap['from']) + (_truthy(ap['to']) && ap['to'] != ap['from'] ? '–${fmtDateShort(ap['to'])}' : ''))
+      .join(', ');
+
+  /// A period's row on its screen (746): the dash between spaces
+  String awayLine(Map<String, dynamic> ap) =>
+      fmtDateShort(ap['from']) + (_truthy(ap['to']) && ap['to'] != ap['from'] ? ' – ${fmtDateShort(ap['to'])}' : '');
+
+  /// allWeekdayChoices: the short label of calWeekdays, the whole name for a screen reader. 1.1.2024 was a Monday.
+  List<({int n, String label, String long})> get weekdayChoices {
+    final labels = t('desk.calWeekdays').split(',');
+    return [for (var n = 1; n <= 7; n++) (n: n, label: labels[n - 1], long: weekdayName('2024-01-0$n', lang))];
+  }
+}

@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'desk/account.dart';
+import 'desk/account_screen.dart';
 import 'desk/desk_state.dart';
 import 'desk/homes_screen.dart';
 import 'desk/requests.dart';
@@ -113,7 +115,8 @@ class _HomeShellState extends State<HomeShell> {
   }
 }
 
-/// Konto of the desk (haldus.html 651–706): the provider's name, Keel, Logi välja
+/// Konto of the desk (haldus.html 651–706): the provider's card, the rows in the web's order and Logi välja. The rows of
+/// later parts (the month, services, plan, colleague, deleting) come in their own place with them.
 class DeskAccount extends StatelessWidget {
   const DeskAccount({super.key, required this.state, required this.backKey});
   final AppState state;
@@ -122,20 +125,45 @@ class DeskAccount extends StatelessWidget {
   final String backKey;
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-        listenable: state,
-        builder: (context, _) {
-          final s = state;
-          final provider = s.desk?.me['provider'];
-          final name = provider is Map ? '${provider['name'] ?? ''}' : '';
-          return _SubScreen(back: s.t(backKey), title: s.t('desk.tabAccount'), children: [
-            if (name.isNotEmpty) ...[PSheet(child: Text(name, style: Txt.rowName)), const SizedBox(height: 12)],
-            PRows(children: [_langRow(context, s, 'desk', 'desk.tabAccount')]),
+  Widget build(BuildContext context) {
+    // Kept from the start: after a sign-out the state has no desk, and the screen is still drawn once
+    final desk = state.desk;
+    return ListenableBuilder(
+      listenable: Listenable.merge([state, ?desk]),
+      builder: (context, _) {
+        final s = state;
+        final v = desk?.view;
+        final name = '${v?.provider?['name'] ?? ''}';
+        final meta = v?.accountMeta ?? '';
+        const chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
+        void open(AccountPart part) => openAccountPart(context, s, desk!, part);
+        return _SubScreen(back: s.t(backKey), title: s.t('desk.tabAccount'), side: 17, children: [
+          if (name.isNotEmpty) ...[
+            PSheet(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(name, style: Txt.rowName),
+                if (meta.isNotEmpty) Text(meta, style: Txt.rowMeta),
+              ]),
+            ),
             const SizedBox(height: 12),
-            PLink(label: s.t('desk.logOut'), onPressed: s.signOut),
-          ]);
-        },
-      );
+          ],
+          if (v != null) ...[
+            PRows(children: [PRow(name: s.t('desk.workTitle'), side: v.workSide, trailing: chev, onTap: () => open(AccountPart.work))]),
+            const SizedBox(height: 12),
+          ],
+          PRows(children: [
+            _langRow(context, s, 'desk', 'desk.tabAccount'),
+            if (v != null) ...[
+              PRow(name: s.t('desk.awayTitle'), side: v.awaySide.isEmpty ? null : v.awaySide, trailing: chev, onTap: () => open(AccountPart.away)),
+              PRow(name: s.t('desk.myDetails'), trailing: chev, onTap: () => open(AccountPart.profile)),
+            ],
+          ]),
+          const SizedBox(height: 12),
+          PLink(label: s.t('desk.logOut'), onPressed: s.signOut),
+        ]);
+      },
+    );
+  }
 }
 
 /// Konto → Keel: the three languages as rows, the chosen one ticked (haldus.html 694–706)
@@ -150,7 +178,7 @@ class LanguageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: state,
-        builder: (context, _) => _SubScreen(back: state.t(backKey), title: state.t('$ns.langLabel'), children: [
+        builder: (context, _) => _SubScreen(back: state.t(backKey), title: state.t('$ns.langLabel'), side: ns == 'desk' ? 17 : 24, children: [
           PRows(children: [
             for (final l in languages)
               PRow(
@@ -220,16 +248,19 @@ class _DockScaffold extends StatelessWidget {
 
 /// A sub-screen: .p-back naming where it returns, then .p-sub-title
 class _SubScreen extends StatelessWidget {
-  const _SubScreen({required this.back, required this.title, required this.children});
+  const _SubScreen({required this.back, required this.title, required this.children, this.side = 24});
   final String back;
   final String title;
   final List<Widget> children;
+
+  /// The page's sides: the desk's main.px-4 is 17 px (haldus.html:185), as its own screens
+  final double side;
 
   @override
   Widget build(BuildContext context) => Scaffold(
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+            padding: EdgeInsets.fromLTRB(side, 16, side, 32),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               PBack(label: back),
               const SizedBox(height: 4),

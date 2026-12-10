@@ -34,7 +34,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
-| 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses |
+| 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
@@ -985,6 +985,158 @@ Kontrollitakse:
 - koduhoidja enda lisatöö perioodi sees jääb alles, nagu veebis (`haldus.js:2093`);
 - salvestamine ilma võrguta: Firestore ei muutu;
 - ekraanipildid et, en, ru ja es keeles.
+
+### Lõik 5: töölaud, Konto ja liitumine
+
+Selle pärast ei pea koduhoidja enam brauserit avama, et muuta oma tööaega, märkida puhkust, parandada oma andmeid, vaadata kuu summat ja arveid, kutsuda kolleegi, konto kustutada või SUKODAga liituda: kõik see on rakenduses.
+
+Lõik tuleb viies osas, igaüks oma commit'iga:
+- **5a Konto, tööaeg, eemalolek ja minu andmed:** Konto vaade veebi ridadega ja kolm vormi, mis kirjutavad koduhoidja enda andmeid.
+- **5b Teenused ja hinnad:** lisateenuste read, hinnad, „Hinnas sees“ ja oma teenused. Salvestab sama `availability` mis tööaeg.
+- **5c Raha ja kolleeg:** kuu kokkuvõte (kuu valik, „Arve saadetud“, CSV telefoni jagamislehele), teenitud summa, pakett ilma ostunuppudeta ja arved, kolleegi kutse.
+- **5d Kustuta konto:** kood e-postile, kood, kustutamine ja väljalogimine.
+- **5e Liitumine:** sisenemise ekraanilt „Alusta“, vorm, kood ja puhastuse koduhoidjal hinnasamm (5b ekraan).
+
+5a tuleb esimesena, sest teised osad lisavad oma read selle Konto vaatesse. 5e vajab 5b-d. Osad 5b–5e saavad oma tehnilise plaani siia oma alguses.
+
+### Osa 5a: Konto, tööaeg, eemalolek ja minu andmed
+
+Selle pärast ei pea koduhoidja enam brauserit avama, et muuta oma tööpäevi ja -aegu, märkida puhkust või muuta nime, telefoni ja teavituste e-posti.
+
+**Konto vaade (5a)** jääb faili `shells.dart` (`DeskAccount`), sest keele rida ja „Logi välja“ on seal. Ta kuulab nii `AppState`-i (keel) kui ka `DeskState`-i (andmed). Veebi järjekorras (`haldus.html:653–706`) on seal:
+- kaart: nimi ja puhastuse koduhoidjal (`isCleaningProvider`, `2452`) teine rida „Koristus · linnaosad“ (`658`);
+- esimene ridade plokk: „Tööaeg“, mille kõrval on salvestatud „08:00–17:00“;
+- teine plokk: „Keel“, „Puhkus või eemalolek“, mille kõrval on perioodid lühikese kuupäevaga (`694`), ja „Minu andmed“;
+- „Logi välja“.
+
+Kuu, teenitud summa, teenused, pakett, kolleeg ja kustutamine tulevad oma osaga samale kohale. Tagasi viib Konto sinna vahekaardile, kust see avati, nagu lõigus 1.
+
+**Loogika (5a)** on failis `desk/account.dart`, laiendusena `Account` klassile `DeskView`. Veebi koopiad:
+- `availFormFrom(saved)` (`haldus.html:3445`) klassina `AvailForm`;
+- `availBody(form)`: `saveAvailability` keha (`3467–3483`). Linnaosad tulevad tekstist komade järgi tühikuteta;
+- `toggleWorkDay(n)` (`3438`): viimane päev jääb alles, järjekord on esmaspäevast;
+- `allWeekdayChoices` (`3420`): silt `calWeekdays`-ist, ekraanilugejale terve nimi (`weekdayName`);
+- `profileFormFrom(provider)` (`2031–2039`): teenustest jäävad ainult need, mida kiibid näitavad (`editableServices`, `1903`), tühja korral `cleaning`. `toggleProfileService` jätab viimase alles;
+- `isCleaningProvider`, Konto kaardi teine rida ja eemaloleku rea kõrvaltekst.
+
+`dates.dart` saab funktsiooni `formatShort` (veebi `fmtDateShort`, `2301`): „14. dets“, „14 Dec“, „14 дек.“, „14 dic“. Aasta tuleb juurde, kui see pole töölaua tänane aasta: „4. sept 2027“, „4 сент. 2027 г.“.
+
+**Ekraanid (5a)** on failis `desk/account_screen.dart`. Iga vorm täitub salvestatud andmetest siis, kui see avaneb. Laadimine avatud vormi ei muuda ja vormist lahkudes mustand kaob, nagu veebi otsus 8 (`3443`).
+- **Tööaeg** (`710–735`):
+  - `workLead`;
+  - `workDaysLabel` ja seitse päeva ühes reas (`PChoice`, kõrgus 2,75 rem, raadius 12), valitud must;
+  - `hoursLabel` ja kaks valikut kõrvuti (`hoursFrom`, `hoursTo`);
+  - `maxPerDayLabel` (1–12) ja `leadLabel` (0–60) valikuna;
+  - `districtsLabel` ja `priceNoteLabel` (240 märki) `PField`-ina koos veebi kohatäitjatega;
+  - vea rida ja must `save` (`savingProfile`).
+
+  Pärast salvestamist jääb vorm lahti ja tuleb teade `saved`, nagu veebis.
+- **Puhkus või eemalolek** (`739–763`):
+  - `awayBody`;
+  - perioodid ridadena: `formatShort(from)` ja kui lõpp erineb, „ – `formatShort(to)`“, paremal `remove`. Küsimust pole, nagu veebis;
+  - kaks kuupäeva kõrvuti (`awayFrom`, `awayTo`): algus tänasest, lõpp algusest. Kui alguseks valitakse päev pärast lõppu, lõpp tühjeneb, nagu osas 4e;
+  - vea rida, salvestamise järel rida (`awaySaved` või `saved`, vt tabelit) ja must `awaySave` (`saving`), mis puhkab, kuni kumbki kuupäev on valimata (veebis on mõlemad `required`). Perioodi „Eemalda“ viga on teade, nagu veebis: vea rida kuulub vormile.
+- **Minu andmed** (`767–790`):
+  - `nameLabel`, `companyLabel`, `phoneLabel` (telefoni klaviatuur), `areaLabel` (`areaPh`), `notifyEmail` (e-posti klaviatuur);
+  - `offerLabel` ja viis kiipi (`PPill`, `svcSign*`), vähemalt üks jääb valituks;
+  - `loginEmailNote` koos sisenemise e-postiga;
+  - vea rida ja must `save` (`savingProfile`).
+
+Toimingu ajal on tagasi lukus, nupud puhkavad ja vajutatud nupp näitab oma sõna.
+
+**Päringud ja vastused (5a)**
+
+| Nupp | Päring | Mida rakendus vastusega teeb |
+|---|---|---|
+| Tööaja „Salvesta“ | `POST /api/haldus/availability`, kogu `availability`: vormi tööaja väljad (`days`, `hours`, `maxPerDay`, `leadDays`, `districts`, `priceNote`) ja teenuste väljad (`bio`, `openForNewClients`, `offeredExtras`, `extraPrices`, `includedExtras`, `ownServices`) **saatmise hetke** `me.provider.availability`-st | Vastuse `availability` läheb kohe koduhoidja andmetesse (`_patchProvider`). Teade `saved`, laadimist pole, nagu veebis |
+| „Märgi eemalolek“ | `POST /api/haldus/away` `{from, to}` | Vastuses on ainult arvud `{moved, homes}` (`haldus.js:2295`), perioodi pole. `moved > 0` annab rea `awaySaved`, `moved: 0` rea `saved`, sest keegi kirja ei saanud (küsimus Markole 1). Vorm tühjeneb ja laadimine taustal toob perioodi ja liikunud visiidid |
+| Perioodi „Eemalda“ | `POST /api/haldus/away/remove` `{periodId}` | Periood kaob kohe tema enda nimekirjast, teade `awayRemovedProvider` ja laadimine taustal. Vastuse nimekirja rakendus ei võta: server lõikab selle Tallinna päeva järgi (`liveAway` ilma tsoonita, `haldus.js:5174`) ja Madridis kell 23.30 kaoks täna lõppev periood. Ebaõnnestunud eemaldamine on teade, nagu veebis |
+| Minu andmete „Salvesta“ | `POST /api/haldus/profile` vormiga | Saadetu läheb kohe koduhoidja andmetesse (kärbitud, tühi teavituste e-post on sisenemise oma), teade `saved` ja laadimine taustal. Kui laadimine ebaõnnestub, avaneb vorm salvestatuga ja järgmine salvestus ei kirjuta vana nime tagasi |
+
+- **Mida server teeb.**
+  - `availability` kirjutatakse üle (`haldus.js:4611`) `sanitizeAvailability`-ga. Puuduv väli saab vaikeväärtuse (ainult `includedExtras` jääb salvestatuks, `availabilityUpdate`), nii et tööaeg peab saatma ka teenuste väljad (`offeredExtras`, `extraPrices`, `includedExtras`, `ownServices`, `bio`, `openForNewClients`) nii, nagu need on salvestatud. Veebis on tööaeg ja teenused üks vorm, seepärast saadab veeb kõik.
+  - Eemalolek (`applyProviderAway`, `2236`) lükkab perioodi sisse jäävad visiidid ükshaaval perioodi järgsetele päevadele (`rescheduleVisit`, Cal.com-iga seotud visiidil kaks välist kutset). Perioodi kirjutab ta alles pärast kõiki liigutusi (`2279`), siis saadab igale perele, kelle visiit liikus, kirja. Kirja viga vastust ei muuda. `sanitizeAwayPeriod` keelab perioodi, mis kattub teisega, kuid see kaitseb kordust ainult siis, kui esimene päring on perioodi juba kirjutanud. Funktsioon katkeb 60 s järel (`haldus.js:137`), rakendus loobub 45 s järel (`api.dart:48`).
+  - Eemaldamine võtab perioodi nimekirjast välja. Liikunud visiidid tagasi ei tule ja kirja ei saadeta.
+  - Minu andmed: `name` on kohustuslik, vale teavituste e-post annab 400 serveri lausega. Kirja ei saadeta.
+  - Teadet telefoni ei saadeta ja server ei muutu.
+- **Kadunud vastus (5a).**
+  - Tööaeg ja minu andmed kirjutavad sama üle ja kirja ei saada. Kui vastus kaob, tuleb vea rida ja sama vajutus saadab sama uuesti.
+  - Eemalolek saadab peredele kirja. Kui vastus kaob (võrguta või 5xx), laadib rakendus andmed ja vaatab, kas on periood sama alguse ja lõpuga, mida enne polnud. Kui on, tühjeneb vorm ja rida on `saved`, nagu osas 4e: rakendus ei tea, kas pered kirja said. `awaySaved` tuleb ainult 200 vastusel. Kui perioodi pole, tuleb vea rida ja järgmine vajutus laadib enne saatmist. See on osa 4e `_press`, mis saab koduta kuju: võti on „minu“, keha ilma `orderId`-ta.
+  - **Teadaolev piir**, nagu osas 4e: kui vastus kaob ajal, mil server veel visiite liigutab, ei leia kontroll perioodi ja uus vajutus alustab teise jooksu. Siis võivad pered, kelle visiidid mõlemad jooksud liigutavad, saada kaks kirja. Poole pealt katkenud jooks jätab osa visiite liikunuks ilma kirja ja perioodita. Veebis on sama. Paranduse koht on server: periood kirjutatakse enne liigutamist (küsimus Markole 2).
+  - Perioodi eemaldamine kirja ei saada. Kui vastus kaob, laadib rakendus andmed. Kui perioodi pole, tuleb teade `awayRemovedProvider`, muidu teade veaga, nagu veebis.
+  - 401 lõpetab sessiooni nagu igal pool.
+- **Teel olev laadimine:** `_patchProvider` toimib nagu `_patchHome`: suurendab `_seq`-i ja kui laadimine on teel, laadib `_end()` uuesti.
+
+**Veebist erineb (5a)**
+- Kellaajad valitakse nimekirjast, pooltunni kaupa 05:00–23:30. Salvestatud aeg, mis nimekirjas puudub, on samuti valikus. Veebi kellaaja väli lubab iga minutit.
+- „Kodusid päevas kuni“ ja „Etteteatamine“ on valik, mitte numbriväli. Veebis salvestub tühjaks jäetud väli 1 ja 0 (`Number('')`), rakenduses tühja välja pole.
+- Minu andmete vormi ei täideta iga laadimise järel uuesti. Veeb täidab selle igas `loadData`-s (`2031`) ja kirjutab pooleli oleva muudatuse üle.
+- Tööaeg saadab teenuste väljad viimasest laadimisest. Veeb saadab need vormi avamise seisust (`haldus.html:3467–3483`) ja kirjutab üle teises seadmes vahepeal muudetud hinna. Piir: kui hind muudeti veebis ja rakendus pole vahepeal laadinud (sama minut, rakendus esiplaanil), kirjutab ka rakendus vana hinna tagasi. Lisalaadimist enne iga salvestust ei tehta, sest `GET /me` on raske.
+- Rea nimi (`PRow`) hoiab oma pikima sõna terveks ja kõrvaltekst koos noolega võtab kuni 65 % reast, nagu veebi `.p-row-side`. 320 px juures, kus veebis nimi valgub rea servast välja, annab rakenduses järele kõrvaltekst (kuni 30 %-ni).
+- Konto ja töölaua keeleekraani küljed on 17 px nagu veebi `main.px-4` ja Konto alamekraanidel. Lõigust 1 peale oli neil 24 px.
+- Eemaloleku rida on `saved`, kui ükski visiit ei liikunud või vastus kadus. Veeb ütleb alati `awaySaved` („kliendid said teate“).
+- Veeb jätab eemaloleku vormi kuupäevad alles, kui Konto vahepeal suletakse. Rakenduses kaob mustand ekraanist lahkudes, nagu teistel vormidel. Veebi Konto rida võib näidata salvestamata mustandi tööaega, rakenduse rida näitab salvestatut.
+
+**Küsimused Markole (5a).** Rakendus teeb seni soovitatud valiku:
+1. Kui eemalolek ei liiguta ühtki visiiti või vastus kaob, ütleb rakendus „Salvestatud“ ja mitte „Visiidid liikusid edasi ja kliendid said teate“, sest kirja ei saanud keegi või rakendus ei tea seda (soovitus). Veeb ütleb alati teise lause. Kas parandada ka veebis?
+2. Kas koduhoidja eemaloleku järjekord parandada serveris oma lõiguna (soovitus): periood kirjutatakse enne visiitide liigutamist või ühe tehinguna? Siis saab kordus kohe kattumise 400 ja pooleli jäänud jooks ei jäta peresid kirjata. Seni on piir nimetatud, nagu osas 4e.
+3. Tööaja lõpu saab valida algusest varasemaks (17:00–08:00), veebis samuti. Server võtab selle vastu ja `canAutoPlaceVisit` ei paiguta siis ühtki soovi ise, nii et iga soov ootab kinnitust ilma põhjuseta. Kas lõpu nimekirjas pakkuda ainult algusest hilisemaid aegu, rakenduses ja veebis (soovitus)?
+4. „Kodusid päevas kuni“ (`maxPerDay`) salvestatakse, aga server ei kasuta seda kuskil: ükski soov ega automaatne paigutus ei vaata päeva kodude arvu. Kas see jõustada soovide ja paigutuse juures (soovitus) või väli ära võtta?
+5. Tööaja seitse päevanuppu on 320 px telefonil 37 px laiad, alla 44 px puuteala reegli; veebis sama. Kas `/design-review` vaatab mõlemad koos üle (soovitus)?
+
+**Tekstid (5a)** võetakse veebist koos võtmega (`desk.*`, kontroll `keeled.test.js`): `workTitle`, `workLead`, `workDaysLabel`, `hoursLabel`, `hoursFrom`, `hoursTo`, `maxPerDayLabel`, `leadLabel`, `districtsLabel`, `districtsPh`, `priceNoteLabel`, `priceNotePh`, `awayTitle`, `awayBody`, `awaySaved`, `awaySave`, `awayRemovedProvider`, `myDetails`, `companyLabel`, `areaLabel`, `areaPh`, `notifyEmail`, `offerLabel`, `loginEmailNote`, `saving`, `svcSignHandyman`, `svcSignGarden`, `svcSignChildcare`, `svcSignPets`. Uusi `app.*` võtmeid pole, nii et `/keelekontroll` jääb vahele.
+
+**Testid (5a)**
+- Koopiate test: juhtumid on failis `functions/test/fixtures/desk-account.json`, neid loevad `toolaud-kopia.test.js` (lehe enda meetodid ja Konto avaldised) ja `mobile/test/account_test.dart`:
+  - `availFormFrom`: salvestamata, täielik ja osaline `availability`;
+  - tööaja keha pärast päevade, aegade, linnaosade ja hinnarea muutmist. Teenuste väljad on samad mis salvestatud;
+  - viimast tööpäeva ei saa ära võtta;
+  - `fmtDateShort` neljas keeles, sel ja järgmisel aastal, iga kuu nimi igas keeles;
+  - Konto eemaloleku rida ja kaardi teine rida (puhastus linnaosadega ja ilma, remondimees);
+  - minu andmete teenused: lill jääb välja, ainult lilled annab `cleaning`, viimane jääb alles;
+  - koristaja ilma linnaosadeta: kaardi teine rida on ainult „Koristus“.
+- `mobile/test/account_state_test.dart` võltsserveriga:
+  - tööaeg saadab kogu `availability` ja paneb vastuse kohe andmetesse ilma laadimiseta;
+  - tööaeg saadab teenused viimasest laadimisest, mitte vormi avamise seisust: veebis muudetud hind jääb;
+  - teine vajutus salvestamise ajal ei saada midagi (tööaeg, minu andmed, eemalolek, eemaldamine);
+  - minu andmete 200 on kohe andmetes: ebaõnnestunud laadimine ei too vana nime tagasi ja avatud vormis salvestamata ära võetud kiip ei muuda salvestatut;
+  - eemaldamine võtab perioodi tema enda nimekirjast: vastusest Tallinna päeva järgi välja lõigatud periood jääb;
+  - 400 ja 5xx annavad vea rea ja vorm jääb alles;
+  - minu andmed saadab vormi ja laadib;
+  - eemalolek: 200 koos liikunud visiidiga annab `awaySaved` ja laadimise, `moved: 0` annab `saved`;
+  - kadunud vastus, mis jõudis kohale: rakendus ütleb `saved`, mitte `awaySaved`, ja ei saada teist korda;
+  - kadunud vastus, mis kohale ei jõudnud: järgmine vajutus laadib ja saadab ühe korra;
+  - kattumise 400 annab serveri lause;
+  - eemaldamine: 200 ja kadunud vastus;
+  - laadimine, mis oli salvestamise ajal teel, tehakse uuesti;
+  - 401 igal nupul.
+- `screens_test.dart`:
+  - ülevoolu maatriksis Konto, Tööaeg, Puhkus või eemalolek ja Minu andmed 320 ja 390 px juures et, en, ru ja es keeles (`_spanish`): viis eemalolekut Konto rea kõrval, pikk nimi ja kuus linnaosa, seitse päeva ja kaks kellaaega kõrvuti, kaks kuupäeva kõrvuti, vea rida; igal vormil üks `PGo`;
+  - Konto read ja nende kõrvaltekstid; pärast tööaja salvestamist näitab Konto kohe uut aega ja linnaosi;
+  - tööaja päevad (viimane jääb alles), iga valik ja väli läbi ekraani, keha ja teade pärast salvestamist;
+  - eemaloleku read, „Eemalda“, rida `awaySaved`, alguse valik pärast lõppu tühjendab lõpu, ebaõnnestunud eemaldamine on teade;
+  - minu andmete kõik väljad ja kiibid läbi ekraani, keha ja märkus e-postiga;
+  - toimingu ajal on kõik nupud puhkeasendis ja vajutatud nupp näitab oma sõna (`Salvestan…`, `Märgin…`, `Eemaldan…`).
+- `row_words_test.dart` rakenduse enda fontidega: Konto ridade nimed hoiavad terveid sõnu 320, 360 ja 390 px juures et, en, ru ja es keeles, ka telefoni paksu kirja seadega.
+
+**Kontroll (5a)** emulaatoris:
+- tööaja salvestus muudab `providers/{id}.availability` ja teenuste väljad jäävad samaks;
+- eemalolek liigutab visiidid perioodist välja ja periood on kirjas. Teine salvestus annab kattumise lause ja teist perioodi ei teki. Liikunud visiidid on Töödes ja Kalendris uuel päeval ja periood Konto real; `bookings.scheduledAt`, `rescheduledBy` ja `providers/{id}.awayPeriods` enne ja pärast;
+- pärast tööpäevade muutmist pakub Lisa klient ainult uusi päevi;
+- pärast teenuse muutmist (koristus → remondimees) muutuvad Kalendri visiidivormi tüübid ja Konto kaardi teine rida kaob;
+- vorm avatud, hind muudetud veebis, rakendus taustal üle minuti ja tagasi, tööaeg salvestatud: hind jääb;
+- eemaldamine;
+- minu andmete salvestus, ka tühi nimi ja vale e-post;
+- salvestamine ilma võrguta;
+- ekraanipildid et, en, ru ja es keeles.
+
+**Failid (5a):**
+- `mobile/lib/desk/account.dart`, `account_screen.dart`, `desk_state.dart`;
+- `mobile/lib/shells.dart` (Konto read, Konto ja keeleekraani 17 px küljed);
+- `mobile/lib/widgets.dart` (`PRow` kõrvateksti piir ja nime pikim sõna);
+- `mobile/lib/dates.dart`;
+- `mobile/assets/texts.json`;
+- testid ja `functions/test/fixtures/desk-account.json`, `functions/test/toolaud-kopia.test.js`.
 
 ### Lõigud 5–9
 

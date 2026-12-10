@@ -2093,6 +2093,174 @@
     "ru": "Отъезд удалён. Возвращено визитов: {n}.",
     "es": "Ausencia eliminada. Visitas recuperadas: {n}."
   },
+  "desk.workTitle": {
+    "et": "Tööaeg",
+    "en": "Working time",
+    "ru": "Рабочее время",
+    "es": "Horario de trabajo"
+  },
+  "desk.workLead": {
+    "et": "Kliendid saavad aegu valida ainult siin märgitud päevadel ja kellaaegadel.",
+    "en": "Clients can pick times only on the days and hours marked here.",
+    "ru": "Клиенты могут выбирать время только в отмеченные здесь дни и часы.",
+    "es": "Tus clientes solo pueden elegir horas en los días y horarios que marques aquí."
+  },
+  "desk.workDaysLabel": {
+    "et": "Tööpäevad",
+    "en": "Working days",
+    "ru": "Рабочие дни",
+    "es": "Días de trabajo"
+  },
+  "desk.hoursLabel": {
+    "et": "Tööajad",
+    "en": "Working hours",
+    "ru": "Часы работы",
+    "es": "Horario"
+  },
+  "desk.hoursFrom": {
+    "et": "Algus",
+    "en": "Start",
+    "ru": "Начало",
+    "es": "Inicio"
+  },
+  "desk.hoursTo": {
+    "et": "Lõpp",
+    "en": "End",
+    "ru": "Конец",
+    "es": "Fin"
+  },
+  "desk.maxPerDayLabel": {
+    "et": "Kodusid päevas kuni",
+    "en": "Homes per day, at most",
+    "ru": "Максимум домов в день",
+    "es": "Máximo de casas al día"
+  },
+  "desk.leadLabel": {
+    "et": "Etteteatamine (päevi)",
+    "en": "Notice (days)",
+    "ru": "За сколько дней заказывать",
+    "es": "Antelación mínima (días)"
+  },
+  "desk.districtsLabel": {
+    "et": "Linnaosad",
+    "en": "Districts",
+    "ru": "Районы",
+    "es": "Barrios"
+  },
+  "desk.districtsPh": {
+    "et": "Kristiine, Kesklinn",
+    "en": "Districts, separated by commas",
+    "ru": "Районы через запятую",
+    "es": "Chamberí, Salamanca"
+  },
+  "desk.priceNoteLabel": {
+    "et": "Hinnad (sinu klient näeb)",
+    "en": "Prices (your clients see)",
+    "ru": "Цены (видят ваши клиенты)",
+    "es": "Precios (los ven tus clientes)"
+  },
+  "desk.priceNotePh": {
+    "et": "1–2 tuba 45 €, 3 tuba 60 €, aknad 25 €",
+    "en": "1–2 rooms 45 €, 3 rooms 60 €, windows 25 €",
+    "ru": "1–2 комн. 45 €, 3 комн. 60 €, окна 25 €",
+    "es": "Estudio/1 dorm. 45 €, 2 dorm. 60 €, ventanas 25 €"
+  },
+  "desk.awayTitle": {
+    "et": "Puhkus või eemalolek",
+    "en": "Holiday or away days",
+    "ru": "Отпуск или отсутствие",
+    "es": "Vacaciones o ausencia"
+  },
+  "desk.awayBody": {
+    "et": "Märgi päevad, kui sa ei tööta: visiidid liiguvad eemaloleku järgsetele päevadele ja iga klient saab teate.",
+    "en": "Mark the days you do not work: visits move to the days after and each client gets a notice.",
+    "ru": "Отметьте дни, когда вы не работаете: визиты перенесутся на следующие дни, и каждый клиент получит уведомление.",
+    "es": "Marca los días que no trabajas: las visitas pasan a los días siguientes y cada cliente recibe un aviso."
+  },
+  "desk.awaySaved": {
+    "et": "Eemalolek on kirjas. Visiidid liikusid edasi ja kliendid said teate.",
+    "en": "The away days are saved. The visits moved and the clients were notified.",
+    "ru": "Отсутствие сохранено. Визиты перенесены, клиенты получили уведомление.",
+    "es": "Ausencia guardada. Las visitas se han movido y los clientes han recibido el aviso."
+  },
+  "desk.awaySave": {
+    "et": "Märgi eemalolek",
+    "en": "Mark the away days",
+    "ru": "Отметить отсутствие",
+    "es": "Marcar ausencia"
+  },
+  "desk.awayRemovedProvider": {
+    "et": "Eemalolek on eemaldatud.",
+    "en": "The away period is removed.",
+    "ru": "Отсутствие удалено.",
+    "es": "Ausencia eliminada."
+  },
+  "desk.myDetails": {
+    "et": "Minu andmed",
+    "en": "My details",
+    "ru": "Мои данные",
+    "es": "Mis datos"
+  },
+  "desk.companyLabel": {
+    "et": "Ettevõte (arvel ja kirjades)",
+    "en": "Company (on invoices and e-mails)",
+    "ru": "Компания (в счетах и письмах)",
+    "es": "Empresa (en facturas y correos)"
+  },
+  "desk.areaLabel": {
+    "et": "Piirkond",
+    "en": "Area",
+    "ru": "Район",
+    "es": "Zona"
+  },
+  "desk.areaPh": {
+    "et": "Tallinn, Viimsi",
+    "en": "City or district",
+    "ru": "Город или район",
+    "es": "Madrid, Chamberí"
+  },
+  "desk.notifyEmail": {
+    "et": "Teavituste e-post",
+    "en": "Notification e-mail",
+    "ru": "Эл. почта для уведомлений",
+    "es": "Correo para avisos"
+  },
+  "desk.offerLabel": {
+    "et": "Mida sa teed",
+    "en": "What you do",
+    "ru": "Чем вы занимаетесь",
+    "es": "A qué te dedicas"
+  },
+  "desk.loginEmailNote": {
+    "et": "Sisenemise e-post on {email}. Kliendid näevad sinu nime, ettevõtet ja telefoni oma äpis.",
+    "en": "The sign-in e-mail is {email}. Clients see your name, company and phone in their app.",
+    "ru": "Почта для входа: {email}. Клиенты видят ваше имя, компанию и телефон в приложении.",
+    "es": "Tu correo de acceso es {email}. Tus clientes ven tu nombre, tu empresa y tu teléfono en su app."
+  },
+  "desk.svcSignHandyman": {
+    "et": "Remondimees",
+    "en": "Handyman",
+    "ru": "Мастер",
+    "es": "Reparaciones"
+  },
+  "desk.svcSignGarden": {
+    "et": "Aed ja õu",
+    "en": "Garden and yard",
+    "ru": "Сад и двор",
+    "es": "Jardín y exterior"
+  },
+  "desk.svcSignChildcare": {
+    "et": "Lapsehoid",
+    "en": "Childcare",
+    "ru": "Няня",
+    "es": "Cuidado de niños"
+  },
+  "desk.svcSignPets": {
+    "et": "Lemmikloomad",
+    "en": "Pet care",
+    "ru": "Питомцы",
+    "es": "Mascotas"
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",

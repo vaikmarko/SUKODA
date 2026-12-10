@@ -1,0 +1,1678 @@
+{
+  "about": "Desks as GET /api/haldus/me gives them and what haldus.html's Konto shows on them at a moment in a language: the card's second line, the sides of Tööaeg and Eemalolek, the weekday choices and availFormFrom; then Tööaeg, Puhkus või eemalolek and Minu andmed with what they open with and what each save sends, says and leaves. Every want was written by the page's own methods with a fake api. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/account_test.dart runs mobile/lib/desk/account.dart and DeskState; when the web changes, write its new answer here and change the app until its test is green. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 5a.",
+  "desks": [
+    {
+      "name": "Mari, a cleaner in Tallinn",
+      "me": {
+        "provider": {
+          "id": "p1",
+          "name": "Mari Maasikas",
+          "businessName": "Mari Kodu OÜ",
+          "email": "mari@example.test",
+          "phone": "+372 5555 0000",
+          "city": "Tallinn",
+          "notifyEmail": "mari@example.test",
+          "services": ["cleaning","flowers"],
+          "timeZone": "Europe/Tallinn",
+          "country": "EE",
+          "availability": {
+            "days": [1,2,3,4,5],
+            "hours": {"start":"08:00","end":"17:00"},
+            "leadDays": 14,
+            "maxPerDay": 4,
+            "districts": ["Kristiine","Kesklinn"],
+            "priceNote": "1–2 tuba 45 €",
+            "bio": "",
+            "openForNewClients": false,
+            "offeredExtras": ["windows","deep-clean","flowers"],
+            "extraPrices": {"windows":"25 €"},
+            "includedExtras": ["deep-clean"],
+            "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+          },
+          "awayPeriods": [
+            {"id":"ap1","from":"2026-12-24","to":"2026-12-27","note":""},
+            {"id":"ap2","from":"2027-01-05","to":"2027-01-05","note":""}
+          ]
+        },
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "maintenanceCatalogue": [],
+        "range": {"from":"2026-10-01","to":"2027-03-20"}
+      },
+      "cases": [
+        {
+          "name": "Konto in et",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "saved": [
+            null,
+            {},
+            {"hours":{"start":"09:00"}},
+            {"leadDays":7.5,"maxPerDay":6,"days":[]},
+            {"districts":"Kesklinn","offeredExtras":[],"ownServices":[{"id":"own-x1y2","name":"Aknad"}]}
+          ],
+          "want": {
+            "name": "Mari Maasikas",
+            "meta": "Koristus · Kristiine, Kesklinn",
+            "work": "08:00–17:00",
+            "away": "24. dets–27. dets, 5. jaan 2027",
+            "days": [
+              {"n":1,"label":"E","long":"esmaspäev"},
+              {"n":2,"label":"T","long":"teisipäev"},
+              {"n":3,"label":"K","long":"kolmapäev"},
+              {"n":4,"label":"N","long":"neljapäev"},
+              {"n":5,"label":"R","long":"reede"},
+              {"n":6,"label":"L","long":"laupäev"},
+              {"n":7,"label":"P","long":"pühapäev"}
+            ],
+            "forms": [
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 6,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": [],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": [{"id":"own-x1y2","name":"Aknad"}]
+              }
+            ]
+          },
+          "steps": []
+        },
+        {
+          "name": "Konto in en",
+          "lang": "en",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "saved": [
+            null,
+            {},
+            {"hours":{"start":"09:00"}},
+            {"leadDays":7.5,"maxPerDay":6,"days":[]},
+            {"districts":"Kesklinn","offeredExtras":[],"ownServices":[{"id":"own-x1y2","name":"Aknad"}]}
+          ],
+          "want": {
+            "name": "Mari Maasikas",
+            "meta": "Cleaning · Kristiine, Kesklinn",
+            "work": "08:00–17:00",
+            "away": "24 Dec–27 Dec, 5 Jan 2027",
+            "days": [
+              {"n":1,"label":"M","long":"Monday"},
+              {"n":2,"label":"T","long":"Tuesday"},
+              {"n":3,"label":"W","long":"Wednesday"},
+              {"n":4,"label":"T","long":"Thursday"},
+              {"n":5,"label":"F","long":"Friday"},
+              {"n":6,"label":"S","long":"Saturday"},
+              {"n":7,"label":"S","long":"Sunday"}
+            ],
+            "forms": [
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 6,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": [],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": [{"id":"own-x1y2","name":"Aknad"}]
+              }
+            ]
+          },
+          "steps": []
+        },
+        {
+          "name": "Konto in ru",
+          "lang": "ru",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "saved": [
+            null,
+            {},
+            {"hours":{"start":"09:00"}},
+            {"leadDays":7.5,"maxPerDay":6,"days":[]},
+            {"districts":"Kesklinn","offeredExtras":[],"ownServices":[{"id":"own-x1y2","name":"Aknad"}]}
+          ],
+          "want": {
+            "name": "Mari Maasikas",
+            "meta": "Уборка · Kristiine, Kesklinn",
+            "work": "08:00–17:00",
+            "away": "24 дек.–27 дек., 5 янв. 2027 г.",
+            "days": [
+              {"n":1,"label":"Пн","long":"понедельник"},
+              {"n":2,"label":"Вт","long":"вторник"},
+              {"n":3,"label":"Ср","long":"среда"},
+              {"n":4,"label":"Чт","long":"четверг"},
+              {"n":5,"label":"Пт","long":"пятница"},
+              {"n":6,"label":"Сб","long":"суббота"},
+              {"n":7,"label":"Вс","long":"воскресенье"}
+            ],
+            "forms": [
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 6,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": [],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": [{"id":"own-x1y2","name":"Aknad"}]
+              }
+            ]
+          },
+          "steps": []
+        },
+        {
+          "name": "Konto in es",
+          "lang": "es",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "saved": [
+            null,
+            {},
+            {"hours":{"start":"09:00"}},
+            {"leadDays":7.5,"maxPerDay":6,"days":[]},
+            {"districts":"Kesklinn","offeredExtras":[],"ownServices":[{"id":"own-x1y2","name":"Aknad"}]}
+          ],
+          "want": {
+            "name": "Mari Maasikas",
+            "meta": "Limpieza · Kristiine, Kesklinn",
+            "work": "08:00–17:00",
+            "away": "24 dic–27 dic, 5 ene 2027",
+            "days": [
+              {"n":1,"label":"L","long":"lunes"},
+              {"n":2,"label":"M","long":"martes"},
+              {"n":3,"label":"X","long":"miércoles"},
+              {"n":4,"label":"J","long":"jueves"},
+              {"n":5,"label":"V","long":"viernes"},
+              {"n":6,"label":"S","long":"sábado"},
+              {"n":7,"label":"D","long":"domingo"}
+            ],
+            "forms": [
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 6,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": [],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": [{"id":"own-x1y2","name":"Aknad"}]
+              }
+            ]
+          },
+          "steps": []
+        },
+        {
+          "name": "Konto in the new year: the period of last year has its year",
+          "lang": "et",
+          "now": "2027-01-03T10:00:00.000Z",
+          "view": "konto",
+          "want": {
+            "name": "Mari Maasikas",
+            "meta": "Koristus · Kristiine, Kesklinn",
+            "work": "08:00–17:00",
+            "away": "24. dets 2026–27. dets 2026, 5. jaan",
+            "days": [
+              {"n":1,"label":"E","long":"esmaspäev"},
+              {"n":2,"label":"T","long":"teisipäev"},
+              {"n":3,"label":"K","long":"kolmapäev"},
+              {"n":4,"label":"N","long":"neljapäev"},
+              {"n":5,"label":"R","long":"reede"},
+              {"n":6,"label":"L","long":"laupäev"},
+              {"n":7,"label":"P","long":"pühapäev"}
+            ],
+            "forms": []
+          },
+          "steps": []
+        },
+        {
+          "name": "Tööaeg: days, hours, limits, districts and price line, saved",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "work",
+          "steps": [
+            {"day":3},
+            {"day":6},
+            {
+              "work": {
+                "start": "09:30",
+                "end": "18:00",
+                "maxPerDay": 6,
+                "leadDays": 3,
+                "districtsText": " Kesklinn , ,Kristiine,Nõmme ",
+                "priceNote": "Uus hind"
+              }
+            },
+            {
+              "saveWork": true,
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "availability": {
+                      "days": [1,2,4,5,6],
+                      "hours": {"start":"09:30","end":"18:00"},
+                      "leadDays": 3,
+                      "maxPerDay": 6,
+                      "districts": ["Kesklinn","Kristiine","Nõmme"],
+                      "priceNote": "Uus hind",
+                      "bio": "",
+                      "openForNewClients": false,
+                      "offeredExtras": ["windows","deep-clean","flowers"],
+                      "extraPrices": {"windows":"25 €"},
+                      "includedExtras": ["deep-clean"],
+                      "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "steps": [
+              {"days":[1,2,4,5]},
+              {"days":[1,2,4,5,6]},
+              {
+                "form": {
+                  "leadDays": 3,
+                  "maxPerDay": 6,
+                  "days": [1,2,4,5,6],
+                  "hours": {"start":"09:30","end":"18:00"},
+                  "districtsText": " Kesklinn , ,Kristiine,Nõmme ",
+                  "priceNote": "Uus hind",
+                  "bio": "",
+                  "openForNewClients": false,
+                  "offeredExtras": ["windows","deep-clean","flowers"],
+                  "extraPrices": {"windows":"25 €"},
+                  "includedExtras": ["deep-clean"],
+                  "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                }
+              },
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/availability",
+                    "body": {
+                      "leadDays": 3,
+                      "maxPerDay": 6,
+                      "days": [1,2,4,5,6],
+                      "hours": {"start":"09:30","end":"18:00"},
+                      "districts": ["Kesklinn","Kristiine","Nõmme"],
+                      "priceNote": "Uus hind",
+                      "bio": "",
+                      "openForNewClients": false,
+                      "offeredExtras": ["windows","deep-clean","flowers"],
+                      "extraPrices": {"windows":"25 €"},
+                      "includedExtras": ["deep-clean"],
+                      "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                    }
+                  }
+                ],
+                "toasts": ["Salvestatud"],
+                "error": "",
+                "availability": {
+                  "days": [1,2,4,5,6],
+                  "hours": {"start":"09:30","end":"18:00"},
+                  "leadDays": 3,
+                  "maxPerDay": 6,
+                  "districts": ["Kesklinn","Kristiine","Nõmme"],
+                  "priceNote": "Uus hind",
+                  "bio": "",
+                  "openForNewClients": false,
+                  "offeredExtras": ["windows","deep-clean","flowers"],
+                  "extraPrices": {"windows":"25 €"},
+                  "includedExtras": ["deep-clean"],
+                  "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                }
+              }
+            ],
+            "form": {
+              "leadDays": 14,
+              "maxPerDay": 4,
+              "days": [1,2,3,4,5],
+              "hours": {"start":"08:00","end":"17:00"},
+              "districtsText": "Kristiine, Kesklinn",
+              "priceNote": "1–2 tuba 45 €",
+              "bio": "",
+              "openForNewClients": false,
+              "offeredExtras": ["windows","deep-clean","flowers"],
+              "extraPrices": {"windows":"25 €"},
+              "includedExtras": ["deep-clean"],
+              "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+            }
+          }
+        },
+        {
+          "name": "Tööaeg: the server says no, then fails",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "work",
+          "steps": [
+            {"work":{"maxPerDay":12}},
+            {
+              "saveWork": true,
+              "answers": [
+                {
+                  "status": 400,
+                  "data": {"error":{"et":"Midagi on valesti","en":"Something is wrong","ru":"Ошибка","es":"Error"}}
+                }
+              ]
+            },
+            {"saveWork":true,"answers":[{"status":500,"data":{"error":"Server error"}}]}
+          ],
+          "want": {
+            "steps": [
+              {
+                "form": {
+                  "leadDays": 14,
+                  "maxPerDay": 12,
+                  "days": [1,2,3,4,5],
+                  "hours": {"start":"08:00","end":"17:00"},
+                  "districtsText": "Kristiine, Kesklinn",
+                  "priceNote": "1–2 tuba 45 €",
+                  "bio": "",
+                  "openForNewClients": false,
+                  "offeredExtras": ["windows","deep-clean","flowers"],
+                  "extraPrices": {"windows":"25 €"},
+                  "includedExtras": ["deep-clean"],
+                  "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                }
+              },
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/availability",
+                    "body": {
+                      "leadDays": 14,
+                      "maxPerDay": 12,
+                      "days": [1,2,3,4,5],
+                      "hours": {"start":"08:00","end":"17:00"},
+                      "districts": ["Kristiine","Kesklinn"],
+                      "priceNote": "1–2 tuba 45 €",
+                      "bio": "",
+                      "openForNewClients": false,
+                      "offeredExtras": ["windows","deep-clean","flowers"],
+                      "extraPrices": {"windows":"25 €"},
+                      "includedExtras": ["deep-clean"],
+                      "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                    }
+                  }
+                ],
+                "toasts": [],
+                "error": "Midagi on valesti",
+                "availability": {
+                  "days": [1,2,3,4,5],
+                  "hours": {"start":"08:00","end":"17:00"},
+                  "leadDays": 14,
+                  "maxPerDay": 4,
+                  "districts": ["Kristiine","Kesklinn"],
+                  "priceNote": "1–2 tuba 45 €",
+                  "bio": "",
+                  "openForNewClients": false,
+                  "offeredExtras": ["windows","deep-clean","flowers"],
+                  "extraPrices": {"windows":"25 €"},
+                  "includedExtras": ["deep-clean"],
+                  "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                }
+              },
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/availability",
+                    "body": {
+                      "leadDays": 14,
+                      "maxPerDay": 12,
+                      "days": [1,2,3,4,5],
+                      "hours": {"start":"08:00","end":"17:00"},
+                      "districts": ["Kristiine","Kesklinn"],
+                      "priceNote": "1–2 tuba 45 €",
+                      "bio": "",
+                      "openForNewClients": false,
+                      "offeredExtras": ["windows","deep-clean","flowers"],
+                      "extraPrices": {"windows":"25 €"},
+                      "includedExtras": ["deep-clean"],
+                      "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                    }
+                  }
+                ],
+                "toasts": [],
+                "error": "Salvestamine ei õnnestunud. Proovi uuesti.",
+                "availability": {
+                  "days": [1,2,3,4,5],
+                  "hours": {"start":"08:00","end":"17:00"},
+                  "leadDays": 14,
+                  "maxPerDay": 4,
+                  "districts": ["Kristiine","Kesklinn"],
+                  "priceNote": "1–2 tuba 45 €",
+                  "bio": "",
+                  "openForNewClients": false,
+                  "offeredExtras": ["windows","deep-clean","flowers"],
+                  "extraPrices": {"windows":"25 €"},
+                  "includedExtras": ["deep-clean"],
+                  "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                }
+              }
+            ],
+            "form": {
+              "leadDays": 14,
+              "maxPerDay": 4,
+              "days": [1,2,3,4,5],
+              "hours": {"start":"08:00","end":"17:00"},
+              "districtsText": "Kristiine, Kesklinn",
+              "priceNote": "1–2 tuba 45 €",
+              "bio": "",
+              "openForNewClients": false,
+              "offeredExtras": ["windows","deep-clean","flowers"],
+              "extraPrices": {"windows":"25 €"},
+              "includedExtras": ["deep-clean"],
+              "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+            }
+          }
+        },
+        {
+          "name": "Tööaeg: the last day stays",
+          "lang": "en",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "work",
+          "steps": [
+            {"day":1},
+            {"day":2},
+            {"day":3},
+            {"day":4},
+            {"day":5},
+            {"day":7},
+            {
+              "saveWork": true,
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "availability": {
+                      "days": [5,7],
+                      "hours": {"start":"08:00","end":"17:00"},
+                      "leadDays": 14,
+                      "maxPerDay": 4,
+                      "districts": ["Kristiine","Kesklinn"],
+                      "priceNote": "1–2 tuba 45 €",
+                      "bio": "",
+                      "openForNewClients": false,
+                      "offeredExtras": ["windows","deep-clean","flowers"],
+                      "extraPrices": {"windows":"25 €"},
+                      "includedExtras": ["deep-clean"],
+                      "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "steps": [
+              {"days":[2,3,4,5]},
+              {"days":[3,4,5]},
+              {"days":[4,5]},
+              {"days":[5]},
+              {"days":[5]},
+              {"days":[5,7]},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/availability",
+                    "body": {
+                      "leadDays": 14,
+                      "maxPerDay": 4,
+                      "days": [5,7],
+                      "hours": {"start":"08:00","end":"17:00"},
+                      "districts": ["Kristiine","Kesklinn"],
+                      "priceNote": "1–2 tuba 45 €",
+                      "bio": "",
+                      "openForNewClients": false,
+                      "offeredExtras": ["windows","deep-clean","flowers"],
+                      "extraPrices": {"windows":"25 €"},
+                      "includedExtras": ["deep-clean"],
+                      "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                    }
+                  }
+                ],
+                "toasts": ["Saved"],
+                "error": "",
+                "availability": {
+                  "days": [5,7],
+                  "hours": {"start":"08:00","end":"17:00"},
+                  "leadDays": 14,
+                  "maxPerDay": 4,
+                  "districts": ["Kristiine","Kesklinn"],
+                  "priceNote": "1–2 tuba 45 €",
+                  "bio": "",
+                  "openForNewClients": false,
+                  "offeredExtras": ["windows","deep-clean","flowers"],
+                  "extraPrices": {"windows":"25 €"},
+                  "includedExtras": ["deep-clean"],
+                  "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+                }
+              }
+            ],
+            "form": {
+              "leadDays": 14,
+              "maxPerDay": 4,
+              "days": [1,2,3,4,5],
+              "hours": {"start":"08:00","end":"17:00"},
+              "districtsText": "Kristiine, Kesklinn",
+              "priceNote": "1–2 tuba 45 €",
+              "bio": "",
+              "openForNewClients": false,
+              "offeredExtras": ["windows","deep-clean","flowers"],
+              "extraPrices": {"windows":"25 €"},
+              "includedExtras": ["deep-clean"],
+              "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+            }
+          }
+        },
+        {
+          "name": "Eemalolek in et",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "away",
+          "steps": [
+            {"away":{"from":"2026-12-14","to":"2026-12-16"}},
+            {"saveAway":true,"answers":[{"status":200,"data":{"success":true,"moved":2,"homes":1}}]},
+            {
+              "removeAway": "ap1",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {"success":true,"awayPeriods":[{"id":"ap2","from":"2027-01-05","to":"2027-01-05","note":""}]}
+                }
+              ]
+            }
+          ],
+          "want": {
+            "steps": [
+              {"form":{"from":"2026-12-14","to":"2026-12-16"}},
+              {
+                "calls": [{"url":"/api/haldus/away","body":{"from":"2026-12-14","to":"2026-12-16"}}],
+                "toasts": [],
+                "error": "",
+                "saved": true,
+                "form": {"from":"","to":""}
+              },
+              {
+                "calls": [{"url":"/api/haldus/away/remove","body":{"periodId":"ap1"}}],
+                "toasts": ["Eemalolek on eemaldatud."],
+                "saved": false
+              }
+            ],
+            "periods": [{"id":"ap1","line":"24. dets – 27. dets"},{"id":"ap2","line":"5. jaan 2027"}]
+          }
+        },
+        {
+          "name": "Eemalolek in en",
+          "lang": "en",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "away",
+          "steps": [
+            {"away":{"from":"2026-12-25","to":"2026-12-26"}},
+            {
+              "saveAway": true,
+              "answers": [
+                {
+                  "status": 400,
+                  "data": {
+                    "error": {
+                      "et": "See aeg kattub teise eemalolekuga",
+                      "en": "This time overlaps another away period",
+                      "ru": "Ошибка",
+                      "es": "Error"
+                    }
+                  }
+                }
+              ]
+            },
+            {"removeAway":"ap2","answers":[{"status":500,"data":{"error":"Server error"}}]}
+          ],
+          "want": {
+            "steps": [
+              {"form":{"from":"2026-12-25","to":"2026-12-26"}},
+              {
+                "calls": [{"url":"/api/haldus/away","body":{"from":"2026-12-25","to":"2026-12-26"}}],
+                "toasts": [],
+                "error": "This time overlaps another away period",
+                "saved": false,
+                "form": {"from":"2026-12-25","to":"2026-12-26"}
+              },
+              {
+                "calls": [{"url":"/api/haldus/away/remove","body":{"periodId":"ap2"}}],
+                "toasts": ["Saving did not work. Try again."],
+                "saved": false
+              }
+            ],
+            "periods": [{"id":"ap1","line":"24 Dec – 27 Dec"},{"id":"ap2","line":"5 Jan 2027"}]
+          }
+        },
+        {
+          "name": "Eemalolek in ru",
+          "lang": "ru",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "away",
+          "steps": [
+            {"away":{"from":"2027-02-01","to":"2027-02-03"}},
+            {"saveAway":true,"answers":[{"status":200,"data":{"success":true,"moved":0,"homes":0}}]}
+          ],
+          "want": {
+            "steps": [
+              {"form":{"from":"2027-02-01","to":"2027-02-03"}},
+              {
+                "calls": [{"url":"/api/haldus/away","body":{"from":"2027-02-01","to":"2027-02-03"}}],
+                "toasts": [],
+                "error": "",
+                "saved": true,
+                "form": {"from":"","to":""}
+              }
+            ],
+            "periods": [{"id":"ap1","line":"24 дек. – 27 дек."},{"id":"ap2","line":"5 янв. 2027 г."}]
+          }
+        },
+        {
+          "name": "Eemalolek in es",
+          "lang": "es",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "away",
+          "steps": [
+            {"away":{"from":"2027-02-01","to":"2027-02-03"}},
+            {"saveAway":true,"answers":[{"status":200,"data":{"success":true,"moved":0,"homes":0}}]}
+          ],
+          "want": {
+            "steps": [
+              {"form":{"from":"2027-02-01","to":"2027-02-03"}},
+              {
+                "calls": [{"url":"/api/haldus/away","body":{"from":"2027-02-01","to":"2027-02-03"}}],
+                "toasts": [],
+                "error": "",
+                "saved": true,
+                "form": {"from":"","to":""}
+              }
+            ],
+            "periods": [{"id":"ap1","line":"24 dic – 27 dic"},{"id":"ap2","line":"5 ene 2027"}]
+          }
+        },
+        {
+          "name": "Minu andmed: a trade on, fields, saved",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "profile",
+          "steps": [
+            {"service":"cleaning"},
+            {"service":"garden"},
+            {"profile":{"name":"Mari M","phone":"+372 5000 0000","notifyEmail":"teated@example.test"}},
+            {"saveProfile":true,"answers":[{"status":200,"data":{"success":true}}]}
+          ],
+          "want": {
+            "steps": [
+              {"services":["cleaning"]},
+              {"services":["cleaning","garden"]},
+              {
+                "form": {
+                  "name": "Mari M",
+                  "businessName": "Mari Kodu OÜ",
+                  "phone": "+372 5000 0000",
+                  "city": "Tallinn",
+                  "notifyEmail": "teated@example.test",
+                  "services": ["cleaning","garden"]
+                }
+              },
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/profile",
+                    "body": {
+                      "name": "Mari M",
+                      "businessName": "Mari Kodu OÜ",
+                      "phone": "+372 5000 0000",
+                      "city": "Tallinn",
+                      "notifyEmail": "teated@example.test",
+                      "services": ["cleaning","garden"]
+                    }
+                  }
+                ],
+                "toasts": ["Salvestatud"],
+                "error": ""
+              }
+            ],
+            "form": {
+              "name": "Mari Maasikas",
+              "businessName": "Mari Kodu OÜ",
+              "phone": "+372 5555 0000",
+              "city": "Tallinn",
+              "notifyEmail": "mari@example.test",
+              "services": ["cleaning"]
+            }
+          }
+        },
+        {
+          "name": "Minu andmed: no name, then a server error",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "profile",
+          "steps": [
+            {"profile":{"name":""}},
+            {
+              "saveProfile": true,
+              "answers": [
+                {
+                  "status": 400,
+                  "data": {"error":{"et":"Nimi on kohustuslik","en":"Name is required","ru":"Ошибка","es":"Error"}}
+                }
+              ]
+            },
+            {"saveProfile":true,"answers":[{"status":500,"data":{"error":"Server error"}}]}
+          ],
+          "want": {
+            "steps": [
+              {
+                "form": {
+                  "name": "",
+                  "businessName": "Mari Kodu OÜ",
+                  "phone": "+372 5555 0000",
+                  "city": "Tallinn",
+                  "notifyEmail": "mari@example.test",
+                  "services": ["cleaning"]
+                }
+              },
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/profile",
+                    "body": {
+                      "name": "",
+                      "businessName": "Mari Kodu OÜ",
+                      "phone": "+372 5555 0000",
+                      "city": "Tallinn",
+                      "notifyEmail": "mari@example.test",
+                      "services": ["cleaning"]
+                    }
+                  }
+                ],
+                "toasts": [],
+                "error": "Nimi on kohustuslik"
+              },
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/profile",
+                    "body": {
+                      "name": "",
+                      "businessName": "Mari Kodu OÜ",
+                      "phone": "+372 5555 0000",
+                      "city": "Tallinn",
+                      "notifyEmail": "mari@example.test",
+                      "services": ["cleaning"]
+                    }
+                  }
+                ],
+                "toasts": [],
+                "error": "Salvestamine ei õnnestunud. Proovi uuesti."
+              }
+            ],
+            "form": {
+              "name": "Mari Maasikas",
+              "businessName": "Mari Kodu OÜ",
+              "phone": "+372 5555 0000",
+              "city": "Tallinn",
+              "notifyEmail": "mari@example.test",
+              "services": ["cleaning"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rein, a handyman",
+      "me": {
+        "provider": {
+          "id": "p2",
+          "name": "Rein Rebane",
+          "businessName": "",
+          "email": "rein@example.test",
+          "phone": "",
+          "city": "",
+          "notifyEmail": "rein@example.test",
+          "services": ["handyman","garden"],
+          "timeZone": "Europe/Tallinn",
+          "country": "EE",
+          "availability": {
+            "days": [1,2,3,4,5],
+            "hours": {"start":"08:00","end":"17:00"},
+            "leadDays": 14,
+            "maxPerDay": 4,
+            "districts": [],
+            "priceNote": "",
+            "bio": "",
+            "openForNewClients": false,
+            "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+            "extraPrices": {},
+            "includedExtras": [],
+            "ownServices": []
+          },
+          "awayPeriods": []
+        },
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "maintenanceCatalogue": [],
+        "range": {"from":"2026-10-01","to":"2027-03-20"}
+      },
+      "cases": [
+        {
+          "name": "Konto of a handyman",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "want": {
+            "name": "Rein Rebane",
+            "meta": "",
+            "work": "08:00–17:00",
+            "away": "",
+            "days": [
+              {"n":1,"label":"E","long":"esmaspäev"},
+              {"n":2,"label":"T","long":"teisipäev"},
+              {"n":3,"label":"K","long":"kolmapäev"},
+              {"n":4,"label":"N","long":"neljapäev"},
+              {"n":5,"label":"R","long":"reede"},
+              {"n":6,"label":"L","long":"laupäev"},
+              {"n":7,"label":"P","long":"pühapäev"}
+            ],
+            "forms": []
+          },
+          "steps": []
+        },
+        {
+          "name": "Konto of a handyman in Russian",
+          "lang": "ru",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "want": {
+            "name": "Rein Rebane",
+            "meta": "",
+            "work": "08:00–17:00",
+            "away": "",
+            "days": [
+              {"n":1,"label":"Пн","long":"понедельник"},
+              {"n":2,"label":"Вт","long":"вторник"},
+              {"n":3,"label":"Ср","long":"среда"},
+              {"n":4,"label":"Чт","long":"четверг"},
+              {"n":5,"label":"Пт","long":"пятница"},
+              {"n":6,"label":"Сб","long":"суббота"},
+              {"n":7,"label":"Вс","long":"воскресенье"}
+            ],
+            "forms": []
+          },
+          "steps": []
+        },
+        {
+          "name": "Minu andmed: trades off and on",
+          "lang": "en",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "profile",
+          "steps": [
+            {"service":"handyman"},
+            {"service":"garden"},
+            {"service":"pets"},
+            {"service":"garden"},
+            {"saveProfile":true,"answers":[{"status":200,"data":{"success":true}}]}
+          ],
+          "want": {
+            "steps": [
+              {"services":["garden"]},
+              {"services":["garden"]},
+              {"services":["garden","pets"]},
+              {"services":["pets"]},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/profile",
+                    "body": {
+                      "name": "Rein Rebane",
+                      "businessName": "",
+                      "phone": "",
+                      "city": "",
+                      "notifyEmail": "rein@example.test",
+                      "services": ["pets"]
+                    }
+                  }
+                ],
+                "toasts": ["Saved"],
+                "error": ""
+              }
+            ],
+            "form": {
+              "name": "Rein Rebane",
+              "businessName": "",
+              "phone": "",
+              "city": "",
+              "notifyEmail": "rein@example.test",
+              "services": ["handyman","garden"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Liis, a new cleaner",
+      "me": {
+        "provider": {
+          "id": "p4",
+          "name": "Liis Lepp",
+          "businessName": "",
+          "email": "liis@example.test",
+          "phone": "",
+          "city": "",
+          "notifyEmail": "liis@example.test",
+          "services": ["cleaning","flowers"],
+          "timeZone": "Europe/Tallinn",
+          "country": "EE",
+          "availability": {
+            "days": [1,2,3,4,5],
+            "hours": {"start":"08:00","end":"17:00"},
+            "leadDays": 14,
+            "maxPerDay": 4,
+            "districts": [],
+            "priceNote": "",
+            "bio": "",
+            "openForNewClients": false,
+            "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+            "extraPrices": {},
+            "includedExtras": [],
+            "ownServices": []
+          },
+          "awayPeriods": [
+            {"id":"m0","from":"2026-12-14","to":"2026-12-14","note":""},
+            {"id":"m1","from":"2027-01-14","to":"2027-01-14","note":""},
+            {"id":"m2","from":"2027-02-14","to":"2027-02-14","note":""},
+            {"id":"m3","from":"2027-03-14","to":"2027-03-14","note":""},
+            {"id":"m4","from":"2027-04-14","to":"2027-04-14","note":""},
+            {"id":"m5","from":"2027-05-14","to":"2027-05-14","note":""},
+            {"id":"m6","from":"2027-06-14","to":"2027-06-14","note":""},
+            {"id":"m7","from":"2027-07-14","to":"2027-07-14","note":""},
+            {"id":"m8","from":"2027-08-14","to":"2027-08-14","note":""},
+            {"id":"m9","from":"2027-09-14","to":"2027-09-14","note":""},
+            {"id":"m10","from":"2027-10-14","to":"2027-10-14","note":""},
+            {"id":"m11","from":"2027-11-14","to":"2027-11-14","note":""}
+          ]
+        },
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "maintenanceCatalogue": [],
+        "range": {"from":"2026-10-01","to":"2027-03-20"}
+      },
+      "cases": [
+        {
+          "name": "Konto with every month in et",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "want": {
+            "name": "Liis Lepp",
+            "meta": "Koristus",
+            "work": "08:00–17:00",
+            "away": "14. dets, 14. jaan 2027, 14. veebr 2027, 14. märts 2027, 14. apr 2027, 14. mai 2027, 14. juuni 2027, 14. juuli 2027, 14. aug 2027, 14. sept 2027, 14. okt 2027, 14. nov 2027",
+            "days": [
+              {"n":1,"label":"E","long":"esmaspäev"},
+              {"n":2,"label":"T","long":"teisipäev"},
+              {"n":3,"label":"K","long":"kolmapäev"},
+              {"n":4,"label":"N","long":"neljapäev"},
+              {"n":5,"label":"R","long":"reede"},
+              {"n":6,"label":"L","long":"laupäev"},
+              {"n":7,"label":"P","long":"pühapäev"}
+            ],
+            "forms": []
+          },
+          "steps": []
+        },
+        {
+          "name": "Konto with every month in en",
+          "lang": "en",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "want": {
+            "name": "Liis Lepp",
+            "meta": "Cleaning",
+            "work": "08:00–17:00",
+            "away": "14 Dec, 14 Jan 2027, 14 Feb 2027, 14 Mar 2027, 14 Apr 2027, 14 May 2027, 14 Jun 2027, 14 Jul 2027, 14 Aug 2027, 14 Sept 2027, 14 Oct 2027, 14 Nov 2027",
+            "days": [
+              {"n":1,"label":"M","long":"Monday"},
+              {"n":2,"label":"T","long":"Tuesday"},
+              {"n":3,"label":"W","long":"Wednesday"},
+              {"n":4,"label":"T","long":"Thursday"},
+              {"n":5,"label":"F","long":"Friday"},
+              {"n":6,"label":"S","long":"Saturday"},
+              {"n":7,"label":"S","long":"Sunday"}
+            ],
+            "forms": []
+          },
+          "steps": []
+        },
+        {
+          "name": "Konto with every month in ru",
+          "lang": "ru",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "want": {
+            "name": "Liis Lepp",
+            "meta": "Уборка",
+            "work": "08:00–17:00",
+            "away": "14 дек., 14 янв. 2027 г., 14 февр. 2027 г., 14 мар. 2027 г., 14 апр. 2027 г., 14 мая 2027 г., 14 июн. 2027 г., 14 июл. 2027 г., 14 авг. 2027 г., 14 сент. 2027 г., 14 окт. 2027 г., 14 нояб. 2027 г.",
+            "days": [
+              {"n":1,"label":"Пн","long":"понедельник"},
+              {"n":2,"label":"Вт","long":"вторник"},
+              {"n":3,"label":"Ср","long":"среда"},
+              {"n":4,"label":"Чт","long":"четверг"},
+              {"n":5,"label":"Пт","long":"пятница"},
+              {"n":6,"label":"Сб","long":"суббота"},
+              {"n":7,"label":"Вс","long":"воскресенье"}
+            ],
+            "forms": []
+          },
+          "steps": []
+        },
+        {
+          "name": "Konto with every month in es",
+          "lang": "es",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "want": {
+            "name": "Liis Lepp",
+            "meta": "Limpieza",
+            "work": "08:00–17:00",
+            "away": "14 dic, 14 ene 2027, 14 feb 2027, 14 mar 2027, 14 abr 2027, 14 may 2027, 14 jun 2027, 14 jul 2027, 14 ago 2027, 14 sept 2027, 14 oct 2027, 14 nov 2027",
+            "days": [
+              {"n":1,"label":"L","long":"lunes"},
+              {"n":2,"label":"M","long":"martes"},
+              {"n":3,"label":"X","long":"miércoles"},
+              {"n":4,"label":"J","long":"jueves"},
+              {"n":5,"label":"V","long":"viernes"},
+              {"n":6,"label":"S","long":"sábado"},
+              {"n":7,"label":"D","long":"domingo"}
+            ],
+            "forms": []
+          },
+          "steps": []
+        },
+        {
+          "name": "Minu andmed: flowers stay out, the last trade stays",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "profile",
+          "steps": [{"service":"cleaning"},{"saveProfile":true,"answers":[{"status":200,"data":{"success":true}}]}],
+          "want": {
+            "steps": [
+              {"services":["cleaning"]},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/profile",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "businessName": "",
+                      "phone": "",
+                      "city": "",
+                      "notifyEmail": "liis@example.test",
+                      "services": ["cleaning"]
+                    }
+                  }
+                ],
+                "toasts": ["Salvestatud"],
+                "error": ""
+              }
+            ],
+            "form": {
+              "name": "Liis Lepp",
+              "businessName": "",
+              "phone": "",
+              "city": "",
+              "notifyEmail": "liis@example.test",
+              "services": ["cleaning"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Pille, flowers only",
+      "me": {
+        "provider": {
+          "id": "p5",
+          "name": "Pille Põld",
+          "businessName": "",
+          "email": "pille@example.test",
+          "phone": "",
+          "city": "",
+          "notifyEmail": "pille@example.test",
+          "services": ["flowers"],
+          "timeZone": "Europe/Tallinn",
+          "country": "EE",
+          "availability": {
+            "days": [1,2,3,4,5],
+            "hours": {"start":"08:00","end":"17:00"},
+            "leadDays": 14,
+            "maxPerDay": 4,
+            "districts": [],
+            "priceNote": "",
+            "bio": "",
+            "openForNewClients": false,
+            "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+            "extraPrices": {},
+            "includedExtras": [],
+            "ownServices": []
+          },
+          "awayPeriods": []
+        },
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "maintenanceCatalogue": [],
+        "range": {"from":"2026-10-01","to":"2027-03-20"}
+      },
+      "cases": [
+        {
+          "name": "Konto of flowers only",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "konto",
+          "want": {
+            "name": "Pille Põld",
+            "meta": "",
+            "work": "08:00–17:00",
+            "away": "",
+            "days": [
+              {"n":1,"label":"E","long":"esmaspäev"},
+              {"n":2,"label":"T","long":"teisipäev"},
+              {"n":3,"label":"K","long":"kolmapäev"},
+              {"n":4,"label":"N","long":"neljapäev"},
+              {"n":5,"label":"R","long":"reede"},
+              {"n":6,"label":"L","long":"laupäev"},
+              {"n":7,"label":"P","long":"pühapäev"}
+            ],
+            "forms": []
+          },
+          "steps": []
+        },
+        {
+          "name": "Minu andmed: no chip of hers gives Koristus",
+          "lang": "et",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "profile",
+          "steps": [{"service":"pets"},{"saveProfile":true,"answers":[{"status":200,"data":{"success":true}}]}],
+          "want": {
+            "steps": [
+              {"services":["cleaning","pets"]},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/profile",
+                    "body": {
+                      "name": "Pille Põld",
+                      "businessName": "",
+                      "phone": "",
+                      "city": "",
+                      "notifyEmail": "pille@example.test",
+                      "services": ["cleaning","pets"]
+                    }
+                  }
+                ],
+                "toasts": ["Salvestatud"],
+                "error": ""
+              }
+            ],
+            "form": {
+              "name": "Pille Põld",
+              "businessName": "",
+              "phone": "",
+              "city": "",
+              "notifyEmail": "pille@example.test",
+              "services": ["cleaning"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ana, a cleaner in Madrid",
+      "me": {
+        "provider": {
+          "id": "p3",
+          "name": "Ana García",
+          "businessName": "",
+          "email": "ana@example.test",
+          "phone": "+34 600 000 000",
+          "city": "Madrid",
+          "notifyEmail": "avisos@example.test",
+          "services": ["cleaning"],
+          "timeZone": "Europe/Madrid",
+          "country": "ES",
+          "availability": {
+            "days": [1,2,3,4,5],
+            "hours": {"start":"09:00","end":"15:30"},
+            "leadDays": 14,
+            "maxPerDay": 4,
+            "districts": ["Chamberí"],
+            "priceNote": "",
+            "bio": "",
+            "openForNewClients": false,
+            "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+            "extraPrices": {},
+            "includedExtras": [],
+            "ownServices": []
+          },
+          "awayPeriods": [
+            {"id":"x1","from":"2027-01-02","to":"2027-01-04","note":""},
+            {"id":"x2","from":"2027-12-30","to":"2028-01-02","note":""}
+          ]
+        },
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "maintenanceCatalogue": [],
+        "range": {"from":"2026-10-01","to":"2027-03-20"}
+      },
+      "cases": [
+        {
+          "name": "Konto on New Year's night in Madrid",
+          "lang": "es",
+          "now": "2026-12-31T23:30:00.000Z",
+          "view": "konto",
+          "want": {
+            "name": "Ana García",
+            "meta": "Limpieza · Chamberí",
+            "work": "09:00–15:30",
+            "away": "2 ene–4 ene, 30 dic–2 ene 2028",
+            "days": [
+              {"n":1,"label":"L","long":"lunes"},
+              {"n":2,"label":"M","long":"martes"},
+              {"n":3,"label":"X","long":"miércoles"},
+              {"n":4,"label":"J","long":"jueves"},
+              {"n":5,"label":"V","long":"viernes"},
+              {"n":6,"label":"S","long":"sábado"},
+              {"n":7,"label":"D","long":"domingo"}
+            ],
+            "forms": []
+          },
+          "steps": []
+        },
+        {
+          "name": "Eemalolek in Madrid",
+          "lang": "es",
+          "now": "2026-12-31T23:30:00.000Z",
+          "view": "away",
+          "steps": [
+            {"away":{"from":"2027-03-01","to":"2027-03-01"}},
+            {"saveAway":true,"answers":[{"status":200,"data":{"success":true,"moved":1,"homes":1}}]}
+          ],
+          "want": {
+            "steps": [
+              {"form":{"from":"2027-03-01","to":"2027-03-01"}},
+              {
+                "calls": [{"url":"/api/haldus/away","body":{"from":"2027-03-01","to":"2027-03-01"}}],
+                "toasts": [],
+                "error": "",
+                "saved": true,
+                "form": {"from":"","to":""}
+              }
+            ],
+            "periods": [{"id":"x1","line":"2 ene – 4 ene"},{"id":"x2","line":"30 dic – 2 ene 2028"}]
+          }
+        },
+        {
+          "name": "Tööaeg in Madrid",
+          "lang": "es",
+          "now": "2026-12-10T10:00:00.000Z",
+          "view": "work",
+          "steps": [
+            {"work":{"end":"16:00"}},
+            {
+              "saveWork": true,
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "availability": {
+                      "days": [1,2,3,4,5],
+                      "hours": {"start":"09:00","end":"16:00"},
+                      "leadDays": 14,
+                      "maxPerDay": 4,
+                      "districts": ["Chamberí"],
+                      "priceNote": "",
+                      "bio": "",
+                      "openForNewClients": false,
+                      "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                      "extraPrices": {},
+                      "includedExtras": [],
+                      "ownServices": []
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "steps": [
+              {
+                "form": {
+                  "leadDays": 14,
+                  "maxPerDay": 4,
+                  "days": [1,2,3,4,5],
+                  "hours": {"start":"09:00","end":"16:00"},
+                  "districtsText": "Chamberí",
+                  "priceNote": "",
+                  "bio": "",
+                  "openForNewClients": false,
+                  "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                  "extraPrices": {},
+                  "includedExtras": [],
+                  "ownServices": []
+                }
+              },
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/availability",
+                    "body": {
+                      "leadDays": 14,
+                      "maxPerDay": 4,
+                      "days": [1,2,3,4,5],
+                      "hours": {"start":"09:00","end":"16:00"},
+                      "districts": ["Chamberí"],
+                      "priceNote": "",
+                      "bio": "",
+                      "openForNewClients": false,
+                      "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                      "extraPrices": {},
+                      "includedExtras": [],
+                      "ownServices": []
+                    }
+                  }
+                ],
+                "toasts": ["Guardado"],
+                "error": "",
+                "availability": {
+                  "days": [1,2,3,4,5],
+                  "hours": {"start":"09:00","end":"16:00"},
+                  "leadDays": 14,
+                  "maxPerDay": 4,
+                  "districts": ["Chamberí"],
+                  "priceNote": "",
+                  "bio": "",
+                  "openForNewClients": false,
+                  "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                  "extraPrices": {},
+                  "includedExtras": [],
+                  "ownServices": []
+                }
+              }
+            ],
+            "form": {
+              "leadDays": 14,
+              "maxPerDay": 4,
+              "days": [1,2,3,4,5],
+              "hours": {"start":"09:00","end":"15:30"},
+              "districtsText": "Chamberí",
+              "priceNote": "",
+              "bio": "",
+              "openForNewClients": false,
+              "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+              "extraPrices": {},
+              "includedExtras": [],
+              "ownServices": []
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

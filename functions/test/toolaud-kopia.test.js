@@ -645,6 +645,104 @@ async function partView(desk, kase, setNow) {
   return JSON.parse(JSON.stringify(want));
 }
 
+const ACCOUNT_METHODS = ['availFormFrom', 'toggleWorkDay', 'allWeekdayChoices', 'availFormOpen', 'resetAvailDraft', 'saveAvailability',
+  'saveProviderAway', 'removeProviderAway', 'saveProfile', 'toggleProfileService', 'fmtDateShort', 'openAccount', 'okJson', 'caughtText'];
+
+const ACCOUNT_AWAY = html.match(/x-for="ap in \(provider\?\.awayPeriods \|\| \[\]\)"[\s\S]*?<span><span x-text="([^"]*)"><\/span><span x-show="([^"]*)" x-text="([^"]*)"><\/span><\/span>/);
+assert.ok(ACCOUNT_AWAY, 'a period\'s row on Puhkus või eemalolek is not found in haldus.html');
+
+const ACCOUNT_EXPR = {
+  meta: pageExpr(/<p class="p-row-meta" x-text="([^"]*)" x-show="isCleaningProvider"><\/p>/, 'Konto card\'s second line'),
+  work: pageExpr(/id="acc-row-work"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'Tööaeg row\'s side'),
+  away: pageExpr(/id="acc-row-away"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'Eemalolek row\'s side'),
+  awayLine: `__text(${ACCOUNT_AWAY[1]}) + ((${ACCOUNT_AWAY[2]}) ? __text(${ACCOUNT_AWAY[3]}) : '')`,
+  // loadData fills Minu andmed from the answer `d`; the page's own literal
+  profile: pageExpr(/this\.profileForm = (\{[\s\S]*?\n {20}\});/, 'loadData\'s profileForm'),
+};
+const EDITABLE_SERVICES = vm.runInNewContext('(' + pageExpr(/editableServices: (\[[\s\S]*?\]),\n/, 'editableServices') + ')');
+
+/** Konto as loadData leaves it, with Tööaeg, Eemalolek or Minu andmed open. Its api answers from the step's answers. */
+function accountDesk(me, lang) {
+  const d = deskFor(me, lang);
+  for (const name of ACCOUNT_METHODS) {
+    const m = deskMethod(name);
+    if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
+  }
+  Object.assign(d, {
+    activeTab: 'account', accountOpen: '', pricingStep: false, availSaving: false, availError: '', profileSaving: false, profileError: '',
+    providerAway: { from: '', to: '', busy: false, removing: '', error: '', saved: false }, editableServices: EDITABLE_SERVICES,
+    $nextTick() {}, calls: [], answers: [], logout() { this.calls.push({ logout: true }); },
+    async loadData() { this.calls.push({ reload: true }); },
+    async api(url, opts) {
+      this.calls.push({ url, body: JSON.parse(opts.body) });
+      const a = this.answers.shift();
+      assert.ok(a, `an answer for ${url}`);
+      return { status: a.status, ok: a.status >= 200 && a.status < 300, json: async () => a.data };
+    },
+  });
+  globalThis.document = { getElementById: () => null };
+  d.availForm = d.availFormFrom(me.provider.availability);
+  d.profileForm = new Function('d', `return (${ACCOUNT_EXPR.profile});`).call(d, me);
+  return d;
+}
+
+/** Konto at a moment in a language: its card and rows, or a screen with what it opens with and every step's answer */
+async function accountView(desk, kase, setNow) {
+  setNow(at(kase.now));
+  // A save changes the desk it was made on: every case starts from the desk as given
+  const d = accountDesk(JSON.parse(JSON.stringify(desk.me)), kase.lang);
+  if (kase.view === 'konto') {
+    return JSON.parse(JSON.stringify({
+      name: d.provider.name, meta: d.isCleaningProvider ? run(d, ACCOUNT_EXPR.meta) : '', work: run(d, ACCOUNT_EXPR.work), away: run(d, ACCOUNT_EXPR.away),
+      days: d.allWeekdayChoices, forms: (kase.saved || []).map((saved) => d.availFormFrom(saved)),
+    }));
+  }
+  d.openAccount(kase.view);
+  // Copies: the page's toggles change its lists in place, and a step's want is the form at that step
+  const copy = (x) => JSON.parse(JSON.stringify(x));
+  const work = () => copy(d.availForm);
+  const want = { steps: [] };
+  if (kase.view === 'work') want.form = work();
+  if (kase.view === 'away') want.periods = (d.provider.awayPeriods || []).map((ap) => ({ id: ap.id, line: run(d, ACCOUNT_EXPR.awayLine, { ap }) }));
+  if (kase.view === 'profile') want.form = copy(d.profileForm);
+  // A save: the requests it sends with the step's answers, its toasts, error line and status line, and the form after
+  const press = async (step, go, after) => {
+    d.calls = []; d.toasts = []; d.answers = JSON.parse(JSON.stringify(step.answers));
+    await go();
+    want.steps.push(copy({ calls: d.calls.filter((c) => c.url).map((c) => ({ url: c.url, body: c.body })), toasts: d.toasts, ...after() }));
+  };
+  for (const step of kase.steps) {
+    if (step.day) {
+      d.toggleWorkDay(step.day);
+      want.steps.push({ days: [...d.availForm.days] });
+    } else if (step.work) {
+      const { start, end, ...rest } = step.work;
+      Object.assign(d.availForm, rest);
+      if (start) d.availForm.hours.start = start;
+      if (end) d.availForm.hours.end = end;
+      want.steps.push({ form: work() });
+    } else if (step.saveWork) {
+      await press(step, () => d.saveAvailability(), () => ({ error: d.availError, availability: copy(d.provider.availability) }));
+    } else if (step.away) {
+      Object.assign(d.providerAway, step.away);
+      want.steps.push({ form: { from: d.providerAway.from, to: d.providerAway.to } });
+    } else if (step.saveAway) {
+      await press(step, () => d.saveProviderAway(), () => ({ error: d.providerAway.error, saved: d.providerAway.saved, form: { from: d.providerAway.from, to: d.providerAway.to } }));
+    } else if (step.removeAway) {
+      await press(step, () => d.removeProviderAway(d.provider.awayPeriods.find((ap) => ap.id === step.removeAway)), () => ({ saved: d.providerAway.saved }));
+    } else if (step.service) {
+      d.toggleProfileService(step.service);
+      want.steps.push({ services: [...d.profileForm.services] });
+    } else if (step.profile) {
+      Object.assign(d.profileForm, step.profile);
+      want.steps.push({ form: copy(d.profileForm) });
+    } else if (step.saveProfile) {
+      await press(step, () => d.saveProfile(), () => ({ error: d.profileError }));
+    }
+  }
+  return JSON.parse(JSON.stringify(want));
+}
+
 // ---- The tests ----
 
 const FIXTURE = JSON.parse(read('functions/test/fixtures/desk-today.json'));
@@ -654,6 +752,7 @@ const CALENDAR = JSON.parse(read('functions/test/fixtures/desk-calendar.json'));
 const HOMES = JSON.parse(read('functions/test/fixtures/desk-homes.json'));
 const ADDS = JSON.parse(read('functions/test/fixtures/desk-addclient.json'));
 const PARTS = JSON.parse(read('functions/test/fixtures/desk-homeparts.json'));
+const ACCOUNT = JSON.parse(read('functions/test/fixtures/desk-account.json'));
 
 test('the app\'s copies of the desk\'s Tööd logic answer as haldus.html does', async (t) => {
   await loadPage();
@@ -781,5 +880,27 @@ test('the app\'s copies of the home\'s form logic answer as haldus.html does', a
   for (const view of ['rhythm', 'away']) for (const { code } of LANGUAGES) assert.ok(cases.some((c) => c.view === view && c.lang === code), `${view} in ${code}`);
   for (const desk of PARTS.desks) {
     for (const kase of desk.cases) assert.deepEqual(await partView(desk, kase, setNow), kase.want, `${desk.name}, ${kase.name}`);
+  }
+});
+
+test('the app\'s copies of the desk\'s Konto logic answer as haldus.html does', async (t) => {
+  await loadPage();
+  Object.assign(globalThis, { MONTHS: PAGE.MONTHS, WEEKDAYS: PAGE.WEEKDAYS });
+  t.mock.timers.enable({ apis: ['Date'], now: 0 });
+  const setNow = (ms) => t.mock.timers.setTime(ms);
+  // Every list has a floor: an emptied list would pass on both sides
+  const cases = ACCOUNT.desks.flatMap((d) => d.cases);
+  assert.ok(ACCOUNT.desks.length >= 2 && cases.length >= 14);
+  for (const { code } of LANGUAGES) for (const view of ['konto', 'away']) assert.ok(cases.some((c) => c.view === view && c.lang === code), `${view} in ${code}`);
+  // A cleaner with no districts yet, every month's short name in every language, and Minu andmed with no chip of hers
+  const kontos = cases.filter((c) => c.view === 'konto');
+  assert.ok(kontos.some((c) => c.want.meta && !c.want.meta.includes('·')), 'Konto of a cleaner with no districts');
+  for (const { code } of LANGUAGES) assert.ok(kontos.some((c) => c.lang === code && c.want.away.split(', ').length >= 12), `every month in ${code}`);
+  assert.ok(ACCOUNT.desks.some((d) => (d.me.provider.services || []).every((x) => x === 'flowers') && d.cases.some((c) => c.view === 'profile')));
+  for (const [view, save] of [['work', 'saveWork'], ['away', 'saveAway'], ['profile', 'saveProfile']]) {
+    assert.ok(cases.filter((c) => c.view === view).flatMap((c) => c.steps).filter((s) => s[save]).length >= 3, `three saves on ${view}`);
+  }
+  for (const desk of ACCOUNT.desks) {
+    for (const kase of desk.cases) assert.deepEqual(await accountView(desk, kase, setNow), kase.want, `${desk.name}, ${kase.name}`);
   }
 });
