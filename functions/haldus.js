@@ -15,6 +15,7 @@ const core = require('./lib/haldus-core');
 const keeled = require('./lib/keeled');
 const ui = require('./lib/email-ui');
 const push = require('./push');
+const { createSlack } = require('./lib/slack');
 
 module.exports = function createHaldus(deps) {
   const {
@@ -128,6 +129,9 @@ module.exports = function createHaldus(deps) {
     return contact || String(provider.name || '').trim();
   }
 
+  // Alerts and the morning counts (docs/plaanid/2026-12-10-kasvu-vundament.md, lõik 2); without a token it sends nothing
+  const slack = createSlack({ db });
+
   // Route table helper: `${METHOD} ${path-after-/api}`
   function router(handlers, { rateLimitName, rateLimitMax = 60 } = {}) {
     return functions
@@ -155,6 +159,8 @@ module.exports = function createHaldus(deps) {
             await handler(req, res);
           } catch (error) {
             console.error(`haldus ${req.method} ${path} failed:`, error);
+            // The handler key, not the path, so a visit id stays out of Slack
+            await slack.serverError(visitId != null ? 'POST /api/haldus/visits/:id/done' : `${req.method} ${path}`, error);
             if (!res.headersSent) res.status(500).json({ error: 'Server error' });
           }
         });
@@ -1234,7 +1240,7 @@ module.exports = function createHaldus(deps) {
         await sendEmail({ to: providerReplyTo(provider), subject: mail.subject, html: mail.html });
         await deliverMailPush(provider, mail);
         for (const it of items) { await it.ref.update({ flowerReminderSentAt: FieldValue.serverTimestamp() }); reminded += 1; }
-      } catch (e) { console.error('sendFlowerOrders: cleaner reminder failed', provider.id, e); }
+      } catch (e) { console.error('sendFlowerOrders: cleaner reminder failed', provider.id, e); await slack.itemFailed('sendFlowerOrders', e); }
     }
 
     console.log(`sendFlowerOrders: ${reminded} cleaner reminders`);
@@ -1453,6 +1459,7 @@ module.exports = function createHaldus(deps) {
         sent += 1;
       } catch (e) {
         console.error('sendVisitReminders: failed for', doc.id, e);
+        await slack.itemFailed('sendVisitReminders', e);
       }
     }
     console.log(`sendVisitReminders: ${sent} sent of ${snap.docs.length}, ${left} left for the next hour`);
@@ -3749,6 +3756,7 @@ module.exports = function createHaldus(deps) {
         });
       } catch (e) {
         console.error('login verify failed', sha256(email));
+        await slack.serverError('login verify', e);
         return res.status(500).json({ error: { et: 'Sisenemine ei õnnestunud. Proovi uuesti.', en: 'Sign-in failed. Try again.', ru: 'Вход не удался. Попробуйте снова.' } });
       }
       if (!audience) return res.status(401).json(fail);
@@ -3875,6 +3883,7 @@ module.exports = function createHaldus(deps) {
         res.status(200).json({ deleted: true });
       } catch (e) {
         console.error('account delete failed', acc.kind, sha256(acc.email), e && e.message);
+        await slack.serverError('account delete', e);
         res.status(500).json({ error: { et: 'Kustutamine jäi pooleli. Küsi uus kood ja proovi uuesti või kirjuta tere@sukoda.ee.', en: 'Deleting did not finish. Ask for a new code and try again, or write to tere@sukoda.ee.', ru: 'Удаление не завершилось. Запросите новый код и попробуйте снова или напишите на tere@sukoda.ee.' } });
       }
     },
@@ -5300,7 +5309,7 @@ module.exports = function createHaldus(deps) {
           await notifyOrder(order, maintenanceReminderEmail({ order, items: forHome, lang: langOf(order) }));
           forHome.forEach((it) => marked.add(it.id));
           sent++;
-        } catch (e) { console.error('sendMaintenanceReminders failed for', doc.id, e); }
+        } catch (e) { console.error('sendMaintenanceReminders failed for', doc.id, e); await slack.itemFailed('sendMaintenanceReminders', e); }
       } else if (forHome.length) {
         forHome.forEach((it) => marked.add(it.id)); // reminders off: skip silently, do not re-check every week
       }
@@ -5326,7 +5335,7 @@ module.exports = function createHaldus(deps) {
           const items = Array.isArray(fresh.maintenance) ? fresh.maintenance : [];
           await ref.update({ maintenance: items.map((it) => (ids.has(it.id) ? { ...it, remindedFor: it.nextDueAt } : it)) });
         }
-      } catch (e) { console.error('sendMaintenanceReminders provider mail failed', providerId, e); }
+      } catch (e) { console.error('sendMaintenanceReminders provider mail failed', providerId, e); await slack.itemFailed('sendMaintenanceReminders', e); }
     }
     console.log(`sendMaintenanceReminders: ${sent} households, ${providers} providers`);
     return { sent, providers };
@@ -5849,6 +5858,7 @@ module.exports = function createHaldus(deps) {
         });
       } catch (e) {
         console.error('handover mail failed', orderId, e);
+        await slack.serverError('handover mail', e);
         return res.status(502).json({ error: 'mail' });
       }
       // An unused invite of the old owner must not tie a person into the new owner's home: gone before the home changes hands
@@ -6085,6 +6095,7 @@ module.exports = function createHaldus(deps) {
           return res.status(200).json({ success: true, checkoutUrl: session.url });
         } catch (err) {
           console.error('home checkout failed', err && err.message);
+          await slack.serverError('home checkout', err);
           await ref.delete().catch(() => {});
           return res.status(500).json({ error: core.pick({
             et: 'Makse ei avanenud. Proovi uuesti.',
@@ -6532,7 +6543,7 @@ module.exports = function createHaldus(deps) {
     .runWith({ secrets: SECRETS, timeoutSeconds: 540 }).region('europe-west1')
     .pubsub.schedule('0 * * * *')
     .timeZone('Europe/Tallinn')
-    .onRun(async () => {
+    .onRun(slack.watchJob('generateScheduledVisits', async () => {
       const nowMs = Date.now();
       const stopAtMs = nowMs + RUN_BUDGET_MS;
       const providerCache = {};
@@ -6571,6 +6582,7 @@ module.exports = function createHaldus(deps) {
           }
         } catch (e) {
           console.error(`generateScheduledVisits failed for ${doc.id}:`, e);
+          await slack.itemFailed('generateScheduledVisits', e);
           // The marker goes back, so the next hour tries again; syncSchedule skips the dates it already has.
           // An instance that dies mid-run keeps it, and the home is topped up tomorrow: its dates reach 45 days ahead.
           if (taken) {
@@ -6613,21 +6625,21 @@ module.exports = function createHaldus(deps) {
       }
       await morning;
       return null;
-    });
+    }));
 
   // Cron: the cleaner's bouquet reminders (daily 09:00 Tallinn, after the schedule top-up at 07:00)
   const sendFlowerOrdersJob = functions
     .runWith({ secrets: SECRETS }).region('europe-west1')
     .pubsub.schedule('0 9 * * *')
     .timeZone('Europe/Tallinn')
-    .onRun(async () => { await sendFlowerOrders(); return null; });
+    .onRun(slack.watchJob('sendFlowerOrders', () => sendFlowerOrders()));
 
   // Cron: home upkeep reminders (Mondays 08:00 Tallinn — one calm list at the start of the week)
   const sendMaintenanceRemindersJob = functions
     .runWith({ secrets: SECRETS }).region('europe-west1')
     .pubsub.schedule('0 8 * * 1')
     .timeZone('Europe/Tallinn')
-    .onRun(async () => { await sendMaintenanceReminders(); return null; });
+    .onRun(slack.watchJob('sendMaintenanceReminders', () => sendMaintenanceReminders()));
 
   // ============================================================
   // Growth counts (docs/plaanid/2026-12-10-kasvu-vundament.md): one stats/{day} document a night, counts only.
@@ -6718,10 +6730,17 @@ module.exports = function createHaldus(deps) {
 
   // Cron: yesterday's growth counts (04:30 Tallinn, after the night's work)
   const computeGrowthStatsJob = functions
-    .runWith({ timeoutSeconds: 300 }).region('europe-west1')
+    .runWith({ secrets: ['SLACK_BOT_TOKEN'], timeoutSeconds: 300 }).region('europe-west1')
     .pubsub.schedule('30 4 * * *')
     .timeZone('Europe/Tallinn')
-    .onRun(async () => { await growthStatsFor(core.localTodayStr('Europe/Tallinn', -1)); return null; });
+    .onRun(slack.watchJob('computeGrowthStats', () => growthStatsFor(core.localTodayStr('Europe/Tallinn', -1))));
+
+  // Cron: yesterday's counts to #hommik and the jobs that stopped to #häired (07:30 Tallinn, after the 04:30 counts)
+  const postMorningStatsJob = functions
+    .runWith({ secrets: ['SLACK_BOT_TOKEN'] }).region('europe-west1')
+    .pubsub.schedule('30 7 * * *')
+    .timeZone('Europe/Tallinn')
+    .onRun(slack.watchJob('postMorningStats', () => slack.morningReport(core.localTodayStr('Europe/Tallinn', -1))));
 
   return {
     billing,
@@ -6740,6 +6759,7 @@ module.exports = function createHaldus(deps) {
       sendFlowerOrders: sendFlowerOrdersJob,
       sendMaintenanceReminders: sendMaintenanceRemindersJob,
       computeGrowthStats: computeGrowthStatsJob,
+      postMorningStats: postMorningStatsJob,
     },
     // For a by-hand run of one day (functions:shell, the emulator check)
     growthStatsFor,
