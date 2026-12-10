@@ -4,6 +4,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'api.dart';
+import 'dates.dart';
 import 'app_state.dart';
 import 'languages.dart';
 import 'session.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Cormorant Garamond', 'Inter'], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
+  initDates();
   final prefs = await SharedPrefs.load();
   final texts = await Texts.load();
   String? zone;
@@ -50,15 +52,18 @@ class _SukodaAppState extends State<SukodaApp> {
   final _nav = GlobalKey<NavigatorState>();
   late Phase _phase = widget.state.phase;
   late String _lang = widget.state.lang;
+  late final AppLifecycleListener _life;
 
   @override
   void initState() {
     super.initState();
     widget.state.addListener(_onState);
+    _life = AppLifecycleListener(onResume: widget.state.resumed, onHide: widget.state.paused);
   }
 
   @override
   void dispose() {
+    _life.dispose();
     widget.state.removeListener(_onState);
     super.dispose();
   }
@@ -68,7 +73,7 @@ class _SukodaAppState extends State<SukodaApp> {
     // The phone's own words (Kleebi, Vali kõik) follow the app's language
     if (widget.state.lang != _lang) setState(() => _lang = widget.state.lang);
     if (widget.state.phase == _phase) return;
-    _phase = widget.state.phase;
+    setState(() => _phase = widget.state.phase);
     _nav.currentState?.popUntil((route) => route.isFirst);
   }
 
@@ -81,6 +86,13 @@ class _SukodaAppState extends State<SukodaApp> {
         locale: Locale(_lang),
         supportedLocales: [for (final l in languages) Locale(l.code)],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        // The desk and the home are drawn on the web portals' 17 px base, so their text is 17/16 of the portal-html.mdc
+        // table (Marko 10.12.2026, plan otsus 8). Sign-in keeps app.js's 16 px. The person's own text size still counts.
+        builder: (context, child) {
+          if (_phase != Phase.desk && _phase != Phase.home) return child!;
+          final mq = MediaQuery.of(context);
+          return MediaQuery(data: mq.copyWith(textScaler: PortalScale(mq.textScaler)), child: child!);
+        },
         home: ListenableBuilder(listenable: widget.state, builder: (context, _) => _phaseScreen(widget.state)),
       );
 }

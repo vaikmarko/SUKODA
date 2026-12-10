@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'api.dart';
+import 'desk/desk_state.dart';
 import 'languages.dart';
 import 'session.dart';
 import 'texts.dart';
@@ -19,15 +20,22 @@ class AppState extends ChangeNotifier {
     required this.texts,
     String? deviceZone,
     List<String> deviceLanguages = const [],
-  }) : lang = firstLanguage(stored: prefs.getString(langKey), browser: deviceLanguages, timeZone: deviceZone) {
+    DateTime Function()? clock,
+  })  : clock = clock ?? DateTime.now,
+        lang = firstLanguage(stored: prefs.getString(langKey), browser: deviceLanguages, timeZone: deviceZone) {
     email = prefs.getString(pendingKey) ?? '';
     step = email.isEmpty ? SignStep.email : SignStep.code;
+    // Only the session in use: a late 401 for an earlier token (the logout's own) leaves a new sign-in alone
+    api.onUnauthorized = (bearer) {
+      if (bearer == api.token) _signedOut();
+    };
   }
 
   final Api api;
   final SessionStore store;
   final Prefs prefs;
   final Texts texts;
+  final DateTime Function() clock;
 
   // The web's keys (public/app.js), so the two read alike
   static const langKey = 'sukoda_lang';
@@ -37,9 +45,13 @@ class AppState extends ChangeNotifier {
   Phase phase = Phase.loading;
   String failText = '';
 
-  /// GET /api/haldus/me for the desk, GET /api/me for the home: only in memory (Marko 10.12.2026, no data on disk)
-  Map<String, dynamic>? deskData;
+  /// The desk's GET /api/haldus/me and the home's GET /api/me: only in memory (Marko 10.12.2026, no data on disk)
+  DeskState? desk;
   Map<String, dynamic>? homeData;
+
+  /// The last auth/validate: a return from the background renews the session at most once a day, because every call
+  /// writes the session and lastLoginAt
+  DateTime? _validatedAt;
 
   SignStep step = SignStep.email;
   String email = '';
@@ -84,11 +96,14 @@ class AppState extends ChangeNotifier {
         // 400 is a token the server cannot read: as gone as a 401
         if (v.status == 401 || v.status == 400) return _signedOut();
         if (!v.ok) return _failed(v);
+        _validatedAt = clock();
       }
-      final me = await api.get('/api/haldus/me');
+      final d = DeskState(api: api, lang: () => lang, t: t, clock: clock);
+      final me = await d.load();
       if (me.status == 401) return _signedOut();
       if (!me.ok) return _failed(me);
-      deskData = me.data;
+      this.desk?.pause();
+      this.desk = d;
       phase = Phase.desk;
     } else {
       final me = await api.get('/api/me');
@@ -107,15 +122,40 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// The screen changes at once, before the store is cleared: a 401 from any call ends the session in the same frame
   Future<void> _signedOut() async {
-    await store.clear();
+    if (phase == Phase.signedOut && api.token == null) return;
     api.token = null;
-    deskData = null;
+    desk?.pause();
+    desk = null;
+    _validatedAt = null;
     homeData = null;
-    step = email.isEmpty ? SignStep.email : SignStep.code;
+    // verify removed the pending code, so a code step here would wait for a code that was never sent
+    step = SignStep.email;
     phase = Phase.signedOut;
     notifyListeners();
+    await store.clear();
   }
+
+  // ---- Back from the background (AppLifecycleListener in main.dart) ----
+
+  /// The desk counts its clock at once and reloads at most once a minute; the session is renewed at most once a day,
+  /// as a cold start does. The home gets this in slice 6.
+  Future<void> resumed() async {
+    final d = desk;
+    if (phase != Phase.desk || d == null) return;
+    final at = _validatedAt;
+    if (at == null || clock().difference(at) >= const Duration(days: 1)) {
+      final v = await api.post('/api/haldus/auth/validate', {'token': api.token});
+      // A 401 has already signed out through Api.onUnauthorized
+      if (v.status == 400) return _signedOut();
+      if (v.ok) _validatedAt = clock();
+      if (desk != d) return;
+    }
+    await d.resumed();
+  }
+
+  void paused() => desk?.pause();
 
   Future<void> retry() => start();
 

@@ -151,7 +151,7 @@ void main() {
     await rig.state.start();
     expect(rig.paths, ['POST /api/haldus/auth/validate', 'GET /api/haldus/me']);
     expect(rig.state.phase, Phase.desk);
-    expect(rig.state.deskData?['provider'], {'name': 'Mari Maasikas'});
+    expect(rig.state.desk?.me['provider'], {'name': 'Mari Maasikas'});
   });
 
   test('a stored home session opens the home', () async {
@@ -311,7 +311,7 @@ void main() {
       expect(rig.store.session, isNull);
       expect(rig.state.phase, Phase.signedOut);
       expect(rig.state.step, SignStep.email);
-      expect(rig.state.deskData, isNull);
+      expect(rig.state.desk, isNull);
     }
   });
 

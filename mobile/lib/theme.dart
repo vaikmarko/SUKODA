@@ -83,3 +83,23 @@ ThemeData sukodaTheme() {
     highlightColor: Colors.transparent,
   );
 }
+
+/// The web portals' 17 px root over the person's own text size: every portal text is 17/16 of the table
+class PortalScale extends TextScaler {
+  const PortalScale(this.inner);
+  final TextScaler inner;
+  static const factor = 17 / 16;
+
+  @override
+  double scale(double fontSize) => inner.scale(fontSize * factor);
+
+  @Deprecated('Use scale instead.')
+  @override
+  double get textScaleFactor => scale(14) / 14;
+
+  @override
+  bool operator ==(Object other) => other is PortalScale && other.inner == inner;
+
+  @override
+  int get hashCode => inner.hashCode;
+}

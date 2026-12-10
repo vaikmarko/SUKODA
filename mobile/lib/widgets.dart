@@ -42,14 +42,25 @@ class Eyebrow extends StatelessWidget {
   final String text;
   @override
   // Capitals are only drawn, as the web's text-transform: a screen reader gets the word, not „KOOD“ spelled out
-  Widget build(BuildContext context) => Text(text.toUpperCase(), style: Txt.eyebrow, semanticsLabel: text);
+  Widget build(BuildContext context) =>
+      Text(text.toUpperCase(), style: Txt.eyebrow, semanticsLabel: text, textScaler: pxScaler(context));
+}
+
+/// The web's sizes in px (.eyebrow, .p-dock-btn: font-size 11px) do not grow with its 17 px root: PortalScale is left
+/// out, the phone's own text size stays
+TextScaler pxScaler(BuildContext context) {
+  final s = MediaQuery.textScalerOf(context);
+  return s is PortalScale ? s.inner : s;
 }
 
 /// .p-go: the one black button of a screen
 class PGo extends StatelessWidget {
-  const PGo({super.key, required this.label, this.onPressed});
+  const PGo({super.key, required this.label, this.onPressed, this.small = false});
   final String label;
   final VoidCallback? onPressed;
+
+  /// .p-go.is-sm: beside a .p-go-2.is-sm in a dialog, 48 px, a long Russian label wraps inside
+  final bool small;
 
   @override
   Widget build(BuildContext context) {
@@ -61,20 +72,28 @@ class PGo extends StatelessWidget {
         opacity: enabled ? 1 : 0.4,
         child: Material(
           color: C.black,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(small ? 14 : 16),
           child: InkWell(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(small ? 14 : 16),
             onTap: onPressed,
-            child: SizedBox(
-              height: 56,
-              width: double.infinity,
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 28),
-                  child: Text(label, style: Txt.go, textAlign: TextAlign.center),
-                ),
-              ),
-            ),
+            child: small
+                ? ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48, minWidth: double.infinity),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      child: Center(child: Text(label, style: Txt.go.copyWith(fontSize: 15, height: 1.2), textAlign: TextAlign.center)),
+                    ),
+                  )
+                : SizedBox(
+                    height: 56,
+                    width: double.infinity,
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 28),
+                        child: Text(label, style: Txt.go, textAlign: TextAlign.center),
+                      ),
+                    ),
+                  ),
           ),
         ),
       ),
@@ -216,12 +235,13 @@ class PRow extends StatelessWidget {
 
 /// .p-sheet: the white card
 class PSheet extends StatelessWidget {
-  const PSheet({super.key, required this.child});
+  const PSheet({super.key, required this.child, this.padding = const EdgeInsets.all(20)});
   final Widget child;
+  final EdgeInsets padding;
   @override
   Widget build(BuildContext context) => Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        padding: padding,
         decoration: BoxDecoration(color: C.white, border: Border.all(color: C.line), borderRadius: BorderRadius.circular(20)),
         child: child,
       );
@@ -289,10 +309,170 @@ class _DockButton extends StatelessWidget {
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon24(item.svg, color: fg),
             const SizedBox(height: 4),
-            Text(item.label, style: Txt.dock.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(item.label, style: Txt.dock.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis, textScaler: pxScaler(context)),
           ]),
         ),
       ),
     );
   }
+}
+
+/// .p-go-2: the white second button. `small` is .is-sm: two side by side, a long Russian label wraps inside
+class PGo2 extends StatelessWidget {
+  const PGo2({super.key, required this.label, this.onPressed, this.small = false});
+  final String label;
+  final VoidCallback? onPressed;
+  final bool small;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onPressed != null,
+        child: Opacity(
+          opacity: onPressed == null ? 0.4 : 1,
+          child: Material(
+            color: C.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: C.lineStrong)),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onPressed,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                  padding: small ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 20),
+                  child: Center(
+                    widthFactor: 1,
+                    child: Text(label, style: small ? Txt.go2.copyWith(height: 1.2) : Txt.go2, textAlign: TextAlign.center),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// .p-line.h-pad inside .p-rows: a label on the left, its value on the right
+class PLine extends StatelessWidget {
+  const PLine({super.key, required this.label, this.value, this.trailing, this.mutedLabel = false});
+  final String label;
+  final String? value;
+  final Widget? trailing;
+
+  /// The visit card's rows read „Uks“ in grey and the code in black (haldus.html:294)
+  final bool mutedLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final left = Text(label, style: sans(16, color: mutedLabel ? C.muted : C.black));
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        child: LayoutBuilder(
+          builder: (context, box) => Row(children: [
+            // A label keeps at most half the line, so „В сводку за месяц“ wraps and the value keeps its room
+            if (value == null) Expanded(child: left) else ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5), child: left),
+            if (value != null) ...[
+              const SizedBox(width: 12),
+              Expanded(child: Text(value!, style: sans(16, weight: FontWeight.w500), textAlign: TextAlign.right)),
+            ],
+            if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// .p-area: the white text field of several lines
+class PArea extends StatelessWidget {
+  const PArea({super.key, required this.controller, this.hint, this.maxLength = 500, this.label, this.onChanged, this.lines = 2, this.autofocus = false});
+  final TextEditingController controller;
+
+  /// A dialog's field takes the keyboard when it opens, as the web's $refs.msgText.focus()
+  final bool autofocus;
+
+  /// The web's rows: 2 under a visit, 4 in a dialog
+  final int lines;
+  final String? hint;
+  final int maxLength;
+
+  /// What a screen reader names the field: the eyebrow above it, as the web's <label for>
+  final String? label;
+  final ValueChanged<String>? onChanged;
+
+  static final _border = OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.lineStrong));
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: label,
+        child: TextField(
+          controller: controller,
+          autofocus: autofocus,
+          onChanged: onChanged,
+          minLines: lines,
+          maxLines: lines + 4,
+          maxLength: maxLength,
+          style: sans(16),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: sans(16, color: C.muted),
+            counterText: '',
+            filled: true,
+            fillColor: C.white,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            border: _border,
+            enabledBorder: _border,
+            focusedBorder: _border,
+          ),
+        ),
+      );
+}
+
+/// .h-done-mark: the black circle with a tick on the Tehtud screen
+class DoneMark extends StatelessWidget {
+  const DoneMark({super.key});
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Container(
+          width: 72,
+          height: 72,
+          decoration: const BoxDecoration(color: C.black, shape: BoxShape.circle),
+          alignment: Alignment.center,
+          child: SvgPicture.string(
+            Icons24.tick.replaceFirst('stroke-width="1.8"', 'stroke-width="2"'),
+            width: 28,
+            height: 28,
+            theme: const SvgTheme(currentColor: C.paper),
+          ),
+        ),
+      );
+}
+
+/// The web's toast (haldus.html:196): a black strip over the dock that says what happened, read out by a screen reader
+class Toast extends StatelessWidget {
+  const Toast(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        liveRegion: true,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          decoration: const BoxDecoration(
+            color: C.black,
+            boxShadow: [BoxShadow(color: Color(0x26141312), blurRadius: 15, offset: Offset(0, 10))],
+          ),
+          child: Text(text, style: sans(12, color: C.paper, spacing: 0.3), textAlign: TextAlign.center),
+        ),
+      );
+}
+
+/// The error line of a screen (.err)
+class ErrLine extends StatelessWidget {
+  const ErrLine(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) => Semantics(liveRegion: true, child: Text(text, style: Txt.small.copyWith(color: C.err)));
 }

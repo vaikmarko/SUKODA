@@ -1,0 +1,199 @@
+import 'package:timezone/data/latest_10y.dart' as tzdata;
+import 'package:timezone/timezone.dart' as tz;
+
+import 'languages.dart';
+
+/// A copy of assets/js/kuupaev.mjs (formatUpcoming, formatRecord) and of the time helpers of assets/js/main.js
+/// (useZone, getDateString, shiftDateString, the desk's fmtTime and todayHeading), in a zone the caller names.
+/// Without package:intl: Dart's CLDR tables and Node's ICU write some dates differently, and the web is the rule, so
+/// the words are Node's own, one row per language. functions/test/fixtures/dates.json holds the cases that
+/// kuupaev.test.js, toolaud-kopia.test.js and mobile/test/dates_test.dart run alike.
+
+const tallinnZone = 'Europe/Tallinn';
+
+/// Loads the zone data once; main.dart calls it before the first frame. The first date loads it too, so a test or a
+/// screen that forgot it reads Tallinn's days right instead of throwing.
+void initDates() {
+  if (tz.timeZoneDatabase.isInitialized) return;
+  tzdata.initializeTimeZones();
+}
+
+/// main.js useZone: a missing zone, or one this device does not know, is Tallinn.
+/// latest_10y holds canonical names only: a link Intl accepts („UTC“, „Europe/Kiev“, „Asia/Calcutta“) is Tallinn here.
+String knownZone(String? zone) {
+  initDates();
+  if (zone == null || zone.isEmpty) return tallinnZone;
+  try {
+    tz.getLocation(zone);
+    return zone;
+  } on tz.LocationNotFoundException {
+    return tallinnZone;
+  }
+}
+
+tz.TZDateTime _inZone(DateTime at, String zone) => tz.TZDateTime.from(at, tz.getLocation(knownZone(zone)));
+
+String _two(int n) => n.toString().padLeft(2, '0');
+
+int _dayNumber(DateTime d) =>
+    DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
+
+final _isDay = RegExp(r'^\d{4}-\d{2}-\d{2}$');
+final _isClock = RegExp(r'^\d\d:\d\d$');
+
+bool _bareDay(Object? v) => v is String && _isDay.hasMatch(v);
+
+/// `new Date(v)` of the web: a bare day is midnight UTC, any other text is read with its own offset; null when the
+/// text is not a moment (JavaScript's Invalid Date).
+DateTime? toDate(Object? v) {
+  if (v is DateTime) return v;
+  if (v is! String) return null;
+  return _bareDay(v) ? DateTime.parse('${v}T00:00:00Z') : DateTime.tryParse(v);
+}
+
+// kuupaev.mjs asDate: a bare day is noon UTC, the same calendar day in every zone from UTC−11 to UTC+11
+DateTime? _asDate(Object? v) => _bareDay(v) ? DateTime.parse('${v}T12:00:00Z') : toDate(v);
+
+/// main.js getDateString: the day of `at` in `zone`, as YYYY-MM-DD.
+String getDateString(DateTime at, [String zone = tallinnZone]) {
+  final d = _inZone(at, zone);
+  return '${d.year.toString().padLeft(4, '0')}-${_two(d.month)}-${_two(d.day)}';
+}
+
+/// main.js shiftDateString: a YYYY-MM-DD day `days` later, counted at noon UTC so a clock change moves nothing.
+String shiftDateString(String day, int days) =>
+    DateTime.parse('${day}T12:00:00Z').add(Duration(days: days)).toIso8601String().substring(0, 10);
+
+/// The desk's fmtTime (main.js formatTime in et-EE, two-digit hour and minute): „09:30“, „00:30“ in every language.
+String formatTime(DateTime at, [String zone = tallinnZone]) {
+  final d = _inZone(at, zone);
+  return '${_two(d.hour)}:${_two(d.minute)}';
+}
+
+/// What Intl writes for one language. Lists start on Monday, as DateTime.weekday − 1.
+class _Words {
+  const _Words(
+    this.weekdaysShort,
+    this.weekdays,
+    this.months,
+    this.today,
+    this.tomorrow, {
+    this.toMonth = ' ',
+    this.toYear = ' ',
+    this.shortComma = '',
+    this.headingComma = ',',
+    this.yearSuffix = '',
+  });
+
+  final List<String> weekdaysShort, weekdays;
+
+  /// The month as it stands after a day number: Russian in the genitive („10 декабря“)
+  final List<String> months;
+  final String today, tomorrow;
+
+  /// Between the day and the month („10. detsember“, „10 de diciembre“) and before the year („de 2027“)
+  final String toMonth, toYear;
+
+  /// „vie, 11 de diciembre“; „Thursday 10 December“ has no comma after the weekday; „14 марта 2026 г.“
+  final String shortComma, headingComma, yearSuffix;
+}
+
+// Words split from one line each, so the tables stay as short as Intl's own
+final _words = {
+  'et': _Words(
+    'E T K N R L P'.split(' '),
+    'esmaspäev teisipäev kolmapäev neljapäev reede laupäev pühapäev'.split(' '),
+    'jaanuar veebruar märts aprill mai juuni juuli august september oktoober november detsember'.split(' '),
+    'täna',
+    'homme',
+    toMonth: '. ',
+  ),
+  'en': _Words(
+    'Mon Tue Wed Thu Fri Sat Sun'.split(' '),
+    'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(' '),
+    'January February March April May June July August September October November December'.split(' '),
+    'today',
+    'tomorrow',
+    headingComma: '',
+  ),
+  'ru': _Words(
+    'пн вт ср чт пт сб вс'.split(' '),
+    'понедельник вторник среда четверг пятница суббота воскресенье'.split(' '),
+    'января февраля марта апреля мая июня июля августа сентября октября ноября декабря'.split(' '),
+    'сегодня',
+    'завтра',
+    yearSuffix: ' г.',
+  ),
+  // kuupaev.mjs writes a language after ru as Intl does (dayLabel): „vie, 11 de diciembre“
+  'es': _Words(
+    'lun mar mié jue vie sáb dom'.split(' '),
+    'lunes martes miércoles jueves viernes sábado domingo'.split(' '),
+    'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' '),
+    'hoy',
+    'mañana',
+    toMonth: ' de ',
+    toYear: ' de ',
+    shortComma: ',',
+  ),
+};
+
+/// The languages with a row: a language added to languages.dart needs one (dates_test.dart).
+Iterable<String> get dateLanguages => _words.keys;
+
+// keeled.js localeOf: a language outside the list is Estonian
+_Words _wordsOf(String lang) => _words[languageCodes.contains(lang) ? lang : 'et'] ?? _words['et']!;
+
+/// kuupaev.mjs formatUpcoming: „täna 10:00“, „homme 10:00“, then „R 11. detsember 14:00“; the year only when it is not
+/// this year. Written as inside a sentence; the caller capitalises it at the start of a line. A bare day has no clock
+/// unless `time` gives one as HH:MM; `time: false` leaves the clock out.
+String formatUpcoming(Object? dateLike, String lang, {Object? time, DateTime? now, String zone = tallinnZone}) {
+  final at = dateLike == '' ? null : _asDate(dateLike);
+  if (at == null) return '';
+  final w = _wordsOf(lang);
+  final d = _inZone(at, zone);
+  final n = _inZone(now ?? DateTime.now(), zone);
+  final ahead = _dayNumber(d) - _dayNumber(n);
+  final year = d.year == n.year ? '' : '${w.toYear}${d.year}';
+  final day = switch (ahead) {
+    0 => w.today,
+    1 => w.tomorrow,
+    _ => '${w.weekdaysShort[d.weekday - 1]}${w.shortComma} ${d.day}${w.toMonth}${w.months[d.month - 1]}$year',
+  };
+  final String clock;
+  if (time == false) {
+    clock = '';
+  } else if (time is String) {
+    clock = _isClock.hasMatch(time) ? time : '';
+  } else {
+    clock = _bareDay(dateLike) ? '' : formatTime(at, zone);
+  }
+  return clock.isEmpty ? day : '$day $clock';
+}
+
+/// kuupaev.mjs formatRecord: „14. märts 2026“. `year: 'auto'` leaves this year out, `clock` adds the time of a moment:
+/// „2. detsember 14:32“.
+String formatRecord(
+  Object? dateLike,
+  String lang, {
+  String? year,
+  bool clock = false,
+  DateTime? now,
+  String zone = tallinnZone,
+}) {
+  final at = dateLike == '' ? null : _asDate(dateLike);
+  if (at == null) return '';
+  final w = _wordsOf(lang);
+  final d = _inZone(at, zone);
+  final withYear = year != 'auto' || d.year != _inZone(now ?? DateTime.now(), zone).year;
+  final day = '${d.day}${w.toMonth}${w.months[d.month - 1]}${withYear ? '${w.toYear}${d.year}${w.yearSuffix}' : ''}';
+  return clock && !_bareDay(dateLike) ? '$day ${formatTime(at, zone)}' : day;
+}
+
+/// The desk's day heading (haldus.html todayHeading): „neljapäev, 10. detsember“, „Thursday 10 December“,
+/// „четверг, 10 декабря“, „jueves, 10 de diciembre“. The web's CSS capitalises it; here the screen does.
+String dayHeading(String day, String lang) {
+  if (day.isEmpty) return '';
+  final d = DateTime.parse('${day}T12:00:00Z');
+  final w = _wordsOf(lang);
+  return '${w.weekdays[d.weekday - 1]}${w.headingComma} ${d.day}${w.toMonth}${w.months[d.month - 1]}';
+}

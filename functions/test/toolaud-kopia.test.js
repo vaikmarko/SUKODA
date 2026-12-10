@@ -1,0 +1,241 @@
+/**
+ * The store app's copies of the desk's Tööd logic (mobile/lib/desk/today.dart, mobile/lib/dates.dart) answer as
+ * haldus.html does. functions/test/fixtures/desk-today.json holds desks and what the page shows on them; this test runs
+ * the page's own methods, main.js's own time helpers and the template expressions the app repeats, taken from
+ * haldus.html as text. mobile/test/today_test.dart runs the Dart copies on the same file. When the web changes and the
+ * app does not, this test goes red: write the web's new answer into the fixture, then change the app until its test
+ * is green. Plan: docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 3, "Koopiate test".
+ */
+// todayHeading reads todayStr + 'T12:00:00' in the process zone: in UTC that noon is the same day from UTC−11 to +11
+process.env.TZ = 'UTC';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { pathToFileURL } = require('url');
+
+const root = path.join(__dirname, '../..');
+const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const html = read('haldus.html');
+const { LANGUAGES } = require('../lib/keeled');
+
+/** A desk method or getter as the page writes it (haldus-konto.test.js) */
+function deskMethod(name) {
+  const m = html.match(new RegExp('^ {12}(async |get )?' + name + '\\(([^)]*)\\) \\{(?:\\n([\\s\\S]*?)\\n {12}| (.*) )\\},$', 'm'));
+  assert.ok(m, name + ' not found');
+  const Fn = m[1] === 'async ' ? (async () => {}).constructor : Function;
+  return { fn: new Fn(m[2], m[3] ?? m[4]), get: m[1] === 'get ' };
+}
+
+/** COPY with every language after et and en merged in from its assets/js/haldus-<code>.js, as the page builds it */
+const COPY = (() => {
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(html.slice(html.indexOf('const COPY = {'), html.indexOf('const MONTHS =')).replace('const COPY =', 'this.COPY ='), sandbox);
+  for (const { code } of LANGUAGES.filter((l) => l.code !== 'et' && l.code !== 'en')) {
+    vm.runInContext(read(`assets/js/haldus-${code}.js`)
+      .replace(/^export\s+const\s+\w+\s*=/m, 'this.DICT =')
+      .replace(/if\s*\(typeof window[\s\S]*$/m, ''), sandbox);
+    for (const [k, v] of Object.entries(sandbox.DICT)) if (sandbox.COPY[k] && typeof v === 'string') sandbox.COPY[k][code] = v;
+  }
+  return sandbox.COPY;
+})();
+
+const METHODS = ['t', 'capFirst', 'byTime', 'dateOf', 'fmtTime', 'whenMid', 'whenLine', 'deskLocale', 'liveBookings', 'todayVisits',
+  'tomorrowVisits', 'unmarkedPast', 'isCleaningProvider', 'customerOf', 'visitWhen', 'visitEyebrow', 'visitJobLine', 'todayTasks', 'nameOf',
+  'maintName', 'addressFor', 'streetTitle', 'hasAccess', 'accessVisible', 'entranceCode', 'visitRows', 'bringValue', 'bringLine',
+  'jobText', 'jobRequest', 'standingNote', 'passFact', 'todayHeading', 'httpsUrl', 'floorPlanFor', 'jobPhoto', 'residentPhone',
+  'telHref', 'mapsHref', 'priceCents', 'euroShort', 'nextHomeVisit', 'ownClientOrder', 'markTodayDone', 'completeVisit', 'errText',
+  'failText', 'cancelVisit'];
+
+/** An expression of the page's markup, found by what stands around it; a template edit fails here or in the answers */
+function pageExpr(re, what) {
+  const m = html.match(re);
+  assert.ok(m, what + ' is not found in haldus.html');
+  return m[1];
+}
+
+/** A line of spans and text („<span x-text="a"></span> · <span x-text="b"></span>“) as one expression: x-text paints null as nothing */
+function lineExpr(inner) {
+  return inner.split(/<span x-text="([^"]*)"><\/span>/).map((part, i) => (i % 2 ? `__text(${part})` : JSON.stringify(part))).join(' + ');
+}
+
+const EXPR = {
+  unmarkedShown: pageExpr(/x-for="b in (unmarkedPast\.slice\([^"]*\))"/, 'the unmarked list'),
+  unmarkedLine: lineExpr(pageExpr(/x-for="b in unmarkedPast\.slice[^"]*"[\s\S]*?<p>(.*?)<\/p>/, 'the unmarked row')),
+  laterMeta: pageExpr(/x-for="b in todayVisits\.slice\(1\)"[\s\S]*?class="p-row-meta" x-text="([^"]*)"/, 'the later-today row'),
+  canMark: pageExpr(/<template x-if="(dateOf\(openedVisit\.scheduledAt\)[^"]*)">/, 'the note and Tehtud of the visit card'),
+  doneSubtitle: pageExpr(/x-if="doneInfo"[\s\S]*?<p class="text-muted mt-2" x-text="([^"]*)"/, 'the Tehtud subtitle'),
+  doneNotice: pageExpr(/x-if="doneInfo"[\s\S]*?<span x-text="(doneInfo\.notified[^"]*)"/, 'the Tehtud notice line'),
+  doneCents: pageExpr(/x-show="doneInfo\.cents"[\s\S]*?<span class="font-medium shrink-0" x-text="([^"]*)"/, 'the Tehtud month line'),
+  nextHomeLabel: pageExpr(/<button [^>]*x-show="nextHomeVisit"[^>]*x-text="([^"]*)"/, 'the next-home button'),
+};
+
+/** Run a template expression on the desk as Alpine does: names resolve on the desk, `this` is the desk */
+function run(desk, expr, scope = {}) {
+  const names = Object.keys(scope);
+  return new Function('desk', '__text', ...names, `with (desk) { return (${expr}); }`)(desk, (v) => (v == null ? '' : String(v)), ...names.map((n) => scope[n]));
+}
+
+/** window.SUKODA_TIME as main.js builds it, in this realm: a vm context has its own Date, which the fake clock misses */
+async function loadPage() {
+  const { formatUpcoming, formatRecord } = await import(pathToFileURL(path.join(root, 'assets/js/kuupaev.mjs')).href);
+  const main = read('assets/js/main.js');
+  const window = { scrollTo() {} };
+  new Function('window', 'formatUpcoming', 'formatRecord', main.slice(main.indexOf('const TALLINN_TIME_ZONE'), main.indexOf('window.Alpine')))(window, formatUpcoming, formatRecord);
+  // The page's globals the desk methods read: T() (haldus.html), shortAddress (main.js), window.scrollTo
+  globalThis.window = window;
+  globalThis.T = () => window.SUKODA_TIME;
+  globalThis.shortAddress = require('../lib/aadress').shortAddress;
+}
+
+/** A desk as loadData leaves it: the page's zone is the desk's, today is counted in it, the clock ticked just now */
+function deskFor(me, lang) {
+  const d = {
+    lang, T: COPY, langs: LANGUAGES, provider: me.provider, customers: me.customers, bookings: me.bookings, requests: me.requests,
+    maintenanceCatalogue: me.maintenanceCatalogue || [], doneInfo: null, todayNotes: {}, todaySavingId: '', range: {}, toasts: [],
+    showToast(s) { this.toasts.push(s); },
+  };
+  for (const name of METHODS) {
+    const m = deskMethod(name);
+    if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
+  }
+  globalThis.T().useZone(me.provider && me.provider.timeZone);
+  d.todayStr = globalThis.T().getDateString();
+  d.nowTick = Date.now();
+  return d;
+}
+
+/** mapsHref reads the browser: an iPhone opens Apple Maps */
+function onAgent(userAgent, fn) {
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: { userAgent }, configurable: true, writable: true });
+  try { return fn(); } finally { Object.defineProperty(globalThis, 'navigator', was); }
+}
+
+const at = (iso) => new Date(iso).getTime();
+
+/** Everything Tööd, the visit card and „Jäi ära“ show for one visit */
+function visitAnswers(d, b) {
+  let sheet = null;
+  d.openMsgModal = (o) => { sheet = o; };
+  d.cancelVisit(b);
+  return {
+    eyebrow: d.visitEyebrow(b), street: d.streetTitle(b), jobLine: d.visitJobLine(b), rows: d.visitRows(b), code: d.entranceCode(b),
+    time: d.fmtTime(b.scheduledAt), when: d.visitWhen(b), whenLine: d.whenLine(b.scheduledAt),
+    laterMeta: run(d, EXPR.laterMeta, { b }), unmarkedLine: run(d, EXPR.unmarkedLine, { b }), canMark: run(d, EXPR.canMark, { openedVisit: b }),
+    cancelSubtitle: sheet.subtitle, phone: d.residentPhone(b), address: d.addressFor(b), tel: d.telHref(d.residentPhone(b)),
+    photo: d.jobPhoto(b), floorPlan: d.floorPlanFor(b),
+  };
+}
+
+/** Tööd for one desk at one moment in one language; `setNow` moves the fake clock */
+function viewAnswers(me, view, setNow) {
+  setNow(at(view.now));
+  const d = deskFor(me, view.lang);
+  const ids = (list) => list.map((b) => b.id);
+  // The visits Tööd lists: a card or a row, each opens or marks one; an extra riding along is part of its clean's card
+  const visits = {};
+  for (const b of [...d.unmarkedPast, ...d.todayVisits, ...d.tomorrowVisits]) visits[b.id] = visitAnswers(d, b);
+  return {
+    todayStr: d.todayStr, todayHeading: d.todayHeading(), hasCustomers: d.customers.length > 0, isCleaningProvider: d.isCleaningProvider,
+    todayVisits: ids(d.todayVisits), tomorrowVisits: ids(d.tomorrowVisits), unmarkedPast: ids(d.unmarkedPast),
+    unmarkedShown: ids(run(d, EXPR.unmarkedShown)), visits,
+  };
+}
+
+/** Tehtud on the card: markTodayDone with completeVisit answering `res` and the reload bringing `after` */
+async function doneAnswers(me, done, setNow) {
+  setNow(at(done.now));
+  const d = deskFor(me, done.lang);
+  d.completeVisit = async () => { d.bookings = done.after; return done.res; };
+  await d.markTodayDone(d.bookings.find((b) => b.id === done.visit));
+  const next = d.nextHomeVisit;
+  return {
+    doneInfo: d.doneInfo, subtitle: run(d, EXPR.doneSubtitle), notice: run(d, EXPR.doneNotice), cents: run(d, EXPR.doneCents),
+    nextHome: next ? next.id : null, nextHomeLabel: run(d, EXPR.nextHomeLabel),
+  };
+}
+
+/** Tehtud on an unmarked row: the toast completeVisit says for the server's answer */
+async function toastAnswer(res) {
+  const d = deskFor({ provider: {}, customers: [], bookings: [], requests: [] }, 'et');
+  d.api = async () => ({ ok: true, status: 200, json: async () => res });
+  d.loadData = async () => {};
+  d.sayVisitError = (s) => { throw new Error(s); };
+  await d.completeVisit({ id: 'b1' });
+  const key = Object.keys(COPY).find((k) => COPY[k].et === d.toasts[0]);
+  assert.ok(key, 'the toast is not a desk text: ' + d.toasts[0]);
+  return key;
+}
+
+/** „Juhata kohale“: Apple Maps on an iPhone, Google Maps elsewhere */
+function mapsAnswer(address) {
+  const d = deskFor({ provider: {}, customers: [], bookings: [], requests: [] }, 'et');
+  return [onAgent('iPhone', () => d.mapsHref(address)), onAgent('Android', () => d.mapsHref(address))];
+}
+
+/** A server error as the desk writes it (failText → errText) */
+function errorAnswer(e) {
+  const d = deskFor({ provider: {}, customers: [], bookings: [], requests: [] }, e.lang);
+  return d.failText({ status: e.status }, e.data, e.fallback ? d.t(e.fallback) : undefined);
+}
+
+/** A visit's, a wish's or a line's service name in the desk's language (nameOf) */
+function nameAnswer(c) {
+  return deskFor({ provider: {}, customers: [], bookings: [], requests: [] }, c.lang).nameOf(c.x);
+}
+
+/** dates.json's cases for main.js and the desk: the zone rule, the day, the shift, the clock and the day heading */
+function dateAnswers(dates) {
+  const time = globalThis.T();
+  const d = deskFor({ provider: {}, customers: [], bookings: [], requests: [] }, 'et');
+  return {
+    zones: dates.zones.map((c) => { time.useZone(c.zone); return { ...c, want: time.timeZone }; }),
+    days: dates.days.map((c) => { time.useZone(c.timeZone); return { ...c, want: time.getDateString(c.at) }; }),
+    shifts: dates.shifts.map((c) => ({ ...c, want: time.shiftDateString(c.day, c.by) })),
+    times: dates.times.map((c) => { time.useZone(c.timeZone); return { ...c, want: d.fmtTime(c.at) }; }),
+    headings: dates.headings.map((c) => { time.useZone(c.timeZone); d.lang = c.lang; d.todayStr = c.day; return { ...c, want: d.todayHeading() }; }),
+  };
+}
+
+// ---- The tests ----
+
+const FIXTURE = JSON.parse(read('functions/test/fixtures/desk-today.json'));
+const DATES = JSON.parse(read('functions/test/fixtures/dates.json'));
+
+test('the app\'s copies of the desk\'s Tööd logic answer as haldus.html does', async (t) => {
+  await loadPage();
+  t.mock.timers.enable({ apis: ['Date'], now: 0 });
+  const setNow = (ms) => t.mock.timers.setTime(ms);
+  // Every list has a floor: an emptied list would pass on both sides
+  assert.ok(FIXTURE.desks.length >= 11);
+  assert.ok(FIXTURE.desks.flatMap((d) => d.views).length >= 29);
+  assert.ok(FIXTURE.desks.flatMap((d) => d.done || []).length >= 4);
+  assert.ok(FIXTURE.toasts.length >= 7 && FIXTURE.maps.length >= 5 && FIXTURE.errors.length >= 21 && FIXTURE.names.length >= 9);
+  for (const desk of FIXTURE.desks) {
+    for (const view of desk.views) {
+      assert.deepEqual(viewAnswers(desk.me, view, setNow), view.want, `${desk.name}, ${view.lang} ${view.now}`);
+    }
+    for (const done of desk.done || []) {
+      assert.deepEqual(await doneAnswers(desk.me, done, setNow), done.want, `${desk.name}, Tehtud on ${done.visit}`);
+    }
+  }
+  for (const c of FIXTURE.toasts) assert.equal(await toastAnswer(c.res), c.want, JSON.stringify(c.res));
+  for (const m of FIXTURE.maps) assert.deepEqual(mapsAnswer(m.address), m.want, m.address);
+  for (const e of FIXTURE.errors) assert.equal(errorAnswer(e), e.want, JSON.stringify(e));
+  for (const c of FIXTURE.names) assert.equal(nameAnswer(c), c.want, JSON.stringify(c));
+});
+
+test('the day, the clock and the day heading of dates.json read as main.js and the desk write them', async () => {
+  await loadPage();
+  const got = dateAnswers(DATES);
+  assert.ok(DATES.zones.length >= 6 && DATES.days.length >= 12 && DATES.shifts.length >= 8 && DATES.times.length >= 10);
+  assert.ok(DATES.headings.length >= 13 * LANGUAGES.length);
+  for (const part of ['zones', 'days', 'shifts', 'times', 'headings']) assert.deepEqual(got[part], DATES[part], part);
+  for (const { code: lang } of LANGUAGES) {
+    assert.equal(new Set(DATES.headings.filter((c) => c.lang === lang).map((c) => c.want.split(/[ ,]/)[0])).size, 7, `every weekday in ${lang}`);
+  }
+});

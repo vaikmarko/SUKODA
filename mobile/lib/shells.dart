@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
+import 'desk/desk_state.dart';
+import 'desk/today_screen.dart';
 import 'languages.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
 /// The desk on a phone: the dock Tööd / Soovid / Kodud as haldus.html (166–182), Konto from the header icon.
-/// Slice 1 gives each view its title; the views come in slices 3–5.
+/// Tööd is slice 3; Soovid and Kodud show their title until slices 3b and 4.
 class DeskShell extends StatefulWidget {
   const DeskShell({super.key, required this.state});
   final AppState state;
@@ -19,11 +21,31 @@ class _DeskShellState extends State<DeskShell> {
   int _tab = 0;
   static const _tabs = ['desk.tabToday', 'desk.tabWishes', 'desk.tabHomes'];
 
+  /// Kept from the start: after a sign-out the state has no desk, and the clock still has to stop
+  late final DeskState _desk = widget.state.desk!;
+
   @override
-  Widget build(BuildContext context) {
+  void initState() {
+    super.initState();
+    _desk.start();
+  }
+
+  @override
+  void dispose() {
+    _desk.pause();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(listenable: _desk, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
     final s = widget.state;
     return _DockScaffold(
       dockLabel: s.t('desk.deskWord'),
+      // Pulling Tööd down is the web's „Uuenda“ button (haldus.html:137)
+      onRefresh: _tab == 0 ? _desk.reload : null,
+      toast: _desk.toast,
       items: [
         DockItem(Icons24.calendar, s.t('desk.tabToday')),
         DockItem(Icons24.wishes, s.t('desk.tabWishes')),
@@ -31,14 +53,17 @@ class _DeskShellState extends State<DeskShell> {
       ],
       active: _tab,
       onTap: (i) => setState(() => _tab = i),
-      child: Row(children: [
-        Expanded(child: Semantics(header: true, child: Text(s.t(_tabs[_tab]), style: Txt.homeTitle))),
-        const SizedBox(width: 12),
-        PIconBtn(
-          svg: Icons24.person,
-          label: s.t('desk.tabAccount'),
-          onPressed: () => Navigator.of(context).push(_page((_) => DeskAccount(state: s, backKey: _tabs[_tab]))),
-        ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Semantics(header: true, child: Text(s.t(_tabs[_tab]), style: Txt.homeTitle))),
+          const SizedBox(width: 12),
+          PIconBtn(
+            svg: Icons24.person,
+            label: s.t('desk.tabAccount'),
+            onPressed: () => Navigator.of(context).push(_page((_) => DeskAccount(state: s, backKey: _tabs[_tab]))),
+          ),
+        ]),
+        if (_tab == 0) ...[const SizedBox(height: 20), TodayView(state: s, desk: _desk)],
       ]),
     );
   }
@@ -94,7 +119,7 @@ class DeskAccount extends StatelessWidget {
         listenable: state,
         builder: (context, _) {
           final s = state;
-          final provider = s.deskData?['provider'];
+          final provider = s.desk?.me['provider'];
           final name = provider is Map ? '${provider['name'] ?? ''}' : '';
           return _SubScreen(back: s.t(backKey), title: s.t('desk.tabAccount'), children: [
             if (name.isNotEmpty) ...[PSheet(child: Text(name, style: Txt.rowName)), const SizedBox(height: 12)],
@@ -143,26 +168,40 @@ MaterialPageRoute<void> _page(WidgetBuilder builder) => MaterialPageRoute<void>(
 
 /// A main screen with the floating dock; the content keeps clear of it (.p-has-dock)
 class _DockScaffold extends StatelessWidget {
-  const _DockScaffold({required this.dockLabel, required this.items, required this.active, required this.onTap, required this.child});
+  const _DockScaffold({
+    required this.dockLabel,
+    required this.items,
+    required this.active,
+    required this.onTap,
+    required this.child,
+    this.onRefresh,
+    this.toast = '',
+  });
   final String dockLabel;
   final List<DockItem> items;
   final int active;
   final ValueChanged<int> onTap;
   final Widget child;
+  final Future<void> Function()? onRefresh;
+  final String toast;
 
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
+    final scroll = SingleChildScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(24, 24, 24, 104 + bottom),
+      child: SizedBox(width: double.infinity, child: child),
+    );
     return Scaffold(
       body: Stack(fit: StackFit.expand, children: [
         SafeArea(
           bottom: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(24, 24, 24, 104 + bottom),
-            child: SizedBox(width: double.infinity, child: child),
-          ),
+          child: onRefresh == null ? scroll : RefreshIndicator(onRefresh: onRefresh!, color: C.black, backgroundColor: C.white, child: scroll),
         ),
         Positioned(left: 0, right: 0, bottom: 0, child: PDock(items: items, active: active, onTap: onTap, label: dockLabel)),
+        // The toast lets taps through to what is under it, as the web's pointer-events-none
+        if (toast.isNotEmpty) Positioned(left: 24, right: 24, bottom: 96 + bottom, child: IgnorePointer(child: Center(child: Toast(toast)))),
       ]),
     );
   }

@@ -41,6 +41,10 @@ class Api {
   /// The session of this device; null before sign-in
   String? token;
 
+  /// Called with the token a request carried when the server answers it with 401: one place ends the session for
+  /// every desk and home call, as the web desk's okJson does (haldus.html:2709). Sign-in calls carry no token.
+  void Function(String bearer)? onUnauthorized;
+
   static const timeout = Duration(seconds: 45);
 
   Future<ApiResult> get(String path) => _send('GET', path, null);
@@ -69,6 +73,7 @@ class Api {
       } on FormatException {
         // An HTML error page or an empty body: the status alone decides
       }
+      if (res.statusCode == 401 && bearer != null) onUnauthorized?.call(bearer);
       return ApiResult(res.statusCode, data);
     } on Exception {
       // The 45 s limit, a dropped connection, and the errors package:http passes through unwrapped: a failed TLS

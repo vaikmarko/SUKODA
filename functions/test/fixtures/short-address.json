@@ -1,0 +1,27 @@
+{
+  "about": "The short form of an address that names a home on the desk and in the resident app: functions/lib/aadress.js shortAddress and its copy in mobile/lib/address.dart. functions/test/haldus-core.test.js and mobile/test/address_test.dart read these cases.",
+  "cases": [
+    {"address":"Calle de Alcalá, 45, 2º","want":"Calle de Alcalá, 45","why":"Spain writes the house number after a comma"},
+    {"address":"Rua Augusta, 1200","want":"Rua Augusta, 1200"},
+    {"address":"Avenida Paulista, 1578B, Bela Vista","want":"Avenida Paulista, 1578B"},
+    {"address":"Pärnu mnt 12, Tallinn","want":"Pärnu mnt 12","why":"an Estonian address reads as before"},
+    {"address":"Kase 5-3, Viimsi","want":"Kase 5-3"},
+    {"address":"Kesklinn, Tallinn","want":"Kesklinn"},
+    {"address":"Mustamäe, 12618 Tallinn","want":"Mustamäe","why":"five digits are a postal code"},
+    {"address":"Rua Augusta, 01310-100 São Paulo","want":"Rua Augusta"},
+    {"address":"  Narva mnt 7  ","want":"Narva mnt 7"},
+    {"address":"","want":""},
+    {"want":"","why":"no address"},
+    {"address":"Regati pst 1, Pirita, 11911 Tallinn","want":"Regati pst 1","why":"every Estonian address of the seed reads as its first part"},
+    {"address":"Pirita tee 12, Tallinn","want":"Pirita tee 12"},
+    {"address":"Tartu mnt 52-14, 10115 Tallinn","want":"Tartu mnt 52-14"},
+    {"address":"Viimsi","want":"Viimsi"},
+    {"address":"Kadaka küla, Viimsi vald","want":"Kadaka küla"},
+    {"address":"Av. Paulista, 1578 - Bela Vista, São Paulo - SP, 01310-200","want":"Av. Paulista, 1578","why":"Brazil: number, a spaced dash, the neighbourhood, then the city"},
+    {"address":"Rua Augusta, 1200 - Consolação","want":"Rua Augusta, 1200"},
+    {"address":"Calle Mayor, 3 - 2º A, Madrid","want":"Calle Mayor, 3"},
+    {"address":"Kesklinn, 5-3","want":"Kesklinn, 5-3","why":"a flat number written with a bare dash stays one number"},
+    {"address":"Tartu mnt 52 - 14, Tallinn","want":"Tartu mnt 52 - 14","why":"a street with its own number reads as before"},
+    {"address":"Rua Augusta, apto 52 - Consolação","want":"Rua Augusta"}
+  ]
+}

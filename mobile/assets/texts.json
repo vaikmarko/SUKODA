@@ -202,5 +202,317 @@
     "en": "Try again",
     "ru": "Попробовать снова",
     "es": "Reintentar"
+  },
+  "desk.access": {
+    "et": "Sissepääs",
+    "en": "Entry",
+    "ru": "Вход",
+    "es": "Acceso"
+  },
+  "desk.accessLaterShort": {
+    "et": "Näed 2 tundi enne",
+    "en": "Shown 2 hours before",
+    "ru": "Видно за 2 часа до визита",
+    "es": "Lo verás 2 horas antes"
+  },
+  "desk.alreadyDone": {
+    "et": "See visiit on juba märgitud tehtuks.",
+    "en": "This visit is already marked done.",
+    "ru": "Этот визит уже отмечен как выполненный.",
+    "es": "Esta visita ya está marcada como hecha."
+  },
+  "desk.backToDay": {
+    "et": "Tagasi päeva juurde",
+    "en": "Back to the day",
+    "ru": "Вернуться к дню",
+    "es": "Volver a hoy"
+  },
+  "desk.breaker": {
+    "et": "Elektrikilp",
+    "en": "Electrical panel",
+    "ru": "Электрощит",
+    "es": "Cuadro eléctrico"
+  },
+  "desk.bringFlowers": {
+    "et": "Võta kaasa: lilled",
+    "en": "Bring: flowers",
+    "ru": "Взять с собой: цветы",
+    "es": "Llevar: flores"
+  },
+  "desk.call": {
+    "et": "Helista",
+    "en": "Call",
+    "ru": "Позвонить",
+    "es": "Llamar"
+  },
+  "desk.cancelVisitHint": {
+    "et": "Kirjuta kliendile põhjus. Klient näeb põhjust äpis ja saab e-kirja.",
+    "en": "Write the reason for the client. The client sees the reason in the app and gets an e-mail.",
+    "ru": "Напишите клиенту причину. Клиент увидит её в приложении и получит письмо.",
+    "es": "Escribe el motivo para el cliente. Lo verá en la app y recibirá un correo."
+  },
+  "desk.cancelVisitPh": {
+    "et": "Olen haige. Pakun uue aja homme.",
+    "en": "I am ill. I will suggest a new time tomorrow.",
+    "ru": "Я приболел(а). Завтра предложу новое время.",
+    "es": "No me encuentro bien. Mañana te propongo otra hora."
+  },
+  "desk.cancelVisitTitle": {
+    "et": "Tühista visiit",
+    "en": "Cancel visit",
+    "ru": "Отменить визит",
+    "es": "Cancelar visita"
+  },
+  "desk.cancellingVisit": {
+    "et": "Tühistan…",
+    "en": "Cancelling…",
+    "ru": "Отмена визита…",
+    "es": "Cancelando…"
+  },
+  "desk.didNotHappen": {
+    "et": "Jäi ära",
+    "en": "Did not happen",
+    "ru": "Не состоялся",
+    "es": "No se hizo"
+  },
+  "desk.done": {
+    "et": "Tehtud",
+    "en": "Done",
+    "ru": "Сделано",
+    "es": "Hecho"
+  },
+  "desk.doneNoNotice": {
+    "et": "Klient teadet ei saanud",
+    "en": "The client got no notice",
+    "ru": "Клиент не получил уведомление",
+    "es": "El cliente no ha recibido ningún aviso"
+  },
+  "desk.doneNotified": {
+    "et": "{name} sai teate",
+    "en": "{name} got the notice",
+    "ru": "{name}: уведомление отправлено",
+    "es": "{name} ha recibido el aviso"
+  },
+  "desk.doneQuiet": {
+    "et": "Tehtud. Klient ei saanud teadet, sest kliendil pole e-posti.",
+    "en": "Done. The client got no notice because the client has no e-mail.",
+    "ru": "Сделано. У клиента не указана почта, уведомление не отправлено.",
+    "es": "Hecho. El cliente no ha recibido ningún aviso porque no tiene correo."
+  },
+  "desk.errMany": {
+    "et": "Liiga palju katseid. Proovi mõne minuti pärast uuesti.",
+    "en": "Too many attempts. Try again in a few minutes.",
+    "ru": "Слишком много попыток. Попробуйте через несколько минут.",
+    "es": "Demasiados intentos. Inténtalo de nuevo en unos minutos."
+  },
+  "desk.firstClientLead": {
+    "et": "Paned kirja nime, aadressi ja rütmi. Tema ajad tekivad siia ise.",
+    "en": "You enter the name, address and rhythm. Their visits appear here by themselves.",
+    "ru": "Укажите имя, адрес и ритм. Визиты появятся здесь сами.",
+    "es": "Escribe el nombre, la dirección y cada cuánto vas. Sus visitas aparecerán aquí solas."
+  },
+  "desk.firstClientTitle": {
+    "et": "Lisa oma esimene klient",
+    "en": "Add your first client",
+    "ru": "Добавьте первого клиента",
+    "es": "Añade tu primer cliente"
+  },
+  "desk.floorPlan": {
+    "et": "Ava korruseplaan",
+    "en": "Open the floor plan",
+    "ru": "Открыть планировку",
+    "es": "Abrir el plano"
+  },
+  "desk.flowersWord": {
+    "et": "Lilled",
+    "en": "Flowers",
+    "ru": "Цветы",
+    "es": "Flores"
+  },
+  "desk.guideThere": {
+    "et": "Juhata kohale",
+    "en": "Directions",
+    "ru": "Маршрут",
+    "es": "Cómo llegar"
+  },
+  "desk.jobLabel": {
+    "et": "Töö",
+    "en": "Job",
+    "ru": "Работа",
+    "es": "Trabajo"
+  },
+  "desk.jobPhoto": {
+    "et": "Vaata kliendi fotot",
+    "en": "See the client’s photo",
+    "ru": "Посмотреть фото от клиента",
+    "es": "Ver la foto del cliente"
+  },
+  "desk.keepVisit": {
+    "et": "Loobu",
+    "en": "Keep the visit",
+    "ru": "Оставить визит",
+    "es": "Mantener la visita"
+  },
+  "desk.laterToday": {
+    "et": "Hiljem täna",
+    "en": "Later today",
+    "ru": "Позже сегодня",
+    "es": "Hoy, más tarde"
+  },
+  "desk.markedDone": {
+    "et": "Tehtud. Klient sai teate.",
+    "en": "Done. The client was notified.",
+    "ru": "Сделано. Клиент получил уведомление.",
+    "es": "Hecho. El cliente ha recibido el aviso."
+  },
+  "desk.markedDoneRhythm": {
+    "et": "Tehtud. Klient sai teate ja kodu rütmi järgmine kord on kirjas.",
+    "en": "Done. The client was notified and the next home rhythm date is set.",
+    "ru": "Сделано. Клиент уведомлён, следующая дата в ритме дома записана.",
+    "es": "Hecho. El cliente ha recibido el aviso y la próxima fecha del mantenimiento de la casa ya está apuntada."
+  },
+  "desk.netFail": {
+    "et": "Ühendust ei ole. Kontrolli võrku ja proovi uuesti.",
+    "en": "No connection. Check the network and try again.",
+    "ru": "Нет соединения. Проверьте сеть и попробуйте снова.",
+    "es": "Sin conexión. Revisa la red e inténtalo de nuevo."
+  },
+  "desk.nextHome": {
+    "et": "Järgmine kodu: {street}",
+    "en": "Next home: {street}",
+    "ru": "Следующий дом: {street}",
+    "es": "Siguiente casa: {street}"
+  },
+  "desk.nextTime": {
+    "et": "Järgmine kord",
+    "en": "Next time",
+    "ru": "В следующий раз",
+    "es": "Próxima visita"
+  },
+  "desk.noEntry": {
+    "et": "Ei saanud sisse",
+    "en": "Could not get in",
+    "ru": "Не удалось попасть в дом",
+    "es": "No pude entrar"
+  },
+  "desk.noEntryDone": {
+    "et": "Uus aeg on homme samal kellaajal. Klient sai teate.",
+    "en": "The new time is tomorrow at the same hour. The client was notified.",
+    "ru": "Новое время — завтра в тот же час. Клиент получил уведомление.",
+    "es": "La visita pasa a mañana a la misma hora. El cliente ha recibido el aviso."
+  },
+  "desk.noteForClient": {
+    "et": "Märkus kliendile",
+    "en": "Note for the client",
+    "ru": "Заметка для клиента",
+    "es": "Nota para el cliente"
+  },
+  "desk.notePh": {
+    "et": "Klient saab märkuse koos Tehtud-teatega",
+    "en": "The client gets the note with the Done notice",
+    "ru": "Клиент увидит заметку вместе с уведомлением о выполнении",
+    "es": "El cliente recibe la nota con el aviso de «Hecho»"
+  },
+  "desk.nowWord": {
+    "et": "Praegu",
+    "en": "Now",
+    "ru": "Сейчас",
+    "es": "Ahora"
+  },
+  "desk.rowBring": {
+    "et": "Võta kaasa",
+    "en": "Bring",
+    "ru": "Взять с собой",
+    "es": "Llevar"
+  },
+  "desk.saveFailed": {
+    "et": "Salvestamine ei õnnestunud. Proovi uuesti.",
+    "en": "Saving did not work. Try again.",
+    "ru": "Сохранить не удалось. Попробуйте снова.",
+    "es": "No se ha podido guardar. Inténtalo de nuevo."
+  },
+  "desk.saving": {
+    "et": "Märgin…",
+    "en": "Marking…",
+    "ru": "Отмечаю…",
+    "es": "Marcando…"
+  },
+  "desk.sendFailed": {
+    "et": "Saatmine ei õnnestunud. Proovi uuesti.",
+    "en": "Could not send. Try again.",
+    "ru": "Не удалось отправить. Попробуйте снова.",
+    "es": "No se ha podido enviar. Inténtalo de nuevo."
+  },
+  "desk.standing": {
+    "et": "Pea meeles",
+    "en": "Keep in mind",
+    "ru": "Важно помнить",
+    "es": "Ten en cuenta"
+  },
+  "desk.svcSignCleaning": {
+    "et": "Koristus",
+    "en": "Cleaning",
+    "ru": "Уборка",
+    "es": "Limpieza"
+  },
+  "desk.toMonthSummary": {
+    "et": "Kuu kokkuvõttesse",
+    "en": "Into the month’s summary",
+    "ru": "В сводку за месяц",
+    "es": "Al resumen del mes"
+  },
+  "desk.todayEmpty": {
+    "et": "Täna sul kodusid ei ole.",
+    "en": "You have no homes today.",
+    "ru": "На сегодня у вас нет визитов.",
+    "es": "Hoy no tienes ninguna casa en la agenda."
+  },
+  "desk.todayWord": {
+    "et": "Täna",
+    "en": "Today",
+    "ru": "Сегодня",
+    "es": "Hoy"
+  },
+  "desk.tomorrowEyebrow": {
+    "et": "Homme",
+    "en": "Tomorrow",
+    "ru": "Завтра",
+    "es": "Mañana"
+  },
+  "desk.unmarkedLead": {
+    "et": "Need visiidid on möödas, aga sa ei ole neid märkinud. Vajuta Tehtud või Jäi ära.",
+    "en": "These visits have passed but you have not marked them. Tap Done or Did not happen.",
+    "ru": "Эти визиты прошли, но ещё не отмечены. Нажмите «Сделано» или «Не состоялся».",
+    "es": "Estas visitas ya pasaron, pero no las has marcado. Toca «Hecho» o «No se hizo»."
+  },
+  "desk.unmarkedTitle": {
+    "et": "Märkimata visiidid",
+    "en": "Visits not marked",
+    "ru": "Неотмеченные визиты",
+    "es": "Visitas sin marcar"
+  },
+  "desk.visitCancelled": {
+    "et": "Visiit on tühistatud. Klient sai teate.",
+    "en": "The visit is cancelled. The client was notified.",
+    "ru": "Визит отменён. Клиент получил уведомление.",
+    "es": "Visita cancelada. El cliente ha recibido el aviso."
+  },
+  "desk.waterMain": {
+    "et": "Vee peakraan",
+    "en": "Water main tap",
+    "ru": "Главный кран воды",
+    "es": "Llave de paso del agua"
+  },
+  "app.noEntryQuiet": {
+    "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
+    "en": "The new time is tomorrow at the same hour. The client got no notice.",
+    "ru": "Новое время — завтра в тот же час. Клиент не получил уведомление.",
+    "es": "La visita pasa a mañana a la misma hora. El cliente no ha recibido ningún aviso."
+  },
+  "app.noEntryMoved": {
+    "et": "Uus aeg on homme samal kellaajal.",
+    "en": "The new time is tomorrow at the same hour.",
+    "ru": "Новое время — завтра в тот же час.",
+    "es": "La visita pasa a mañana a la misma hora."
   }
 }

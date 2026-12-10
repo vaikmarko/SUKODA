@@ -2172,36 +2172,12 @@ test('„Logi välja“ ends this device\'s session on the server; a 401 only cl
 // Local fit outside Estonia (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 5)
 // ------------------------------------------------------------
 
-test('a short address keeps the house number that Spain and Brazil write after a comma; an Estonian one reads as before', () => {
-  const rows = [
-    ['Calle de Alcalá, 45, 2º', 'Calle de Alcalá, 45'],
-    ['Rua Augusta, 1200', 'Rua Augusta, 1200'],
-    ['Avenida Paulista, 1578B, Bela Vista', 'Avenida Paulista, 1578B'],
-    ['Pärnu mnt 12, Tallinn', 'Pärnu mnt 12'],
-    ['Kase 5-3, Viimsi', 'Kase 5-3'],
-    ['Kesklinn, Tallinn', 'Kesklinn'],
-    ['Mustamäe, 12618 Tallinn', 'Mustamäe'],
-    ['Rua Augusta, 01310-100 São Paulo', 'Rua Augusta'],
-    ['  Narva mnt 7  ', 'Narva mnt 7'],
-    ['', ''],
-  ];
-  for (const [address, want] of rows) assert.equal(core.shortAddress(address), want, address);
-  assert.equal(core.shortAddress(undefined), '');
-  // The desk and the resident app used the first part until now: every Estonian address of the seed reads the same
-  for (const address of ['Regati pst 1, Pirita, 11911 Tallinn', 'Pirita tee 12, Tallinn', 'Tartu mnt 52-14, 10115 Tallinn', 'Viimsi', 'Kadaka küla, Viimsi vald']) {
-    assert.equal(core.shortAddress(address), address.split(',')[0].trim(), address);
-  }
-});
+// The cases are a fixture, so the store app's copy (mobile/lib/address.dart, mobile/test/address_test.dart) answers the same
+const SHORT_ADDRESS = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'fixtures/short-address.json'), 'utf8')).cases;
 
-test('a Brazilian address keeps its house number when the neighbourhood follows it after a dash', () => {
-  // The way Brazil writes an address: number, a spaced dash, the neighbourhood, then the city
-  assert.equal(core.shortAddress('Av. Paulista, 1578 - Bela Vista, São Paulo - SP, 01310-200'), 'Av. Paulista, 1578');
-  assert.equal(core.shortAddress('Rua Augusta, 1200 - Consolação'), 'Rua Augusta, 1200');
-  assert.equal(core.shortAddress('Calle Mayor, 3 - 2º A, Madrid'), 'Calle Mayor, 3');
-  // A flat number written with a bare dash stays one number, and a street with its own number reads as before
-  assert.equal(core.shortAddress('Kesklinn, 5-3'), 'Kesklinn, 5-3');
-  assert.equal(core.shortAddress('Tartu mnt 52 - 14, Tallinn'), 'Tartu mnt 52 - 14');
-  assert.equal(core.shortAddress('Rua Augusta, apto 52 - Consolação'), 'Rua Augusta');
+test('a short address keeps the house number that Spain and Brazil write after a comma or before a neighbourhood; an Estonian one reads as before', () => {
+  assert.ok(SHORT_ADDRESS.length >= 20);
+  for (const c of SHORT_ADDRESS) assert.equal(core.shortAddress(c.address), c.want, c.why || String(c.address));
 });
 
 test('the Nordic upkeep and the new-build warranty are offered in Estonia only; an Estonian home keeps every item', () => {

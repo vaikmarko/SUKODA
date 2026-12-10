@@ -1,9 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:sukoda/app_state.dart';
+import 'package:sukoda/desk/desk_state.dart';
+import 'package:sukoda/desk/done_screen.dart';
+import 'package:sukoda/desk/today.dart';
+import 'package:sukoda/desk/today_screen.dart';
+import 'package:sukoda/desk/visit_screen.dart';
 import 'package:sukoda/languages.dart';
 import 'package:sukoda/main.dart';
 import 'package:sukoda/session.dart';
@@ -35,7 +41,7 @@ final screens = <String, Widget Function(AppState s)>{
   },
   'desk': (s) {
     s.phase = Phase.desk;
-    s.deskData = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
+    s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
     return SukodaApp(state: s);
   },
   'home': (s) {
@@ -44,10 +50,15 @@ final screens = <String, Widget Function(AppState s)>{
   },
   'desk account': (s) {
     s.phase = Phase.desk;
-    s.deskData = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
+    s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
     return MaterialApp(home: DeskAccount(state: s, backKey: 'desk.tabToday'));
   },
   'language': (s) => MaterialApp(home: LanguageScreen(state: s, ns: 'desk', backKey: 'desk.tabAccount')),
+  'tööd': (s) => _desk(s, deskDay()),
+  'tööd, nothing today': (s) => _desk(s, deskMe([visit('v3', deskMorning.add(const Duration(days: 1)))])),
+  'visit card': (s) => _desk(s, deskDay()),
+  'tehtud': (s) => _desk(s, deskDay()),
+  'jäi ära': (s) => _desk(s, deskDay()),
   'sign-in code, languages open': (s) {
     s.phase = Phase.signedOut;
     s.step = SignStep.code;
@@ -71,11 +82,37 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     expect(find.byType(PRows), findsOneWidget, reason: 'the list is open');
   },
   'home account': (tester, s) => tester.tap(find.text(s.t('home.tabMine')).last),
+  'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
+  'tehtud': (tester, s) {
+    final d = s.desk!;
+    final b = d.view.todayVisits.first;
+    d.done = d.view.doneInfo(b, {'success': true, 'notified': true}, d.view);
+    return _push(tester, DoneScreen(state: s, desk: d));
+  },
+  'jäi ära': (tester, s) async {
+    await tester.ensureVisible(find.text(s.t('desk.didNotHappen')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(s.t('desk.didNotHappen')));
+    await tester.pumpAndSettle();
+    expect(find.byType(BottomSheet), findsOneWidget);
+  },
 };
 
-Future<void> show(WidgetTester tester, Widget app, double width) async {
+/// The desk signed in on deskMorning with `me`
+Widget _desk(AppState s, Map<String, dynamic> me) {
+  s.phase = Phase.desk;
+  s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t, clock: () => deskMorning)..me = me;
+  return SukodaApp(state: s);
+}
+
+Future<void> _push(WidgetTester tester, Widget screen) async {
+  tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => screen));
+  await tester.pumpAndSettle();
+}
+
+Future<void> show(WidgetTester tester, Widget app, double width, {double height = 640}) async {
   tester.view.devicePixelRatio = 3;
-  tester.view.physicalSize = Size(width * 3, 640 * 3);
+  tester.view.physicalSize = Size(width * 3, height * 3);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(app);
   await tester.pump();
@@ -92,7 +129,10 @@ void main() {
           await tester.pump();
           // An overflow is reported as an exception: the test fails on it
           expect(tester.takeException(), isNull);
-          expect(find.byType(PGo).evaluate().length, lessThanOrEqualTo(1), reason: 'no screen has more than one PGo');
+          // Counted on the top route: a sheet over Tööd has its own
+          final sheet = find.byType(BottomSheet);
+          final gos = sheet.evaluate().isEmpty ? find.byType(PGo) : find.descendant(of: sheet, matching: find.byType(PGo));
+          expect(gos.evaluate().length, lessThanOrEqualTo(1), reason: 'no screen has more than one PGo');
         });
       }
     }
@@ -163,6 +203,14 @@ void main() {
     expect(tester.getBottomLeft(find.text('Русский')).dy, lessThanOrEqualTo(barTop), reason: 'the last row is above the bar');
   });
 
+  testWidgets('a text area is one field for a screen reader, named by its label', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: PArea(controller: TextEditingController(), label: 'Märkus kliendile', hint: 'Aknad on pestud.'))));
+    expect(find.bySemanticsLabel(RegExp('Märkus kliendile')), findsOneWidget);
+    expect(tester.getSemantics(find.byType(EditableText)), isSemantics(isTextField: true, hasTapAction: true, label: 'Märkus kliendile\nAknad on pestud.'));
+    semantics.dispose();
+  });
+
   testWidgets('the e-mail field is named for a screen reader', (tester) async {
     final rig = Rig(answer: (_) async => json(200, {}));
     await rig.state.start();
@@ -199,5 +247,213 @@ void main() {
     expect(rig.state.phase, Phase.signedOut);
     expect(find.byType(DeskAccount), findsNothing);
     expect(find.text('Saada kood'), findsOneWidget);
+  });
+
+  group('Tööd', () {
+    /// The desk on deskMorning against a server that keeps deskDay() and marks visits done
+    Future<Rig> signedIn(
+      WidgetTester tester, {
+      TestClock? clock,
+      bool unmarked = true,
+      Completer<void>? gate,
+      bool lost = false,
+      int moreUnmarked = 0,
+    }) async {
+      final me = deskDay();
+      if (!unmarked) (me['bookings'] as List).removeWhere((b) => b['id'] == 'v0');
+      for (var i = 0; i < moreUnmarked; i++) {
+        (me['bookings'] as List).add(visit('u$i', deskMorning.subtract(Duration(days: i + 2)), orderId: 'o2'));
+      }
+      final rig = Rig(
+        session: Session('t' * 40, desk: true),
+        clock: (clock ?? TestClock(deskMorning)).call,
+        answer: (req) async {
+          final done = RegExp(r'^/api/haldus/visits/(\w+)/done$').firstMatch(req.url.path);
+          if (done != null) {
+            // A slow network: the answer waits for the test
+            if (gate != null) await gate.future;
+            for (final b in me['bookings'] as List) {
+              if (b['id'] == done[1]) b['status'] = 'completed';
+            }
+            // The visit is done, the answer is lost on the way
+            if (lost) throw const SocketException('lost');
+            return json(200, {'success': true, 'notified': true, 'rhythm': []});
+          }
+          return req.url.path == '/api/haldus/me' ? json(200, me) : json(200, {'valid': true});
+        },
+      );
+      // An iPhone's height: what the person sees without scrolling
+      await show(tester, SukodaApp(state: rig.state), 390, height: 844);
+      await tester.runAsync(rig.state.start);
+      await tester.pumpAndSettle();
+      return rig;
+    }
+
+    testWidgets('the first visit is a card with Tehtud, the rest are rows', (tester) async {
+      final rig = await signedIn(tester);
+      final v = rig.state.desk!.view;
+      final first = v.todayVisits.first;
+      final card = find.ancestor(of: find.text(v.streetTitle(first)), matching: find.byType(PSheet));
+      expect(find.descendant(of: card, matching: find.widgetWithText(PGo, 'Tehtud')), findsOneWidget);
+      expect(find.descendant(of: card, matching: find.text(v.visitJobLine(first))), findsOneWidget, reason: 'the flowers ride along on the card');
+      expect(v.todayVisits.map((b) => b['id']), ['v1', 'v2'], reason: 'the flowers are not a visit of their own');
+      expect(find.text('Hiljem täna'.toUpperCase()), findsOneWidget);
+      expect(find.text(v.laterMeta(v.todayVisits[1])), findsOneWidget);
+      expect(find.text('Homme'.toUpperCase()), findsOneWidget);
+      expect(find.text(v.unmarkedLine(v.unmarkedPast.single)), findsOneWidget);
+    });
+
+    testWidgets('the door code shows only inside its window', (tester) async {
+      // 06:00 in Tallinn: the first visit is at 10:00, the window opens at 08:00
+      final clock = TestClock(deskMorning.subtract(const Duration(hours: 3)));
+      final rig = await signedIn(tester, clock: clock);
+      expect(find.text(deskDayCode), findsNothing);
+      clock.at = deskMorning;
+      // The desk's own 30 s clock opens the window, nobody pulls
+      await tester.pump(const Duration(seconds: 30));
+      expect(find.text(deskDayCode), findsOneWidget, reason: 'on the first card, PLATVORMIPLAAN_2026.md §2.2');
+      expect(rig.state.desk, isNotNull);
+    });
+
+    testWidgets('opening → Tehtud is one tap', (tester) async {
+      // A morning with yesterday marked; unmarked visits stand above the card, as on the web
+      final rig = await signedIn(tester, unmarked: false);
+      await tester.tap(find.widgetWithText(PGo, 'Tehtud'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneScreen), findsOneWidget);
+      expect(rig.paths.where((p) => p.startsWith('POST /api/haldus/visits')), ['POST /api/haldus/visits/v1/done']);
+      expect(find.text('+100 €'), findsOneWidget, reason: 'the day of an own client goes into the month: the clean and the flowers');
+      expect(find.widgetWithText(PGo, rig.state.desk!.view.nextHomeLabel(rig.state.desk!.view.nextHomeVisit!)), findsOneWidget);
+    });
+
+    testWidgets('system back from the visit card and Tehtud returns to Tööd', (tester) async {
+      final rig = await signedIn(tester, unmarked: false);
+      final v = rig.state.desk!.view;
+      await tester.tap(find.text(v.streetTitle(v.todayVisits.first)).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(VisitScreen), findsOneWidget);
+      expect(find.text(deskDayCode), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(VisitScreen), findsNothing);
+      expect(find.byType(TodayView), findsOneWidget);
+
+      await tester.tap(find.text(v.streetTitle(v.todayVisits.first)).first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.widgetWithText(PGo, 'Tehtud'));
+      await tester.tap(find.widgetWithText(PGo, 'Tehtud'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneScreen), findsOneWidget);
+      expect(find.byType(VisitScreen), findsNothing, reason: 'Tehtud takes the visit card\'s place');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneScreen), findsNothing);
+      expect(find.byType(TodayView), findsOneWidget);
+    });
+
+    testWidgets('Tööd shows the first unmarked visits, and their Tehtud says a toast instead of a screen', (tester) async {
+      final rig = await signedIn(tester, moreUnmarked: 6);
+      final v = rig.state.desk!.view;
+      expect(v.unmarkedPast.length, 7);
+      final shown = v.unmarkedPast.where((b) => find.text(v.unmarkedLine(b)).evaluate().isNotEmpty).length;
+      expect(shown, unmarkedShown);
+      await tester.tap(find.widgetWithText(PLink, 'Tehtud').first);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneScreen), findsNothing);
+      expect(find.text(rig.state.t('desk.markedDone')), findsOneWidget);
+      expect(rig.state.desk!.view.unmarkedPast.length, 6);
+    });
+
+    testWidgets('a lost answer for a done visit opens the Tehtud screen without the notice row', (tester) async {
+      final rig = await signedIn(tester, unmarked: false, lost: true);
+      await tester.tap(find.widgetWithText(PGo, 'Tehtud'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      final desk = rig.state.desk!;
+      expect(find.byType(DoneScreen), findsOneWidget);
+      expect(find.text(desk.view.doneNotice(desk.done!)), findsNothing, reason: 'it is not known whether the client was told');
+      expect(find.text('+100 €'), findsOneWidget);
+    });
+
+    testWidgets('back from the visit card while Tehtud saves keeps Tööd under the Tehtud screen', (tester) async {
+      final gate = Completer<void>();
+      final rig = await signedIn(tester, unmarked: false, gate: gate);
+      final v = rig.state.desk!.view;
+      await tester.tap(find.text(v.streetTitle(v.todayVisits.first)).first);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.widgetWithText(PGo, 'Tehtud'));
+      await tester.tap(find.widgetWithText(PGo, 'Tehtud'));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(VisitScreen), findsNothing);
+      gate.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneScreen), findsOneWidget);
+      await tester.tap(find.text(rig.state.t('desk.backToDay')));
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneScreen), findsNothing);
+      expect(find.byType(TodayView), findsOneWidget, reason: 'never a blank screen');
+    });
+
+    testWidgets('another visit opened while Tehtud saves: „Tagasi päeva juurde“ still goes to Tööd', (tester) async {
+      final gate = Completer<void>();
+      final rig = await signedIn(tester, unmarked: false, gate: gate);
+      final v = rig.state.desk!.view;
+      await tester.tap(find.widgetWithText(PGo, 'Tehtud'));
+      await tester.pump();
+      await tester.ensureVisible(find.text(v.laterMeta(v.todayVisits[1])));
+      await tester.tap(find.text(v.laterMeta(v.todayVisits[1])));
+      await tester.pumpAndSettle();
+      expect(find.byType(VisitScreen), findsOneWidget);
+      gate.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneScreen), findsOneWidget);
+      await tester.tap(find.text(rig.state.t('desk.backToDay')));
+      await tester.pumpAndSettle();
+      expect(find.byType(VisitScreen), findsNothing);
+      expect(find.byType(TodayView), findsOneWidget);
+    });
+
+    testWidgets('the same visit opened while Tehtud saves stays read only under the Tehtud screen', (tester) async {
+      final gate = Completer<void>();
+      final rig = await signedIn(tester, unmarked: false, gate: gate);
+      final v = rig.state.desk!.view;
+      await tester.tap(find.widgetWithText(PGo, 'Tehtud'));
+      await tester.pump();
+      await tester.tap(find.text(v.streetTitle(v.todayVisits.first)).first);
+      await tester.pumpAndSettle();
+      expect(find.byType(VisitScreen), findsOneWidget);
+      gate.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneScreen), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneScreen), findsNothing);
+      expect(find.byType(VisitScreen), findsOneWidget);
+      expect(find.widgetWithText(PGo, 'Tehtud'), findsNothing, reason: 'the visit is done: no second Tehtud');
+      expect(find.text(rig.state.t('desk.noEntry')), findsNothing);
+    });
+
+    testWidgets('a sign-out while Tehtud saves opens no Tehtud screen over the sign-in', (tester) async {
+      final gate = Completer<void>();
+      final rig = await signedIn(tester, unmarked: false, gate: gate);
+      await tester.tap(find.widgetWithText(PGo, 'Tehtud'));
+      await tester.pump();
+      await tester.runAsync(rig.state.signOut);
+      await tester.pumpAndSettle();
+      gate.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.state.phase, Phase.signedOut);
+      expect(find.byType(DoneScreen), findsNothing, reason: 'the closed desk\'s client and money stay hidden');
+      expect(find.text('+100 €'), findsNothing);
+    });
   });
 }

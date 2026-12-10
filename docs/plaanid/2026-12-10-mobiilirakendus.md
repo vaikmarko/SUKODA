@@ -32,7 +32,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 |---|---|---|---|
 | 1 | **Kest ja sisenemine** ✅ 10.12.2026 | – | Kaust `mobile/`, välimus, kolm keelt, API klient päisega `X-Sukoda-App`, e-post → kood → töölaud või kodu, sessioon püsib ja pikeneb, keel serverisse, „Logi välja“, CI-töö |
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
-| 3 | **Töölaud: Tööd ja Soovid** | 1 | Tööd, visiidikaart, Tehtud, Ei saanud sisse, Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
+| 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | Kodud ja otsing, kodu kaart koos alamekraanidega, kliendi lisamine, visiidi lisamine, ümberpanek ja tühistamine, kutse QR-koodi ja jagamisega, Kalender |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
@@ -211,7 +211,159 @@ Praegu on omanikul tellimuse peal üks pesa (`orders.sessionTokenHash`, `session
 - Emulaatoris (`demo-sukoda`): omanik sisenes koodiga kahes seadmes, ühe väljalogimine jättis teise sisse. Link nägi ainult oma kodu ja teise kodu avamine andis 404, koodiga sessioon nägi ja avas mõlemad. Ülevaatuse aadress sai kaks korda vastuse ilma kirjata, kindla koodiga sisse ja teine aadress sama koodiga mitte. Rakenduse kaks 402-t andsid ühe templi ja ühe kirjakatse, veebi 402 mitte ühtegi. Kiri ise emulaatoris ei salvestunud: `sendEmail` varutee kasutab `admin.firestore.FieldValue`-t, mida emulaatoris pole (sama viga nagu lõigus 1). Kirja sisu katab keelte test.
 - Vene kirjas oli eitus („не ограничено“). See on nüüd jaatav, nagu pakkumise tekstid peavad olema.
 
-### Lõigud 3–9
+### Lõik 3: töölaud, Tööd ja Soovid
+
+Selle pärast ei pea koduhoidja enam töölauda brauserist otsima ega iga 90 päeva järel uuesti sisenema: rakendus avab tänase esimese kodu, ukse kood on oma aknas samal kaardil ja „Tehtud“ on üks puude. Avamisest „Tehtud“-ni on 1 puude, „Tehtud“ → järgmine kodu → „Tehtud“ on 2.
+
+Lõik tuleb kahes osas, kumbki oma commit'ina. **3a Tööd:** päev, visiidikaart, „Tehtud“ ekraan, „Ei saanud sisse“ ja „Jäi ära“. **3b Soovid:** kolm rühma, soovi kaart koos vestlusega, „Kinnita“, „Paku teist aega“, „Vasta“, „Kirjuta“ ja „Ütle ära“. 3b ehitab 3a vundamendile (töölaua seis, kuupäevad, koopiate test). Osad on eraldi, sest ühe commit'ina oleks muudatus üle vaadata liiga suur.
+
+**Vundament (3a)**
+- **Töölaua seis** `DeskState` (`mobile/lib/desk/desk_state.dart`) laadib `GET /api/haldus/me?from=<täna−70>&to=<täna+100>` töölaua päevades, nagu veeb (`haldus.html:2017`), ja hoiab `provider`, `customers`, `bookings` ja `requests` mälus. Ta hoiab ka `maintenanceCatalogue`-i (vene hooldusnimed). Korraga käib üks tegevus (`busyId`, veebis `todaySavingId`) ja pärast iga vastust laaditakse `me` uuesti, nagu veebis. `AppState` hoiab edasi sisenemist ja keelt. `deskData` kolib `DeskState`'i.
+  - Ka esimene `me` (`AppState._open`) saadab `from` ja `to`. Ilma nendeta annab server 35 päeva tagasi, veeb küsib 70.
+  - Igal laadimisel on järjekorranumber: vanem vastus ei kirjuta uuemat üle, ja tegevuse ajal alanud laadimine ootab tegevuse lõppu.
+  - Ebaõnnestunud uuesti laadimine jätab päeva ja ukse koodi ekraanile ning kirjutab rea `app.loadFail`. `FailedScreen` on ainult esimese laadimise jaoks.
+  - Märkus kliendile ja lehe tekst on `DeskState`-is visiidi id järgi ning jäävad laadimisel alles. Kui avatud visiiti pärast laadimist enam pole, läheb ekraan Tööd-vaatesse.
+- **401 ühes kohas:** `Api.onUnauthorized(bearer)` käivitub, kui tokeniga päring saab vastuseks 401, ja toimib ainult siis, kui `bearer` on ikka `api.token`. Nii ei logi vana päringu hiline 401 (ka väljalogimise enda oma) välja uut sisenemist. `AppState` logib siis välja nagu veebitöölaud (`haldus.html:2709`), ilma serverikutseta. Sisenemise päringud tokenit ei kanna, nii et nemad seda ei käivita.
+- **Taustalt naasmine** (`AppLifecycleListener.onResume`): kell arvutatakse kohe uuesti (koodi aken, „Praegu“, tänane päev), ilma 30 sekundit ootamata. `me` laaditakse vaikselt uuesti kõige rohkem kord minutis. `auth/validate` (pikendab sessiooni 90 päevaks) jookseb kõige rohkem kord päevas, sest iga kutse kirjutab sessiooni ja `lastLoginAt`-i. Kell on süstitav (`DeskState(clock:)`) ja taimer seisab taustal. Pere vaade saab selle lõigus 6.
+- **Värskendamine:** Tööd-vaates tõmmatakse ekraani allapoole. Veebi nupp „Uuenda“ (`haldus.html:137`) on telefonis see liigutus.
+- **Kell:** iga 30 sekundi järel joonistatakse „Praegu“ ja koodi aken uuesti ning arvutatakse uuesti tänane päev. Nii vahetub ekraan keskööl järgmisele päevale. Veebis `todayStr` keskööl ei muutu ja seda viga rakendus üle ei võta.
+- **Ajavöönd:** päevad ja kellaajad on töölaua vööndis (`provider.timeZone`), tundmatu vöönd on Europe/Tallinn, nagu `main.js` `useZone`. Pakett `timezone` (andmed `latest_10y`).
+- **Kuupäevad** `mobile/lib/dates.dart`: koopia failist `assets/js/kuupaev.mjs` (`formatUpcoming`, `formatRecord`) ja `main.js`-i funktsioonidest `getDateString`, `shiftDateString`, `formatTime` ning päeva pealkirja kujust (pikk nädalapäev, päev, kuu). Koopia on ilma paketita `intl`, sest Darti `intl` ja Node'i ICU kuupäevakujud võivad erineda. Nädalapäevad (lühike ja pikk), kuud (vene keeles omastavas), „täna“, „homme“ ja vene „ г.“ on keele kaupa tabelis. Pealkiri on Node'i kujul: „neljapäev, 10. detsember“, „Thursday 10 December“, „четверг, 10 декабря“. Suure algustähe paneb ekraan, veebis teeb seda CSS. Juhtumid kolivad faili `functions/test/fixtures/dates.json`, mida loevad nii `kuupaev.test.js` kui ka `mobile/test/dates_test.dart`. Need katavad kolmes keeles iga nädalapäeva ja kuu. Darti test kontrollib, et igal `languages.dart` keelel on tabelis rida. Plaani järgi pidi `kuupaev.mjs` Darti jõudma lõigus 6, aga töölaud vajab seda varem.
+- **Aadress:** `shortAddress` on koopia failist `functions/lib/aadress.js`. Juhtumid on failis `functions/test/fixtures/short-address.json`, mida loevad Node'i test ja Darti test.
+- **Töölaua ekraaniloogika** `mobile/lib/desk/today.dart` on puhas Dart ja kopeerib `haldus.html`-i meetodeid samade nimedega:
+  - `todayVisits` (koristusega kaasas käivad lisad liidetakse kaardiga, `haldus.html:2236`), `tomorrowVisits`, `unmarkedPast` (näha esimesed 5);
+  - `visitEyebrow`, `visitJobLine` ja `visitRows` koos funktsioonidega `todayTasks`, `jobText`, `bringLine`, `standingNote`, `passFact` ja `maintName`;
+  - `accessVisible` (kood on näha 2 tundi enne algust kuni 2 tundi pärast lõppu), `entranceCode`, `floorPlanFor`, `jobPhoto`, `streetTitle`, `residentPhone` ja `isCleaningProvider`;
+  - `priceCents`, `euroShort`, `nextHomeVisit` ja „Tehtud“ ekraani andmed (`markTodayDone`, `haldus.html:2595`): summa ainult oma kliendi kodul, järgmine visiit ilma lilledeta;
+  - `errText` töölaua reegliga (`haldus.html:2704`): `{et, en, ru}` lugeja keeles, lühike tavaline lause sellisena, nagu see on, kui see pole tehnilise kujuga, muu puhul ekraani oma lause, 429 on `errMany`. Sisenemise reegel lõigust 1 (tavalist serveri lauset ei näidata) jääb sisenemisele.
+- **Koopiate test:** failis `functions/test/fixtures/desk-today.json` on töölauad (`provider`, `customers`, `bookings`, `requests`, keel, praegune hetk) ja iga ülal nimetatud meetodi oodatud vastus. `functions/test/toolaud-kopia.test.js` jooksutab nende peal `haldus.html`-i enda meetodeid, nagu `haldus-konto.test.js`: meetod võetakse lehelt. Kuidas:
+  - `main.js`-i read `const TALLINN_TIME_ZONE` kuni `window.Alpine` jooksevad põhikontekstis `new Function('window', 'formatUpcoming', 'formatRecord', …)` kaudu pärast `kuupaev.mjs` importi, sest `vm`-kontekstil on oma `Date`;
+  - kell on võlts (`t.mock.timers.enable({ apis: ['Date'], now })`), sest `getDateString()`, `whenMid` ja `formatUpcoming` loevad `new Date()`-d. Iga juhtum kutsub `useZone(provider.timeZone)` ja arvutab `todayStr` nagu `loadData`. Fail seab `TZ=UTC`, sest `todayHeading` loeb `todayStr + 'T12:00:00'` protsessi vööndis;
+  - laual on `lang`, `T` (`COPY` ja `haldus-ru.js`), `langs`, `provider`, `customers`, `bookings`, `requests`, `maintenanceCatalogue`, `nowTick` ja `doneInfo`. Lehelt tulevad ka abimeetodid `liveBookings`, `dateOf`, `byTime`, `fmtTime`, `visitWhen`, `whenMid`, `whenLine`, `capFirst`, `deskLocale`, `customerOf`, `addressFor`, `hasAccess`, `jobRequest`, `httpsUrl`, `bringValue`, `ownClientOrder`, `telHref`, `failText` ja `caughtText`. Dartis on samad nimed;
+  - `markTodayDone` jookseb asendatud `completeVisit`-iga, mis tagastab serveri vastuse ja vahetab `bookings` uuesti laaditud loendiks. Nii tuleb summa enne laadimist ja „järgmine kord“ pärast seda;
+  - malli avaldised, mida koopia kordab (rida 251 „Hiljem täna“ alarida, märkimata rida, „Tehtud“ alapealkiri, `dateOf(…) <= todayStr`, `slice(0, 5)`), võetakse `haldus.html`-ist täpse tekstina ja jooksutatakse `with (desk)` sees. Kui tekst muutub, test kukub.
+  Rakenduse oma käitumine (kesköö, `mailed`, `already`) on `DeskState`-is oma testidega, mitte koopiate testis. `mobile/test/today_test.dart` jooksutab Darti koopiaid. Kui veeb muutub ja rakendus mitte, läheb Node'i test punaseks. Juhtumid:
+  - koristusega samal ajal olev aknapesu ja sama päeva lilled on üks kaart, mitte kolm;
+  - ukse kood on näha 2 tundi enne algust ja 2 tundi pärast lõppu, enne seda „Näed 2 tundi enne“;
+  - remondimehe kaardil on töö kirjeldus, foto, vee peakraan ja elektrikilp, koristaja kaardil koristus, hooldusread, lilled ja pesu;
+  - korruseplaan on koristajale näha ainult koodi aknas, remondimehele alati;
+  - „Tehtud“ ekraanil on summa ainult oma kliendi kodul ja järgmine visiit ilma lilledeta;
+  - eelmise päeva märkimata visiit on nimekirjas, tänane mitte;
+  - eesti, inglise ja vene keeles „Praegu“, „Täna“ ja homne kuupäev;
+  - serveri viga: `{et, en, ru}`, lühike lause, tehniline lause ja 429;
+  - lillede töölaud (mitte koristaja), koristaja ja remondimehe ühine töölaud, kodu vöönd erinev töölaua omast südaöö lähedal, suveaja vahetuse päev, vene hooldusnimi kataloogist.
+
+**Ekraanid (3a)** kaustas `mobile/lib/desk/`:
+- **Tööd** (`today_screen.dart`, `haldus.html:199–276`):
+  - päeva pealkiri (`todayHeading`, serif, suur algustäht);
+  - kliente pole: `firstClientTitle` ja `firstClientLead`. Nupud „Lisa klient“ ja „Jaga kutselinki“ tulevad lõigus 4;
+  - kliendid on, aga täna pole: `todayEmpty`. „Ava kalender“ tuleb lõigus 4;
+  - „Märkimata visiidid“: kuni 5 rida (`whenLine · nimi`), lingid „Tehtud“ ja „Jäi ära“;
+  - esimene visiit suure kaardina: silt, tänav, nimi, töö rida, oma aknas ukse kood (otsus 9, veebis seda kaardil pole), must nupp „Tehtud“, kaks väikest nuppu „Helista“ ja „Juhata kohale“;
+  - „Hiljem täna“ read (kellaaeg, tänav, nimi · töö) avavad visiidikaardi;
+  - „Homme“ read (kellaaeg, tänav, nimi). Need avanevad lõigus 4, kui kalender on olemas. Lingid „Lisa visiit“ ja „Kalender“ tulevad samuti lõigus 4.
+- **Visiidikaart** (`visit_screen.dart`, `haldus.html:279–312`): „‹ Tööd“, silt, tänav, nimi, „Helista“ ja „Juhata kohale“, read, lingid „Vaata kliendi fotot“ ja „Ava korruseplaan“. Kui päev on täna või varem: „Märkus kliendile“ (kuni 500 märki), must nupp „Tehtud“ ja link „Ei saanud sisse“.
+- **Tehtud** (`done_screen.dart`, `haldus.html:315–341`): märk, „Tehtud“, tänav · nimi, read (kas klient sai teate, järgmine kord, + € kuu kokkuvõttesse). All must nupp „Järgmine kodu: {street}“, kui järgmine kodu on, ja link „Tagasi päeva juurde“.
+- **Jäi ära** (`msg_sheet.dart`): alt avanev leht pealkirja, alapealkirja (`whenLine · nimi`), selgituse ja tekstiväljaga, kõrvuti must nupp „Tühista visiit“ (päringu ajal „Tühistan…“) ja valge nupp „Loobu“, nagu veebi dialoog (`haldus.html:1329`). Sama leht teenib 3b-s vastamist, kirjutamist ja äraütlemist.
+- **Teade ekraani allservas:** must riba doki kohal, 3,2–9 sekundit vastavalt teksti pikkusele, nagu veebi `showToast` (`haldus.html:196`, `2227`). Ekraanilugeja loeb selle ette (`liveRegion`).
+- **Tagasi:** Androidi tagasi-nupp ja iOS-i servapühe viivad visiidikaardilt ja „Tehtud“ ekraanilt Tööd-vaatesse. Alt avanev leht sulgub nagu „Loobu“. Päringu lukk jääb alles.
+- **Helista** avab `tel:` numbri. **Juhata kohale** avab iOS-is Apple Mapsi ja Androidis Google Mapsi (`mapsHref`). Foto ja korruseplaan avanevad ainult `https`-aadressilt. Pakett `url_launcher`.
+- **Uued vidinad** failis `widgets.dart`: `PGo2` (`.p-go-2`, `is-sm`), `PLine` (`.p-line.h-pad`), `PArea` (`.p-area`), `DoneMark` (`.h-done-mark`) ja `Toast`.
+
+**Päringud ja vastused (3a)**
+
+| Nupp | Päring | Mida rakendus vastusega teeb |
+|---|---|---|
+| „Tehtud“ kaardil või visiidikaardil | `POST /api/haldus/visits/{id}/done` `{note?}` | „Tehtud“ ekraan |
+| „Tehtud“ märkimata real | sama, ilma märkuseta | teade `alreadyDone`, `doneQuiet`, `markedDoneRhythm` või `markedDone` (`haldus.html:2580`) |
+| „Ei saanud sisse“ | `POST /api/haldus/visits/missed` `{bookingId}` | teade `noEntryDone`, kui `mailed` on `false`, siis `app.noEntryQuiet`, kadunud vastuse järel `app.noEntryMoved`, ja tagasi Tööd-vaatesse |
+| „Jäi ära“ | `POST /api/haldus/visits/cancel` `{bookingId, reason}` | teade `visitCancelled` |
+
+- Veebis ütleb „Ei saanud sisse“ alati, et klient sai teate (`haldus.html:2668`), ka siis, kui server kirja ei saatnud. Rakendus seda viga üle ei võta.
+- `visits/missed` ei ole serveris korduskindel: teine päring nihutab visiidi veel ühe päeva võrra ja saadab uue kirja. Rakenduse lukk takistab topeltpuudet. Kui `done`, `missed` või `cancel` saab vastuseks võrguvea (`missed` ka 5xx), laadib rakendus enne nupu vabastamist `me` uuesti. Kui visiit on juba tehtud, liikunud (`scheduledAt` muutus) või tühistatud, näitab rakendus sama tulemust kui õnnestumisel ega saada uut päringut, muidu tuleb `netFail`. Kui ka see laadimine ebaõnnestub, jätab rakendus `missed`-i puhul visiidi endise aja meelde ja järgmine puude laadib enne saatmist uuesti: päring läheb ainult siis, kui visiit on näha liikumata. Nii ei liigu visiit kaks korda ja teine tühistamine ei anna eestikeelset viga „See visiit on juba tehtud või tühistatud“. Kadunud vastuse järel ei väida teade, kas klient sai kirja (`app.noEntryMoved`).
+- Kui „Tehtud“ vastab `already` (kordus pärast võrguviga), jätab „Tehtud“ ekraan teate rea ära. Veebi „Klient teadet ei saanud“ võib siis olla vale.
+- Vead tulevad `errText` kaudu. Nupp ütleb päringu ajal „Märgin…“ või „Tühistan…“.
+
+**Tekstid (3a):** töölaua võtmed tulevad `desk.*` alla sõna-sõnalt veebist (`COPY` ja `haldus-ru.js`): `firstClientTitle`, `firstClientLead`, `todayEmpty`, `unmarkedTitle`, `unmarkedLead`, `didNotHappen`, `laterToday`, `tomorrowEyebrow`, `nowWord`, `todayWord`, `call`, `guideThere`, `access`, `accessLaterShort`, `jobLabel`, `svcSignCleaning`, `rowBring`, `flowersWord`, `bringFlowers`, `standing`, `waterMain`, `breaker`, `jobPhoto`, `floorPlan`, `noteForClient`, `notePh`, `done`, `saving`, `noEntry`, `doneNotified`, `doneNoNotice`, `nextTime`, `toMonthSummary`, `nextHome`, `backToDay`, `alreadyDone`, `doneQuiet`, `markedDone`, `markedDoneRhythm`, `noEntryDone`, `visitCancelled`, `cancelVisitTitle`, `cancelVisitHint`, `cancelVisitPh`, `keepVisit`, `cancellingVisit`, `netFail`, `saveFailed`, `sendFailed` ja `errMany`. Veebi `loadFailed` jääb välja, sest see ütleb „Vajuta Uuenda“ ja rakenduses seda nuppu pole: rakendus kasutab `app.loadFail`. Ainult rakenduse omad on kaks uut võtit, `app.noEntryQuiet` ja `app.noEntryMoved` (sõna-sõnalt `noEntryDone`-i esimene lause), mis lähevad läbi `/keelekontroll`-i. Kõigil võtmetel on ka `es`.
+
+**Testid (3a)**, nimetatud väite järgi:
+- Node:
+  - `the app's copies of the desk's Tööd logic answer as haldus.html does` (`toolaud-kopia.test.js`);
+  - `kuupaev.test.js` loeb faili `dates.json`, aadressi juhtumid loeb `haldus-core.test.js` failist `short-address.json`.
+- Dart:
+  - `dates_test.dart`, `address_test.dart` ja `today_test.dart` loevad samu faile;
+  - `desk_state_test.dart`:
+    - `Tehtud on the first card opens the Tehtud screen with the price of an own client`;
+    - `a second tap while a call runs sends nothing`;
+    - `a 401 on any desk call signs out`;
+    - `Ei saanud sisse without a mail says the client got no notice`;
+    - `back from the background after a minute reloads, after a day also validates, sooner it does nothing`;
+    - `the day turns over at midnight`;
+    - `Jäi ära sends the reason and keeps the text on an error`;
+    - `Tehtud on an unmarked row says alreadyDone, doneQuiet, markedDoneRhythm or markedDone`;
+    - `a timed-out Ei saanud sisse reloads and sends nothing more when the visit has moved`;
+    - `after a lost answer and a failed reload, Ei saanud sisse looks before it sends again`;
+    - `Ei saanud sisse that breaks with a 5xx after the move reloads and sends nothing more`;
+    - `a timed-out Tehtud reloads: a done visit opens the Tehtud screen without the notice, an open one says netFail`;
+    - `a timed-out Jäi ära reloads and sends nothing more when the visit is cancelled`;
+    - `a pull during an action waits for its end, and a good reload clears the action's error`;
+    - `an older GET me answer never overwrites a newer one`;
+    - `a 401 on the return's validate signs out and loads nothing more`;
+    - `a 401 for an old token keeps a new session`;
+    - `a failed reload keeps the day and the door code`;
+    - `every language has a date table row`;
+  - `screens_test.dart`:
+    - `the first visit is a card with Tehtud, the rest are rows`;
+    - `the door code shows only inside its window`;
+    - `system back from the visit card and Tehtud returns to Tööd`;
+    - `opening → Tehtud is one tap`;
+    - `Tööd shows the first unmarked visits, and their Tehtud says a toast instead of a screen`;
+    - `a lost answer for a done visit opens the Tehtud screen without the notice row`;
+    - `back from the visit card while Tehtud saves keeps Tööd under the Tehtud screen`;
+    - `another visit opened while Tehtud saves: „Tagasi päeva juurde“ still goes to Tööd`;
+    - `a sign-out while Tehtud saves opens no Tehtud screen over the sign-in`;
+    - `a text area is one field for a screen reader, named by its label`;
+    - ekraanide tabel saab Tööd-vaate (kaart, märkimata read, mõlemad tühjad olekud), visiidikaardi, „Tehtud“ ekraani ja alt avaneva lehe, kõik kõige pikemate vene andmetega. Musti nuppe loetakse ülemise ekraani kaupa, sest Tööd-vaate peal avatud leht annaks muidu kaks.
+
+**Failid, mida tohib puutuda:**
+- olemasolevad `mobile/lib/{api,app_state,main,shells,widgets,theme}.dart`;
+- uued `mobile/lib/{dates,address}.dart` ja `mobile/lib/desk/*`;
+- `mobile/test/*`, `mobile/pubspec.yaml` ja `mobile/pubspec.lock` (`timezone`, `url_launcher`) ning `mobile/assets/texts.json`;
+- `mobile/android/app/src/main/AndroidManifest.xml` ja `mobile/ios/Runner/Info.plist` ainult siis, kui `launchUrl` ilma nendeta ei tööta (`<queries>` on vaja ainult `canLaunchUrl`-i jaoks, mida rakendus ei kasuta). Kasvu vundamendi sessioon muudab samal ajal `mobile/fastlane/`, `Gemfile`, `release.yml` ja `build.gradle.kts` allkirja plokki. Neid see lõik ei puuduta.
+- `functions/test/fixtures/{dates,short-address,desk-today}.json`;
+- `functions/test/{toolaud-kopia,kuupaev,haldus-core}.test.js`;
+- see plaan.
+
+Veeb ja server ei muutu.
+
+**3b Soovid** (täpne plaan tuleb 3b alguses):
+- Rühmad tulevad veebist (`pendingRequests`, `proposedRequests` ja `handledRequests` kuni 30). Doki nupul „Soovid“ on täpp, kui midagi ootab.
+- Kaardil on vestlus ja viis tegevust nende päringutega: `/requests/confirm`, `/propose`, `/reply`, `/message` ja `/decline`. Ajakattuvuse vastusel (409 `CONFLICT`) saab saata uuesti valikuga „…siiski“ (`force`).
+- Veebist ei võeta üle kahte viga:
+  - rikke kaart pakub „Paku teist aega“, mida server ei luba (`haldus.js:4887`). Rakendus seda nuppu ei näita;
+  - aja muutmise kaart ei näita vana aega. Rakendus näitab.
+- Teenuse nimi on lugeja keeles: server saadab `serviceNames` ja veeb loeb neid `nameOf` kaudu (main, 10.12.2026). Rakendus kopeerib `nameOf`-i.
+
+**Kontroll (`/verify`)**: `npm run check` ja `flutter test`. Androidi emulaator Firebase'i emulaatori vastu (projekt `demo-sukoda`). Andmed paneb sisse skript sessiooni kraadikaustas (`emu/seed3.js`, ainult emulaator): koristaja töölaud, millel on täna kaks visiiti (ühel lilled kaasas), homme üks ja eilsest üks märkimata, ning remondimehe töölaud ühe tööga.
+- Kood on näha enne ja pärast oma akent õigesti.
+- „Tehtud“: `bookings.status` ja `orders.totalVisits` enne ja pärast, kordus annab `already`.
+- „Ei saanud sisse“: visiit liigub +1 päev, kordus lennukirežiimis ei liiguta midagi.
+- „Jäi ära“: visiit kaob päevast.
+- Kustutatud sessioon viib sisenemise juurde. Rakendus üle minuti taustal.
+- Ekraanipildid eesti, inglise ja vene keeles.
+
+`mailed: true` teed emulaatoris kontrollida ei saa, sest `sendEmail`-i varutee kukub (lõik 2). Selle katab Darti test ja Marko demokonto.
+
+**Teadaolevad piirid:** koopiate test lukustab ka veebi vead, mis praegu rakendusse kaasa tulevad:
+- koristaja ja remondimehe ühisel töölaual pole remonditöö kaardil kirjeldust, fotot, peakraani ega kilpi;
+- „Jäi ära“ teade ütleb alati, et klient sai teate;
+- „Tehtud“ ekraani „Kuu kokkuvõttesse“ liidab kõik selle kodu sama päeva visiidid, ka eraldi kaardil oleva hilisema lisatöö, mis pole veel tehtud (veebi `markTodayDone`).
+
+Taustal suletud rakendus ilma võrguta ei näita ukse koodi (otsus 3: andmed on ainult mälus). Telefoni rakenduste vahetaja pilt võib koodi ja aadressi kettale salvestada, kui rakendus läheb koodi aknas taustale.
+
+Märkimata visiidid on Tööd-vaates kaardi kohal, nagu veebis. Kui neid on, jääb kaardi „Tehtud“ iPhone'i kõrgusel ekraani alla ja vajab kerimist.
+
+### Lõigud 4–9
 
 Iga lõigu tehniline plaan kirjutatakse selle lõigu alguses siia, veebi kaartide järgi:
 - töölaud: `haldus.html` vaated ja API kutsed (umbes 470 tekstivõtit, `assets/js/haldus-ru.js`);
@@ -219,13 +371,12 @@ Iga lõigu tehniline plaan kirjutatakse selle lõigu alguses siia, veebi kaartid
 - teated: `data.type` ja `data.url` (`functions/push.js:444`). Rakendus loeb URL-ist vaate (`/haldus?tab=requests` → Soovid, `/minu?request=<id>` → vestlus).
 
 Juba teada:
-- **Universaalsed lingid tulevad lõigus 8**, kui rakendus oskab `/minu?token=` ja `/haldus?token=` linke avada. Lõigus 2 avaksid testijate kirjalingid rakenduse, mis neid veel ei mõista. Failid on `public/well-known/apple-app-site-association.json` ja `assetlinks.json`, Hosting suunab neile aadressilt `/.well-known/…`. Laiend `.json` annab õige `Content-Type`'i ja reegel `ignore: ["**/.*"]` ei muutu. Välja jäävad `/haldus?billing=*` ja paketi piiri kirja link, et veebis ostmise link ei avaks rakendust. Kontroll eelvaate kanalil `curl -I`-ga.
+- **Universaalsed lingid tulevad lõigus 8**, kui rakendus oskab `/minu?token=` ja `/haldus?token=` linke avada. Lõigus 2 avaksid testijate kirjalingid rakenduse, mis neid veel ei mõista. Failid on `public/well-known/apple-app-site-association.json` ja `assetlinks.json`, Hosting suunab neile aadressilt `/.well-known/…`. Laiend `.json` annab õige `Content-Type`'i ja reegel `ignore: ["**/.*"]` ei muutu. Välja jäävad `/haldus?billing=*` ja paketi piiri kirja link, et veebis ostmise link ei avaks rakendust. Kontroll eelvaate kanalil `curl -I`-ga. Android allkirjastatakse Play App Signinguga (kasvu vundament, lõik 3): `assetlinks.json`-i SHA-256 tuleb Play Console'i lehelt „App integrity“ (rakenduse allkirjavõtme sertifikaat), mitte AAB-ist. Kui ka kohapeal ehitatud release peab linke avama, lisatakse kõrvale üleslaadimisvõtme sõrmejälg. iOS-i rada ja poe tekstid tulevad lõigus 9 samasse faili `mobile/fastlane/Fastfile`.
 - **Apple'i ostureeglid:** paketi ostu rakenduses pole (päis `X-Sukoda-App`). Töölaud ilma ostuta toetub reeglile 3.1.3(f): tasuta rakendus kui tasulise veebitööriista kaaslane, kui rakenduses pole ostu ega ostule kutsumist. Pere tellimuse makse on väljaspool rakendust tarbitav teenus (3.1.3(e)), see avaneb brauseris ja tuleb tagasi lingiga `/minu?makstud=1|0`. Risk: ülevaataja võib viidata reeglile 3.1.3(b), sest veebis ostetud Pro avab rakenduses piiramatult kodusid. Kaitse on tasuta pakett (5 kodu), mis töötab rakenduses täielikult. Kui Apple siiski keeldub, tuleb otsus, kas pakkuda Pro'd rakendusesisese ostuna.
 - **Poe nõuded:** Google Play nõuab veebilinki konto kustutamiseks (töölaud ja pere Konto veebis), uusimat sihttaseme API-t ja Android 13 teavituste luba (`POST_NOTIFICATIONS`). iOS vajab `PrivacyInfo.xcprivacy` ja `ITSAppUsesNonExemptEncryption = NO`.
 - **Standard:** `push → Tehtud` on lõigus 8 kõige rohkem 4 puudet, töölaua vaadetes üks must nupp.
 - **Veebi vead, mida rakendus kaasa ei võta**, vaid näitab neid sulle: pere „Muuda aega“ vestluses ei ilmu kunagi (`/api/me` broneeringutel pole `requestId`), venekeelne pere võib näha teenuse nime inglise keeles (`kodu.js:131`).
 - CSV-kokkuvõte läheb telefoni jagamislehele, mitte allalaadimisse.
-- **Lõik 3:** iga päringu 401 läheb ühte kohta, mis logib välja nagu veebitöölaud (`haldus.html:2709`). Täna kontrollib rakendus 401 ainult käivitusel. Taustalt naasmine (`AppLifecycleListener`) pikendab sessiooni nagu külmkäivitus. Kirja alus on enne vaadete ehitamist vaja otsustada: veebiportaalid seavad `html { font-size: 17px }`, nii et nende klassid on umbes 6 % suuremad kui `portal-html.mdc` tabelis. Rakendus kasutab praegu tabeli numbreid, sisenemise kest kasutab mõlemas 16 px.
 - **Lõik 8:** kui rakendus saab teate peale taustal käivituda, võib iOS anda enne esimest avamist tühjad eelistused. Paigalduse märgi kontroll kustutaks siis võtmehoidja ja logiks inimese välja. Märk tuleb enne seda viia võtmehoidjasse või kontroll muuta. Käivituskuva katab ka laadimise. Veebis on selle koha peal keerlev ring, rakenduses praegu staatiline logo.
 
 ## Otsused
@@ -238,6 +389,9 @@ Marko 10.12.2026:
 5. **Tervituslink töötab igas seadmes** (lõik 2). Pere saab sama kirja uuesti klõpsata. Koduhoidja koopia kehtib, kuni pere logib kõigist seadmetest välja, kodu e-post muutub või linki pole 90 päeva kasutatud.
 6. **Kodu e-posti muutus logib omaniku seadmed välja** (lõik 2). Valele aadressile läinud link lakkab kohe töötamast ja uue aadressiga sisenetakse koodiga.
 7. **Link avab ainult oma kodu** (lõik 2). Koduhoidja võis tervituslingi jaoks sisestada ükskõik millise aadressi. Seetõttu näeb ja avab sama aadressi teisi kodusid ainult sessioon, mis tõestas postkasti: e-posti kood või kirjas saadetud sisenemislink. Tervituslink, lunasta, admini link, üleandmise link ja vana pesa avavad ainult oma kodu. Auk oli olemas ka varem.
+8. **Kirjasuurus nagu veebis** (lõik 3). Veebiportaalide alus on 17 px, mitte 16, nii et nende klassid on umbes 6 % suuremad kui `portal-html.mdc` tabelis. Rakendus kasutab sama alust, et näha välja täpselt nagu veebitöölaud: töölaua ja kodu tekst on 17/16 tabeli numbritest (`PortalScale`, inimese enda kirjasuurus kehtib edasi). Vahed jäävad 16 px aluse peale, vahe on 1–2 px. Sisenemise kest jääb 16 px peale, sest `app.js` on 16 px.
+9. **Ukse kood on esimesel kaardil** (lõik 3), nagu ütleb `PLATVORMIPLAAN_2026.md` §2.2: kaks tundi enne algust kuni kaks tundi pärast lõppu on kood Tööd-vaate esimesel kaardil ja koduhoidja ei pea ukse ees midagi avama. Veebis on kood ainult visiidikaardil, nii et siin erineb rakendus veebist.
+10. **Kirjasuurused ekraanil nagu veebis** (lõik 3). Veebi Tööd-vaates on 8 suurust, reegel lubab 3. Rakendus kopeerib veebi ja disainiülevaatus ühtlustab hiljem mõlemad korraga.
 
 ## Väljaspool skoopi
 
