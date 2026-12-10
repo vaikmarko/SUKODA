@@ -128,8 +128,8 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
               const SizedBox(height: 12),
               Text(t('desk.confirmLead'), style: sans(14, color: C.muted)),
               const SizedBox(height: 24),
-              _Pair(
-                left: _Labelled(
+              FieldPair(
+                left: Labelled(
                   label: t('desk.dateLabel'),
                   child: PSelect(
                     label: t('desk.dateLabel'),
@@ -137,7 +137,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                     onTap: _saving ? null : () => _pickDate(v),
                   ),
                 ),
-                right: _Labelled(
+                right: Labelled(
                   label: t('desk.timeLabel'),
                   child: PSelect(
                     label: t('desk.timeLabel'),
@@ -152,8 +152,8 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                 ),
               ),
               const SizedBox(height: 24),
-              _Pair(
-                left: _Labelled(
+              FieldPair(
+                left: Labelled(
                   label: t('desk.durationLabel'),
                   child: PSelect(
                     label: t('desk.durationLabel'),
@@ -173,13 +173,13 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                   ),
                 ),
                 right: priced
-                    ? _Labelled(
+                    ? Labelled(
                         label: t('desk.priceLabel'),
                         // The server keeps 60 characters of the price (functions/haldus.js requests/confirm)
                         child: PField(controller: _price, hint: t('desk.pricePh'), label: t('desk.priceLabel'), maxLength: 60),
                       )
                     : included
-                        ? _Labelled(
+                        ? Labelled(
                             label: t('desk.priceLabel'),
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(minHeight: 52),
@@ -199,7 +199,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                 Text(t('desk.priceToInvoice'), style: sans(14, color: C.muted)),
               ],
               const SizedBox(height: 24),
-              _Labelled(
+              Labelled(
                 label: t('desk.messageClient'),
                 // The server keeps 300 characters of the message (functions/haldus.js requests/confirm)
                 child: PField(
@@ -256,8 +256,8 @@ class Conflicts extends StatelessWidget {
 }
 
 /// Two fields side by side, as the web's grid-cols-2
-class _Pair extends StatelessWidget {
-  const _Pair({required this.left, required this.right});
+class FieldPair extends StatelessWidget {
+  const FieldPair({super.key, required this.left, required this.right});
   final Widget left;
   final Widget right;
 
@@ -270,8 +270,8 @@ class _Pair extends StatelessWidget {
 }
 
 /// An eyebrow over its field (.eyebrow + .p-field's margin-top)
-class _Labelled extends StatelessWidget {
-  const _Labelled({required this.label, required this.child});
+class Labelled extends StatelessWidget {
+  const Labelled({super.key, required this.label, required this.child});
   final String label;
   final Widget child;
 

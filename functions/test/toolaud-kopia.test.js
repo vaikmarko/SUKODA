@@ -1,7 +1,8 @@
 /**
  * The store app's copies of the desk's Tööd logic (mobile/lib/desk/today.dart, mobile/lib/dates.dart) answer as
  * haldus.html does. functions/test/fixtures/desk-today.json holds desks and what the page shows on them (desk-requests.json
- * the same for Soovid, mobile/lib/desk/requests.dart and mobile/test/requests_test.dart); this test runs
+ * the same for Soovid, mobile/lib/desk/requests.dart and mobile/test/requests_test.dart; desk-calendar.json for Kalender and
+ * the visit form, mobile/lib/desk/calendar.dart and mobile/test/calendar_test.dart); this test runs
  * the page's own methods, main.js's own time helpers and the template expressions the app repeats, taken from
  * haldus.html as text. mobile/test/today_test.dart runs the Dart copies on the same file. When the web changes and the
  * app does not, this test goes red: write the web's new answer into the fixture, then change the app until its test
@@ -210,7 +211,7 @@ const PAGE = (() => {
   const value = (re, what) => new Function('pad', 'return ' + pageExpr(re, what))(pad);
   const list = (name) => value(new RegExp('^ {12}' + name + ': (.*),$', 'm'), name);
   return {
-    timeOptions: list('timeOptions'), durationOptions: list('durationOptions'), proposeClocks: list('proposeClocks'),
+    pad, timeOptions: list('timeOptions'), durationOptions: list('durationOptions'), proposeClocks: list('proposeClocks'),
     MONTHS: value(/^ {8}const MONTHS = (.*);$/m, 'MONTHS'), WEEKDAYS: value(/^ {8}const WEEKDAYS = (.*);$/m, 'WEEKDAYS'),
   };
 })();
@@ -301,11 +302,90 @@ function wishView(desk, view, setNow) {
   };
 }
 
+/** The page's easter and holidays, taken as text: holidayName reads holidays as a global */
+const HOLIDAYS = (() => {
+  const start = html.indexOf('        function easter(y) {');
+  const end = html.indexOf('            return holidayCache[y];\n        }\n', start);
+  assert.ok(start > 0 && end > start, 'easter and holidays are not found in haldus.html');
+  return new Function(html.slice(start, end) + 'return holidayCache[y]; }\nreturn { easter, holidays };')();
+})();
+
+const CAL_METHODS = ['calMonthLabel', 'calCells', 'calDays', 'dayVisits', 'chipClass', 'holidayName', 'visitRowMeta', 'visitRowSide',
+  'visitIsLive', 'visitIsPast', 'openVisitModal', 'syncVisitPrice', 'activeCustomers', 'firstName', 'svcName', 'ownField'];
+
+const CAL_EXPR = {
+  isPast: pageExpr(/const isPast = (new Date\(T\(\)\.tallinnDateTimeToIso\(v\.date, v\.time\)\) < new Date\(\));/, 'saveVisit\'s past check'),
+  title: pageExpr(/<h3 id="visit-title"[^>]* x-text="([^"]*)"/, 'the visit form\'s title'),
+  subtitle: lineExpr(pageExpr(/<p x-show="visitModal\.bookingId" class="text-muted mt-2">(.*?)<\/p>/, 'the visit form\'s subtitle')),
+  cellLabel: pageExpr(/x-for="\(cell, i\) in calCells"[\s\S]*?:aria-label="([^"]*)"/, 'a calendar day\'s label'),
+};
+
+/** The page's chip classes by their tone, as the app names them; a class the app does not know stays as it is */
+const CHIP_TONES = { 'p-badge-ok': 'ok', 'p-badge-warn': 'warn', 'bg-accent/15 text-black': 'accent' };
+
+/** The Soovid desk with Kalender's methods and the page's globals they read */
+function calDesk(me, lang) {
+  Object.assign(globalThis, { pad: PAGE.pad, holidays: HOLIDAYS.holidays });
+  const d = wishDesk(me, lang);
+  for (const name of CAL_METHODS) {
+    const m = deskMethod(name);
+    if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
+  }
+  return d;
+}
+
+/** What the visit form opens with, its title and its subtitle */
+function visitForm(d, args) {
+  d.openVisitModal(args);
+  const v = d.visitModal;
+  return {
+    orderId: v.orderId, bookingId: v.bookingId, customerName: v.customerName, currentStart: v.currentStart, date: v.date, time: v.time,
+    durationMin: v.durationMin, serviceId: v.serviceId, note: v.note,
+    title: run(d, CAL_EXPR.title, { visitModal: v }), subtitle: v.bookingId ? run(d, CAL_EXPR.subtitle, { visitModal: v }) : '',
+  };
+}
+
+/** Kalender for one desk at one moment in one language and one month: the grid, every visit in it, the forms, the prices */
+function calView(desk, view, setNow) {
+  setNow(at(view.now));
+  const d = calDesk(desk.me, view.lang);
+  d.calMonth = view.month;
+  const ids = (list) => list.map((b) => b.id);
+  const visits = {};
+  for (const cell of d.calCells) {
+    for (const b of cell.items) {
+      visits[b.id] = {
+        chip: CHIP_TONES[d.chipClass(b)] || d.chipClass(b), name: d.firstName(b.customerName), time: d.fmtTime(b.scheduledAt),
+        street: d.streetTitle(b), meta: d.visitRowMeta(b, false), metaOwn: d.visitRowMeta(b, true), side: d.visitRowSide(b),
+        live: d.visitIsLive(b), past: d.visitIsPast(b), form: visitForm(d, { booking: b }),
+      };
+    }
+  }
+  return {
+    todayStr: d.todayStr, monthLabel: d.calMonthLabel, weekdays: d.calDays(), activeCustomers: ids(d.activeCustomers),
+    cells: d.calCells.map((cell) => ({
+      date: cell.date, day: cell.day, items: ids(cell.items), holiday: cell.holiday, label: run(d, CAL_EXPR.cellLabel, { cell }),
+    })),
+    visits,
+    forms: desk.forms.map((f) => visitForm(d, f)),
+    prices: desk.prices.map((p) => {
+      d.visitModal = { ...p };
+      d.syncVisitPrice();
+      return { price: d.visitModal.price, applies: d.priceApplies(p, p.serviceId), own: d.ownClientOrder(p.orderId) };
+    }),
+    // saveVisit's own line: T there is the page's global, not the desk's T
+    isPast: desk.moments.map((v) => new Function('v', `return (${CAL_EXPR.isPast});`)(v)),
+    holidays: desk.days.map((x) => d.holidayName(x)),
+    services: d.catalogue.map((s) => d.svcName(s)),
+  };
+}
+
 // ---- The tests ----
 
 const FIXTURE = JSON.parse(read('functions/test/fixtures/desk-today.json'));
 const DATES = JSON.parse(read('functions/test/fixtures/dates.json'));
 const WISHES = JSON.parse(read('functions/test/fixtures/desk-requests.json'));
+const CALENDAR = JSON.parse(read('functions/test/fixtures/desk-calendar.json'));
 
 test('the app\'s copies of the desk\'s Tööd logic answer as haldus.html does', async (t) => {
   await loadPage();
@@ -355,5 +435,28 @@ test('the app\'s copies of the desk\'s Soovid logic answer as haldus.html does',
   for (const { code } of LANGUAGES) assert.ok(views.some((v) => v.lang === code), `a view in ${code}`);
   for (const desk of WISHES.desks) {
     for (const view of desk.views) assert.deepEqual(wishView(desk, view, setNow), view.want, `${desk.name}, ${view.lang} ${view.now}`);
+  }
+});
+
+test('the app\'s copies of the desk\'s Kalender logic answer as haldus.html does', async (t) => {
+  await loadPage();
+  Object.assign(globalThis, { MONTHS: PAGE.MONTHS, WEEKDAYS: PAGE.WEEKDAYS });
+  t.mock.timers.enable({ apis: ['Date'], now: 0 });
+  const setNow = (ms) => t.mock.timers.setTime(ms);
+  // Every list has a floor: an emptied list would pass on both sides
+  const views = CALENDAR.desks.flatMap((d) => d.views);
+  assert.ok(CALENDAR.desks.length >= 4 && views.length >= 10);
+  assert.ok(views.flatMap((v) => Object.keys(v.want.visits)).length >= 40);
+  for (const { code } of LANGUAGES) assert.ok(views.some((v) => v.lang === code), `a view in ${code}`);
+  for (const desk of CALENDAR.desks) {
+    for (const view of desk.views) assert.deepEqual(calView(desk, view, setNow), view.want, `${desk.name}, ${view.lang} ${view.now} ${view.month}`);
+  }
+  assert.ok(Object.keys(CALENDAR.easter).length >= 60);
+  for (const [y, want] of Object.entries(CALENDAR.easter)) assert.equal(HOLIDAYS.easter(Number(y)).toISOString().slice(0, 10), want, `easter ${y}`);
+  for (const [y, want] of Object.entries(CALENDAR.holidays)) assert.deepEqual(HOLIDAYS.holidays(Number(y)), want, `holidays ${y}`);
+  for (const c of CALENDAR.monthLabels) {
+    const d = calDesk({ provider: { timeZone: 'Europe/Tallinn' }, customers: [], bookings: [], requests: [], catalogue: [] }, c.lang);
+    d.calMonth = c.month;
+    assert.equal(d.calMonthLabel, c.want, `${c.lang} ${c.month}`);
   }
 });

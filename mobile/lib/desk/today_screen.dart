@@ -5,15 +5,17 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'calendar_screen.dart';
 import 'desk_state.dart';
 import 'done_screen.dart';
 import 'msg_sheet.dart';
 import 'today.dart';
+import 'visit_form_screen.dart';
 import 'visit_screen.dart';
 
 /// Tööd (haldus.html:199–276): the day, the unmarked visits, the first visit as a card with „Tehtud“, then the rest of
-/// today and tomorrow as rows. Lisa klient, Jaga kutselinki, Ava kalender, Lisa visiit, Kalender and tomorrow's rows
-/// open in slice 4, with the calendar and the client form.
+/// today and tomorrow as rows, and the ways to Kalender and „Lisa visiit“. Lisa klient and Jaga kutselinki open in
+/// slice 4b, with the client form.
 class TodayView extends StatelessWidget {
   const TodayView({super.key, required this.state, required this.desk});
   final AppState state;
@@ -41,7 +43,14 @@ class TodayView extends StatelessWidget {
           ]),
         )
       else if (today.isEmpty) ...[
-        PSheet(padding: const EdgeInsets.all(24), child: Text(t('desk.todayEmpty'), style: sans(16, color: C.muted))),
+        PSheet(
+          padding: const EdgeInsets.all(24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(t('desk.todayEmpty'), style: sans(16, color: C.muted)),
+            const SizedBox(height: 16),
+            PGo2(label: t('desk.openCalendar'), onPressed: () => openCalendar(context, state, desk)),
+          ]),
+        ),
         const SizedBox(height: 16),
       ],
       if (unmarked.isNotEmpty) ...[_Unmarked(state: state, desk: desk, list: unmarked.take(unmarkedShown).toList()), const SizedBox(height: 16)],
@@ -60,9 +69,20 @@ class TodayView extends StatelessWidget {
         Eyebrow(t('desk.tomorrowEyebrow')),
         const SizedBox(height: 10),
         PRows(children: [
-          for (final b in tomorrow) TimeRow(time: v.fmtTime('${b['scheduledAt']}'), name: v.streetTitle(b), meta: '${b['customerName'] ?? ''}'),
+          for (final b in tomorrow)
+            TimeRow(
+              time: v.fmtTime('${b['scheduledAt']}'),
+              name: v.streetTitle(b),
+              meta: '${b['customerName'] ?? ''}',
+              onTap: () => openCalendar(context, state, desk, day: v.dateOf(b['scheduledAt'])),
+            ),
         ]),
       ],
+      const SizedBox(height: 16),
+      Wrap(spacing: 20, children: [
+        PLink(label: t('desk.addVisit'), onPressed: () => openVisitForm(context, state, desk, date: v.todayStr, backKey: 'desk.tabToday')),
+        PLink(label: t('desk.tabCalendar'), onPressed: () => openCalendar(context, state, desk)),
+      ]),
     ]);
   }
 }

@@ -31,8 +31,8 @@ const durationOptions = [30, 45, 60, 90, 120, 150, 180, 210, 240, 300, 360];
 /// haldus.html:1945
 const proposeClocks = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];
 
-// haldus.html:1934 timeOptions: 06:00 to 20:30 every half hour
-final _timeOptions = [
+/// haldus.html:1934 timeOptions: 06:00 to 20:30 every half hour
+final timeOptions = [
   for (var i = 0; i < 30; i++) '${(6 + i ~/ 2).toString().padLeft(2, '0')}:${i.isOdd ? '30' : '00'}',
 ];
 
@@ -237,7 +237,7 @@ extension Wishes on DeskView {
   /// session (this.timeOptions); here each wish starts from the plain list.
   ConfirmDraft openConfirmRequest(Map r) {
     final svc = _catalogue.where((s) => s['id'] == r['serviceId']).firstOrNull;
-    final times = [..._timeOptions];
+    final times = [...timeOptions];
     void offer(String clock) {
       if (clock.isEmpty || times.contains(clock)) return;
       times

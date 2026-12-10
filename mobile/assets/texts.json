@@ -977,6 +977,216 @@
     "ru": "Отмена",
     "es": "Cancelar"
   },
+  "desk.tabCalendar": {
+    "et": "Kalender",
+    "en": "Calendar",
+    "ru": "Календарь",
+    "es": "Calendario"
+  },
+  "desk.openCalendar": {
+    "et": "Ava kalender",
+    "en": "Open the calendar",
+    "ru": "Открыть календарь",
+    "es": "Abrir calendario"
+  },
+  "desk.prevMonth": {
+    "et": "Eelmine kuu",
+    "en": "Previous month",
+    "ru": "Предыдущий месяц",
+    "es": "Mes anterior"
+  },
+  "desk.nextMonth": {
+    "et": "Järgmine kuu",
+    "en": "Next month",
+    "ru": "Следующий месяц",
+    "es": "Mes siguiente"
+  },
+  "desk.calWeekdays": {
+    "et": "E,T,K,N,R,L,P",
+    "en": "M,T,W,T,F,S,S",
+    "ru": "Пн,Вт,Ср,Чт,Пт,Сб,Вс",
+    "es": "L,M,X,J,V,S,D"
+  },
+  "desk.calEmpty": {
+    "et": "Sel päeval visiite pole.",
+    "en": "No visits on this day.",
+    "ru": "В этот день визитов нет.",
+    "es": "Este día no hay visitas."
+  },
+  "desk.addVisit": {
+    "et": "Lisa visiit",
+    "en": "Add a visit",
+    "ru": "Добавить визит",
+    "es": "Añadir visita"
+  },
+  "desk.cardDone": {
+    "et": "Tehtud",
+    "en": "Done",
+    "ru": "Сделано",
+    "es": "Hecho"
+  },
+  "desk.cardUnmarked": {
+    "et": "Märkimata",
+    "en": "Not marked",
+    "ru": "Не отмечено",
+    "es": "Sin marcar"
+  },
+  "desk.cardFlowers": {
+    "et": "Lilled",
+    "en": "Flowers",
+    "ru": "Цветы",
+    "es": "Flores"
+  },
+  "desk.changeTime": {
+    "et": "Muuda aega",
+    "en": "Change the time",
+    "ru": "Изменить время",
+    "es": "Cambiar hora"
+  },
+  "desk.cancelVisitShort": {
+    "et": "Tühista",
+    "en": "Cancel",
+    "ru": "Отменить",
+    "es": "Cancelar"
+  },
+  "desk.toClientPrefix": {
+    "et": "Kliendile:",
+    "en": "To the client:",
+    "ru": "Клиенту:",
+    "es": "Para el cliente:"
+  },
+  "desk.visitChange": {
+    "et": "Muuda visiidi aega",
+    "en": "Change the visit time",
+    "ru": "Изменить время визита",
+    "es": "Cambiar la hora de la visita"
+  },
+  "desk.nowAt": {
+    "et": "praegu",
+    "en": "now",
+    "ru": "сейчас",
+    "es": "hora actual:"
+  },
+  "desk.clientLabel": {
+    "et": "Klient",
+    "en": "Client",
+    "ru": "Клиент",
+    "es": "Cliente"
+  },
+  "desk.pickClient": {
+    "et": "Vali klient",
+    "en": "Choose a client",
+    "ru": "Выберите клиента",
+    "es": "Elige un cliente"
+  },
+  "desk.isHoliday": {
+    "et": "See päev on riigipüha:",
+    "en": "This day is a public holiday:",
+    "ru": "Этот день — государственный праздник:",
+    "es": "Este día es festivo:"
+  },
+  "desk.visitType": {
+    "et": "Mis visiit",
+    "en": "Visit type",
+    "ru": "Тип визита",
+    "es": "Tipo de visita"
+  },
+  "desk.regularClean": {
+    "et": "Tavakoristus",
+    "en": "Regular clean",
+    "ru": "Обычная уборка",
+    "es": "Limpieza habitual"
+  },
+  "desk.pickVisitType": {
+    "et": "Vali visiidi tüüp",
+    "en": "Choose the visit type",
+    "ru": "Выберите тип визита",
+    "es": "Elige el tipo de visita"
+  },
+  "desk.priceClientOpt": {
+    "et": "Hind kliendile (valikuline)",
+    "en": "Price for the client (optional)",
+    "ru": "Цена для клиента (по желанию)",
+    "es": "Precio para el cliente (opcional)"
+  },
+  "desk.noteSelf": {
+    "et": "Märkus endale",
+    "en": "Note for yourself",
+    "ru": "Заметка для себя",
+    "es": "Nota para ti"
+  },
+  "desk.noteSelfPh": {
+    "et": "Võti on naabri käest",
+    "en": "The key is with the neighbour",
+    "ru": "Ключ у соседей",
+    "es": "La llave la tiene el vecino"
+  },
+  "desk.visitMsgPh": {
+    "et": "Tulen seekord veidi hiljem",
+    "en": "I will come a bit later this time",
+    "ru": "В этот раз приду чуть позже",
+    "es": "Esta vez llego un poco más tarde"
+  },
+  "desk.clientAwayDay": {
+    "et": "Klient on sel päeval eemal.",
+    "en": "The client is away on this day.",
+    "ru": "Клиент в этот день в отъезде.",
+    "es": "El cliente está fuera ese día."
+  },
+  "desk.saveAnyway": {
+    "et": "Salvesta siiski",
+    "en": "Save anyway",
+    "ru": "Сохранить всё равно",
+    "es": "Guardar de todos modos"
+  },
+  "desk.notifyClient": {
+    "et": "Saada kliendile ja pere kontaktidele kinnitus kalendrikutsega",
+    "en": "Send the client and the family contacts a confirmation with a calendar invite",
+    "ru": "Отправить клиенту и семье подтверждение с приглашением в календарь",
+    "es": "Enviar al cliente y a su familia una confirmación con invitación de calendario"
+  },
+  "desk.savingProfile": {
+    "et": "Salvestan…",
+    "en": "Saving…",
+    "ru": "Сохранение…",
+    "es": "Guardando…"
+  },
+  "desk.save": {
+    "et": "Salvesta",
+    "en": "Save",
+    "ru": "Сохранить",
+    "es": "Guardar"
+  },
+  "desk.visitAdded": {
+    "et": "Visiit on lisatud. Klient sai kinnituse.",
+    "en": "The visit is added. The client got a confirmation.",
+    "ru": "Визит добавлен. Клиент получил подтверждение.",
+    "es": "Visita añadida. El cliente ha recibido la confirmación."
+  },
+  "desk.visitAddedQuiet": {
+    "et": "Visiit on lisatud.",
+    "en": "The visit is added.",
+    "ru": "Визит добавлен.",
+    "es": "Visita añadida."
+  },
+  "desk.visitAddedDone": {
+    "et": "Tehtud visiit on lisatud.",
+    "en": "The completed visit is added.",
+    "ru": "Выполненный визит добавлен.",
+    "es": "Se ha añadido la visita hecha."
+  },
+  "desk.visitMoved": {
+    "et": "Aeg on muudetud. Klient sai teate.",
+    "en": "The time is changed. The client was notified.",
+    "ru": "Время изменено. Клиент получил уведомление.",
+    "es": "Hora cambiada. El cliente ha recibido el aviso."
+  },
+  "desk.visitDoneAdd": {
+    "et": "Lisa tehtud visiit",
+    "en": "Add a completed visit",
+    "ru": "Добавить выполненный визит",
+    "es": "Añadir visita hecha"
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",
@@ -1024,5 +1234,17 @@
     "en": "New wishes: {n}",
     "ru": "Новых заявок: {n}",
     "es": "Solicitudes nuevas: {n}"
+  },
+  "app.movedQuiet": {
+    "et": "Aeg on muudetud.",
+    "en": "The time is changed.",
+    "ru": "Время изменено.",
+    "es": "Hora cambiada."
+  },
+  "app.visitGone": {
+    "et": "Seda visiiti ei saa enam muuta.",
+    "en": "This visit can no longer be changed.",
+    "ru": "Этот визит уже нельзя изменить.",
+    "es": "Esta visita ya no se puede cambiar."
   }
 }

@@ -197,3 +197,38 @@ String dayHeading(String day, String lang) {
   final w = _wordsOf(lang);
   return '${w.weekdays[d.weekday - 1]}${w.headingComma} ${d.day}${w.toMonth}${w.months[d.month - 1]}';
 }
+
+// The month on its own, as Intl names it in a month heading: Russian in the nominative („декабрь“)
+final _monthsAlone = {
+  'et': 'Jaanuar Veebruar Märts Aprill Mai Juuni Juuli August September Oktoober November Detsember'.split(' '),
+  'en': _words['en']!.months,
+  'ru': 'январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь'.split(' '),
+  'es': _words['es']!.months,
+};
+
+/// The calendar's month heading (haldus.html calMonthLabel) for a YYYY-MM month: the web's MONTHS in Estonian
+/// („Detsember 2026“), Intl's { month: 'long', year: 'numeric' } with a capital letter in the others
+/// („December 2026“, „Декабрь 2026 г.“, „Diciembre de 2026“).
+String monthTitle(String month, String lang) {
+  final y = int.parse(month.substring(0, 4));
+  final m = int.parse(month.substring(5, 7));
+  final code = _monthsAlone.containsKey(lang) ? lang : 'et';
+  final w = _wordsOf(code);
+  final s = '${_monthsAlone[code]![m - 1]}${w.toYear}$y${w.yearSuffix}';
+  return s[0].toUpperCase() + s.substring(1);
+}
+
+/// main.js tallinnDateTimeToIso in the page's zone: a YYYY-MM-DD day and an HH:MM clock in `zone` as a moment; the
+/// earlier of two when the clock goes back. Null when the text is not a day and a clock.
+DateTime? zonedMoment(String day, String clock, [String zone = tallinnZone]) {
+  if (!_isDay.hasMatch(day) || !_isClock.hasMatch(clock)) return null;
+  final d = DateTime.parse('${day}T12:00:00Z');
+  return tz.TZDateTime(
+    tz.getLocation(knownZone(zone)),
+    d.year,
+    d.month,
+    d.day,
+    int.parse(clock.substring(0, 2)),
+    int.parse(clock.substring(3, 5)),
+  ).toUtc();
+}

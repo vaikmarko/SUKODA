@@ -33,7 +33,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 1 | **Kest ja sisenemine** ✅ 10.12.2026 | – | Kaust `mobile/`, välimus, kolm keelt, API klient päisega `X-Sukoda-App`, e-post → kood → töölaud või kodu, sessioon püsib ja pikeneb, keel serverisse, „Logi välja“, CI-töö |
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
-| 4 | **Töölaud: Kodud ja Kalender** | 3 | Kodud ja otsing, kodu kaart koos alamekraanidega, kliendi lisamine, visiidi lisamine, ümberpanek ja tühistamine, kutse QR-koodi ja jagamisega, Kalender |
+| 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega, kliendi lisamine. 4c: kodu kaardi alamekraanid |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
@@ -411,7 +411,148 @@ Taustal suletud rakendus ilma võrguta ei näita ukse koodi (otsus 3: andmed on 
 
 Märkimata visiidid on Tööd-vaates kaardi kohal, nagu veebis. Kui neid on, jääb kaardi „Tehtud“ iPhone'i kõrgusel ekraani alla ja vajab kerimist.
 
-### Lõigud 4–9
+### Lõik 4: töölaud, Kodud ja Kalender
+
+Selle pärast ei pea koduhoidja enam brauserit avama, et visiiti lisada, aega muuta, kalendrit vaadata, uut klienti lisata või kutselinki jagada: kõik see on rakenduses.
+
+Lõik tuleb kolmes osas, igaüks oma commit'iga:
+- **4a Kalender ja visiidi vorm:** kuu kalender, päeva visiidid, „Lisa visiit“ ja „Muuda aega“. Tööd-vaate lingid „Ava kalender“, „Lisa visiit“, „Kalender“ ja homsed read hakkavad tööle.
+- **4b Kodud:** nimekiri ja otsing, kodu kaart koos tulevaste visiitidega, kutselink QR-koodi ja jagamisega, „Lisa klient“, „Saada rakenduse link uuesti“ ja „Lõpeta koostöö“.
+- **4c Kodu kaardi alamekraanid:** korduv graafik, kodu rütm, eemalolek, kes saab teated ja märkmed.
+
+4a tuleb esimesena, sest kodu kaart avab sama visiidi vormi. Osad 4b ja 4c saavad oma tehnilise plaani siia oma alguses.
+
+**Vundament (4a)**
+- **Laaditud vahemik:** `DeskState` hoiab kahte vahemikku: küsitud ja laaditud.
+  - Iga laadimine, ka tegevuse järel ja taustalt naastes, küsib korraga täna−70…täna+100 ning kalendri kuu 40 päevaga kummalegi poole. Kuu asendab eelmise ja kalendrist lahkudes küsitakse jälle tavaline vahemik. Veeb liidab kuud kokku. Rakendus laadib aga ka iga tegevuse järel ja rakendusse naastes, nii et läbi sammutud kuud kuhjuksid. Kas kohe laadida, otsustab viimane vastus. Mida järgmisena küsida, otsustab järgmine päring, sest pärast kalendrist lahkumist võib viimane vastus hoida kuud, mida järgmine päring enam ei küsi.
+  - Laaditud vahemik tuleb ainult õnnestunud vastuse väljast `range` (`haldus.js:4702`), nagu veebi `loadData`.
+  - `ensureMonth(kuu)` vaatab kuu esimest ja viimast päeva. Kui laaditud vahemik neid ei kata, küsib see 40 päeva kaugemale ja laadib, nagu veebi `ensureRange` (`haldus.html:2058`). Veeb vaatab ainult 1. päeva (tagasi) või 28. päeva (edasi), nii et 29.–31. võivad puududa.
+  - Tegevuse ajal laadimine ootab tegevuse lõppu, nagu tõmme Tööd-vaates, ja siis küsitakse laiem vahemik.
+  - Laadimata päeval pole silte ega lauset `calEmpty`. Laadimise ajal on lahter tühi, vea korral on ekraanil rida `app.loadFail` ja järgmine noole puudutus proovib uuesti.
+- **Kalendri loogika** `mobile/lib/desk/calendar.dart` (laiendus `Calendar` klassile `DeskView`, nagu `requests.dart`) kopeerib `haldus.html`-i meetodeid samade nimedega:
+  - `calCells` (esmaspäevast algav ruudustik, tühjad lahtrid kuu ees ja taga), `calMonthLabel` ja `dayVisits` (tühistatud välja, aja järgi);
+  - `chipClass` toonina: tehtud on `ok`, lisatöö (`kind: extra`) `warn`, muu aktsenditoon;
+  - `holidayName` koos funktsioonidega `easter` ja `holidays` (`haldus.html:1860–1868`). Nimed on eesti keeles kõigis keeltes, nagu veebis, ja ainult siis, kui töölaua riik on Eesti või puudub;
+  - `visitRowMeta`, `visitRowSide`, `visitIsLive` ja `visitIsPast`. `visitIsPast` võrdleb ISO-tekste nagu veeb, aga `DeskState`-i kellaga, mitte päris kellaga;
+  - visiidi vormi algväärtused (`openVisitModal`, `haldus.html:2524`): kestus on muudetava visiidi pikkus, muidu graafiku kestus, muidu suuruse järgi 120, 180 või 240, teistel ametitel 60. Kellaaeg tuleb graafikust, muidu 10:00. Lisaks `activeCustomers` ja `syncVisitPrice`;
+  - `isPast`: päev ja kellaaeg töölaua vööndis on hetk, nagu `tallinnDateTimeToIso`.
+- **Kuu nimi:** `dates.dart` saab nimetavas käändes kuud keele kaupa. Eesti keeles on see veebi `MONTHS` („Detsember 2026“). Teistes keeltes on see Node'i `{ month: 'long', year: 'numeric' }` kuju suure algustähega: „December 2026“, „Декабрь 2026 г.“, „Diciembre de 2026“.
+- **Koopiate test:** juhtumid on failis `functions/test/fixtures/desk-calendar.json`, mida loevad `toolaud-kopia.test.js` (lehe enda meetodid, `easter` ja `holidays` võetakse lehelt tekstina) ja `mobile/test/calendar_test.dart`. Juhtumid:
+  - kuu algab esmaspäeval, kuu algab pühapäeval, liigaasta veebruar;
+  - tühistatud visiit ei ole lahtris (kolm silti ja „+N“ kontrollib ekraanitest);
+  - lihavõtetest sõltuvad pühad 2026. ja 2027. aastal; teise riigi töölaual pühi pole;
+  - kuu nimi neljas keeles;
+  - `visitRowSide` tehtud visiidil koos hinnaga ja möödunud märkimata visiidil;
+  - `visitRowMeta` kodu kaardil ja kalendris ning lillevisiidil;
+  - vormi kestus muudetaval visiidil, graafikuga kodus, suuruse järgi ja remondimehel.
+
+**Ekraanid (4a)**
+- **Kalender** (`calendar_screen.dart`, `haldus.html:345–402`) on eraldi ekraan ilma dokita, nagu visiidikaart, ja sellel on link „‹ Tööd“.
+  - Kuu pealkiri on kahe noole vahel (`prevMonth`, `nextMonth`). Selle all on nädalapäevade rida (`calWeekdays`) ja seitsme veeruga ruudustik.
+  - Lahtris on päeva number (täna aktsendiga), riigipüha punane täpp, kuni kolm silti kliendi eesnimega ja „+N“. Telefonis on lahter 56 px kõrge ja kellaaega sildil pole, nagu veebis. Möödunud päev on kreemjas, valitud päev aktsenditooniga, tänasel on raam.
+  - Päeva puudutus valib päeva ja teine puudutus tühistab valiku. Kuu vahetus tühistab valiku ja laadib vajaduse korral vahemiku.
+  - Valitud päeva all on pealkiri (`capFirst(fmtDateLong)`, püha nimi punasega) ja väike nupp „Lisa visiit“. Päeval ilma visiitideta on `calEmpty`. Visiidid on read nagu veebis: kellaaeg, tänav, `visitRowSide`, `visitRowMeta`, märkus ja „Kliendile:“ märkus.
+  - Elava visiidi real on lingid „Tehtud“ (ainult möödunud visiidil), „Muuda aega“ ja „Tühista“. „Tehtud“ ja „Tühista“ kasutavad 3a toiminguid (`markDone(screen: false)`, tühistamise leht). Nende viga on kalendri ülaosas, nagu veebi `globalError` iga vaate kohal.
+- **Visiidi vorm** (`visit_form_screen.dart`, `haldus.html:884–939`): pealkiri on „Lisa visiit“ või „Muuda visiidi aega“. Muutmisel on alapealkiri „nimi · praegu {aeg}“.
+  - Väljad:
+    - klient, ainult lisamisel (valikuleht ridadega „nimi · aadress“);
+    - kuupäev, kellaaeg, püha rida ja kestus;
+    - visiidi tüüp, ainult lisamisel: koristajal on esimene rida „Tavakoristus“, teistel ametitel on valitud kataloogi esimene rida (`haldus.html:2530`);
+    - hind, ainult lisamisel ja kui `priceApplies` (kuni 60 märki), oma kliendil koos reaga `priceToInvoice`. Väli algab tühjana nagu veebis, hinnakirja hind tuleb kliendi või tüübi valikuga (`syncVisitPrice`);
+    - märkus endale (kuni 500 märki) ja sõnum kliendile (kuni 300 märki, ainult lisamisel);
+    - eemaloleku hoiatus, kattuvad ajad, „Salvesta siiski“, „Saada kliendile … kinnitus“ ja must „Salvesta“.
+  - Kellaaegade loendis on ka vormi enda kellaaeg (näiteks graafiku 09:15), kui seda loendis pole. Muudetaval visiidil on kestuste loendis ka visiidi enda pikkus. Veeb teeb 100-minutilise visiidi aja muutmisel selle vaikselt 180-minutiliseks (`haldus.html:2530`), rakendus jätab pikkuse alles.
+  - Kuupäeva valik: lisamisel alates varasemast päevast, kas täna−70 või vormi enda päev, sest möödunud visiidi saab lisada tehtuna. Muutmisel alates tänasest.
+  - Kliendi, päeva, kellaaja või kestuse muutus kustutab kattuvad ajad, eemaloleku hoiatuse ja „Salvesta siiski“ linnukese, nagu 3b „Kinnita“. Veebis jäävad need alles.
+  - Kui mõni teine toiming käib (näiteks „Tehtud“ Tööd-vaates), ootab „Salvesta“ selle lõppu.
+  - Kui valitud aeg on möödas, on pealkiri „Lisa tehtud visiit“ (`visitDoneAdd`) ning sõnumi väli ja teate linnuke on peidus. Server ei saada tehtud visiidi kohta kirja (`haldus.js:5064`). Veebi mall on just nii kirjutatud, aga `visitModal.completed` ei saa seal kunagi tõeseks.
+- **Tööd:** tühja päeva kaardil on nupp „Ava kalender“. Homsed read avavad kalendri sellel päeval. Päeva all on lingid „Lisa visiit“ (tänane päev) ja „Kalender“.
+- **Tagasi:** Androidi tagasi-nupp ja iOS-i servapühe viivad vormilt sinna, kust see avati, ja kalendrist Tööd-vaatesse. Päringu ajal on tagasi lukus, nagu „Kinnita“ ekraanil.
+
+**Päringud ja vastused (4a)**
+
+| Nupp | Päring | Mida rakendus vastusega teeb |
+|---|---|---|
+| „Salvesta“ uuel visiidil | `POST /api/haldus/visits` `{orderId, date, time, durationMin, serviceId, price, note, customerNote, force, notify, completed}` | teade `visitAddedDone`, `visitAdded` või `visitAddedQuiet` ja tagasi; 409 `CONFLICT` näitab kattuvaid aegu, 409 `AWAY` eemaloleku hoiatust |
+| „Salvesta“ muudetaval visiidil | `POST /api/haldus/visits/reschedule` `{bookingId, date, time, durationMin, note, force, notify}` | teade `visitMoved` või ilma teateta `app.movedQuiet` ja tagasi; 409 `CONFLICT` nagu ülal |
+| „Tehtud“ ja „Tühista“ real | 3a päringud | 3a teated |
+
+- **Miks kadunud vastust valvatakse:** kumbki päring ei ole serveris korduskindel. Teine lisamine teeb teise visiidi. Tehtud visiidil jätab server kattuvuse kontrolli vahele (`haldus.js:5046`), nii et kordus annab teise tehtud visiidi, `totalVisits` +2 ja topeltrea kuu kokkuvõttesse. Iga aja muutmine saadab kliendile kirja.
+- **Õnnestunud vastus:** mõlemad päringud saadavad 200-ga salvestatud visiidi (`booking`). Rakendus paneb selle kohe andmetesse ega oota järgmist laadimist. Muidu võtaks järgmine salvestus oma „enne“ pildi vanast andmest, kui laadimine pärast eelmist ebaõnnestus, ja peaks eelmist visiiti kaotatuks. Aja muutmise vastus on visiit enne kirjutamist uue algus- ja lõpuajaga (`haldus.js:2021`), seega paneb rakendus sinna ise vana algusaja (`previousScheduledAt`) ja märkuse, nagu server need kirjutas.
+- **Kadunud vastus, lisamine:** kui kuupäev või sellega külgnev päev on laaditud vahemikust väljas, laadib rakendus enne saatmist selle vahemiku. Siis jätab ta meelde visiitide id-d. Kui vastuseks tuleb võrguviga või 5xx, laadib ta `me` uuesti. Lisamine jõudis kohale, kui kodu juures on tühistamata visiit, mille id-d enne polnud ja mida rakendus pole ise 200-ga salvestanud, millel on `source: 'provider'`, sama `serviceId` (Tavakoristusel `null`) ja sama kestus ning mis algab saadetud päevast ja kellaajast töölaua vööndis kuni 14 tunni kaugusel. Server loeb aega kodu vööndis ja vööndid on üksteisest kuni 14 tunni kaugusel. Sama kellaaeg järgmisel päeval on teine visiit. Nii leitakse ka lisatöö, mis lisati „Salvesta siiski“-ga koristuse ajale. Kohale jõudnud lisamine annab vaikse teate (`visitAddedQuiet` või `visitAddedDone`), muidu tuleb `netFail`.
+- **Kadunud vastus, aja muutmine:** muudatus jõudis kohale, kui `scheduledAt`, `endTime` või `previousScheduledAt` erineb saatmise eelsest pildist (server kirjutab `previousScheduledAt`-i igal muutmisel, `haldus.js:2003`) ja kestus on saadetud kestus. Siis tuleb `app.movedQuiet` „Aeg on muudetud.“, muidu `netFail`. Kui visiiti uues loendis pole või see pole enam `scheduled` ega `confirmed`, ütleb rakendus `app.visitGone` „Seda visiiti ei saa enam muuta.“, vorm sulgub ja midagi ei saadeta. Seda kontrollitakse enne kohalejõudmist. Hilisem õnnestunud aja muutmine kustutab sama visiidi meeldejäetud kadunud muutmised, sest nende „enne“ pilt on vana.
+- **Kui ka laadimine ebaõnnestub:** rakendus jätab meelde visiidi tunnuse ja kontrolli. Lisamisel on tunnus kodu, päev, kellaaeg ja tüüp, aja muutmisel visiit, päev, kellaaeg ja kestus. Järgmine sama tunnusega „Salvesta“ laadib enne ja saadab ainult siis, kui esimene ei jõudnud kohale. Märkus, hind, sõnum, linnukesed ja `completed` tunnust ei muuda, ja hea laadimine seda ei unusta.
+- **Teadaolev piir:** vormi päev ja kellaaeg on töölaua vööndis, server loeb neid kodu vööndis (`haldus.js:5030`, `5077`; `main.js:171`). Kui vööndid erinevad, nihutab muutmata „Salvesta“ visiiti vööndite vahe võrra ja „möödunud“ aeg võib serveri jaoks olla tulevik (400). Veeb teeb sama ja `customers` vööndit ei kanna.
+- Vead tulevad `errText` kaudu vormi vearidadele, 401 logib välja.
+
+**Tekstid (4a):** veebist tulevad sõna-sõnalt võtmed `tabCalendar`, `openCalendar`, `prevMonth`, `nextMonth`, `calWeekdays`, `calEmpty`, `addVisit`, `cardDone`, `cardUnmarked`, `cardFlowers`, `changeTime`, `cancelVisitShort`, `toClientPrefix`, `visitChange`, `nowAt`, `clientLabel`, `pickClient`, `isHoliday`, `visitType`, `regularClean`, `pickVisitType`, `priceClientOpt`, `noteSelf`, `noteSelfPh`, `visitMsgPh`, `clientAwayDay`, `saveAnyway`, `notifyClient`, `savingProfile`, `save`, `visitAdded`, `visitAddedQuiet`, `visitAddedDone`, `visitMoved` ja `visitDoneAdd`. Ainult rakenduse omad on `app.movedQuiet` (`visitMoved`-i esimene lause) ja `app.visitGone`, mis lähevad läbi `/keelekontroll`-i.
+
+**Testid (4a)**, nimetatud väite järgi:
+- Node: `the app's copies of the desk's Kalender logic answer as haldus.html does`.
+- Dart, `calendar_test.dart`: sama fail.
+- Dart, `visits_state_test.dart`:
+  - `a new visit sends the web's body and the toast says whether the client got a confirmation`;
+  - `a past time sends completed and says the completed visit is added`;
+  - `an overlap shows the visits and Salvesta siiski sends force`;
+  - `an away day shows the warning and Salvesta siiski sends force`;
+  - `a lost answer on a new visit that landed says it quietly and sends nothing more`;
+  - `a lost answer on a new visit that did not land says netFail, and the next save reloads before it sends`;
+  - `a lost answer on a moved visit that landed says the time is changed`;
+  - `a month inside the range loads nothing, a month outside it loads once, and only the month on screen is kept`;
+  - `a lost answer on an extra added at the cleaning's time is found by its new id`;
+  - `a lost answer on a home in another zone is found and nothing is sent again`;
+  - `a lost past visit retried after its start sends nothing more`;
+  - `an edited note after a lost answer still checks before it sends`;
+  - `a lost length-only change is not called moved`;
+  - `a moved visit with the notice off says movedQuiet`;
+  - `a date past the loaded range loads it before the visit is sent`;
+  - `a failed month load leaves the month unloaded and the next arrow tries again`;
+  - `a month load during an action waits for its end and keeps the wider range`;
+  - ülevaatuse järel: `a visit saved before is not taken for a lost one when the reload after it failed`, `a second move after a reload that failed is not called moved when it is lost`, `a saved visit is in the data at once, even when the reload after it fails`, `a lost visit cancelled meanwhile is sent again when it is added again`, `a lost move whose visit was cancelled meanwhile closes the form with a sentence and sends nothing`, `a lost move is not called moved after the visit was moved elsewhere`, `a visit saved after a lost one is not taken for it when the lost one is saved again`, `two saves offline after a lost answer, then online: one visit`, `a home whose zone puts the visit on the desk's day before is found`, `a visit of another home / another type / another length / the next day at the same time added meanwhile is not taken for the lost one`, `a lost answer that did not land says netFail and the next save sends it`, `a lost past visit that landed says the done visit is added`, `a far day whose load fails is not sent`, `a lost change the web made meanwhile with another length is not called moved`, `a lost far visit saved again after Kalender was left is found, not sent twice`, `a far visit lost after Kalender showed its month is found by the reload`, `Kalender opened again on a month the last answer still holds keeps it in the next reload`.
+- Dart, `screens_test.dart`:
+  - `Ava kalender on the empty day opens this month`;
+  - `a row of tomorrow opens the calendar on that day`;
+  - `a day shows its visits, a second tap hides them, the arrows change the month`;
+  - `Lisa visiit from a day opens the form on that day`;
+  - `Muuda aega opens the form with the visit's day, time and length`;
+  - `a new time in the form clears the overlap`;
+  - `a new hour, length or client clears Salvesta siiski, after an overlap and after an away day`;
+  - `a typed message is not sent once the time is past`;
+  - `a day with five visits shows three names and +2`;
+  - `a failed Tehtud on a Kalender row says why there`;
+  - `Salvesta waits while another action runs`;
+  - `leaving Kalender asks for the usual range again`;
+  - `a screen reader can tap a day and the month arrows`;
+  - `Muuda aega keeps a 10:15 start and a 100-minute length`;
+  - `a past time hides the message and the notice and says Lisa tehtud visiit`;
+  - `an unloaded day says nothing is there only after it is loaded`.
+
+**Veebist ei võeta üle (4a)**
+- „Aeg on muudetud. Klient sai teate.“ tuleb ainult märgitud teate linnukesega. Muidu tuleb `app.movedQuiet`, sest veebi lause (`haldus.html:2570`) oleks vale.
+- „Muuda aega“ jätab visiidi enda kellaaja ja pikkuse alles ka siis, kui neid loendis pole.
+- „Muuda aega“ ei näita välja „Sõnum kliendile“: veeb näitab seda, aga ei saada (`haldus.html:924`, `2560`), nii et kirjutatu kaoks.
+- Möödunud aja korral peidetakse teate linnuke ja sõnum ning pealkiri on „Lisa tehtud visiit“, nagu veebi mall on kirjutatud.
+- Kuu laadimine vaatab kuu mõlemat otsa.
+
+**Kontroll (`/verify`, 4a):** `npm run check`, `flutter analyze` ja `flutter test`, siis Androidi emulaator Firebase'i emulaatori (`demo-sukoda`) vastu. Iga sammu eel ja järel vaadatakse kodu `bookings` (`status`, `scheduledAt`, `endTime`, `previousScheduledAt`, `price`) ja `orders.totalVisits`:
+- linnukeseta lisamine: 200 ja üks uus broneering;
+- linnukesega lisamine kodule, millel on e-post: server kirjutab ja vastab 500, sest emulaatoris kukub kirja varutee. See on päris kadunud vastus: rakendus ütleb vaikselt „lisatud“, broneeringuid on täpselt üks rohkem ja teine puudutus ei lisa midagi;
+- möödunud aeg: `completed`, `totalVisits` +1, kirja pole;
+- lisatöö koristuse ajal: 409, „Salvesta siiski“;
+- eemaloleku päev: 409 `AWAY`, „Salvesta siiski“;
+- aja ja ainult kestuse muutmine ilma võrguta: `netFail` ja Firestore ei muutu;
+- viis kuud edasi ja tagasi: `from` ja `to` kasvavad ainult siis, kui kuu jääb vahemikust välja;
+- ekraanipildid et, en, ru ja es keeles.
+
+**4b ja 4c (osade alguses täpsemalt)**
+- Kodu kaart näitab sama mis veebis: päis, e-post ja telefon, suurus, olek, kodu profiil (ilma ukse koodita, `visibleHomeProfileFields`), alamekraanide read, „Arvele“ ja tulevased visiidid. Kliendi andmete muutmise ekraani veebis pole, nii et rakenduses ka mitte.
+- QR-kood tuleb paketist `qr_flutter` ja jagamine paketist `share_plus` (telefoni jagamisleht). Kopeerimine on Flutteri `Clipboard`.
+- „Lisa klient“: rakendus saadab päise `X-Sukoda-App`, nii et paketi piiril vastab server ilma `upgrade`-ita ja saadab kirja (lõik 2). Rakendus näitab serveri lauset ilma nuputa „Vaata pakette“.
+- Kodu lisamine on korduskindel: teine päring saab vastuseks `ALREADY_MINE` või `EXISTING_ORDER`. Kadunud vastuse järel laadib rakendus uuesti ja ütleb vaikselt, et klient on lisatud, kui kodu on nimekirjas. Lisateenuste read (`customers/maintenance`) lähevad ainult pärast lisamise vastust, nagu veebis.
+- Kinnitused (`endClientAsk`, `removeAwayAsk`, `removeRowAsk`) on telefoni dialoogid, mitte alt avanev leht.
+- Ükski neist toimingutest ei saada perele teadet telefoni, ainult kirja.
+
+### Lõigud 5–9
 
 Iga lõigu tehniline plaan kirjutatakse selle lõigu alguses siia, veebi kaartide järgi:
 - töölaud: `haldus.html` vaated ja API kutsed (umbes 470 tekstivõtit, `assets/js/haldus-ru.js`);

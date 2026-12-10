@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../api.dart';
 import '../dates.dart';
+import 'calendar.dart';
 import 'today.dart';
 
 /// The desk's data and its actions (plan lõik 3): GET /api/haldus/me only in memory, one action at a time, and the web
@@ -62,10 +63,60 @@ class DeskState extends ChangeNotifier {
   }
 
   /// The web's range (haldus.html:2017): 70 days back for the unmarked visits, 100 ahead. Without it the server gives
-  /// 35 days back.
+  /// 35 days back. Kalender's month beyond it and a far day of the visit form widen it until Kalender is left.
   String get _mePath {
+    final r = _range;
+    return '/api/haldus/me?from=${r.from}&to=${r.to}';
+  }
+
+  String? _wideFrom, _wideTo;
+
+  ({String from, String to}) get _range {
     final today = view.todayStr;
-    return '/api/haldus/me?from=${shiftDateString(today, -70)}&to=${shiftDateString(today, 100)}';
+    var from = shiftDateString(today, -70), to = shiftDateString(today, 100);
+    final wf = _wideFrom, wt = _wideTo;
+    if (wf != null && wf.compareTo(from) < 0) from = wf;
+    if (wt != null && wt.compareTo(to) > 0) to = wt;
+    return (from: from, to: to);
+  }
+
+  /// Whether the last good answer holds the day (its `range`, as the web's loadData keeps it): a day outside it is not
+  /// known to be empty
+  bool dayLoaded(String date) {
+    final l = me['range'];
+    if (l is! Map || l['from'] is! String || l['to'] is! String) return false;
+    return date.compareTo(l['from'] as String) >= 0 && date.compareTo(l['to'] as String) <= 0;
+  }
+
+  /// The next request asks for 40 days past a first or last day it would leave out; true when the last answer lacks
+  /// one of them and a load is due now. Both are checked: after Kalender is left the last answer can hold a month the
+  /// next request no longer asks for, and a reload would drop it.
+  bool _widen(String first, String last) {
+    if (first.compareTo(_range.from) < 0) _wideFrom = shiftDateString(first, -40);
+    if (last.compareTo(_range.to) > 0) _wideTo = shiftDateString(last, 40);
+    return !dayLoaded(first) || !dayLoaded(last);
+  }
+
+  /// Kalender closed: the next load asks for the usual range again
+  void leaveCalendar() => _wideFrom = _wideTo = null;
+
+  /// Kalender's month (haldus.html ensureRange): a month whose first or last day the last answer does not hold loads it
+  /// with 40 days to each side. The web checks the 1st going back and the 28th going forward, so its 29th–31st can be
+  /// missing; this checks both ends. The month replaces the one before, where the web adds them up: every reload asks
+  /// for the range (after each action and each return to the app), and the months stepped through would add up. While
+  /// Kalender shows a far month a reload still reads from it to today+100; leaving Kalender ends that. A failed load
+  /// leaves the month unloaded, so the next arrow tries again. While an action runs the load waits for its end, as a
+  /// pull does, and that reload asks for the month.
+  Future<void> ensureMonth(String month) async {
+    final y = int.parse(month.substring(0, 4)), m = int.parse(month.substring(5, 7));
+    final first = '$month-01', last = '$month-${DateTime.utc(y, m + 1, 0).day.toString().padLeft(2, '0')}';
+    _wideFrom = _wideTo = null;
+    if (!_widen(first, last)) return;
+    if (busyId.isNotEmpty) {
+      _reloadAfter = true;
+      return;
+    }
+    await load(keepError: true);
   }
 
   /// The first load (AppState shows the failed screen when it fails) and every reload. An older answer never
@@ -550,6 +601,179 @@ class DeskState extends ChangeNotifier {
   /// A wish gone meanwhile closes the sheet: its sentence is the toast
   static String? _sheetAnswer(WishResult w) => w.ok || w.gone ? null : w.error;
 
+  // ---- Kalender: the visit form (plan lõik 4a) ----
+
+  /// Visit saves whose answer was lost and could not be checked, by the visit: the home, day, clock and type of a new
+  /// one, the visit, day, clock and length of a move. The check made before the request and its quiet toast. A good
+  /// load keeps them, and a changed note, price, message, tick or `completed` is the same visit: the same save again must
+  /// not add a second visit (a done one skips the server's overlap check, haldus.js:5046) or mail the client twice.
+  final Map<String, ({bool Function() landed, String quiet})> _unsureVisits = {};
+
+  /// The visits this app added and saw answered: never the lost one a later check looks for
+  final Set<String> _ownAdded = {};
+
+  /// The visit a 200 carries goes into the data at once: the next save's check must see it even when the reload after
+  /// this one fails
+  void _keep(Object? b) {
+    final list = me['bookings'];
+    if (b is! Map<String, dynamic> || list is! List) return;
+    final i = list.indexWhere((x) => x is Map && x['id'] == b['id']);
+    if (i < 0) {
+      list.add(b);
+    } else {
+      list[i] = b;
+    }
+    _changed();
+  }
+
+  /// „Salvesta“ of the visit form (haldus.html:2555 saveVisit): a new visit (POST /api/haldus/visits) or a new time
+  /// (visits/reschedule, with `bookingId`).
+  /// - Neither is guarded against a repeat: a second add is a second visit, and every move mails the client again. So a
+  ///   lost answer (no network, or a 5xx after the write) loads the data and `landed`, made before the request, decides,
+  ///   as with the wishes; when that load fails too, the next same save loads and decides first.
+  /// - A past time is added as done (`completed`), with no notice; the server checks it again.
+  /// - A move with the notice off says only that the time is changed: the web's „Klient sai teate“ would be untrue.
+  Future<VisitSave> saveVisit({
+    String? bookingId,
+    String orderId = '',
+    required String date,
+    required String time,
+    required int durationMin,
+    String serviceId = '',
+    String price = '',
+    String note = '',
+    String customerNote = '',
+    bool force = false,
+    bool notify = true,
+  }) async {
+    if (!_begin('visit')) return const VisitSave(error: '');
+    var reloadAfter = false;
+    try {
+      final moves = bookingId != null;
+      String err(ApiResult a) => a.status == 401 ? '' : _errOf(a, 'desk.actionFailed');
+      // A day beyond what was loaded is loaded first, with the days next to it (a home in another zone): the check after
+      // a lost answer needs the visits that were there
+      if (_widen(shiftDateString(date, -1), shiftDateString(date, 1))) {
+        final l = await load(keepError: true);
+        if (!l.ok) return VisitSave(error: err(l));
+      }
+      final past = !moves && view.isPastStart(date, time);
+      final path = moves ? '/api/haldus/visits/reschedule' : '/api/haldus/visits';
+      final body = moves
+          ? {'bookingId': bookingId, 'date': date, 'time': time, 'durationMin': durationMin, 'note': note, 'force': force, 'notify': notify}
+          : {
+              'orderId': orderId,
+              'date': date,
+              'time': time,
+              'durationMin': durationMin,
+              'serviceId': serviceId.isEmpty ? null : serviceId,
+              'price': price,
+              'note': note,
+              'customerNote': customerNote,
+              'force': force,
+              'notify': notify,
+              'completed': past,
+            };
+      final quiet = moves ? 'app.movedQuiet' : (past ? 'desk.visitAddedDone' : 'desk.visitAddedQuiet');
+      final toast = moves
+          ? (notify ? 'desk.visitMoved' : 'app.movedQuiet')
+          : (past ? 'desk.visitAddedDone' : (notify ? 'desk.visitAdded' : 'desk.visitAddedQuiet'));
+      final key = moves ? 'move $bookingId $date $time $durationMin' : 'add $orderId $date $time $serviceId';
+      // A visit cancelled or gone meanwhile takes no new time: the form closes with a sentence, nothing more is sent
+      VisitSave? gone() {
+        if (!moves || view.visitIsLive(booking(bookingId) ?? const {})) return null;
+        _say(t('app.visitGone'));
+        return const VisitSave(gone: true);
+      }
+
+      final unsure = _unsureVisits.remove(key);
+      if (unsure != null) {
+        final l = await load(keepError: true);
+        if (!l.ok) {
+          if (l.status != 401) _unsureVisits[key] = unsure;
+          return VisitSave(error: err(l));
+        }
+        final g = gone();
+        if (g != null) return g;
+        if (unsure.landed()) {
+          _say(t(unsure.quiet));
+          return const VisitSave(ok: true);
+        }
+      }
+      final landed = moves ? _movedCheck(bookingId, durationMin) : _addedCheck(orderId, date, time, serviceId, durationMin);
+      final res = await api.post(path, body);
+      if (res.offline || res.status >= 500) {
+        final l = await load(keepError: true);
+        final g = l.ok ? gone() : null;
+        if (g != null) return g;
+        if (l.ok && landed()) {
+          _say(t(quiet));
+          return const VisitSave(ok: true);
+        }
+        if (!l.ok && l.status != 401) _unsureVisits[key] = (landed: landed, quiet: quiet);
+        return VisitSave(error: res.offline ? t('desk.netFail') : err(res));
+      }
+      if (res.status == 409 && res.data['code'] == 'CONFLICT') {
+        return VisitSave(conflicts: [for (final c in (res.data['conflicts'] as List?) ?? const []) if (c is Map<String, dynamic>) c]);
+      }
+      if (res.status == 409 && res.data['code'] == 'AWAY') return const VisitSave(away: true);
+      if (!res.ok) return VisitSave(error: err(res));
+      final saved = res.data['booking'];
+      if (saved is Map && !moves) _ownAdded.add('${saved['id']}');
+      // A later move answered: a check left from a lost move of this visit would compare with an older time
+      if (moves) _unsureVisits.removeWhere((k, _) => k.startsWith('move $bookingId '));
+      // The move's answer is the visit read before the write with the new start and end (haldus.js:2021): the old start
+      // and the note are put in as the server wrote them, or the next lost move would compare with stale marks
+      final was = moves ? booking(bookingId) : null;
+      _keep(saved is Map<String, dynamic> && was != null ? {...saved, 'previousScheduledAt': was['scheduledAt'], 'note': note} : saved);
+      _say(t(toast));
+      reloadAfter = true;
+      return const VisitSave(ok: true);
+    } finally {
+      _end();
+      if (reloadAfter) unawaited(load());
+    }
+  }
+
+  /// A new visit landed when the home has a live or done visit she added that was not there before and that this app did
+  /// not see answered, of the same type and length, starting within 14 hours of the day and clock sent. The server reads
+  /// the day and clock in the home's zone (haldus.js:5030), the form in the desk's, and zones are at most 14 hours apart;
+  /// the same clock on the next day is another visit. An extra saved onto a clean with „Salvesta siiski“ is found by its
+  /// new id.
+  bool Function() _addedCheck(String orderId, String date, String time, String serviceId, int durationMin) {
+    final had = {for (final b in view.bookings) '${b['id']}'};
+    final at = zonedMoment(date, time, view.zone);
+    return () {
+      return view.bookings.any((b) {
+        final s = toDate(b['scheduledAt']), e = toDate(b['endTime']);
+        return !had.contains('${b['id']}') &&
+            !_ownAdded.contains('${b['id']}') &&
+            b['orderId'] == orderId &&
+            b['source'] == 'provider' &&
+            b['status'] != 'cancelled' &&
+            '${b['serviceId'] ?? ''}' == serviceId &&
+            s != null &&
+            e != null &&
+            at != null &&
+            e.difference(s).inMinutes == durationMin &&
+            s.difference(at).inMinutes.abs() < 14 * 60;
+      });
+    };
+  }
+
+  /// A move landed when the visit's start, end or previous start (written on every move, haldus.js:2003) differs from
+  /// before the request and its length is the one sent. A change of length alone is not called moved before it lands.
+  bool Function() _movedCheck(String bookingId, int durationMin) {
+    String marks(Map? b) => '${b?['scheduledAt']} ${b?['endTime']} ${b?['previousScheduledAt']}';
+    final before = marks(booking(bookingId));
+    return () {
+      final b = booking(bookingId);
+      if (b == null) return false;
+      final s = toDate(b['scheduledAt']), e = toDate(b['endTime']);
+      return marks(b) != before && s != null && e != null && e.difference(s).inMinutes == durationMin;
+    };
+  }
+
   @override
   void dispose() {
     pause();
@@ -574,4 +798,19 @@ class WishResult {
   final List<Map<String, dynamic>> conflicts;
   final String error;
   final bool gone;
+}
+
+/// The visit form's answer:
+/// - ok: done, the form closes;
+/// - conflicts: the visits the time overlaps (409 CONFLICT), saved again with „Salvesta siiski“;
+/// - away: the client is away that day (409 AWAY), saved again with „Salvesta siiski“;
+/// - gone: after a lost answer the visit is cancelled or out of the list, the form closes;
+/// - error: the error line ('' when there is nothing to say: another action runs, or the session ended).
+class VisitSave {
+  const VisitSave({this.ok = false, this.conflicts = const [], this.away = false, this.error = '', this.gone = false});
+  final bool ok;
+  final bool gone;
+  final List<Map<String, dynamic>> conflicts;
+  final bool away;
+  final String error;
 }

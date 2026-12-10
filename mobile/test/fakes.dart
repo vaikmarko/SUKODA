@@ -105,12 +105,17 @@ class TestClock {
 Map<String, dynamic> deskMe(List<Map<String, dynamic>> bookings, {String zone = 'Europe/Tallinn'}) => {
       'provider': {'name': 'Mari Maasikas', 'services': ['cleaning'], 'timeZone': zone},
       'customers': [
-        {'id': 'o1', 'name': 'Kristiina Tammekivi', 'ownHome': true, 'address': 'Pärnu mnt 12-5, Tallinn', 'phone': '+372 5555 1234'},
-        {'id': 'o2', 'name': 'Jaan Kask', 'ownHome': false, 'address': 'Tartu mnt 3-1, Tallinn'},
+        {'id': 'o1', 'name': 'Kristiina Tammekivi', 'status': 'paid', 'ownHome': true, 'size': 'medium', 'address': 'Pärnu mnt 12-5, Tallinn', 'phone': '+372 5555 1234'},
+        {'id': 'o2', 'name': 'Jaan Kask', 'status': 'paid', 'ownHome': false, 'size': 'large', 'address': 'Tartu mnt 3-1, Tallinn'},
       ],
       'bookings': bookings,
       'requests': [],
       'maintenanceCatalogue': [],
+      'catalogue': [
+        {'id': 'windows', 'name': 'Akende pesu', 'nameEn': 'Window cleaning', 'category': 'cleaning'},
+      ],
+      // What GET me loaded: 70 days back and 100 ahead of deskMorning (haldus.js:4702)
+      'range': {'from': '2026-10-01', 'to': '2027-03-20'},
     };
 
 /// One visit: `at` is the start in UTC, two hours long
@@ -231,5 +236,28 @@ Map<String, dynamic> deskWishes() {
       ],
     }),
   ];
+  return me;
+}
+
+/// Kalender's longest month: the day of deskDay(), five visits on Christmas Eve with the longest names and an extra,
+/// and a 100-minute visit at 10:15 to move
+Map<String, dynamic> deskCalendar() {
+  final me = deskDay();
+  final eve = DateTime.utc(2026, 12, 24, 6);
+  Map<String, dynamic> at(String id, String orderId, int hours, {int minutes = 120, String kind = 'regular'}) => {
+        ...visit(id, eve.add(Duration(hours: hours)), orderId: orderId, price: '65 €'),
+        'endTime': eve.add(Duration(hours: hours, minutes: minutes)).toIso8601String(),
+        'kind': kind,
+        'note': 'Võti on naabri juures, kolmas korrus vasakul',
+        'customerNote': 'Tulen seekord veidi hiljem, kui olime kokku leppinud',
+        'source': 'provider',
+      };
+  (me['bookings'] as List).addAll(<Map<String, dynamic>>[
+    at('c1', 'o1', 0),
+    at('c2', 'o2', 2, kind: 'extra'),
+    at('c3', 'o1', 4),
+    {...at('c4', 'o2', 5, minutes: 100), 'scheduledAt': DateTime.utc(2026, 12, 24, 8, 15).toIso8601String(), 'endTime': DateTime.utc(2026, 12, 24, 9, 55).toIso8601String()},
+    at('c5', 'o1', 8),
+  ]);
   return me;
 }

@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:sukoda/app_state.dart';
+import 'package:sukoda/desk/calendar.dart';
+import 'package:sukoda/desk/calendar_screen.dart';
 import 'package:sukoda/desk/confirm_screen.dart';
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/done_screen.dart';
@@ -14,6 +16,7 @@ import 'package:sukoda/desk/propose_screen.dart';
 import 'package:sukoda/desk/requests.dart';
 import 'package:sukoda/desk/today.dart';
 import 'package:sukoda/desk/today_screen.dart';
+import 'package:sukoda/desk/visit_form_screen.dart';
 import 'package:sukoda/desk/visit_screen.dart';
 import 'package:sukoda/languages.dart';
 import 'package:sukoda/main.dart';
@@ -68,6 +71,9 @@ final screens = <String, Widget Function(AppState s)>{
   'vasta': (s) => _desk(s, deskWishes()),
   'kinnita, overlap': (s) => _desk(s, deskWishes()),
   'paku, overlap': (s) => _desk(s, deskWishes()),
+  'kalender, a full day': (s) => _desk(s, deskCalendar()),
+  'lisa visiit, away and overlap': (s) => _desk(s, deskCalendar()),
+  'muuda aega': (s) => _desk(s, deskCalendar()),
   'sign-in code, languages open': (s) {
     s.phase = Phase.signedOut;
     s.step = SignStep.code;
@@ -116,6 +122,22 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await _tapText(tester, s.t('desk.confirmNotify'));
     expect(find.text(s.t('desk.confirmAnyway')), findsOneWidget);
   },
+  'kalender, a full day': (tester, s) async {
+    await _push(tester, CalendarScreen(state: s, desk: s.desk!, day: '2026-12-24'));
+    await tester.scrollUntilVisible(find.text(s.t('desk.cancelVisitShort')).last, 300);
+  },
+  'lisa visiit, away and overlap': (tester, s) async {
+    _awaySeen = 0;
+    await _push(tester, VisitFormScreen(state: s, desk: s.desk!, draft: s.desk!.view.visitFormDraft(date: '2026-12-24', orderId: 'o1'), backKey: 'desk.tabCalendar'));
+    await _tapText(tester, s.t('desk.save'));
+    await _tapText(tester, s.t('desk.save'));
+    expect(find.text(s.t('desk.clientAwayDay')), findsOneWidget);
+    expect(find.text(s.t('desk.overlap')), findsOneWidget);
+  },
+  'muuda aega': (tester, s) => _push(
+        tester,
+        VisitFormScreen(state: s, desk: s.desk!, draft: s.desk!.view.visitFormDraft(booking: s.desk!.booking('c4')), backKey: 'desk.tabCalendar'),
+      ),
   'paku, overlap': (tester, s) async {
     await _push(tester, ProposeScreen(state: s, desk: s.desk!, r: s.desk!.wish('w1')!));
     await _tapText(tester, '11:00');
@@ -130,7 +152,14 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
 final answers = <String, http.Response? Function(http.Request req)>{
   'kinnita, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
   'paku, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
+  // The first save is on an away day, the second overlaps: the form shows both, as the web does
+  'lisa visiit, away and overlap': (req) {
+    if (req.method != 'POST') return null;
+    return jsonDecode(req.body)['force'] == true || _awaySeen++ > 0 ? json(409, _overlap) : json(409, {'code': 'AWAY', 'conflicts': [], 'error': 'Eemal'});
+  },
 };
+
+var _awaySeen = 0;
 
 const _overlap = {
   'code': 'CONFLICT',
@@ -505,6 +534,299 @@ void main() {
       expect(rig.state.phase, Phase.signedOut);
       expect(find.byType(DoneScreen), findsNothing, reason: 'the closed desk\'s client and money stay hidden');
       expect(find.text('+100 €'), findsNothing);
+    });
+  });
+
+  group('Kalender', () {
+    /// The desk on Tööd against a fake server: GET me answers `me` with the range asked, unless `fail` says no;
+    /// a visit save answers `post`
+    Future<Rig> onDesk(
+      WidgetTester tester,
+      Map<String, dynamic> me, {
+      FutureOr<http.Response> Function(http.Request req)? post,
+      bool Function(http.Request req)? fail,
+    }) async {
+      final rig = Rig(
+        session: Session('k' * 40, desk: true),
+        clock: TestClock(deskMorning).call,
+        answer: (req) async {
+          if (req.url.path.startsWith('/api/haldus/visits')) return post == null ? json(200, {'success': true}) : await post(req);
+          if (req.url.path != '/api/haldus/me') return json(200, {'valid': true});
+          if (fail?.call(req) ?? false) throw const SocketException('lost');
+          return json(200, {...me, 'range': {'from': req.url.queryParameters['from'], 'to': req.url.queryParameters['to']}});
+        },
+      );
+      await show(tester, SukodaApp(state: rig.state), 390, height: 844);
+      await tester.runAsync(rig.state.start);
+      await tester.pumpAndSettle();
+      return rig;
+    }
+
+    Finder labelled(String label) => find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label);
+
+    Future<void> tapLabel(WidgetTester tester, String label) async {
+      await tester.ensureVisible(labelled(label).first);
+      await tester.pumpAndSettle();
+      await tester.tap(labelled(label).first);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> pick(WidgetTester tester, String select, String option) async {
+      await _tapText(tester, select);
+      // The list builds only the rows near the chosen one
+      final row = find.descendant(of: find.byType(BottomSheet), matching: find.text(option));
+      final list = find.descendant(of: find.byType(BottomSheet), matching: find.byType(Scrollable));
+      if (row.evaluate().isEmpty) await tester.scrollUntilVisible(row, -200, scrollable: list);
+      if (row.evaluate().isEmpty) await tester.scrollUntilVisible(row, 200, scrollable: list);
+      await tester.tap(row.first);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Ava kalender on the empty day opens this month', (tester) async {
+      final rig = await onDesk(tester, deskMe([visit('v3', deskMorning.add(const Duration(days: 1)))]));
+      await _tapText(tester, rig.state.t('desk.openCalendar'));
+      expect(find.byType(CalendarScreen), findsOneWidget);
+      expect(find.text('Detsember 2026'), findsOneWidget);
+      expect(find.text('Neljapäev, 10. detsember'), findsNothing, reason: 'no day is chosen');
+    });
+
+    testWidgets('a row of tomorrow opens the calendar on that day', (tester) async {
+      await onDesk(tester, deskDay());
+      await tester.ensureVisible(find.byType(TimeRow).last);
+      await tester.tap(find.byType(TimeRow).last);
+      await tester.pumpAndSettle();
+      expect(find.byType(CalendarScreen), findsOneWidget);
+      expect(find.text('Reede, 11. detsember'), findsOneWidget);
+    });
+
+    testWidgets('a day shows its visits, a second tap hides them, the arrows change the month', (tester) async {
+      final rig = await onDesk(tester, deskDay());
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.tabCalendar'));
+      await _tapText(tester, '10');
+      expect(find.text('Neljapäev, 10. detsember'), findsOneWidget);
+      expect(find.text(t('desk.changeTime')), findsNWidgets(3), reason: 'the flowers are a row of their own, as the web\'s dayVisits');
+      await _tapText(tester, '10');
+      expect(find.text('Neljapäev, 10. detsember'), findsNothing);
+      await tapLabel(tester, t('desk.nextMonth'));
+      expect(find.text('Jaanuar 2027'), findsOneWidget);
+      await tapLabel(tester, t('desk.prevMonth'));
+      await tapLabel(tester, t('desk.prevMonth'));
+      expect(find.text('November 2026'), findsOneWidget);
+    });
+
+    testWidgets('Lisa visiit from a day opens the form on that day and sends it', (tester) async {
+      final rig = await onDesk(tester, deskCalendar());
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.tabCalendar'));
+      await _tapText(tester, '23');
+      await _tapText(tester, t('desk.addVisit'));
+      expect(find.byType(VisitFormScreen), findsOneWidget);
+      expect(find.text('23. detsember'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull, reason: 'a client first, as the web\'s required select');
+      await pick(tester, t('desk.pickClient'), 'Jaan Kask · Tartu mnt 3-1, Tallinn');
+      await _tapText(tester, t('desk.save'));
+      final sent = rig.calls.lastWhere((c) => c.url.path == '/api/haldus/visits');
+      expect(jsonDecode(sent.body), containsPair('date', '2026-12-23'));
+      // The web keeps the length it opened with when the client is picked after (haldus.html:2526)
+      expect(jsonDecode(sent.body), containsPair('durationMin', 180));
+      expect(find.byType(VisitFormScreen), findsNothing);
+    });
+
+    testWidgets('Muuda aega keeps a 10:15 start and a 100-minute length', (tester) async {
+      final rig = await onDesk(tester, deskCalendar());
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.tabCalendar'));
+      await _tapText(tester, '24');
+      // The day's third visit, by time: 08:00, 10:00, 10:15
+      final link = find.text(t('desk.changeTime')).at(2);
+      await tester.ensureVisible(link);
+      await tester.pumpAndSettle();
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(find.text(t('desk.visitChange')), findsOneWidget);
+      expect(find.text('10:15'), findsOneWidget);
+      expect(find.text('100 ${t('desk.minutes')}'), findsOneWidget);
+      expect(find.text(t('desk.messageClient')), findsNothing, reason: 'a move does not send it');
+      // The pickers hold the visit's own clock and length, as the web's options with its own added
+      for (final (select, row) in [('10:15', '10:15'), ('100 ${t('desk.minutes')}', '100 ${t('desk.minutes')}')]) {
+        await _tapText(tester, select);
+        expect(find.descendant(of: find.byType(BottomSheet), matching: find.text(row)), findsOneWidget);
+        await tester.tap(find.descendant(of: find.byType(BottomSheet), matching: find.text(row)));
+        await tester.pumpAndSettle();
+      }
+      await _tapText(tester, t('desk.save'));
+      final sent = jsonDecode(rig.calls.lastWhere((c) => c.url.path == '/api/haldus/visits/reschedule').body);
+      expect(sent, containsPair('date', '2026-12-24'));
+      expect(sent, containsPair('time', '10:15'));
+      expect(sent, containsPair('durationMin', 100));
+      expect(sent, containsPair('bookingId', 'c4'));
+    });
+
+    testWidgets('a new time in the form clears the overlap', (tester) async {
+      final rig = await onDesk(tester, deskCalendar(), post: (req) => json(409, _overlap));
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.addVisit'));
+      await pick(tester, t('desk.pickClient'), 'Jaan Kask · Tartu mnt 3-1, Tallinn');
+      await _tapText(tester, t('desk.save'));
+      expect(find.text(t('desk.overlap')), findsOneWidget);
+      await pick(tester, '10:00', '11:00');
+      expect(find.text(t('desk.overlap')), findsNothing);
+      expect(find.text(t('desk.saveAnyway')), findsNothing);
+    });
+
+    testWidgets('a new hour, length or client clears Salvesta siiski, after an overlap and after an away day', (tester) async {
+      var answer = json(409, _overlap);
+      final rig = await onDesk(tester, deskCalendar(), post: (req) => jsonDecode(req.body)['force'] == true ? json(200, {'success': true}) : answer);
+      final t = rig.state.t;
+      Future<void> tickAnyway() async {
+        await tester.ensureVisible(find.text(t('desk.saveAnyway')).last);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t('desk.saveAnyway')).last);
+        await tester.pumpAndSettle();
+      }
+
+      List<Object?> forces() => [for (final c in rig.calls) if (c.url.path == '/api/haldus/visits') jsonDecode(c.body)['force']];
+      await _tapText(tester, t('desk.addVisit'));
+      await pick(tester, t('desk.pickClient'), 'Jaan Kask · Tartu mnt 3-1, Tallinn');
+      for (final change in <Future<void> Function()>[
+        () => pick(tester, '10:00', '11:00'),
+        () => pick(tester, '180 ${t('desk.minutes')}', '240 ${t('desk.minutes')}'),
+        () => pick(tester, 'Jaan Kask · Tartu mnt 3-1, Tallinn', 'Kristiina Tammekivi-Lepasaar · Vana-Kalamaja tänav 112-45, Põhja-Tallinna linnaosa, Tallinn'),
+      ]) {
+        for (final away in [false, true]) {
+          answer = away ? json(409, {'code': 'AWAY', 'conflicts': [], 'error': 'Eemal'}) : json(409, _overlap);
+          await _tapText(tester, t('desk.save'));
+          await tickAnyway();
+          await change();
+          // What she saw is gone with its tick
+          expect(find.text(t('desk.saveAnyway')), findsNothing, reason: 'away $away');
+          expect(find.text(t('desk.clientAwayDay')), findsNothing);
+          await _tapText(tester, t('desk.save'));
+          expect(forces().last, isFalse, reason: 'away $away');
+          await tester.ensureVisible(find.byType(PBack));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(PBack));
+          await tester.pumpAndSettle();
+          await _tapText(tester, t('desk.addVisit'));
+          await pick(tester, t('desk.pickClient'), 'Jaan Kask · Tartu mnt 3-1, Tallinn');
+        }
+      }
+    });
+
+    testWidgets('a typed message is not sent once the time is past', (tester) async {
+      final rig = await onDesk(tester, deskCalendar());
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.addVisit'));
+      await pick(tester, t('desk.pickClient'), 'Jaan Kask · Tartu mnt 3-1, Tallinn');
+      await tester.enterText(find.byType(TextField).last, 'Tulen hommikul');
+      await pick(tester, '10:00', '08:00');
+      await _tapText(tester, t('desk.visitDoneAdd'));
+      await _tapText(tester, t('desk.save'));
+      final sent = jsonDecode(rig.calls.lastWhere((c) => c.url.path == '/api/haldus/visits').body);
+      expect(sent, containsPair('customerNote', ''));
+      expect(sent, containsPair('completed', true));
+    });
+
+    testWidgets('a day with five visits shows three names and +2', (tester) async {
+      final rig = await onDesk(tester, deskCalendar());
+      await _tapText(tester, rig.state.t('desk.tabCalendar'));
+      final eve = labelled('neljapäev, 24. detsember · Jõululaupäev');
+      int names(String n) => find.descendant(of: eve, matching: find.text(n)).evaluate().length;
+      // By time: Kristiina 08:00, Jaan 10:00, Jaan 10:15, then two more
+      expect((names('Kristiina'), names('Jaan')), (1, 2));
+      expect(find.descendant(of: eve, matching: find.text('+2')), findsOneWidget);
+    });
+
+    testWidgets('a failed Tehtud on a Kalender row says why there', (tester) async {
+      final rig = await onDesk(tester, deskDay(), post: (req) => json(500, {'error': {'et': 'Märkimine ei õnnestunud.'}}));
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.tabCalendar'));
+      await _tapText(tester, '9');
+      await tester.tap(find.widgetWithText(PLink, t('desk.done')));
+      await tester.pumpAndSettle();
+      expect(rig.state.desk!.error, isNotEmpty);
+      expect(find.text(rig.state.desk!.error), findsOneWidget);
+    });
+
+    testWidgets('Salvesta waits while another action runs', (tester) async {
+      final hold = Completer<http.Response>();
+      final rig = await onDesk(tester, deskDay(), post: (req) => hold.future);
+      final t = rig.state.t;
+      // Tööd's „Tehtud“ on yesterday's visit, its answer held
+      final done = rig.state.desk!.markDone(rig.state.desk!.booking('v0')!, screen: false);
+      await tester.pump();
+      expect(rig.state.desk!.busyId, isNotEmpty);
+      await _tapText(tester, t('desk.addVisit'));
+      await pick(tester, t('desk.pickClient'), 'Jaan Kask · Tartu mnt 3-1, Tallinn');
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      hold.complete(json(200, {'success': true}));
+      await tester.pumpAndSettle();
+      await done;
+      expect(rig.state.desk!.busyId, isEmpty);
+      await tester.pumpAndSettle();
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNotNull);
+    });
+
+    testWidgets('leaving Kalender asks for the usual range again', (tester) async {
+      final rig = await onDesk(tester, deskDay());
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.tabCalendar'));
+      for (var i = 0; i < 5; i++) {
+        await tapLabel(tester, t('desk.nextMonth'));
+      }
+      Map<String, String> asked() => rig.calls.lastWhere((c) => c.url.path == '/api/haldus/me').url.queryParameters;
+      expect(asked()['to'], '2027-07-10');
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      await tester.runAsync(() => rig.state.desk!.load());
+      expect(asked(), {'from': '2026-10-01', 'to': '2027-03-20'});
+    });
+
+    testWidgets('a past time hides the message and the notice and says Lisa tehtud visiit', (tester) async {
+      final rig = await onDesk(tester, deskCalendar());
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.addVisit'));
+      expect(find.text(t('desk.notifyClient')), findsOneWidget);
+      await pick(tester, '10:00', '08:00');
+      expect(find.text(t('desk.visitDoneAdd')), findsOneWidget);
+      expect(find.text(t('desk.messageClient')), findsNothing);
+      expect(find.text(t('desk.notifyClient')), findsNothing);
+      await pick(tester, '08:00', '10:00');
+      expect(find.text(t('desk.addVisit')), findsOneWidget);
+      expect(find.text(t('desk.notifyClient')), findsOneWidget);
+    });
+
+    testWidgets('an unloaded day says nothing is there only after it is loaded', (tester) async {
+      var down = true;
+      final rig = await onDesk(tester, deskDay(), fail: (req) => down && req.url.queryParameters['to']!.compareTo('2027-03-20') > 0);
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.tabCalendar'));
+      for (var i = 0; i < 4; i++) {
+        await tapLabel(tester, t('desk.nextMonth'));
+      }
+      expect(find.text('Aprill 2027'), findsOneWidget);
+      await _tapText(tester, '15');
+      expect(find.text(t('desk.calEmpty')), findsNothing);
+      expect(find.text(t('desk.netFail')), findsOneWidget);
+      down = false;
+      await tapLabel(tester, t('desk.prevMonth'));
+      await tapLabel(tester, t('desk.nextMonth'));
+      await _tapText(tester, '15');
+      expect(find.text(t('desk.calEmpty')), findsOneWidget);
+    });
+
+    testWidgets('a screen reader can tap a day and the month arrows', (tester) async {
+      final handle = tester.ensureSemantics();
+      final rig = await onDesk(tester, deskDay());
+      final t = rig.state.t;
+      bool taps(Finder f) => tester.getSemantics(f).getSemanticsData().hasAction(SemanticsAction.tap);
+      await _tapText(tester, t('desk.tabCalendar'));
+      expect(taps(find.bySemanticsLabel('neljapäev, 10. detsember')), isTrue);
+      expect(taps(find.bySemanticsLabel('neljapäev, 24. detsember · Jõululaupäev')), isTrue);
+      expect(taps(find.bySemanticsLabel(t('desk.nextMonth'))), isTrue);
+      expect(taps(find.bySemanticsLabel(t('desk.prevMonth'))), isTrue);
+      handle.dispose();
     });
   });
 
