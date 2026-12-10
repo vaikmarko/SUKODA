@@ -18,7 +18,7 @@ Mida testida: (1) emulaatoris /haldus?alusta&utm_source=proov kaudu loodud töö
    - Kell 07:30 postitab bot #hommik kanalisse eilsed arvud.
    - #häired saab nelja liiki teateid. Öise töö viga. Vahele jäänud käivitus: iga öine töö kirjutab südamelöögi ja valvur kontrollib, et see pole vana. API 5xx-viga, sama viga kuni korra tunnis. Stripe'i webhooki viga.
    - Privaatsusleht ei muutu: Slacki ei lähe isikuandmeid. Anthropic ja Slack nimetatakse töötlejana koos agentidega (Marko 10.12.2026).
-3. **Väljalase ühe käsuga ja Crashlytics.** Androidi väljalase tehakse kohe (Marko 10.12.2026), vt „Tehniline plaan (lõik 3: Android)“. iOS, poe tekstid ja Crashlytics tehakse mobiiliplaani (`docs/plaanid/2026-12-10-mobiilirakendus.md`) lõigu 9 sees, et kaks plaani ei muudaks korraga kausta `mobile/`. Nõuded:
+3. **Väljalase ühe käsuga ja Crashlytics.** Androidi väljalase tehakse kohe (Marko 10.12.2026), vt „Tehniline plaan (lõik 3: Android)“. **Töövoog Release on `main`-is 10.12.2026 ja ootab Marko käike 1–6.** iOS, poe tekstid ja Crashlytics tehakse mobiiliplaani (`docs/plaanid/2026-12-10-mobiilirakendus.md`) lõigu 9 sees, et kaks plaani ei muudaks korraga kausta `mobile/`. Nõuded:
    - Fastlane GitHub Actionsis: uus silt saadab äpi TestFlighti ja Play sisemisele rajale.
    - Avalikuks teeb versiooni Marko klõps.
    - Poe tekstid on failidena hoidlas.
