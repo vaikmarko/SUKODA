@@ -1543,7 +1543,6 @@
             adding: { et: 'Lisan…', en: 'Adding…' },
             clientExists: { et: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas. Kui see on uus klient, märgi „Jah, lisa uue kliendina“ ja vajuta uuesti „Lisa klient“.', en: 'A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again.' },
             clientMine: { et: 'See klient on juba sinu kodude all.', en: 'This client is already under your homes.' },
-            clientCheck: { et: 'Kontrolli nime, e-posti aadressi ja aadressi.', en: 'Check the name, e-mail address and address.' },
             exportCsv: { et: 'Laadi tabel alla (CSV)', en: 'Download CSV' },
             markInvoiced: { et: 'Märgi saadetuks', en: 'Mark invoiced' },
             invoiceSentDone: { et: 'Arve saadetud', en: 'Invoiced' },
@@ -3096,8 +3095,6 @@
                     if (res.status === 409 && d.code === 'EXISTING_ORDER') { m.existingWarning = this.t('clientExists'); return; }
                     if (res.status === 409 && d.code === 'ALREADY_MINE') { m.error = this.t('clientMine'); await this.loadData(this.range.from, this.range.to); return; }
                     if (res.status === 402) { m.error = this.errText(d); m.upgrade = !!d.upgrade; return; }
-                    // A 400 from the shared contact or schedule check (haldus-core) is still one Estonian sentence, so the desk says its own
-                    if (res.status === 400 && typeof d.error === 'string') { m.error = this.t('clientCheck'); return; }
                     if (!res.ok) { m.error = this.failText(res, d); return; }
                     const orderId = d.customer && d.customer.id;
                     let missed = false;

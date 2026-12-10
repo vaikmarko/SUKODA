@@ -181,7 +181,6 @@ export const haldusEs = {
   adding: 'Añadiendo…',
   clientExists: 'Ya hay una casa con este correo en SUKODA. Si es un cliente nuevo, marca «Sí, añadir como cliente nuevo» y toca otra vez «Añadir cliente».',
   clientMine: 'Este cliente ya está en tus casas.',
-  clientCheck: 'Revisa el nombre, el correo y la dirección.',
   exportCsv: 'Descargar tabla (CSV)',
   markInvoiced: 'Marcar como enviada',
   invoiceSentDone: 'Factura enviada',

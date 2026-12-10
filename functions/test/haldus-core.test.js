@@ -9,6 +9,12 @@ const assert = require('node:assert/strict');
 const core = require('../lib/haldus-core');
 
 const TODAY = '2026-09-22';
+// A check's error comes in every language of keeled.js; its Estonian is word for word the sentence it was before
+const errIn = (r, et) => {
+  assert.deepEqual(Object.keys(r.error || {}), core.LANGS, JSON.stringify(r));
+  assert.equal(r.error.et, et);
+  for (const l of core.LANGS) assert.ok(String(r.error[l]).trim(), l);
+};
 
 // ------------------------------------------------------------
 // Catalogue parity — every user-facing entry has ET and EN
@@ -262,11 +268,12 @@ test('sanitizeSchedule validates and derives weekday from the anchor', () => {
   assert.equal(ok.schedule.weekday, 2, '2026-09-01 is a Tuesday');
   assert.equal(ok.schedule.active, true);
 
-  assert.ok(core.sanitizeSchedule({ frequency: 'daily', anchorDate: '2026-09-01', time: '09:00', durationMin: 120 }).error);
-  assert.ok(core.sanitizeSchedule({ frequency: 'weekly', anchorDate: '2026-09-31', time: '09:00', durationMin: 120 }).error);
-  assert.ok(core.sanitizeSchedule({ frequency: 'weekly', anchorDate: '2026-09-01', time: '9:00', durationMin: 120 }).error, 'HH:MM required');
-  assert.ok(core.sanitizeSchedule({ frequency: 'weekly', anchorDate: '2026-09-01', time: '09:00', durationMin: 20 }).error);
-  assert.ok(core.sanitizeSchedule({ frequency: 'weekly', anchorDate: '2026-09-01', time: '09:00', durationMin: 601 }).error);
+  errIn(core.sanitizeSchedule(null), 'Graafik on täitmata');
+  errIn(core.sanitizeSchedule({ frequency: 'daily', anchorDate: '2026-09-01', time: '09:00', durationMin: 120 }), 'Vali koristuse sagedus');
+  errIn(core.sanitizeSchedule({ frequency: 'weekly', anchorDate: '2026-09-31', time: '09:00', durationMin: 120 }), 'Vali esimese koristuse kuupäev');
+  errIn(core.sanitizeSchedule({ frequency: 'weekly', anchorDate: '2026-09-01', time: '9:00', durationMin: 120 }), 'Vali kellaaeg');
+  errIn(core.sanitizeSchedule({ frequency: 'weekly', anchorDate: '2026-09-01', time: '09:00', durationMin: 20 }), 'Kestus peab olema 30 kuni 600 minutit');
+  errIn(core.sanitizeSchedule({ frequency: 'weekly', anchorDate: '2026-09-01', time: '09:00', durationMin: 601 }), 'Kestus peab olema 30 kuni 600 minutit');
   assert.deepEqual(core.sanitizeSchedule({ active: false }).schedule, { active: false });
 });
 
@@ -923,18 +930,19 @@ test('sanitizeMaintenanceItem startsAt sets the first due date without claiming 
   assert.equal(r.item.nextDueAt, '2027-03-22');
   assert.equal(r.item.lastDoneAt, null);
   assert.equal(r.item.doneBy, 'provider');
-  const past = core.sanitizeMaintenanceItem({ catalogId: 'windows', startsAt: '2026-01-01' }, TODAY);
-  assert.ok(past.error);
+  errIn(core.sanitizeMaintenanceItem({ catalogId: 'windows', startsAt: '2026-01-01' }, TODAY), 'Alguskuupäev ei saa olla minevikus');
+  errIn(core.sanitizeMaintenanceItem({ catalogId: 'windows', startsAt: '2027-02-30' }, TODAY), 'Kuupäev ei ole õige');
   const rolled = core.sanitizeMaintenanceItem({ catalogId: 'windows', lastDoneAt: '2026-08-31', startsAt: '2027-03-22' }, TODAY);
   assert.equal(rolled.item.nextDueAt, '2027-02-28', 'a known last date wins over startsAt');
 });
 
 test('sanitizeMaintenanceItem validation', () => {
-  assert.ok(core.sanitizeMaintenanceItem({ catalogId: 'nope' }, TODAY).error);
-  assert.ok(core.sanitizeMaintenanceItem({ name: 'A' }, TODAY).error, 'custom name too short');
-  assert.ok(core.sanitizeMaintenanceItem({ name: 'Ahi', intervalMonths: 5 }, TODAY).error, 'interval not in list');
-  assert.ok(core.sanitizeMaintenanceItem({ name: 'Ahi', lastDoneAt: '2026-10-01' }, TODAY).error, 'future lastDoneAt');
-  assert.ok(core.sanitizeMaintenanceItem({ name: 'Ahi', lastDoneAt: '2026-02-30' }, TODAY).error, 'invalid date');
+  errIn(core.sanitizeMaintenanceItem(null, TODAY), 'Kirjuta töö nimi');
+  errIn(core.sanitizeMaintenanceItem({ catalogId: 'nope' }, TODAY), 'Sellist tööd ei ole nimekirjas');
+  errIn(core.sanitizeMaintenanceItem({ name: 'A' }, TODAY), 'Kirjuta töö nimi');
+  errIn(core.sanitizeMaintenanceItem({ name: 'Ahi', intervalMonths: 5 }, TODAY), 'Vali, kui tihti töö tuleb teha');
+  errIn(core.sanitizeMaintenanceItem({ name: 'Ahi', lastDoneAt: '2026-10-01' }, TODAY), 'Kuupäev ei saa olla tulevikus');
+  errIn(core.sanitizeMaintenanceItem({ name: 'Ahi', lastDoneAt: '2026-02-30' }, TODAY), 'Kuupäev ei ole õige');
   const custom = core.sanitizeMaintenanceItem({ name: 'Ahi puhastus', intervalMonths: 6, note: 'x'.repeat(300) }, TODAY);
   assert.equal(custom.item.name, 'Ahi puhastus');
   assert.equal(custom.item.note.length, 200, 'note capped');
@@ -946,7 +954,7 @@ test('completeMaintenanceItem rolls forward and clears the reminder marker', () 
   assert.equal(done.item.lastDoneAt, TODAY);
   assert.equal(done.item.nextDueAt, '2026-10-22');
   assert.equal(done.item.remindedFor, null);
-  assert.ok(core.completeMaintenanceItem(item, '2026-10-01', TODAY).error, 'cannot complete in the future');
+  errIn(core.completeMaintenanceItem(item, '2026-10-01', TODAY), 'Kuupäev ei saa olla tulevikus');
   const defaulted = core.completeMaintenanceItem(item, 'garbage', TODAY);
   assert.equal(defaulted.item.lastDoneAt, TODAY, 'invalid date defaults to today');
 });
@@ -978,8 +986,11 @@ test('sanitizeContacts normalises, dedupes and caps', () => {
   assert.equal(r.contacts[0].notify, true);
   assert.equal(r.contacts[1].name, 'x@y.ee', 'name falls back to email');
   assert.equal(r.contacts[1].notify, false);
-  assert.ok(core.sanitizeContacts([{ name: 'B', email: 'not-an-email' }]).error);
-  assert.ok(core.sanitizeContacts(Array.from({ length: 7 }, (_, i) => ({ name: `C${i}` }))).error);
+  const badEmail = core.sanitizeContacts([{ name: 'B', email: 'Not-An-Email' }]);
+  errIn(badEmail, 'E-posti aadress ei ole õige: not-an-email');
+  for (const l of core.LANGS) assert.ok(badEmail.error[l].endsWith(': not-an-email'), `the address the reader typed, in ${l}`);
+  errIn(core.sanitizeContacts(Array.from({ length: 7 }, (_, i) => ({ name: `C${i}` }))), 'Kuni 6 kontakti');
+  errIn(core.sanitizeContacts({ name: 'B' }), 'Kontaktide nimekiri ei ole õiges kujus');
   assert.deepEqual(core.sanitizeContacts(null), { contacts: [] });
   assert.equal(core.sanitizeContacts([{ name: 'Mari', email: 'mari@kodu.ee', role: 'tenant' }]).contacts[0].role, 'tenant');
   assert.equal(core.sanitizeContacts([{ name: 'Mari', email: 'mari@kodu.ee', role: 'owner' }]).contacts[0].role, 'household');
