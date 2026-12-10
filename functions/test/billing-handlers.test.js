@@ -1547,7 +1547,7 @@ test('a family that types a wrong e-mail on the invite link reads the error in i
   const bad = await redeem({ email: 'ana@gmail' });
   assert.equal(bad.status, 400);
   inEvery(bad, 'E-posti aadress ei ole õige');
-  inEvery(await redeem({ contact2: { name: 'Luis', email: 'luis@' } }), 'Teise kontakti e-posti aadress ei ole õige');
+  inEvery(await redeem({ contact2: { name: 'Luis', email: 'luis@' } }), 'Teise pereliikme e-posti aadress ei ole õige');
   inEvery(await redeem({ consent: false }), 'Nõustu tingimustega, et jätkata');
   inEvery(await b.call('/api/lunasta/validate', { code: '' }, {}, 'lunastaApi'), 'Sisesta kood');
 });
@@ -1582,6 +1582,22 @@ test('the desk\'s client, visit and sign-in errors read in every language', asyn
   inEvery(clash, 'Sul on samal ajal teine visiit');
   b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', type: 'reschedule', targetBookingId: 'nope', serviceId: 'windows' }]]);
   inEvery(await b.call('/api/haldus/requests/confirm', { requestId: 'r1', date: '2030-01-08', time: '10:00' }), 'Algset visiiti ei leitud. Visiit võib olla tühistatud.');
+  // The rows under the clash warning name her calendar and the other visit in every language; the Estonian `label` stays
+  assert.deepEqual([clash.body.conflicts[0].label, clash.body.conflicts[0].labels.es], ['Sinu kalender · Other', 'Tu calendario · Other']);
+  b.db._cols.bookings.set('v3', { orderId: 'o1', providerId: 'p2', providerName: 'Jaan', serviceId: 'windows', status: 'scheduled', scheduledAt: at, endTime: new Date(at.getTime() + 3600e3) });
+  b.db._cols.bookings.set('v4', { orderId: 'o1', providerId: 'p3', status: 'scheduled', scheduledAt: at, endTime: new Date(at.getTime() + 3600e3) });
+  const both = await b.call('/api/haldus/visits', { orderId: 'o1', date: '2030-01-07', time: '10:00' });
+  inEvery(both, 'See aeg kattub sinu kalendriga ja selle kodu teise visiidiga');
+  const rows = Object.fromEntries(both.body.conflicts.map((c) => [c.id, c]));
+  assert.deepEqual(Object.keys(rows.v3.labels), core.LANGS);
+  assert.deepEqual([rows.v3.label, rows.v3.labels.es], ['Selles kodus · Jaan · ' + core.serviceName('windows', 'et'), 'En esta casa · Jaan · ' + core.serviceName('windows', 'es')]);
+  assert.deepEqual([rows.v4.label, rows.v4.labels.ru], ['Selles kodus · teine spetsialist · koristus', 'В этом доме · другой специалист · уборка']);
+  // The client is away that day; a home that came through SUKODA is ended by SUKODA
+  order.awayPeriods = [{ id: 'a1', from: '2030-01-10', to: '2030-01-10' }];
+  const away = await b.call('/api/haldus/visits', { orderId: 'o1', date: '2030-01-10', time: '10:00' });
+  assert.deepEqual([away.status, away.body.code], [409, 'AWAY']);
+  inEvery(away, 'Klient on sel päeval eemal. Vali teine päev või salvesta siiski.');
+  inEvery(await b.call('/api/haldus/customers/archive', { orderId: 'o1' }), 'See klient tuli SUKODA kaudu, seega saab koostöö lõpetada ainult SUKODA. Kirjuta tere@sukoda.ee.');
 });
 
 test('a family removing an away period that is gone reads it in its own language', async () => {

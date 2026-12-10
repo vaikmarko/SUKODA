@@ -1757,6 +1757,16 @@ module.exports = function createHaldus(deps) {
     return out;
   }
 
+  // The rows under the clash warning in every language; the desk shows its own (haldus.html inLang). The Estonian
+  // `label` stays as it was: conflictError reads its prefix, and a desk page from before the deploy shows it.
+  const CLASH_ROW = {
+    own: { et: 'Sinu kalender', en: 'Your calendar', ru: 'Ваш календарь', es: 'Tu calendario' },
+    home: { et: 'Selles kodus', en: 'At this home', ru: 'В этом доме', es: 'En esta casa' },
+    // the other visit names no provider, or no service
+    someone: { et: 'teine spetsialist', en: 'another specialist', ru: 'другой специалист', es: 'otro profesional' },
+    cleaning: { et: 'koristus', en: 'cleaning', ru: 'уборка', es: 'limpieza' },
+  };
+
   /** Another provider already coming to this home in the same window. */
   async function findHomeConflicts(orderId, start, end, excludeId, providerId) {
     if (!orderId) return [];
@@ -1775,16 +1785,21 @@ module.exports = function createHaldus(deps) {
       const bs = toDate(b.scheduledAt);
       const be = toDate(b.endTime) || new Date(bs.getTime() + 2 * 3600000);
       if (!core.overlaps(start, end, bs, be)) continue;
-      const row = serializeBooking(doc.id, b);
-      const who = b.providerName || 'teine tegija';
-      const what = row.serviceName || 'koristus';
-      out.push({ ...row, label: `Selles kodus · ${who} · ${what}` });
+      const labels = Object.fromEntries(core.LANGS.map((l) => [l, [
+        core.pick(CLASH_ROW.home, l),
+        b.providerName || core.pick(CLASH_ROW.someone, l),
+        b.title || (b.serviceId ? core.serviceName(b.serviceId, l) : core.pick(CLASH_ROW.cleaning, l)),
+      ].join(' · ')]));
+      out.push({ ...serializeBooking(doc.id, b), label: labels.et, labels });
     }
     return out;
   }
 
   async function slotConflicts(providerId, orderId, start, end, excludeId) {
-    const own = (await findConflicts(providerId, start, end, excludeId)).map((c) => ({ ...c, label: `Sinu kalender · ${c.customerName}` }));
+    const own = (await findConflicts(providerId, start, end, excludeId)).map((c) => {
+      const labels = Object.fromEntries(core.LANGS.map((l) => [l, `${core.pick(CLASH_ROW.own, l)} · ${c.customerName}`]));
+      return { ...c, label: labels.et, labels };
+    });
     const home = await findHomeConflicts(orderId, start, end, excludeId, providerId);
     return [...own, ...home];
   }
@@ -3339,7 +3354,7 @@ module.exports = function createHaldus(deps) {
         contacts.push({ name: str(b.contact2.name, 120), email: core.normalizeEmail(b.contact2.email), notify: true });
       }
       const contactsCheck = core.sanitizeContacts(contacts);
-      if (contactsCheck.error) return res.status(400).json({ error: { et: 'Teise kontakti e-posti aadress ei ole õige', en: 'The second household member’s e-mail address is not valid.', ru: 'Адрес эл. почты второго члена семьи указан неверно.', es: 'El correo del segundo miembro de la familia no es válido.' } });
+      if (contactsCheck.error) return res.status(400).json({ error: { et: 'Teise pereliikme e-posti aadress ei ole õige', en: 'The second household member’s e-mail address is not valid.', ru: 'Адрес эл. почты второго члена семьи указан неверно.', es: 'El correo del segundo miembro de la familia no es válido.' } });
 
       // Already a home with this provider → no duplicate, point to the portal instead
       const email = core.normalizeEmail(b.email);
@@ -4808,10 +4823,10 @@ module.exports = function createHaldus(deps) {
           await ref.update({ [catDef.orderField]: null, [catDef.nameField]: '', updatedAt: FieldValue.serverTimestamp() });
           return res.status(200).json({ success: true, cancelledVisits: dropped });
         }
-        return res.status(403).json({ error: { et: 'Kodu saab arhiveerida ainult kodu lisanud spetsialist.', en: 'Only the specialist who added the home can end the partnership.', ru: 'Завершить сотрудничество может только специалист, который добавил этот дом.', es: 'Solo el profesional que añadió la casa puede terminar la colaboración.' } });
+        return res.status(403).json({ error: { et: 'Koostöö saab lõpetada ainult kodu lisanud spetsialist.', en: 'Only the specialist who added the home can end the partnership.', ru: 'Завершить сотрудничество может только специалист, который добавил этот дом.', es: 'Solo el profesional que añadió la casa puede terminar la colaboración.' } });
       }
       if (order.source !== 'manual') {
-        return res.status(400).json({ error: { et: 'See klient tuli SUKODA kaudu ja tema kodu lõpetab SUKODA. Kirjuta tere@sukoda.ee.', en: 'This client came through SUKODA, so only SUKODA can end the partnership. Write to tere@sukoda.ee.', ru: 'Этот клиент пришёл через SUKODA, поэтому сотрудничество с ним завершает SUKODA. Напишите на tere@sukoda.ee.', es: 'Este cliente llegó a través de SUKODA, así que es SUKODA quien termina la colaboración. Escribe a tere@sukoda.ee.' } });
+        return res.status(400).json({ error: { et: 'See klient tuli SUKODA kaudu, seega saab koostöö lõpetada ainult SUKODA. Kirjuta tere@sukoda.ee.', en: 'This client came through SUKODA, so only SUKODA can end the partnership. Write to tere@sukoda.ee.', ru: 'Этот клиент пришёл через SUKODA, поэтому завершить сотрудничество может только SUKODA. Напишите на tere@sukoda.ee.', es: 'Este cliente llegó a través de SUKODA, así que solo SUKODA puede terminar la colaboración. Escribe a tere@sukoda.ee.' } });
       }
       const upcoming = await upcomingBookingsForOrder(ref.id);
       for (const u of upcoming) {
@@ -4934,7 +4949,7 @@ module.exports = function createHaldus(deps) {
       if (markCompleted && start > new Date()) return res.status(400).json({ error: { et: 'Tehtud visiit ei saa olla tulevikus. Vali möödunud aeg.', en: 'A completed visit cannot be in the future. Pick a past time.', ru: 'Выполненный визит не может быть в будущем. Выберите прошедшее время.', es: 'Una visita hecha no puede ser futura. Elige una hora pasada.' } });
 
       if (!markCompleted) {
-        if (core.isDateAway(order.awayPeriods, b.date) && !b.force) return res.status(409).json({ error: { et: 'Klient on sel päeval eemal. Vali teine päev või kinnita aeg siiski.', en: 'The client is away that day. Pick another day or confirm the time anyway.', ru: 'Клиент в этот день в отъезде. Выберите другой день или всё равно подтвердите время.', es: 'El cliente está fuera ese día. Elige otro día o confirma la hora de todos modos.' }, code: 'AWAY', conflicts: [] });
+        if (core.isDateAway(order.awayPeriods, b.date) && !b.force) return res.status(409).json({ error: { et: 'Klient on sel päeval eemal. Vali teine päev või salvesta siiski.', en: 'The client is away that day. Pick another day or save anyway.', ru: 'Клиент в этот день в отъезде. Выберите другой день или всё равно сохраните.', es: 'El cliente está fuera ese día. Elige otro día o guarda de todos modos.' }, code: 'AWAY', conflicts: [] });
         const conflicts = await slotConflicts(provider.id, ref.id, start, end);
         if (conflicts.length && !b.force) return res.status(409).json({ error: conflictError(conflicts), code: 'CONFLICT', conflicts });
       }

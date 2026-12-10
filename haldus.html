@@ -586,7 +586,7 @@
                         <textarea id="propose-msg" x-model="propose.message" rows="3" maxlength="300" class="p-area"></textarea>
                         <div x-show="propose.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
-                            <template x-for="c in propose.conflicts" :key="c.id"><p class="text-muted" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
+                            <template x-for="c in propose.conflicts" :key="c.id"><p class="text-muted" x-text="inLang(c.labels, c.label) || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
                             <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="propose.force"> <span x-text="t('proposeAnyway')"></span></label>
                         </div>
                         <p x-show="propose.error" x-cloak class="text-sm text-err mt-3" x-text="propose.error" role="alert"></p>
@@ -928,7 +928,7 @@
                         </div>
                         <div x-show="visitModal.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
-                            <template x-for="c in visitModal.conflicts" :key="c.id"><p class="text-muted" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
+                            <template x-for="c in visitModal.conflicts" :key="c.id"><p class="text-muted" x-text="inLang(c.labels, c.label) || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
                             <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="visitModal.force"> <span x-text="t('saveAnyway')"></span></label>
                         </div>
                         <label x-show="!visitModal.completed" class="flex items-center gap-2 mt-4 min-h-11 text-muted"><input type="checkbox" class="accent-black" x-model="visitModal.notify"> <span x-text="t('notifyClient')"></span></label>
@@ -1317,7 +1317,7 @@
                         <div class="mt-6"><label class="eyebrow" for="confirm-msg" x-text="t('messageClient')"></label><input id="confirm-msg" type="text" x-model="confirmModal.message" class="p-field" :placeholder="isCleaningProvider ? t('msgPhClean') : t('msgPhVisit')"></div>
                         <div x-show="confirmModal.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
-                            <template x-for="c in confirmModal.conflicts" :key="c.id"><p class="text-muted" x-text="c.label || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
+                            <template x-for="c in confirmModal.conflicts" :key="c.id"><p class="text-muted" x-text="inLang(c.labels, c.label) || (fmtTime(c.scheduledAt) + '–' + fmtTime(c.endTime) + ' · ' + c.customerName)"></p></template>
                             <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="confirmModal.force"> <span x-text="t('confirmAnyway')"></span></label>
                         </div>
                         <p x-show="confirmModal.error" x-cloak class="text-sm text-err mt-3" x-text="confirmModal.error" role="alert"></p>
