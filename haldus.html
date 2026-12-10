@@ -1893,7 +1893,7 @@
                 includedExtras: [],
             }, availSaving: false, availError: '',
             profileForm: { name: '', businessName: '', phone: '', city: '', notifyEmail: '', services: ['cleaning'] }, profileSaving: false, profileError: '', maintenanceIntervals: [1, 2, 3, 6, 12, 24],
-            signupMode: new URLSearchParams(location.search).get('alusta') != null, signupForm: { name: '', businessName: '', email: '', phone: '', services: ['cleaning'], city: '', kolleeg: '', kutse: '' },
+            signupMode: new URLSearchParams(location.search).get('alusta') != null, signupForm: { name: '', businessName: '', email: '', phone: '', services: ['cleaning'], city: '', kolleeg: '', kutse: '', source: '' },
             // Alusta.html: an own service typed at signup and the one-time price step after it (afterEntry). signupPlan: the paid plan picked on the landing page, ?pakett=pro.
             signupOwn: '', signupOwnOpen: false, pricingStep: false, signupPlan: '',
             signupServices: [
@@ -1964,6 +1964,13 @@
                 if (params.get('email')) this.signupForm.email = params.get('email').trim();
                 if (params.get('name')) this.signupForm.name = params.get('name').trim();
                 if (params.get('kolleeg')) this.signupForm.kolleeg = params.get('kolleeg').trim().slice(0, 40);
+                // Where the visit came from, for the growth counts: this link's utm_source, else the one the landing page kept
+                // in this tab (assets/js/tracking.js), read only with cookie consent. The server cleans it and lets a
+                // household invite or a colleague link win.
+                try {
+                    const kept = /(^|;\s*)sukoda_consent=accepted/.test(document.cookie) ? JSON.parse(sessionStorage.getItem('sukoda_utm') || '{}').utm_source : '';
+                    this.signupForm.source = (params.get('utm_source') || kept || '').slice(0, 40);
+                } catch (e) { /* no tag */ }
                 // A household's invite link: the home is tied once the desk is signed in (afterEntry), so the e-mail is proven.
                 // Kept in this browser too, so signing in by „Mul on juba ligipääs“ or after an old session still takes it
                 if (params.get('kutse')) {

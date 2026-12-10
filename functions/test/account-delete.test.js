@@ -96,6 +96,7 @@ test('a developer apartment stays for the next owner, only the buyer\'s own file
   assert.deepEqual(patch.contacts, []);
   assert.deepEqual(patch.documents.map((d) => d.id), ['a']);
   assert.deepEqual(patch.homeProfile, {});
+  assert.equal(patch.residentSeenAt, null, 'when the removed resident last opened the home stays with them');
 });
 
 test('any other home is removed with all of its files', () => {

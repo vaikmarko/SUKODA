@@ -1281,12 +1281,21 @@ exports.getClientProfile = functions
 
         const { orderId, order } = auth;
 
-        // Refresh token expiry on use (same as validatePortalToken); member sessions refresh in resolvePortalSession
+        // Refresh token expiry on use (same as validatePortalToken); member sessions refresh in resolvePortalSession.
+        // residentSeenAt: the home's view was opened (web or app), read only by the nightly growth counts
+        // (docs/plaanid/2026-12-10-kasvu-vundament.md); a member's mark failing never fails the view
         if (auth.viewer?.primary !== false) {
           const newExpiry = haldusCore.sessionExpiresAt(new Date());
           await db.collection('orders').doc(orderId).update({
             sessionTokenExpiresAt: admin.firestore.Timestamp.fromDate(newExpiry),
+            residentSeenAt: admin.firestore.FieldValue.serverTimestamp(),
           });
+        } else {
+          try {
+            await db.collection('orders').doc(orderId).update({ residentSeenAt: admin.firestore.FieldValue.serverTimestamp() });
+          } catch (e) {
+            console.error('getClientProfile: residentSeenAt not written', orderId, e.message);
+          }
         }
 
         const bookingsSnapshot = await db.collection('bookings')
@@ -1718,3 +1727,4 @@ exports.lunastaApi = haldus.functions.lunastaApi;
 exports.generateScheduledVisits = haldus.functions.generateScheduledVisits;
 exports.sendFlowerOrders = haldus.functions.sendFlowerOrders;
 exports.sendMaintenanceReminders = haldus.functions.sendMaintenanceReminders;
+exports.computeGrowthStats = haldus.functions.computeGrowthStats;

@@ -69,6 +69,8 @@ function makeDb(seed) {
       orderBy(f) { return f === '__name__' ? query(preds, { ...opts, byId: true }) : this; },
       startAfter(doc) { return query(preds, { ...opts, after: doc.id }); },
       select() { return this; },
+      // count() as an aggregate query answers it: the number of matching documents (the growth counts read three)
+      count() { const q = this; return { async get() { const snap = await q.get(); return { data: () => ({ count: snap.size }) }; } }; },
       async get() {
         let rows = [...m.entries()].filter(([, d]) => preds.every((p) => matches(d, p)));
         if (opts.byId) rows.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
@@ -1049,4 +1051,102 @@ test('a desk outside Estonia gets no flower visit and no Nordic upkeep to offer;
   assert.deepEqual(ee.upkeep, core.MAINTENANCE_CATALOGUE.map((m) => m.id), 'an Estonian desk sees every item');
   assert.deepEqual(es.upkeep, ee.upkeep.filter((id) => !NORDIC.includes(id)));
   assert.deepEqual((await desk({ timeZone: 'Europe/Tallinn', country: 'EE' })).services, ee.services, 'a new Tallinn desk is an Estonian desk');
+});
+
+// ── Growth foundation, slice 1 (docs/plaanid/2026-12-10-kasvu-vundament.md) ──
+
+test('a new desk records where it came from; the server-side facts win and an existing desk is not written', async () => {
+  const b = boot({});
+  await b.call('/api/haldus/signup', { email: 'ana@example.com', name: 'Ana', lang: 'es', source: 'FB-ES' }, { authorization: '' });
+  assert.equal(providerByEmail(b, 'ana@example.com').source, 'fb-es');
+  await b.call('/api/haldus/signup', { email: 'eve@example.com', name: 'Eve', source: 'admin' }, { authorization: '' });
+  assert.equal(providerByEmail(b, 'eve@example.com').source, 'otse', 'a link cannot pose as a source the server sets');
+  // A household invite counts only when it is one the server issued: a made-up code falls back to the link tag
+  b.db._cols.partnerInvites = new Map([['B'.repeat(20), { orderId: 'o1', claimedBy: null }]]);
+  await b.call('/api/haldus/signup', { email: 'kai@example.com', name: 'Kai', kutse: 'B'.repeat(20), source: 'fb-es' }, { authorization: '' });
+  assert.equal(providerByEmail(b, 'kai@example.com').source, 'pere-kutse');
+  await b.call('/api/haldus/signup', { email: 'udo@example.com', name: 'Udo', kutse: 'A'.repeat(20), source: 'fb-es' }, { authorization: '' });
+  assert.equal(providerByEmail(b, 'udo@example.com').source, 'fb-es');
+  const before = { ...b.db._cols.providers.get('p1') };
+  await b.call('/api/haldus/signup', { email: 'mari@example.com', name: 'Mari', source: 'fb-es' }, { authorization: '' });
+  assert.deepEqual(b.db._cols.providers.get('p1'), before);
+});
+
+test('the nightly growth counts: new desks by source, the 7-day and 28-day cohorts, and the day totals', async () => {
+  const at = (iso) => TS.fromMillis(Date.parse(iso));
+  const DAYS = (n) => n * 24 * 60 * 60 * 1000;
+  const b = boot({});
+  const P = b.db._cols.providers;
+  // Day D is 9.12.2026 in Tallinn: 8.12 22:00 UTC to 9.12 22:00 UTC
+  P.set('n1', { source: 'fb-es', createdBy: 'self', createdAt: at('2026-12-09T08:00:00Z') });
+  P.set('n2', { createdBy: 'admin', createdAt: at('2026-12-09T21:30:00Z') });
+  P.set('n3', { source: 'fb-es', createdAt: at('2026-12-09T22:10:00Z') }); // 10.12 00:10 in Tallinn
+  // The 7-day cohort (2.12): a1 has a home and a first-week visit, a2 has nothing
+  const a1At = Date.parse('2026-12-02T09:00:00Z');
+  P.set('a1', { source: 'otse', createdAt: TS.fromMillis(a1At) });
+  P.set('a2', { source: 'otse', createdAt: at('2026-12-02T12:00:00Z') });
+  // The 28-day cohort (11.11): g1 passes the gate, g2 has no visit marked done in week 4; a third desk was deleted
+  const g1At = Date.parse('2026-11-11T08:00:00Z');
+  const g2At = Date.parse('2026-11-11T09:00:00Z');
+  P.set('g1', { source: 'kolleeg', createdAt: TS.fromMillis(g1At) });
+  P.set('g2', { source: 'kolleeg', createdAt: TS.fromMillis(g2At) });
+  b.db._cols.stats = new Map([['2026-11-11', { newProviders: { total: 3, bySource: { kolleeg: 3 } } }]]);
+  const O = b.db._cols.orders;
+  O.set('h1', { providerId: 'g1', status: 'paid', residentSeenAt: TS.fromMillis(g1At + DAYS(9)) });
+  O.set('h2', { providerId: 'g1', status: 'paid' });
+  O.set('h3', { providerId: 'g1', status: 'cancelling' });
+  O.set('h4', { providerId: 'g2', status: 'paid', residentSeenAt: TS.fromMillis(g2At - DAYS(1)) });
+  O.set('h5', { providerId: 'g2', status: 'paid', residentSeenAt: at('2026-12-09T12:00:00Z') });
+  O.set('h6', { providerId: 'g2', status: 'paid' });
+  O.set('h7', { providerId: 'a1', status: 'paid' });
+  O.set('h8', { providerId: 'a2', status: 'cancelled', residentSeenAt: at('2026-12-09T13:00:00Z') });
+  O.set('h9', { providerId: 'g2', status: 'paid', residentSeenAt: at('2026-12-09T22:30:00Z') }); // 10.12 00:30 in Tallinn
+  b.db._cols.bookings = new Map(Object.entries({
+    // g1 marks a visit done in week 4; g2 has one planned in week 4 and one marked done a day after the week
+    v1: { providerId: 'g1', status: 'completed', createdAt: TS.fromMillis(g1At + DAYS(1)), scheduledAt: TS.fromMillis(g1At + DAYS(22)), completedAt: TS.fromMillis(g1At + DAYS(22.1)) },
+    v2: { providerId: 'g2', status: 'scheduled', createdAt: TS.fromMillis(g2At + DAYS(1)), scheduledAt: TS.fromMillis(g2At + DAYS(22)) },
+    v2b: { providerId: 'g2', status: 'completed', createdAt: TS.fromMillis(g2At + DAYS(1)), scheduledAt: TS.fromMillis(g2At + DAYS(27.5)), completedAt: TS.fromMillis(g2At + DAYS(28.2)) },
+    // a1 adds in week 1 a visit for week 2; a2's only visit was cancelled
+    v3: { providerId: 'a1', status: 'scheduled', createdAt: TS.fromMillis(a1At + DAYS(2)), scheduledAt: TS.fromMillis(a1At + DAYS(10)) },
+    v4: { providerId: 'a2', status: 'cancelled', createdAt: at('2026-12-02T13:00:00Z'), scheduledAt: at('2026-12-03T09:00:00Z') },
+    // Day 9.12: one visit marked done that day; one marked done the day before; one planned that day, not done;
+    // one planned that day and marked done the next morning
+    v5: { providerId: 'x', status: 'completed', scheduledAt: at('2026-12-09T08:00:00Z'), completedAt: at('2026-12-09T10:00:00Z') },
+    v6: { providerId: 'x', status: 'completed', scheduledAt: at('2026-12-08T08:00:00Z'), completedAt: at('2026-12-08T10:00:00Z') },
+    v7: { providerId: 'x', status: 'scheduled', scheduledAt: at('2026-12-09T09:00:00Z') },
+    v8: { providerId: 'x', status: 'completed', scheduledAt: at('2026-12-09T15:00:00Z'), completedAt: at('2026-12-10T07:00:00Z') },
+  }));
+  const stats = await b.haldus.growthStatsFor('2026-12-09');
+  const { computedAt, ...rest } = b.db._cols.stats.get('2026-12-09');
+  assert.ok(computedAt, 'the night stamps when it ran');
+  assert.deepEqual(rest, {
+    day: '2026-12-09', zone: 'Europe/Tallinn', errors: 0,
+    newProviders: { total: 2, bySource: { 'fb-es': 1, admin: 1 } },
+    activated7: { cohortDay: '2026-12-02', total: 2, passed: 1, denominator: 'live', bySource: { otse: { total: 2, passed: 1 } } },
+    gate28: { cohortDay: '2026-11-11', total: 3, passed: 1, denominator: 'snapshot', bySource: { kolleeg: { total: 3, passed: 1 } } },
+    // v5, and g2's visit marked done on 9.12 just after its week 4 (too late for the gate, a visit done that day)
+    homesActive: 8, visitsDone: 2, familiesSeen: 2,
+  });
+  assert.equal(stats.gate28.passed, 1);
+  // A repeat for the same day writes the same counts, also after a desk born that day was deleted
+  P.delete('n2');
+  await b.haldus.growthStatsFor('2026-12-09');
+  const { computedAt: again, ...repeat } = b.db._cols.stats.get('2026-12-09');
+  assert.deepEqual(repeat, rest);
+});
+
+test('the nightly growth counts: a desk that fails to load is logged by id and counted as not passed', async (t) => {
+  const b = boot({});
+  b.db._cols.providers.set('bad', { source: 'otse', createdAt: TS.fromMillis(Date.parse('2026-11-11T08:00:00Z')) });
+  const collection = b.db.collection;
+  b.db.collection = (name) => {
+    const c = collection(name);
+    if (name !== 'bookings') return c;
+    return { ...c, where: (f, op, v) => { if (f === 'providerId' && v === 'bad') throw new Error('boom'); return c.where(f, op, v); } };
+  };
+  const logged = t.mock.method(console, 'error', () => {});
+  const stats = await b.haldus.growthStatsFor('2026-12-09');
+  assert.equal(stats.errors, 1);
+  assert.deepEqual([stats.gate28.total, stats.gate28.passed], [1, 0]);
+  assert.ok(logged.mock.calls.some((c) => c.arguments.includes('bad')), 'the desk id is in the log');
 });

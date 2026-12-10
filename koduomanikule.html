@@ -171,7 +171,7 @@
     <section id="kutsu" class="w-band" x-data="{
         copied: false,
         canShare: !!navigator.share,
-        get shareUrl() { return location.origin + '/haldus?alusta&role=cleaning&lang=' + this.lang; },
+        get shareUrl() { return location.origin + '/haldus?alusta&role=cleaning&lang=' + this.lang + '&utm_source=koduomanikule'; },
         async share() {
             try { await navigator.share({ text: this.t('shareText'), url: this.shareUrl }); } catch (e) { /* the link stays on screen with its copy button */ }
         },

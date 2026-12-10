@@ -2066,7 +2066,7 @@ test('the household page mails nothing: it shares a desk link built from its own
   const path = require('node:path');
   const page = fs.readFileSync(path.join(__dirname, '../../koduomanikule.html'), 'utf8');
   assert.doesNotMatch(page, /fetch\(|type="email"/);
-  assert.match(page, /location\.origin \+ '\/haldus\?alusta&role=cleaning&lang=' \+ this\.lang/);
+  assert.match(page, /location\.origin \+ '\/haldus\?alusta&role=cleaning&lang=' \+ this\.lang \+ '&utm_source=koduomanikule'/);
   assert.match(page, /navigator\.share\(\{ text: this\.t\('shareText'\), url: this\.shareUrl \}\)/);
   assert.match(page, /readonly :value="shareUrl"/, 'the link stays on screen');
   // The text in the markup, seen before the script runs, says the same as the dictionary

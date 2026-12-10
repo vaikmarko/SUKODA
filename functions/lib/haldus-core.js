@@ -2496,10 +2496,128 @@ function residentRecordPatch(order) {
     pushTokens: [],
     stripeCustomerId: null,
     stripeSubscriptionId: null,
+    residentSeenAt: null,
   };
 }
 
+// ------------------------------------------------------------
+// Growth: where a desk came from, and the nightly counts behind the day-28 gate
+// (docs/plaanid/2026-12-10-kasvu-vundament.md). Only counts leave this: no names, no addresses.
+// ------------------------------------------------------------
+
+// Sources the server sets itself; a link's utm_source cannot pose as one of them
+const RESERVED_SOURCES = new Set(['pere-kutse', 'kolleeg', 'otse', 'teadmata', 'admin']);
+
+/** Where a new desk came from: a household's invite and a colleague's link are known on the server and win over the link's tag */
+function providerSource({ kutse, referredBy, utm } = {}) {
+  if (kutse) return 'pere-kutse';
+  if (referredBy) return 'kolleeg';
+  const tag = typeof utm === 'string' ? utm.trim().toLowerCase() : '';
+  // It starts with a letter or a digit, so it is never __proto__ nor a name Firestore keeps for itself (__x__)
+  return /^[a-z0-9][a-z0-9._-]{0,39}$/.test(tag) && !RESERVED_SOURCES.has(tag) ? tag : 'otse';
+}
+
+/** The group a desk is counted in: desks from before the tag existed are 'teadmata' (not backfilled) */
+function providerSourceGroup(provider) {
+  if (provider?.source) return provider.source;
+  return provider?.createdBy === 'admin' ? 'admin' : 'teadmata';
+}
+
+const GROWTH_DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The Tallinn day D and the two cohorts read on its night: desks born 7 and 28 days before */
+function growthWindows(day, zone = TALLINN_TIME_ZONE) {
+  const d = parseDateStr(day);
+  if (!d) return null;
+  const span = (back) => {
+    const date = toDateStr(addDays(d, -back));
+    return {
+      day: date,
+      startMs: Date.parse(localDayStartIso(date, zone)),
+      endMs: Date.parse(localDayStartIso(toDateStr(addDays(d, -back + 1)), zone)),
+    };
+  };
+  return { day: span(0), cohort7: span(7), cohort28: span(28) };
+}
+
+/** One desk's facts for the gates, from its homes ({ status, residentSeenAtMs }) and its visits ({ scheduledAtMs, status }) */
+function growthRow({ createdAtMs, homes = [], bookings = [] } = {}) {
+  const active = homes.filter((h) => ['paid', 'cancelling'].includes(h.status));
+  const inDays = (ms, fromDay, toDay) => ms >= createdAtMs + fromDay * GROWTH_DAY_MS && ms < createdAtMs + toDay * GROWTH_DAY_MS;
+  // The definitions of docs/plaanid/2026-12-09-kasv-masinatega.md. Each reads the moment it happened (added,
+  // marked done), never the visit's own day, so a run a day later reads the same answer.
+  return {
+    homes: active.length,
+    // A home a household invited may have been opened before the desk existed: only an opening since counts
+    familySeen: active.some((h) => Number(h.residentSeenAtMs) >= createdAtMs),
+    // A visit added within the first week, for any day
+    week1: bookings.some((b) => b.status !== 'cancelled' && inDays(b.createdAtMs, 0, 7)),
+    // In week 4 a visit was marked done
+    week4Done: bookings.some((b) => b.status === 'completed' && inDays(b.completedAtMs, 21, 28)),
+  };
+}
+
+/** Activation: within the first week a home and a visit were added */
+function activated(row) {
+  return row.homes >= 1 && row.week1;
+}
+
+/** The day-28 gate of the growth plan: three homes, a family that opened its view, a visit marked done in week 4 */
+function gatePassed(row) {
+  return row.homes >= 3 && row.familySeen && row.week4Done;
+}
+
+/** rows: [{ source, passed }] → { total, passed, bySource: { [source]: { total, passed } } } */
+function tallyBySource(rows = []) {
+  const out = { total: 0, passed: 0, bySource: {} };
+  for (const r of rows) {
+    const src = r.source || 'teadmata';
+    // Own keys only: a source named like an object's key (constructor) is counted like any other
+    const t = Object.hasOwn(out.bySource, src) ? out.bySource[src] : (out.bySource[src] = { total: 0, passed: 0 });
+    t.total += 1;
+    out.total += 1;
+    if (r.passed) { t.passed += 1; out.passed += 1; }
+  }
+  return out;
+}
+
+/**
+ * A cohort's count. The desks born that day come from that night's snapshot, so a desk deleted since stays in the
+ * denominator and counts as failed. Without a snapshot (the first 28 days) the living desks are the denominator.
+ */
+function cohortTally(rows, snapshot) {
+  const live = tallyBySource(rows);
+  if (!snapshot || !snapshot.bySource) return { ...live, denominator: 'live' };
+  const bySource = {};
+  for (const [src, n] of Object.entries(snapshot.bySource)) bySource[src] = { total: Number(n) || 0, passed: 0 };
+  for (const [src, t] of Object.entries(live.bySource)) {
+    bySource[src] = { total: Math.max(Object.hasOwn(bySource, src) ? bySource[src].total : 0, t.total), passed: t.passed };
+  }
+  return { total: Math.max(Number(snapshot.total) || 0, live.total), passed: live.passed, bySource, denominator: 'snapshot' };
+}
+
+/**
+ * The desks born on a day, kept when that day is run again: per source the larger count, so a desk deleted since
+ * still counts in its cohort's denominator (as failed). `prev` is the stored newProviders, `fresh` this run's.
+ */
+function keepCohortSnapshot(prev, fresh) {
+  const bySource = { ...(fresh?.bySource || {}) };
+  for (const [src, n] of Object.entries(prev?.bySource || {})) {
+    if (Number.isFinite(n)) bySource[src] = Math.max(Object.hasOwn(bySource, src) ? bySource[src] : 0, n);
+  }
+  return { total: Object.values(bySource).reduce((sum, n) => sum + n, 0), bySource };
+}
+
 module.exports = {
+  providerSource,
+  providerSourceGroup,
+  growthWindows,
+  growthRow,
+  activated,
+  gatePassed,
+  tallyBySource,
+  cohortTally,
+  keepCohortSnapshot,
   LANGS,
   langOf,
   pick,

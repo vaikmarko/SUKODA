@@ -3956,6 +3956,8 @@ module.exports = function createHaldus(deps) {
         }
         // A colleague link counts only when a new desk is opened, never for an existing one
         const referredBy = core.referralInviter(await findProviderByInviteCode(str(b.kolleeg, 40).toUpperCase()), email);
+        // A household invite counts as the source only when the server issued it; a made-up code falls back to the link tag
+        const invited = kutse ? (await db.collection('partnerInvites').doc(kutse).get()).exists : false;
         const ref = await db.collection('providers').add({
           name,
           email,
@@ -3971,6 +3973,8 @@ module.exports = function createHaldus(deps) {
           plan: 'free',
           ...(inviteCode ? { inviteCode } : {}),
           ...(referredBy ? { referredBy } : {}),
+          // Where the desk came from, for the nightly growth counts (docs/plaanid/2026-12-10-kasvu-vundament.md)
+          source: core.providerSource({ kutse: invited, referredBy, utm: b.source }),
           createdBy: 'self',
           createdAt: FieldValue.serverTimestamp(),
           updatedAt: FieldValue.serverTimestamp(),
@@ -6625,6 +6629,100 @@ module.exports = function createHaldus(deps) {
     .timeZone('Europe/Tallinn')
     .onRun(async () => { await sendMaintenanceReminders(); return null; });
 
+  // ============================================================
+  // Growth counts (docs/plaanid/2026-12-10-kasvu-vundament.md): one stats/{day} document a night, counts only.
+  // No rule opens `stats` to a client.
+  // ============================================================
+
+  const msOf = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : NaN);
+
+  async function providersBornIn(span) {
+    const snap = await db.collection('providers')
+      .where('createdAt', '>=', Timestamp.fromMillis(span.startMs))
+      .where('createdAt', '<', Timestamp.fromMillis(span.endMs))
+      .get();
+    return snap.docs;
+  }
+
+  /** One desk's gate facts: its homes, and when each of its visits was added and marked done. A desk at most 28 days old has few */
+  async function growthRowOf(doc) {
+    const [held, visits] = await Promise.all([
+      loadProviderOrders(doc.id),
+      db.collection('bookings').where('providerId', '==', doc.id).select('status', 'createdAt', 'completedAt').get(),
+    ]);
+    return core.growthRow({
+      createdAtMs: msOf(doc.data().createdAt),
+      homes: held.map(({ doc: o }) => ({ status: o.data().status, residentSeenAtMs: msOf(o.data().residentSeenAt) })),
+      bookings: visits.docs.map((v) => ({ status: v.data().status, createdAtMs: msOf(v.data().createdAt), completedAtMs: msOf(v.data().completedAt) })),
+    });
+  }
+
+  /** A cohort of desks born on one day. A desk that fails to load is counted in `failed`, never as passed */
+  async function cohortCount(span, passes) {
+    const docs = await providersBornIn(span);
+    const rows = [];
+    const run = await core.runGroups(docs.map((d) => [d]), async (d) => {
+      const source = core.providerSourceGroup(d.data());
+      try {
+        rows.push({ source, passed: passes(await growthRowOf(d)) });
+      } catch (e) {
+        // Still in the cohort, as not passed, so a failure never raises the rate
+        console.error('computeGrowthStats: desk not counted', d.id, e.message);
+        rows.push({ source, passed: false });
+        throw e;
+      }
+    }, { concurrency: 5 });
+    const snapshot = (await db.collection('stats').doc(span.day).get()).data()?.newProviders || null;
+    return { tally: { cohortDay: span.day, ...core.cohortTally(rows, snapshot) }, failed: run.failed };
+  }
+
+  async function growthStatsFor(day) {
+    const w = core.growthWindows(day);
+    if (!w) throw new Error(`growthStatsFor: not a day: ${day}`);
+    const born = core.tallyBySource((await providersBornIn(w.day)).map((d) => ({ source: core.providerSourceGroup(d.data()) })));
+    const fresh = { total: born.total, bySource: Object.fromEntries(Object.entries(born.bySource).map(([s, t]) => [s, t.total])) };
+    const prev = (await db.collection('stats').doc(day).get()).data()?.newProviders || null;
+    const [a7, g28, homesActive, visitsDone, familiesSeen] = await Promise.all([
+      cohortCount(w.cohort7, core.activated),
+      cohortCount(w.cohort28, core.gatePassed),
+      db.collection('orders').where('status', 'in', ['paid', 'cancelling']).count().get(),
+      // Visits marked done on the day
+      db.collection('bookings')
+        .where('completedAt', '>=', Timestamp.fromMillis(w.day.startMs))
+        .where('completedAt', '<', Timestamp.fromMillis(w.day.endMs))
+        .count().get(),
+      // Homes last opened on the day: the field keeps only the last opening, so a later run can count fewer
+      db.collection('orders')
+        .where('residentSeenAt', '>=', Timestamp.fromMillis(w.day.startMs))
+        .where('residentSeenAt', '<', Timestamp.fromMillis(w.day.endMs))
+        .count().get(),
+    ]);
+    const stats = {
+      day,
+      zone: 'Europe/Tallinn',
+      computedAt: FieldValue.serverTimestamp(),
+      errors: a7.failed + g28.failed,
+      // The cohort snapshot a later night reads as its denominator; a repeat keeps a desk deleted since
+      newProviders: core.keepCohortSnapshot(prev, fresh),
+      activated7: a7.tally,
+      gate28: g28.tally,
+      homesActive: homesActive.data().count,
+      visitsDone: visitsDone.data().count,
+      familiesSeen: familiesSeen.data().count,
+    };
+    // set(): a repeat for the same day keeps the desk snapshot; homesActive is the count at the time of the run
+    await db.collection('stats').doc(day).set(stats);
+    console.log(`computeGrowthStats ${day}: ${stats.newProviders.total} new desks, activated ${a7.tally.passed}/${a7.tally.total}, gate ${g28.tally.passed}/${g28.tally.total}, ${stats.errors} errors`);
+    return stats;
+  }
+
+  // Cron: yesterday's growth counts (04:30 Tallinn, after the night's work)
+  const computeGrowthStatsJob = functions
+    .runWith({ timeoutSeconds: 300 }).region('europe-west1')
+    .pubsub.schedule('30 4 * * *')
+    .timeZone('Europe/Tallinn')
+    .onRun(async () => { await growthStatsFor(core.localTodayStr('Europe/Tallinn', -1)); return null; });
+
   return {
     billing,
     completeHomePayment,
@@ -6641,7 +6739,10 @@ module.exports = function createHaldus(deps) {
       generateScheduledVisits,
       sendFlowerOrders: sendFlowerOrdersJob,
       sendMaintenanceReminders: sendMaintenanceRemindersJob,
+      computeGrowthStats: computeGrowthStatsJob,
     },
+    // For a by-hand run of one day (functions:shell, the emulator check)
+    growthStatsFor,
     // Helpers reused by index.js
     sendVisitNotification,
     sendVisitReminders,
