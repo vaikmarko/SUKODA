@@ -12,8 +12,8 @@ Mida testida: (1) emulaatoris /haldus?alusta&utm_source=proov kaudu loodud töö
 
 ## Lõigud
 
-1. **Allikas ja päeva arvud** (see lõik). Puudutab funktsioone ja kahte HTML-lehte, eelmisi lõike ei vaja. **Ehitatud 10.12.2026, ootab deploy'd.** Privaatsusleht ütleb nüüd, et töölaud hoiab oma allikat ja kodu viimase avamise aega ning et neist tehakse koondarve. See läheb üles samas deploy's.
-2. **Slack: hommik ja häired.** Vajab lõigu 1 dokumenti `stats/{päev}`, Marko Slacki tööruumi ja kolme kanali webhooki saladustena.
+1. **Allikas ja päeva arvud** (see lõik). Puudutab funktsioone ja kahte HTML-lehte, eelmisi lõike ei vaja. **Ehitatud ja üles läinud 10.12.2026.** Privaatsusleht ütleb nüüd, et töölaud hoiab oma allikat ja kodu viimase avamise aega ning et neist tehakse koondarve.
+2. **Slack: hommik ja häired.** Vajab lõigu 1 dokumenti `stats/{päev}` ja kolme kanali webhooki saladustena. **Tööruum SUKODA ja kanalid #hommik, #järjekord ja #häired on loodud 10.12.2026, tasuta paketis.**
    - `functions/lib/slack.js` (üks fail iga välise süsteemi kohta, `functions.mdc`).
    - Kell 07:30 postitab bot #hommik kanalisse eilsed arvud.
    - #häired saab nelja liiki teateid. Öise töö viga. Vahele jäänud käivitus: iga öine töö kirjutab südamelöögi ja valvur kontrollib, et see pole vana. API 5xx-viga, sama viga kuni korra tunnis. Stripe'i webhooki viga.
