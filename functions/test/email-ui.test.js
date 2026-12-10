@@ -31,3 +31,15 @@ test('no e-mail template uses the old palette or an uppercase button', () => {
     assert.strictEqual(hit, -1, `${file}:${hit + 1} still has the old e-mail look`);
   }
 });
+
+test('a link or a sender the server writes takes the site and the mail domain from lib/site.js', () => {
+  // Moving to sukoda.app is the two lines of lib/site.js; a text that names sukoda.ee may stay, that address keeps working
+  const site = require('../lib/site');
+  for (const rel of ['index.js', 'haldus.js', 'push.js', 'lib/email-ui.js']) {
+    const src = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
+    // A link, a sender in <…>, a mailto: or an address standing alone in quotes; a sentence that names the address may stay
+    assert.doesNotMatch(src, /['"`(]https:\/\/(www\.)?sukoda\.(ee|app)|<(tere|ei-vasta)@sukoda|mailto:(tere|ei-vasta)@sukoda|['"`](tere|ei-vasta)@sukoda\.(ee|app)['"`]/, rel);
+  }
+  const html = ui.shell(ui.P('Tekst'), 'et');
+  assert.ok(html.includes(`mailto:${site.MAIL_FROM_ADDRESS}`) && html.includes(`href="${site.SITE_URL}"`));
+});

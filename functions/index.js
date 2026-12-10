@@ -206,7 +206,8 @@ async function handleSubscriptionCancelled(subscription) {
 }
 
 
-const EMAIL_FROM = 'SUKODA <tere@sukoda.ee>';
+const { SITE_URL, MAIL_FROM_ADDRESS } = require('./lib/site');
+const EMAIL_FROM = `SUKODA <${MAIL_FROM_ADDRESS}>`;
 
 async function sendEmail({ to, subject, html, replyTo, from }) {
   // Validate recipient email
@@ -214,8 +215,8 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
     console.error('sendEmail: invalid or missing recipient:', to);
     return;
   }
-  // White-label sender name (e.g. "Arco Vara järelteenindus <tere@sukoda.ee>") — the address stays on our verified domain
-  const fromHeader = from && /<tere@sukoda\.ee>$/.test(from) ? from : EMAIL_FROM;
+  // White-label sender name (e.g. "Arco Vara järelteenindus <tere@…>") — the address stays on our verified domain
+  const fromHeader = from && from.endsWith(`<${MAIL_FROM_ADDRESS}>`) ? from : EMAIL_FROM;
 
   if (!getResend()) {
     console.log('Resend not configured, saving to Firestore instead');
@@ -230,7 +231,7 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
 
   let attempts = 0;
   try {
-    // Domain sukoda.ee is verified in Resend - DNS records configured in Zone.ee
+    // The sending domain (lib/site.js) must be verified in Resend
     let data; let error;
     for (;;) {
       attempts += 1;
@@ -1079,10 +1080,10 @@ async function sendClientMagicLink(normalizedEmail) {
       await haldus.issueOwnerSession(orderDoc.id, normalizedEmail, tokenExpiry, { token: { raw: rawToken, hash: tokenHash }, verified: true });
     }
 
-    const portalUrl = `https://sukoda.ee/minu?token=${rawToken}`;
+    const portalUrl = `${SITE_URL}/minu?token=${rawToken}`;
     await sendEmail({
       to: normalizedEmail,
-      subject: haldusCore.pick({ et: 'SUKODA | Sinu sisenemislink', en: 'SUKODA | Your sign-in link', ru: 'SUKODA | Ваша ссылка для входа' }, lang),
+      subject: haldusCore.pick({ et: 'SUKODA | Sinu sisenemislink', en: 'SUKODA | Your sign-in link', ru: 'SUKODA | Ваша ссылка для входа', es: 'SUKODA | Tu enlace de acceso' }, lang),
       html: `
         <!DOCTYPE html>
         <html>
@@ -1092,16 +1093,16 @@ async function sendClientMagicLink(normalizedEmail) {
             ${emailHeader()}
             <div style="padding: 44px 40px; ">
               <h2 style="color: #141312; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 32px; margin: 0 0 20px 0;">
-                ${haldusCore.pick({ et: 'Sinu sisenemislink', en: 'Your sign-in link', ru: 'Ваша ссылка для входа' }, lang)}
+                ${haldusCore.pick({ et: 'Sinu sisenemislink', en: 'Your sign-in link', ru: 'Ваша ссылка для входа', es: 'Tu enlace de acceso' }, lang)}
               </h2>
               <p style="color: #5F5A54; line-height: 1.7; margin: 0 0 32px 0; font-size: 15px;">
-                ${haldusCore.pick({ et: 'Vajuta nuppu ja ava oma kodu rakendus.', en: 'Press the button to open your home app.', ru: 'Нажмите кнопку, чтобы открыть приложение вашего дома.' }, lang)}
+                ${haldusCore.pick({ et: 'Vajuta nuppu ja ava oma kodu rakendus.', en: 'Press the button to open your home app.', ru: 'Нажмите кнопку, чтобы открыть приложение вашего дома.', es: 'Pulsa el botón para abrir la app de tu casa.' }, lang)}
               </p>
               <a href="${portalUrl}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">
-                ${haldusCore.pick({ et: 'Ava rakendus', en: 'Open the app', ru: 'Открыть приложение' }, lang)}
+                ${haldusCore.pick({ et: 'Ava rakendus', en: 'Open the app', ru: 'Открыть приложение', es: 'Abrir la app' }, lang)}
               </a>
               <p style="color: #5F5A54; font-size: 12px; margin: 24px 0 0 0;">
-                ${haldusCore.pick({ et: 'Link kehtib 30 päeva.', en: 'This link is valid for 30 days.', ru: 'Ссылка действует 30 дней.' }, lang)}
+                ${haldusCore.pick({ et: 'Link kehtib 30 päeva.', en: 'This link is valid for 30 days.', ru: 'Ссылка действует 30 дней.', es: 'El enlace es válido durante 30 días.' }, lang)}
               </p>
             </div>
             ${emailFooter(lang)}
@@ -1536,7 +1537,7 @@ exports.clientReschedule = functions
             await sendEmail({
               to: provider.notifyEmail || provider.email,
               subject: `SUKODA | Klient muutis aega: ${order.customer?.name || ''}`,
-              html: `<p>${escapeHtml(order.customer?.name || 'Klient')} muutis oma visiidi aega.</p><p>Eelmine: ${oldStartDate ? escapeHtml(formatDate(oldStartDate, 'et', zone) + ', ' + formatTime(oldStartDate, zone)) : '-'}<br>Uus: ${escapeHtml(formatDate(newTime, 'et', zone) + ', ' + formatTime(newTime, zone))}</p><p><a href="https://sukoda.ee/haldus">Ava haldus</a></p>`,
+              html: `<p>${escapeHtml(order.customer?.name || 'Klient')} muutis oma visiidi aega.</p><p>Eelmine: ${oldStartDate ? escapeHtml(formatDate(oldStartDate, 'et', zone) + ', ' + formatTime(oldStartDate, zone)) : '-'}<br>Uus: ${escapeHtml(formatDate(newTime, 'et', zone) + ', ' + formatTime(newTime, zone))}</p><p><a href="${SITE_URL}/haldus">Ava haldus</a></p>`,
             });
           }
         } catch (notifyErr) {

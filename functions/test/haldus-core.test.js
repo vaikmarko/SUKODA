@@ -39,9 +39,9 @@ test('the desk names the plans as the landing page does, in every language', () 
   // Decision 13 of docs/plaanid/2026-12-02-500-koduhoidjat.md; one paid plan, Pro, since 10.12.2026
   const html = require('fs').readFileSync(require('path').join(__dirname, '../../index.html'), 'utf8');
   const landing = (key) => {
-    const m = html.match(new RegExp(`${key}: \\{ et: '([^']*)', en: '([^']*)', ru: '([^']*)' \\}`));
+    const m = html.match(new RegExp(`${key}: \\{ et: '([^']*)', en: '([^']*)', ru: '([^']*)', es: '([^']*)' \\}`));
     assert.ok(m, `${key} not found on the landing page`);
-    return { et: m[1], en: m[2], ru: m[3] };
+    return { et: m[1], en: m[2], ru: m[3], es: m[4] };
   };
   assert.deepEqual(core.PROVIDER_PLANS.free.names, landing('planFree'));
   assert.deepEqual(core.PROVIDER_PLANS.pro.names, landing('planPro'));
@@ -136,7 +136,7 @@ test('ruPlural follows Russian count forms', () => {
 
 test('catalogue money keeps the euro sign after the amount, and the housekeeper is not a maid', () => {
   for (const s of core.SERVICE_CATALOGUE) {
-    for (const lang of ['et', 'en', 'ru']) {
+    for (const lang of core.LANGS) {
       const hint = s.priceHint?.[lang] || '';
       assert.equal(/€\d/.test(hint), false, `${s.id} ${lang}: ${hint}`);
     }
@@ -2200,4 +2200,33 @@ test('the Nordic upkeep and the new-build warranty are offered in Estonia only; 
     assert.deepEqual(ids, core.MAINTENANCE_CATALOGUE.map((m) => m.id).filter((id) => !nordic.includes(id)), country || 'no country');
   }
   assert.ok(core.maintenanceCatalogueFor('ES').some((m) => m.id === 'smoke-detector'), 'the rest stays');
+});
+
+test('a branded sender keeps its name only on the mail domain of lib/site.js', async () => {
+  const fs = require('node:fs'); const path = require('node:path'); const vm = require('node:vm');
+  const site = require('../lib/site');
+  const src = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
+  const from = src.indexOf('async function sendEmail('); const to = src.indexOf('\n}\n', from);
+  const send = async (fromHeader) => {
+    const sent = [];
+    const sandbox = { haldusCore: core, EMAIL_FROM: `SUKODA <${site.MAIL_FROM_ADDRESS}>`, MAIL_FROM_ADDRESS: site.MAIL_FROM_ADDRESS, console: { log() {}, error() {} }, setTimeout: (fn) => fn(),
+      getResend: () => ({ emails: { send: async (m) => { sent.push(m.from); return { data: { id: 'm1' }, error: null }; } } }) };
+    vm.createContext(sandbox);
+    vm.runInContext(`${src.slice(from, to + 2)}\nthis.sendEmail = sendEmail;`, sandbox);
+    await sandbox.sendEmail({ to: 'kati@example.com', subject: 'x', html: '<p>x</p>', from: fromHeader });
+    return sent[0];
+  };
+  const brand = `Arco Vara garantiimeeskond <${site.MAIL_FROM_ADDRESS}>`;
+  assert.equal(await send(brand), brand);
+  assert.equal(await send('Arco Vara <info@arcovara.ee>'), `SUKODA <${site.MAIL_FROM_ADDRESS}>`);
+  assert.equal(await send(undefined), `SUKODA <${site.MAIL_FROM_ADDRESS}>`);
+});
+
+test('a statement line carries the names of a catalogue service in every language, and none for a name she wrote', () => {
+  const names = { et: 'Aknad ja rõdu', en: 'Windows and balcony' };
+  const { months } = core.invoiceSummary([
+    { id: 'a', orderId: 'h', customerName: 'Mari', serviceName: 'Aknad ja rõdu', serviceNames: names, kind: 'extra', status: 'completed', scheduledAt: '2026-10-14T07:00:00.000Z' },
+    { id: 'b', orderId: 'h', customerName: 'Mari', serviceName: 'Kardinad', kind: 'extra', status: 'completed', scheduledAt: '2026-10-15T07:00:00.000Z' },
+  ], { months: ['2026-10'] });
+  assert.deepEqual(months[0].homes[0].lines.map((l) => l.names), [names, null]);
 });

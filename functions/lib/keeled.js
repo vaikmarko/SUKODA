@@ -10,6 +10,8 @@
  *   - the e-mails and pushes to residents and providers: T.<code> in functions/haldus.js;
  *   - the catalogues in functions/lib/haldus-core.js;
  *   - the copy in public/app.js and the buttons of public/app.html and public/too.html (they skip Vite).
+ *   - the notification card in public/push.js;
+ *   - Stripe Checkout opens in the code itself (haldus.js), so the code must be a Checkout locale;
  *   - the store app: the <code> key in mobile/assets/texts.json and a row in mobile/lib/languages.dart.
  * functions/test/keeled.test.js names whatever is still missing.
  */
@@ -18,6 +20,7 @@ const LANGUAGES = [
   { code: 'et', name: 'Eesti', locale: 'et-EE' },
   { code: 'en', name: 'English', locale: 'en-GB' },
   { code: 'ru', name: 'Русский', locale: 'ru-RU' },
+  { code: 'es', name: 'Español', locale: 'es-ES' },
 ];
 
 const CODES = LANGUAGES.map((l) => l.code);

@@ -22,6 +22,7 @@
     <link rel="preload" href="/assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
     <script type="module" src="/assets/js/haldus-ru.js"></script>
+    <script type="module" src="/assets/js/haldus-es.js"></script>
     <script type="module" src="/assets/js/main.js"></script>
     <style>
         .h-chip { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .12em; padding: 3px 8px; border-radius: 999px; }
@@ -453,7 +454,7 @@
                                     <div class="p-sheet p-5">
                                         <div class="flex items-start justify-between gap-3">
                                             <div class="min-w-0">
-                                                <p class="p-row-name" x-text="r.serviceName"></p>
+                                                <p class="p-row-name" x-text="nameOf(r)"></p>
                                                 <p class="text-sm font-sans font-light text-muted truncate"><span x-text="r.customerName"></span><span x-show="r.address" x-text="' · ' + r.address"></span></p>
                                             </div>
                                             <p class="text-xs text-muted font-sans shrink-0" x-text="whenLine(r.createdAt, false)"></p>
@@ -489,7 +490,7 @@
                             <div class="space-y-3">
                                 <template x-for="r in proposedRequests" :key="r.id">
                                     <div class="p-sheet p-5">
-                                        <p class="p-row-name" x-text="r.serviceName"></p>
+                                        <p class="p-row-name" x-text="nameOf(r)"></p>
                                         <p class="text-sm font-sans font-light text-muted truncate"><span x-text="r.customerName"></span><span x-show="r.address" x-text="' · ' + r.address"></span></p>
                                         <p class="text-sm font-sans mt-3" x-text="t('proposedLine', { when: whenMid(r.proposal.date, r.proposal.time) })"></p>
                                         <button type="button" @click="openPropose(r)" class="p-link mt-1" x-text="t('proposeEdit')"></button>
@@ -504,7 +505,7 @@
                                     <div class="border border-line">
                                         <button type="button" @click="handledOpen = handledOpen === r.id ? null : r.id" :aria-expanded="handledOpen === r.id" class="w-full text-left p-4 flex items-center justify-between gap-3 text-sm font-sans hover:bg-cream/40 transition-colors">
                                             <div class="min-w-0">
-                                                <p class="font-light truncate"><span x-text="r.serviceName"></span> · <span x-text="r.customerName"></span> <span x-show="hasNewClientMessage(r)" class="h-chip bg-accent text-white ml-1 align-middle" x-text="t('newMessage')"></span></p>
+                                                <p class="font-light truncate"><span x-text="nameOf(r)"></span> · <span x-text="r.customerName"></span> <span x-show="hasNewClientMessage(r)" class="h-chip bg-accent text-white ml-1 align-middle" x-text="t('newMessage')"></span></p>
                                                 <p class="text-xs text-muted font-light truncate" x-text="lastThreadText(r)"></p>
                                                 <p class="text-xs text-muted font-light" x-text="r.scheduledAt ? whenLine(r.scheduledAt) : whenLine(r.answeredAt || r.completedAt || r.declinedAt || r.cancelledAt || r.createdAt, false)"></p>
                                             </div>
@@ -1223,7 +1224,7 @@
                         <p class="text-sm text-muted mt-6" x-text="t('rhythmPickLead')"></p>
                         <div class="flex flex-wrap gap-2 mt-3">
                             <template x-for="m in maintSuggestionsFor(detail.customer)" :key="m.id">
-                                <button type="button" @click="maintAction({ action: 'add', catalogId: m.id })" :disabled="detail.saving" class="p-chip is-wrap" :class="{ 'is-quiet': !m.byProvider }" :title="inLang({ et: m.hint, en: m.hintEn, ru: m.hintRu }, m.hint)" x-text="detail.busy === 'add:' + m.id ? t('adding') : svcName(m) + ' · ' + maintIntervalLabel(m.intervalMonths)"></button>
+                                <button type="button" @click="maintAction({ action: 'add', catalogId: m.id })" :disabled="detail.saving" class="p-chip is-wrap" :class="{ 'is-quiet': !m.byProvider }" :title="ownField(m, 'hint')" x-text="detail.busy === 'add:' + m.id ? t('adding') : svcName(m) + ' · ' + maintIntervalLabel(m.intervalMonths)"></button>
                             </template>
                         </div>
                         <div class="grid grid-cols-12 gap-2 items-end mt-4">
@@ -1296,7 +1297,7 @@
                 <div class="bg-paper w-full min-h-full sm:min-h-0 sm:max-w-xl sm:max-h-[92vh] sm:overflow-y-auto sm:border sm:border-line px-4 pt-8 pb-10 sm:p-8 sm:shadow-lg" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
                     <button type="button" class="p-back" @click="closeForm('confirmModal')" :disabled="confirmModal.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabWishes')"></span></button>
                     <h3 id="confirm-title" tabindex="-1" class="p-sub-title" x-text="t('confirmTime')"></h3>
-                    <p class="text-muted mt-2"><span x-text="confirmModal.request?.serviceName"></span> · <span x-text="confirmModal.request?.customerName"></span></p>
+                    <p class="text-muted mt-2"><span x-text="nameOf(confirmModal.request)"></span> · <span x-text="confirmModal.request?.customerName"></span></p>
                     <p x-show="termsLine(confirmModal.request)" class="p-sheet px-4 py-3 mt-4 text-sm"><span class="text-muted" x-text="t('forClient') + ':'"></span> <span x-text="termsLine(confirmModal.request)"></span></p>
                     <p class="text-sm text-muted mt-3" x-text="t('confirmLead')"></p>
                     <form @submit.prevent="confirmRequest()" class="font-sans">
@@ -1455,8 +1456,8 @@
             emailPh: { et: 'nimi@näide.ee', en: 'name@example.com' },
             // Outside et the samples name no Estonian number or place (lõik 5.2)
             phonePh: { et: '+372 5555 5555', en: 'Phone number' },
-            guideThere: { et: 'Juhata kohale', en: 'Directions', ru: 'Маршрут' },
-            tomorrowEyebrow: { et: 'Homme', en: 'Tomorrow', ru: 'Завтра' },
+            guideThere: { et: 'Juhata kohale', en: 'Directions', ru: 'Маршрут', es: 'Cómo llegar' },
+            tomorrowEyebrow: { et: 'Homme', en: 'Tomorrow', ru: 'Завтра', es: 'Mañana' },
             todayEmpty: { et: 'Täna sul kodusid ei ole.', en: 'You have no homes today.' },
             openCalendar: { et: 'Ava kalender', en: 'Open the calendar' },
             unmarkedTitle: { et: 'Märkimata visiidid', en: 'Visits not marked' },
@@ -2257,18 +2258,15 @@
             deskLocale() {
                 return (this.langs.find((l) => l.code === this.lang) || this.langs[0]).locale;
             },
-            svcName(s) {
-                if (!s) return '';
-                if (this.lang === 'en') return s.nameEn || s.name || '';
-                if (this.lang === 'ru') return s.nameRu || s.name || '';
-                return s.name || '';
+            // A catalogue row carries name, nameEn, nameRu, nameEs …: the desk language's own field, else the Estonian
+            ownField(row, field) {
+                if (!row) return '';
+                return row[field + this.lang.charAt(0).toUpperCase() + this.lang.slice(1)] || row[field] || '';
             },
-            svcHint(s) {
-                if (!s) return '';
-                if (this.lang === 'en') return s.priceHintEn || s.priceHint || '';
-                if (this.lang === 'ru') return s.priceHintRu || s.priceHint || '';
-                return s.priceHint || '';
-            },
+            svcName(s) { return this.ownField(s, 'name'); },
+            /** A wish, a visit or a statement line names its catalogue service in the desk's language; a name she wrote stays */
+            nameOf(x) { return (x && ((x.serviceNames || x.names || {})[this.lang] || x.serviceName || x.name)) || ''; },
+            svcHint(s) { return this.ownField(s, 'priceHint'); },
             get calMonthLabel() {
                 const [y, m] = this.calMonth.split('-').map(Number);
                 if (this.lang !== 'et') {
@@ -2336,6 +2334,12 @@
                 if (this.lang === 'ru') {
                     const dow = T().formatDate(`${s.anchorDate}T12:00:00`, 'ru-RU', { weekday: 'long' });
                     if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: this.ruWeekdayOrdinal(nth, jsDow), dow, time: s.time });
+                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.listDate(s.anchorDate) });
+                }
+                if (this.lang !== 'et') {
+                    // A language added after ru: Intl's weekday and a bare day number, as its schedPreview texts are written
+                    const dow = T().formatDate(`${s.anchorDate}T12:00:00`, this.deskLocale(), { weekday: 'long' });
+                    if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth, dow, time: s.time });
                     return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.listDate(s.anchorDate) });
                 }
                 const dow = WEEKDAYS[jsDow];
@@ -2625,8 +2629,8 @@
             },
             // Flowers ride along with the clean: they are a "Võta kaasa" line, not a job of their own
             visitJobLine(b) {
-                const flowerNames = new Set(this.bookings.filter((o) => o.serviceId === 'flowers').map((o) => o.serviceName));
-                const first = b.kind === 'extra' && b.serviceName ? b.serviceName : (this.isCleaningProvider ? this.t('svcSignCleaning') : '');
+                const flowerNames = new Set(this.bookings.filter((o) => o.serviceId === 'flowers').map((o) => this.nameOf(o)));
+                const first = b.kind === 'extra' && b.serviceName ? this.nameOf(b) : (this.isCleaningProvider ? this.t('svcSignCleaning') : '');
                 const parts = [...new Set([first, ...this.todayTasks(b)].filter((x) => x && !flowerNames.has(x)))];
                 return parts.map((p, i) => (i ? p.charAt(0).toLocaleLowerCase() + p.slice(1) : p)).join(' · ');
             },
@@ -2878,11 +2882,11 @@
             todayTasks(b) {
                 const lines = [];
                 const day = this.dateOf(b.scheduledAt);
-                if (b.kind === 'extra' && b.serviceName) lines.push(b.serviceName);
+                if (b.kind === 'extra' && b.serviceName) lines.push(this.nameOf(b));
                 for (const o of this.bookings) {
                     if (o.id === b.id || o.orderId !== b.orderId || o.status === 'cancelled') continue;
                     if (this.dateOf(o.scheduledAt) !== day) continue;
-                    if (o.kind === 'extra' && o.serviceName) lines.push(o.serviceName);
+                    if (o.kind === 'extra' && o.serviceName) lines.push(this.nameOf(o));
                 }
                 if (!this.isCleaningProvider) return lines;
                 const maint = this.customerOf(b)?.maintenance || [];
@@ -2970,7 +2974,7 @@
                 ];
             },
             get weekdayChoices() {
-                const allLabels = this.lang === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : this.lang === 'ru' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['E', 'T', 'K', 'N', 'R', 'L', 'P'];
+                const allLabels = this.t('calWeekdays').split(',');
                 const workDays = Array.isArray(this.availForm?.days) && this.availForm.days.length ? this.availForm.days : [1, 2, 3, 4, 5];
                 return workDays.map((n) => ({ n, label: allLabels[n - 1] || String(n) }));
             },
@@ -3180,12 +3184,11 @@
             },
             maintName(it) {
                 if (!it) return '';
-                if (this.lang === 'en') return it.nameEn || it.name;
-                if (this.lang === 'ru') {
-                    const cat = it.catalogId ? (this.maintenanceCatalogue || []).find((m) => m.id === it.catalogId) : null;
-                    return (cat && cat.nameRu) || it.nameRu || it.name;
-                }
-                return it.name;
+                if (this.lang === 'et') return it.name;
+                // The catalogue row has every language; a home's own item has the name it was given
+                const cat = it.catalogId ? (this.maintenanceCatalogue || []).find((m) => m.id === it.catalogId) : null;
+                const key = 'name' + this.lang.charAt(0).toUpperCase() + this.lang.slice(1);
+                return (cat && cat[key]) || it[key] || it.name;
             },
             async addCustomerAway() {
                 const f = this.detail.awayForm;
@@ -3362,6 +3365,7 @@
                     et: { visit: ['visiit', 'visiiti'], home: ['kodu', 'kodu'], time: ['kord', 'korda'] },
                     en: { visit: ['visit', 'visits'], home: ['home', 'homes'], time: ['time', 'times'] },
                     ru: { visit: ['визит', 'визита', 'визитов'], home: ['дом', 'дома', 'домов'], time: ['раз', 'раза', 'раз'] },
+                    es: { visit: ['visita', 'visitas'], home: ['casa', 'casas'], time: ['vez', 'veces'] },
                 }[this.lang] || {};
                 const f = forms[kind] || ['', ''];
                 if (this.lang === 'ru') {
@@ -3395,7 +3399,7 @@
             },
             get addableRows() { return this.cleanerExtraRows.filter((ex) => !this.availForm.offeredExtras.includes(ex.id)); },
             invoiceLine(line) {
-                const name = line.name || this.t('svcSignCleaning');
+                const name = this.nameOf(line) || this.t('svcSignCleaning');
                 const price = line.cents ? (line.price || this.euroLabel(line.cents)) : this.t(line.included ? 'includedPrice' : 'agreedPrice');
                 return [this.listDate(line.at), name, price].filter(Boolean).join(' · ');
             },
@@ -3413,7 +3417,7 @@
                 return out;
             },
             get allWeekdayChoices() {
-                const labels = this.lang === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : this.lang === 'ru' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['E', 'T', 'K', 'N', 'R', 'L', 'P'];
+                const labels = this.t('calWeekdays').split(',');
                 // The screen reader hears the whole name: „T“ is both Tuesday and Thursday. 1.1.2024 was a Monday.
                 return [1, 2, 3, 4, 5, 6, 7].map((n, i) => ({ n, label: labels[i], long: T().formatDate(`2024-01-0${n}T12:00:00`, this.deskLocale(), { weekday: 'long' }) }));
             },
@@ -3652,7 +3656,7 @@
             replyRequest(r) {
                 this.openMsgModal({
                     title: this.t('replyTitle'),
-                    subtitle: `${r.serviceName} · ${r.customerName}`,
+                    subtitle: `${this.nameOf(r)} · ${r.customerName}`,
                     hint: this.t('msgHint'),
                     placeholder: this.t('replyPh'), button: this.t('replySend'),
                     submit: async (message) => {
@@ -3667,7 +3671,7 @@
             messageRequest(r) {
                 this.openMsgModal({
                     title: this.t('writeClient'),
-                    subtitle: `${r.serviceName} · ${r.customerName}`,
+                    subtitle: `${this.nameOf(r)} · ${r.customerName}`,
                     hint: this.t('writeHint'),
                     placeholder: this.t('writePh'), button: this.t('send'),
                     submit: async (text) => {
@@ -3682,7 +3686,7 @@
                 const issue = r.kind === 'issue';
                 this.openMsgModal({
                     title: issue ? this.t('notWarranty') : this.t('decline'),
-                    subtitle: `${r.serviceName} · ${r.customerName}`,
+                    subtitle: `${this.nameOf(r)} · ${r.customerName}`,
                     hint: issue ? this.t('declineIssueHint') : this.t('declineHint'),
                     placeholder: issue ? this.t('declinePhIssue') : this.t('declinePhTime'), button: this.t('sendToClient'), required: issue,
                     submit: async (message) => {

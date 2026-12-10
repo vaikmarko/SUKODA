@@ -51,7 +51,7 @@ test('the home actions open the screen they name', () => {
   assert.doesNotMatch(read('assets/js/minu/telli.js'), /«Дом»/);
   assert.doesNotMatch(read('assets/js/minu/dict.js'), /«Дом»/);
   assert.doesNotMatch(read('assets/js/minu/dict.js'), /Teenuste alt/);
-  assert.match(read('index.html'), /pvTabHome: \{ et: 'Kodu', en: 'Home', ru: 'Главная' \}/);
+  assert.match(read('index.html'), /pvTabHome: \{ et: 'Kodu', en: 'Home', ru: 'Главная', es: 'Casa' \}/);
 });
 
 test('Alpine starts after the portal dictionary is merged', () => {

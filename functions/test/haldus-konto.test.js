@@ -1024,7 +1024,7 @@ test('the card writes its dates long and its row lines from the saved home', asy
     globalThis.T = () => time;
     globalThis.WEEKDAYS = ['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'];
     d.todayStr = '2026-12-03'; d.euroLabel = (c) => c / 100 + ' €'; d.maintName = (it) => it.name;
-    for (const name of ['listDate', 'invoiceLine', 'maintDueLabel', 'awayLine', 'contactsLine', 'rhythmLine', 'schedulePreview']) d[name] = deskMethod(name);
+    for (const name of ['listDate', 'nameOf', 'invoiceLine', 'maintDueLabel', 'awayLine', 'contactsLine', 'rhythmLine', 'schedulePreview']) d[name] = deskMethod(name);
     assert.deepEqual([d.listDate('2026-12-02'), d.listDate('2025-03-14'), d.listDate('')], ['2. detsember', '14. märts 2025', ''], 'listDate');
     assert.equal(d.invoiceLine({ at: '2026-12-02T10:00:00Z', name: 'Koristus', cents: 6500 }), '2. detsember · Koristus · 65 €', 'invoiceLine');
     assert.equal(d.maintDueLabel({ nextDueAt: '2027-03-01', state: 'ok' }), 'Järgmine 1. märts 2027', 'maintDueLabel');
@@ -1109,7 +1109,7 @@ test('a visit on the calendar day and the client card is a row in the one look, 
     assert.ok(!/text-xs|border border-line|bg-white/.test(list), 'no hand-set card');
   }
   const d = desk({ isCleaningProvider: true, bookings: [], addressFor: (b) => b.address || '', todayTasks: () => [] });
-  for (const name of ['visitRowMeta', 'visitRowSide', 'visitIsLive', 'visitIsPast', 'visitJobLine', 'streetTitle']) d[name] = deskMethod(name);
+  for (const name of ['visitRowMeta', 'visitRowSide', 'visitIsLive', 'visitIsPast', 'visitJobLine', 'streetTitle', 'nameOf']) d[name] = deskMethod(name);
   const ahead = { status: 'scheduled', scheduledAt: '2999-01-05T08:00:00.000Z', endTime: '2999-01-05T11:00:00.000Z', customerName: 'Anna Tamm', address: 'Pirita tee 12, Tallinn' };
   assert.equal(d.visitRowMeta(ahead, false), 'Anna Tamm · koristus');
   assert.equal(d.visitRowMeta(ahead, true), 'Koristus', 'the client card already names the home');
@@ -1352,6 +1352,7 @@ test('a toast says only what happened: no confirmation claimed with the tick off
 test('the month says „Hinnas sees“ for a visit in her price: on the line, as the home\'s sum and in the CSV', () => {
   const d = desk({ listDate: () => '3.12', euroLabel: (c) => (c / 100) + ' €' });
   d.invoiceLine = deskMethod('invoiceLine');
+  d.nameOf = deskMethod('nameOf');
   d.sumWord = deskMethod('sumWord');
   const inc = { at: '2026-12-03T08:00:00.000Z', name: 'Triikimine', cents: null, price: null, included: true };
   const open = { ...inc, included: false };
@@ -1458,4 +1459,68 @@ test('a home outside Estonia has no flower row on its card, and a street keeps t
   assert.equal(street.call(d, { address: 'Calle de Alcalá, 45, 2º' }), 'Calle de Alcalá, 45');
   assert.equal(street.call(d, { address: 'Pärnu mnt 12, Tallinn' }), 'Pärnu mnt 12');
   assert.equal(street.call(d, { address: '', customerName: 'Ana' }), 'Ana');
+});
+
+/** COPY with every later language merged, as init() builds this.T from window.SUKODA_HALDUS_LANG */
+const TALL = (() => {
+  const keeled = require('../lib/keeled');
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(html.slice(html.indexOf('const COPY = {'), html.indexOf('const MONTHS =')).replace('const COPY =', 'this.COPY ='), sandbox);
+  for (const code of keeled.CODES.filter((c) => c !== 'et' && c !== 'en')) {
+    const file = {};
+    vm.runInNewContext(read(`assets/js/haldus-${code}.js`).replace(/^export\s+const\s+\w+\s*=/m, 'this.D =').replace(/if\s*\(typeof window[\s\S]*$/m, ''), file);
+    for (const [k, v] of Object.entries(file.D)) if (sandbox.COPY[k]) sandbox.COPY[k][code] = v;
+  }
+  return sandbox.COPY;
+})();
+
+test('each desk language names services, upkeep, weekdays and counts in itself', () => {
+  const keeled = require('../lib/keeled');
+  const realT = globalThis.T;
+  globalThis.T = () => ({ formatDate: (iso, locale, opts) => new Intl.DateTimeFormat(locale, { timeZone: 'Europe/Tallinn', ...opts }).format(new Date(iso)) });
+  try {
+    const svc = { name: 'Aknapesu', nameEn: 'Window cleaning', nameRu: 'Мойка окон', nameEs: 'Limpieza de cristales', priceHint: 'et', priceHintEn: 'en', priceHintRu: 'ru', priceHintEs: 'es', hint: 'h', hintEs: 'hes' };
+    const cat = [{ id: 'filters', name: 'Filtrid', nameEn: 'Filters', nameRu: 'Фильтры', nameEs: 'Filtros' }];
+    const want = {
+      et: ['Aknapesu', 'et', 'Filtrid', 'E,T,K,N,R,L,P', '2 visiiti'],
+      en: ['Window cleaning', 'en', 'Filters', 'M,T,W,T,F,S,S', '2 visits'],
+      ru: ['Мойка окон', 'ru', 'Фильтры', 'Пн,Вт,Ср,Чт,Пт,Сб,Вс', '2 визита'],
+      es: ['Limpieza de cristales', 'es', 'Filtros', 'L,M,X,J,V,S,D', '2 visitas'],
+    };
+    for (const lang of keeled.CODES) {
+      const d = desk({ lang, T: TALL, langs: keeled.LANGUAGES, maintenanceCatalogue: cat, availForm: { days: [1, 2, 3, 4, 5, 6, 7] } });
+      for (const name of ['ownField', 'svcName', 'svcHint', 'maintName', 'deskLocale']) d[name] = deskMethod(name);
+      Object.defineProperty(d, 'weekdayChoices', { get: deskMethod('weekdayChoices') });
+      Object.defineProperty(d, 'allWeekdayChoices', { get: deskMethod('allWeekdayChoices') });
+      assert.deepEqual([d.svcName(svc), d.svcHint(svc), d.maintName({ catalogId: 'filters', name: 'Filtrid' }), d.allWeekdayChoices.map((w) => w.label).join(','), d.countWord(2, 'visit')], want[lang], lang);
+      assert.deepEqual(d.weekdayChoices.map((w) => w.label), want[lang][3].split(','), lang);
+      assert.equal(d.svcName({ name: 'Oma teenus' }), 'Oma teenus', `${lang}: a row without the language falls back to Estonian`);
+    }
+  } finally { globalThis.T = realT; }
+});
+
+test('a Spanish desk previews a weekly and a monthly schedule in Spanish', async () => {
+  const realT = globalThis.T;
+  try {
+    const { d, time } = await dateDesk('es', '2026-12-03');
+    d.T = TALL; d.langs = require('../lib/keeled').LANGUAGES;
+    time.formatDate = (iso, locale, opts) => new Intl.DateTimeFormat(locale, { timeZone: 'Europe/Tallinn', ...opts }).format(new Date(iso));
+    globalThis.T = () => time;
+    for (const name of ['listDate', 'schedulePreview', 'deskLocale', 'ruWeekdayOrdinal']) d[name] = deskMethod(name);
+    assert.match(d.schedulePreview({ frequency: 'weekly', anchorDate: '2026-12-10', time: '09:00' }), /^Cada jueves a las 09:00, a partir del 10 de diciembre\./);
+    assert.match(d.schedulePreview({ frequency: 'monthly', anchorDate: '2026-12-10', time: '09:00' }), /^Cada mes, el 2\.º jueves a las 09:00\./);
+  } finally { globalThis.T = realT; }
+});
+
+test('the desk names a wish, a visit and a statement line in its own language; a name she wrote stays', () => {
+  const names = { et: 'Aknad ja rõdu', en: 'Windows and balcony', ru: 'Окна и балкон', es: 'Ventanas y balcón' };
+  for (const lang of ['et', 'en', 'ru', 'es']) {
+    const d = desk({ lang });
+    d.nameOf = deskMethod('nameOf');
+    assert.equal(d.nameOf({ serviceName: names.et, serviceNames: names }), names[lang], `${lang} wish or visit`);
+    assert.equal(d.nameOf({ name: names.et, names }), names[lang], `${lang} statement line`);
+    assert.equal(d.nameOf({ serviceName: 'Kardinate pesu', serviceNames: null }), 'Kardinate pesu', `${lang} her own service`);
+    assert.equal(d.nameOf(null), '');
+  }
 });

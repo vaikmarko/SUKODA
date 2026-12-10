@@ -20,7 +20,7 @@ const NOW = new Date('2026-12-03T10:00:00Z'); // Thursday 12:00 in Tallinn
 // The dictionary as the browser merges it: kodu.js, then the modules
 const dict = {};
 for (const rel of ['public/assets/js/minu/kodu.js', 'assets/js/minu/dict.js', 'assets/js/minu/telli.js', 'assets/js/minu/minu.js']) {
-  for (const m of fs.readFileSync(path.join(root, rel), 'utf8').matchAll(/^\s+(\w+): \{ et: '((?:[^'\\]|\\.)*)', en: '((?:[^'\\]|\\.)*)', ru: '((?:[^'\\]|\\.)*)' \},?$/gm)) dict[m[1]] = { et: m[2], en: m[3], ru: m[4] };
+  for (const m of fs.readFileSync(path.join(root, rel), 'utf8').matchAll(/^\s+(\w+): \{ et: '((?:[^'\\]|\\.)*)', en: '((?:[^'\\]|\\.)*)', ru: '((?:[^'\\]|\\.)*)'(?:, es: '((?:[^'\\]|\\.)*)')? \},?$/gm)) dict[m[1]] = { et: m[2], en: m[3], ru: m[4], es: m[5] };
 }
 
 /** The page object, built as Alpine builds it, on a fake window */
@@ -329,7 +329,7 @@ test('her own service shows the server\'s „Hinnas sees“ label, else her pric
   assert.equal(foot({ id: 'cleaning-note', priceLabel: { included: true } }), 'footCleaner');
   assert.equal(foot({ id: 'linens', priceLabel: { included: true } }, 'visit', false), 'footInterest');
   assert.equal(dict.footVisitIncluded.et, 'Lõplik aeg kinnitatakse vastuses. Vastus tuleb siia.');
-  for (const lang of ['et', 'en', 'ru']) assert.doesNotMatch(dict.footVisitIncluded[lang], /hind|price|цена/i, lang);
+  for (const lang of keeled.CODES) assert.doesNotMatch(dict.footVisitIncluded[lang], /hind|price|цена|precio/i, lang);
 });
 
 test('„Muu soov“ from the catalogue is left out where it cannot be sent: a card-paying home that has a cleaner', () => {
@@ -356,10 +356,10 @@ test('the server\'s English default refusals never reach the screen: the screen 
 test('a busy button says its own verb, and the same action carries the same word', () => {
   const minuJs = fs.readFileSync(path.join(root, 'assets/js/minu/minu.js'), 'utf8');
   assert.match(minuJs, /x-text="handover\.busy \? t\('handingOver'\) : t\('handoverGo'\)"/);
-  assert.match(minuJs, /handingOver: \{ et: 'Annan üle…', en: 'Handing over…', ru: 'Передача…' \}/);
+  assert.match(minuJs, /handingOver: \{ et: 'Annan üle…', en: 'Handing over…', ru: 'Передача…', es: 'Traspasando…' \}/);
   const lunasta = fs.readFileSync(path.join(root, 'lunasta.html'), 'utf8');
   assert.match(lunasta, /x-text="state === 'sending' \? t\('opening'\) : t\('openMine'\)"/);
-  assert.match(lunasta, /opening: \{ et: 'Avan…', en: 'Opening…', ru: 'Открытие…' \}/);
+  assert.match(lunasta, /opening: \{ et: 'Avan…', en: 'Opening…', ru: 'Открытие…', es: 'Abriendo…' \}/);
   assert.match(lunasta, /this\.error = this\.errText\(r\.data\.error, 'errFail'\)/, 'a refusal without a reason is not called a lost connection');
   assert.doesNotMatch(lunasta, /Saadan…/);
   // Ajad has one black button at most: „Telli koristus“. Marking away dates and resuming are secondary there.

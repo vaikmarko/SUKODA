@@ -3,9 +3,12 @@ const admin = require('firebase-admin');
 const { Resend } = require('resend');
 const core = require('./haldus-core');
 
+// sukoda.app is allowed before it serves pages, so the move (lib/site.js) needs no change here
 const ALLOWED_ORIGINS = [
   'https://sukoda.ee',
   'https://www.sukoda.ee',
+  'https://sukoda.app',
+  'https://www.sukoda.app',
 ];
 if (process.env.FUNCTIONS_EMULATOR === 'true') {
   ALLOWED_ORIGINS.push('http://localhost:5000', 'http://localhost:5173', 'http://127.0.0.1:5173');

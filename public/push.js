@@ -5,25 +5,28 @@
   var PUBLIC = 'BPWbsCMuk8K01yI1Ue8OMpIdE7_GTTo9GwJL13T8CNbpdR2sYpr83ny2g-6FkKS3Z7Visxt_1juoH135QWoErzk';
   var ASKED = { home: 'sukoda_push_asked_home_v2', desk: 'sukoda_push_asked_desk_v2' };
   var T = {
-    label: { et: 'Teavitused', en: 'Notifications', ru: 'Уведомления' },
+    label: { et: 'Teavitused', en: 'Notifications', ru: 'Уведомления', es: 'Avisos' },
     homeLead: {
       et: 'Luba teavitused selle kohta, mis kodus toimub.',
-      en: 'Allow notifications about what happens at the home.',
+      en: 'Allow notifications about what happens at your home.',
       ru: 'Разрешите уведомления о том, что происходит дома.',
+      es: 'Activa los avisos de lo que pasa en casa.',
     },
     deskLead: {
       et: 'Luba tööpäeva teavitused. Siis jõuavad uus soov ja hommikune nimekiri siia telefoni.',
-      en: 'Allow notifications for the working day. Then a new request and the morning list come to this phone.',
-      ru: 'Разрешите уведомления о рабочем дне. Тогда новая заявка и утренний список придут на этот телефон.',
+      en: 'Allow notifications for your working day so new requests and the morning list reach this phone.',
+      ru: 'Разрешите уведомления о рабочем дне. Тогда новые заявки и утренний список будут приходить на этот телефон.',
+      es: 'Activa los avisos de tu jornada. Así, las nuevas solicitudes y la lista de la mañana llegarán a este teléfono.',
     },
-    allow: { et: 'Luba teavitused', en: 'Allow notifications', ru: 'Разрешить уведомления' },
-    later: { et: 'Hiljem', en: 'Not now', ru: 'Позже' },
+    allow: { et: 'Luba teavitused', en: 'Allow notifications', ru: 'Разрешить уведомления', es: 'Activar avisos' },
+    later: { et: 'Hiljem', en: 'Not now', ru: 'Позже', es: 'Más tarde' },
   };
   var bound = false;
   var current = null;
 
+  // Every language this card has texts for (functions/lib/keeled.js); anything else reads Estonian
   function langOf(lang) {
-    return lang === 'en' || lang === 'ru' ? lang : 'et';
+    return T.label[lang] ? lang : 'et';
   }
 
   function t(key, lang) {

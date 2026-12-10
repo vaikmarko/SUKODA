@@ -7,17 +7,19 @@ const REDEEM = 'https://sukoda.ee/lunasta?code=';
 const CODE = /^(?:SK-)?[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/;
 
 const T = {
-  print: { et: 'Prindi', en: 'Print', ru: 'Печать' },
-  langLabel: { et: 'Keel', en: 'Language', ru: 'Язык' },
+  print: { et: 'Prindi', en: 'Print', ru: 'Печать', es: 'Imprimir' },
+  langLabel: { et: 'Keel', en: 'Language', ru: 'Язык', es: 'Idioma' },
   missing: {
     et: 'Kaardil pole koodi.',
     en: 'This card has no code.',
     ru: 'На карте нет кода.',
+    es: 'Esta tarjeta no tiene código.',
   },
   scan: {
     et: 'Skanni kood ja ava oma kodu.',
     en: 'Scan the code and open your home.',
     ru: 'Отсканируйте код и откройте свой дом.',
+    es: 'Escanea el código y abre tu casa.',
   },
 };
 

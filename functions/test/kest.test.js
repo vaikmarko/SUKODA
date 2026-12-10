@@ -86,8 +86,8 @@ test('both shells show one language control that names the language in itself', 
     const s = shell(page);
     assert.equal(s.el['lang-name'].textContent, 'Eesti', page);
     assert.equal(s.el['lang-btn'].getAttribute('aria-label'), 'Keel: Eesti');
-    assert.equal(s.el.langs.hidden, true, 'the three rows start closed');
-    assert.equal(s.langRows.length, 3);
+    assert.equal(s.el.langs.hidden, true, 'the rows start closed');
+    assert.equal(s.langRows.length, keeled.LANGUAGES.length);
 
     s.el['lang-btn'].fire('click');
     assert.equal(s.el.langs.hidden, false);
@@ -249,19 +249,19 @@ function redeemPage(store = {}) {
 test('the redeem page has one language control and the shared links', () => {
   const { html, app } = redeemPage({ sukoda_lang: 'ru' });
   assert.equal(app.langName(), 'Русский');
-  assert.deepEqual(Array.from(app.langs, (l) => l.name), ['Eesti', 'English', 'Русский']);
+  assert.deepEqual(Array.from(app.langs, (l) => l.name), keeled.LANGUAGES.map((l) => l.name));
   assert.equal((html.match(/class="p-lang"/g) || []).length, 1);
   assert.match(html, /@click="lang = l\.code; langOpen = false; \$refs\.langBtn\.focus\(\)"/, 'a choice closes the rows and returns the focus');
   assert.doesNotMatch(html, /@click="lang = '(et|en|ru)'"/, 'no three language buttons');
   assert.doesNotMatch(html, /underline underline-offset-4/, 'links are .p-link or .p-text-link');
-  assert.equal((html.match(/class="p-text-link"/g) || []).length, 6, 'the two consent links in three languages');
+  assert.equal((html.match(/class="p-text-link"/g) || []).length, 2 * keeled.LANGUAGES.length, 'the two consent links in every language');
 });
 
 test('the redeem page names a lost connection with the words of both apps', () => {
   const dict = read('assets/js/minu/dict.js');
-  const row = dict.match(/netFail: \{ et: '([^']+)', en: '([^']+)', ru: '([^']+)' \}/);
+  const row = dict.match(/netFail: \{ et: '([^']+)', en: '([^']+)', ru: '([^']+)', es: '([^']+)' \}/);
   assert.ok(row, 'resident netFail not found');
-  for (const [i, lang] of ['et', 'en', 'ru'].entries()) {
+  for (const [i, lang] of keeled.CODES.entries()) {
     const { app } = redeemPage({ sukoda_lang: lang });
     assert.equal(app.t('errNet'), row[i + 1], lang);
   }
@@ -287,7 +287,7 @@ test('both shells open with the wordmark, and the desk shell says under it what 
 test('a changed shell file comes with a new service worker cache name', () => {
   // The installed app keeps serving the old shell until the cache name changes. When a shell file changes, bump CACHE in
   // public/sw.js and write the new pair here.
-  const pinned = { cache: 'sukoda-shell-v18', hash: 'd74d6c16816782f6' };
+  const pinned = { cache: 'sukoda-shell-v19', hash: 'a61639bb216e7d36' };
   const files = ['public/app.html', 'public/too.html', 'public/app.js', 'public/push.js', 'public/app-shell.css'];
   const hash = require('crypto').createHash('sha256').update(Buffer.concat(files.map((f) => fs.readFileSync(path.join(root, f))))).digest('hex').slice(0, 16);
   const cache = read('public/sw.js').match(/var CACHE = '([^']+)'/)[1];
@@ -306,5 +306,5 @@ test('the 404 page and the printed card have one language button, as the landing
   // The card's control sits at the foot of the page, so its menu opens upward
   assert.match(read('kaart.html'), /<span class="w-lang is-up" x-data=/);
   assert.match(read('assets/css/main.css'), /\.w-lang\.is-up \.w-lang-menu \{ top: auto; bottom: calc\(100% \+ 4px\); \}/);
-  assert.match(read('assets/js/kaart.js'), /langLabel: \{ et: 'Keel', en: 'Language', ru: 'Язык' \}/);
+  assert.match(read('assets/js/kaart.js'), /langLabel: \{ et: 'Keel', en: 'Language', ru: 'Язык', es: 'Idioma' \}/);
 });

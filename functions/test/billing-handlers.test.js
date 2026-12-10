@@ -185,7 +185,7 @@ test('a page that cannot be closed may be the one being paid, so no second page 
   b.stripe.checkout.sessions._all[0].metadata.terms = 'old';
   const r = await checkout(b, { plan: 'pro' });
   assert.equal(r.status, 409);
-  assert.deepEqual(Object.keys(r.body.error), ['et', 'en', 'ru']);
+  assert.deepEqual(Object.keys(r.body.error), core.LANGS);
   assert.equal(count(b, 'sessions.create'), 1);
 });
 
@@ -246,7 +246,7 @@ test('the plan errors read in three languages', async () => {
   const b = boot({ plan: 'free' });
   for (const r of [await b.call('/api/haldus/billing/resume', {}), await checkout(b, { plan: 'gold' })]) {
     assert.equal(r.status, 400);
-    assert.deepEqual(Object.keys(r.body.error), ['et', 'en', 'ru']);
+    assert.deepEqual(Object.keys(r.body.error), core.LANGS);
   }
 });
 
@@ -281,7 +281,7 @@ test('the home\'s owner gets one link per role in their language; nobody else ge
   const member = boot({ status: 'disabled' }, { client: { orderId: 'o1', order, viewer: { primary: false, email: 'jaan@example.com' } } });
   const no = await member.call('/api/haldus/invite-partner', { role: 'pets' });
   assert.equal(no.status, 403);
-  assert.deepEqual(Object.keys(no.body.error), ['et', 'en', 'ru']);
+  assert.deepEqual(Object.keys(no.body.error), core.LANGS);
   assert.equal(invites(member).length, 0);
 });
 
@@ -555,6 +555,15 @@ test('a home the desk adds without a language speaks the desk\'s outside Estonia
   assert.equal(await add({ timeZone: 'Europe/Madrid', country: 'ES', lang: 'ru' }), 'ru');
   assert.equal(await add({ lang: 'ru' }), 'et', 'an Estonian desk read in Russian still writes to its families in Estonian');
   assert.equal(await add({ timeZone: 'Europe/Madrid', country: 'ES', lang: 'en' }, { lang: 'ru' }), 'ru', 'a language the form sends wins');
+  assert.equal(await add({ timeZone: 'Europe/Madrid', country: 'ES', lang: 'es' }), 'es');
+});
+
+test('a Spanish home hears its first visit as a Spanish date, in the home\'s zone', async () => {
+  // et and en dates come from index.js formatDate; every later language of the list from Intl in its own locale
+  const b = boot({ timeZone: 'Europe/Madrid', country: 'ES', lang: 'es' }, { deps: { tallinnLocalDateTimeToISOString: (d, t) => `${d}T${t}:00.000Z`, formatTime: () => '11:00' } });
+  const r = await b.call('/api/haldus/customers', { name: 'Ana', email: 'ana@example.com', address: 'Calle de Alcalá 45', sendWelcome: true, oneOffVisit: { date: '2030-02-01', time: '10:00' } });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.match(b.mails.map((m) => m.html).join(''), /Primera visita: viernes, 1 de febrero de 2030, 11:00\./);
 });
 
 test('the household\'s link gives a home with no desk its desk\'s zone, and never moves an Estonian home that has one', async () => {
@@ -957,7 +966,7 @@ test('a Russian home hears the request and upkeep errors in Russian, an Estonian
   assert.equal(inactive.body.error, 'Ваш дом сейчас не активен. Напишите на tere@sukoda.ee.');
   const missing = await b.call('/api/me/maintenance', { action: 'done', itemId: 'nope' }, {}, 'portalExtrasApi');
   assert.equal(missing.status, 404);
-  assert.deepEqual(missing.body.error, { et: 'Tööd ei leitud', en: 'Job not found', ru: 'Работа не найдена' });
+  assert.deepEqual(missing.body.error, { et: 'Tööd ei leitud', en: 'Job not found', ru: 'Работа не найдена', es: 'No se ha encontrado el trabajo' });
   // The away dates and a message on a wish answer in the home's language too
   assert.equal((await b.call('/api/me/away', { from: '2026-12-20', to: '2026-12-27' }, {}, 'portalExtrasApi')).body.error, 'Ваш дом сейчас не активен. Напишите на tere@sukoda.ee.');
   b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', serviceId: 'windows' }]]);
@@ -999,7 +1008,7 @@ test('an upkeep error reaches the desk in every language, so it shows the one th
   const b = boot({ lang: 'ru' }, { orders: { o1: order } });
   const r = await b.call('/api/haldus/customers/maintenance', { orderId: 'o1', action: 'done', itemId: 'nope' });
   assert.equal(r.status, 404);
-  assert.deepEqual(r.body.error, { et: 'Tööd ei leitud', en: 'Job not found', ru: 'Работа не найдена' });
+  assert.deepEqual(r.body.error, { et: 'Tööd ei leitud', en: 'Job not found', ru: 'Работа не найдена', es: 'No se ha encontrado el trabajo' });
 });
 
 test('the family\'s sign-in link mail (functions/index.js) is in the home\'s language, Russian too', () => {
@@ -1443,4 +1452,83 @@ test('a gift recipient signed in with a code sees no home of the buyer', async (
   const listed = await b.call('/api/me/homes', undefined, bearer(tok), 'portalExtrasApi', 'GET');
   assert.equal(listed.body.homes.some((h) => h.id === 'b1'), false, 'the buyer\'s own home is not listed');
   assert.equal((await b.call('/api/me/homes/open', { orderId: 'b1' }, bearer(tok), 'portalExtrasApi')).status, 404);
+});
+
+test('a Russian home still hears its first visit as a Russian date; a Spanish one in the home\'s zone', async () => {
+  const visit = async (lang, time) => {
+    const b = boot({ timeZone: 'Europe/Madrid', country: 'ES', lang }, { deps: { tallinnLocalDateTimeToISOString: (d, t) => `${d}T${t}:00.000Z`, formatTime: () => '11:00' } });
+    const r = await b.call('/api/haldus/customers', { name: 'Ana', email: 'ana@example.com', address: 'Calle de Alcalá 45', sendWelcome: true, oneOffVisit: { date: '2030-02-01', time } });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    return b.mails.map((m) => m.html).join('');
+  };
+  assert.match(await visit('ru', '10:00'), /Первый визит — пятница, 1 февраля 2030 г\., 11:00\./);
+  // 22:30 UTC is 23:30 on the 1st in Madrid and already 00:30 on the 2nd in Tallinn
+  assert.match(await visit('es', '22:30'), /Primera visita: viernes, 1 de febrero de 2030, 11:00\./);
+});
+
+test('a paid extra opens Stripe in the home\'s language', async () => {
+  for (const lang of core.LANGS) {
+    const order = { ...home(), providerId: 'p1', lang };
+    const b = boot({ availability: { leadDays: 1 } }, { client: owner(order), orders: { o1: order } });
+    const seen = [];
+    const orig = b.stripe.checkout.sessions.create;
+    b.stripe.checkout.sessions.create = async function (p, o) { seen.push(p); return orig.call(this, { ...p, metadata: p.metadata || {} }, o); };
+    const r = await b.call('/api/me/requests', { serviceId: 'windows', preferredDate: new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10) }, {}, 'portalExtrasApi');
+    assert.equal(r.status, 200, lang + ' ' + JSON.stringify(r.body));
+    assert.equal(seen.length, 1, lang + ' no checkout: ' + JSON.stringify(r.body).slice(0, 200));
+    assert.equal(seen[0].locale, lang);
+  }
+});
+
+test('the desk gets every catalogue field in its own language, and a family request names its service in each', async () => {
+  const b = boot({ services: ['cleaning', 'windows', 'maintenance', 'handyman'] }, { deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+  const body = await getAs(b, '/api/haldus/me', 'haldusApi');
+  const s = body.catalogue[0];
+  const src = core.SERVICE_CATALOGUE.find((x) => x.id === s.id);
+  assert.deepEqual([s.name, s.nameEn, s.nameRu, s.nameEs], [src.name.et, src.name.en, src.name.ru, src.name.es]);
+  assert.equal(s.priceHintEs, src.priceHint.es);
+  const m = body.maintenanceCatalogue[0];
+  const msrc = core.MAINTENANCE_CATALOGUE.find((x) => x.id === m.id);
+  assert.deepEqual([m.name, m.nameEn, m.nameRu, m.nameEs, m.hintEs], [msrc.name.et, msrc.name.en, msrc.name.ru, msrc.name.es, msrc.hint.es]);
+});
+
+test('a family request carries its service name in every language of the list', async () => {
+  const order = { ...home(), providerId: 'p1', lang: 'es' };
+  const b = boot({}, { client: owner(order), orders: { o1: order } });
+  b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', serviceId: 'windows' }], ['r2', { orderId: 'o1', providerId: 'p1', status: 'requested', type: 'reschedule' }]]);
+  const body = await getAs(b, '/api/me/extras', 'portalExtrasApi');
+  const byId = Object.fromEntries(body.requests.map((r) => [r.id, r]));
+  assert.deepEqual(byId.r1.serviceNames, Object.fromEntries(core.LANGS.map((l) => [l, core.serviceName('windows', l)])));
+  assert.equal(byId.r2.serviceNames.es, 'Cambio de hora');
+  assert.equal(byId.r2.serviceNames.ru, 'Перенос визита');
+});
+
+test('a desk answering a wish hears what went wrong in every language, so a Spanish desk reads Spanish', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
+  const order = { status: 'paid', providerId: 'p1', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
+  const b = boot({ lang: 'es' }, { orders: { o1: order }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+  b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', type: 'reschedule', customerName: 'Kati' }]]);
+  // Today, two hours ago in Tallinn: the day is open, the hour is gone
+  const past = await b.call('/api/haldus/requests/propose', { requestId: 'r1', date: '2026-12-10', time: '08:00' });
+  assert.equal(past.status, 400, JSON.stringify(past.body));
+  assert.deepEqual(Object.keys(past.body.error), core.LANGS, JSON.stringify(past.body));
+  assert.equal(past.body.error.es, 'Esa hora ya ha pasado. Elige una hora futura.');
+  assert.equal(past.body.error.et, 'See aeg on juba möödas. Vali aeg tulevikus.', 'the Estonian stays as it was');
+  const gone = await b.call('/api/haldus/requests/decline', { requestId: 'nope', message: 'x' });
+  assert.deepEqual([gone.status, Object.keys(gone.body.error)], [404, core.LANGS]);
+});
+
+test('a visit for a catalogue service carries its name in every language; a title she wrote carries only itself', async () => {
+  const order = { status: 'paid', providerId: 'p1', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
+  const b = boot({}, { orders: { o1: order }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+  b.db._cols.bookings = new Map([
+    ['v1', { orderId: 'o1', providerId: 'p1', status: 'scheduled', serviceId: 'windows', scheduledAt: new Date(Date.now() + 864e5) }],
+    ['v2', { orderId: 'o1', providerId: 'p1', status: 'scheduled', serviceId: 'own-1', title: 'Kardinad', scheduledAt: new Date(Date.now() + 2 * 864e5) }],
+  ]);
+  const body = await getAs(b, '/api/haldus/me', 'haldusApi');
+  const byId = Object.fromEntries((body.bookings || []).map((x) => [x.id, x]));
+  assert.ok(byId.v1 && byId.v2, 'the desk lists both visits: ' + Object.keys(byId));
+  assert.deepEqual(byId.v1.serviceNames, Object.fromEntries(core.LANGS.map((l) => [l, core.serviceName('windows', l)])));
+  assert.equal(byId.v2.serviceNames, null);
+  assert.equal(byId.v2.serviceName, 'Kardinad');
 });

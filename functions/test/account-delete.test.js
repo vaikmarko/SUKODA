@@ -119,10 +119,10 @@ test('at the home limit the web points to a bigger plan, a store app only states
   const store = core.planCapMessage('Tasuta', 5, true);
   assert.equal(store.error.et, 'Paketis „Tasuta“ on kuni 5 kodu.');
   assert.equal(store.upgrade, false);
-  // The desk speaks et, en and ru: each language states the limit, and only the web adds the way to a bigger plan
-  for (const lang of ['et', 'en', 'ru']) {
+  // Each language of the desk states the limit, and only the web adds the way to a bigger plan
+  for (const lang of core.LANGS) {
     assert.ok(store.error[lang], `store message missing ${lang}`);
     assert.ok(web.error[lang].startsWith(store.error[lang]) && web.error[lang].length > store.error[lang].length, lang);
-    assert.doesNotMatch(store.error[lang], /€|vali |choose|выберите/i);
+    assert.doesNotMatch(store.error[lang], /€|vali |choose|выберите|elige/i);
   }
 });

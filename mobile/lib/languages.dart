@@ -11,6 +11,7 @@ const languages = [
   Language('et', 'Eesti', 'et-EE'),
   Language('en', 'English', 'en-GB'),
   Language('ru', 'Русский', 'ru-RU'),
+  Language('es', 'Español', 'es-ES'),
 ];
 
 final List<String> languageCodes = [for (final l in languages) l.code];

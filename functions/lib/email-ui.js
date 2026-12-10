@@ -3,6 +3,8 @@
  * paper background, white rounded cards, black rounded buttons, quiet eyebrows, no gold rules.
  * E-mail clients read inline styles only, so the tokens are repeated here as strings.
  */
+const { SITE_URL, MAIL_FROM_ADDRESS } = require('./site');
+
 const C = {
   black: '#141312', paper: '#FAF8F5', cream: '#F3EFE9', muted: '#5F5A54', accent: '#8F6E43',
   line: '#E6E0D8', lineStrong: '#D1C9BF', white: '#FFFFFF',
@@ -12,8 +14,8 @@ const SANS = "Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-se
 
 /** The site's own font files. Clients that ignore web fonts fall back to Georgia and the system sans. */
 const FONTS = `<style>
-@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;src:url(https://sukoda.ee/fonts/cormorant-garamond-400.woff2) format('woff2');}
-@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;src:url(https://sukoda.ee/fonts/inter-400.woff2) format('woff2');}
+@font-face{font-family:'Cormorant Garamond';font-style:normal;font-weight:400;src:url(${SITE_URL}/fonts/cormorant-garamond-400.woff2) format('woff2');}
+@font-face{font-family:'Inter';font-style:normal;font-weight:400 600;src:url(${SITE_URL}/fonts/inter-400.woff2) format('woff2');}
 </style>`;
 const HEAD = `<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">${FONTS}</head>`;
 
@@ -34,15 +36,15 @@ function header(name) {
     </div>`;
 }
 
-const QUESTIONS = { et: 'Küsimuste korral', en: 'Questions', ru: 'Если есть вопросы' };
-const APP_BY = { et: 'Rakendust pakub', en: 'App by', ru: 'Приложение от' };
+const QUESTIONS = { et: 'Küsimuste korral', en: 'Questions', ru: 'Если есть вопросы', es: 'Para cualquier consulta' };
+const APP_BY = { et: 'Rakendust pakub', en: 'App by', ru: 'Приложение от', es: 'Una app de' };
 
 function footer(lang, brandName) {
   const l = QUESTIONS[lang] ? lang : 'et';
   const link = `color:${C.black};text-decoration:underline;`;
   const line = brandName
-    ? `${esc(brandName)} · ${APP_BY[l]} <a href="https://sukoda.ee" style="${link}">SUKODA</a>`
-    : `${QUESTIONS[l]}: <a href="mailto:tere@sukoda.ee" style="${link}">tere@sukoda.ee</a> · <a href="https://sukoda.ee" style="${link}">sukoda.ee</a>`;
+    ? `${esc(brandName)} · ${APP_BY[l]} <a href="${SITE_URL}" style="${link}">SUKODA</a>`
+    : `${QUESTIONS[l]}: <a href="mailto:${MAIL_FROM_ADDRESS}" style="${link}">${MAIL_FROM_ADDRESS}</a> · <a href="${SITE_URL}" style="${link}">${SITE_URL.replace('https://', '')}</a>`;
   return `
     <div style="margin:0 24px;padding:20px 0 32px;border-top:1px solid ${C.line};">
       <p style="margin:0;color:${C.muted};font-family:${SANS};font-size:13px;line-height:1.6;">${line}</p>

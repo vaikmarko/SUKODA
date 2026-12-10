@@ -214,10 +214,10 @@ test('the language screen names each language in itself and ticks the chosen one
 
 test('a busy button says its own verb, and „Salvestan…“ belongs to „Salvesta“ alone', () => {
   const word = (k) => minu.words[k] || telli.words[k];
-  assert.deepEqual(word('telliSending'), { et: 'Saadan…', en: 'Sending…', ru: 'Отправка…' });
+  assert.deepEqual(word('telliSending'), { et: 'Saadan…', en: 'Sending…', ru: 'Отправка…', es: 'Enviando…' });
   // The desk's words (haldus.html COPY deleting and saving, assets/js/haldus-ru.js)
-  assert.deepEqual(word('deleting'), { et: 'Kustutan…', en: 'Deleting…', ru: 'Удаление…' });
-  assert.deepEqual(word('marking'), { et: 'Märgin…', en: 'Marking…', ru: 'Отмечаю…' });
+  assert.deepEqual(word('deleting'), { et: 'Kustutan…', en: 'Deleting…', ru: 'Удаление…', es: 'Eliminando…' });
+  assert.deepEqual(word('marking'), { et: 'Märgin…', en: 'Marking…', ru: 'Отмечаю…', es: 'Marcando…' });
 
   const text = (html, click) => {
     const hit = tags(html, 'button').filter((b) => attr(b, '@click') === click || (click === 'submit' && attr(b, 'type') === 'submit'));
@@ -302,12 +302,12 @@ test('dates come from the page helpers, and no link starts with a plus', () => {
     assert.ok(Object.keys(words).length > 60, file + ': dictionary not read');
     for (const [k, row] of Object.entries(words)) {
       // A plus before a digit is a phone number sample (phonePh „+372 …“), not a link
-      for (const lang of ['et', 'en', 'ru']) assert.doesNotMatch(row[lang], /^\s*\+(?!\d)/, `${file} ${k}.${lang}`);
+      for (const lang of ['et', 'en', 'ru', 'es']) assert.doesNotMatch(row[lang], /^\s*\+(?!\d)/, `${file} ${k}.${lang}`);
     }
   }
-  assert.deepEqual(minu.words.addOwn, { et: 'Lisa oma rida', en: 'Add your own item', ru: 'Добавить свой пункт' });
-  assert.deepEqual(minu.words.addPerson, { et: 'Lisa inimene', en: 'Add a person', ru: 'Добавить человека' });
-  assert.deepEqual(telli.words.moreExtrasShow, { et: 'Rohkem lisateenuseid', en: 'More extra services', ru: 'Ещё допуслуги' });
+  assert.deepEqual(minu.words.addOwn, { et: 'Lisa oma rida', en: 'Add your own item', ru: 'Добавить свой пункт', es: 'Añadir tu propia tarea' });
+  assert.deepEqual(minu.words.addPerson, { et: 'Lisa inimene', en: 'Add a person', ru: 'Добавить человека', es: 'Añadir persona' });
+  assert.deepEqual(telli.words.moreExtrasShow, { et: 'Rohkem lisateenuseid', en: 'More extra services', ru: 'Ещё допуслуги', es: 'Más servicios extra' });
 });
 
 test('two actions side by side are a black one first and a white one second, both of the small size', () => {

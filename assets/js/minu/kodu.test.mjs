@@ -123,7 +123,11 @@ test('an empty home profile asks for linens, flowers and access', () => {
 test('a home outside Estonia is not held on the profile card by the flower field it cannot fill', () => {
   const filled = { linens: 'Esikukapis', flowerPreference: '', access: 'Kood 1234' };
   assert.equal(pickNextThing(portal({ homeInEstonia: false, homeProfile: filled })).kind, 'calm');
-  assert.equal(pickNextThing(portal({ homeInEstonia: false, homeProfile: { ...filled, access: '' } })).kind, 'profile');
+  const abroad = pickNextThing(portal({ homeInEstonia: false, homeProfile: { ...filled, access: '' } }));
+  assert.equal(abroad.kind, 'profile');
+  // The card asks for the two things the form shows, and names no flowers
+  assert.equal(abroad.title, t('firstOpenTitleTwo'));
+  assert.doesNotMatch(abroad.body, /lilli/);
   // An Estonian home, and an app without the getter, still asks for the flowers as before
   assert.equal(pickNextThing(portal({ homeInEstonia: true, homeProfile: filled })).kind, 'profile');
   assert.equal(pickNextThing(portal({ homeProfile: filled })).kind, 'profile');
@@ -215,4 +219,20 @@ test('an offer whose start has passed is not a card', () => {
 test('a wish without an offer stays as it was', () => {
   const card = pickNextThing(portal({ nowMs: beforeOffer, upcomingBookings: [visit], extras: { requests: [{ ...offer, proposal: null }], away: [] } }));
   assert.equal(card.kind, 'visit');
+});
+
+test('a reply card names the service in the page language, else the stored name', () => {
+  const declined = { id: 'r1', status: 'declined', kind: 'visit', outcome: 'new_time', serviceName: 'Aknapesu', serviceNames: { et: 'Aknapesu', en: 'Window cleaning', ru: 'Мойка окон', es: 'Limpieza de cristales' } };
+  for (const [lang, want] of [['es', 'Limpieza de cristales'], ['ru', 'Мойка окон'], ['en', 'Window cleaning'], ['et', 'Aknapesu']]) {
+    assert.equal(pickNextThing(portal({ lang, extras: { requests: [declined], away: [] } })).title, want, lang);
+  }
+  // A request from before serviceNames keeps its one name
+  const old = { ...declined, serviceNames: undefined };
+  assert.equal(pickNextThing(portal({ lang: 'es', extras: { requests: [old], away: [] } })).title, 'Aknapesu');
+});
+
+test('an Estonian home keeps the three-question card with flowers', () => {
+  const card = pickNextThing(portal({ homeInEstonia: true, homeProfile: { linens: 'x', flowerPreference: '', access: 'y' } }));
+  assert.equal(card.title, t('firstOpenTitle'));
+  assert.match(card.body, /lilli/);
 });

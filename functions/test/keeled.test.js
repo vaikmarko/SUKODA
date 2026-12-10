@@ -16,15 +16,16 @@ const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 const OTHER = keeled.CODES.filter((c) => c !== 'et');
 const FIRST_LANGUAGE = JSON.parse(read('functions/test/fixtures/first-language.json')).cases;
 
-test('the list is et, en and ru, each named in itself with its Intl locale', () => {
+test('the list is et, en, ru and es, each named in itself with its Intl locale', () => {
   assert.deepEqual(keeled.LANGUAGES, [
     { code: 'et', name: 'Eesti', locale: 'et-EE' },
     { code: 'en', name: 'English', locale: 'en-GB' },
     { code: 'ru', name: 'Русский', locale: 'ru-RU' },
+    { code: 'es', name: 'Español', locale: 'es-ES' },
   ]);
-  assert.deepEqual(keeled.CODES, ['et', 'en', 'ru']);
-  assert.equal(keeled.localeOf('ru'), 'ru-RU');
-  assert.equal(keeled.localeOf('es'), 'et-EE', 'a code outside the list reads as Estonian, as langOf does');
+  assert.deepEqual(keeled.CODES, ['et', 'en', 'ru', 'es']);
+  assert.equal(keeled.localeOf('es'), 'es-ES');
+  assert.equal(keeled.localeOf('pt'), 'et-EE', 'a code outside the list reads as Estonian, as langOf does');
 });
 
 test('the first language: chosen before, then ?lang, then Estonian in the Tallinn zone, then the browser, then English', () => {
@@ -43,7 +44,8 @@ test('browserLanguage reads the stored choice, the link, the browser languages a
     Intl: { DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: over.zone || 'UTC' }) }) },
   });
   assert.equal(keeled.browserLanguage(win({ zone: 'Europe/Tallinn', languages: ['en-US'] })), 'et');
-  assert.equal(keeled.browserLanguage(win({ zone: 'Europe/Madrid', languages: ['es-ES', 'en'] })), 'en');
+  assert.equal(keeled.browserLanguage(win({ zone: 'Europe/Madrid', languages: ['es-ES', 'en'] })), 'es');
+  assert.equal(keeled.browserLanguage(win({ zone: 'America/Sao_Paulo', languages: ['pt-BR', 'en'] })), 'en');
   assert.equal(keeled.browserLanguage(win({ zone: 'Europe/Riga', language: 'ru-RU' })), 'ru');
   assert.equal(keeled.browserLanguage(win({ zone: 'Europe/Tallinn', search: '?kutse=ab&lang=ru' })), 'ru');
   assert.equal(keeled.browserLanguage(win({ stored: 'en', zone: 'Europe/Tallinn', search: '?lang=ru' })), 'en');
@@ -54,12 +56,14 @@ test('browserLanguage reads the stored choice, the link, the browser languages a
 
 test('the server takes its languages from the list: langOf and pick fall back to Estonian outside it', () => {
   assert.deepEqual(core.LANGS, keeled.CODES);
-  assert.equal(core.langOf('es'), 'et', 'es is not in the list yet');
+  assert.equal(core.langOf('es'), 'es');
+  assert.equal(core.langOf('pt'), 'et', 'pt is not in the list yet');
   assert.equal(core.langOf({ lang: 'ru' }), 'ru');
   assert.equal(core.langOf({ lang: 'xx' }), 'et');
   assert.equal(core.langOf(undefined), 'et');
   assert.equal(core.pick({ et: 'Tere', en: 'Hello', ru: 'Здравствуйте' }, 'ru'), 'Здравствуйте');
-  assert.equal(core.pick({ et: 'Tere', en: 'Hello', es: 'Hola' }, 'es'), 'Tere');
+  assert.equal(core.pick({ et: 'Tere', en: 'Hello', es: 'Hola' }, 'es'), 'Hola');
+  assert.equal(core.pick({ et: 'Tere', en: 'Hello', pt: 'Olá' }, 'pt'), 'Tere');
   assert.equal(core.pick({ et: 'Tere', ru: ' ' }, 'ru'), 'Tere');
 });
 
@@ -93,9 +97,15 @@ test('every page reads the one list: no page or script keeps its own et, en, ru'
     assert.match(src, /langs: window\.SUKODA_LANGS,/, `${rel} list`);
   }
   // The desk fills each language after et and en from its own file
-  assert.match(read('assets/js/haldus-ru.js'), /window\.SUKODA_HALDUS_LANG\.ru = haldusRu;/);
+  // Every file is loaded before main.js, which reads them
+  const later = keeled.CODES.filter((c) => c !== 'et' && c !== 'en');
+  for (const code of later) {
+    const name = 'haldus' + code.charAt(0).toUpperCase() + code.slice(1);
+    assert.match(read(`assets/js/haldus-${code}.js`), new RegExp(`window\\.SUKODA_HALDUS_LANG\\.${code} = ${name};`));
+  }
   assert.equal((read('haldus.html').match(/Object\.entries\(window\.SUKODA_HALDUS_LANG \|\| \{\}\)/g) || []).length, 2);
-  assert.match(read('haldus.html'), /<script type="module" src="\/assets\/js\/haldus-ru\.js"><\/script>\s*<script type="module" src="\/assets\/js\/main\.js"><\/script>/);
+  const loaders = later.map((code) => `<script type="module" src="\\/assets\\/js\\/haldus-${code}\\.js"><\\/script>\\s*`).join('');
+  assert.match(read('haldus.html'), new RegExp(loaders + '<script type="module" src="\\/assets\\/js\\/main\\.js"><\\/script>'));
 });
 
 test('the store shells keep a copy of the list and the first-language rule, the same as functions/lib/keeled.js', () => {
@@ -200,6 +210,13 @@ function shellRows() {
   return vm.runInNewContext('(' + m[1] + ')');
 }
 
+/** The T of public/push.js, the notification card of both apps */
+function pushRows() {
+  const m = read('public/push.js').match(/var T = (\{[\s\S]*?\n {2}\});/);
+  assert.ok(m, 'T not found in public/push.js');
+  return vm.runInNewContext('(' + m[1] + ')');
+}
+
 /** A web page's T, from its component as Alpine creates it */
 function pageRows(rel, factory) {
   const html = read(rel);
@@ -246,6 +263,7 @@ test('every language of the list after et has every text et has, with the same {
     ...parity('lunasta.html', pageRows('lunasta.html', 'lunastaApp')),
     ...parity('404.html', pageRows('404.html', 'notFoundPage')),
     ...parity('app', appRows()),
+    ...parity('public/push.js', pushRows()),
   ];
   for (const name of ['SERVICE_CATALOGUE', 'MAINTENANCE_CATALOGUE', 'TIME_WINDOWS', 'PROVIDER_PLANS', 'INCLUDED_LABEL', 'SERVICE_CATEGORIES']) {
     const rows = catalogueRows(name, core[name]);
@@ -284,10 +302,35 @@ test('the e-mail and push dictionary of functions/haldus.js has the same keys in
   for (const code of OTHER) assert.deepEqual(mailKeys(src, start, code), et, `T.${code}`);
 });
 
+test('a server text written in place has a row for every language, so a merge that drops one fails here', () => {
+  // T and the catalogues have their own parity checks; this covers the { et, en, ru, … } objects inside the handlers
+  const last = keeled.CODES[keeled.CODES.length - 1];
+  const before = keeled.CODES[keeled.CODES.length - 2];
+  const endsEarly = new RegExp(`\\b${before}:\\s*(['"\`])(?:\\\\.|(?!\\1)[^\\\\])*\\1,?\\s*\\}`, 'g');
+  for (const rel of ['functions/haldus.js', 'functions/index.js', 'functions/push.js', 'functions/lib/haldus-core.js', 'functions/lib/email-ui.js']) {
+    const src = read(rel);
+    const hits = [...src.matchAll(endsEarly)].map((m) => `${rel}:${src.slice(0, m.index).split('\n').length} has no ${last}`);
+    assert.deepEqual(hits, [], rel);
+  }
+});
+
+test('every language of the list opens Stripe Checkout in itself', () => {
+  // haldus.js passes core.langOf(lang) as the Checkout locale; a code Stripe does not know would stop every payment in it
+  const types = read('functions/node_modules/stripe/types/Checkout/SessionsResource.d.ts');
+  const block = types.slice(types.indexOf('type Locale ='), types.indexOf(';', types.indexOf('type Locale =')));
+  const stripe = [...block.matchAll(/'([a-zA-Z-]+)'/g)].map((m) => m[1]);
+  assert.ok(stripe.length > 20, 'Checkout locales not found in the Stripe types');
+  assert.deepEqual(keeled.CODES.filter((c) => !stripe.includes(c)), []);
+});
+
 test('ui-lint asks a catalogue entry for every language of the list after en', () => {
   const lint = read('scripts/ui-lint.js');
   assert.match(lint, /require\('\.\.\/functions\/lib\/keeled'\)/);
-  // With et, en, ru the rule is the one it always was, so the counts in ui-lint.baseline.json do not move
   const { CHECKS } = require('../../scripts/ui-lint.js');
-  assert.equal(CHECKS.noRuCore.re.source, String.raw`et:\s*'[^']*',\s*en:\s*'[^']*'(?!,\s*ru:)`);
+  const flags = (entry) => new RegExp(CHECKS.noRuCore.re.source).test(entry);
+  const later = keeled.CODES.filter((c) => c !== 'et' && c !== 'en');
+  const full = later.map((c) => `, ${c}: 'x'`).join('');
+  assert.equal(flags(`et: 'a', en: 'b'${full} }`), false, 'an entry with every language');
+  // An entry that stops one language short is flagged, whichever language that is
+  for (let i = 0; i < later.length; i += 1) assert.equal(flags(`et: 'a', en: 'b'${later.slice(0, i).map((c) => `, ${c}: 'x'`).join('')} }`), true, `stops before ${later[i]}`);
 });

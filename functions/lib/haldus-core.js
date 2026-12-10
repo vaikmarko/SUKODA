@@ -72,15 +72,15 @@ function ruPlural(n, one, few, many) {
  * Anything without a matching partner is routed to the SUKODA operator, who finds one.
  */
 const SERVICE_CATEGORIES = {
-  cleaning: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка', orderField: 'providerId', nameField: 'providerName' },
+  cleaning: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка', es: 'Limpieza', orderField: 'providerId', nameField: 'providerName' },
   // Developer after-sales: the builder's warranty team handles defects, inspections and "how does this work"
-  warranty: { et: 'Garantii ja maja', en: 'Warranty & building', ru: 'Гарантия и дом', orderField: 'warrantyId', nameField: 'warrantyName' },
-  flowers: { et: 'Lilled', en: 'Flowers', ru: 'Цветы', orderField: 'floristId', nameField: 'floristName' },
-  handyman: { et: 'Remondimees', en: 'Handyman', ru: 'Мастер', orderField: 'handymanId', nameField: 'handymanName' },
-  childcare: { et: 'Lapsehoid', en: 'Childcare', ru: 'Няня', orderField: 'childcareId', nameField: 'childcareName' },
-  pets: { et: 'Lemmikloomad', en: 'Pet care', ru: 'Питомцы', orderField: 'petcareId', nameField: 'petcareName' },
-  building: { et: 'Maja ja haldur', en: 'Building & manager', ru: 'Дом и управляющий', orderField: 'managerId', nameField: 'managerName' },
-  garden: { et: 'Aed ja õu', en: 'Garden and outdoors', ru: 'Сад и двор', orderField: 'gardenerId', nameField: 'gardenerName' },
+  warranty: { et: 'Garantii ja maja', en: 'Warranty & building', ru: 'Гарантия и дом', es: 'Garantía y vivienda', orderField: 'warrantyId', nameField: 'warrantyName' },
+  flowers: { et: 'Lilled', en: 'Flowers', ru: 'Цветы', es: 'Flores', orderField: 'floristId', nameField: 'floristName' },
+  handyman: { et: 'Remondimees', en: 'Handyman', ru: 'Мастер', es: 'Reparaciones', orderField: 'handymanId', nameField: 'handymanName' },
+  childcare: { et: 'Lapsehoid', en: 'Childcare', ru: 'Няня', es: 'Cuidado de niños', orderField: 'childcareId', nameField: 'childcareName' },
+  pets: { et: 'Lemmikloomad', en: 'Pet care', ru: 'Питомцы', es: 'Mascotas', orderField: 'petcareId', nameField: 'petcareName' },
+  building: { et: 'Maja ja haldur', en: 'Building & manager', ru: 'Дом и управляющий', es: 'Edificio y administrador', orderField: 'managerId', nameField: 'managerName' },
+  garden: { et: 'Aed ja õu', en: 'Garden and outdoors', ru: 'Сад и двор', es: 'Jardín y exterior', orderField: 'gardenerId', nameField: 'gardenerName' },
 };
 
 function categoryLabel(category, lang) {
@@ -93,126 +93,126 @@ const SERVICE_CATALOGUE = [
   {
     id: 'extra-clean',
     category: 'cleaning',
-    name: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка' },
+    name: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка', es: 'Limpieza' },
     description: {
       et: 'Ühekordne koristus lisaks tavalisele graafikule.',
-      en: 'A one-off clean, in addition to your regular schedule.', ru: 'Разовая уборка помимо обычного графика.',
+      en: 'A one-off clean, in addition to your regular schedule.', ru: 'Разовая уборка помимо обычного графика.', es: 'Una limpieza puntual, además de las habituales.',
     },
-    priceHint: { et: '140 €', en: '140 €', ru: '140 €' },
+    priceHint: { et: '140 €', en: '140 €', ru: '140 €', es: '140 €' },
     durationMin: 180,
   },
   {
     id: 'deep-clean',
     category: 'cleaning',
-    name: { et: 'Süvapuhastus', en: 'Deep clean', ru: 'Генеральная уборка' },
+    name: { et: 'Süvapuhastus', en: 'Deep clean', ru: 'Генеральная уборка', es: 'Limpieza a fondo' },
     description: {
       et: 'Kapid seest, radiaatorid, liistud ja plaadivahed.',
-      en: 'Inside cupboards, radiators, skirting boards and tile grout.', ru: 'Шкафы внутри, радиаторы, плинтусы и швы плитки.',
+      en: 'Inside cupboards, radiators, skirting boards and tile grout.', ru: 'Шкафы внутри, радиаторы, плинтусы и швы плитки.', es: 'Armarios por dentro, radiadores, rodapiés y juntas de los azulejos.',
     },
-    priceHint: { et: 'alates 89 €', en: 'from 89 €', ru: 'от 89 €' },
+    priceHint: { et: 'alates 89 €', en: 'from 89 €', ru: 'от 89 €', es: 'desde 89 €' },
     durationMin: 240,
   },
   {
     id: 'windows',
     category: 'cleaning',
-    name: { et: 'Aknad ja rõdu', en: 'Windows and balcony', ru: 'Окна и балкон' },
+    name: { et: 'Aknad ja rõdu', en: 'Windows and balcony', ru: 'Окна и балкон', es: 'Ventanas y balcón' },
     description: {
       et: 'Aknad seest, raamid ja aknalauad, rõdu põrand ja äravool.',
-      en: 'Windows from inside, frames and sills, balcony floor and drain.', ru: 'Окна изнутри, рамы и подоконники, пол и слив балкона.',
+      en: 'Windows from inside, frames and sills, balcony floor and drain.', ru: 'Окна изнутри, рамы и подоконники, пол и слив балкона.', es: 'Ventanas por dentro, marcos y alféizares, suelo y desagüe del balcón.',
     },
-    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €' },
+    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €', es: 'desde 45 €' },
     durationMin: 120,
   },
   {
     id: 'fridge-oven',
     category: 'cleaning',
-    name: { et: 'Külmkapp ja ahi', en: 'Fridge & oven', ru: 'Холодильник и духовка' },
+    name: { et: 'Külmkapp ja ahi', en: 'Fridge & oven', ru: 'Холодильник и духовка', es: 'Nevera y horno' },
     description: {
       et: 'Külmkapp ja ahi seest ja väljast puhtaks.',
-      en: 'Fridge and oven cleaned inside and out.', ru: 'Холодильник и духовка внутри и снаружи.',
+      en: 'Fridge and oven cleaned inside and out.', ru: 'Холодильник и духовка внутри и снаружи.', es: 'Nevera y horno limpios por dentro y por fuera.',
     },
-    priceHint: { et: 'alates 35 €', en: 'from 35 €', ru: 'от 35 €' },
+    priceHint: { et: 'alates 35 €', en: 'from 35 €', ru: 'от 35 €', es: 'desde 35 €' },
     durationMin: 90,
   },
   {
     id: 'ironing',
     category: 'cleaning',
-    name: { et: 'Triikimine', en: 'Ironing', ru: 'Глажка' },
+    name: { et: 'Triikimine', en: 'Ironing', ru: 'Глажка', es: 'Planchado' },
     description: {
       et: 'Koristuse ajal või eraldi ajal.',
-      en: 'During a clean or at a separate time.', ru: 'Во время уборки или отдельно.',
+      en: 'During a clean or at a separate time.', ru: 'Во время уборки или отдельно.', es: 'Durante la limpieza o en otro momento.',
     },
-    priceSentence: { et: 'Hind tunni järgi.', en: 'Priced by the hour.', ru: 'Цена за час.' },
-    priceHint: { et: '25 €/h', en: '25 €/h', ru: '25 €/ч' },
+    priceSentence: { et: 'Hind tunni järgi.', en: 'Priced by the hour.', ru: 'Цена за час.', es: 'Precio por hora.' },
+    priceHint: { et: '25 €/h', en: '25 €/h', ru: '25 €/ч', es: '25 €/h' },
     durationMin: 60,
   },
   {
     id: 'laundry',
     category: 'cleaning',
-    name: { et: 'Pesupesemine', en: 'Laundry', ru: 'Стирка' },
+    name: { et: 'Pesupesemine', en: 'Laundry', ru: 'Стирка', es: 'Lavado de ropa' },
     description: {
       et: 'Pesemine, kuivatamine ja voltimine.',
-      en: 'Washing, drying and folding.', ru: 'Стирка, сушка и складывание.',
+      en: 'Washing, drying and folding.', ru: 'Стирка, сушка и складывание.', es: 'Lavado, secado y doblado.',
     },
-    priceSentence: { et: 'Hind tunni järgi.', en: 'Priced by the hour.', ru: 'Цена за час.' },
-    priceHint: { et: '25 €/h', en: '25 €/h', ru: '25 €/ч' },
+    priceSentence: { et: 'Hind tunni järgi.', en: 'Priced by the hour.', ru: 'Цена за час.', es: 'Precio por hora.' },
+    priceHint: { et: '25 €/h', en: '25 €/h', ru: '25 €/ч', es: '25 €/h' },
     durationMin: 60,
   },
   {
     id: 'rugs',
     category: 'cleaning',
-    name: { et: 'Vaibad', en: 'Rugs', ru: 'Ковры' },
+    name: { et: 'Vaibad', en: 'Rugs', ru: 'Ковры', es: 'Alfombras' },
     description: {
       et: 'Vaiba puhastus.',
-      en: 'Rug cleaning.', ru: 'Чистка ковра.',
+      en: 'Rug cleaning.', ru: 'Чистка ковра.', es: 'Limpieza de alfombras.',
     },
-    priceSentence: { et: 'Hind sõltub suurusest ja materjalist.', en: 'The price depends on size and material.', ru: 'Цена зависит от размера и материала.' },
-    priceHint: { et: 'hind kokkuleppel', en: 'price on request', ru: 'цена по договорённости' },
+    priceSentence: { et: 'Hind sõltub suurusest ja materjalist.', en: 'The price depends on size and material.', ru: 'Цена зависит от размера и материала.', es: 'El precio depende del tamaño y del material.' },
+    priceHint: { et: 'hind kokkuleppel', en: 'price on request', ru: 'цена по договорённости', es: 'precio a convenir' },
     durationMin: 60,
   },
   {
     id: 'linens',
     category: 'cleaning',
-    name: { et: 'Voodipesu vahetus', en: 'Linen change', ru: 'Смена постельного белья' },
+    name: { et: 'Voodipesu vahetus', en: 'Linen change', ru: 'Смена постельного белья', es: 'Cambio de sábanas' },
     description: {
       et: 'Puhas voodipesu ja rätikud, kasutatud pesu masinasse.',
-      en: 'Fresh bed linen and towels, used linen into the machine.', ru: 'Чистое постельное бельё и полотенца, использованное в машину.',
+      en: 'Fresh bed linen and towels, used linen into the machine.', ru: 'Чистое постельное бельё и полотенца, использованное в машину.', es: 'Sábanas y toallas limpias, y las usadas, a la lavadora.',
     },
-    priceHint: { et: 'alates 20 €', en: 'from 20 €', ru: 'от 20 €' },
+    priceHint: { et: 'alates 20 €', en: 'from 20 €', ru: 'от 20 €', es: 'desde 20 €' },
     durationMin: 30,
   },
   {
     id: 'appliance-care',
     category: 'cleaning',
     kind: 'visit',
-    name: { et: 'Kodumasinate hooldus', en: 'Appliance care', ru: 'Уход за бытовой техникой' },
+    name: { et: 'Kodumasinate hooldus', en: 'Appliance care', ru: 'Уход за бытовой техникой', es: 'Mantenimiento de electrodomésticos' },
     description: {
       et: 'Pesumasina, nõudepesumasina ja pliidikubu filtrid, katlakivi ja äravoolud.',
-      en: 'Washing-machine, dishwasher and hood filters, limescale and drains.', ru: 'Фильтры стиральной и посудомоечной машин и вытяжки, накипь и сливы.',
+      en: 'Washing-machine, dishwasher and hood filters, limescale and drains.', ru: 'Фильтры стиральной и посудомоечной машин и вытяжки, накипь и сливы.', es: 'Filtros de la lavadora, el lavavajillas y la campana, cal y desagües.',
     },
-    priceHint: { et: 'alates 25 €', en: 'from 25 €', ru: 'от 25 €' },
+    priceHint: { et: 'alates 25 €', en: 'from 25 €', ru: 'от 25 €', es: 'desde 25 €' },
     durationMin: 45,
   },
   {
     id: 'away-care',
     category: 'cleaning',
-    name: { et: 'Kodu hoidmine reisi ajal', en: 'Looking after the home while you travel', ru: 'Присмотр за домом во время поездки' },
+    name: { et: 'Kodu hoidmine reisi ajal', en: 'Looking after the home while you travel', ru: 'Присмотр за домом во время поездки', es: 'Cuidado de la casa mientras viajas' },
     description: {
       et: 'Taimede kastmine, post, tuulutamine ja pilk peale.',
-      en: 'Watering plants, post, airing and a look around.', ru: 'Полив растений, почта, проветривание и присмотр.',
+      en: 'Watering plants, post, airing and a look around.', ru: 'Полив растений, почта, проветривание и присмотр.', es: 'Regar las plantas, recoger el correo, ventilar y echar un vistazo.',
     },
-    priceHint: { et: '15 €/visiit', en: '15 €/visit', ru: '15 €/визит' },
+    priceHint: { et: '15 €/visiit', en: '15 €/visit', ru: '15 €/визит', es: '15 €/visita' },
     durationMin: 30,
   },
   {
     id: 'flowers',
     category: 'flowers',
-    name: { et: 'Värsked lilled', en: 'Fresh flowers', ru: 'Свежие цветы' },
+    name: { et: 'Värsked lilled', en: 'Fresh flowers', ru: 'Свежие цветы', es: 'Flores frescas' },
     description: {
       et: 'Kimp sinu soovi järgi. Koduhoidja toob koristusega kaasa.',
-      en: 'A bouquet to your taste. The housekeeper brings it along with the clean.', ru: 'Букет по вашему вкусу. Специалист по дому принесёт его с уборкой.',
+      en: 'A bouquet to your taste. The housekeeper brings it along with the clean.', ru: 'Букет по вашему вкусу. Специалист по дому принесёт его с уборкой.', es: 'Un ramo a tu gusto. Tu limpiadora lo trae el día de la limpieza.',
     },
-    priceHint: { et: 'alates 35 €', en: 'from 35 €', ru: 'от 35 €' },
+    priceHint: { et: 'alates 35 €', en: 'from 35 €', ru: 'от 35 €', es: 'desde 35 €' },
     durationMin: 0,
   },
   // — Garantii ja maja (arendaja järelteenindus) —
@@ -220,58 +220,58 @@ const SERVICE_CATALOGUE = [
     id: 'warranty-claim',
     kind: 'issue', // a defect: description first, an inspection time is optional
     category: 'warranty',
-    name: { et: 'Garantiiviga', en: 'Warranty claim', ru: 'Гарантийный случай' },
+    name: { et: 'Garantiiviga', en: 'Warranty claim', ru: 'Гарантийный случай', es: 'Defecto en garantía' },
     description: {
       et: 'Pragu, vuuk, uks või aken, niiskus, müra. Kahtluse korral küsi ikka.',
-      en: 'A crack, a joint, a door or window, damp, noise. If in doubt, ask anyway.', ru: 'Трещина, шов, дверь или окно, сырость, шум. Если сомневаетесь, всё равно спросите.',
+      en: 'A crack, a joint, a door or window, damp, noise. If in doubt, ask anyway.', ru: 'Трещина, шов, дверь или окно, сырость, шум. Если сомневаетесь, всё равно спросите.', es: 'Una grieta, una junta, una puerta o ventana, humedad, ruido. Si tienes dudas, pregunta igualmente.',
     },
-    priceHint: { et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии' },
+    priceHint: { et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии', es: 'Cubierto por la garantía' },
     durationMin: 60,
   },
   {
     id: 'warranty-inspection',
     category: 'warranty',
-    name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр' },
+    name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр', es: 'Revisión de garantía' },
     description: {
       et: 'Garantiimeeskond käib kodu üle 1. ja 2. aasta lõpus.',
-      en: 'The warranty team walks through the home at the end of year 1 and year 2.', ru: 'Гарантийная команда осматривает дом в конце 1-го и 2-го года.',
+      en: 'The warranty team walks through the home at the end of year 1 and year 2.', ru: 'Гарантийная команда осматривает дом в конце 1-го и 2-го года.', es: 'El equipo de garantía revisa la casa al final del primer y del segundo año.',
     },
-    priceHint: { et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии' },
+    priceHint: { et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии', es: 'Cubierto por la garantía' },
     durationMin: 90,
   },
   {
     id: 'systems-tuning',
     category: 'warranty',
-    name: { et: 'Kütte ja ventilatsiooni seadistus', en: 'Heating and ventilation setup', ru: 'Настройка отопления и вентиляции' },
+    name: { et: 'Kütte ja ventilatsiooni seadistus', en: 'Heating and ventilation setup', ru: 'Настройка отопления и вентиляции', es: 'Ajuste de calefacción y ventilación' },
     description: {
       et: 'Ventilatsiooni režiimid ja põrandakütte ajakavad sinu elurütmi järgi.',
-      en: 'Ventilation modes and floor-heating schedules set to your routine.', ru: 'Режимы вентиляции и расписание тёплого пола под ваш ритм.',
+      en: 'Ventilation modes and floor-heating schedules set to your routine.', ru: 'Режимы вентиляции и расписание тёплого пола под ваш ритм.', es: 'Modos de la ventilación y horarios del suelo radiante, según tu rutina.',
     },
-    priceHint: { et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии' },
+    priceHint: { et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии', es: 'Cubierto por la garantía' },
     durationMin: 60,
   },
   {
     id: 'home-manual',
     kind: 'question', // answered in writing — no visit, no time
     category: 'warranty',
-    name: { et: 'Küsimus kodu kohta', en: 'A question about the home', ru: 'Вопрос о доме' },
+    name: { et: 'Küsimus kodu kohta', en: 'A question about the home', ru: 'Вопрос о доме', es: 'Pregunta sobre la casa' },
     description: {
       et: 'Ventilatsioon, peakraan, seadmete garantii. Vastame kirjalikult.',
-      en: 'Ventilation, the stopcock, appliance warranties. We reply in writing.', ru: 'Вентиляция, главный кран, гарантия на технику. Ответим письменно.',
+      en: 'Ventilation, the stopcock, appliance warranties. We reply in writing.', ru: 'Вентиляция, главный кран, гарантия на технику. Ответим письменно.', es: 'Ventilación, llave de paso general, garantía de los electrodomésticos. Respondemos por escrito.',
     },
-    priceHint: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно' },
+    priceHint: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно', es: 'Gratis' },
     durationMin: 30,
   },
   {
     id: 'building-question',
     kind: 'question', // answered in writing — no visit, no time
     category: 'building',
-    name: { et: 'Küsimus maja ja ühistu kohta', en: 'A question about the building and the association', ru: 'Вопрос о доме и товариществе' },
+    name: { et: 'Küsimus maja ja ühistu kohta', en: 'A question about the building and the association', ru: 'Вопрос о доме и товариществе', es: 'Pregunta sobre el edificio y la comunidad' },
     description: {
       et: 'Parkimine, panipaik, võtmed, kodukord, arved. Haldur vastab kirjalikult.',
-      en: 'Parking, storage, keys, house rules, bills. The manager replies in writing.', ru: 'Парковка, кладовая, ключи, правила дома, счета. Управляющий ответит письменно.',
+      en: 'Parking, storage, keys, house rules, bills. The manager replies in writing.', ru: 'Парковка, кладовая, ключи, правила дома, счета. Управляющий ответит письменно.', es: 'Garaje, trastero, llaves, normas de la comunidad, recibos. El administrador responde por escrito.',
     },
-    priceHint: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно' },
+    priceHint: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно', es: 'Gratis' },
     durationMin: 30,
   },
   {
@@ -279,204 +279,204 @@ const SERVICE_CATALOGUE = [
     kind: 'question', // a quote first — the builder's team replies in writing, the work is agreed from there
     pricing: 'quote', // not free: the price label shows the hint, not “Tasuta”
     category: 'warranty',
-    name: { et: 'Lisatööd ehitajalt', en: 'Extra works from the builder', ru: 'Дополнительные работы от застройщика' },
+    name: { et: 'Lisatööd ehitajalt', en: 'Extra works from the builder', ru: 'Дополнительные работы от застройщика', es: 'Trabajos adicionales de la constructora' },
     description: {
       et: 'Rõdu klaasimine, jahutus, lisapistikud. Ehitaja saadab enne hinnapakkumise.',
-      en: 'Balcony glazing, cooling, extra sockets. The builder sends a quote first.', ru: 'Остекление балкона, охлаждение, розетки. Застройщик сначала пришлёт смету.',
+      en: 'Balcony glazing, cooling, extra sockets. The builder sends a quote first.', ru: 'Остекление балкона, охлаждение, розетки. Застройщик сначала пришлёт смету.', es: 'Cerramiento del balcón, aire acondicionado, enchufes extra. La constructora te envía antes un presupuesto.',
     },
-    priceHint: { et: 'Hinnapakkumine', en: 'Quote', ru: 'Смета' },
+    priceHint: { et: 'Hinnapakkumine', en: 'Quote', ru: 'Смета', es: 'Presupuesto' },
     durationMin: 30,
   },
   // — Remondimees —
   {
     id: 'hang-mount',
     category: 'handyman',
-    name: { et: 'Piltide ja riiulite paigaldus', en: 'Hanging pictures & shelves', ru: 'Установка картин и полок' },
+    name: { et: 'Piltide ja riiulite paigaldus', en: 'Hanging pictures & shelves', ru: 'Установка картин и полок', es: 'Colgar cuadros y estantes' },
     description: {
       et: 'Pildid, peeglid, riiulid, kardinapuud ja teler seinale.',
-      en: 'Pictures, mirrors, shelves, curtain rails and a TV on the wall.', ru: 'Картины, зеркала, полки, карнизы и телевизор на стену.',
+      en: 'Pictures, mirrors, shelves, curtain rails and a TV on the wall.', ru: 'Картины, зеркала, полки, карнизы и телевизор на стену.', es: 'Cuadros, espejos, estantes, barras de cortina y la tele en la pared.',
     },
-    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €' },
+    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €', es: 'desde 45 €' },
     durationMin: 90,
   },
   {
     id: 'vent-filters',
     category: 'handyman',
-    name: { et: 'Ventilatsiooni filtrid ja kütte kontroll', en: 'Ventilation filters and heating check', ru: 'Фильтры вентиляции и проверка отопления' },
+    name: { et: 'Ventilatsiooni filtrid ja kütte kontroll', en: 'Ventilation filters and heating check', ru: 'Фильтры вентиляции и проверка отопления', es: 'Filtros de ventilación y revisión de la calefacción' },
     description: {
       et: 'Filtrite vahetus ja põrandakütte kontroll kevadel ja enne kütteperioodi.',
-      en: 'Filter change and floor-heating check in spring and before the heating season.', ru: 'Замена фильтров и проверка тёплого пола весной и перед отопительным сезоном.',
+      en: 'Filter change and floor-heating check in spring and before the heating season.', ru: 'Замена фильтров и проверка тёплого пола весной и перед отопительным сезоном.', es: 'Cambio de filtros y revisión del suelo radiante en primavera y antes de la temporada de calefacción.',
     },
-    priceHint: { et: 'alates 55 €', en: 'from 55 €', ru: 'от 55 €' },
+    priceHint: { et: 'alates 55 €', en: 'from 55 €', ru: 'от 55 €', es: 'desde 55 €' },
     durationMin: 60,
   },
   {
     id: 'small-repairs',
     category: 'handyman',
-    name: { et: 'Pisiremont', en: 'Small repairs', ru: 'Мелкий ремонт' },
+    name: { et: 'Pisiremont', en: 'Small repairs', ru: 'Мелкий ремонт', es: 'Pequeñas reparaciones' },
     description: {
       et: 'Pirnid, ummistus, lahtine käepide, kriimud. Kõik, mis ei ole garantiiviga.',
-      en: 'Bulbs, a blocked drain, a loose handle, scratches. Anything that is not a warranty claim.', ru: 'Лампочки, засор, ручка, царапины. Всё, что не гарантийный случай.',
+      en: 'Bulbs, a blocked drain, a loose handle, scratches. Anything that is not a warranty claim.', ru: 'Лампочки, засор, ручка, царапины. Всё, что не гарантийный случай.', es: 'Bombillas, un desagüe atascado, una manilla suelta, arañazos. Todo lo que no sea un defecto en garantía.',
     },
-    priceHint: { et: 'alates 45 €/h', en: 'from 45 €/h', ru: 'от 45 €/ч' },
+    priceHint: { et: 'alates 45 €/h', en: 'from 45 €/h', ru: 'от 45 €/ч', es: 'desde 45 €/h' },
     durationMin: 90,
   },
   {
     id: 'assembly',
     category: 'handyman',
-    name: { et: 'Mööbli kokkupanek', en: 'Furniture assembly', ru: 'Сборка мебели' },
+    name: { et: 'Mööbli kokkupanek', en: 'Furniture assembly', ru: 'Сборка мебели', es: 'Montaje de muebles' },
     description: {
       et: 'Uue mööbli kokkupanek ja paigaldus, pakend viime ära.',
-      en: 'New furniture assembled and placed, packaging taken away.', ru: 'Сборка и установка новой мебели, упаковку увозим.',
+      en: 'New furniture assembled and placed, packaging taken away.', ru: 'Сборка и установка новой мебели, упаковку увозим.', es: 'Montamos y colocamos los muebles nuevos, y nos llevamos el embalaje.',
     },
-    priceHint: { et: 'alates 45 €/h', en: 'from 45 €/h', ru: 'от 45 €/ч' },
+    priceHint: { et: 'alates 45 €/h', en: 'from 45 €/h', ru: 'от 45 €/ч', es: 'desde 45 €/h' },
     durationMin: 120,
   },
   {
     id: 'curtains',
     category: 'handyman',
-    name: { et: 'Kardinad', en: 'Curtains', ru: 'Шторы' },
+    name: { et: 'Kardinad', en: 'Curtains', ru: 'Шторы', es: 'Cortinas' },
     description: {
       et: 'Kardinapuu seina ja kardinad üles. Mõõdud võtame kohapeal.',
-      en: 'A curtain rail on the wall and the curtains hung. We measure on site.', ru: 'Карниз на стену и шторы на место. Размеры снимем на месте.',
+      en: 'A curtain rail on the wall and the curtains hung. We measure on site.', ru: 'Карниз на стену и шторы на место. Размеры снимем на месте.', es: 'La barra en la pared y las cortinas colgadas. Tomamos las medidas en tu casa.',
     },
-    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €' },
+    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €', es: 'desde 45 €' },
     durationMin: 90,
   },
   {
     id: 'lock',
     category: 'handyman',
-    name: { et: 'Lukuvahetus', en: 'Lock change', ru: 'Замена замка' },
+    name: { et: 'Lukuvahetus', en: 'Lock change', ru: 'Замена замка', es: 'Cambio de cerradura' },
     description: {
       et: 'Välisukse lukusüdamiku vahetus. Südamiku võid tuua ise.',
-      en: 'A new cylinder in the front door. You can bring the cylinder yourself.', ru: 'Замена личинки замка входной двери. Личинку можете купить сами.',
+      en: 'A new cylinder in the front door. You can bring the cylinder yourself.', ru: 'Замена личинки замка входной двери. Личинку можете купить сами.', es: 'Cambio del cilindro de la puerta de entrada. Puedes comprar tú el cilindro.',
     },
-    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €' },
+    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €', es: 'desde 45 €' },
     durationMin: 45,
   },
   {
     id: 'appliance-install',
     category: 'handyman',
-    name: { et: 'Kodumasina paigaldus', en: 'Appliance installation', ru: 'Установка бытовой техники' },
+    name: { et: 'Kodumasina paigaldus', en: 'Appliance installation', ru: 'Установка бытовой техники', es: 'Instalación de electrodomésticos' },
     description: {
       et: 'Pesumasin, nõudepesumasin, pliit või õhupuhasti paika ja ühendatud.',
-      en: 'A washing machine, dishwasher, hob or hood set in place and connected.', ru: 'Стиральная или посудомоечная машина, плита или вытяжка установлены и подключены.',
+      en: 'A washing machine, dishwasher, hob or hood set in place and connected.', ru: 'Стиральная или посудомоечная машина, плита или вытяжка установлены и подключены.', es: 'Colocamos y conectamos la lavadora, el lavavajillas, la placa o la campana.',
     },
-    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €' },
+    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €', es: 'desde 45 €' },
     durationMin: 90,
   },
   // — Aed & õu —
   {
     id: 'lawn',
     category: 'garden',
-    name: { et: 'Muru niitmine', en: 'Lawn mowing', ru: 'Стрижка газона' },
+    name: { et: 'Muru niitmine', en: 'Lawn mowing', ru: 'Стрижка газона', es: 'Corte de césped' },
     description: {
       et: 'Niitmine, servad ja niite äravedu. Ühe korra või kogu hooajaks.',
-      en: 'Mowing, edges and clippings taken away. One-off or for the season.', ru: 'Кошение, края и вывоз травы. Разово или на весь сезон.',
+      en: 'Mowing, edges and clippings taken away. One-off or for the season.', ru: 'Кошение, края и вывоз травы. Разово или на весь сезон.', es: 'Corte, bordes y retirada de los restos de hierba. Una vez o toda la temporada.',
     },
-    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €' },
+    priceHint: { et: 'alates 45 €', en: 'from 45 €', ru: 'от 45 €', es: 'desde 45 €' },
     durationMin: 90,
   },
   {
     id: 'hedge',
     category: 'garden',
-    name: { et: 'Heki ja põõsaste lõikus', en: 'Hedge & shrub trimming', ru: 'Стрижка живой изгороди и кустов' },
+    name: { et: 'Heki ja põõsaste lõikus', en: 'Hedge & shrub trimming', ru: 'Стрижка живой изгороди и кустов', es: 'Poda de setos y arbustos' },
     description: {
       et: 'Hekk, põõsad ja viljapuud lõigatud, oksad viime ära.',
-      en: 'Hedges, shrubs and fruit trees trimmed, branches taken away.', ru: 'Изгородь, кусты и плодовые деревья подстрижены, ветки увозим.',
+      en: 'Hedges, shrubs and fruit trees trimmed, branches taken away.', ru: 'Изгородь, кусты и плодовые деревья подстрижены, ветки увозим.', es: 'Podamos el seto, los arbustos y los frutales, y nos llevamos las ramas.',
     },
-    priceHint: { et: 'alates 65 €', en: 'from 65 €', ru: 'от 65 €' },
+    priceHint: { et: 'alates 65 €', en: 'from 65 €', ru: 'от 65 €', es: 'desde 65 €' },
     durationMin: 120,
   },
   {
     id: 'outdoor-wash',
     category: 'garden',
-    name: { et: 'Terrassi ja tänavakivide pesu', en: 'Terrace & paving wash', ru: 'Мойка террасы и брусчатки' },
+    name: { et: 'Terrassi ja tänavakivide pesu', en: 'Terrace & paving wash', ru: 'Мойка террасы и брусчатки', es: 'Limpieza de terraza y adoquines' },
     description: {
       et: 'Terrassi ja tänavakivide survepesu, vihmaveerennid puhtaks.',
-      en: 'Pressure wash for the terrace and paving, gutters cleared.', ru: 'Мойка террасы и брусчатки под давлением, чистка водостоков.',
+      en: 'Pressure wash for the terrace and paving, gutters cleared.', ru: 'Мойка террасы и брусчатки под давлением, чистка водостоков.', es: 'Terraza y adoquines con agua a presión, y canalones limpios.',
     },
-    priceHint: { et: 'alates 95 €', en: 'from 95 €', ru: 'от 95 €' },
+    priceHint: { et: 'alates 95 €', en: 'from 95 €', ru: 'от 95 €', es: 'desde 95 €' },
     durationMin: 180,
   },
   {
     id: 'seasonal-garden',
     category: 'garden',
-    name: { et: 'Kevad- ja sügiskoristus õues', en: 'Spring & autumn garden clean-up', ru: 'Весенняя и осенняя уборка двора' },
+    name: { et: 'Kevad- ja sügiskoristus õues', en: 'Spring & autumn garden clean-up', ru: 'Весенняя и осенняя уборка двора', es: 'Limpieza del jardín en primavera y otoño' },
     description: {
       et: 'Lehed, peenrad, aiamööbel hooaja järgi, lumelükkamine talvel.',
-      en: 'Leaves, beds, garden furniture by season, snow clearing in winter.', ru: 'Листья, грядки, садовая мебель по сезону, уборка снега зимой.',
+      en: 'Leaves, beds, garden furniture by season, snow clearing in winter.', ru: 'Листья, грядки, садовая мебель по сезону, уборка снега зимой.', es: 'Hojas, parterres y muebles de jardín según la temporada; en invierno, retirada de nieve.',
     },
-    priceHint: { et: 'hind kokkuleppel', en: 'price on request', ru: 'цена по договорённости' },
+    priceHint: { et: 'hind kokkuleppel', en: 'price on request', ru: 'цена по договорённости', es: 'precio a convenir' },
     durationMin: 180,
   },
   // — Lapsehoid —
   {
     id: 'babysitting',
     category: 'childcare',
-    name: { et: 'Lapsehoid', en: 'Babysitting', ru: 'Няня для ребёнка' },
+    name: { et: 'Lapsehoid', en: 'Babysitting', ru: 'Няня для ребёнка', es: 'Niñera' },
     description: {
       et: 'Lapsehoid sinu kodus kokkulepitud ajal — päeval, õhtul või regulaarse rütmiga.',
-      en: 'Childcare in your home at the agreed time — daytime, evening or on a regular schedule.', ru: 'Присмотр за ребёнком у вас дома в согласованное время — днём, вечером или по графику.',
+      en: 'Childcare in your home at the agreed time — daytime, evening or on a regular schedule.', ru: 'Присмотр за ребёнком у вас дома в согласованное время — днём, вечером или по графику.', es: 'Cuidado de los niños en tu casa a la hora acordada: de día, por la noche o con un horario fijo.',
     },
-    priceHint: { et: 'alates 15 €/h', en: 'from 15 €/h', ru: 'от 15 €/ч' },
+    priceHint: { et: 'alates 15 €/h', en: 'from 15 €/h', ru: 'от 15 €/ч', es: 'desde 15 €/h' },
     durationMin: 180,
   },
   {
     id: 'after-school',
     category: 'childcare',
-    name: { et: 'Lasteaiast või koolist toomine', en: 'Pick-up from nursery or school', ru: 'Встретить из садика или школы' },
+    name: { et: 'Lasteaiast või koolist toomine', en: 'Pick-up from nursery or school', ru: 'Встретить из садика или школы', es: 'Recogida en la guardería o la escuela' },
     description: {
       et: 'Lapse turvaline koju toomine ja hoidmine kuni vanemate saabumiseni.',
-      en: 'Safe pick-up and care at home until parents arrive.', ru: 'Безопасное сопровождение ребёнка домой и присмотр до прихода родителей.',
+      en: 'Safe pick-up and care at home until parents arrive.', ru: 'Безопасное сопровождение ребёнка домой и присмотр до прихода родителей.', es: 'Recogida segura y cuidado en casa hasta que lleguen los padres.',
     },
-    priceHint: { et: 'alates 15 €/h', en: 'from 15 €/h', ru: 'от 15 €/ч' },
+    priceHint: { et: 'alates 15 €/h', en: 'from 15 €/h', ru: 'от 15 €/ч', es: 'desde 15 €/h' },
     durationMin: 120,
   },
   // — Lemmikloomad —
   {
     id: 'dog-walk',
     category: 'pets',
-    name: { et: 'Koera jalutamine', en: 'Dog walking', ru: 'Выгул собаки' },
+    name: { et: 'Koera jalutamine', en: 'Dog walking', ru: 'Выгул собаки', es: 'Paseo del perro' },
     description: {
       et: 'Jalutuskäik sinu koeraga kokkulepitud ajal — ühekordselt või kindla nädalapäeva rütmiga.',
-      en: 'A walk with your dog at the agreed time — one-off or on a weekly schedule.', ru: 'Прогулка с вашей собакой в согласованное время — разово или по еженедельному графику.',
+      en: 'A walk with your dog at the agreed time — one-off or on a weekly schedule.', ru: 'Прогулка с вашей собакой в согласованное время — разово или по еженедельному графику.', es: 'Un paseo con tu perro a la hora acordada: una sola vez o el mismo día cada semana.',
     },
-    priceHint: { et: 'alates 15 €/kord', en: 'from 15 €/walk', ru: 'от 15 €/раз' },
+    priceHint: { et: 'alates 15 €/kord', en: 'from 15 €/walk', ru: 'от 15 €/раз', es: 'desde 15 €/paseo' },
     durationMin: 60,
   },
   {
     id: 'pet-sitting',
     category: 'pets',
-    name: { et: 'Lemmiklooma hoid kodus', en: 'In-home pet sitting', ru: 'Присмотр за питомцем дома' },
+    name: { et: 'Lemmiklooma hoid kodus', en: 'In-home pet sitting', ru: 'Присмотр за питомцем дома', es: 'Cuidado de mascotas en casa' },
     description: {
       et: 'Toitmine, värske vesi, jalutamine ja selts sinu lemmikule reisi või pika tööpäeva ajal.',
-      en: 'Feeding, fresh water, walks and company for your pet while you travel or work late.', ru: 'Кормление, свежая вода, прогулки и компания для питомца во время отъезда или долгого дня.',
+      en: 'Feeding, fresh water, walks and company for your pet while you travel or work late.', ru: 'Кормление, свежая вода, прогулки и компания для питомца во время отъезда или долгого дня.', es: 'Comida, agua fresca, paseos y compañía para tu mascota mientras viajas o en un día largo de trabajo.',
     },
-    priceHint: { et: 'alates 20 €/visiit', en: 'from 20 €/visit', ru: 'от 20 €/визит' },
+    priceHint: { et: 'alates 20 €/visiit', en: 'from 20 €/visit', ru: 'от 20 €/визит', es: 'desde 20 €/visita' },
     durationMin: 60,
   },
   {
     id: 'cleaning-note',
     kind: 'question', // a written message to the housekeeper — no visit, no time; the reply comes in writing
     category: 'cleaning',
-    name: { et: 'Sõnum koduhoidjale', en: 'Message to the housekeeper', ru: 'Сообщение специалисту по дому' },
+    name: { et: 'Sõnum koduhoidjale', en: 'Message to the housekeeper', ru: 'Сообщение специалисту по дому', es: 'Mensaje a tu limpiadora' },
     description: {
       et: 'Kirjuta, kui midagi on vaja muuta või tähele panna. Koduhoidja vastab siin.',
-      en: 'Write if something needs changing or attention. The housekeeper replies here.', ru: 'Напишите, если нужно что-то изменить или учесть. Специалист по дому ответит здесь.',
+      en: 'Write if something needs changing or attention. The housekeeper replies here.', ru: 'Напишите, если нужно что-то изменить или учесть. Специалист по дому ответит здесь.', es: 'Escribe si hay que cambiar algo o tener algo en cuenta. Tu limpiadora te responde aquí.',
     },
-    priceHint: { et: '', en: '', ru: '' },
+    priceHint: { et: '', en: '', ru: '', es: '' },
     durationMin: 0,
   },
   {
     id: 'other',
     category: 'cleaning',
-    name: { et: 'Muu soov', en: 'Something else', ru: 'Другое пожелание' },
+    name: { et: 'Muu soov', en: 'Something else', ru: 'Другое пожелание', es: 'Otra solicitud' },
     description: {
       et: 'Kirjelda, mida vajad. Koduhoidja või partner vaatab soovi üle ja vastab.',
-      en: 'Describe what you need. Your housekeeper or partner reviews the request and replies.', ru: 'Опишите, что нужно. Ваш специалист рассмотрит пожелание и ответит.',
+      en: 'Describe what you need. Your housekeeper or partner reviews the request and replies.', ru: 'Опишите, что нужно. Ваш специалист рассмотрит пожелание и ответит.', es: 'Describe lo que necesitas. Tu limpiadora u otro profesional revisa la solicitud y te responde.',
     },
-    priceHint: { et: 'hind kokkuleppel', en: 'price on request', ru: 'цена по договорённости' },
+    priceHint: { et: 'hind kokkuleppel', en: 'price on request', ru: 'цена по договорённости', es: 'precio a convenir' },
     durationMin: 60,
   },
 ];
@@ -501,10 +501,10 @@ function serviceName(serviceId, lang) {
 
 // Preferred time windows a customer can pick when requesting a service
 const TIME_WINDOWS = {
-  morning: { et: 'Hommik (9–12)', en: 'Morning (9–12)', ru: 'Утро (9–12)', from: '09:00', to: '12:00' },
-  afternoon: { et: 'Pärastlõuna (12–17)', en: 'Afternoon (12–17)', ru: 'День (12–17)', from: '12:00', to: '17:00' },
-  any: { et: 'Sobib iga aeg', en: 'Any time', ru: 'Любое время', from: '09:00', to: '17:00' },
-  'with-visit': { et: 'Koos järgmise koristusega', en: 'With the next cleaning visit', ru: 'Вместе со следующей уборкой', from: null, to: null },
+  morning: { et: 'Hommik (9–12)', en: 'Morning (9–12)', ru: 'Утро (9–12)', es: 'Mañana (9–12)', from: '09:00', to: '12:00' },
+  afternoon: { et: 'Pärastlõuna (12–17)', en: 'Afternoon (12–17)', ru: 'День (12–17)', es: 'Tarde (12–17)', from: '12:00', to: '17:00' },
+  any: { et: 'Sobib iga aeg', en: 'Any time', ru: 'Любое время', es: 'Cualquier hora', from: '09:00', to: '17:00' },
+  'with-visit': { et: 'Koos järgmise koristusega', en: 'With the next cleaning visit', ru: 'Вместе со следующей уборкой', es: 'Con la próxima limpieza', from: null, to: null },
 };
 
 function timeWindowLabel(key, lang) {
@@ -558,9 +558,9 @@ function sanitizeProposal(input, todayStr) {
   const b = input || {};
   const day = parseDateStr(b.date);
   const time = parseClock(b.time);
-  if (!day || !time) return { error: { et: 'Vali päev ja kellaaeg', en: 'Choose a day and a time', ru: 'Выберите день и время' } };
+  if (!day || !time) return { error: { et: 'Vali päev ja kellaaeg', en: 'Choose a day and a time', ru: 'Выберите день и время', es: 'Elige el día y la hora' } };
   const date = toDateStr(day);
-  if (date < String(todayStr || '')) return { error: { et: 'See päev on juba möödas. Vali päev tulevikus.', en: 'That day has passed. Choose a day ahead.', ru: 'Этот день уже прошёл. Выберите день в будущем.' } };
+  if (date < String(todayStr || '')) return { error: { et: 'See päev on juba möödas. Vali päev tulevikus.', en: 'That day has passed. Choose a day ahead.', ru: 'Этот день уже прошёл. Выберите день в будущем.', es: 'Ese día ya ha pasado. Elige otro a partir de hoy.' } };
   const n = Number(b.durationMin);
   const durationMin = Number.isInteger(n) && n >= 15 ? Math.min(600, n) : null;
   const price = String(b.price || '').trim().slice(0, 60);
@@ -1323,19 +1323,19 @@ const MAX_AWAY_DAYS = 180;
  */
 function sanitizeAwayPeriod(input, todayStr, existing = []) {
   // The error is { et, en, ru }: the desk and the resident app each show the reader's language
-  const noDates = { error: { et: 'Vali algus- ja lõppkuupäev', en: 'Choose the start and end date', ru: 'Выберите дату начала и окончания' } };
+  const noDates = { error: { et: 'Vali algus- ja lõppkuupäev', en: 'Choose the start and end date', ru: 'Выберите дату начала и окончания', es: 'Elige la fecha de inicio y la de fin' } };
   if (!input || typeof input !== 'object') return noDates;
   const from = String(input.from || '');
   const to = String(input.to || from);
   const f = parseDateStr(from);
   const tt = parseDateStr(to);
   if (!f || !tt) return noDates;
-  if (to < from) return { error: { et: 'Lõppkuupäev ei saa olla enne algust', en: 'The end date cannot be before the start', ru: 'Дата окончания не может быть раньше начала' } };
-  if (to < todayStr) return { error: { et: 'See aeg on juba möödas', en: 'This time has already passed', ru: 'Это время уже прошло' } };
-  if ((tt - f) / 86400000 > MAX_AWAY_DAYS) return { error: { et: `Eemalolek võib kesta kuni ${MAX_AWAY_DAYS} päeva`, en: `An away period can last up to ${MAX_AWAY_DAYS} days`, ru: `Отсутствие может длиться до ${MAX_AWAY_DAYS} дней` } };
+  if (to < from) return { error: { et: 'Lõppkuupäev ei saa olla enne algust', en: 'The end date cannot be before the start', ru: 'Дата окончания не может быть раньше начала', es: 'La fecha de fin no puede ser anterior a la de inicio' } };
+  if (to < todayStr) return { error: { et: 'See aeg on juba möödas', en: 'This time has already passed', ru: 'Это время уже прошло', es: 'Esas fechas ya han pasado' } };
+  if ((tt - f) / 86400000 > MAX_AWAY_DAYS) return { error: { et: `Eemalolek võib kesta kuni ${MAX_AWAY_DAYS} päeva`, en: `An away period can last up to ${MAX_AWAY_DAYS} days`, ru: `Отсутствие может длиться до ${MAX_AWAY_DAYS} дней`, es: `Una ausencia puede durar hasta ${MAX_AWAY_DAYS} días` } };
   const live = (existing || []).filter((p) => p.to >= todayStr);
-  if (live.length >= MAX_AWAY_PERIODS) return { error: { et: `Korraga võib kirjas olla kuni ${MAX_AWAY_PERIODS} eemalolekut`, en: `You can have up to ${MAX_AWAY_PERIODS} away periods at a time`, ru: `Одновременно можно указать до ${MAX_AWAY_PERIODS} периодов отсутствия` } };
-  if (live.some((p) => p.from <= to && from <= p.to)) return { error: { et: 'See aeg kattub teise eemalolekuga', en: 'This time overlaps another away period', ru: 'Это время пересекается с другим периодом отсутствия' } };
+  if (live.length >= MAX_AWAY_PERIODS) return { error: { et: `Korraga võib kirjas olla kuni ${MAX_AWAY_PERIODS} eemalolekut`, en: `You can have up to ${MAX_AWAY_PERIODS} away periods at a time`, ru: `Одновременно можно указать до ${MAX_AWAY_PERIODS} периодов отсутствия`, es: `Puedes tener hasta ${MAX_AWAY_PERIODS} ausencias anotadas a la vez` } };
+  if (live.some((p) => p.from <= to && from <= p.to)) return { error: { et: 'See aeg kattub teise eemalolekuga', en: 'This time overlaps another away period', ru: 'Это время пересекается с другим периодом отсутствия', es: 'Esas fechas coinciden con otra ausencia' } };
   return {
     period: {
       id: randomId(),
@@ -1401,22 +1401,22 @@ function postponeVisits(visits, from, to) {
  * the new-build warranty are Nordic upkeep (plan 2026-12-09-rahvusvaheline-vundament.md, lõik 5.1).
  */
 const MAINTENANCE_CATALOGUE = [
-  { id: 'vent-filters', name: { et: 'Ventilatsiooni filtrid', en: 'Ventilation filters', ru: 'Фильтры вентиляции' }, hint: { et: 'Vaheta või pese filtrid. Must filter annab kehva õhu ja suurema elektriarve.', en: 'Replace or wash the filters. A dirty filter means poor air and a higher electricity bill.', ru: 'Замените или промойте фильтры. Грязный фильтр даёт плохой воздух и больший счёт за электричество.' }, intervalMonths: 6, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], byProvider: false },
+  { id: 'vent-filters', name: { et: 'Ventilatsiooni filtrid', en: 'Ventilation filters', ru: 'Фильтры вентиляции', es: 'Filtros de ventilación' }, hint: { et: 'Vaheta või pese filtrid. Must filter annab kehva õhu ja suurema elektriarve.', en: 'Replace or wash the filters. A dirty filter means poor air and a higher electricity bill.', ru: 'Замените или промойте фильтры. Грязный фильтр даёт плохой воздух и больший счёт за электричество.', es: 'Cambia o lava los filtros. Un filtro sucio empeora el aire y sube la factura de electricidad.' }, intervalMonths: 6, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], byProvider: false },
   // New-build home: what the developer's after-sales team wants the owner to keep an eye on
-  { id: 'warranty-inspection', name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр' }, hint: { et: 'Enne 1. ja 2. aasta lõppu. Kõik puudused lähevad ühte akti.', en: 'Before the end of year 1 and year 2. All defects go into one report.', ru: 'До конца 1-го и 2-го года. Все недостатки попадают в один акт.' }, intervalMonths: 12, serviceId: 'warranty-inspection', homeTypes: ['apartment', 'house'], countries: ['EE'] },
-  { id: 'floor-heating', name: { et: 'Põrandakütte termostaadid', en: 'Floor-heating thermostats', ru: 'Термостаты тёплого пола' }, hint: { et: 'Vaata enne kütteperioodi režiimid ja ajakavad üle. Tehnik teeb koos filtritega.', en: 'Check the modes and schedules before the heating season. The technician does it together with the filters.', ru: 'Проверьте режимы и расписание перед отопительным сезоном. Техник делает это вместе с фильтрами.' }, intervalMonths: 12, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], countries: ['EE'] },
-  { id: 'sealant-check', name: { et: 'Silikoonvuukide kontroll', en: 'Silicone seal check', ru: 'Проверка силиконовых швов' }, hint: { et: 'Vannituba ja köök: pragunenud vuuk laseb vett läbi. Garantiiajal parandab ehitaja, hiljem tehnik.', en: 'Bathroom and kitchen: a cracked seal lets water through. The builder fixes it under warranty, the technician after that.', ru: 'Ванная и кухня: треснувший шов пропускает воду. По гарантии чинит застройщик, после гарантии техник.' }, intervalMonths: 12, serviceId: 'warranty-claim', homeTypes: ['apartment', 'house', 'summer'], countries: ['EE'] },
-  { id: 'washer-service', name: { et: 'Pesumasina hooldus', en: 'Washing machine service', ru: 'Обслуживание стиральной машины' }, hint: { et: 'Puhasta filter ja tihend, käivita tühi 90° programm.', en: 'Clean the filter and seal, run an empty 90° cycle.', ru: 'Очистите фильтр и уплотнитель, запустите пустую программу 90°.' }, intervalMonths: 3, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
-  { id: 'dishwasher-filter', name: { et: 'Nõudepesumasina filter', en: 'Dishwasher filter', ru: 'Фильтр посудомоечной машины' }, hint: { et: 'Loputa filter ja pihustid, kontrolli soola ja loputusvahendit.', en: 'Rinse the filter and spray arms, check the salt and rinse aid.', ru: 'Промойте фильтр и разбрызгиватели, проверьте соль и ополаскиватель.' }, intervalMonths: 1, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
-  { id: 'hood-filter', name: { et: 'Pliidikubu filter', en: 'Range hood filter', ru: 'Фильтр вытяжки' }, hint: { et: 'Pese metallfilter nõudepesumasinas, vaheta süsinikfilter.', en: 'Wash the metal filter in the dishwasher, replace the carbon filter.', ru: 'Промойте металлический фильтр в посудомоечной машине, замените угольный фильтр.' }, intervalMonths: 3, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
-  { id: 'mattress', name: { et: 'Madratsi pööramine', en: 'Mattress turning', ru: 'Переворот матраса' }, hint: { et: 'Pööra madrats koos voodipesu vahetusega.', en: 'Turn the mattress when you change the linen.', ru: 'Переверните матрас при смене белья.' }, intervalMonths: 6, serviceId: 'linens', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
-  { id: 'smoke-detector', name: { et: 'Suitsuanduri kontroll', en: 'Smoke detector check', ru: 'Проверка дымового датчика' }, hint: { et: 'Vajuta testnuppu ja vaheta patarei. Anduri enda vaheta iga 10 aasta järel.', en: 'Press the test button and replace the battery. Replace the detector itself every 10 years.', ru: 'Нажмите кнопку теста и замените батарейку. Сам датчик меняйте каждые 10 лет.' }, intervalMonths: 12, serviceId: 'small-repairs', homeTypes: ['apartment', 'house', 'summer'] },
-  { id: 'heat-pump', name: { et: 'Soojuspumba filtrid', en: 'Heat pump filters', ru: 'Фильтры теплового насоса' }, hint: { et: 'Pese siseosa filtrid, puhasta välisosa lehtedest.', en: 'Wash the indoor unit filters, clear the outdoor unit of leaves.', ru: 'Промойте фильтры внутреннего блока, очистите наружный блок от листьев.' }, intervalMonths: 3, serviceId: 'small-repairs', homeTypes: ['house', 'summer'], countries: ['EE'] },
-  { id: 'boiler', name: { et: 'Boileri ja veesüsteemi kontroll', en: 'Water heater and plumbing check', ru: 'Проверка бойлера и водопровода' }, hint: { et: 'Kontrolli kaitseklappi, anoodi, lekkeid ja segisteid.', en: 'Check the safety valve, anode, leaks and taps.', ru: 'Проверьте предохранительный клапан, анод, протечки и смесители.' }, intervalMonths: 24, serviceId: 'small-repairs', homeTypes: ['house', 'summer'] },
-  { id: 'deep-clean', name: { et: 'Süvapuhastus', en: 'Deep clean', ru: 'Генеральная уборка' }, hint: { et: 'Mööbli alt, vaibad, radiaatorid, lambid. Kõik, mida tavakoristus ei kata.', en: 'Under furniture, rugs, radiators, lamps. Everything a regular clean does not cover.', ru: 'Под мебелью, ковры, радиаторы, лампы. Всё, что не входит в обычную уборку.' }, intervalMonths: 6, serviceId: 'deep-clean', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
-  { id: 'windows', name: { et: 'Aknad ja rõdu', en: 'Windows and balcony', ru: 'Окна и балкон' }, hint: { et: 'Kevadel ja sügisel: aknad seest, rõdu põrand ja klaasid, rõdu äravool puhtaks.', en: 'In spring and autumn: windows from inside, balcony floor and glass, balcony drain cleared.', ru: 'Весной и осенью: окна изнутри, пол и стёкла балкона, чистый слив балкона.' }, intervalMonths: 6, serviceId: 'windows', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
-  { id: 'gutters', name: { et: 'Vihmaveerennid', en: 'Gutters', ru: 'Водостоки' }, hint: { et: 'Võta lehed välja enne külmi ja kontrolli äravoolu.', en: 'Take the leaves out before the frost and check the downpipes.', ru: 'Уберите листья до морозов и проверьте водосточные трубы.' }, intervalMonths: 12, serviceId: 'seasonal-garden', homeTypes: ['house', 'summer'], countries: ['EE'] },
-  { id: 'chimney', name: { et: 'Korstnapühkija', en: 'Chimney sweep', ru: 'Трубочист' }, hint: { et: 'Kord aastas, kui on ahi, kamin või katel.', en: 'Once a year if you have a stove, fireplace or boiler.', ru: 'Раз в год, если есть печь, камин или котёл.' }, intervalMonths: 12, serviceId: 'other', homeTypes: ['house', 'summer'], countries: ['EE'] },
+  { id: 'warranty-inspection', name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр', es: 'Revisión de garantía' }, hint: { et: 'Enne 1. ja 2. aasta lõppu. Kõik puudused lähevad ühte akti.', en: 'Before the end of year 1 and year 2. All defects go into one report.', ru: 'До конца 1-го и 2-го года. Все недостатки попадают в один акт.', es: 'Antes de que terminen el primer y el segundo año. Todos los defectos van en un solo informe.' }, intervalMonths: 12, serviceId: 'warranty-inspection', homeTypes: ['apartment', 'house'], countries: ['EE'] },
+  { id: 'floor-heating', name: { et: 'Põrandakütte termostaadid', en: 'Floor-heating thermostats', ru: 'Термостаты тёплого пола', es: 'Termostatos del suelo radiante' }, hint: { et: 'Vaata enne kütteperioodi režiimid ja ajakavad üle. Tehnik teeb koos filtritega.', en: 'Check the modes and schedules before the heating season. The technician does it together with the filters.', ru: 'Проверьте режимы и расписание перед отопительным сезоном. Техник делает это вместе с фильтрами.', es: 'Revisa los modos y los horarios antes de la temporada de calefacción. El técnico lo hace junto con los filtros.' }, intervalMonths: 12, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], countries: ['EE'] },
+  { id: 'sealant-check', name: { et: 'Silikoonvuukide kontroll', en: 'Silicone seal check', ru: 'Проверка силиконовых швов', es: 'Revisión de las juntas de silicona' }, hint: { et: 'Vannituba ja köök: pragunenud vuuk laseb vett läbi. Garantiiajal parandab ehitaja, hiljem tehnik.', en: 'Bathroom and kitchen: a cracked seal lets water through. The builder fixes it under warranty, the technician after that.', ru: 'Ванная и кухня: треснувший шов пропускает воду. По гарантии чинит застройщик, после гарантии техник.', es: 'Baño y cocina: una junta agrietada deja pasar el agua. Durante la garantía la repara la constructora; después, un técnico.' }, intervalMonths: 12, serviceId: 'warranty-claim', homeTypes: ['apartment', 'house', 'summer'], countries: ['EE'] },
+  { id: 'washer-service', name: { et: 'Pesumasina hooldus', en: 'Washing machine service', ru: 'Обслуживание стиральной машины', es: 'Mantenimiento de la lavadora' }, hint: { et: 'Puhasta filter ja tihend, käivita tühi 90° programm.', en: 'Clean the filter and seal, run an empty 90° cycle.', ru: 'Очистите фильтр и уплотнитель, запустите пустую программу 90°.', es: 'Limpia el filtro y la goma de la puerta, y pon un programa en vacío a 90°.' }, intervalMonths: 3, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
+  { id: 'dishwasher-filter', name: { et: 'Nõudepesumasina filter', en: 'Dishwasher filter', ru: 'Фильтр посудомоечной машины', es: 'Filtro del lavavajillas' }, hint: { et: 'Loputa filter ja pihustid, kontrolli soola ja loputusvahendit.', en: 'Rinse the filter and spray arms, check the salt and rinse aid.', ru: 'Промойте фильтр и разбрызгиватели, проверьте соль и ополаскиватель.', es: 'Enjuaga el filtro y los brazos aspersores, y revisa la sal y el abrillantador.' }, intervalMonths: 1, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
+  { id: 'hood-filter', name: { et: 'Pliidikubu filter', en: 'Range hood filter', ru: 'Фильтр вытяжки', es: 'Filtro de la campana' }, hint: { et: 'Pese metallfilter nõudepesumasinas, vaheta süsinikfilter.', en: 'Wash the metal filter in the dishwasher, replace the carbon filter.', ru: 'Промойте металлический фильтр в посудомоечной машине, замените угольный фильтр.', es: 'Lava el filtro metálico en el lavavajillas y cambia el filtro de carbón.' }, intervalMonths: 3, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
+  { id: 'mattress', name: { et: 'Madratsi pööramine', en: 'Mattress turning', ru: 'Переворот матраса', es: 'Dar la vuelta al colchón' }, hint: { et: 'Pööra madrats koos voodipesu vahetusega.', en: 'Turn the mattress when you change the linen.', ru: 'Переверните матрас при смене белья.', es: 'Dale la vuelta al colchón cuando cambies las sábanas.' }, intervalMonths: 6, serviceId: 'linens', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
+  { id: 'smoke-detector', name: { et: 'Suitsuanduri kontroll', en: 'Smoke detector check', ru: 'Проверка дымового датчика', es: 'Revisión del detector de humo' }, hint: { et: 'Vajuta testnuppu ja vaheta patarei. Anduri enda vaheta iga 10 aasta järel.', en: 'Press the test button and replace the battery. Replace the detector itself every 10 years.', ru: 'Нажмите кнопку теста и замените батарейку. Сам датчик меняйте каждые 10 лет.', es: 'Pulsa el botón de prueba y cambia la pila. El detector, cámbialo cada 10 años.' }, intervalMonths: 12, serviceId: 'small-repairs', homeTypes: ['apartment', 'house', 'summer'] },
+  { id: 'heat-pump', name: { et: 'Soojuspumba filtrid', en: 'Heat pump filters', ru: 'Фильтры теплового насоса', es: 'Filtros de la bomba de calor' }, hint: { et: 'Pese siseosa filtrid, puhasta välisosa lehtedest.', en: 'Wash the indoor unit filters, clear the outdoor unit of leaves.', ru: 'Промойте фильтры внутреннего блока, очистите наружный блок от листьев.', es: 'Lava los filtros de la unidad interior y quita las hojas de la unidad exterior.' }, intervalMonths: 3, serviceId: 'small-repairs', homeTypes: ['house', 'summer'], countries: ['EE'] },
+  { id: 'boiler', name: { et: 'Boileri ja veesüsteemi kontroll', en: 'Water heater and plumbing check', ru: 'Проверка бойлера и водопровода', es: 'Revisión del calentador de agua y las tuberías' }, hint: { et: 'Kontrolli kaitseklappi, anoodi, lekkeid ja segisteid.', en: 'Check the safety valve, anode, leaks and taps.', ru: 'Проверьте предохранительный клапан, анод, протечки и смесители.', es: 'Revisa la válvula de seguridad, el ánodo, las fugas y los grifos.' }, intervalMonths: 24, serviceId: 'small-repairs', homeTypes: ['house', 'summer'] },
+  { id: 'deep-clean', name: { et: 'Süvapuhastus', en: 'Deep clean', ru: 'Генеральная уборка', es: 'Limpieza a fondo' }, hint: { et: 'Mööbli alt, vaibad, radiaatorid, lambid. Kõik, mida tavakoristus ei kata.', en: 'Under furniture, rugs, radiators, lamps. Everything a regular clean does not cover.', ru: 'Под мебелью, ковры, радиаторы, лампы. Всё, что не входит в обычную уборку.', es: 'Debajo de los muebles, alfombras, radiadores, lámparas. Todo lo que no cubre la limpieza habitual.' }, intervalMonths: 6, serviceId: 'deep-clean', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
+  { id: 'windows', name: { et: 'Aknad ja rõdu', en: 'Windows and balcony', ru: 'Окна и балкон', es: 'Ventanas y balcón' }, hint: { et: 'Kevadel ja sügisel: aknad seest, rõdu põrand ja klaasid, rõdu äravool puhtaks.', en: 'In spring and autumn: windows from inside, balcony floor and glass, balcony drain cleared.', ru: 'Весной и осенью: окна изнутри, пол и стёкла балкона, чистый слив балкона.', es: 'En primavera y otoño: ventanas por dentro, suelo y cristales del balcón, y su desagüe limpio.' }, intervalMonths: 6, serviceId: 'windows', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
+  { id: 'gutters', name: { et: 'Vihmaveerennid', en: 'Gutters', ru: 'Водостоки', es: 'Canalones' }, hint: { et: 'Võta lehed välja enne külmi ja kontrolli äravoolu.', en: 'Take the leaves out before the frost and check the downpipes.', ru: 'Уберите листья до морозов и проверьте водосточные трубы.', es: 'Saca las hojas antes de las heladas y revisa el desagüe.' }, intervalMonths: 12, serviceId: 'seasonal-garden', homeTypes: ['house', 'summer'], countries: ['EE'] },
+  { id: 'chimney', name: { et: 'Korstnapühkija', en: 'Chimney sweep', ru: 'Трубочист', es: 'Deshollinador' }, hint: { et: 'Kord aastas, kui on ahi, kamin või katel.', en: 'Once a year if you have a stove, fireplace or boiler.', ru: 'Раз в год, если есть печь, камин или котёл.', es: 'Una vez al año si tienes estufa, chimenea o caldera.' }, intervalMonths: 12, serviceId: 'other', homeTypes: ['house', 'summer'], countries: ['EE'] },
 ];
 const MAINTENANCE_BY_ID = Object.fromEntries(MAINTENANCE_CATALOGUE.map((m) => [m.id, m]));
 
@@ -1521,9 +1521,9 @@ function maintenanceNextDue(items) {
  * Paid plans are Stripe subscriptions created on demand by lookup key, so no dashboard setup is needed.
  */
 const PROVIDER_PLANS = {
-  free: { id: 'free', name: 'Tasuta', names: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно' }, price: 0, homes: 5, lookupKey: null, blurb: { et: 'Kuni 5 kodu. Kõik võimalused, ajapiiranguta.', en: 'Up to 5 homes. Every feature, no time limit.', ru: 'До 5 домов. Все возможности, без ограничения по времени.' } },
+  free: { id: 'free', name: 'Tasuta', names: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно', es: 'Gratis' }, price: 0, homes: 5, lookupKey: null, blurb: { et: 'Kuni 5 kodu. Kõik võimalused, ajapiiranguta.', en: 'Up to 5 homes. Every feature, no time limit.', ru: 'До 5 домов. Все возможности, без ограничения по времени.', es: 'Hasta 5 casas. Todas las funciones, sin límite de tiempo.' } },
   // A new lookup key (Marko 9.12.2026): Stripe still holds the old 19 € price under the old key, and checkout would find it
-  pro: { id: 'pro', name: 'Pro', names: { et: 'Pro', en: 'Pro', ru: 'Pro' }, price: 9, homes: null, lookupKey: 'sukoda_provider_pro9_monthly', blurb: { et: 'Piiramatult kodusid. Lõpeta igal ajal.', en: 'Unlimited homes. Cancel any time.', ru: 'Без ограничения числа домов. Отмена в любое время.' } },
+  pro: { id: 'pro', name: 'Pro', names: { et: 'Pro', en: 'Pro', ru: 'Pro', es: 'Pro' }, price: 9, homes: null, lookupKey: 'sukoda_provider_pro9_monthly', blurb: { et: 'Piiramatult kodusid. Lõpeta igal ajal.', en: 'Unlimited homes. Cancel any time.', ru: 'Без ограничения числа домов. Отмена в любое время.', es: 'Casas ilimitadas. Cancela cuando quieras.' } },
 };
 const PLAN_ACTIVE_STATUSES = ['active', 'trialing', 'past_due'];
 
@@ -1637,6 +1637,7 @@ function planCapMessage(planName, limit, inStore) {
     // en and ru leave the plan name out, as written when the names were Estonian only; PROVIDER_PLANS has them in every language now
     en: `Your plan includes up to ${limit} homes.`,
     ru: `В вашем тарифе до ${limit} домов.`,
+    es: `Tu plan incluye hasta ${limit} casas.`,
   };
   if (inStore) return { error: base, upgrade: false };
   return {
@@ -1644,6 +1645,7 @@ function planCapMessage(planName, limit, inStore) {
       et: `${base.et} Vali Pro, et lisada rohkem.`,
       en: `${base.en} Choose Pro to add more.`,
       ru: `${base.ru} Чтобы добавить ещё, выберите тариф Pro.`,
+      es: `${base.es} Elige Pro para añadir más.`,
     },
     upgrade: true,
   };
@@ -1856,6 +1858,8 @@ function invoiceSummary(rows, options) {
       id: row.id || null,
       at: row.scheduledAt,
       name: row.serviceName || '',
+      // The same name in every language when it is a catalogue service (haldus.js namesOf), else null
+      names: row.serviceNames || null,
       serviceId: row.serviceId || null,
       kind: row.kind || 'regular',
       cents: cents || null,
@@ -2040,7 +2044,7 @@ function availabilityUpdate(stored, body) {
 }
 
 /** The resident's label for a service in the price: the same words for the home's terms and the cleaner's own tick */
-const INCLUDED_LABEL = { et: 'Hinnas sees', en: 'Included', ru: 'Включено в цену' };
+const INCLUDED_LABEL = { et: 'Hinnas sees', en: 'Included', ru: 'Включено в цену', es: 'Incluido en el precio' };
 
 /** The cleaner's own "Hinnas sees" for this service in this home, in the resident's language, or null where it does not count */
 function cleanerIncludedLabel(order, availability, serviceId, lang) {

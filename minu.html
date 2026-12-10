@@ -19,9 +19,9 @@
       var bucket = window.SUKODA_MINU = window.SUKODA_MINU || {};
       var dict = bucket.dict = bucket.dict || {};
       var tabs = {
-        tabKodu: { et: 'Kodu', en: 'Home', ru: 'Дом' },
-        tabServices: { et: 'Teenused', en: 'Services', ru: 'Услуги' },
-        tabMine: { et: 'Minu', en: 'Profile', ru: 'Профиль' }
+        tabKodu: { et: 'Kodu', en: 'Home', ru: 'Дом', es: 'Casa' },
+        tabServices: { et: 'Teenused', en: 'Services', ru: 'Услуги', es: 'Servicios' },
+        tabMine: { et: 'Minu', en: 'Profile', ru: 'Профиль', es: 'Cuenta' }
       };
       Object.keys(tabs).forEach(function (key) { if (!dict[key]) dict[key] = tabs[key]; });
       if (!('serviceWorker' in navigator)) return;
