@@ -315,12 +315,18 @@ test('a server text written in place has a row for every language, so a merge th
 });
 
 test('every language of the list opens Stripe Checkout in itself', () => {
-  // haldus.js passes core.langOf(lang) as the Checkout locale; a code Stripe does not know would stop every payment in it
-  const types = read('functions/node_modules/stripe/types/Checkout/SessionsResource.d.ts');
+  // haldus.js passes core.langOf(lang) as the Checkout locale; a code Stripe does not know would stop every payment in it.
+  // The list is Stripe's Checkout Locale type (stripe-node 14); CI installs only the root packages, so it is written here
+  // and checked against the installed types wherever functions/node_modules exists.
+  const STRIPE = ['auto', 'bg', 'cs', 'da', 'de', 'el', 'en', 'en-GB', 'es', 'et', 'fi', 'fil', 'fr', 'fr-CA', 'hr', 'hu', 'id', 'it', 'ja',
+    'ko', 'lt', 'lv', 'ms', 'mt', 'nb', 'nl', 'pl', 'pt', 'pt-BR', 'ro', 'ru', 'sk', 'sl', 'sv', 'th', 'tr', 'vi', 'zh', 'zh-HK', 'zh-TW'];
+  assert.deepEqual(keeled.CODES.filter((c) => !STRIPE.includes(c)), []);
+  const file = path.join(root, 'functions/node_modules/stripe/types/Checkout/SessionsResource.d.ts');
+  if (!fs.existsSync(file)) return;
+  const types = fs.readFileSync(file, 'utf8');
   const block = types.slice(types.indexOf('type Locale ='), types.indexOf(';', types.indexOf('type Locale =')));
-  const stripe = [...block.matchAll(/'([a-zA-Z-]+)'/g)].map((m) => m[1]);
-  assert.ok(stripe.length > 20, 'Checkout locales not found in the Stripe types');
-  assert.deepEqual(keeled.CODES.filter((c) => !stripe.includes(c)), []);
+  const installed = [...block.matchAll(/'([a-zA-Z-]+)'/g)].map((m) => m[1]);
+  assert.deepEqual(STRIPE.filter((c) => !installed.includes(c)), [], 'a locale this list names is gone from the installed Stripe');
 });
 
 test('ui-lint asks a catalogue entry for every language of the list after en', () => {
