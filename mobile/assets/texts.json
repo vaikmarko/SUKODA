@@ -1811,6 +1811,102 @@
     "ru": "Добавляю…",
     "es": "Añadiendo…"
   },
+  "desk.scheduleActive": {
+    "et": "Graafik on sees",
+    "en": "The schedule is on",
+    "ru": "График включён",
+    "es": "Horario fijo activado"
+  },
+  "desk.schedMonthSame": {
+    "et": "Kord kuus (sama nädalapäev)",
+    "en": "Once a month (same weekday)",
+    "ru": "Раз в месяц (тот же день недели)",
+    "es": "Una vez al mes (mismo día de la semana)"
+  },
+  "desk.scheduleFrom": {
+    "et": "Esimene visiit",
+    "en": "First visit",
+    "ru": "Первый визит",
+    "es": "Primera visita"
+  },
+  "desk.cleanPriceOpt": {
+    "et": "Koristuse hind (valikuline)",
+    "en": "Cleaning price (optional)",
+    "ru": "Цена уборки (по желанию)",
+    "es": "Precio de la limpieza (opcional)"
+  },
+  "desk.schedPreviewWeek": {
+    "et": "Igal {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.",
+    "en": "Every {dow} at {time}, from {from}. Times are created 45 days ahead.",
+    "ru": "Каждую неделю ({dow}) в {time}, начиная с {from}. Визиты создаются на 45 дней вперёд.",
+    "es": "Cada {dow} a las {time}, a partir del {from}. Las visitas se crean con 45 días de antelación."
+  },
+  "desk.schedPreviewTwo": {
+    "et": "Igal teisel {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.",
+    "en": "Every other {dow} at {time}, from {from}. Times are created 45 days ahead.",
+    "ru": "Раз в две недели ({dow}) в {time}, начиная с {from}. Визиты создаются на 45 дней вперёд.",
+    "es": "Cada dos semanas, el {dow} a las {time}, a partir del {from}. Las visitas se crean con 45 días de antelación."
+  },
+  "desk.schedPreviewMonth": {
+    "et": "Iga kuu {nth}. {dow} kell {time}. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.",
+    "en": "Every month on the {nth} {dow} at {time}. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+    "ru": "Каждый месяц, {nth} {dow} в {time}. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.",
+    "es": "Cada mes, el {nth}.º {dow} a las {time}. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso."
+  },
+  "desk.scheduleSavedN": {
+    "et": "Graafik on salvestatud: {created} uut aega{removed}. Klient sai teate.",
+    "en": "The schedule is saved: {created} new times{removed}. The client was notified.",
+    "ru": "График сохранён: новых визитов {created}{removed}. Клиент получил уведомление.",
+    "es": "Horario guardado. Visitas nuevas: {created}{removed}. El cliente ha recibido el aviso."
+  },
+  "desk.scheduleSavedQuiet": {
+    "et": "Graafik on salvestatud: {created} uut aega{removed}.",
+    "en": "The schedule is saved: {created} new times{removed}.",
+    "ru": "График сохранён: новых визитов {created}{removed}.",
+    "es": "Horario guardado. Visitas nuevas: {created}{removed}."
+  },
+  "desk.scheduleRemovedN": {
+    "et": ", {n} eemaldatud",
+    "en": ", {n} removed",
+    "ru": ", удалено {n}",
+    "es": "; eliminadas: {n}"
+  },
+  "desk.contactsLead": {
+    "et": "Lisa pereliikmed, kes peavad visiitidest teada saama.",
+    "en": "Add family members who need to know about the visits.",
+    "ru": "Добавьте членов семьи, которым нужно знать о визитах.",
+    "es": "Añade a los miembros de la familia que deben estar al tanto de las visitas."
+  },
+  "desk.clientWord": {
+    "et": "klient",
+    "en": "client",
+    "ru": "клиент",
+    "es": "cliente"
+  },
+  "desk.notifyWord": {
+    "et": "Teavita",
+    "en": "Notify",
+    "ru": "Уведомлять",
+    "es": "Avisar"
+  },
+  "desk.addRow": {
+    "et": "Lisa",
+    "en": "Add",
+    "ru": "Добавить",
+    "es": "Añadir"
+  },
+  "desk.saved": {
+    "et": "Salvestatud",
+    "en": "Saved",
+    "ru": "Сохранено",
+    "es": "Guardado"
+  },
+  "desk.notesPh": {
+    "et": "Klient märkmeid ei näe",
+    "en": "The client does not see these notes",
+    "ru": "Клиент эти заметки не видит",
+    "es": "El cliente no ve estas notas"
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",

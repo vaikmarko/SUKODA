@@ -506,6 +506,79 @@ async function addView(desk, kase, setNow) {
   return JSON.parse(JSON.stringify(want));
 }
 
+const PART_METHODS = ['openCustomerDetail', 'openDetailView', 'closeDetailView', 'leaveDetailView', 'schedulePreview', 'ruWeekdayOrdinal',
+  'saveSchedule', 'saveContacts', 'saveNotes', 'okJson', 'caughtText', 'rowKey'];
+
+const PART_EXPR = {
+  price: pageExpr(/<div class="sm:col-span-2" x-show="([^"]*)"><label class="eyebrow" for="sched-price"/, 'the schedule\'s price field'),
+  addRow: pageExpr(/<button type="button" @click="(detail\.contactsForm\.push\([^"]*\))" class="p-link mt-2"/, 'Lisa rida'),
+  removeRow: pageExpr(/<button type="button" @click="(detail\.contactsForm\.splice\([^"]*\))" class="p-link"/, 'a contact\'s Eemalda'),
+};
+
+/** The Kodud desk with the home's forms open on one home. Its api answers a save from the step's answers, in order. */
+function partDesk(me, lang) {
+  const d = homeDesk(me, lang);
+  // openCustomerDetail keeps the element that opened the card, for the focus when it closes
+  globalThis.document = { activeElement: null };
+  for (const name of PART_METHODS) {
+    const m = deskMethod(name);
+    if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
+  }
+  Object.assign(d, {
+    calls: [], answers: [], focusShown() {}, logout() { this.calls.push({ logout: true }); },
+    async loadData() { this.calls.push({ reload: true }); },
+    async api(url, opts) {
+      this.calls.push({ url, body: JSON.parse(opts.body) });
+      const a = this.answers.shift();
+      assert.ok(a, `an answer for ${url}`);
+      return { status: a.status, ok: a.status >= 200 && a.status < 300, json: async () => a.data };
+    },
+  });
+  return d;
+}
+
+/** A home's schedule, contacts or notes form at a moment in a language: what it opens with, then every step's answer */
+async function partView(desk, kase, setNow) {
+  setNow(at(kase.now));
+  // A save changes the home it was made on: every case starts from the desk as given
+  const d = partDesk(JSON.parse(JSON.stringify(desk.me)), kase.lang);
+  d.openCustomerDetail(d.customers.find((c) => c.id === kase.home));
+  d.openDetailView(kase.view);
+  const rows = () => d.detail.contactsForm.map(({ _k, ...r }) => r);
+  const card = () => ({ schedule: d.scheduleLabel(d.detail.customer.schedule), contacts: d.contactsLine(d.detail.customer), notes: d.detail.customer.providerNotes || '' });
+  const want = { view: d.detail.view, steps: [] };
+  if (kase.view === 'schedule') Object.assign(want, { form: { ...d.detail.scheduleForm }, price: Boolean(run(d, PART_EXPR.price)), preview: d.schedulePreview(d.detail.scheduleForm) });
+  if (kase.view === 'contacts') want.rows = rows();
+  if (kase.view === 'notes') want.notes = d.detail.notes;
+  for (const step of kase.steps) {
+    if (step.set) {
+      Object.assign(d.detail.scheduleForm, step.set);
+      want.steps.push({ preview: d.schedulePreview(d.detail.scheduleForm), price: Boolean(run(d, PART_EXPR.price)) });
+    } else if (step.edit) {
+      const { i, ...fields } = step.edit;
+      Object.assign(d.detail.contactsForm[i], fields);
+      want.steps.push({ rows: rows() });
+    } else if (step.add) {
+      run(d, PART_EXPR.addRow);
+      want.steps.push({ rows: rows() });
+    } else if (step.remove != null) {
+      run(d, PART_EXPR.removeRow, { i: step.remove });
+      want.steps.push({ rows: rows() });
+    } else if (step.notes != null) {
+      d.detail.notes = step.notes;
+      want.steps.push({ notes: d.detail.notes });
+    } else {
+      d.calls = []; d.toasts = []; d.answers = JSON.parse(JSON.stringify(step.save));
+      await d[{ schedule: 'saveSchedule', contacts: 'saveContacts', notes: 'saveNotes' }[kase.view]]();
+      want.steps.push({
+        calls: d.calls.filter((c) => c.url).map((c) => ({ url: c.url, body: c.body })), reload: d.calls.some((c) => c.reload),
+        toasts: d.toasts, error: d.detail.error, view: d.detail.view, card: card(),
+      });
+    }
+  }
+  return JSON.parse(JSON.stringify(want));
+}
+
 // ---- The tests ----
 
 const FIXTURE = JSON.parse(read('functions/test/fixtures/desk-today.json'));
@@ -514,6 +587,7 @@ const WISHES = JSON.parse(read('functions/test/fixtures/desk-requests.json'));
 const CALENDAR = JSON.parse(read('functions/test/fixtures/desk-calendar.json'));
 const HOMES = JSON.parse(read('functions/test/fixtures/desk-homes.json'));
 const ADDS = JSON.parse(read('functions/test/fixtures/desk-addclient.json'));
+const PARTS = JSON.parse(read('functions/test/fixtures/desk-homeparts.json'));
 
 test('the app\'s copies of the desk\'s Tööd logic answer as haldus.html does', async (t) => {
   await loadPage();
@@ -617,5 +691,25 @@ test('the app\'s copy of the desk\'s Lisa klient answers as haldus.html does', a
   for (const { code } of LANGUAGES) assert.ok(cases.some((c) => c.lang === code), `a case in ${code}`);
   for (const desk of ADDS.desks) {
     for (const kase of desk.cases) assert.deepEqual(await addView(desk, kase, setNow), kase.want, `${desk.name}, ${kase.name}`);
+  }
+});
+
+test('the app\'s copies of the home\'s form logic answer as haldus.html does', async (t) => {
+  await loadPage();
+  Object.assign(globalThis, { MONTHS: PAGE.MONTHS, WEEKDAYS: PAGE.WEEKDAYS });
+  t.mock.timers.enable({ apis: ['Date'], now: 0 });
+  const setNow = (ms) => t.mock.timers.setTime(ms);
+  // Every list has a floor: an emptied list would pass on both sides
+  const cases = PARTS.desks.flatMap((d) => d.cases);
+  assert.ok(PARTS.desks.length >= 2 && cases.length >= 14);
+  assert.ok(cases.flatMap((c) => c.want.steps).filter((s) => s.preview).length >= 29);
+  assert.ok(cases.flatMap((c) => c.want.steps).filter((s) => s.calls).length >= 14);
+  for (const { code } of LANGUAGES) assert.ok(cases.some((c) => c.lang === code), `a case in ${code}`);
+  // and every view a save that posts
+  for (const view of ['schedule', 'contacts', 'notes']) {
+    assert.ok(cases.some((c) => c.view === view && c.want.steps.some((s) => s.calls && s.calls.length)), `a save on ${view}`);
+  }
+  for (const desk of PARTS.desks) {
+    for (const kase of desk.cases) assert.deepEqual(await partView(desk, kase, setNow), kase.want, `${desk.name}, ${kase.name}`);
   }
 });

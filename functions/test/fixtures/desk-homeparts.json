@@ -1,0 +1,1009 @@
+{
+  "about": "Desks as GET /api/haldus/me gives them and haldus.html's forms behind a home's card (Korduv graafik, Kes saab teated, Märkmed) on one home at a moment in a language: what the form opens with (the schedule form, whether the price field shows, the preview; the contact rows; the notes), then each step: the preview and the price field after a field changes, the rows after an edit, Lisa rida or Eemalda, and for a save the requests the page sends with the answers given, whether it reloads, its toasts, the error line, whether the form is still open, and what the card says after it. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/home_parts_test.dart runs mobile/lib/desk/home_parts.dart and DeskState's saves; when the web changes, write its new answer here and change the app until its test is green. A lost answer is the app's own path and is in mobile/test/home_parts_state_test.dart. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 4d.",
+  "desks": [
+    {
+      "name": "tallinn",
+      "me": {
+        "provider": {"id":"p1","name":"Mari Maasikas","email":"mari@example.test","timeZone":"Europe/Tallinn","country":"EE","services":["cleaning"]},
+        "customers": [
+          {
+            "id": "h1",
+            "name": "Kati Kask",
+            "email": "kati@example.test",
+            "address": "Pärnu mnt 10-5, Tallinn",
+            "status": "paid",
+            "source": "manual",
+            "role": "cleaning",
+            "ownHome": true,
+            "canEditHome": true,
+            "size": "medium",
+            "contacts": [
+              {"id":"c1","name":"Peeter Allik","email":"peeter@example.test","phone":"+372 5555 0000","notify":true,"role":"household"},
+              {"id":"c2","name":"mari@example.test","email":"mari@example.test","phone":"","notify":false,"role":"tenant"}
+            ],
+            "providerNotes": "Võti postkastis",
+            "maintenance": [],
+            "awayPeriods": [],
+            "schedule": {
+              "active": true,
+              "frequency": "weekly",
+              "anchorDate": "2026-12-04",
+              "weekday": 5,
+              "time": "09:30",
+              "durationMin": 240,
+              "note": "",
+              "price": "55 €",
+              "providerId": "p1",
+              "updatedAt": "2026-11-20T10:00:00.000Z"
+            }
+          },
+          {
+            "id": "h2",
+            "name": "Jaan Tamm",
+            "email": "kati@example.test",
+            "address": "Pärnu mnt 10-5, Tallinn",
+            "status": "paid",
+            "source": "stripe",
+            "role": "cleaning",
+            "ownHome": false,
+            "canEditHome": true,
+            "size": "medium",
+            "contacts": [],
+            "providerNotes": "",
+            "maintenance": [],
+            "awayPeriods": [],
+            "schedule": null
+          },
+          {
+            "id": "h3",
+            "name": "Liis Lepp",
+            "email": "kati@example.test",
+            "address": "Pärnu mnt 10-5, Tallinn",
+            "status": "paid",
+            "source": "manual",
+            "role": "cleaning",
+            "ownHome": true,
+            "canEditHome": true,
+            "size": "medium",
+            "contacts": [],
+            "providerNotes": "",
+            "maintenance": [],
+            "awayPeriods": [],
+            "schedule": {
+              "active": false,
+              "frequency": "monthly",
+              "anchorDate": "2026-12-04",
+              "weekday": 5,
+              "time": "09:30",
+              "durationMin": 240,
+              "note": "",
+              "price": "55 €",
+              "providerId": "p1",
+              "updatedAt": "2026-11-20T10:00:00.000Z"
+            }
+          }
+        ],
+        "bookings": [],
+        "requests": [],
+        "catalogue": []
+      },
+      "cases": [
+        {
+          "name": "a weekly schedule opens as saved; the preview follows every change; a save counts new and removed times",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h1",
+          "view": "schedule",
+          "steps": [
+            {"set":{"frequency":"biweekly"}},
+            {"set":{"anchorDate":"2026-12-13"}},
+            {"set":{"anchorDate":"2026-12-18","frequency":"weekly"}},
+            {"set":{"anchorDate":"2026-12-07"}},
+            {"set":{"anchorDate":"2026-12-09"}},
+            {"set":{"anchorDate":"2026-12-12"}},
+            {"set":{"frequency":"monthly","anchorDate":"2026-12-29"}},
+            {"set":{"time":"14:00","durationMin":120,"price":""}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "schedule": {
+                      "active": true,
+                      "frequency": "monthly",
+                      "anchorDate": "2026-12-29",
+                      "weekday": 2,
+                      "time": "14:00",
+                      "durationMin": 120,
+                      "note": "",
+                      "providerId": "p1",
+                      "updatedAt": "2026-12-10T08:00:01.000Z"
+                    },
+                    "created": [
+                      {"id":"v1","orderId":"h1","scheduledAt":"2026-12-29T12:00:00.000Z","status":"scheduled","source":"schedule"},
+                      {"id":"v2","orderId":"h1","scheduledAt":"2027-01-26T12:00:00.000Z","status":"scheduled","source":"schedule"}
+                    ],
+                    "removed": 3,
+                    "notified": true,
+                    "skippedHolidays": []
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {"preview":"Igal teisel reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {"preview":"Igal teisel pühapäeval kell 09:30, esimene visiit 13. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {"preview":"Igal reedel kell 09:30, esimene visiit 18. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {"preview":"Igal esmaspäeval kell 09:30, esimene visiit 7. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {"preview":"Igal kolmapäeval kell 09:30, esimene visiit 9. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {"preview":"Igal laupäeval kell 09:30, esimene visiit 12. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {"preview":"Iga kuu 5. teisipäev kell 09:30. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.","price":true},
+              {"preview":"Iga kuu 5. teisipäev kell 14:00. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.","price":true},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/schedule",
+                    "body": {
+                      "orderId": "h1",
+                      "schedule": {"active":true,"frequency":"monthly","anchorDate":"2026-12-29","time":"14:00","durationMin":120,"price":""},
+                      "notify": true
+                    }
+                  }
+                ],
+                "reload": true,
+                "toasts": ["Graafik on salvestatud: 2 uut aega, 3 eemaldatud. Klient sai teate."],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"Kord kuus, teisipäev kell 14:00 · 120 min","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
+              }
+            ],
+            "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
+            "price": true,
+            "preview": "Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."
+          }
+        },
+        {
+          "name": "a save with no visit left ahead says no mail went out",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h1",
+          "view": "schedule",
+          "steps": [
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "schedule": {
+                      "active": true,
+                      "frequency": "weekly",
+                      "anchorDate": "2026-12-04",
+                      "weekday": 5,
+                      "time": "09:30",
+                      "durationMin": 240,
+                      "note": "",
+                      "price": "55 €",
+                      "providerId": "p1",
+                      "updatedAt": "2026-11-20T10:00:00.000Z"
+                    },
+                    "created": [],
+                    "removed": 0,
+                    "notified": false,
+                    "skippedHolidays": []
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/schedule",
+                    "body": {
+                      "orderId": "h1",
+                      "schedule": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
+                      "notify": true
+                    }
+                  }
+                ],
+                "reload": true,
+                "toasts": ["Graafik on salvestatud: 0 uut aega."],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"Iga nädal, reede kell 09:30 · 240 min · 55 €","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
+              }
+            ],
+            "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
+            "price": true,
+            "preview": "Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."
+          }
+        },
+        {
+          "name": "switched off, the schedule is posted off and the visits removed are counted",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h1",
+          "view": "schedule",
+          "steps": [
+            {"set":{"active":false}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "schedule": {
+                      "active": false,
+                      "frequency": "weekly",
+                      "anchorDate": "2026-12-04",
+                      "weekday": 5,
+                      "time": "09:30",
+                      "durationMin": 240,
+                      "note": "",
+                      "price": "55 €",
+                      "providerId": "p1",
+                      "updatedAt": "2026-11-20T10:00:00.000Z"
+                    },
+                    "created": [],
+                    "removed": 4,
+                    "notified": false,
+                    "skippedHolidays": []
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {"preview":"Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/schedule",
+                    "body": {
+                      "orderId": "h1",
+                      "schedule": {"active":false,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
+                      "notify": true
+                    }
+                  }
+                ],
+                "reload": true,
+                "toasts": ["Graafik on salvestatud: 0 uut aega, 4 eemaldatud."],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"Graafikut pole. Lisa visiidid ükshaaval.","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
+              }
+            ],
+            "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
+            "price": true,
+            "preview": "Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."
+          }
+        },
+        {
+          "name": "off stays off: nothing is posted and the card is back",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h3",
+          "view": "schedule",
+          "steps": [{"save":[]}],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {
+                "calls": [],
+                "reload": false,
+                "toasts": [],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"Graafikut pole. Lisa visiidid ükshaaval.","contacts":"kati@example.test","notes":""}
+              }
+            ],
+            "form": {"active":false,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
+            "price": true,
+            "preview": "Igal teisel neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette."
+          }
+        },
+        {
+          "name": "no schedule: every two weeks from a week ahead at 10:00, no price field on a SUKODA home",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h2",
+          "view": "schedule",
+          "steps": [{"set":{"active":true}},{"save":[{"status":400,"data":{"error":{"et":"Kellaaeg peab olema kujul HH:MM.","en":"The time must be HH:MM."}}}]}],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {"preview":"Igal teisel neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette.","price":false},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/schedule",
+                    "body": {
+                      "orderId": "h2",
+                      "schedule": {"active":true,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
+                      "notify": true
+                    }
+                  }
+                ],
+                "reload": false,
+                "toasts": [],
+                "error": "Kellaaeg peab olema kujul HH:MM.",
+                "view": "schedule",
+                "card": {"schedule":"Graafikut pole. Lisa visiidid ükshaaval.","contacts":"kati@example.test","notes":""}
+              }
+            ],
+            "form": {"active":false,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
+            "price": false,
+            "preview": "Igal teisel neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette."
+          }
+        },
+        {
+          "name": "a 429 says the desk's own sentence",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h1",
+          "view": "schedule",
+          "steps": [{"save":[{"status":429,"data":{"error":"Too many requests"}}]}],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/schedule",
+                    "body": {
+                      "orderId": "h1",
+                      "schedule": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
+                      "notify": true
+                    }
+                  }
+                ],
+                "reload": false,
+                "toasts": [],
+                "error": "Liiga palju katseid. Proovi mõne minuti pärast uuesti.",
+                "view": "schedule",
+                "card": {"schedule":"Iga nädal, reede kell 09:30 · 240 min · 55 €","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
+              }
+            ],
+            "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
+            "price": true,
+            "preview": "Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."
+          }
+        },
+        {
+          "name": "English ordinals for every week of a month",
+          "lang": "en",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h2",
+          "view": "schedule",
+          "steps": [
+            {"set":{"active":true}},
+            {"set":{"frequency":"monthly","anchorDate":"2027-01-01"}},
+            {"set":{"anchorDate":"2026-12-08"}},
+            {"set":{"anchorDate":"2026-12-15"}},
+            {"set":{"anchorDate":"2026-12-22"}},
+            {"set":{"anchorDate":"2026-12-29"}},
+            {"set":{"frequency":"weekly"}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "schedule": {
+                      "active": true,
+                      "frequency": "weekly",
+                      "anchorDate": "2026-12-29",
+                      "weekday": 5,
+                      "time": "09:30",
+                      "durationMin": 240,
+                      "note": "",
+                      "price": "55 €",
+                      "providerId": "p1",
+                      "updatedAt": "2026-11-20T10:00:00.000Z"
+                    },
+                    "created": [{"id":"v3","orderId":"h1","scheduledAt":"2026-12-29T08:00:00.000Z","status":"scheduled","source":"schedule"}],
+                    "removed": 1,
+                    "notified": true,
+                    "skippedHolidays": []
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {"preview":"Every other Thursday at 10:00, from 17 December. Times are created 45 days ahead.","price":false},
+              {
+                "preview": "Every month on the 1st Friday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "price": false
+              },
+              {
+                "preview": "Every month on the 2nd Tuesday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "price": false
+              },
+              {
+                "preview": "Every month on the 3rd Tuesday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "price": false
+              },
+              {
+                "preview": "Every month on the 4th Tuesday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "price": false
+              },
+              {
+                "preview": "Every month on the 5th Tuesday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "price": false
+              },
+              {"preview":"Every Tuesday at 10:00, from 29 December. Times are created 45 days ahead.","price":false},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/schedule",
+                    "body": {
+                      "orderId": "h2",
+                      "schedule": {"active":true,"frequency":"weekly","anchorDate":"2026-12-29","time":"10:00","durationMin":180,"price":""},
+                      "notify": true
+                    }
+                  }
+                ],
+                "reload": true,
+                "toasts": ["The schedule is saved: 1 new times, 1 removed. The client was notified."],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"Every week, Tuesday at 09:30 · 240 min · 55 €","contacts":"kati@example.test","notes":""}
+              }
+            ],
+            "form": {"active":false,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
+            "price": false,
+            "preview": "Every other Thursday at 10:00, from 17 December. Times are created 45 days ahead."
+          }
+        },
+        {
+          "name": "Russian ordinals agree with every weekday",
+          "lang": "ru",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h1",
+          "view": "schedule",
+          "steps": [
+            {"set":{"frequency":"monthly","anchorDate":"2026-12-06"}},
+            {"set":{"anchorDate":"2026-12-07"}},
+            {"set":{"anchorDate":"2026-12-08"}},
+            {"set":{"anchorDate":"2026-12-09"}},
+            {"set":{"anchorDate":"2026-12-10"}},
+            {"set":{"anchorDate":"2026-12-11"}},
+            {"set":{"anchorDate":"2026-12-12"}},
+            {"set":{"frequency":"biweekly"}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "schedule": {
+                      "active": true,
+                      "frequency": "weekly",
+                      "anchorDate": "2026-12-04",
+                      "weekday": 5,
+                      "time": "09:30",
+                      "durationMin": 240,
+                      "note": "",
+                      "price": "55 €",
+                      "providerId": "p1",
+                      "updatedAt": "2026-11-20T10:00:00.000Z"
+                    },
+                    "created": [{"id":"v4","orderId":"h1","scheduledAt":"2026-12-12T08:00:00.000Z","status":"scheduled","source":"schedule"}],
+                    "removed": 2,
+                    "notified": true,
+                    "skippedHolidays": []
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {"preview":"Каждый месяц, 1-е воскресенье в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
+              {"preview":"Каждый месяц, 1-й понедельник в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
+              {"preview":"Каждый месяц, 2-й вторник в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
+              {"preview":"Каждый месяц, 2-я среда в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
+              {"preview":"Каждый месяц, 2-й четверг в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
+              {"preview":"Каждый месяц, 2-я пятница в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
+              {"preview":"Каждый месяц, 2-я суббота в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
+              {"preview":"Раз в две недели (суббота) в 09:30, начиная с 12 декабря. Визиты создаются на 45 дней вперёд.","price":true},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/schedule",
+                    "body": {
+                      "orderId": "h1",
+                      "schedule": {"active":true,"frequency":"biweekly","anchorDate":"2026-12-12","time":"09:30","durationMin":240,"price":"55 €"},
+                      "notify": true
+                    }
+                  }
+                ],
+                "reload": true,
+                "toasts": ["График сохранён: новых визитов 1, удалено 2. Клиент получил уведомление."],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"Каждую неделю, пятница в 09:30 · 240 мин · 55 €","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
+              }
+            ],
+            "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
+            "price": true,
+            "preview": "Каждую неделю (пятница) в 09:30, начиная с 4 декабря. Визиты создаются на 45 дней вперёд."
+          }
+        },
+        {
+          "name": "Spanish weekday and a bare number",
+          "lang": "es",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h1",
+          "view": "schedule",
+          "steps": [
+            {"set":{"frequency":"monthly","anchorDate":"2026-12-16"}},
+            {"set":{"frequency":"biweekly"}},
+            {"set":{"frequency":"weekly"}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "schedule": {
+                      "active": true,
+                      "frequency": "weekly",
+                      "anchorDate": "2026-12-04",
+                      "weekday": 5,
+                      "time": "09:30",
+                      "durationMin": 240,
+                      "note": "",
+                      "price": "55 €",
+                      "providerId": "p1",
+                      "updatedAt": "2026-11-20T10:00:00.000Z"
+                    },
+                    "created": [],
+                    "removed": 0,
+                    "notified": false,
+                    "skippedHolidays": []
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {
+                "preview": "Cada mes, el 3.º miércoles a las 09:30. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso.",
+                "price": true
+              },
+              {
+                "preview": "Cada dos semanas, el miércoles a las 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación.",
+                "price": true
+              },
+              {"preview":"Cada miércoles a las 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación.","price":true},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/schedule",
+                    "body": {
+                      "orderId": "h1",
+                      "schedule": {"active":true,"frequency":"weekly","anchorDate":"2026-12-16","time":"09:30","durationMin":240,"price":"55 €"},
+                      "notify": true
+                    }
+                  }
+                ],
+                "reload": true,
+                "toasts": ["Horario guardado. Visitas nuevas: 0."],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"Cada semana, viernes a las 09:30 · 240 min · 55 €","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
+              }
+            ],
+            "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
+            "price": true,
+            "preview": "Cada viernes a las 09:30, a partir del 4 de diciembre. Las visitas se crean con 45 días de antelación."
+          }
+        },
+        {
+          "name": "contacts: edits, a new row, an empty row and a removed row; only rows with a name or an e-mail go",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h1",
+          "view": "contacts",
+          "steps": [
+            {"edit":{"i":0,"name":"Peeter Allik-Kask","notify":false}},
+            {"add":true},
+            {"edit":{"i":2,"email":"uus@example.test"}},
+            {"add":true},
+            {"remove":1},
+            {"add":true},
+            {"edit":{"i":3,"name":"Ilma Postita"}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {
+                      "id": "h1",
+                      "name": "Kati Kask",
+                      "email": "kati@example.test",
+                      "address": "Pärnu mnt 10-5, Tallinn",
+                      "status": "paid",
+                      "source": "manual",
+                      "role": "cleaning",
+                      "ownHome": true,
+                      "canEditHome": true,
+                      "size": "medium",
+                      "contacts": [
+                        {"id":"c1","name":"Peeter Allik","email":"peeter@example.test","phone":"+372 5555 0000","notify":true,"role":"household"},
+                        {"id":"n1","name":"uus@example.test","email":"uus@example.test","phone":"","notify":true,"role":"household"}
+                      ],
+                      "providerNotes": "Võti postkastis",
+                      "maintenance": [],
+                      "awayPeriods": [],
+                      "schedule": {
+                        "active": true,
+                        "frequency": "weekly",
+                        "anchorDate": "2026-12-04",
+                        "weekday": 5,
+                        "time": "09:30",
+                        "durationMin": 240,
+                        "note": "",
+                        "price": "55 €",
+                        "providerId": "p1",
+                        "updatedAt": "2026-11-20T10:00:00.000Z"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "contacts",
+            "steps": [
+              {
+                "rows": [
+                  {"id":"c1","name":"Peeter Allik-Kask","email":"peeter@example.test","phone":"+372 5555 0000","notify":false,"role":"household"},
+                  {"id":"c2","name":"mari@example.test","email":"mari@example.test","phone":"","notify":false,"role":"tenant"}
+                ]
+              },
+              {
+                "rows": [
+                  {"id":"c1","name":"Peeter Allik-Kask","email":"peeter@example.test","phone":"+372 5555 0000","notify":false,"role":"household"},
+                  {"id":"c2","name":"mari@example.test","email":"mari@example.test","phone":"","notify":false,"role":"tenant"},
+                  {"name":"","email":"","phone":"","notify":true}
+                ]
+              },
+              {
+                "rows": [
+                  {"id":"c1","name":"Peeter Allik-Kask","email":"peeter@example.test","phone":"+372 5555 0000","notify":false,"role":"household"},
+                  {"id":"c2","name":"mari@example.test","email":"mari@example.test","phone":"","notify":false,"role":"tenant"},
+                  {"name":"","email":"uus@example.test","phone":"","notify":true}
+                ]
+              },
+              {
+                "rows": [
+                  {"id":"c1","name":"Peeter Allik-Kask","email":"peeter@example.test","phone":"+372 5555 0000","notify":false,"role":"household"},
+                  {"id":"c2","name":"mari@example.test","email":"mari@example.test","phone":"","notify":false,"role":"tenant"},
+                  {"name":"","email":"uus@example.test","phone":"","notify":true},
+                  {"name":"","email":"","phone":"","notify":true}
+                ]
+              },
+              {
+                "rows": [
+                  {"id":"c1","name":"Peeter Allik-Kask","email":"peeter@example.test","phone":"+372 5555 0000","notify":false,"role":"household"},
+                  {"name":"","email":"uus@example.test","phone":"","notify":true},
+                  {"name":"","email":"","phone":"","notify":true}
+                ]
+              },
+              {
+                "rows": [
+                  {"id":"c1","name":"Peeter Allik-Kask","email":"peeter@example.test","phone":"+372 5555 0000","notify":false,"role":"household"},
+                  {"name":"","email":"uus@example.test","phone":"","notify":true},
+                  {"name":"","email":"","phone":"","notify":true},
+                  {"name":"","email":"","phone":"","notify":true}
+                ]
+              },
+              {
+                "rows": [
+                  {"id":"c1","name":"Peeter Allik-Kask","email":"peeter@example.test","phone":"+372 5555 0000","notify":false,"role":"household"},
+                  {"name":"","email":"uus@example.test","phone":"","notify":true},
+                  {"name":"","email":"","phone":"","notify":true},
+                  {"name":"Ilma Postita","email":"","phone":"","notify":true}
+                ]
+              },
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers/update",
+                    "body": {
+                      "orderId": "h1",
+                      "contacts": [
+                        {"id":"c1","name":"Peeter Allik-Kask","email":"peeter@example.test","phone":"+372 5555 0000","notify":false,"role":"household"},
+                        {"name":"","email":"uus@example.test","phone":"","notify":true},
+                        {"name":"Ilma Postita","email":"","phone":"","notify":true}
+                      ]
+                    }
+                  }
+                ],
+                "reload": true,
+                "toasts": ["Salvestatud"],
+                "error": "",
+                "view": "",
+                "card": {
+                  "schedule": "Iga nädal, reede kell 09:30 · 240 min · 55 €",
+                  "contacts": "kati@example.test, Peeter Allik, uus@example.test",
+                  "notes": "Võti postkastis"
+                }
+              }
+            ],
+            "rows": [
+              {"id":"c1","name":"Peeter Allik","email":"peeter@example.test","phone":"+372 5555 0000","notify":true,"role":"household"},
+              {"id":"c2","name":"mari@example.test","email":"mari@example.test","phone":"","notify":false,"role":"tenant"}
+            ]
+          }
+        },
+        {
+          "name": "contacts: the server's sentence on a bad e-mail",
+          "lang": "ru",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h2",
+          "view": "contacts",
+          "steps": [
+            {"add":true},
+            {"edit":{"i":0,"name":"Анна","email":"anna@"}},
+            {
+              "save": [
+                {
+                  "status": 400,
+                  "data": {"error":{"et":"Kontakti e-post ei sobi: anna@","en":"The contact e-mail is not valid: anna@","ru":"Неверный e-mail контакта: anna@"}}
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "contacts",
+            "steps": [
+              {"rows":[{"name":"","email":"","phone":"","notify":true}]},
+              {"rows":[{"name":"Анна","email":"anna@","phone":"","notify":true}]},
+              {
+                "calls": [{"url":"/api/haldus/customers/update","body":{"orderId":"h2","contacts":[{"name":"Анна","email":"anna@","phone":"","notify":true}]}}],
+                "reload": false,
+                "toasts": [],
+                "error": "Неверный e-mail контакта: anna@",
+                "view": "contacts",
+                "card": {"schedule":"Графика нет. Добавляйте визиты по одному.","contacts":"kati@example.test","notes":""}
+              }
+            ],
+            "rows": []
+          }
+        },
+        {
+          "name": "notes: emptied and saved",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h1",
+          "view": "notes",
+          "steps": [
+            {"notes":""},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {
+                      "id": "h1",
+                      "name": "Kati Kask",
+                      "email": "kati@example.test",
+                      "address": "Pärnu mnt 10-5, Tallinn",
+                      "status": "paid",
+                      "source": "manual",
+                      "role": "cleaning",
+                      "ownHome": true,
+                      "canEditHome": true,
+                      "size": "medium",
+                      "contacts": [
+                        {"id":"c1","name":"Peeter Allik","email":"peeter@example.test","phone":"+372 5555 0000","notify":true,"role":"household"},
+                        {"id":"c2","name":"mari@example.test","email":"mari@example.test","phone":"","notify":false,"role":"tenant"}
+                      ],
+                      "providerNotes": "",
+                      "maintenance": [],
+                      "awayPeriods": [],
+                      "schedule": {
+                        "active": true,
+                        "frequency": "weekly",
+                        "anchorDate": "2026-12-04",
+                        "weekday": 5,
+                        "time": "09:30",
+                        "durationMin": 240,
+                        "note": "",
+                        "price": "55 €",
+                        "providerId": "p1",
+                        "updatedAt": "2026-11-20T10:00:00.000Z"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "notes",
+            "steps": [
+              {"notes":""},
+              {
+                "calls": [{"url":"/api/haldus/customers/update","body":{"orderId":"h1","providerNotes":""}}],
+                "reload": true,
+                "toasts": ["Salvestatud"],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"Iga nädal, reede kell 09:30 · 240 min · 55 €","contacts":"kati@example.test, Peeter Allik","notes":""}
+              }
+            ],
+            "notes": "Võti postkastis"
+          }
+        },
+        {
+          "name": "notes: written and saved",
+          "lang": "en",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "h2",
+          "view": "notes",
+          "steps": [
+            {"notes":"Dog in the garden, close the gate."},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {
+                      "id": "h2",
+                      "name": "Jaan Tamm",
+                      "email": "kati@example.test",
+                      "address": "Pärnu mnt 10-5, Tallinn",
+                      "status": "paid",
+                      "source": "stripe",
+                      "role": "cleaning",
+                      "ownHome": false,
+                      "canEditHome": true,
+                      "size": "medium",
+                      "contacts": [],
+                      "providerNotes": "Dog in the garden, close the gate.",
+                      "maintenance": [],
+                      "awayPeriods": [],
+                      "schedule": null
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "notes",
+            "steps": [
+              {"notes":"Dog in the garden, close the gate."},
+              {
+                "calls": [{"url":"/api/haldus/customers/update","body":{"orderId":"h2","providerNotes":"Dog in the garden, close the gate."}}],
+                "reload": true,
+                "toasts": ["Saved"],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"No schedule. Add visits one by one.","contacts":"kati@example.test","notes":"Dog in the garden, close the gate."}
+              }
+            ],
+            "notes": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "handyman",
+      "me": {
+        "provider": {"id":"p1","name":"Mari Maasikas","email":"mari@example.test","timeZone":"Europe/Tallinn","country":"EE","services":["handyman"]},
+        "customers": [
+          {
+            "id": "h4",
+            "name": "Rein Rebane",
+            "email": "kati@example.test",
+            "address": "Pärnu mnt 10-5, Tallinn",
+            "status": "paid",
+            "source": "stripe",
+            "role": "handyman",
+            "ownHome": false,
+            "canEditHome": true,
+            "size": "medium",
+            "contacts": [],
+            "providerNotes": "",
+            "maintenance": [],
+            "awayPeriods": [],
+            "schedule": null
+          }
+        ],
+        "bookings": [],
+        "requests": [],
+        "catalogue": []
+      },
+      "cases": [
+        {
+          "name": "a handyman sees the price on a home he did not bring",
+          "lang": "ru",
+          "now": "2026-12-31T21:30:00Z",
+          "home": "h4",
+          "view": "schedule",
+          "steps": [
+            {"set":{"active":true,"price":"40 €"}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "schedule": {
+                      "active": true,
+                      "frequency": "biweekly",
+                      "anchorDate": "2027-01-08",
+                      "weekday": 5,
+                      "time": "10:00",
+                      "durationMin": 180,
+                      "note": "",
+                      "price": "40 €",
+                      "providerId": "p1",
+                      "updatedAt": "2026-11-20T10:00:00.000Z",
+                      "serviceId": "handyman"
+                    },
+                    "created": [{"id":"v5","orderId":"h1","scheduledAt":"2027-01-08T08:00:00.000Z","status":"scheduled","source":"schedule"}],
+                    "removed": 0,
+                    "notified": true,
+                    "skippedHolidays": []
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {"preview":"Раз в две недели (четверг) в 10:00, начиная с 7 января 2027 г.. Визиты создаются на 45 дней вперёд.","price":true},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/schedule",
+                    "body": {
+                      "orderId": "h4",
+                      "schedule": {"active":true,"frequency":"biweekly","anchorDate":"2027-01-07","time":"10:00","durationMin":180,"price":"40 €"},
+                      "notify": true
+                    }
+                  }
+                ],
+                "reload": true,
+                "toasts": ["График сохранён: новых визитов 1. Клиент получил уведомление."],
+                "error": "",
+                "view": "",
+                "card": {"schedule":"Раз в 2 недели, пятница в 10:00 · 180 мин · 40 €","contacts":"kati@example.test","notes":""}
+              }
+            ],
+            "form": {"active":false,"frequency":"biweekly","anchorDate":"2027-01-07","time":"10:00","durationMin":180,"price":""},
+            "price": true,
+            "preview": "Раз в две недели (четверг) в 10:00, начиная с 7 января 2027 г.. Визиты создаются на 45 дней вперёд."
+          }
+        }
+      ]
+    }
+  ]
+}

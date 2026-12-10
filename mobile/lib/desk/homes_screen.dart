@@ -10,6 +10,7 @@ import '../widgets.dart';
 import 'add_client_screen.dart';
 import 'calendar_screen.dart';
 import 'desk_state.dart';
+import 'home_parts_screen.dart';
 import 'homes.dart';
 import 'today.dart';
 import 'today_screen.dart';
@@ -201,6 +202,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final invoice = v.homeInvoice(c['id']);
     final upcoming = v.customerUpcoming(c['id']);
     final notes = '${c['providerNotes'] ?? ''}';
+    // A form opens from the home as it is now; while an action runs the rows rest, and a card left without its home has
+    // no arrows
+    VoidCallback? open(HomePart part) => live && free ? () => openHomePart(context, s, desk, c, part) : null;
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       body: Stack(fit: StackFit.expand, children: [
@@ -235,15 +239,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 14),
                 PRows(children: [
                   if (v.scheduleRows(c)) ...[
-                    _Part(name: t('desk.scheduleTitle'), meta: v.scheduleLabel(c['schedule'])),
+                    _Part(name: t('desk.scheduleTitle'), meta: v.scheduleLabel(c['schedule']), arrow: live, onTap: open(HomePart.schedule)),
                     _Part(name: t('desk.rhythmTitle'), meta: v.rhythmLine(c)),
                     _Part(name: t('desk.clientAwayTitle'), meta: v.awayLine(c)),
                   ],
-                  _Part(name: t('desk.contactsTitle'), meta: v.contactsLine(c)),
+                  _Part(name: t('desk.contactsTitle'), meta: v.contactsLine(c), arrow: live, onTap: open(HomePart.contacts)),
                 ]),
               ],
               const SizedBox(height: 14),
-              PRows(children: [_Part(name: t('desk.notesTitle'), meta: notes)]),
+              PRows(children: [_Part(name: t('desk.notesTitle'), meta: notes, arrow: live, onTap: open(HomePart.notes))]),
               if (invoice.isNotEmpty) ...[
                 const SizedBox(height: 24),
                 Eyebrow(t('desk.invoiceForClient')),
@@ -358,20 +362,34 @@ class _Fact extends StatelessWidget {
 
 /// A part of the home that osa 4d opens as its own screen: its name and what it holds now
 class _Part extends StatelessWidget {
-  const _Part({required this.name, required this.meta});
+  const _Part({required this.name, required this.meta, this.arrow = false, this.onTap});
   final String name, meta;
 
+  /// A row with a form behind it (osa 4d): rütm and eemalolek have none until osa 4e. While an action runs it keeps its
+  /// arrow and only `onTap` rests, so a screen reader hears a button that is off for now
+  final bool arrow;
+  final VoidCallback? onTap;
+
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 72),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text(name, style: Txt.rowName),
-              if (meta.isNotEmpty) ...[const SizedBox(height: 2), Text(meta, style: Txt.rowMeta)],
-            ]),
+  Widget build(BuildContext context) => Semantics(
+        button: arrow,
+        enabled: arrow ? onTap != null : null,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 72),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              child: Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(name, style: Txt.rowName),
+                    if (meta.isNotEmpty) ...[const SizedBox(height: 2), Text(meta, style: Txt.rowMeta)],
+                  ]),
+                ),
+                if (arrow) ...[const SizedBox(width: 12), const Icon24(Icons24.chevRight, size: 18, color: C.muted)],
+              ]),
+            ),
           ),
         ),
       );

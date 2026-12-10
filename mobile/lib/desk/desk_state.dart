@@ -6,7 +6,10 @@ import 'package:flutter/foundation.dart';
 import '../api.dart';
 import '../dates.dart';
 import 'add_client.dart';
+import 'home_parts.dart';
+import 'requests.dart';
 import 'calendar.dart';
+import 'homes.dart';
 import 'today.dart';
 
 /// The desk's data and its actions (plan lõik 3): GET /api/haldus/me only in memory, one action at a time, and the web
@@ -952,6 +955,128 @@ class DeskState extends ChangeNotifier {
     } finally {
       _end();
       // The card closes with the answer; the list reloads behind it, as on the web
+      if (reload) unawaited(load());
+    }
+  }
+
+  // ---- Kodu kaart: graafik, kes saab teated, märkmed (plan osa 4d) ----
+
+  /// A home's fields a 200 carries go into the data at once, as a visit does (_keep): the card says them even when the
+  /// reload after the save fails
+  void _patchHome(Object? id, Map<String, dynamic> fields) {
+    final list = me['customers'];
+    if (list is! List) return;
+    final i = list.indexWhere((x) => x is Map && x['id'] == id);
+    if (i < 0) return;
+    // As _keep: an older load's answer would take the change away again
+    _seq++;
+    list[i] = {...list[i] as Map<String, dynamic>, ...fields};
+    _changed();
+  }
+
+  /// Schedule saves whose answer was lost and not seen landed, by home: the schedule's updatedAt before the first of them
+  /// and the rule sent last. Kept until a 200 or a load that finds the rule; a good reload alone does not end it, as the
+  /// request may still be on its way.
+  final Map<Object?, (Object?, Map<String, dynamic>)> _lostSchedule = {};
+
+  /// The schedule `rule` landed: switched on, its updatedAt moved from `before` and the rule is the one sent; switched
+  /// off, it is off. The server keeps the rule as sent (haldus-core.js sanitizeSchedule), so strings and an int compare.
+  /// The price it keeps trimmed and cut to 60, and only where it is hers to set (placedPrice, the app's priceApplies).
+  bool _scheduleLanded(Object? id, Object? before, Map<String, dynamic> rule) {
+    final s = view.customer(id)?['schedule'];
+    if (s is! Map) return false;
+    if (rule['active'] == false) return s['active'] == false;
+    var price = view.priceApplies({'orderId': id}, null) ? '${rule['price'] ?? ''}'.trim() : '';
+    if (price.length > 60) price = price.substring(0, 60);
+    return s['active'] != false &&
+        s['updatedAt'] != before &&
+        const ['frequency', 'anchorDate', 'time', 'durationMin'].every((k) => s[k] == rule[k]) &&
+        '${s['price'] ?? ''}' == price;
+  }
+
+  static bool _off(Object? s) => !(s is Map && s['active'] != false);
+
+  /// „Salvesta“ of Korduv graafik (haldus.html:3218 saveSchedule). Null: done, the screen goes back to the card and the
+  /// toast says it. Otherwise the error line ('' when another action runs or the session ended).
+  /// - Off stays off: nothing is posted, so no empty schedule is written and no toast speaks of a mail.
+  /// - The server is not guarded against a repeat: it cancels the visits the first save made, makes them again and mails
+  ///   the family a second time. So a lost answer (no network, or a 5xx) loads and looks (_scheduleLanded); a landed
+  ///   save says the plain „Salvestatud“, as the counts of the answer are not known. A home added with a schedule has no
+  ///   updatedAt (haldus.js:3124): null before, a time after.
+  /// - A lost answer not seen landed is remembered: the next press loads first and sends nothing when that load fails,
+  ///   or when the server holds what she sends since then (the same test as the lost one: a reopened form brings the
+  ///   price as the server kept it). Only a landing seen ends it: a switch-off said saved on the old data keeps it, as
+  ///   the switch-on may still land.
+  Future<String?> saveSchedule(Map<String, dynamic> c, ScheduleForm f) async {
+    final id = c['id'];
+    // Off stays off; after a lost switch-on it is decided on the data the load below brings
+    if (!f.active && _off(c['schedule']) && !_lostSchedule.containsKey(id)) return null;
+    if (!_begin('schedule $id')) return '';
+    var reload = false;
+    final rule = f.toJson();
+    try {
+      final lost = _lostSchedule[id];
+      if (lost != null) {
+        final l = await load(keepError: true);
+        if (!l.ok) return l.status == 401 ? '' : _errOf(l, 'desk.saveFailed');
+        if (_scheduleLanded(id, lost.$1, lost.$2)) _lostSchedule.remove(id);
+        // The server holds what she sends (switched off: it is off), so nothing goes out a second time
+        if (_scheduleLanded(id, lost.$1, rule)) {
+          _say(t('desk.saved'));
+          return null;
+        }
+        // Off stays off on a home with no schedule
+        if (!f.active && _off(view.customer(id)?['schedule'])) return null;
+      }
+      final now = view.customer(id)?['schedule'];
+      final before = now is Map ? now['updatedAt'] : null;
+      final r = await api.post('/api/haldus/schedule', {'orderId': id, 'schedule': rule, 'notify': true});
+      if (r.ok) {
+        _lostSchedule.remove(id);
+        if (r.data['schedule'] is Map) _patchHome(id, {'schedule': r.data['schedule']});
+        _say(view.scheduleSavedText(r.data));
+        reload = true;
+        return null;
+      }
+      if (r.offline || r.status >= 500) {
+        _lostSchedule[id] = (before, rule);
+        if ((await load(keepError: true)).ok && _scheduleLanded(id, before, rule)) {
+          _lostSchedule.remove(id);
+          _say(t('desk.saved'));
+          return null;
+        }
+      }
+      return r.status == 401 ? '' : _errOf(r, 'desk.saveFailed');
+    } finally {
+      _end();
+      // Not awaited, as on the web: the screen goes back with the answer and the card reloads behind it
+      if (reload) unawaited(load());
+    }
+  }
+
+  /// „Salvesta“ of Kes saab teated (haldus.html:3539 saveContacts): the rows with a name or an e-mail
+  Future<String?> saveContacts(Map<String, dynamic> c, List<ContactRow> rows) =>
+      _saveHome(c, 'contacts', {'contacts': view.contactsBody(rows)});
+
+  /// „Salvesta“ of Märkmed (haldus.html:3549 saveNotes); an empty text is saved too
+  Future<String?> saveNotes(Map<String, dynamic> c, String notes) => _saveHome(c, 'notes', {'providerNotes': notes});
+
+  /// POST /api/haldus/customers/update. The server writes the whole list or the text and mails no one, so a repeat is
+  /// safe: a lost answer is said and the same press saves the same again.
+  Future<String?> _saveHome(Map<String, dynamic> c, String what, Map<String, dynamic> body) async {
+    if (!_begin('$what ${c['id']}')) return '';
+    var reload = false;
+    try {
+      final r = await api.post('/api/haldus/customers/update', {'orderId': c['id'], ...body});
+      if (!r.ok) return r.status == 401 ? '' : _errOf(r, 'desk.saveFailed');
+      // Only the field sent: the reply is the home as the server keeps it, the notes hers (serializeCustomer)
+      final got = r.data['customer'];
+      if (got is Map) _patchHome(c['id'], {for (final k in body.keys) k: got[k]});
+      _say(t('desk.saved'));
+      reload = true;
+      return null;
+    } finally {
+      _end();
       if (reload) unawaited(load());
     }
   }

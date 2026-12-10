@@ -33,7 +33,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 1 | **Kest ja sisenemine** ✅ 10.12.2026 | – | Kaust `mobile/`, välimus, kolm keelt, API klient päisega `X-Sukoda-App`, e-post → kood → töölaud või kodu, sessioon püsib ja pikeneb, keel serverisse, „Logi välja“, CI-töö |
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
-| 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d: kodu kaardi alamekraanid |
+| 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e: kodu rütm ja eemalolek |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
@@ -419,7 +419,8 @@ Lõik tuleb neljas osas, igaüks oma commit'iga:
 - **4a Kalender ja visiidi vorm:** kuu kalender, päeva visiidid, „Lisa visiit“ ja „Muuda aega“. Tööd-vaate lingid „Ava kalender“, „Lisa visiit“, „Kalender“ ja homsed read hakkavad tööle.
 - **4b Kodud:** nimekiri ja otsing, kodu kaart koos tulevaste visiitidega ja „Arvele“ plokiga, kutselink QR-koodi ja jagamisega, „Saada rakenduse link uuesti“ ja „Lõpeta koostöö“.
 - **4c Lisa klient:** vorm, lisateenuste read ja valmis-vaade. See on omaette osa, sest selles on paketi piir, korduskindlus ja kõige rohkem kirju.
-- **4d Kodu kaardi alamekraanid:** korduv graafik, kodu rütm, eemalolek, kes saab teated ja märkmed.
+- **4d Kodu kaardi vormid:** korduv graafik, kes saab teated ja märkmed.
+- **4e Kodu rütm ja eemalolek:** read oma nuppude ja kinnitustega, iga nupp on eraldi päring.
 
 4a tuleb esimesena, sest kodu kaart avab sama visiidi vormi. Osad 4b–4d saavad oma tehnilise plaani siia oma alguses.
 
@@ -694,6 +695,155 @@ Teadaolev piir veebis ja rakenduses: kui graafiku aeg on koduhoidjal juba teise 
 **Failid (4c):** see plaan, `mobile/lib/desk/add_client.dart` (uus), `mobile/lib/desk/add_client_screen.dart` (uus), `mobile/lib/desk/desk_state.dart`, `mobile/lib/desk/visit_form_screen.dart` (kuupäevavalija avalikuks), `mobile/lib/widgets.dart` (`PPill`, `PField` vihjed), `mobile/lib/desk/homes_screen.dart`, `mobile/lib/desk/today_screen.dart`, `mobile/assets/texts.json`, `mobile/test/add_client_test.dart`, `mobile/test/add_client_state_test.dart`, `mobile/test/screens_test.dart`, `functions/test/toolaud-kopia.test.js`, `functions/test/fixtures/desk-addclient.json`.
 
 **Osa 4d jaoks juba teada:** kinnitused `removeAwayAsk` ja `removeRowAsk` on telefoni dialoogid nagu 4b `endClientAsk`, mitte alt avanev leht.
+
+### Osa 4d: graafik, kes saab teated ja märkmed
+
+Selle pärast ei pea koduhoidja enam brauserit avama, et kodu korduvat graafikut muuta, pereliiget teadete saajaks lisada või kodu kohta märget teha.
+
+Kodu kaardi viis alamekraani jagunevad kaheks osaks. Rütm ja eemalolek tulevad osas 4e, sest nende ekraanil on read oma nuppude ja kinnitustega ning iga nupp on eraldi päring.
+
+**Liikumine (4d).**
+- Kodu kaardil muutuvad read „Korduv graafik“, „Kes saab teated“ ja „Märkmed“ puudutatavaks ja saavad noole, nagu veebi `p-row` (`haldus.html:1094–1117`). Millal rida näha on, jääb osa 4b järgi: graafik ainult makstud kodul, mida ta haldab, märkmed alati.
+  - Puudutus avab ekraani ainult siis, kui kodu on loendis ja ükski toiming ei käi (`busyId` tühi), nagu osa 4b „Lisa visiit“. Toimingu ajal nool jääb ja rida puhkab. Kaardil, mille kodu kadus, pole noolt.
+  - Rütmi ja eemaloleku read jäävad osani 4e ilma noole ja puudutuseta.
+- Iga rida avab oma ekraani ilma dokita. Vorm luuakse alati salvestatud andmetest (veebi `openDetailView`, `haldus.html:3134`), nii et pooleli jäänud muudatus kaob.
+- Tagasi-link on kodu nimi, tühja nime korral `tabHomes`. Salvestamise ajal on tagasi lukus (`PopScope`), nagu veebi `detail.saving`.
+- Pärast salvestamist läheb ekraan kaardile tagasi ja teade tuleb kaardil.
+- Kui kodu kaob loendist, sulgub kaart nagu osas 4b. Alamekraan jääb lahti ja selle salvestamine saab serveri lause (`ERR.client`, 404).
+
+**Loogika (4d)** on failis `mobile/lib/desk/home_parts.dart`, laiendusena `HomeParts` klassile `DeskView`. Need on veebi meetodite koopiad samade nimedega:
+- `scheduleFormFor(c)` (`haldus.html:3138–3141`): aktiivse graafiku väärtused, muidu vaikimisi `biweekly`, täna+7 töölaua vööndis, 10:00, 180 minutit ja tühi hind;
+- `schedulePreview(f)` (`haldus.html:2326–2352`):
+  - eesti keeles `WEEKDAYS` ja „…päeval“ või „reedel“;
+  - inglise keeles järgarv (1st, 2nd, 3rd, 4th);
+  - vene keeles `ruWeekdayOrdinal`;
+  - teistes keeltes paljas number;
+  - nädalapäev tuleb `weekdayName`-ist (UTC keskpäev);
+- `scheduleSavedText(r)` (`haldus.html:3229`): `scheduleSavedQuiet`, kui `notified == false`, muidu `scheduleSavedN`; `removed` tuleb `scheduleRemovedN`-ga;
+- `contactsBody(rows)` (`haldus.html:3542`): ainult read, millel on nimi või e-post, ilma kohaliku võtmeta. Olemasolev rida hoiab oma `id`, `phone` ja `role`.
+
+**Ekraanid (4d)** on failis `mobile/lib/desk/home_parts_screen.dart`:
+- **Korduv graafik** (`haldus.html:1175–1198`):
+  - `PCheck` `scheduleActive`. Linnukesega tulevad nähtavale:
+    - rütm, `PSelect` valikutega `schedWeek`, `schedTwo` ja `schedMonthSame`. Pikk valik murdub teisele reale ega jää väiksemaks: hispaania „Kord kuus“ oleks 320 px juures 12 px ega järgiks telefoni teksti suurust;
+    - alguskuupäev `pickVisitDate`-iga, sama vahemik mis osades 4a ja 4c;
+    - kellaaeg `visitTimes`-iga, nii et salvestatud paaritu aeg jääb valikusse;
+    - kestus `visitLengths`-iga („N min“);
+    - hind, `PField` kuni 40 märki (`cleanPricePh`), ainult kui `priceApplies({orderId}, null)`;
+    - `schedulePreview` lause.
+  - Vea rida ja must nupp `save` (`savingProfile`).
+- **Kes saab teated** (`haldus.html:1263–1282`):
+  - `contactsLead`, siis kliendi e-post ja „(klient)“;
+  - iga kontakt on valges kastis (`PSheet`, võtmeks rea võti nagu veebi `:key`): nimi, e-post (e-posti klaviatuur), `PCheck` `notifyWord` ja `PLink` `remove`. „Teavita“ lõpeb oma sõnaga nagu veebi silt, nii et puudutus „Eemalda“ kõrval ei muuda midagi. Eemaldamine võtab rea ainult vormist ja kinnitust ei küsi, nagu veebis;
+  - `PLink` `addRow` lisab tühja rea, millel `notify: true`;
+  - vea rida ja must nupp.
+- **Märkmed** (`haldus.html:1284–1290`):
+  - `PArea` (5 rida, `notesPh`, `maxLength: 1000`), nagu serveri `str(b.providerNotes, 1000)` (`haldus.js:4795`, `4834`). Vaikimisi 500 lõikaks veebis kirjutatud pikema märkme esimese tähega 500 märgini;
+  - vea rida ja must nupp;
+  - tühja teksti saab salvestada.
+
+**Päringud ja vastused (4d)**
+
+| Nupp | Päring | Mida rakendus vastusega teeb |
+|---|---|---|
+| Graafik „Salvesta“ | `POST /api/haldus/schedule` `{orderId, schedule, notify: true}`. Kui vorm on väljas ja salvestatud graafik ka (või seda pole), päringut ei saadeta ja ekraan läheb tagasi (`haldus.html:3220`) | Vastuse `schedule` läheb koju kohe (`_patchHome`, `_seq++` nagu osa 4c `_keepHome`). Siis kaart, teade `scheduleSavedText` ja laadimine taustal |
+| Kontaktid „Salvesta“ | `POST /api/haldus/customers/update` `{orderId, contacts}` | Vastuse `customer`-ist läheb koju kohe ainult salvestatud väli (`contacts` või `providerNotes`). Siis kaart, teade `saved` ja laadimine taustal |
+| Märkmed „Salvesta“ | sama päring `{orderId, providerNotes}` | sama |
+
+- **Mida server teeb.**
+  - Sisselülitatud graafiku salvestamine tühistab kodu tulevased graafiku visiidid, mida pole käsitsi liigutatud (`source: 'schedule'` ilma `rescheduledAt`-ita, `scheduleSuperseded`, `haldus.js:4972–4980`). Liigutatud visiidid jäävad.
+  - Siis kirjutab ta graafiku uue `updatedAt`-iga ja ka `orders.package` (`4982–4987`). `package`-it loevad pere portaal ja Cal.com-i vana voog, raha see ei muuda.
+  - Uued visiidid tulevad 45 päeva peale ainult makstud ja peatamata kodule (`syncSchedule`, `1906–1909`). Väljalülitamine tühistab samad visiidid ja jätab graafiku alles `active: false`-ga.
+  - Pere saab ühe graafiku kirja, kui salvestus tühistas või lõi vähemalt ühe visiidi ja ees on veel visiit (`4999–5003`). Ka muutmata graafiku uuesti salvestamine teeb mõlemat ja saadab kirja, nagu veebis.
+  - Saajad on kodu e-post ja teadetega kontaktid. `notified` on `true` ka siis, kui saajat pole, nii et `scheduleSavedN` ütleb siis „Klient sai teate“ ilma kirjata. See on veebi viga ja läheb Markole.
+  - Vahele jäänud aja (riigipüha või kinni) kohta saab koduhoidja koondkirja igal salvestamisel.
+  - Kontaktid ja märkmed ei saada kirja.
+  - Teadet telefoni ei saadeta ja rakendus ei muuda, kes kirja saab.
+- **Kontaktid, sisselogimine ja teine kirjutaja.**
+  - Salvestamine kirjutab kogu loendi ja `orders.contactEmails` üle (`haldus.js:4827–4831`).
+  - Server eemaldab vaikselt kontakti, kelle e-post on omaniku oma, jätab välja kordse e-posti ja paneb nimeta reale nimeks e-posti (`haldus-core.js:658–685`). Kaardile läheb alati vastuse loend.
+  - Uus e-post saab koodiga kodusse siseneda. Eemaldatud pereliikme sessioonid lõpevad kohe.
+  - Sama loendit kirjutab pere omanik oma portaalis (`haldus.js:6424`). Vorm luuakse avamisel, nii et vahepeal pere lisatud kontakt kaob, kui koduhoidja salvestab. Veeb teeb sama.
+- **Märkmed kahes harus.** Kodu haldaja märge läheb `providerNotes`-i ja `providerNotesBy.<id>`-sse. Teise ala partner, kes kodu ei halda, näeb ainult märkmete rida. Tema päringus on ainult `orderId` ja `providerNotes` ning server kirjutab ainult `providerNotesBy.<id>` (`4793–4797`). Vastus annab kummalegi tema enda märkme.
+- **Päringu ajal.** Kõik kolm käivad läbi `busyId` (`schedule <id>`, `contacts <id>`, `notes <id>`). Nupp näitab „Salvestan…“ ja tagasi on lukus.
+- **Vead.** Need tulevad vormi alla (`_errOf`, `desk.saveFailed`). 401 logib välja.
+
+**Kadunud vastus (4d)**
+- **Graafik.** Server ei ole korduskindel: kordus tühistab esimese korra visiidid, loob uued ja saadab perele teise kirja. Lõppseis on sama.
+  - Enne saatmist võtab rakendus salvestatud graafiku `updatedAt`-i. „Lisa klient“-iga lisatud kodu graafikul `updatedAt`-i pole (`haldus.js:3124–3131`), see on `null`. See on tavaline juhtum, mitte vana andmestik.
+  - Server hoiab reegli kujul, nagu rakendus selle saatis (`sanitizeSchedule`), nii et võrreldakse stringe ja täisarvu. Väljalülitamine jätab vana `updatedAt`-i alles.
+  - Võrguvea või 5xx korral jätab rakendus kodu juurde meelde `updatedAt`-i ja saadetud reegli ning laadib andmed. Salvestus jõudis kohale, kui:
+    - sisselülitamisel on graafik `active != false`, selle `updatedAt` erineb meeldejäetust ja rütm, alguskuupäev, kellaaeg ja kestus on samad. Hind peab ka olema sama: server hoiab seda kärbituna ja 60 UTF-16 ühikuni lõigatuna ning ainult seal, kus hind on tema määrata (`placedPrice`, rakenduses `priceApplies`), mujal on see tühi;
+    - väljalülitamisel on graafik nüüd `active: false`.
+
+    Siis läheb ekraan kaardile ja teade on `saved`, sest `created`, `removed` ja `notified` pole teada. Muidu tuleb `netFail` (5xx korral `saveFailed`) ja vorm jääb lahti.
+  - Meeldejäetu jääb alles, kuni server vastab 200 või kontroll näeb kadunud salvestuse kohal. See kehtib kodu kohta kogu sisselogimise aja, sest vahepeal suletud ja uuesti avatud vorm võib saata sama reegli. Järgmine „Salvesta“ sellel kodul laadib enne saatmist:
+    - kui laadimine ebaõnnestub, ei saadeta midagi ja tuleb vea lause (võrguta `netFail`, 5xx korral `saveFailed`);
+    - kui server hoiab pärast kadunud salvestust juba seda, mida vorm saadab, läheb ekraan kaardile teatega `saved`. Võrdlus on sama mis kontrollis, hinnaga serveri kujul, sest uuesti avatud vorm toob hinna serverist (kärbitud või SUKODA kodus tühi). Ainult hinna muutus saadetakse;
+    - väljalülitus, kui laaditud graafik on juba väljas, on samuti `saved` ja midagi ei saadeta. Meeldejäetu jääb siis alles, kui kadunud sisselülitust pole kohal nähtud, sest see võib veel teel olla. Kui kadunud sisselülitus jõudis kohale, saadetakse väljalülitus. „Väljas jääb väljas“ otsustatakse laaditud andmete järgi, mitte ekraani avamise aegse kodu järgi;
+    - muidu saadetakse.
+  - Teadaolev piir: kui esimene salvestus jõuab serverisse alles pärast teise vajutuse eellaadimist, saab pere teise kirja. Kui see teine vajutus oli väljalülitus, lülitab hiljem saabunud sisselülitus graafiku uuesti sisse. Kaart näitab seda järgmisel laadimisel ja järgmine „Salvesta“ laadib enne saatmist.
+  - Teadaolev piir: kui server katkeb pärast graafiku kirjutamist, aga enne kõiki visiite, ütleb rakendus `saved`. Puuduvad ajad lisab tunnine töö (`generateScheduledVisits`). Kui server katkeb enne graafiku kirjutamist, on vanad visiidid juba tühistatud. Rakendus ütleb `netFail` ja uus vajutus loob need uuesti.
+- **Kontaktid ja märkmed.** Server kirjutab kogu loendi või teksti üle ega saada kirja, nii et kordus annab sama lõppseisu. Kadunud vastus annab `netFail`, vorm jääb lahti ja uus vajutus salvestab sama.
+
+**Veebist ei võeta üle (4d):** kaks veergu laial ekraanil (`sm:grid-cols-2`), sest rakendus on ainult püstine telefon. Veebi kuupäevaväljal pole alampiiri. Rakenduse valija on 70 päeva tagasi kuni 730 päeva ette ja võtab ka salvestatud varasema alguskuupäeva.
+
+**Tekstid (4d)** tulevad veebist sõna-sõnalt: `scheduleActive`, `schedMonthSame`, `scheduleFrom`, `cleanPriceOpt`, `schedPreviewWeek`, `schedPreviewTwo`, `schedPreviewMonth`, `scheduleSavedN`, `scheduleSavedQuiet`, `scheduleRemovedN`, `contactsLead`, `clientWord`, `notifyWord`, `addRow`, `saved`, `notesPh`. Rakenduse omi tekste pole.
+
+**Testid (4d)**, nimetatud väite järgi:
+- Node ja Dart: `the app's copies of the home's form logic answer as haldus.html does`, juhtumid failis `functions/test/fixtures/desk-homeparts.json`:
+  - `scheduleFormFor`: aktiivne graafik hinnaga, väljas graafik, graafikut pole;
+  - `schedulePreview`: eesti keeles iga nädal, iga kahe nädala tagant ja kord kuus (ka reede ja pühapäev); inglise keeles 1st, 2nd, 3rd, 4th ja 5th; vene keeles kuu kõigi nädalapäevade lõpud; hispaania keeles;
+  - `scheduleSavedText`: teatega, ilma teateta, eemaldatud aegadega;
+  - `contactsBody`.
+- Dart, olek (`home_parts_state_test.dart`):
+  - `a saved schedule is on the home at once and the toast counts the new times`;
+  - `off stays off and posts nothing`;
+  - `a lost save is not taken for landed when another rule was written meanwhile`, `a lost price change is not taken for landed when the server holds another price`;
+  - `on a SUKODA home the price the server drops does not keep a landed save from being seen`, `a lost save whose price the server cut to 60 is seen landed`;
+  - `after a lost save that landed late, a price-only change is sent`;
+  - `a switch-off after a lost switch-on loads first and posts the off when the on landed`, `a switch-off after a lost switch-on that did not land posts nothing`;
+  - `a switch-off said saved while a lost switch-on is on its way keeps it in mind: the reopened form sends nothing`;
+  - `a lost save that landed late is found by the reopened form` (SUKODA kodu vana hinnaga, tühik hinna lõpus);
+  - `a lost schedule save that landed goes back quietly, and nothing is sent again`;
+  - `a lost schedule save that did not land says netFail and leaves the form`;
+  - `the same rule saved again and lost is not taken for landed when the server did not write`;
+  - `a lost switch-off that landed is seen as off`, `a lost switch-off that did not land says netFail`;
+  - `a home added with a schedule has no updatedAt, and its lost save that landed goes back quietly`;
+  - `a lost schedule save whose check fails sends nothing on the next press until a load says it did not land`;
+  - `a lost schedule save that landed after its check is found by the next press and sends nothing`;
+  - `a lost save that landed late, then a different rule: the second is sent and checked against the first`;
+  - `a load already on its way does not take the saved schedule away`;
+  - `contacts post only rows with a name or an e-mail and keep id, phone and role`;
+  - `the card shows the contacts the server kept, without the owner's e-mail`;
+  - `a specialist who does not manage the home posts only her notes`;
+  - `a lost contacts or notes save says netFail and sends nothing more`;
+  - `a 400 shows the server's sentence`, `a second press while saving sends nothing`.
+- Dart, ekraanid (`screens_test.dart`, rühm Kodud):
+  - `Korduv graafik opens from its row, saves every field changed, and goes back to the card with the toast`;
+  - `a home whose price is SUKODA's has no price field on its schedule`;
+  - `a form left with back saves nothing and opens again from what is saved`;
+  - `Kes saab teated adds and removes rows, sends the filled ones, and the card names them`;
+  - `Märkmed saves the text, an empty one too, and a home she does not manage keeps its own`;
+  - `notes longer than 500 characters from the web stay whole when edited`;
+  - `saving locks back until its answer`;
+  - kaardi read puhkavad toimingu ajal (nool jääb, ekraanilugeja kuuleb välja lülitatud nuppu) ja kaardil, mille kodu kadus, pole noolt;
+  - ülevoolu maatriksis graafik, kontaktid ja märkmed nelja keelega.
+
+**Kontroll (`/verify`, 4d):** `npm run check`, `flutter analyze` ja `flutter test`, siis Androidi emulaator Firebase'i emulaatori vastu. Iga sammu eel ja järel vaadatakse `orders.schedule` (`active`, `updatedAt`, reegel, `price`), `contacts`, `contactEmails`, `providerNotes`, `providerNotesBy` ja `bookings` (`status`, `scheduleSuperseded`). Emulaatoris kukub iga kiri 500-ga pärast kirjutamist, nii et graafik kodus, kus on saaja ja ees visiit, läheb päris kadunud vastuse teele. Kontrollitakse:
+- „Lisa klient“-iga lisatud kodu graafiku muutmine: vanad visiidid on `scheduleSuperseded`, uued on olemas, rakendus ütleb `saved` ja teine vajutus samal vormil ei saada midagi;
+- sisselülitamine kodule ilma e-posti ja kontaktideta: 200, graafik on kohe kaardil ja teade on `scheduleSavedN`;
+- väljalülitamine ilma muude tulevaste visiitideta: 200 ja `scheduleSavedQuiet`. Väljas jääb väljas: päringut ei saadeta;
+- SUKODA kodus pole hinnavälja;
+- kontakt lisatud, eemaldatud ja omaniku e-postiga (kaob), `contactEmails` vastab. Seitsmes kontakt annab 400 serveri lausega;
+- märkmed, 700-märgiline märge jääb terveks;
+- salvestamine ilma võrguta: Firestore ei muutu;
+- ekraanipildid et, en, ru ja es keeles.
+
+**Failid (4d):**
+- uued: `mobile/lib/desk/home_parts.dart`, `mobile/lib/desk/home_parts_screen.dart`, `mobile/test/home_parts_test.dart`, `mobile/test/home_parts_state_test.dart`, `functions/test/fixtures/desk-homeparts.json`;
+- muutuvad: `desk_state.dart`, `homes_screen.dart` (read puudutatavaks), `texts.json`, `screens_test.dart`, `toolaud-kopia.test.js`, see plaan;
+- ei puudutata: `mobile/Gemfile*`, `mobile/fastlane/`, `.github/workflows/release.yml`, `android/app/build.gradle.kts`, `ios/Runner.xcodeproj`, manifestid.
 
 ### Lõigud 5–9
 

@@ -16,6 +16,8 @@ import 'package:sukoda/desk/calendar_screen.dart';
 import 'package:sukoda/desk/confirm_screen.dart';
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/done_screen.dart';
+import 'package:sukoda/desk/home_parts_screen.dart';
+import 'package:sukoda/desk/homes.dart';
 import 'package:sukoda/desk/homes_screen.dart';
 import 'package:sukoda/desk/propose_screen.dart';
 import 'package:sukoda/desk/requests.dart';
@@ -84,6 +86,9 @@ final screens = <String, Widget Function(AppState s)>{
   'kodud': (s) => _desk(s, deskHomes()),
   'kodu kaart': (s) => _desk(s, deskHomes()),
   'kutselink': (s) => _desk(s, deskHomes()),
+  'graafik, monthly and the error': (s) => _desk(s, deskHomes()),
+  'kes saab teated, a new row and the error': (s) => _desk(s, deskHomes()),
+  'märkmed and the error': (s) => _desk(s, deskHomes()),
   'lisa klient, every field and the warning': (s) => _desk(s, deskHomes()),
   'lisa klient, added': (s) => _desk(s, deskHomes()),
   'sign-in code, languages open': (s) {
@@ -153,6 +158,38 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   'kodud': (tester, s) => _tapText(tester, s.t('desk.tabHomes')),
   'kodu kaart': (tester, s) => _push(tester, HomeScreen(state: s, desk: s.desk!, id: 'o1')),
   'kutselink': (tester, s) => _push(tester, InviteScreen(state: s, desk: s.desk!, backKey: 'desk.tabHomes')),
+  // The longest rule a preview says: once a month, with the price row and the error line
+  'graafik, monthly and the error': (tester, s) async {
+    await _push(tester, ScheduleScreen(state: s, desk: s.desk!, home: s.desk!.view.customer('o1')!));
+    await _tapText(tester, s.t('desk.schedTwo'));
+    await _tapText(tester, s.t('desk.schedMonthSame'));
+    // The rhythm wraps instead of getting smaller, so it follows the phone's text size
+    expect(find.ancestor(of: find.text(s.t('desk.schedMonthSame')), matching: find.byType(FittedBox)), findsNothing);
+    await tester.ensureVisible(find.byType(PGo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('desk.errMany')), findsOneWidget);
+  },
+  'kes saab teated, a new row and the error': (tester, s) async {
+    await _push(tester, ContactsScreen(state: s, desk: s.desk!, home: s.desk!.view.customer('o1')!));
+    await _tapText(tester, s.t('desk.addRow'));
+    await tester.enterText(find.byType(TextField).at(2), 'Aleksandra Konstantinopolskaja-Rimskaja');
+    await tester.enterText(find.byType(TextField).at(3), 'aleksandra.konstantinopolskaja@example.test');
+    await tester.ensureVisible(find.byType(PGo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('desk.errMany')), findsOneWidget);
+  },
+  'märkmed and the error': (tester, s) async {
+    await _push(tester, NotesScreen(state: s, desk: s.desk!, home: s.desk!.view.customer('o1')!));
+    await tester.ensureVisible(find.byType(PGo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('desk.errMany')), findsOneWidget);
+  },
   'lisa klient, every field and the warning': (tester, s) async {
     await _push(tester, AddClientScreen(state: s, desk: s.desk!, from: 'homes'));
     await _fillClient(tester);
@@ -183,6 +220,9 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
 final answers = <String, http.Response? Function(http.Request req)>{
   'kinnita, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
   'paku, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
+  'graafik, monthly and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'kes saab teated, a new row and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'märkmed and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'lisa klient, every field and the warning': (req) => req.url.path == '/api/haldus/customers' ? json(409, _elsewhere) : null,
   'lisa klient, added': (req) {
     if (req.url.path == '/api/haldus/me') return json(200, deskHomes());
@@ -197,7 +237,16 @@ final answers = <String, http.Response? Function(http.Request req)>{
 
 var _awaySeen = 0;
 
-const _spanish = {'kodud', 'kodu kaart', 'kutselink', 'lisa klient, every field and the warning', 'lisa klient, added'};
+const _spanish = {
+  'kodud',
+  'kodu kaart',
+  'kutselink',
+  'lisa klient, every field and the warning',
+  'lisa klient, added',
+  'graafik, monthly and the error',
+  'kes saab teated, a new row and the error',
+  'märkmed and the error',
+};
 
 /// createHome's answer for a client found with another provider (haldus.js:3150) and for one added
 const _elsewhere = {'error': 'Selle e-postiga klient on juba olemas', 'code': 'EXISTING_ORDER'};
@@ -933,6 +982,20 @@ void main() {
             if (gate != null) await gate.future;
             return json(200, {'success': true, 'inviteUrl': 'https://sukoda.app/minu?s=link${++links}'});
           }
+          // A home's forms (osa 4d): the schedule is kept with its time of writing, the contacts and the notes as sent
+          if (req.url.path == '/api/haldus/schedule' || req.url.path == '/api/haldus/customers/update') {
+            if (gate != null) await gate.future;
+            final b = jsonDecode(req.body) as Map<String, dynamic>;
+            final c = customers.firstWhere((x) => x['id'] == b['orderId']) as Map<String, dynamic>;
+            if (req.url.path.endsWith('/schedule')) {
+              c['schedule'] = {...b['schedule'] as Map<String, dynamic>, 'updatedAt': '2026-12-10T07:00:00.000Z'};
+              return json(200, {'success': true, 'schedule': c['schedule'], 'created': [{}, {}], 'removed': 1, 'notified': true});
+            }
+            for (final k in ['contacts', 'providerNotes']) {
+              if (b.containsKey(k)) c[k] = b[k];
+            }
+            return json(200, {'success': true, 'customer': c});
+          }
           if (req.url.path != '/api/haldus/me') return json(200, {'valid': true});
           return json(200, {...data, 'range': {'from': req.url.queryParameters['from'], 'to': req.url.queryParameters['to']}});
         },
@@ -1112,6 +1175,16 @@ void main() {
       expect(link(t('desk.addVisit')).onPressed, isNull);
       expect(link(t('desk.changeTime')).onPressed, isNull);
       expect(link(t('desk.endClient')).onPressed, isNull);
+      // The rows of the forms rest too, with their arrows, as Lisa visiit dims
+      await tester.ensureVisible(find.text(t('desk.scheduleTitle')));
+      await tester.tap(find.text(t('desk.scheduleTitle')));
+      await tester.pumpAndSettle();
+      expect(find.byType(ScheduleScreen), findsNothing);
+      final arrows = find.byWidgetPredicate((w) => w is Icon24 && w.svg == Icons24.chevRight);
+      expect(find.descendant(of: find.byType(HomeScreen), matching: arrows), findsNWidgets(3));
+      // A screen reader hears a button that is off for now
+      final row = find.ancestor(of: find.text(t('desk.scheduleTitle')), matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.button == true));
+      expect(tester.widget<Semantics>(row.first).properties.enabled, isFalse);
       gate.complete();
       await tester.runAsync(settle);
       await tester.pumpAndSettle();
@@ -1162,6 +1235,9 @@ void main() {
       for (final label in [t('desk.endClient'), t('desk.addVisit'), t('desk.sendAppLink'), t('desk.changeTime')]) {
         expect(find.descendant(of: card, matching: find.text(label, skipOffstage: false)), findsNothing, reason: label);
       }
+      // and its rows no arrow: a form of a home that is gone does not open
+      final arrows = find.byWidgetPredicate((w) => w is Icon24 && w.svg == Icons24.chevRight, skipOffstage: false);
+      expect(find.descendant(of: card, matching: arrows), findsNothing);
       await back(tester);
       expect(find.byType(HomeScreen), findsNothing);
       expect(find.byType(HomesView), findsOneWidget);
@@ -1191,6 +1267,182 @@ void main() {
       expect(find.byType(VisitFormScreen), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaar'), findsWidgets);
       expect(find.text(t('desk.tabHomes')), findsNothing);
+    });
+
+    testWidgets('Korduv graafik opens from its row, saves every field changed, and goes back to the card with the toast', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.scheduleTitle'));
+      expect(find.byType(ScheduleScreen), findsOneWidget);
+      // The back link is the home's name, and the preview says the saved rule
+      expect(find.widgetWithText(PBack, 'Kristiina Tammekivi-Lepasaar'), findsOneWidget);
+      expect(find.text('Igal teisel teisipäeval kell 10:00, esimene visiit 8. detsember. Ajad tekivad 45 päeva ette.'), findsOneWidget);
+      expect(eyebrow(t('desk.cleanPriceOpt')), findsOneWidget);
+      // How often, from which day, at what time, how long and the price
+      await _tapText(tester, t('desk.schedTwo'));
+      await _tapText(tester, t('desk.schedMonthSame'));
+      await tester.tap(find.byType(PSelect).at(1));
+      await tester.pumpAndSettle();
+      final dialog = find.byType(DatePickerDialog);
+      await tester.tap(find.descendant(of: dialog, matching: find.text('22')).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: dialog, matching: find.byType(TextButton)).last);
+      await tester.pumpAndSettle();
+      await _tapText(tester, '10:00');
+      await _tapText(tester, '10:30');
+      await _tapText(tester, '180 ${t('desk.minutes')}');
+      await _tapText(tester, '240 ${t('desk.minutes')}');
+      await tester.enterText(find.byType(TextField), '70 €');
+      await tester.pump();
+      expect(find.textContaining('Iga kuu 4. teisipäev kell 10:30'), findsOneWidget);
+      await tester.ensureVisible(find.byType(PGo));
+      await tester.tap(find.byType(PGo));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(ScheduleScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text('Graafik on salvestatud: 2 uut aega, 1 eemaldatud. Klient sai teate.'), findsOneWidget);
+      final body = jsonDecode(rig.calls.lastWhere((c) => c.url.path == '/api/haldus/schedule').body);
+      expect(body, {
+        'orderId': 'o1',
+        'schedule': {'active': true, 'frequency': 'monthly', 'anchorDate': '2026-12-22', 'time': '10:30', 'durationMin': 240, 'price': '70 €'},
+        'notify': true,
+      });
+      // The card says the rule the answer brought, at once
+      expect(find.text(rig.state.desk!.view.scheduleLabel(body['schedule'])), findsOneWidget);
+      expect(find.textContaining('240 min · 70 €'), findsOneWidget);
+    });
+
+    testWidgets('a home whose price is SUKODA\'s has no price field on its schedule', (tester) async {
+      final me = deskHomes();
+      (me['customers'] as List<Map<String, dynamic>>).first['ownHome'] = false;
+      final rig = await onHomes(tester, me: me);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.scheduleTitle'));
+      expect(eyebrow(t('desk.rhythmLabel')), findsOneWidget);
+      expect(eyebrow(t('desk.cleanPriceOpt')), findsNothing);
+      expect(find.byType(TextField), findsNothing);
+    });
+
+    testWidgets('a form left with back saves nothing and opens again from what is saved', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.scheduleTitle'));
+      await _tapText(tester, t('desk.scheduleActive'));
+      expect(eyebrow(t('desk.rhythmLabel')), findsNothing, reason: 'off hides the rule');
+      await back(tester);
+      await _tapText(tester, t('desk.scheduleTitle'));
+      expect(eyebrow(t('desk.rhythmLabel')), findsOneWidget);
+      expect(rig.paths.where((p) => p.endsWith('/schedule')), isEmpty);
+    });
+
+    testWidgets('Kes saab teated adds and removes rows, sends the filled ones, and the card names them', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.contactsTitle'));
+      expect(find.byType(ContactsScreen), findsOneWidget);
+      expect(find.text('(${t('desk.clientWord')})', findRichText: true), findsNothing);
+      expect(find.textContaining('kristiina.tammekivi-lepasaar@example.test', findRichText: true), findsOneWidget);
+      final saved = find.byType(TextField).evaluate().length;
+      // Teavita ends at its word: a tap just beside Eemalda changes nothing
+      final remove = find.widgetWithText(PLink, t('desk.remove')).first;
+      await tester.ensureVisible(remove);
+      await tester.pumpAndSettle();
+      await tester.tapAt(tester.getCenter(remove) - Offset(tester.getSize(remove).width / 2 + 24, 0));
+      await tester.pump();
+      expect(tester.widget<PCheck>(find.byType(PCheck).first).value, isTrue);
+      expect(find.byType(TextField).evaluate().length, saved);
+      await _tapText(tester, t('desk.addRow'));
+      await _tapText(tester, t('desk.addRow'));
+      await _tapText(tester, t('desk.addRow'));
+      expect(find.byType(TextField).evaluate().length, saved + 6);
+      // Jaan-Eerik gets no notices; the first new row has an e-mail, the last a name only
+      await tester.tap(find.byType(PCheck).first);
+      await tester.enterText(find.byType(TextField).at(saved + 1), 'uus@example.test');
+      await tester.enterText(find.byType(TextField).at(saved + 4), 'Ilma Postita');
+      // The middle one is taken off: the row under it moves up with its text
+      await tester.ensureVisible(find.widgetWithText(PLink, t('desk.remove')).at(2));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(PLink, t('desk.remove')).at(2));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(find.byType(TextField).at(saved + 2)).controller!.text, 'Ilma Postita');
+      await tester.ensureVisible(find.byType(PGo));
+      await tester.tap(find.byType(PGo));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text(t('desk.saved')), findsOneWidget);
+      final body = jsonDecode(rig.calls.lastWhere((c) => c.url.path == '/api/haldus/customers/update').body);
+      expect(body['contacts'], [
+        {'name': 'Jaan-Eerik Tammekivi-Lepasaar', 'email': 'jaan@example.test', 'notify': false},
+        {'name': '', 'email': 'uus@example.test', 'phone': '', 'notify': true},
+        {'name': 'Ilma Postita', 'email': '', 'phone': '', 'notify': true},
+      ]);
+      expect(find.textContaining('Ilma Postita'), findsOneWidget);
+    });
+
+    testWidgets('Märkmed saves the text, an empty one too, and a home she does not manage keeps its own', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Jaan Kask');
+      await _tapText(tester, t('desk.notesTitle'));
+      expect(find.byType(NotesScreen), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Kood on postkastis');
+      await tester.tap(find.byType(PGo));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text('Kood on postkastis'), findsOneWidget);
+      await _tapText(tester, t('desk.notesTitle'));
+      await tester.enterText(find.byType(TextField), '');
+      await tester.tap(find.byType(PGo));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text('Kood on postkastis'), findsNothing);
+      expect(rig.calls.where((c) => c.url.path == '/api/haldus/customers/update').map((c) => jsonDecode(c.body)['providerNotes']), ['Kood on postkastis', '']);
+    });
+
+    testWidgets('notes longer than 500 characters from the web stay whole when edited', (tester) async {
+      final me = deskHomes();
+      final long = List.filled(40, 'Võti naabri juures.').join(' ');
+      (me['customers'] as List<Map<String, dynamic>>).first['providerNotes'] = long;
+      final rig = await onHomes(tester, me: me);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.notesTitle'));
+      await tester.enterText(find.byType(TextField), '$long Uus rida.');
+      await tester.ensureVisible(find.byType(PGo));
+      await tester.tap(find.byType(PGo));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(long.length, greaterThan(500));
+      expect(jsonDecode(rig.calls.lastWhere((c) => c.url.path == '/api/haldus/customers/update').body)['providerNotes'], '$long Uus rida.');
+    });
+
+    testWidgets('saving locks back until its answer', (tester) async {
+      final gate = Completer<void>();
+      final rig = await onHomes(tester, gate: gate);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.notesTitle'));
+      await tester.tap(find.byType(PGo));
+      await tester.pump();
+      expect(find.text(t('desk.savingProfile')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(NotesScreen), findsOneWidget);
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotesScreen), findsOneWidget);
+      gate.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(NotesScreen), findsNothing);
+      expect(rig.paths.where((p) => p.endsWith('/customers/update')), hasLength(1));
     });
 
     testWidgets('the e-mail and the phone open mail and the phone, from anywhere on their row', (tester) async {

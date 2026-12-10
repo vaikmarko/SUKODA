@@ -550,10 +550,14 @@ class PField extends StatelessWidget {
 
 /// The web's <select class="p-field"> and <input type="date">: the value in a field, a tap opens the choice
 class PSelect extends StatelessWidget {
-  const PSelect({super.key, required this.value, required this.label, required this.onTap});
+  const PSelect({super.key, required this.value, required this.label, required this.onTap, this.wrap = false});
   final String value;
   final String label;
   final VoidCallback? onTap;
+
+  /// A choice of words on a field of its own wraps, as .p-row-side, instead of getting smaller: „Kord kuus (sama
+  /// nädalapäev)“ in Spanish at 320 px would be drawn at 12 px and no longer follow the phone's text size
+  final bool wrap;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -574,7 +578,11 @@ class PSelect extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 child: Row(children: [
                   // One line in the field's height, as <input type="date"> and <select>: a long date gets smaller
-                  Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: sans(16), maxLines: 1))),
+                  Expanded(
+                    child: wrap
+                        ? Text(value, style: sans(16))
+                        : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: sans(16), maxLines: 1)),
+                  ),
                   const SizedBox(width: 8),
                   const Icon24(Icons24.chevDown, size: 18, color: C.muted),
                 ]),
