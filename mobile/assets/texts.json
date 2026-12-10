@@ -1907,6 +1907,192 @@
     "ru": "Клиент эти заметки не видит",
     "es": "El cliente no ve estas notas"
   },
+  "desk.rhythmEmpty": {
+    "et": "Rütmis pole veel midagi. Lisa tööd, mida sa selles kodus aeg-ajalt teed, näiteks ahi või aknad.",
+    "en": "The rhythm is empty. Add the jobs you do at this home now and then, for example the oven or the windows.",
+    "ru": "В ритме пока пусто. Добавьте работы, которые вы время от времени делаете в этом доме, например: духовка, окна.",
+    "es": "La lista está vacía. Añade los trabajos que haces de vez en cuando en esta casa, por ejemplo el horno o las ventanas."
+  },
+  "desk.byMe": {
+    "et": "teen mina",
+    "en": "I do it",
+    "ru": "делаю я",
+    "es": "lo hago yo"
+  },
+  "desk.byClient": {
+    "et": "klient ise",
+    "en": "the client does it",
+    "ru": "делает клиент",
+    "es": "lo hace el cliente"
+  },
+  "desk.lastDone": {
+    "et": "viimati {date}",
+    "en": "last done {date}",
+    "ru": "в последний раз {date}",
+    "es": "última vez: {date}"
+  },
+  "desk.doneToday": {
+    "et": "Tehtud täna",
+    "en": "Done today",
+    "ru": "Сделано сегодня",
+    "es": "Hecho hoy"
+  },
+  "desk.giveToClient": {
+    "et": "Klient teeb ise",
+    "en": "The client does it",
+    "ru": "Делает клиент",
+    "es": "Lo hace el cliente"
+  },
+  "desk.takeOver": {
+    "et": "Teen mina",
+    "en": "I do it",
+    "ru": "Делаю я",
+    "es": "Lo hago yo"
+  },
+  "desk.removeRowAsk": {
+    "et": "Eemalda see rida kodu rütmist?",
+    "en": "Remove this row from the home rhythm?",
+    "ru": "Удалить этот пункт из ритма дома?",
+    "es": "¿Quitar esta tarea del mantenimiento de la casa?"
+  },
+  "desk.removing": {
+    "et": "Eemaldan…",
+    "en": "Removing…",
+    "ru": "Удаление…",
+    "es": "Quitando…"
+  },
+  "desk.rhythmPickLead": {
+    "et": "Vali nimekirjast või kirjuta oma rida. Töö tuleb tänasesse nimekirja, kui tähtaeg on käes.",
+    "en": "Pick from the list or write your own row. The job appears on today’s list when it is due.",
+    "ru": "Выберите из списка или впишите свой пункт. Пункт появится в списке на сегодня, когда подойдёт срок.",
+    "es": "Elige de la lista o escribe tu propia tarea. Aparecerá en la lista de hoy cuando toque."
+  },
+  "desk.ownRowPh": {
+    "et": "Oma rida, näiteks Vaipade pesu",
+    "en": "Your own row, for example Carpet wash",
+    "ru": "Свой пункт, например: чистка ковров",
+    "es": "Tarea propia, por ejemplo: lavar alfombras"
+  },
+  "desk.add": {
+    "et": "Lisa",
+    "en": "Add",
+    "ru": "Добавить",
+    "es": "Añadir"
+  },
+  "desk.intMonthly": {
+    "et": "iga kuu",
+    "en": "every month",
+    "ru": "каждый месяц",
+    "es": "cada mes"
+  },
+  "desk.intYearly": {
+    "et": "kord aastas",
+    "en": "once a year",
+    "ru": "раз в год",
+    "es": "una vez al año"
+  },
+  "desk.intTwoYears": {
+    "et": "iga 2 aasta tagant",
+    "en": "every 2 years",
+    "ru": "раз в 2 года",
+    "es": "cada 2 años"
+  },
+  "desk.intEvery": {
+    "et": "iga {n} kuu tagant",
+    "en": "every {n} months",
+    "ru": "каждые {n} мес.",
+    "es": "cada {n} meses"
+  },
+  "desk.dueOverdue": {
+    "et": "Tähtaeg möödas · {date}",
+    "en": "Overdue · {date}",
+    "ru": "Срок прошёл · {date}",
+    "es": "Plazo vencido · {date}"
+  },
+  "desk.dueSoon": {
+    "et": "Peagi · {date}",
+    "en": "Soon · {date}",
+    "ru": "Скоро · {date}",
+    "es": "Pronto · {date}"
+  },
+  "desk.dueNext": {
+    "et": "Järgmine {date}",
+    "en": "Next {date}",
+    "ru": "Следующий раз {date}",
+    "es": "Próxima vez: {date}"
+  },
+  "desk.rhythmDone": {
+    "et": "Märgitud tehtuks.",
+    "en": "Marked done.",
+    "ru": "Отмечено выполненным.",
+    "es": "Marcado como hecho."
+  },
+  "desk.rhythmDoneNotified": {
+    "et": "Märgitud tehtuks. Klient sai teate.",
+    "en": "Marked done. The client was notified.",
+    "ru": "Отмечено выполненным. Клиент получил уведомление.",
+    "es": "Marcado como hecho. El cliente ha recibido el aviso."
+  },
+  "desk.clientAwayLead": {
+    "et": "Visiidid sellel ajal tühistame ja klient saab teate.",
+    "en": "We cancel the visits in this period and the client gets a notice.",
+    "ru": "Визиты в этот период отменяются, клиент получит уведомление.",
+    "es": "Cancelamos las visitas de ese periodo y el cliente recibe un aviso."
+  },
+  "desk.addedByYou": {
+    "et": "sinu lisatud",
+    "en": "added by you",
+    "ru": "добавлено вами",
+    "es": "añadida por ti"
+  },
+  "desk.addedByClient": {
+    "et": "kliendi lisatud",
+    "en": "added by the client",
+    "ru": "добавлено клиентом",
+    "es": "añadida por el cliente"
+  },
+  "desk.awayFrom": {
+    "et": "Alates",
+    "en": "From",
+    "ru": "С",
+    "es": "Desde"
+  },
+  "desk.awayTo": {
+    "et": "Kuni",
+    "en": "Until",
+    "ru": "По",
+    "es": "Hasta"
+  },
+  "desk.noteOpt": {
+    "et": "Märkus (valikuline)",
+    "en": "Note (optional)",
+    "ru": "Заметка (по желанию)",
+    "es": "Nota (opcional)"
+  },
+  "desk.awaySavedN": {
+    "et": "Eemalolek on kirjas. {n} visiiti tühistatud, klient sai teate.",
+    "en": "The away period is saved. {n} visits cancelled, the client was notified.",
+    "ru": "Отъезд записан. Отменено визитов: {n}, клиент уведомлён.",
+    "es": "Ausencia guardada. Visitas canceladas: {n}. El cliente ha recibido el aviso."
+  },
+  "desk.awaySavedNone": {
+    "et": "Eemalolek on kirjas. Visiite neil päevadel ei olnud.",
+    "en": "The away period is saved. No visits fell on those days.",
+    "ru": "Отъезд записан. Визитов на эти дни не было.",
+    "es": "Ausencia guardada. No había visitas esos días."
+  },
+  "desk.removeAwayAsk": {
+    "et": "Eemalda eemalolek? Tühistatud ajad tulevad tagasi ja klient saab teate.",
+    "en": "Remove the away period? The cancelled times come back and the client gets a notice.",
+    "ru": "Удалить отъезд? Отменённые визиты вернутся в график, клиент получит уведомление.",
+    "es": "¿Quitar la ausencia? Las visitas canceladas vuelven y el cliente recibe un aviso."
+  },
+  "desk.awayRemovedN": {
+    "et": "Eemalolek on eemaldatud. {n} aega tuli tagasi.",
+    "en": "The away period is removed. {n} times came back.",
+    "ru": "Отъезд удалён. Возвращено визитов: {n}.",
+    "es": "Ausencia eliminada. Visitas recuperadas: {n}."
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",

@@ -240,8 +240,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 PRows(children: [
                   if (v.scheduleRows(c)) ...[
                     _Part(name: t('desk.scheduleTitle'), meta: v.scheduleLabel(c['schedule']), arrow: live, onTap: open(HomePart.schedule)),
-                    _Part(name: t('desk.rhythmTitle'), meta: v.rhythmLine(c)),
-                    _Part(name: t('desk.clientAwayTitle'), meta: v.awayLine(c)),
+                    _Part(name: t('desk.rhythmTitle'), meta: v.rhythmLine(c), arrow: live, onTap: open(HomePart.rhythm)),
+                    _Part(name: t('desk.clientAwayTitle'), meta: v.awayLine(c), arrow: live, onTap: open(HomePart.away)),
                   ],
                   _Part(name: t('desk.contactsTitle'), meta: v.contactsLine(c), arrow: live, onTap: open(HomePart.contacts)),
                 ]),
@@ -360,13 +360,13 @@ class _Fact extends StatelessWidget {
   }
 }
 
-/// A part of the home that osa 4d opens as its own screen: its name and what it holds now
+/// A part of the home that opens as its own screen (osad 4d and 4e): its name and what it holds now
 class _Part extends StatelessWidget {
   const _Part({required this.name, required this.meta, this.arrow = false, this.onTap});
   final String name, meta;
 
-  /// A row with a form behind it (osa 4d): rütm and eemalolek have none until osa 4e. While an action runs it keeps its
-  /// arrow and only `onTap` rests, so a screen reader hears a button that is off for now
+  /// A row with a screen behind it. While an action runs it keeps its arrow and only `onTap` rests, so a screen reader
+  /// hears a button that is off for now
   final bool arrow;
   final VoidCallback? onTap;
 

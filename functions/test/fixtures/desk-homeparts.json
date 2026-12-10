@@ -1,5 +1,5 @@
 {
-  "about": "Desks as GET /api/haldus/me gives them and haldus.html's forms behind a home's card (Korduv graafik, Kes saab teated, Märkmed) on one home at a moment in a language: what the form opens with (the schedule form, whether the price field shows, the preview; the contact rows; the notes), then each step: the preview and the price field after a field changes, the rows after an edit, Lisa rida or Eemalda, and for a save the requests the page sends with the answers given, whether it reloads, its toasts, the error line, whether the form is still open, and what the card says after it. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/home_parts_test.dart runs mobile/lib/desk/home_parts.dart and DeskState's saves; when the web changes, write its new answer here and change the app until its test is green. A lost answer is the app's own path and is in mobile/test/home_parts_state_test.dart. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 4d.",
+  "about": "Desks as GET /api/haldus/me gives them and haldus.html's screens behind a home's card (Korduv graafik, Kes saab teated, Märkmed, Kodu rütm, Eemalolek) on one home at a moment in a language: what the screen opens with (the schedule form, whether the price field shows, the preview; the contact rows; the notes; the rhythm rows with their dot, who does them, their second line and buttons, the catalogue chips and the rhythms; the away periods and their form), then each step: the preview and the price field after a field changes, the rows after an edit, Lisa rida or Eemalda, whether Lisa or Salvesta can be pressed, and for a save or a button the requests the page sends with the answers given, whether it reloads, its toasts, the error line, whether the form is still open, and what the card or the rhythm rows say after it. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/home_parts_test.dart runs mobile/lib/desk/home_parts.dart and DeskState's saves; when the web changes, write its new answer here and change the app until its test is green. A lost answer is the app's own path and is in mobile/test/home_parts_state_test.dart. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osad 4d and 4e.",
   "desks": [
     {
       "name": "tallinn",
@@ -1001,6 +1001,1974 @@
             "form": {"active":false,"frequency":"biweekly","anchorDate":"2027-01-07","time":"10:00","durationMin":180,"price":""},
             "price": true,
             "preview": "Раз в две недели (четверг) в 10:00, начиная с 7 января 2027 г.. Визиты создаются на 45 дней вперёд."
+          }
+        }
+      ]
+    },
+    {
+      "name": "rhythm",
+      "me": {
+        "provider": {"id":"p1","name":"Mari Maasikas","email":"mari@example.test","timeZone":"Europe/Tallinn","country":"EE","services":["cleaning"]},
+        "customers": [
+          {
+            "id": "r1",
+            "name": "Kati Kask",
+            "email": "kati@example.test",
+            "address": "Pärnu mnt 10-5, Tallinn",
+            "status": "paid",
+            "source": "manual",
+            "role": "cleaning",
+            "ownHome": true,
+            "canEditHome": true,
+            "size": "medium",
+            "contacts": [],
+            "providerNotes": "",
+            "maintenance": [
+              {
+                "id": "m1",
+                "catalogId": "vent-filters",
+                "name": "Ventilatsiooni filtrid",
+                "nameEn": "Ventilation filters",
+                "intervalMonths": 6,
+                "lastDoneAt": "2026-05-02",
+                "lastDoneBy": "provider",
+                "nextDueAt": "2026-11-02",
+                "state": "overdue",
+                "doneBy": "provider",
+                "note": ""
+              },
+              {
+                "id": "m2",
+                "catalogId": null,
+                "name": "Akende pesu",
+                "nameEn": "Akende pesu",
+                "intervalMonths": 3,
+                "lastDoneAt": "2026-09-20",
+                "lastDoneBy": "home",
+                "nextDueAt": "2026-12-20",
+                "state": "due",
+                "doneBy": "home",
+                "note": ""
+              },
+              {
+                "id": "m3",
+                "catalogId": "smoke-detector",
+                "name": "Suitsuanduri kontroll",
+                "nameEn": "Smoke detector check",
+                "intervalMonths": 12,
+                "lastDoneAt": null,
+                "lastDoneBy": null,
+                "nextDueAt": "2027-06-01",
+                "state": "ok",
+                "doneBy": "provider",
+                "note": ""
+              }
+            ],
+            "awayPeriods": [
+              {"id":"a1","from":"2026-12-14","to":"2026-12-16","note":"Reisil","createdBy":"provider","createdAt":"2026-12-01T09:00:00.000Z"},
+              {"id":"a2","from":"2027-01-06","to":"2027-01-06","note":"","createdBy":"customer","createdAt":"2026-12-02T09:00:00.000Z"}
+            ],
+            "schedule": {
+              "active": true,
+              "frequency": "weekly",
+              "anchorDate": "2026-12-11",
+              "weekday": 5,
+              "time": "09:30",
+              "durationMin": 240,
+              "note": "",
+              "price": "55 €",
+              "providerId": "p1",
+              "updatedAt": "2026-11-20T10:00:00.000Z"
+            }
+          },
+          {
+            "id": "r2",
+            "name": "Mia Mänd",
+            "email": "kati@example.test",
+            "address": "Pärnu mnt 10-5, Tallinn",
+            "status": "paid",
+            "source": "manual",
+            "role": "cleaning",
+            "ownHome": true,
+            "canEditHome": true,
+            "size": "medium",
+            "contacts": [],
+            "providerNotes": "",
+            "maintenance": [],
+            "awayPeriods": [],
+            "schedule": null
+          }
+        ],
+        "bookings": [],
+        "requests": [],
+        "catalogue": [],
+        "maintenanceCatalogue": [
+          {
+            "id": "vent-filters",
+            "name": "Ventilatsiooni filtrid",
+            "nameEn": "Ventilation filters",
+            "nameRu": "Фильтры вентиляции",
+            "nameEs": "Filtros de ventilación",
+            "hint": "Vaheta või pese filtrid. Must filter annab kehva õhu ja suurema elektriarve.",
+            "hintEn": "Replace or wash the filters. A dirty filter means poor air and a higher electricity bill.",
+            "hintRu": "Замените или промойте фильтры. Грязный фильтр даёт плохой воздух и больший счёт за электричество.",
+            "hintEs": "Cambia o lava los filtros. Un filtro sucio empeora el aire y sube la factura de electricidad.",
+            "intervalMonths": 6,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "warranty-inspection",
+            "name": "Garantiiülevaatus",
+            "nameEn": "Warranty inspection",
+            "nameRu": "Гарантийный осмотр",
+            "nameEs": "Revisión de garantía",
+            "hint": "Enne 1. ja 2. aasta lõppu. Kõik puudused lähevad ühte akti.",
+            "hintEn": "Before the end of year 1 and year 2. All defects go into one report.",
+            "hintRu": "До конца 1-го и 2-го года. Все недостатки попадают в один акт.",
+            "hintEs": "Antes de que terminen el primer y el segundo año. Todos los defectos van en un solo informe.",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "floor-heating",
+            "name": "Põrandakütte termostaadid",
+            "nameEn": "Floor-heating thermostats",
+            "nameRu": "Термостаты тёплого пола",
+            "nameEs": "Termostatos del suelo radiante",
+            "hint": "Vaata enne kütteperioodi režiimid ja ajakavad üle. Tehnik teeb koos filtritega.",
+            "hintEn": "Check the modes and schedules before the heating season. The technician does it together with the filters.",
+            "hintRu": "Проверьте режимы и расписание перед отопительным сезоном. Техник делает это вместе с фильтрами.",
+            "hintEs": "Revisa los modos y los horarios antes de la temporada de calefacción. El técnico lo hace junto con los filtros.",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "sealant-check",
+            "name": "Silikoonvuukide kontroll",
+            "nameEn": "Silicone seal check",
+            "nameRu": "Проверка силиконовых швов",
+            "nameEs": "Revisión de las juntas de silicona",
+            "hint": "Vannituba ja köök: pragunenud vuuk laseb vett läbi. Garantiiajal parandab ehitaja, hiljem tehnik.",
+            "hintEn": "Bathroom and kitchen: a cracked seal lets water through. The builder fixes it under warranty, the technician after that.",
+            "hintRu": "Ванная и кухня: треснувший шов пропускает воду. По гарантии чинит застройщик, после гарантии техник.",
+            "hintEs": "Baño y cocina: una junta agrietada deja pasar el agua. Durante la garantía la repara la constructora; después, un técnico.",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "washer-service",
+            "name": "Pesumasina hooldus",
+            "nameEn": "Washing machine service",
+            "nameRu": "Обслуживание стиральной машины",
+            "nameEs": "Mantenimiento de la lavadora",
+            "hint": "Puhasta filter ja tihend, käivita tühi 90° programm.",
+            "hintEn": "Clean the filter and seal, run an empty 90° cycle.",
+            "hintRu": "Очистите фильтр и уплотнитель, запустите пустую программу 90°.",
+            "hintEs": "Limpia el filtro y la goma de la puerta, y pon un programa en vacío a 90°.",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "dishwasher-filter",
+            "name": "Nõudepesumasina filter",
+            "nameEn": "Dishwasher filter",
+            "nameRu": "Фильтр посудомоечной машины",
+            "nameEs": "Filtro del lavavajillas",
+            "hint": "Loputa filter ja pihustid, kontrolli soola ja loputusvahendit.",
+            "hintEn": "Rinse the filter and spray arms, check the salt and rinse aid.",
+            "hintRu": "Промойте фильтр и разбрызгиватели, проверьте соль и ополаскиватель.",
+            "hintEs": "Enjuaga el filtro y los brazos aspersores, y revisa la sal y el abrillantador.",
+            "intervalMonths": 1,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "hood-filter",
+            "name": "Pliidikubu filter",
+            "nameEn": "Range hood filter",
+            "nameRu": "Фильтр вытяжки",
+            "nameEs": "Filtro de la campana",
+            "hint": "Pese metallfilter nõudepesumasinas, vaheta süsinikfilter.",
+            "hintEn": "Wash the metal filter in the dishwasher, replace the carbon filter.",
+            "hintRu": "Промойте металлический фильтр в посудомоечной машине, замените угольный фильтр.",
+            "hintEs": "Lava el filtro metálico en el lavavajillas y cambia el filtro de carbón.",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "mattress",
+            "name": "Madratsi pööramine",
+            "nameEn": "Mattress turning",
+            "nameRu": "Переворот матраса",
+            "nameEs": "Dar la vuelta al colchón",
+            "hint": "Pööra madrats koos voodipesu vahetusega.",
+            "hintEn": "Turn the mattress when you change the linen.",
+            "hintRu": "Переверните матрас при смене белья.",
+            "hintEs": "Dale la vuelta al colchón cuando cambies las sábanas.",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "smoke-detector",
+            "name": "Suitsuanduri kontroll",
+            "nameEn": "Smoke detector check",
+            "nameRu": "Проверка дымового датчика",
+            "nameEs": "Revisión del detector de humo",
+            "hint": "Vajuta testnuppu ja vaheta patarei. Anduri enda vaheta iga 10 aasta järel.",
+            "hintEn": "Press the test button and replace the battery. Replace the detector itself every 10 years.",
+            "hintRu": "Нажмите кнопку теста и замените батарейку. Сам датчик меняйте каждые 10 лет.",
+            "hintEs": "Pulsa el botón de prueba y cambia la pila. El detector, cámbialo cada 10 años.",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "heat-pump",
+            "name": "Soojuspumba filtrid",
+            "nameEn": "Heat pump filters",
+            "nameRu": "Фильтры теплового насоса",
+            "nameEs": "Filtros de la bomba de calor",
+            "hint": "Pese siseosa filtrid, puhasta välisosa lehtedest.",
+            "hintEn": "Wash the indoor unit filters, clear the outdoor unit of leaves.",
+            "hintRu": "Промойте фильтры внутреннего блока, очистите наружный блок от листьев.",
+            "hintEs": "Lava los filtros de la unidad interior y quita las hojas de la unidad exterior.",
+            "intervalMonths": 3,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "boiler",
+            "name": "Boileri ja veesüsteemi kontroll",
+            "nameEn": "Water heater and plumbing check",
+            "nameRu": "Проверка бойлера и водопровода",
+            "nameEs": "Revisión del calentador de agua y las tuberías",
+            "hint": "Kontrolli kaitseklappi, anoodi, lekkeid ja segisteid.",
+            "hintEn": "Check the safety valve, anode, leaks and taps.",
+            "hintRu": "Проверьте предохранительный клапан, анод, протечки и смесители.",
+            "hintEs": "Revisa la válvula de seguridad, el ánodo, las fugas y los grifos.",
+            "intervalMonths": 24,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "deep-clean",
+            "name": "Süvapuhastus",
+            "nameEn": "Deep clean",
+            "nameRu": "Генеральная уборка",
+            "nameEs": "Limpieza a fondo",
+            "hint": "Mööbli alt, vaibad, radiaatorid, lambid. Kõik, mida tavakoristus ei kata.",
+            "hintEn": "Under furniture, rugs, radiators, lamps. Everything a regular clean does not cover.",
+            "hintRu": "Под мебелью, ковры, радиаторы, лампы. Всё, что не входит в обычную уборку.",
+            "hintEs": "Debajo de los muebles, alfombras, radiadores, lámparas. Todo lo que no cubre la limpieza habitual.",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "windows",
+            "name": "Aknad ja rõdu",
+            "nameEn": "Windows and balcony",
+            "nameRu": "Окна и балкон",
+            "nameEs": "Ventanas y balcón",
+            "hint": "Kevadel ja sügisel: aknad seest, rõdu põrand ja klaasid, rõdu äravool puhtaks.",
+            "hintEn": "In spring and autumn: windows from inside, balcony floor and glass, balcony drain cleared.",
+            "hintRu": "Весной и осенью: окна изнутри, пол и стёкла балкона, чистый слив балкона.",
+            "hintEs": "En primavera y otoño: ventanas por dentro, suelo y cristales del balcón, y su desagüe limpio.",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "gutters",
+            "name": "Vihmaveerennid",
+            "nameEn": "Gutters",
+            "nameRu": "Водостоки",
+            "nameEs": "Canalones",
+            "hint": "Võta lehed välja enne külmi ja kontrolli äravoolu.",
+            "hintEn": "Take the leaves out before the frost and check the downpipes.",
+            "hintRu": "Уберите листья до морозов и проверьте водосточные трубы.",
+            "hintEs": "Saca las hojas antes de las heladas y revisa el desagüe.",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "chimney",
+            "name": "Korstnapühkija",
+            "nameEn": "Chimney sweep",
+            "nameRu": "Трубочист",
+            "nameEs": "Deshollinador",
+            "hint": "Kord aastas, kui on ahi, kamin või katel.",
+            "hintEn": "Once a year if you have a stove, fireplace or boiler.",
+            "hintRu": "Раз в год, если есть печь, камин или котёл.",
+            "hintEs": "Una vez al año si tienes estufa, chimenea o caldera.",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          }
+        ]
+      },
+      "cases": [
+        {
+          "name": "rows by who does them, every button: done tells the client, a row handed over, a chip and an own row added, one removed",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "r1",
+          "view": "rhythm",
+          "steps": [
+            {
+              "press": "done",
+              "item": "m1",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "maintenance": [
+                      {
+                        "id": "m1",
+                        "catalogId": "vent-filters",
+                        "name": "Ventilatsiooni filtrid",
+                        "nameEn": "Ventilation filters",
+                        "intervalMonths": 6,
+                        "lastDoneAt": "2026-12-10",
+                        "lastDoneBy": "provider",
+                        "nextDueAt": "2027-06-10",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m2",
+                        "catalogId": null,
+                        "name": "Akende pesu",
+                        "nameEn": "Akende pesu",
+                        "intervalMonths": 3,
+                        "lastDoneAt": "2026-09-20",
+                        "lastDoneBy": "home",
+                        "nextDueAt": "2026-12-20",
+                        "state": "due",
+                        "doneBy": "home",
+                        "note": ""
+                      },
+                      {
+                        "id": "m3",
+                        "catalogId": "smoke-detector",
+                        "name": "Suitsuanduri kontroll",
+                        "nameEn": "Smoke detector check",
+                        "intervalMonths": 12,
+                        "lastDoneAt": null,
+                        "lastDoneBy": null,
+                        "nextDueAt": "2027-06-01",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      }
+                    ],
+                    "notified": true
+                  }
+                }
+              ]
+            },
+            {
+              "press": "update",
+              "item": "m2",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "maintenance": [
+                      {
+                        "id": "m1",
+                        "catalogId": "vent-filters",
+                        "name": "Ventilatsiooni filtrid",
+                        "nameEn": "Ventilation filters",
+                        "intervalMonths": 6,
+                        "lastDoneAt": "2026-12-10",
+                        "lastDoneBy": "provider",
+                        "nextDueAt": "2027-06-10",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m2",
+                        "catalogId": null,
+                        "name": "Akende pesu",
+                        "nameEn": "Akende pesu",
+                        "intervalMonths": 3,
+                        "lastDoneAt": "2026-09-20",
+                        "lastDoneBy": "home",
+                        "nextDueAt": "2026-12-20",
+                        "state": "due",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m3",
+                        "catalogId": "smoke-detector",
+                        "name": "Suitsuanduri kontroll",
+                        "nameEn": "Smoke detector check",
+                        "intervalMonths": 12,
+                        "lastDoneAt": null,
+                        "lastDoneBy": null,
+                        "nextDueAt": "2027-06-01",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      }
+                    ],
+                    "notified": false
+                  }
+                }
+              ]
+            },
+            {
+              "chip": "mattress",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "maintenance": [
+                      {
+                        "id": "m1",
+                        "catalogId": "vent-filters",
+                        "name": "Ventilatsiooni filtrid",
+                        "nameEn": "Ventilation filters",
+                        "intervalMonths": 6,
+                        "lastDoneAt": "2026-12-10",
+                        "lastDoneBy": "provider",
+                        "nextDueAt": "2027-06-10",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m2",
+                        "catalogId": null,
+                        "name": "Akende pesu",
+                        "nameEn": "Akende pesu",
+                        "intervalMonths": 3,
+                        "lastDoneAt": "2026-09-20",
+                        "lastDoneBy": "home",
+                        "nextDueAt": "2026-12-20",
+                        "state": "due",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m3",
+                        "catalogId": "smoke-detector",
+                        "name": "Suitsuanduri kontroll",
+                        "nameEn": "Smoke detector check",
+                        "intervalMonths": 12,
+                        "lastDoneAt": null,
+                        "lastDoneBy": null,
+                        "nextDueAt": "2027-06-01",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m4",
+                        "catalogId": "mattress",
+                        "name": "Madratsi pööramine",
+                        "nameEn": "Mattress turning",
+                        "intervalMonths": 6,
+                        "lastDoneAt": null,
+                        "lastDoneBy": null,
+                        "nextDueAt": "2026-12-10",
+                        "state": "due",
+                        "doneBy": "provider",
+                        "note": ""
+                      }
+                    ],
+                    "notified": false
+                  }
+                }
+              ]
+            },
+            {"maintForm":{"name":"Rõdu","intervalMonths":12}},
+            {
+              "addOwn": true,
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "maintenance": [
+                      {
+                        "id": "m1",
+                        "catalogId": "vent-filters",
+                        "name": "Ventilatsiooni filtrid",
+                        "nameEn": "Ventilation filters",
+                        "intervalMonths": 6,
+                        "lastDoneAt": "2026-12-10",
+                        "lastDoneBy": "provider",
+                        "nextDueAt": "2027-06-10",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m2",
+                        "catalogId": null,
+                        "name": "Akende pesu",
+                        "nameEn": "Akende pesu",
+                        "intervalMonths": 3,
+                        "lastDoneAt": "2026-09-20",
+                        "lastDoneBy": "home",
+                        "nextDueAt": "2026-12-20",
+                        "state": "due",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m3",
+                        "catalogId": "smoke-detector",
+                        "name": "Suitsuanduri kontroll",
+                        "nameEn": "Smoke detector check",
+                        "intervalMonths": 12,
+                        "lastDoneAt": null,
+                        "lastDoneBy": null,
+                        "nextDueAt": "2027-06-01",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m5",
+                        "catalogId": null,
+                        "name": "Rõdu",
+                        "nameEn": "Rõdu",
+                        "intervalMonths": 12,
+                        "lastDoneAt": null,
+                        "lastDoneBy": null,
+                        "nextDueAt": "2026-12-10",
+                        "state": "due",
+                        "doneBy": "provider",
+                        "note": ""
+                      }
+                    ],
+                    "notified": false
+                  }
+                }
+              ]
+            },
+            {
+              "press": "remove",
+              "item": "m3",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "maintenance": [
+                      {
+                        "id": "m1",
+                        "catalogId": "vent-filters",
+                        "name": "Ventilatsiooni filtrid",
+                        "nameEn": "Ventilation filters",
+                        "intervalMonths": 6,
+                        "lastDoneAt": "2026-12-10",
+                        "lastDoneBy": "provider",
+                        "nextDueAt": "2027-06-10",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m2",
+                        "catalogId": null,
+                        "name": "Akende pesu",
+                        "nameEn": "Akende pesu",
+                        "intervalMonths": 3,
+                        "lastDoneAt": "2026-09-20",
+                        "lastDoneBy": "home",
+                        "nextDueAt": "2026-12-20",
+                        "state": "due",
+                        "doneBy": "home",
+                        "note": ""
+                      }
+                    ],
+                    "notified": false
+                  }
+                }
+              ]
+            },
+            {
+              "press": "update",
+              "item": "m1",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "maintenance": [
+                      {
+                        "id": "m1",
+                        "catalogId": "vent-filters",
+                        "name": "Ventilatsiooni filtrid",
+                        "nameEn": "Ventilation filters",
+                        "intervalMonths": 6,
+                        "lastDoneAt": "2026-12-10",
+                        "lastDoneBy": "provider",
+                        "nextDueAt": "2027-06-10",
+                        "state": "ok",
+                        "doneBy": "home",
+                        "note": ""
+                      },
+                      {
+                        "id": "m2",
+                        "catalogId": null,
+                        "name": "Akende pesu",
+                        "nameEn": "Akende pesu",
+                        "intervalMonths": 3,
+                        "lastDoneAt": "2026-09-20",
+                        "lastDoneBy": "home",
+                        "nextDueAt": "2026-12-20",
+                        "state": "due",
+                        "doneBy": "home",
+                        "note": ""
+                      }
+                    ],
+                    "notified": false
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "rhythm",
+            "steps": [
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"done","itemId":"m1"}}],
+                "reload": false,
+                "toasts": ["Märgitud tehtuks. Klient sai teate."],
+                "error": "",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Ventilatsiooni filtrid",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 10. juuni 2027 · iga 6 kuu tagant · viimati 10. detsember 2026",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· klient ise",
+                    "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                    "dot": "bg-accent",
+                    "done": false,
+                    "switch": "Teen mina",
+                    "remove": false
+                  },
+                  {
+                    "id": "m3",
+                    "name": "Suitsuanduri kontroll",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 1. juuni 2027 · kord aastas",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+                  {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+                  {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+                  {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+                  {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+                  {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+                  {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+                  {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+                  {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+                  {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+                  {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+                  {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+                  {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":6},
+                "addOff": true
+              },
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"update","itemId":"m2","doneBy":"provider"}}],
+                "reload": false,
+                "toasts": [],
+                "error": "",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Ventilatsiooni filtrid",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 10. juuni 2027 · iga 6 kuu tagant · viimati 10. detsember 2026",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· teen mina",
+                    "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                    "dot": "bg-accent",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m3",
+                    "name": "Suitsuanduri kontroll",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 1. juuni 2027 · kord aastas",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+                  {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+                  {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+                  {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+                  {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+                  {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+                  {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+                  {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+                  {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+                  {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+                  {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+                  {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+                  {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":6},
+                "addOff": true
+              },
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"add","catalogId":"mattress"}}],
+                "reload": false,
+                "toasts": [],
+                "error": "",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Ventilatsiooni filtrid",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 10. juuni 2027 · iga 6 kuu tagant · viimati 10. detsember 2026",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· teen mina",
+                    "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                    "dot": "bg-accent",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m3",
+                    "name": "Suitsuanduri kontroll",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 1. juuni 2027 · kord aastas",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m4",
+                    "name": "Madratsi pööramine",
+                    "who": "· teen mina",
+                    "meta": "Peagi · 10. detsember · iga 6 kuu tagant",
+                    "dot": "bg-accent",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+                  {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+                  {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+                  {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+                  {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+                  {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+                  {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+                  {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+                  {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+                  {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+                  {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+                  {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":6},
+                "addOff": true
+              },
+              {"form":{"name":"Rõdu","intervalMonths":12},"addOff":false},
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"add","name":"Rõdu","intervalMonths":12}}],
+                "reload": false,
+                "toasts": [],
+                "error": "",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Ventilatsiooni filtrid",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 10. juuni 2027 · iga 6 kuu tagant · viimati 10. detsember 2026",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· teen mina",
+                    "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                    "dot": "bg-accent",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m3",
+                    "name": "Suitsuanduri kontroll",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 1. juuni 2027 · kord aastas",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m5",
+                    "name": "Rõdu",
+                    "who": "· teen mina",
+                    "meta": "Peagi · 10. detsember · kord aastas",
+                    "dot": "bg-accent",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+                  {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+                  {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+                  {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+                  {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+                  {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+                  {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+                  {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+                  {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+                  {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+                  {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+                  {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+                  {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":12},
+                "addOff": true
+              },
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"remove","itemId":"m3"}}],
+                "reload": false,
+                "toasts": [],
+                "error": "",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Ventilatsiooni filtrid",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 10. juuni 2027 · iga 6 kuu tagant · viimati 10. detsember 2026",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· klient ise",
+                    "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                    "dot": "bg-accent",
+                    "done": false,
+                    "switch": "Teen mina",
+                    "remove": false
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+                  {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+                  {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+                  {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+                  {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+                  {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+                  {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+                  {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+                  {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+                  {"id":"smoke-detector","label":"Suitsuanduri kontroll · kord aastas","quiet":true},
+                  {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+                  {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+                  {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+                  {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":12},
+                "addOff": true
+              },
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"update","itemId":"m1","doneBy":"home"}}],
+                "reload": false,
+                "toasts": [],
+                "error": "",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Ventilatsiooni filtrid",
+                    "who": "· klient ise",
+                    "meta": "Järgmine 10. juuni 2027 · iga 6 kuu tagant · viimati 10. detsember 2026",
+                    "dot": "bg-line-strong",
+                    "done": false,
+                    "switch": "Teen mina",
+                    "remove": false
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· klient ise",
+                    "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                    "dot": "bg-accent",
+                    "done": false,
+                    "switch": "Teen mina",
+                    "remove": false
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+                  {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+                  {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+                  {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+                  {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+                  {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+                  {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+                  {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+                  {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+                  {"id":"smoke-detector","label":"Suitsuanduri kontroll · kord aastas","quiet":true},
+                  {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+                  {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+                  {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+                  {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":12},
+                "addOff": true
+              }
+            ],
+            "rows": [
+              {
+                "id": "m1",
+                "name": "Ventilatsiooni filtrid",
+                "who": "· teen mina",
+                "meta": "Tähtaeg möödas · 2. november · iga 6 kuu tagant · viimati 2. mai 2026",
+                "dot": "bg-err",
+                "done": true,
+                "switch": "Klient teeb ise",
+                "remove": true
+              },
+              {
+                "id": "m2",
+                "name": "Akende pesu",
+                "who": "· klient ise",
+                "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                "dot": "bg-accent",
+                "done": false,
+                "switch": "Teen mina",
+                "remove": false
+              },
+              {
+                "id": "m3",
+                "name": "Suitsuanduri kontroll",
+                "who": "· teen mina",
+                "meta": "Järgmine 1. juuni 2027 · kord aastas",
+                "dot": "bg-line-strong",
+                "done": true,
+                "switch": "Klient teeb ise",
+                "remove": true
+              }
+            ],
+            "chips": [
+              {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+              {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+              {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+              {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+              {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+              {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+              {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+              {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+              {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+              {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+              {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+              {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+              {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+            ],
+            "form": {"name":"","intervalMonths":6},
+            "addOff": true,
+            "intervals": ["iga kuu","iga 2 kuu tagant","iga 3 kuu tagant","iga 6 kuu tagant","kord aastas","iga 2 aasta tagant"]
+          }
+        },
+        {
+          "name": "a row already gone, a full list, then done without a mail",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "r1",
+          "view": "rhythm",
+          "steps": [
+            {
+              "press": "remove",
+              "item": "m1",
+              "answers": [{"status":404,"data":{"error":{"et":"Tööd ei leitud","en":"Job not found","ru":"Работа не найдена","es":"No se ha encontrado el trabajo"}}}]
+            },
+            {"maintForm":{"name":"x"}},
+            {
+              "addOwn": true,
+              "answers": [
+                {
+                  "status": 400,
+                  "data": {
+                    "error": {
+                      "et": "Nimekirjas võib olla kuni 30 tööd",
+                      "en": "The list can hold up to 30 jobs",
+                      "ru": "В списке может быть не больше 30 работ",
+                      "es": "La lista puede tener como máximo 30 trabajos"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "press": "done",
+              "item": "m3",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "maintenance": [
+                      {
+                        "id": "m1",
+                        "catalogId": "vent-filters",
+                        "name": "Ventilatsiooni filtrid",
+                        "nameEn": "Ventilation filters",
+                        "intervalMonths": 6,
+                        "lastDoneAt": "2026-05-02",
+                        "lastDoneBy": "provider",
+                        "nextDueAt": "2026-11-02",
+                        "state": "overdue",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m2",
+                        "catalogId": null,
+                        "name": "Akende pesu",
+                        "nameEn": "Akende pesu",
+                        "intervalMonths": 3,
+                        "lastDoneAt": "2026-09-20",
+                        "lastDoneBy": "home",
+                        "nextDueAt": "2026-12-20",
+                        "state": "due",
+                        "doneBy": "home",
+                        "note": ""
+                      },
+                      {
+                        "id": "m3",
+                        "catalogId": "smoke-detector",
+                        "name": "Suitsuanduri kontroll",
+                        "nameEn": "Smoke detector check",
+                        "intervalMonths": 12,
+                        "lastDoneAt": "2026-12-10",
+                        "lastDoneBy": "provider",
+                        "nextDueAt": "2027-12-10",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      }
+                    ],
+                    "notified": false
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "rhythm",
+            "steps": [
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"remove","itemId":"m1"}}],
+                "reload": false,
+                "toasts": [],
+                "error": "Tööd ei leitud",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Ventilatsiooni filtrid",
+                    "who": "· teen mina",
+                    "meta": "Tähtaeg möödas · 2. november · iga 6 kuu tagant · viimati 2. mai 2026",
+                    "dot": "bg-err",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· klient ise",
+                    "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                    "dot": "bg-accent",
+                    "done": false,
+                    "switch": "Teen mina",
+                    "remove": false
+                  },
+                  {
+                    "id": "m3",
+                    "name": "Suitsuanduri kontroll",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 1. juuni 2027 · kord aastas",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+                  {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+                  {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+                  {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+                  {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+                  {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+                  {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+                  {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+                  {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+                  {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+                  {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+                  {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+                  {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":6},
+                "addOff": true
+              },
+              {"form":{"name":"x","intervalMonths":6},"addOff":false},
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"add","name":"x","intervalMonths":6}}],
+                "reload": false,
+                "toasts": [],
+                "error": "Nimekirjas võib olla kuni 30 tööd",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Ventilatsiooni filtrid",
+                    "who": "· teen mina",
+                    "meta": "Tähtaeg möödas · 2. november · iga 6 kuu tagant · viimati 2. mai 2026",
+                    "dot": "bg-err",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· klient ise",
+                    "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                    "dot": "bg-accent",
+                    "done": false,
+                    "switch": "Teen mina",
+                    "remove": false
+                  },
+                  {
+                    "id": "m3",
+                    "name": "Suitsuanduri kontroll",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 1. juuni 2027 · kord aastas",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+                  {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+                  {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+                  {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+                  {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+                  {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+                  {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+                  {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+                  {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+                  {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+                  {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+                  {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+                  {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+                ],
+                "form": {"name":"x","intervalMonths":6},
+                "addOff": false
+              },
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"done","itemId":"m3"}}],
+                "reload": false,
+                "toasts": ["Märgitud tehtuks."],
+                "error": "",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Ventilatsiooni filtrid",
+                    "who": "· teen mina",
+                    "meta": "Tähtaeg möödas · 2. november · iga 6 kuu tagant · viimati 2. mai 2026",
+                    "dot": "bg-err",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· klient ise",
+                    "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                    "dot": "bg-accent",
+                    "done": false,
+                    "switch": "Teen mina",
+                    "remove": false
+                  },
+                  {
+                    "id": "m3",
+                    "name": "Suitsuanduri kontroll",
+                    "who": "· teen mina",
+                    "meta": "Järgmine 10. detsember 2027 · kord aastas · viimati 10. detsember 2026",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Klient teeb ise",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+                  {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+                  {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+                  {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+                  {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+                  {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+                  {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+                  {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+                  {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+                  {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+                  {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+                  {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+                  {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+                ],
+                "form": {"name":"x","intervalMonths":6},
+                "addOff": false
+              }
+            ],
+            "rows": [
+              {
+                "id": "m1",
+                "name": "Ventilatsiooni filtrid",
+                "who": "· teen mina",
+                "meta": "Tähtaeg möödas · 2. november · iga 6 kuu tagant · viimati 2. mai 2026",
+                "dot": "bg-err",
+                "done": true,
+                "switch": "Klient teeb ise",
+                "remove": true
+              },
+              {
+                "id": "m2",
+                "name": "Akende pesu",
+                "who": "· klient ise",
+                "meta": "Peagi · 20. detsember · iga 3 kuu tagant · viimati 20. september 2026 (klient)",
+                "dot": "bg-accent",
+                "done": false,
+                "switch": "Teen mina",
+                "remove": false
+              },
+              {
+                "id": "m3",
+                "name": "Suitsuanduri kontroll",
+                "who": "· teen mina",
+                "meta": "Järgmine 1. juuni 2027 · kord aastas",
+                "dot": "bg-line-strong",
+                "done": true,
+                "switch": "Klient teeb ise",
+                "remove": true
+              }
+            ],
+            "chips": [
+              {"id":"washer-service","label":"Pesumasina hooldus · iga 3 kuu tagant","quiet":false},
+              {"id":"dishwasher-filter","label":"Nõudepesumasina filter · iga kuu","quiet":false},
+              {"id":"hood-filter","label":"Pliidikubu filter · iga 3 kuu tagant","quiet":false},
+              {"id":"mattress","label":"Madratsi pööramine · iga 6 kuu tagant","quiet":false},
+              {"id":"deep-clean","label":"Süvapuhastus · iga 6 kuu tagant","quiet":false},
+              {"id":"windows","label":"Aknad ja rõdu · iga 6 kuu tagant","quiet":false},
+              {"id":"warranty-inspection","label":"Garantiiülevaatus · kord aastas","quiet":true},
+              {"id":"floor-heating","label":"Põrandakütte termostaadid · kord aastas","quiet":true},
+              {"id":"sealant-check","label":"Silikoonvuukide kontroll · kord aastas","quiet":true},
+              {"id":"heat-pump","label":"Soojuspumba filtrid · iga 3 kuu tagant","quiet":true},
+              {"id":"boiler","label":"Boileri ja veesüsteemi kontroll · iga 2 aasta tagant","quiet":true},
+              {"id":"gutters","label":"Vihmaveerennid · kord aastas","quiet":true},
+              {"id":"chimney","label":"Korstnapühkija · kord aastas","quiet":true}
+            ],
+            "form": {"name":"","intervalMonths":6},
+            "addOff": true,
+            "intervals": ["iga kuu","iga 2 kuu tagant","iga 3 kuu tagant","iga 6 kuu tagant","kord aastas","iga 2 aasta tagant"]
+          }
+        },
+        {
+          "name": "an empty list offers the whole catalogue, an empty name cannot be added",
+          "lang": "en",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "r2",
+          "view": "rhythm",
+          "steps": [
+            {"maintForm":{"name":"","intervalMonths":1}},
+            {"maintForm":{"name":"Gutters","intervalMonths":24}},
+            {
+              "addOwn": true,
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "maintenance": [
+                      {
+                        "id": "m9",
+                        "catalogId": null,
+                        "name": "Gutters",
+                        "nameEn": "Gutters",
+                        "intervalMonths": 24,
+                        "lastDoneAt": null,
+                        "lastDoneBy": null,
+                        "nextDueAt": "2026-12-10",
+                        "state": "due",
+                        "doneBy": "provider",
+                        "note": ""
+                      }
+                    ],
+                    "notified": false
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "rhythm",
+            "steps": [
+              {"form":{"name":"","intervalMonths":1},"addOff":true},
+              {"form":{"name":"Gutters","intervalMonths":24},"addOff":false},
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r2","action":"add","name":"Gutters","intervalMonths":24}}],
+                "reload": false,
+                "toasts": [],
+                "error": "",
+                "rows": [
+                  {
+                    "id": "m9",
+                    "name": "Gutters",
+                    "who": "· I do it",
+                    "meta": "Soon · 10 December · every 2 years",
+                    "dot": "bg-accent",
+                    "done": true,
+                    "switch": "The client does it",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Washing machine service · every 3 months","quiet":false},
+                  {"id":"dishwasher-filter","label":"Dishwasher filter · every month","quiet":false},
+                  {"id":"hood-filter","label":"Range hood filter · every 3 months","quiet":false},
+                  {"id":"mattress","label":"Mattress turning · every 6 months","quiet":false},
+                  {"id":"deep-clean","label":"Deep clean · every 6 months","quiet":false},
+                  {"id":"windows","label":"Windows and balcony · every 6 months","quiet":false},
+                  {"id":"vent-filters","label":"Ventilation filters · every 6 months","quiet":true},
+                  {"id":"warranty-inspection","label":"Warranty inspection · once a year","quiet":true},
+                  {"id":"floor-heating","label":"Floor-heating thermostats · once a year","quiet":true},
+                  {"id":"sealant-check","label":"Silicone seal check · once a year","quiet":true},
+                  {"id":"smoke-detector","label":"Smoke detector check · once a year","quiet":true},
+                  {"id":"heat-pump","label":"Heat pump filters · every 3 months","quiet":true},
+                  {"id":"boiler","label":"Water heater and plumbing check · every 2 years","quiet":true},
+                  {"id":"gutters","label":"Gutters · once a year","quiet":true},
+                  {"id":"chimney","label":"Chimney sweep · once a year","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":24},
+                "addOff": true
+              }
+            ],
+            "rows": [],
+            "chips": [
+              {"id":"washer-service","label":"Washing machine service · every 3 months","quiet":false},
+              {"id":"dishwasher-filter","label":"Dishwasher filter · every month","quiet":false},
+              {"id":"hood-filter","label":"Range hood filter · every 3 months","quiet":false},
+              {"id":"mattress","label":"Mattress turning · every 6 months","quiet":false},
+              {"id":"deep-clean","label":"Deep clean · every 6 months","quiet":false},
+              {"id":"windows","label":"Windows and balcony · every 6 months","quiet":false},
+              {"id":"vent-filters","label":"Ventilation filters · every 6 months","quiet":true},
+              {"id":"warranty-inspection","label":"Warranty inspection · once a year","quiet":true},
+              {"id":"floor-heating","label":"Floor-heating thermostats · once a year","quiet":true},
+              {"id":"sealant-check","label":"Silicone seal check · once a year","quiet":true},
+              {"id":"smoke-detector","label":"Smoke detector check · once a year","quiet":true},
+              {"id":"heat-pump","label":"Heat pump filters · every 3 months","quiet":true},
+              {"id":"boiler","label":"Water heater and plumbing check · every 2 years","quiet":true},
+              {"id":"gutters","label":"Gutters · once a year","quiet":true},
+              {"id":"chimney","label":"Chimney sweep · once a year","quiet":true}
+            ],
+            "form": {"name":"","intervalMonths":6},
+            "addOff": true,
+            "intervals": ["every month","every 2 months","every 3 months","every 6 months","once a year","every 2 years"]
+          }
+        },
+        {
+          "name": "Russian rows and rhythms",
+          "lang": "ru",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "r1",
+          "view": "rhythm",
+          "steps": [
+            {
+              "press": "done",
+              "item": "m1",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "maintenance": [
+                      {
+                        "id": "m1",
+                        "catalogId": "vent-filters",
+                        "name": "Ventilatsiooni filtrid",
+                        "nameEn": "Ventilation filters",
+                        "intervalMonths": 6,
+                        "lastDoneAt": "2026-12-10",
+                        "lastDoneBy": "provider",
+                        "nextDueAt": "2027-06-10",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      },
+                      {
+                        "id": "m2",
+                        "catalogId": null,
+                        "name": "Akende pesu",
+                        "nameEn": "Akende pesu",
+                        "intervalMonths": 3,
+                        "lastDoneAt": "2026-09-20",
+                        "lastDoneBy": "home",
+                        "nextDueAt": "2026-12-20",
+                        "state": "due",
+                        "doneBy": "home",
+                        "note": ""
+                      },
+                      {
+                        "id": "m3",
+                        "catalogId": "smoke-detector",
+                        "name": "Suitsuanduri kontroll",
+                        "nameEn": "Smoke detector check",
+                        "intervalMonths": 12,
+                        "lastDoneAt": null,
+                        "lastDoneBy": null,
+                        "nextDueAt": "2027-06-01",
+                        "state": "ok",
+                        "doneBy": "provider",
+                        "note": ""
+                      }
+                    ],
+                    "notified": true
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "rhythm",
+            "steps": [
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"done","itemId":"m1"}}],
+                "reload": false,
+                "toasts": ["Отмечено выполненным. Клиент получил уведомление."],
+                "error": "",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Фильтры вентиляции",
+                    "who": "· делаю я",
+                    "meta": "Следующий раз 10 июня 2027 г. · каждые 6 мес. · в последний раз 10 декабря 2026 г.",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Делает клиент",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· делает клиент",
+                    "meta": "Скоро · 20 декабря · каждые 3 мес. · в последний раз 20 сентября 2026 г. (клиент)",
+                    "dot": "bg-accent",
+                    "done": false,
+                    "switch": "Делаю я",
+                    "remove": false
+                  },
+                  {
+                    "id": "m3",
+                    "name": "Проверка дымового датчика",
+                    "who": "· делаю я",
+                    "meta": "Следующий раз 1 июня 2027 г. · раз в год",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Делает клиент",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Обслуживание стиральной машины · каждые 3 мес.","quiet":false},
+                  {"id":"dishwasher-filter","label":"Фильтр посудомоечной машины · каждый месяц","quiet":false},
+                  {"id":"hood-filter","label":"Фильтр вытяжки · каждые 3 мес.","quiet":false},
+                  {"id":"mattress","label":"Переворот матраса · каждые 6 мес.","quiet":false},
+                  {"id":"deep-clean","label":"Генеральная уборка · каждые 6 мес.","quiet":false},
+                  {"id":"windows","label":"Окна и балкон · каждые 6 мес.","quiet":false},
+                  {"id":"warranty-inspection","label":"Гарантийный осмотр · раз в год","quiet":true},
+                  {"id":"floor-heating","label":"Термостаты тёплого пола · раз в год","quiet":true},
+                  {"id":"sealant-check","label":"Проверка силиконовых швов · раз в год","quiet":true},
+                  {"id":"heat-pump","label":"Фильтры теплового насоса · каждые 3 мес.","quiet":true},
+                  {"id":"boiler","label":"Проверка бойлера и водопровода · раз в 2 года","quiet":true},
+                  {"id":"gutters","label":"Водостоки · раз в год","quiet":true},
+                  {"id":"chimney","label":"Трубочист · раз в год","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":6},
+                "addOff": true
+              }
+            ],
+            "rows": [
+              {
+                "id": "m1",
+                "name": "Фильтры вентиляции",
+                "who": "· делаю я",
+                "meta": "Срок прошёл · 2 ноября · каждые 6 мес. · в последний раз 2 мая 2026 г.",
+                "dot": "bg-err",
+                "done": true,
+                "switch": "Делает клиент",
+                "remove": true
+              },
+              {
+                "id": "m2",
+                "name": "Akende pesu",
+                "who": "· делает клиент",
+                "meta": "Скоро · 20 декабря · каждые 3 мес. · в последний раз 20 сентября 2026 г. (клиент)",
+                "dot": "bg-accent",
+                "done": false,
+                "switch": "Делаю я",
+                "remove": false
+              },
+              {
+                "id": "m3",
+                "name": "Проверка дымового датчика",
+                "who": "· делаю я",
+                "meta": "Следующий раз 1 июня 2027 г. · раз в год",
+                "dot": "bg-line-strong",
+                "done": true,
+                "switch": "Делает клиент",
+                "remove": true
+              }
+            ],
+            "chips": [
+              {"id":"washer-service","label":"Обслуживание стиральной машины · каждые 3 мес.","quiet":false},
+              {"id":"dishwasher-filter","label":"Фильтр посудомоечной машины · каждый месяц","quiet":false},
+              {"id":"hood-filter","label":"Фильтр вытяжки · каждые 3 мес.","quiet":false},
+              {"id":"mattress","label":"Переворот матраса · каждые 6 мес.","quiet":false},
+              {"id":"deep-clean","label":"Генеральная уборка · каждые 6 мес.","quiet":false},
+              {"id":"windows","label":"Окна и балкон · каждые 6 мес.","quiet":false},
+              {"id":"warranty-inspection","label":"Гарантийный осмотр · раз в год","quiet":true},
+              {"id":"floor-heating","label":"Термостаты тёплого пола · раз в год","quiet":true},
+              {"id":"sealant-check","label":"Проверка силиконовых швов · раз в год","quiet":true},
+              {"id":"heat-pump","label":"Фильтры теплового насоса · каждые 3 мес.","quiet":true},
+              {"id":"boiler","label":"Проверка бойлера и водопровода · раз в 2 года","quiet":true},
+              {"id":"gutters","label":"Водостоки · раз в год","quiet":true},
+              {"id":"chimney","label":"Трубочист · раз в год","quiet":true}
+            ],
+            "form": {"name":"","intervalMonths":6},
+            "addOff": true,
+            "intervals": ["каждый месяц","каждые 2 мес.","каждые 3 мес.","каждые 6 мес.","раз в год","раз в 2 года"]
+          }
+        },
+        {
+          "name": "Spanish rows and rhythms",
+          "lang": "es",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "r1",
+          "view": "rhythm",
+          "steps": [{"press":"update","item":"m2","answers":[{"status":429,"data":{"error":"Too many requests"}}]}],
+          "want": {
+            "view": "rhythm",
+            "steps": [
+              {
+                "calls": [{"url":"/api/haldus/customers/maintenance","body":{"orderId":"r1","action":"update","itemId":"m2","doneBy":"provider"}}],
+                "reload": false,
+                "toasts": [],
+                "error": "Demasiados intentos. Inténtalo de nuevo en unos minutos.",
+                "rows": [
+                  {
+                    "id": "m1",
+                    "name": "Filtros de ventilación",
+                    "who": "· lo hago yo",
+                    "meta": "Plazo vencido · 2 de noviembre · cada 6 meses · última vez: 2 de mayo de 2026",
+                    "dot": "bg-err",
+                    "done": true,
+                    "switch": "Lo hace el cliente",
+                    "remove": true
+                  },
+                  {
+                    "id": "m2",
+                    "name": "Akende pesu",
+                    "who": "· lo hace el cliente",
+                    "meta": "Pronto · 20 de diciembre · cada 3 meses · última vez: 20 de septiembre de 2026 (cliente)",
+                    "dot": "bg-accent",
+                    "done": false,
+                    "switch": "Lo hago yo",
+                    "remove": false
+                  },
+                  {
+                    "id": "m3",
+                    "name": "Revisión del detector de humo",
+                    "who": "· lo hago yo",
+                    "meta": "Próxima vez: 1 de junio de 2027 · una vez al año",
+                    "dot": "bg-line-strong",
+                    "done": true,
+                    "switch": "Lo hace el cliente",
+                    "remove": true
+                  }
+                ],
+                "chips": [
+                  {"id":"washer-service","label":"Mantenimiento de la lavadora · cada 3 meses","quiet":false},
+                  {"id":"dishwasher-filter","label":"Filtro del lavavajillas · cada mes","quiet":false},
+                  {"id":"hood-filter","label":"Filtro de la campana · cada 3 meses","quiet":false},
+                  {"id":"mattress","label":"Dar la vuelta al colchón · cada 6 meses","quiet":false},
+                  {"id":"deep-clean","label":"Limpieza a fondo · cada 6 meses","quiet":false},
+                  {"id":"windows","label":"Ventanas y balcón · cada 6 meses","quiet":false},
+                  {"id":"warranty-inspection","label":"Revisión de garantía · una vez al año","quiet":true},
+                  {"id":"floor-heating","label":"Termostatos del suelo radiante · una vez al año","quiet":true},
+                  {"id":"sealant-check","label":"Revisión de las juntas de silicona · una vez al año","quiet":true},
+                  {"id":"heat-pump","label":"Filtros de la bomba de calor · cada 3 meses","quiet":true},
+                  {"id":"boiler","label":"Revisión del calentador de agua y las tuberías · cada 2 años","quiet":true},
+                  {"id":"gutters","label":"Canalones · una vez al año","quiet":true},
+                  {"id":"chimney","label":"Deshollinador · una vez al año","quiet":true}
+                ],
+                "form": {"name":"","intervalMonths":6},
+                "addOff": true
+              }
+            ],
+            "rows": [
+              {
+                "id": "m1",
+                "name": "Filtros de ventilación",
+                "who": "· lo hago yo",
+                "meta": "Plazo vencido · 2 de noviembre · cada 6 meses · última vez: 2 de mayo de 2026",
+                "dot": "bg-err",
+                "done": true,
+                "switch": "Lo hace el cliente",
+                "remove": true
+              },
+              {
+                "id": "m2",
+                "name": "Akende pesu",
+                "who": "· lo hace el cliente",
+                "meta": "Pronto · 20 de diciembre · cada 3 meses · última vez: 20 de septiembre de 2026 (cliente)",
+                "dot": "bg-accent",
+                "done": false,
+                "switch": "Lo hago yo",
+                "remove": false
+              },
+              {
+                "id": "m3",
+                "name": "Revisión del detector de humo",
+                "who": "· lo hago yo",
+                "meta": "Próxima vez: 1 de junio de 2027 · una vez al año",
+                "dot": "bg-line-strong",
+                "done": true,
+                "switch": "Lo hace el cliente",
+                "remove": true
+              }
+            ],
+            "chips": [
+              {"id":"washer-service","label":"Mantenimiento de la lavadora · cada 3 meses","quiet":false},
+              {"id":"dishwasher-filter","label":"Filtro del lavavajillas · cada mes","quiet":false},
+              {"id":"hood-filter","label":"Filtro de la campana · cada 3 meses","quiet":false},
+              {"id":"mattress","label":"Dar la vuelta al colchón · cada 6 meses","quiet":false},
+              {"id":"deep-clean","label":"Limpieza a fondo · cada 6 meses","quiet":false},
+              {"id":"windows","label":"Ventanas y balcón · cada 6 meses","quiet":false},
+              {"id":"warranty-inspection","label":"Revisión de garantía · una vez al año","quiet":true},
+              {"id":"floor-heating","label":"Termostatos del suelo radiante · una vez al año","quiet":true},
+              {"id":"sealant-check","label":"Revisión de las juntas de silicona · una vez al año","quiet":true},
+              {"id":"heat-pump","label":"Filtros de la bomba de calor · cada 3 meses","quiet":true},
+              {"id":"boiler","label":"Revisión del calentador de agua y las tuberías · cada 2 años","quiet":true},
+              {"id":"gutters","label":"Canalones · una vez al año","quiet":true},
+              {"id":"chimney","label":"Deshollinador · una vez al año","quiet":true}
+            ],
+            "form": {"name":"","intervalMonths":6},
+            "addOff": true,
+            "intervals": ["cada mes","cada 2 meses","cada 3 meses","cada 6 meses","una vez al año","cada 2 años"]
+          }
+        },
+        {
+          "name": "away: the periods, a form that needs its start, a save that cancels visits and one that cancels none, a period removed",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "r1",
+          "view": "away",
+          "steps": [
+            {"awayForm":{"to":"2026-12-22"}},
+            {"awayForm":{"from":"2026-12-20","note":"Maal"}},
+            {
+              "saveAway": true,
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "period": {"id":"a3","from":"2026-12-20","to":"2026-12-22","note":"Maal","createdBy":"provider"},
+                    "cancelled": [
+                      {"id":"v1","orderId":"r1","scheduledAt":"2026-12-20T08:00:00.000Z","status":"cancelled","source":"schedule"},
+                      {"id":"v2","orderId":"r1","scheduledAt":"2026-12-22T08:00:00.000Z","status":"cancelled","source":"schedule"}
+                    ],
+                    "kept": []
+                  }
+                }
+              ]
+            },
+            {"awayForm":{"from":"2027-02-01"}},
+            {
+              "saveAway": true,
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {"success":true,"period":{"id":"a4","from":"2027-02-01","to":"2027-02-01","note":"","createdBy":"provider"},"cancelled":[],"kept":[]}
+                }
+              ]
+            },
+            {
+              "removeAway": "a1",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "restored": 2,
+                    "created": 0,
+                    "awayPeriods": [{"id":"a2","from":"2027-01-06","to":"2027-01-06","note":"","createdBy":"customer","createdAt":"2026-12-02T09:00:00.000Z"}]
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "away",
+            "steps": [
+              {"form":{"from":"","to":"2026-12-22","note":""},"saveOff":true},
+              {"form":{"from":"2026-12-20","to":"2026-12-22","note":"Maal"},"saveOff":false},
+              {
+                "calls": [{"url":"/api/haldus/customers/away","body":{"orderId":"r1","from":"2026-12-20","to":"2026-12-22","note":"Maal"}}],
+                "reload": true,
+                "toasts": ["Eemalolek on kirjas. 2 visiiti tühistatud, klient sai teate."],
+                "error": "",
+                "form": {"from":"","to":"","note":""},
+                "saveOff": true
+              },
+              {"form":{"from":"2027-02-01","to":"","note":""},"saveOff":false},
+              {
+                "calls": [{"url":"/api/haldus/customers/away","body":{"orderId":"r1","from":"2027-02-01","to":"2027-02-01","note":""}}],
+                "reload": true,
+                "toasts": ["Eemalolek on kirjas. Visiite neil päevadel ei olnud."],
+                "error": "",
+                "form": {"from":"","to":"","note":""},
+                "saveOff": true
+              },
+              {
+                "calls": [{"url":"/api/haldus/customers/away/remove","body":{"orderId":"r1","periodId":"a1"}}],
+                "reload": true,
+                "toasts": ["Eemalolek on eemaldatud. 2 aega tuli tagasi."],
+                "error": "",
+                "form": {"from":"","to":"","note":""},
+                "saveOff": true
+              }
+            ],
+            "periods": [
+              {"id":"a1","range":"14. detsember 2026 – 16. detsember 2026","meta":"sinu lisatud · Reisil"},
+              {"id":"a2","range":"6. jaanuar 2027","meta":"kliendi lisatud"}
+            ],
+            "form": {"from":"","to":"","note":""},
+            "saveOff": true
+          }
+        },
+        {
+          "name": "away: an overlap, and a period already gone",
+          "lang": "ru",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "r1",
+          "view": "away",
+          "steps": [
+            {"awayForm":{"from":"2026-12-15","to":"2026-12-18"}},
+            {
+              "saveAway": true,
+              "answers": [
+                {
+                  "status": 400,
+                  "data": {
+                    "error": {
+                      "et": "See aeg kattub teise eemalolekuga",
+                      "en": "This time overlaps another away period",
+                      "ru": "Это время пересекается с другим периодом отсутствия",
+                      "es": "Esas fechas coinciden con otra ausencia"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "removeAway": "a2",
+              "answers": [
+                {
+                  "status": 404,
+                  "data": {"error":{"et":"Eemalolekut ei leitud","en":"Away period not found.","ru":"Отъезд не найден.","es":"No se ha encontrado la ausencia."}}
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "away",
+            "steps": [
+              {"form":{"from":"2026-12-15","to":"2026-12-18","note":""},"saveOff":false},
+              {
+                "calls": [{"url":"/api/haldus/customers/away","body":{"orderId":"r1","from":"2026-12-15","to":"2026-12-18","note":""}}],
+                "reload": false,
+                "toasts": [],
+                "error": "Это время пересекается с другим периодом отсутствия",
+                "form": {"from":"2026-12-15","to":"2026-12-18","note":""},
+                "saveOff": false
+              },
+              {
+                "calls": [{"url":"/api/haldus/customers/away/remove","body":{"orderId":"r1","periodId":"a2"}}],
+                "reload": false,
+                "toasts": [],
+                "error": "Отъезд не найден.",
+                "form": {"from":"2026-12-15","to":"2026-12-18","note":""},
+                "saveOff": false
+              }
+            ],
+            "periods": [
+              {"id":"a1","range":"14 декабря 2026 г. – 16 декабря 2026 г.","meta":"добавлено вами · Reisil"},
+              {"id":"a2","range":"6 января 2027 г.","meta":"добавлено клиентом"}
+            ],
+            "form": {"from":"","to":"","note":""},
+            "saveOff": true
+          }
+        },
+        {
+          "name": "away in English and Spanish words",
+          "lang": "en",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "r1",
+          "view": "away",
+          "steps": [
+            {
+              "removeAway": "a2",
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "restored": 0,
+                    "created": 1,
+                    "awayPeriods": [{"id":"a1","from":"2026-12-14","to":"2026-12-16","note":"Reisil","createdBy":"provider","createdAt":"2026-12-01T09:00:00.000Z"}]
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "away",
+            "steps": [
+              {
+                "calls": [{"url":"/api/haldus/customers/away/remove","body":{"orderId":"r1","periodId":"a2"}}],
+                "reload": true,
+                "toasts": ["The away period is removed. 0 times came back."],
+                "error": "",
+                "form": {"from":"","to":"","note":""},
+                "saveOff": true
+              }
+            ],
+            "periods": [
+              {"id":"a1","range":"14 December 2026 – 16 December 2026","meta":"added by you · Reisil"},
+              {"id":"a2","range":"6 January 2027","meta":"added by the client"}
+            ],
+            "form": {"from":"","to":"","note":""},
+            "saveOff": true
+          }
+        },
+        {
+          "name": "away with no periods",
+          "lang": "es",
+          "now": "2026-12-10T08:00:00Z",
+          "home": "r2",
+          "view": "away",
+          "steps": [
+            {"awayForm":{"from":"2026-12-24","to":"2026-12-26"}},
+            {
+              "saveAway": true,
+              "answers": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "period": {"id":"a5","from":"2026-12-24","to":"2026-12-26","note":"","createdBy":"provider"},
+                    "cancelled": [{"id":"v3","orderId":"r1","scheduledAt":"2026-12-24T08:00:00.000Z","status":"cancelled","source":"schedule"}],
+                    "kept": []
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "view": "away",
+            "steps": [
+              {"form":{"from":"2026-12-24","to":"2026-12-26","note":""},"saveOff":false},
+              {
+                "calls": [{"url":"/api/haldus/customers/away","body":{"orderId":"r2","from":"2026-12-24","to":"2026-12-26","note":""}}],
+                "reload": true,
+                "toasts": ["Ausencia guardada. Visitas canceladas: 1. El cliente ha recibido el aviso."],
+                "error": "",
+                "form": {"from":"","to":"","note":""},
+                "saveOff": true
+              }
+            ],
+            "periods": [],
+            "form": {"from":"","to":"","note":""},
+            "saveOff": true
           }
         }
       ]

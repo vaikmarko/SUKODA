@@ -1,5 +1,7 @@
 import '../dates.dart';
+import 'calendar.dart';
 import 'homes.dart';
+import 'requests.dart';
 import 'today.dart';
 
 // today.dart, requests.dart and homes.dart keep these private: JavaScript truthiness for the web's `a || b`
@@ -29,6 +31,21 @@ class ScheduleForm {
         'durationMin': durationMin,
         'price': price,
       };
+}
+
+/// Kodu rütm's own row, the web's detail.maintForm: a name and how often (6 months when the screen opens)
+class MaintForm {
+  String name = '';
+  int intervalMonths = 6;
+
+  Map<String, dynamic> toJson() => {'name': name, 'intervalMonths': intervalMonths};
+}
+
+/// Eemalolek's form, the web's detail.awayForm: the end may stay empty, the start is then sent as the end
+class AwayForm {
+  String from = '', to = '', note = '';
+
+  Map<String, dynamic> toJson() => {'from': from, 'to': to, 'note': note};
 }
 
 /// A row of „Kes saab teated“: the contact as the server keeps it (id, phone, role stay as they were) and what the form
@@ -125,4 +142,73 @@ extension HomeParts on DeskView {
         for (final r in rows)
           if (r.name.isNotEmpty || r.email.isNotEmpty) {...r.saved, 'name': r.name, 'email': r.email, 'notify': r.notify},
       ];
+
+  // ---------- Kodu rütm and Eemalolek (osa 4e) ----------
+
+  /// The rhythms a row can have: /me's maintenanceIntervals, else the page's own list (haldus.html:1895, 2026)
+  List<int> get maintenanceIntervals => me['maintenanceIntervals'] is List
+      ? [for (final m in me['maintenanceIntervals'] as List) if (m is num) m.toInt()]
+      : const [1, 2, 3, 6, 12, 24];
+
+  String maintIntervalLabel(Object? m) => m == 1
+      ? t('desk.intMonthly')
+      : m == 12
+          ? t('desk.intYearly')
+          : m == 24
+              ? t('desk.intTwoYears')
+              : t('desk.intEvery', {'n': '$m'});
+
+  String maintDueLabel(Map<String, dynamic> it) {
+    final date = listDate(it['nextDueAt']);
+    final s = it['state'];
+    return t(s == 'overdue' ? 'desk.dueOverdue' : s == 'due' ? 'desk.dueSoon' : 'desk.dueNext', {'date': date});
+  }
+
+  /// A row's second line (haldus.html:1212): when it is due, how often, and when it was last done and by whom
+  String maintMeta(Map<String, dynamic> it) {
+    final last = _truthy(it['lastDoneAt'])
+        ? ' · ${t('desk.lastDone', {'date': recordDate(_str(it['lastDoneAt']))})}${it['lastDoneBy'] == 'home' ? ' (${t('desk.clientWord')})' : ''}'
+        : '';
+    return '${maintDueLabel(it)} · ${maintIntervalLabel(it['intervalMonths'])}$last';
+  }
+
+  /// The row's dot (haldus.html:1207): late, due within 14 days, or later
+  String maintTone(Map<String, dynamic> it) => it['state'] == 'overdue' ? 'err' : it['state'] == 'due' ? 'accent' : 'line';
+
+  /// After the name: who does it
+  String maintWho(Map<String, dynamic> it) => '· ${t(it['doneBy'] == 'provider' ? 'desk.byMe' : 'desk.byClient')}';
+
+  /// The link that hands the row over: hers goes to the client, the client's comes to her
+  String maintSwitchLabel(Map<String, dynamic> it) => t(it['doneBy'] == 'provider' ? 'desk.giveToClient' : 'desk.takeOver');
+
+  /// A catalogue chip: the job and how often
+  String maintChipLabel(Map<String, dynamic> m) => '${svcName(m)} · ${maintIntervalLabel(m['intervalMonths'])}';
+
+  /// Catalogue jobs this home does not have yet; the ones a housekeeper usually does come first, each group in the
+  /// catalogue's order (the web's stable sort)
+  List<Map<String, dynamic>> maintSuggestionsFor(Map<String, dynamic> c) {
+    final have = {for (final i in (c['maintenance'] is List ? c['maintenance'] as List : const [])) if (i is Map && _truthy(i['catalogId'])) i['catalogId']};
+    final left = maintenanceCatalogue.where((m) => !have.contains(m['id']));
+    return [...left.where((m) => m['byProvider'] == true), ...left.where((m) => m['byProvider'] != true)];
+  }
+
+  /// A period's dates, the start alone when it is one day
+  String awayRange(Map<String, dynamic> p) =>
+      recordDate(_str(p['from'])) + (p['to'] != p['from'] ? ' – ${recordDate(_str(p['to']))}' : '');
+
+  /// A period's second line (haldus.html:1248): who wrote it down, and its note
+  String awayMeta(Map<String, dynamic> p) =>
+      [p['createdBy'] == 'provider' ? t('desk.addedByYou') : t('desk.addedByClient'), p['note']].where(_truthy).join(' · ');
+
+  /// maintAction's toast after „Tehtud täna“
+  String rhythmDoneText(Map<String, dynamic> r) => t(_truthy(r['notified']) ? 'desk.rhythmDoneNotified' : 'desk.rhythmDone');
+
+  /// addCustomerAway's toast: how many visits the period cancelled
+  String awaySavedText(Map<String, dynamic> r) {
+    final n = r['cancelled'] is List ? (r['cancelled'] as List).length : 0;
+    return n > 0 ? t('desk.awaySavedN', {'n': '$n'}) : t('desk.awaySavedNone');
+  }
+
+  /// removeCustomerAway's toast: how many times came back
+  String awayRemovedText(Map<String, dynamic> r) => t('desk.awayRemovedN', {'n': '${_truthy(r['restored']) ? r['restored'] : 0}'});
 }

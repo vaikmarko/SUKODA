@@ -507,12 +507,33 @@ async function addView(desk, kase, setNow) {
 }
 
 const PART_METHODS = ['openCustomerDetail', 'openDetailView', 'closeDetailView', 'leaveDetailView', 'schedulePreview', 'ruWeekdayOrdinal',
-  'saveSchedule', 'saveContacts', 'saveNotes', 'okJson', 'caughtText', 'rowKey'];
+  'saveSchedule', 'saveContacts', 'saveNotes', 'okJson', 'caughtText', 'rowKey', 'maintIntervalLabel', 'maintDueLabel', 'maintSuggestionsFor',
+  'maintAction', 'addCustomerAway', 'removeCustomerAway', 'maintName', 'ownField', 'svcName'];
+
+/** A button of Kodu rütm as the page has it: when it shows, what it posts, what it says */
+function rhythmButton(re, what) {
+  const m = html.match(re);
+  assert.ok(m, what + ' is not found in haldus.html');
+  return m.groups;
+}
+const AWAY_RANGE = html.match(/<p><span x-text="(recordDate\(p\.from\))"><\/span><span x-show="([^"]*)"> – <span x-text="(recordDate\(p\.to\))"><\/span><\/span><\/p>/);
+assert.ok(AWAY_RANGE, 'an away row\'s dates are not found in haldus.html');
 
 const PART_EXPR = {
   price: pageExpr(/<div class="sm:col-span-2" x-show="([^"]*)"><label class="eyebrow" for="sched-price"/, 'the schedule\'s price field'),
   addRow: pageExpr(/<button type="button" @click="(detail\.contactsForm\.push\([^"]*\))" class="p-link mt-2"/, 'Lisa rida'),
   removeRow: pageExpr(/<button type="button" @click="(detail\.contactsForm\.splice\([^"]*\))" class="p-link"/, 'a contact\'s Eemalda'),
+  dot: pageExpr(/<span class="mt-2 w-2 h-2 rounded-full shrink-0" :class="([^"]*)"><\/span>/, 'a rhythm row\'s dot'),
+  who: pageExpr(/<span x-text="maintName\(it\)"><\/span> <span class="text-sm text-muted" x-text="([^"]*)"><\/span>/, 'a rhythm row\'s who'),
+  meta: spansExpr(pageExpr(/<p class="text-sm text-muted mt-0\.5">\s*([\s\S]*?)\s*<\/p>/, 'a rhythm row\'s second line')),
+  done: rhythmButton(/<button type="button" x-show="(?<show>[^"]*)" @click="(?<click>maintAction\(\{ action: 'done'[^"]*)" :disabled="detail\.saving" class="p-link" x-text="(?<text>[^"]*)"/, 'Tehtud täna'),
+  update: rhythmButton(/<button type="button" @click="(?<click>maintAction\(\{ action: 'update'[^"]*)" :disabled="detail\.saving" class="p-link" x-text="(?<text>[^"]*)"/, 'Teen mina'),
+  remove: rhythmButton(/<button type="button" x-show="(?<show>[^"]*)" @click="if \(confirm\(t\('removeRowAsk'\)\)\) (?<click>maintAction\(\{ action: 'remove'[^"]*)" :disabled="detail\.saving" class="p-link" x-text="(?<text>[^"]*)"/, 'a rhythm row\'s Eemalda'),
+  chip: rhythmButton(/<button type="button" @click="(?<click>maintAction\(\{ action: 'add', catalogId: m\.id \}\))" :disabled="detail\.saving" class="p-chip is-wrap" :class="(?<quiet>[^"]*)" :title="[^"]*" x-text="(?<text>[^"]*)"/, 'a rhythm suggestion'),
+  own: rhythmButton(/<button type="button" @click="(?<click>maintAction\(\{ action: 'add', name: [^"]*)" :disabled="(?<off>[^"]*)"/, 'Lisa of an own row'),
+  awayRange: `__text(${AWAY_RANGE[1]}) + ((${AWAY_RANGE[2]}) ? ' – ' + __text(${AWAY_RANGE[3]}) : '')`,
+  awayMeta: pageExpr(/<p class="text-sm text-muted truncate" x-text="([^"]*)"><\/p>/, 'an away row\'s second line'),
+  awayOff: pageExpr(/@click="addCustomerAway\(\)" :disabled="([^"]*)"/, 'the away form\'s Salvesta'),
 };
 
 /** The Kodud desk with the home's forms open on one home. Its api answers a save from the step's answers, in order. */
@@ -520,10 +541,14 @@ function partDesk(me, lang) {
   const d = homeDesk(me, lang);
   // openCustomerDetail keeps the element that opened the card, for the focus when it closes
   globalThis.document = { activeElement: null };
+  // Eemalda asks first; the app asks with its own dialog, so here she says yes
+  globalThis.confirm = () => true;
   for (const name of PART_METHODS) {
     const m = deskMethod(name);
     if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
   }
+  // loadData takes /me's list, else the page's own (haldus.html:1895, 2026)
+  d.maintenanceIntervals = me.maintenanceIntervals || JSON.parse(html.match(/maintenanceIntervals: (\[[\d, ]*\])/)[1]);
   Object.assign(d, {
     calls: [], answers: [], focusShown() {}, logout() { this.calls.push({ logout: true }); },
     async loadData() { this.calls.push({ reload: true }); },
@@ -550,8 +575,49 @@ async function partView(desk, kase, setNow) {
   if (kase.view === 'schedule') Object.assign(want, { form: { ...d.detail.scheduleForm }, price: Boolean(run(d, PART_EXPR.price)), preview: d.schedulePreview(d.detail.scheduleForm) });
   if (kase.view === 'contacts') want.rows = rows();
   if (kase.view === 'notes') want.notes = d.detail.notes;
+  const rhythm = () => ({
+    rows: (d.detail.customer.maintenance || []).map((it) => ({
+      id: it.id, name: d.maintName(it), who: run(d, PART_EXPR.who, { it }), meta: run(d, PART_EXPR.meta, { it }), dot: run(d, PART_EXPR.dot, { it }),
+      done: Boolean(run(d, PART_EXPR.done.show, { it })), switch: run(d, PART_EXPR.update.text, { it }), remove: Boolean(run(d, PART_EXPR.remove.show, { it })),
+    })),
+    chips: d.maintSuggestionsFor(d.detail.customer).map((m) => ({ id: m.id, label: run(d, PART_EXPR.chip.text, { m }), quiet: Boolean(run(d, PART_EXPR.chip.quiet, { m })['is-quiet']) })),
+    form: { ...d.detail.maintForm }, addOff: Boolean(run(d, PART_EXPR.own.off)),
+  });
+  const away = () => ({
+    periods: (d.detail.customer.awayPeriods || []).map((p) => ({ id: p.id, range: run(d, PART_EXPR.awayRange, { p }), meta: run(d, PART_EXPR.awayMeta, { p }) })),
+    form: { ...d.detail.awayForm }, saveOff: Boolean(run(d, PART_EXPR.awayOff)),
+  });
+  if (kase.view === 'rhythm') Object.assign(want, rhythm(), { intervals: d.maintenanceIntervals.map((m) => d.maintIntervalLabel(m)) });
+  if (kase.view === 'away') Object.assign(want, away());
+  // A press on Kodu rütm or Eemalolek: the requests it sends with the step's answers, its toasts and error, and the screen after
+  const press = async (step, go) => {
+    d.calls = []; d.toasts = []; d.answers = JSON.parse(JSON.stringify(step.answers));
+    await go();
+    want.steps.push({
+      calls: d.calls.filter((c) => c.url).map((c) => ({ url: c.url, body: c.body })), reload: d.calls.some((c) => c.reload),
+      // The page reloads Eemalolek from the server (here a stub), so its periods after a press are the app's own test
+      toasts: d.toasts, error: d.detail.error, ...(kase.view === 'rhythm' ? rhythm() : { ...away(), periods: undefined }),
+    });
+  };
   for (const step of kase.steps) {
-    if (step.set) {
+    const item = () => d.detail.customer.maintenance.find((x) => x.id === step.item);
+    if (step.press) {
+      await press(step, () => run(d, PART_EXPR[step.press].click, { it: item() }));
+    } else if (step.chip) {
+      await press(step, () => run(d, PART_EXPR.chip.click, { m: d.maintenanceCatalogue.find((m) => m.id === step.chip) }));
+    } else if (step.maintForm) {
+      Object.assign(d.detail.maintForm, step.maintForm);
+      want.steps.push({ form: { ...d.detail.maintForm }, addOff: Boolean(run(d, PART_EXPR.own.off)) });
+    } else if (step.addOwn) {
+      await press(step, () => run(d, PART_EXPR.own.click));
+    } else if (step.awayForm) {
+      Object.assign(d.detail.awayForm, step.awayForm);
+      want.steps.push({ form: { ...d.detail.awayForm }, saveOff: Boolean(run(d, PART_EXPR.awayOff)) });
+    } else if (step.saveAway) {
+      await press(step, () => d.addCustomerAway());
+    } else if (step.removeAway) {
+      await press(step, () => d.removeCustomerAway(d.detail.customer.awayPeriods.find((p) => p.id === step.removeAway)));
+    } else if (step.set) {
       Object.assign(d.detail.scheduleForm, step.set);
       want.steps.push({ preview: d.schedulePreview(d.detail.scheduleForm), price: Boolean(run(d, PART_EXPR.price)) });
     } else if (step.edit) {
@@ -706,9 +772,13 @@ test('the app\'s copies of the home\'s form logic answer as haldus.html does', a
   assert.ok(cases.flatMap((c) => c.want.steps).filter((s) => s.calls).length >= 14);
   for (const { code } of LANGUAGES) assert.ok(cases.some((c) => c.lang === code), `a case in ${code}`);
   // and every view a save that posts
-  for (const view of ['schedule', 'contacts', 'notes']) {
+  for (const view of ['schedule', 'contacts', 'notes', 'rhythm', 'away']) {
     assert.ok(cases.some((c) => c.view === view && c.want.steps.some((s) => s.calls && s.calls.length)), `a save on ${view}`);
   }
+  // Kodu rütm: every button, a toast with and without a mail, and both screens in every language
+  const rhythm = cases.filter((c) => c.view === 'rhythm').flatMap((c) => c.want.steps).filter((s) => s.calls);
+  for (const action of ['done', 'update', 'remove', 'add']) assert.ok(rhythm.filter((s) => s.calls.some((c) => c.body.action === action)).length >= 2, `two ${action} presses`);
+  for (const view of ['rhythm', 'away']) for (const { code } of LANGUAGES) assert.ok(cases.some((c) => c.view === view && c.lang === code), `${view} in ${code}`);
   for (const desk of PARTS.desks) {
     for (const kase of desk.cases) assert.deepEqual(await partView(desk, kase, setNow), kase.want, `${desk.name}, ${kase.name}`);
   }

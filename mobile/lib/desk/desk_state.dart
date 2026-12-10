@@ -132,7 +132,13 @@ class DeskState extends ChangeNotifier {
     final seq = ++_seq;
     // The web's loadData clears globalError when it starts: an action that fails during a reload keeps its line
     if (!keepError) error = '';
-    final r = await api.get(_mePath);
+    final ApiResult r;
+    _loading++;
+    try {
+      r = await api.get(_mePath);
+    } finally {
+      _loading--;
+    }
     if (seq != _seq) return r;
     if (r.ok) {
       me = r.data;
@@ -144,6 +150,8 @@ class DeskState extends ChangeNotifier {
       loadError = r.offline ? t('desk.netFail') : t('app.loadFail');
     }
     _changed();
+    // A lost press of Kodu rütm or Eemalolek this load finds done is over: the same button later is a new press
+    if (r.ok) _lostPress.removeWhere((_, landed) => landed());
     return r;
   }
 
@@ -157,6 +165,9 @@ class DeskState extends ChangeNotifier {
   }
 
   bool _reloadAfter = false;
+
+  /// Loads on their way: a change to a home drops their answer (_patchHome), and the action's end loads again
+  int _loading = 0;
 
   // ---- The clock ----
 
@@ -968,7 +979,9 @@ class DeskState extends ChangeNotifier {
     if (list is! List) return;
     final i = list.indexWhere((x) => x is Map && x['id'] == id);
     if (i < 0) return;
-    // As _keep: an older load's answer would take the change away again
+    // As _keep: an older load's answer would take the change away again. One on its way may bring what an action before
+    // this one changed elsewhere (the visits an away period's removal brought back), so the action's end loads again.
+    if (_loading > 0) _reloadAfter = true;
     _seq++;
     list[i] = {...list[i] as Map<String, dynamic>, ...fields};
     _changed();
@@ -1079,6 +1092,173 @@ class DeskState extends ChangeNotifier {
       _end();
       if (reload) unawaited(load());
     }
+  }
+
+  // ---------- Kodu rütm and Eemalolek (osa 4e) ----------
+
+  /// Presses of Kodu rütm and Eemalolek whose answer was lost and not seen landed, by the press and its target (the row,
+  /// the own row's name and rhythm, the period's dates): whether its work is on the home now. Kept until a 200 or a load
+  /// that finds the work, as _lostSchedule: „Tehtud“ mails the family each time and an own row is added again.
+  final Map<String, bool Function()> _lostPress = {};
+
+  List<Map<String, dynamic>> _homeList(Object? id, String field) {
+    final v = view.customer(id)?[field];
+    return v is List ? [for (final x in v) if (x is Map<String, dynamic>) x] : const [];
+  }
+
+  Map<String, dynamic>? _row(Object? id, Object? itemId) => _homeList(id, 'maintenance').where((x) => x['id'] == itemId).firstOrNull;
+
+  /// One button of Kodu rütm or Eemalolek, its own request. Null: done; otherwise the error line ('' when another action
+  /// runs or the session ended). `busy` names the button for its word while it runs (the web's detail.busy); `lost` is
+  /// the press and its target. A lost answer (no network, or a 5xx) loads and asks `landed`; one not seen landed makes the
+  /// same press load first next time and send nothing when that load fails or finds the work. Then `quiet` is the toast,
+  /// as the answer's counts are not known. A 400 or 404 loads in the background: the screen has no pull, and the family
+  /// writes the same lists from the portal, so „juba nimekirjas“ or „Tööd ei leitud“ says the screen is old (as osa 3b).
+  Future<String?> _press(
+    Map<String, dynamic> c,
+    String busy,
+    String lost,
+    String path,
+    Map<String, dynamic> body,
+    bool Function() landed, {
+    required void Function(Map<String, dynamic> data) ok,
+    String? quiet,
+    bool reload = false,
+  }) async {
+    final id = c['id'];
+    if (!_begin('$busy $id')) return '';
+    final key = '$lost $id';
+    var again = false;
+    try {
+      final before = _lostPress[key];
+      if (before != null) {
+        final l = await load(keepError: true);
+        if (!l.ok) return l.status == 401 ? '' : _errOf(l, 'desk.saveFailed');
+        if (before()) {
+          _lostPress.remove(key);
+          if (quiet != null) _say(quiet);
+          return null;
+        }
+      }
+      final r = await api.post(path, {'orderId': id, ...body});
+      if (r.ok) {
+        _lostPress.remove(key);
+        ok(r.data);
+        again = reload;
+        return null;
+      }
+      if (r.status == 400 || r.status == 404) again = true;
+      if (r.offline || r.status >= 500) {
+        _lostPress[key] = landed;
+        if ((await load(keepError: true)).ok && landed()) {
+          _lostPress.remove(key);
+          if (quiet != null) _say(quiet);
+          return null;
+        }
+      }
+      return r.status == 401 ? '' : _errOf(r, 'desk.saveFailed');
+    } finally {
+      _end();
+      // Not awaited, as Lisa visiit: the visits an away period moved come with it
+      if (again) unawaited(load());
+    }
+  }
+
+  /// POST /api/haldus/customers/maintenance (haldus.html maintAction): the answer's list goes on the home at once, and
+  /// the page does not reload
+  Future<String?> _rhythm(Map<String, dynamic> c, String busy, String lost, Map<String, dynamic> body, bool Function() landed,
+          {String? quiet}) =>
+      _press(c, busy, lost, '/api/haldus/customers/maintenance', body, landed, quiet: quiet, ok: (d) {
+        if (d['maintenance'] is List) _patchHome(c['id'], {'maintenance': d['maintenance']});
+        if (body['action'] == 'done') _say(view.rhythmDoneText(d));
+      });
+
+  /// „Tehtud täna“: the row's last time is today. Landed when it is no longer what it was (the server dates it in the
+  /// home's zone) or is today already. A load that finds it ends the memory, so the button on a later day sends.
+  Future<String?> rhythmDone(Map<String, dynamic> c, Map<String, dynamic> it) {
+    final was = it['lastDoneAt'];
+    final at = view.todayStr;
+    return _rhythm(c, 'done:${it['id']}', 'done:${it['id']}', {'action': 'done', 'itemId': it['id']}, () {
+      final x = _row(c['id'], it['id']);
+      return x != null && (x['lastDoneAt'] != was || x['lastDoneAt'] == at);
+    }, quiet: t('desk.rhythmDone'));
+  }
+
+  /// „Klient teeb ise“ or „Teen mina“: the row changes hands
+  Future<String?> rhythmSwitch(Map<String, dynamic> c, Map<String, dynamic> it) {
+    final to = it['doneBy'] == 'provider' ? 'home' : 'provider';
+    return _rhythm(c, 'update:${it['id']}', 'update:${it['id']}:$to', {'action': 'update', 'itemId': it['id'], 'doneBy': to},
+        () => _row(c['id'], it['id'])?['doneBy'] == to);
+  }
+
+  /// A row's „Eemalda“, after the screen asked. A home that left the list says nothing of its rows.
+  Future<String?> rhythmRemove(Map<String, dynamic> c, Map<String, dynamic> it) =>
+      _rhythm(c, 'remove:${it['id']}', 'remove:${it['id']}', {'action': 'remove', 'itemId': it['id']},
+          () => view.customer(c['id']) != null && _row(c['id'], it['id']) == null);
+
+  /// A catalogue chip: the job comes on the list as hers
+  Future<String?> rhythmAdd(Map<String, dynamic> c, Map<String, dynamic> m) =>
+      _rhythm(c, 'add:${m['id']}', 'add:${m['id']}', {'action': 'add', 'catalogId': m['id']},
+          () => _homeList(c['id'], 'maintenance').any((x) => x['catalogId'] == m['id']));
+
+  /// „Lisa“ of an own row; its name empties when it is on the list. The server keeps the name trimmed to 80, so a
+  /// landed one is a row of that name and rhythm more than there was.
+  Future<String?> rhythmAddOwn(Map<String, dynamic> c, MaintForm f) async {
+    var name = f.name.trim();
+    if (name.length > 80) name = name.substring(0, 80);
+    final every = f.intervalMonths;
+    int same() => _homeList(c['id'], 'maintenance').where((x) => x['catalogId'] == null && x['name'] == name && x['intervalMonths'] == every).length;
+    final had = same();
+    final r = await _rhythm(c, 'add:own', 'add:own:$every:$name', {'action': 'add', 'name': f.name, 'intervalMonths': every}, () => same() > had);
+    if (r == null) f.name = '';
+    return r;
+  }
+
+  /// Eemalolek „Salvesta“ (haldus.html addCustomerAway): the period goes on the home at once in the order of its start,
+  /// the form empties, and a load brings the visits it cancelled
+  Future<String?> addAway(Map<String, dynamic> c, AwayForm f) async {
+    final id = c['id'];
+    final from = f.from, to = f.to.isEmpty ? f.from : f.to;
+    final had = {for (final p in _homeList(id, 'awayPeriods')) p['id']};
+    final r = await _press(c, 'away:add', 'away:add:$from:$to', '/api/haldus/customers/away', {'from': from, 'to': to, 'note': f.note},
+        () => _homeList(id, 'awayPeriods').any((p) => p['from'] == from && p['to'] == to && !had.contains(p['id'])),
+        quiet: t('desk.saved'), reload: true, ok: (d) {
+      // The visits it cancelled leave Tööd and Kalender at once, also when the load after it fails: the answer holds them
+      // as they were before (haldus.js:2118), so only their status changes here
+      final gone = {for (final b in d['cancelled'] is List ? d['cancelled'] as List : const []) if (b is Map) b['id']};
+      final list = me['bookings'];
+      if (gone.isNotEmpty && list is List) {
+        for (var i = 0; i < list.length; i++) {
+          final b = list[i];
+          if (b is Map<String, dynamic> && gone.contains(b['id'])) list[i] = {...b, 'status': 'cancelled'};
+        }
+      }
+      if (d['period'] is Map) {
+        final all = [..._homeList(id, 'awayPeriods'), d['period'] as Map<String, dynamic>]..sort((a, b) => '${a['from']}'.compareTo('${b['from']}'));
+        _patchHome(id, {'awayPeriods': all});
+      }
+      _say(view.awaySavedText(d));
+    });
+    if (r == null) {
+      f
+        ..from = ''
+        ..to = ''
+        ..note = '';
+    }
+    return r;
+  }
+
+  /// A period's „Eemalda“, after the screen asked (haldus.html removeCustomerAway). The answer's awayPeriods holds the
+  /// ended ones too, so the period is taken off the home here and the load brings the rest. A lost one that landed says
+  /// nothing: the period is gone, and „Salvestatud“ would be wrong for a removal.
+  Future<String?> removeAway(Map<String, dynamic> c, Map<String, dynamic> p) {
+    final id = c['id'];
+    return _press(c, 'away:${p['id']}', 'away:${p['id']}', '/api/haldus/customers/away/remove', {'periodId': p['id']},
+        () => view.customer(id) != null && !_homeList(id, 'awayPeriods').any((x) => x['id'] == p['id']),
+        reload: true, ok: (d) {
+      _patchHome(id, {'awayPeriods': [for (final x in _homeList(id, 'awayPeriods')) if (x['id'] != p['id']) x]});
+      _say(view.awayRemovedText(d));
+    });
   }
 
   @override

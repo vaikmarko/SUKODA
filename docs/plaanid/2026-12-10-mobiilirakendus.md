@@ -33,7 +33,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 1 | **Kest ja sisenemine** ✅ 10.12.2026 | – | Kaust `mobile/`, välimus, kolm keelt, API klient päisega `X-Sukoda-App`, e-post → kood → töölaud või kodu, sessioon püsib ja pikeneb, keel serverisse, „Logi välja“, CI-töö |
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
-| 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e: kodu rütm ja eemalolek |
+| 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
@@ -844,6 +844,147 @@ Kodu kaardi viis alamekraani jagunevad kaheks osaks. Rütm ja eemalolek tulevad 
 - uued: `mobile/lib/desk/home_parts.dart`, `mobile/lib/desk/home_parts_screen.dart`, `mobile/test/home_parts_test.dart`, `mobile/test/home_parts_state_test.dart`, `functions/test/fixtures/desk-homeparts.json`;
 - muutuvad: `desk_state.dart`, `homes_screen.dart` (read puudutatavaks), `texts.json`, `screens_test.dart`, `toolaud-kopia.test.js`, see plaan;
 - ei puudutata: `mobile/Gemfile*`, `mobile/fastlane/`, `.github/workflows/release.yml`, `android/app/build.gradle.kts`, `ios/Runner.xcodeproj`, manifestid.
+
+### Osa 4e: kodu rütm ja eemalolek
+
+Selle pärast ei pea koduhoidja enam brauserit avama, et märkida kodu hooldustöö tehtuks, rütmi tööd lisada või ära anda või kliendi eemalolekut kirja panna.
+
+**Liikumine (4e).**
+- Kaardi read „Kodu rütm“ ja „Eemalolek“ saavad noole ja avavad oma ekraani nagu osa 4d read: ainult makstud kodul, mida ta haldab (`scheduleRows`), kui kodu on loendis ja ükski toiming ei käi.
+- Erinevalt osa 4d vormidest näitavad need ekraanid kodu praegust seisu ja jäävad pärast iga nuppu lahti, nagu veebis. Iga nupp on oma päring. Ekraan loeb kodu `DeskState`-ist iga muutuse järel. Kui kodu loendist kaob, jääb viimane seis ekraanile ja nupp saab serveri lause (404), nagu osas 4d.
+- Toimingu ajal on tagasi lukus ja kõik nupud puhkavad. Vajutatud nupp näitab oma sõna (`saving`, `savingProfile`, `removing`, `adding`), nagu veebi `detail.busy`.
+
+**Loogika (4e)** on failis `home_parts.dart`, laiendusena `HomeParts`. Veebi koopiad:
+- `maintIntervalLabel(m)` (`haldus.html:3517`);
+- `maintDueLabel(it)` (`3518–3521`), kuupäev `listDate`-iga;
+- `maintSuggestionsFor(c)` (`3523–3526`): kataloogi tööd, mida kodus veel pole, eespool need, mida koduhoidja tavaliselt teeb;
+- `maintMeta(it)`: rea teine rida (`1212`): tähtaeg · rütm ja kui töö on tehtud, `lastDone` (`recordDate`), kliendi tehtud tööl „(klient)“;
+- `awayMeta(p)` (`1248`): `addedByYou` või `addedByClient` ja märge, punktiga eraldatud;
+- `maintenanceIntervals`: `/me` väli, vaikimisi `[1, 2, 3, 6, 12, 24]` (`2026`).
+
+**Ekraanid (4e)** on failis `home_parts_screen.dart`:
+- **Kodu rütm** (`haldus.html:1201–1236`):
+  - tühja nimekirja korral `rhythmEmpty`;
+  - iga töö on rida (`PRows`): täpp serveri `state` järgi (`overdue` → `err`, `due` → `accent`, muidu `lineStrong`). Server arvutab selle kodu vööndis 14 päeva piiriga (`haldus.js:5499`), rakendus kuupäevi ise ei võrdle. Siis nimi (`maintName`) ja „· teen mina“ või „· klient ise“ (`byMe`, `byClient`), teine rida `maintMeta` ja lingid:
+    - `doneToday` ainult tema tööl;
+    - `giveToClient` tema tööl, `takeOver` kliendi tööl;
+    - `remove` ainult tema tööl. Enne küsib telefoni dialoog `removeRowAsk` nuppudega `cancel` ja `remove`, nagu veebi `confirm`;
+  - vea rida;
+  - `rhythmPickLead` ja kataloogi pillid (`PPill`, „nimi · rütm“). Kliendi tööde pill on hall nagu `.p-chip.is-quiet`, selleks saab `PPill` `quiet`-i;
+  - oma töö: `PField` (80 märki, `ownRowPh`) täies laiuses, selle all rütmi `PSelect` (`rhythmLabel`, vaikimisi 6 kuud) ja kõrval valge `PGo2(small: true)` `add`, nagu veebi `p-go-2` (`haldus.html:1233`). Kodu rütmis musta nuppu pole: peamised tegevused on ridade lingid. „Lisa“ puhkab, kuni nimi on tühi, ja pärast lisamist nimi tühjeneb.
+- **Eemalolek** (`1239–1260`):
+  - `clientAwayLead`, tühja korral `noAway`;
+  - iga periood on rida: `recordDate(from)` ja kui lõpp erineb, „ – `recordDate(to)`“. Teine rida on `awayMeta` ühel real. Paremal on `remove`, enne küsib dialoog `removeAwayAsk`;
+  - vorm: kaks kuupäeva kõrvuti (`awayFrom`, `awayTo`). Alguse valija algab tänasest, lõpu valija algusest (või tänasest), selleks saab `pickVisitDate` parameetri `from`. Märge on `PField` (`noteOpt`, 300 märki nagu serveris). Siis vea rida ja must nupp `save` (`savingProfile`), mis puhkab, kuni algus on valimata. Tühja lõpu korral saadetakse lõpuks algus (`to || from`);
+  - pärast salvestamist vorm tühjeneb.
+
+**Päringud ja vastused (4e)**
+
+| Nupp | Päring | Mida rakendus vastusega teeb |
+|---|---|---|
+| „Tehtud täna“, „Klient teeb ise“ või „Teen mina“, „Eemalda“, kataloogi pill, oma töö „Lisa“ | `POST /api/haldus/customers/maintenance` `{orderId, action, …}` nagu veebi `maintAction` | Vastuse `maintenance` läheb koju kohe (`_patchHome`). Teade on ainult „Tehtud täna“ järel: `rhythmDoneNotified`, kui `notified`, muidu `rhythmDone`. Laadimist pole, nagu veebis |
+| Eemaloleku „Salvesta“ | `POST /api/haldus/customers/away` `{orderId, from, to: to ‖ from, note}` | Vastuse `period` läheb kodu `awayPeriods`-i alguse järjekorras. Vastuse `cancelled` visiidid, mis on andmetes, saavad kohe `status: 'cancelled'`, sest server saadab need enne tühistamist kirjutatud kujul (`haldus.js:2118`). Teade `awaySavedN` (`cancelled` arv) või `awaySavedNone`, vorm tühjeneb ja laadimine taustal |
+| Perioodi „Eemalda“ | `POST /api/haldus/customers/away/remove` `{orderId, periodId}` | Periood kaob kodust kohe, teade `awayRemovedN` (`restored`) ja laadimine taustal. Vastuse `awayPeriods` jääb kasutamata, sest selles on ka lõppenud perioodid |
+
+- **Miks tühistatud visiidid kohe:** Tööd, Kalender ja kaardi tulevased visiidid loevad `status`-t (`today.dart:113`, `calendar.dart:116`). Kui taustalaadimine ebaõnnestub, näitaksid need tühistatud visiite elavana ning „Tehtud“ või „Muuda aega“ läheks tühistatud visiidile. Eemaldamise vastuses on ainult arvud (`haldus.js:2167`), nii et tagasi tulnud ja graafiku loodud visiidid tulevad ainult laadimisega. Kui see ebaõnnestub, on Töödes laadimise vea rida.
+- **Mida server teeb.**
+  - Rütm käib läbi `applyMaintenanceAction` (`haldus.js:5510`). „Tehtud“ paneb `lastDoneAt` tänaseks kodu vööndis, arvutab uue tähtaja ja saadab perele kirja „Tehtud: …“ (`maintenanceDoneEmail`). `notified` on alati `true`, sama viga mis graafikul. Teised tegevused kirja ei saada. Nimekirjas on kuni 30 tööd, sama kataloogi töö teist korda annab 400, kadunud rida 404.
+  - Eemaloleku lisamine tühistab perioodi sisse jäävad tulevased tavalised visiidid, mis on kodu koduhoidja omad (`haldus.js:2093`). Tühistatud visiidid saavad `cancelReason: 'Klient eemal'` ja `awayPeriodId`. Alles jäävad kõik lisatööd, ka koduhoidja enda oma (näiteks „Salvesta siiski“-ga koristuse ajale lisatud aknapesu), ja teiste partnerite visiidid. Need on vastuse `kept`-is, mida veeb ei näita ja rakendus ka mitte. Pere saab kirja alati, ka siis, kui ükski visiit ei tühistunud (`addAwayPeriod`, `haldus.js:2083`, `2114`). `sanitizeAwayPeriod` annab 400 serveri lausega, kui lõpp on enne algust või minevikus, periood on üle 180 päeva, kirjas on juba 6 perioodi või periood kattub teisega.
+  - Eemaldamine taastab tulevased tühistatud visiidid, täidab graafiku ja saadab perele kirja (`removeAwayPeriod`, `2125`). Teine eemaldamine annab 404.
+  - Teadet telefoni ei saadeta ja rakendus ei muuda, kes kirja saab.
+- **Kadunud vastus (4e).** Kui vastus kaob (võrguta või 5xx), laadib rakendus andmed ja vaatab, kas nupu töö on kohal:
+  - „Tehtud täna“: töö `lastDoneAt` pole enam see, mis enne (server kirjutab kodu vööndi päeva), või on täna;
+  - „Klient teeb ise“ ja „Teen mina“: töö `doneBy` on soovitud;
+  - rea eemaldamine: kodu on nimekirjas ja tööd pole;
+  - kataloogi pill: selle kataloogi töö on nimekirjas;
+  - oma töö: selle nime (kärbitud, kuni 80 märki) ja rütmiga töid on rohkem kui enne;
+  - eemaloleku lisamine: on periood sama alguse ja lõpuga, mille `id`-d enne polnud;
+  - perioodi eemaldamine: kodu on nimekirjas ja perioodi pole. Kodu, mis nimekirjast lahkus, ei ütle oma ridadest midagi.
+
+  Kui töö on kohal, käitub rakendus nagu õnnestumise järel. Teade on „Tehtud täna“ järel `rhythmDone` ja eemaloleku lisamise järel `saved` (arvud pole teada). Teistel nuppudel, ka perioodi eemaldamisel, teadet pole: rida kadus või muutus ja „Salvestatud“ oleks eemaldamise kohta vale. Muidu tuleb vea rida (`netFail`, 5xx korral `saveFailed`).
+  - Nagu graafikul, jääb kadunud vajutus meelde, kuni server vastab 200 või mõni laadimine (ka taustal või tõmbega) näeb tööd kohal. Siis on sama nupp hiljem uus vajutus, näiteks „Tehtud täna“ nädala pärast. Kesköö ei lõpeta mälu: kell 23.59 kadunud ja kohale jõudnud vajutuse kordus kell 00.02 ei saada perele teist kirja. Võti on kodu, nupp ja sihtmärk:
+    - „Tehtud täna“, rea „Eemalda“ ja kataloogi pill: rea või kataloogi `id`;
+    - „Klient teeb ise“ ja „Teen mina“: rida ja soovitud `doneBy`;
+    - oma töö: kärbitud ja 80 UTF-16 ühikuni lõigatud nimi ning rütm (`haldus-core.js:1473`);
+    - eemaloleku lisamine: `from` ja `to ‖ from`;
+    - perioodi „Eemalda“: perioodi `id`.
+
+    Sama võtmega järgmine vajutus laadib enne saatmist. Kui laadimine ebaõnnestub, ei saadeta midagi. Kui töö on kohal, ei saadeta midagi ja tuleb sama teade. Nii ei saa pere „Tehtud“ kirja kaks korda ega teki teist oma rida. Teised nupud saadetakse kohe.
+  - Teadaolev piir: kui esimene päring jõuab serverisse alles pärast järgmise vajutuse eellaadimist, tuleb teine kiri või teine oma rida. Kataloogi pill saab siis serveri 400 ja eemaldamine 404. Eemaloleku lisamine saab 400 ainult siis, kui esimene salvestus on lõpuni jõudnud. Server tühistab visiidid enne, kui kirjutab perioodi (`haldus.js:2083–2110`), ja rakendus loobub 45 sekundi järel (`api.dart:48`). Väga aeglase esimese salvestuse ajal läheb teine vajutus läbi: pere saab teise kirja, kaks kirjutust asendavad sama loendi ja üks periood kaob, selle tühistatud visiidid jäävad ilma perioodita. Veebis on sama. Paranduse koht on server (periood enne tühistamist või tehingus), see on Marko otsus.
+  - Teadaolev piir: „täna“ on töölaua vööndis, server loeb seda kodu vööndis, nagu osa 4a piir.
+  - Teadaolev piir: kodus, millel koduhoidjat pole (spetsialisti enda lisatud kodu, `providerId` puudub), jätab server „Teen mina“ vaikselt tegemata (`haldus.js:5514`, `5541`). Vastus on 200 ja rida ei muutu. Kadunud vastuse kontroll ei näe seda kunagi kohal ja ütleb `netFail`. Kordus kirja ei saada. Veebis on sama.
+- **Teel olev laadimine.** Kui töö pannakse kodule ajal, mil mõni laadimine on teel (näiteks eemaldamise järel), jääb selle laadimise vastus kasutamata, sest see võib olla vanem. Siis laadib rakendus vajutuse lõpus uuesti, et eemaldamisega tagasi tulnud visiidid ikkagi kohale jõuaksid. Kui vajutus laadib niikuinii (eemalolek, osa 4d vormid), tuleb üks laadimine rohkem; see on ainult päring.
+- **Puhkav nupp:** kui üks nupp töötab, on kõik teised kahvatud ja ekraanilugeja ütleb, et need on välja lülitatud. Pill kahvatub nagu veebi `.p-chip:disabled` (`main.css:540`). See kehtib ka Lisa kliendi pillidele, mis salvestamise ajal juba puhkavad.
+- **Vead** tulevad vea reale (`_errOf`, `desk.saveFailed`). 401 logib välja. 400 ja 404 laadivad andmed taustal, nagu osa 3b soovid (`desk_state.dart:395`); veeb seda ei tee. Ekraanil pole tõmmet ja sama loendit kirjutab pere portaalis (`minu.html:568`, `596`, `1361`). Nii on 400 „See töö on juba nimekirjas“ või „See aeg kattub teise eemalolekuga“ ja 404 „Tööd ei leitud“ märk vanast ekraanist. Pärast laadimist näitab ekraan serveri loendit ja vea rida jääb.
+
+**Veebist ei võeta üle (4e):**
+- pilli vihje (`title`), sest telefonil pole hõljumist;
+- fookuse viimine pealkirjale pärast eemaloleku salvestamist ja eemaldamist (`focusShown`, `haldus.html:3203`, `3215`), nagu osa 4d vormid ei vii.
+
+**Veebist erineb (4e):** kui alguseks valitakse päev pärast juba valitud lõppu, lõpp tühjeneb. Telefoni kuupäevavalijat ei saa tühjaks teha nagu veebi välja, ja vana lõpp annaks serverilt 400.
+
+**Tekstid (4e)** tulevad veebist sõna-sõnalt: `rhythmEmpty`, `byMe`, `byClient`, `lastDone`, `doneToday`, `giveToClient`, `takeOver`, `removeRowAsk`, `removing`, `rhythmPickLead`, `ownRowPh`, `add`, `intMonthly`, `intYearly`, `intTwoYears`, `intEvery`, `dueOverdue`, `dueSoon`, `dueNext`, `rhythmDone`, `rhythmDoneNotified`, `clientAwayLead`, `addedByYou`, `addedByClient`, `awayFrom`, `awayTo`, `noteOpt`, `awaySavedN`, `awaySavedNone`, `removeAwayAsk`, `awayRemovedN`. Rakenduse omi tekste pole.
+
+**Testid (4e)**, nimetatud väite järgi:
+- Node: `the app's copies of the home's form logic answer as haldus.html does` (`toolaud-kopia.test.js`) ja Dart: iga juhtum oma testina failis `home_parts_test.dart`, juhtumid failis `functions/test/fixtures/desk-homeparts.json`:
+  - `maintIntervalLabel` iga rütmiga igas keeles, `maintDueLabel` hilinenud, tulevase ja hilisema tööga, `maintSuggestionsFor`, `maintMeta` tema ja kliendi tehtud tööga, `awayMeta` märkega ja ilma;
+  - iga nupu päring, teade ja kodu pärast vastust.
+- Dart, olek (`home_rhythm_state_test.dart`):
+  - `every rhythm button puts the answer on the home at once without a load, and only Tehtud täna says so` (ka: töö kaob Tööd-vaate visiidi realt);
+  - `a lost Tehtud täna that landed says it is marked, without the mail it cannot know of`;
+  - `a lost Tehtud täna that did not land: the next press sends nothing while its load fails, then sends once`;
+  - `a lost press that lands after its check is found by the same button, which sends nothing again`;
+  - `after a lost press another button is sent at once`;
+  - `a lost switch is seen landed only when the row has the hand it was sent to`;
+  - `a lost own job is seen landed by one more row of its trimmed name and rhythm, and its name empties`;
+  - `a lost catalogue job and a lost row removal that landed go back quietly`;
+  - `an away period goes on the home in the order of its start, its visits leave at once, the form empties and it loads`;
+  - `a removed away period is off the home at once, and the ended ones of the answer do not come back`;
+  - `a lost away save that landed says Salvestatud, as its counts are not known, and a lost removal says nothing`;
+  - `a lost away save that did not land keeps the form, and the next save of the same dates loads first`;
+  - `a 400 or 404 shows the server's sentence, keeps the form and loads, as the screen may be old`;
+  - `a second press while one runs sends nothing`;
+  - pärast ülevaatust: `a lost Tehtud täna the server dated in the home's zone, a day before the desk's, is seen landed`, `a lost Tehtud täna on a job done today already is seen landed, and the next press is sent at once`, `a lost Tehtud täna seen landed by a later load does not swallow a press on another day`, `a lost Tehtud täna at 23:59 that landed is found by its retry after midnight, which mails nobody again`, `a lost switch that lands late does not swallow the opposite press after it`, `a lost removal, chip or away removal that did not land says so, and the next press loads first and sends`, `a lost removal whose home left the list is not taken as done`, `a 401 on a rhythm or away press, or on the load before a repeat press, signs out with no line and no load after`, `a load on its way when a rhythm press lands is made again, so the visits a removal brought back come`, `an own job is matched by its name cut to 80 as the server keeps it, and by its rhythm`, `a lost own job is not taken as landed by a row of its name with another rhythm, and spaces make no new press`, `a lost away save is not taken as landed by a period of the same dates that was there before`.
+- Dart, ekraanid (`screens_test.dart`):
+  - `Kodu rütm and Eemalolek open from the card with their arrows and say what the home holds`;
+  - `Tehtud täna and Eemalda are on her jobs only, and the switch says who takes the job`;
+  - `Eemalda asks first: Loobu sends nothing, Eemalda takes the job off`;
+  - `a catalogue job is added from its chip, and an own job from its name, which then empties`;
+  - `Eemalolek: the end's calendar starts at the start, Salvesta sends the start as the end and empties the form`;
+  - `a button of Kodu rütm locks back and every other button until its answer, and shows its word`;
+  - `an away period is removed after the question, and the card says what is left` (ka „Loobu“);
+  - `Kodu rütm keeps the last home seen when it leaves the list, and a button gets the server's answer`;
+  - `a home with no rhythm and no away periods says so, and offers the whole catalogue`;
+  - `Eemalolek: a start after the end empties the end, whose calendar then starts at the start`;
+  - iga nupu kohta `<nupp> shows its word, and every other control rests until its answer` (sõna, kõik teised juhtelemendid väljas, pill kahvatu, link ja väli ekraanilugejale väljas);
+  - ülevoolu maatriksis mõlemad ekraanid nelja keelega ja vea reaga.
+
+**Failid (4e):**
+- muutuvad:
+  - `mobile/lib/desk/home_parts.dart`, `desk_state.dart`;
+  - `home_parts_screen.dart`: kaks ekraani, `HomePart` saab kaks väärtust;
+  - `homes_screen.dart`: kaks rida saavad noole;
+  - `visit_form_screen.dart`: `pickVisitDate` saab `from`;
+  - `widgets.dart`: `PPill` saab `quiet` ja kahvatub puhates, `PLink` ja `PSelect` ütlevad ekraanilugejale, et on väljas;
+  - `texts.json`;
+  - `mobile/test/home_parts_test.dart`: fixture'i sammud `press`, `chip`, `maintForm`, `addOwn`, `awayForm`, `saveAway`, `removeAway`;
+  - `screens_test.dart`, `functions/test/toolaud-kopia.test.js`, `functions/test/fixtures/desk-homeparts.json`, see plaan;
+- uus fail: `mobile/test/home_rhythm_state_test.dart`;
+- ei puudutata: `functions/haldus.js`, `haldus-core.js`, `haldus.html`, `haldus-ru.js`, `haldus-es.js`, `mobile/Gemfile*`, `mobile/fastlane/`, `.github/workflows/release.yml`, `android/app/build.gradle.kts`, `ios/Runner.xcodeproj`, manifestid.
+
+**Kontroll (`/verify`, 4e):** `npm run check`, `flutter analyze` ja `flutter test`, siis Androidi emulaator Firebase'i emulaatori vastu. Iga sammu eel ja järel vaadatakse `orders.maintenance`, `orders.maintenanceNextDue`, `orders.awayPeriods` ja `bookings` (`status`, `awayPeriodId`, `cancelReason`). Emulaatoris kukub iga kiri, aga kadunud vastuse teele lähevad ainult mõned nupud:
+- „Tehtud täna“ kiri on `try/catch`-is (`haldus.js:4895`), seega vastus on alati 200 ja `notified: true`. Selle nupu kohale jõudnud kadunud vastust kontrollivad ainult testid;
+- eemaloleku lisamise ja eemaldamise kiri ei ole `try/catch`-is (`2114`, `2163`). Kodus, millel on e-post või teadetega kontakt, vastab server 500 alles pärast kõiki kirjutusi. Kodus ilma e-posti ja kontaktideta pole saajat (`haldus-core.js:764`), kirja ei saadeta ja vastus on 200;
+- ülejäänud neli nuppu kirja ei saada.
+
+Kontrollitakse:
+- „Tehtud täna“: `lastDoneAt` on täna, tähtaeg nihkub ja teade tuleb. Kui töö oli täna käes, kaob see Tööd-vaate visiidi realt;
+- töö kliendile ja tagasi, kataloogi pill, oma töö (ka tühikutega nimi), rea eemaldamine kinnitusega ja „Loobu“;
+- kodu ilma e-posti ja kontaktideta, eemalolek kahe tavalise visiidi peale: 200, teade `awaySavedN` arvuga 2, periood on ekraanil ja kaardi real ning visiidid kaovad Töödest ja Kalendrist. Sama perioodi eemaldamine: 200, `awayRemovedN` ja visiidid on tagasi;
+- kodu e-postiga: lisamine annab 500, rakendus ütleb `saved`, visiidid on tühistatud `awayPeriodId`-ga ja teine vajutus ei tee teist perioodi. Eemaldamine annab 500, rakendus ei ütle midagi, periood kaob ja visiidid on tagasi;
+- koduhoidja enda lisatöö perioodi sees jääb alles, nagu veebis (`haldus.js:2093`);
+- salvestamine ilma võrguta: Firestore ei muutu;
+- ekraanipildid et, en, ru ja es keeles.
 
 ### Lõigud 5–9
 

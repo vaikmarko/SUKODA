@@ -111,6 +111,8 @@ class PLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,
+        // A link that rests while another button runs is heard as off, as PGo
+        enabled: onPressed != null,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onPressed,
@@ -564,6 +566,7 @@ class PSelect extends StatelessWidget {
         button: true,
         label: label,
         value: value,
+        enabled: onTap != null,
         excludeSemantics: true,
         onTap: onTap,
         child: Material(
@@ -706,9 +709,12 @@ class PChip extends StatelessWidget {
 
 /// .p-chip: one of several short choices in a row that wraps, black when chosen (Lisa klient's size, day, clock, extras)
 class PPill extends StatelessWidget {
-  const PPill({super.key, required this.label, required this.on, required this.onTap});
+  const PPill({super.key, required this.label, required this.on, required this.onTap, this.quiet = false});
   final String label;
   final bool on;
+
+  /// .p-chip.is-quiet: a choice that is there but not the usual one, in grey
+  final bool quiet;
 
   /// Null while the screen saves
   final VoidCallback? onTap;
@@ -723,20 +729,24 @@ class PPill extends StatelessWidget {
         onTap: onTap,
         child: GestureDetector(
           onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: on ? C.black : C.white,
-              border: Border.all(color: on ? C.black : C.lineStrong),
-              borderRadius: BorderRadius.circular(22),
-            ),
-            // 44 px with the border, the word in the middle; a long one wraps inside the pill (.p-chip.is-wrap)
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 42),
-              child: Center(widthFactor: 1, child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: Text(label, style: sans(15, color: on ? C.paper : C.black)),
-              )),
+          // .p-chip:disabled (main.css:540)
+          child: Opacity(
+            opacity: onTap == null ? 0.45 : 1,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: on ? C.black : C.white,
+                border: Border.all(color: on ? C.black : C.lineStrong),
+                borderRadius: BorderRadius.circular(22),
+              ),
+              // 44 px with the border, the word in the middle; a long one wraps inside the pill (.p-chip.is-wrap)
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 42),
+                child: Center(widthFactor: 1, child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 5),
+                  child: Text(label, style: sans(15, color: on ? C.paper : quiet ? C.muted : C.black)),
+                )),
+              ),
             ),
           ),
         ),

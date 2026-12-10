@@ -29,6 +29,7 @@ import 'package:sukoda/languages.dart';
 import 'package:sukoda/main.dart';
 import 'package:sukoda/session.dart';
 import 'package:sukoda/shells.dart';
+import 'package:sukoda/theme.dart';
 import 'package:sukoda/widgets.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
@@ -89,6 +90,8 @@ final screens = <String, Widget Function(AppState s)>{
   'graafik, monthly and the error': (s) => _desk(s, deskHomes()),
   'kes saab teated, a new row and the error': (s) => _desk(s, deskHomes()),
   'märkmed and the error': (s) => _desk(s, deskHomes()),
+  'kodu rütm and the error': (s) => _desk(s, deskRhythm()),
+  'eemalolek, every field and the error': (s) => _desk(s, deskRhythm()),
   'lisa klient, every field and the warning': (s) => _desk(s, deskHomes()),
   'lisa klient, added': (s) => _desk(s, deskHomes()),
   'sign-in code, languages open': (s) {
@@ -190,6 +193,35 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await tester.pumpAndSettle();
     expect(find.text(s.t('desk.errMany')), findsOneWidget);
   },
+  // Her late job with its last time, the client's job, the catalogue's chips, an own job and the error line
+  'kodu rütm and the error': (tester, s) async {
+    await _push(tester, RhythmScreen(state: s, desk: s.desk!, home: s.desk!.view.customer('o1')!));
+    await _tapText(tester, s.t('desk.doneToday'));
+    expect(find.text(s.t('desk.errMany')), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Rõdu klaaside ja äravoolu puhastus kevadel');
+    await tester.ensureVisible(find.byType(PGo2));
+    await tester.pumpAndSettle();
+  },
+  'eemalolek, every field and the error': (tester, s) async {
+    await _push(tester, AwayScreen(state: s, desk: s.desk!, home: s.desk!.view.customer('o1')!));
+    for (final (at, day) in [(0, '22'), (1, '31')]) {
+      await tester.ensureVisible(find.byType(PSelect).at(at));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PSelect).at(at));
+      await tester.pumpAndSettle();
+      final dialog = find.byType(DatePickerDialog);
+      await tester.tap(find.descendant(of: dialog, matching: find.text(day)).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: dialog, matching: find.byType(TextButton)).last);
+      await tester.pumpAndSettle();
+    }
+    await tester.enterText(find.byType(TextField), 'Oleme maal vanavanemate juures, võti on naabri juures');
+    await tester.ensureVisible(find.byType(PGo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('desk.errMany')), findsOneWidget);
+  },
   'lisa klient, every field and the warning': (tester, s) async {
     await _push(tester, AddClientScreen(state: s, desk: s.desk!, from: 'homes'));
     await _fillClient(tester);
@@ -223,6 +255,8 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'graafik, monthly and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'kes saab teated, a new row and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'märkmed and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'kodu rütm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'eemalolek, every field and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'lisa klient, every field and the warning': (req) => req.url.path == '/api/haldus/customers' ? json(409, _elsewhere) : null,
   'lisa klient, added': (req) {
     if (req.url.path == '/api/haldus/me') return json(200, deskHomes());
@@ -246,6 +280,8 @@ const _spanish = {
   'graafik, monthly and the error',
   'kes saab teated, a new row and the error',
   'märkmed and the error',
+  'kodu rütm and the error',
+  'eemalolek, every field and the error',
 };
 
 /// createHome's answer for a client found with another provider (haldus.js:3150) and for one added
@@ -284,6 +320,29 @@ Future<void> _tapText(WidgetTester tester, String text) async {
   await tester.pumpAndSettle();
   await tester.tap(find.text(text).first);
   await tester.pumpAndSettle();
+}
+
+/// Kodu rütm and Eemalolek with their longest rows (osa 4e): her late job with its last time, the client's job the client
+/// did, a job far off, a long away note, and the catalogue as GET /api/haldus/me gives it
+Map<String, dynamic> deskRhythm() {
+  final me = deskHomes();
+  final fixture = jsonDecode(File('../functions/test/fixtures/desk-homeparts.json').readAsStringSync()) as Map<String, dynamic>;
+  me['maintenanceCatalogue'] = ((fixture['desks'] as List).firstWhere((d) => d['name'] == 'rhythm')['me'] as Map)['maintenanceCatalogue'];
+  (me['customers'] as List<Map<String, dynamic>>).first.addAll({
+    'maintenance': <Map<String, dynamic>>[
+      {'id': 'm1', 'catalogId': null, 'name': 'Akende pesu mõlemalt poolt koos raamidega', 'intervalMonths': 6, 'lastDoneAt': '2026-05-02',
+        'lastDoneBy': 'provider', 'nextDueAt': '2026-11-02', 'state': 'overdue', 'doneBy': 'provider'},
+      {'id': 'm2', 'catalogId': 'boiler', 'name': 'Boileri ja veesüsteemi kontroll', 'intervalMonths': 24, 'lastDoneAt': '2026-09-20',
+        'lastDoneBy': 'home', 'nextDueAt': '2026-12-20', 'state': 'due', 'doneBy': 'home'},
+      {'id': 'm3', 'catalogId': null, 'name': 'Vaipade süvapuhastus', 'intervalMonths': 12, 'lastDoneAt': null, 'lastDoneBy': null,
+        'nextDueAt': '2027-09-30', 'state': 'ok', 'doneBy': 'provider'},
+    ],
+    'awayPeriods': <Map<String, dynamic>>[
+      {'id': 'a1', 'from': '2026-12-13', 'to': '2026-12-20', 'note': 'Oleme maal vanavanemate juures, võti on naabri juures', 'createdBy': 'customer'},
+      {'id': 'a2', 'from': '2027-01-06', 'to': '2027-01-06', 'note': '', 'createdBy': 'provider'},
+    ],
+  });
+  return me;
 }
 
 /// The desk signed in on deskMorning with `me`
@@ -996,6 +1055,38 @@ void main() {
             }
             return json(200, {'success': true, 'customer': c});
           }
+          // Kodu rütm and Eemalolek (osa 4e), as applyMaintenanceAction and addAwayPeriod answer
+          if (req.url.path.startsWith('/api/haldus/customers/maintenance') || req.url.path.startsWith('/api/haldus/customers/away')) {
+            if (gate != null) await gate.future;
+            final b = jsonDecode(req.body) as Map<String, dynamic>;
+            final c = customers.where((x) => x['id'] == b['orderId']).firstOrNull as Map<String, dynamic>?;
+            // A home that left her list (haldus.js accessOrder, ERR.client)
+            if (c == null) return json(404, {'error': {'et': 'Klienti ei leitud', 'en': 'Client not found.'}});
+            if (req.url.path.endsWith('/away')) {
+              final p = {'id': 'p1', 'from': b['from'], 'to': b['to'], 'note': b['note'], 'createdBy': 'provider'};
+              c['awayPeriods'] = [...c['awayPeriods'] as List, p];
+              return json(200, {'success': true, 'period': p, 'cancelled': [{}], 'kept': []});
+            }
+            if (req.url.path.endsWith('/remove')) {
+              c['awayPeriods'] = [for (final p in c['awayPeriods'] as List) if (p['id'] != b['periodId']) p];
+              return json(200, {'success': true, 'restored': 1, 'created': 0, 'awayPeriods': c['awayPeriods']});
+            }
+            final items = [for (final x in c['maintenance'] as List) Map<String, dynamic>.of(x as Map<String, dynamic>)];
+            final it = items.where((x) => x['id'] == b['itemId']).firstOrNull;
+            switch (b['action']) {
+              case 'done':
+                it!.addAll({'lastDoneAt': '2026-12-10', 'lastDoneBy': 'provider', 'nextDueAt': '2027-06-10', 'state': 'ok'});
+              case 'update':
+                it!['doneBy'] = b['doneBy'];
+              case 'remove':
+                items.remove(it);
+              default:
+                items.add({'id': 'n${items.length}', 'catalogId': b['catalogId'], 'name': b['name'] ?? b['catalogId'], 'intervalMonths': b['intervalMonths'] ?? 6,
+                  'nextDueAt': '2026-12-10', 'state': 'due', 'doneBy': 'provider'});
+            }
+            c['maintenance'] = items;
+            return json(200, {'success': true, 'maintenance': items, 'notified': b['action'] == 'done'});
+          }
           if (req.url.path != '/api/haldus/me') return json(200, {'valid': true});
           return json(200, {...data, 'range': {'from': req.url.queryParameters['from'], 'to': req.url.queryParameters['to']}});
         },
@@ -1181,7 +1272,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ScheduleScreen), findsNothing);
       final arrows = find.byWidgetPredicate((w) => w is Icon24 && w.svg == Icons24.chevRight);
-      expect(find.descendant(of: find.byType(HomeScreen), matching: arrows), findsNWidgets(3));
+      expect(find.descendant(of: find.byType(HomeScreen), matching: arrows), findsNWidgets(5));
       // A screen reader hears a button that is off for now
       final row = find.ancestor(of: find.text(t('desk.scheduleTitle')), matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.button == true));
       expect(tester.widget<Semantics>(row.first).properties.enabled, isFalse);
@@ -1444,6 +1535,342 @@ void main() {
       expect(find.byType(NotesScreen), findsNothing);
       expect(rig.paths.where((p) => p.endsWith('/customers/update')), hasLength(1));
     });
+
+    List<Map<String, dynamic>> bodies(Rig rig, String path) => [
+      for (final c in rig.calls)
+        if (c.url.path == '/api/haldus/customers/$path') jsonDecode(c.body) as Map<String, dynamic>,
+    ];
+
+    testWidgets('Kodu rütm and Eemalolek open from the card with their arrows and say what the home holds', (tester) async {
+      final rig = await onHomes(tester, me: deskRhythm());
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.rhythmTitle'));
+      expect(find.byType(RhythmScreen), findsOneWidget);
+      expect(find.widgetWithText(PBack, 'Kristiina Tammekivi-Lepasaar'), findsOneWidget);
+      expect(find.text('Tähtaeg möödas · 2. november · iga 6 kuu tagant · viimati 2. mai 2026'), findsOneWidget);
+      expect(find.text('Peagi · 20. detsember · iga 2 aasta tagant · viimati 20. september 2026 (klient)'), findsOneWidget);
+      // The dot is the server's state: past its day, soon, later
+      final dots = find.byWidgetPredicate((w) => w is Container && w.decoration is BoxDecoration && (w.decoration! as BoxDecoration).shape == BoxShape.circle);
+      expect([for (final d in tester.widgetList<Container>(dots)) (d.decoration! as BoxDecoration).color], [C.err, C.accent, C.lineStrong]);
+      await back(tester);
+      await _tapText(tester, t('desk.clientAwayTitle'));
+      expect(find.byType(AwayScreen), findsOneWidget);
+      expect(find.text('13. detsember 2026 – 20. detsember 2026'), findsOneWidget);
+      expect(find.text('kliendi lisatud · Oleme maal vanavanemate juures, võti on naabri juures'), findsOneWidget);
+      expect(find.text('6. jaanuar 2027'), findsOneWidget);
+    });
+
+    testWidgets('Tehtud täna and Eemalda are on her jobs only, and the switch says who takes the job', (tester) async {
+      final rig = await onHomes(tester, me: deskRhythm());
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.rhythmTitle'));
+      expect(find.text(t('desk.doneToday')), findsNWidgets(2));
+      expect(find.text(t('desk.remove')), findsNWidgets(2));
+      expect(find.text(t('desk.giveToClient')), findsNWidgets(2));
+      expect(find.text(t('desk.takeOver')), findsOneWidget);
+      await _tapText(tester, t('desk.doneToday'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      // The screen stays, the job's last time is today, and the toast says the client was told
+      expect(find.byType(RhythmScreen), findsOneWidget);
+      expect(find.text('Järgmine 10. juuni 2027 · iga 6 kuu tagant · viimati 10. detsember 2026'), findsOneWidget);
+      expect(find.text('Märgitud tehtuks. Klient sai teate.'), findsOneWidget);
+      await _tapText(tester, t('desk.takeOver'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text(t('desk.takeOver')), findsNothing);
+      expect(bodies(rig, 'maintenance').map((b) => '${b['action']} ${b['itemId']}'), ['done m1', 'update m2']);
+    });
+
+    testWidgets('Eemalda asks first: Loobu sends nothing, Eemalda takes the job off', (tester) async {
+      final rig = await onHomes(tester, me: deskRhythm());
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.rhythmTitle'));
+      // A name started in the own job's field does not take the screen there when the question closes
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.pumpAndSettle();
+      await _tapText(tester, t('desk.remove'));
+      expect(find.text(t('desk.removeRowAsk')), findsOneWidget);
+      await tester.tap(find.text(t('desk.cancel')));
+      await tester.pumpAndSettle();
+      expect(bodies(rig, 'maintenance'), isEmpty);
+      expect(tester.testTextInput.isVisible, isFalse);
+      await _tapText(tester, t('desk.remove'));
+      await tester.tap(find.text(t('desk.remove')).last);
+      await tester.pumpAndSettle();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(bodies(rig, 'maintenance'), [{'orderId': 'o1', 'action': 'remove', 'itemId': 'm1'}]);
+      expect(find.text('Akende pesu mõlemalt poolt koos raamidega'), findsNothing);
+    });
+
+    testWidgets('a catalogue job is added from its chip, and an own job from its name, which then empties', (tester) async {
+      final rig = await onHomes(tester, me: deskRhythm());
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.rhythmTitle'));
+      // The client's usual jobs are grey, hers are not; the boiler is on the list already
+      expect(find.text('Boileri ja veesüsteemi kontroll · iga 2 aasta tagant'), findsNothing);
+      final quiet = find.widgetWithText(PPill, 'Soojuspumba filtrid · iga 3 kuu tagant');
+      expect(tester.widget<PPill>(quiet).quiet, isTrue);
+      expect(tester.widget<Text>(find.descendant(of: quiet, matching: find.byType(Text))).style!.color, C.muted);
+      expect(tester.widget<PPill>(find.widgetWithText(PPill, 'Madratsi pööramine · iga 6 kuu tagant')).quiet, isFalse);
+      await _tapText(tester, 'Madratsi pööramine · iga 6 kuu tagant');
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text('Madratsi pööramine · iga 6 kuu tagant'), findsNothing);
+      // Lisa rests until the job has a name
+      expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
+      await tester.enterText(find.byType(TextField), 'Rõdu');
+      await tester.pump();
+      await _tapText(tester, 'iga 6 kuu tagant');
+      await _tapText(tester, 'kord aastas');
+      await tester.ensureVisible(find.byType(PGo2));
+      await tester.tap(find.byType(PGo2));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(bodies(rig, 'maintenance'), [
+        {'orderId': 'o1', 'action': 'add', 'catalogId': 'mattress'},
+        {'orderId': 'o1', 'action': 'add', 'name': 'Rõdu', 'intervalMonths': 12},
+      ]);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+      expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
+      // The card's row names the new jobs
+      await back(tester);
+      expect(find.textContaining('Rõdu'), findsOneWidget);
+    });
+
+    testWidgets('Eemalolek: the end\'s calendar starts at the start, Salvesta sends the start as the end and empties the form', (tester) async {
+      final rig = await onHomes(tester, me: deskRhythm());
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.clientAwayTitle'));
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      Future<DatePickerDialog> open(int at) async {
+        await tester.ensureVisible(find.byType(PSelect).at(at));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(PSelect).at(at));
+        await tester.pumpAndSettle();
+        return tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      }
+
+      Future<void> choose(String day) async {
+        final dialog = find.byType(DatePickerDialog);
+        await tester.tap(find.descendant(of: dialog, matching: find.text(day)).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.descendant(of: dialog, matching: find.byType(TextButton)).last);
+        await tester.pumpAndSettle();
+      }
+
+      expect((await open(1)).firstDate, DateTime(2026, 12, 10));
+      await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextButton)).first);
+      await tester.pumpAndSettle();
+      expect((await open(0)).firstDate, DateTime(2026, 12, 10));
+      await choose('22');
+      expect((await open(1)).firstDate, DateTime(2026, 12, 22));
+      await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.byType(TextButton)).first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Maal');
+      await tester.ensureVisible(find.byType(PGo));
+      await tester.tap(find.byType(PGo));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(bodies(rig, 'away'), [{'orderId': 'o1', 'from': '2026-12-22', 'to': '2026-12-22', 'note': 'Maal'}]);
+      expect(find.text('Eemalolek on kirjas. 1 visiiti tühistatud, klient sai teate.'), findsOneWidget);
+      expect(find.text('22. detsember 2026'), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+    });
+
+    testWidgets('a button of Kodu rütm locks back and every other button until its answer, and shows its word', (tester) async {
+      final gate = Completer<void>();
+      final rig = await onHomes(tester, me: deskRhythm(), gate: gate);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.rhythmTitle'));
+      await tester.tap(find.text(t('desk.doneToday')).first);
+      await tester.pump();
+      expect(find.text(t('desk.saving')), findsOneWidget);
+      expect(tester.widget<PLink>(find.widgetWithText(PLink, t('desk.takeOver'))).onPressed, isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(RhythmScreen), findsOneWidget);
+      gate.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(RhythmScreen), findsOneWidget);
+      expect(find.text(t('desk.saving')), findsNothing);
+      expect(rig.paths.where((p) => p.endsWith('/customers/maintenance')), hasLength(1));
+    });
+
+    testWidgets('an away period is removed after the question, and the card says what is left', (tester) async {
+      final rig = await onHomes(tester, me: deskRhythm());
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.clientAwayTitle'));
+      await _tapText(tester, t('desk.remove'));
+      expect(find.text(t('desk.removeAwayAsk')), findsOneWidget);
+      await tester.tap(find.text(t('desk.cancel')));
+      await tester.pumpAndSettle();
+      expect(bodies(rig, 'away/remove'), isEmpty);
+      expect(find.text('13. detsember 2026 – 20. detsember 2026'), findsOneWidget);
+      await _tapText(tester, t('desk.remove'));
+      await tester.tap(find.text(t('desk.remove')).last);
+      await tester.pumpAndSettle();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(bodies(rig, 'away/remove'), [{'orderId': 'o1', 'periodId': 'a1'}]);
+      expect(find.text('13. detsember 2026 – 20. detsember 2026'), findsNothing);
+      expect(find.text('Eemalolek on eemaldatud. 1 aega tuli tagasi.'), findsOneWidget);
+      await back(tester);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.text('6. jaanuar 2027'), findsOneWidget);
+    });
+
+    testWidgets('Kodu rütm keeps the last home seen when it leaves the list, and a button gets the server\'s answer', (tester) async {
+      final me = deskRhythm();
+      final rig = await onHomes(tester, me: me);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.rhythmTitle'));
+      (me['customers'] as List).removeWhere((c) => c['id'] == 'o1');
+      await tester.runAsync(rig.state.desk!.reload);
+      await tester.pumpAndSettle();
+      expect(find.byType(RhythmScreen), findsOneWidget);
+      expect(find.text('Tähtaeg möödas · 2. november · iga 6 kuu tagant · viimati 2. mai 2026'), findsOneWidget);
+      await _tapText(tester, t('desk.doneToday'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text('Klienti ei leitud'), findsOneWidget);
+    });
+
+    testWidgets('a home with no rhythm and no away periods says so, and offers the whole catalogue', (tester) async {
+      final me = deskRhythm();
+      (me['customers'] as List<Map<String, dynamic>>).first.addAll({'maintenance': <Map<String, dynamic>>[], 'awayPeriods': <Map<String, dynamic>>[]});
+      final rig = await onHomes(tester, me: me);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.rhythmTitle'));
+      expect(find.text(t('desk.rhythmEmpty')), findsOneWidget);
+      expect(find.byType(PPill), findsNWidgets((me['maintenanceCatalogue'] as List).length));
+      await back(tester);
+      await _tapText(tester, t('desk.clientAwayTitle'));
+      expect(find.text(t('desk.noAway')), findsOneWidget);
+      expect(find.byType(PLink), findsNothing);
+    });
+
+    testWidgets('Eemalolek: a start after the end empties the end, whose calendar then starts at the start', (tester) async {
+      final rig = await onHomes(tester, me: deskRhythm());
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.clientAwayTitle'));
+      Future<DatePickerDialog> open(int at) async {
+        await tester.ensureVisible(find.byType(PSelect).at(at));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(PSelect).at(at));
+        await tester.pumpAndSettle();
+        return tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      }
+
+      Future<void> choose(String day) async {
+        final dialog = find.byType(DatePickerDialog);
+        await tester.tap(find.descendant(of: dialog, matching: find.text(day)).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.descendant(of: dialog, matching: find.byType(TextButton)).last);
+        await tester.pumpAndSettle();
+      }
+
+      await open(1);
+      await choose('15');
+      expect(tester.widget<PSelect>(find.byType(PSelect).at(1)).value, '15. detsember');
+      await open(0);
+      await choose('22');
+      expect(tester.widget<PSelect>(find.byType(PSelect).at(0)).value, '22. detsember');
+      expect(tester.widget<PSelect>(find.byType(PSelect).at(1)).value, '');
+      expect((await open(1)).firstDate, DateTime(2026, 12, 22));
+    });
+
+    // Each button's word while it runs, and every other control off and heard as off (the web's detail.busy and
+    // :disabled, main.css:540)
+    for (final (what, word) in [
+      ('done', 'desk.saving'),
+      ('switch', 'desk.savingProfile'),
+      ('remove', 'desk.removing'),
+      ('chip', 'desk.adding'),
+      ('own', 'desk.adding'),
+      ('awayRemove', 'desk.removing'),
+      ('awaySave', 'desk.savingProfile'),
+    ]) {
+      testWidgets('$what shows its word, and every other control rests until its answer', (tester) async {
+        final gate = Completer<void>();
+        final rig = await onHomes(tester, me: deskRhythm(), gate: gate);
+        final t = rig.state.t;
+        await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+        await _tapText(tester, t(what.startsWith('away') ? 'desk.clientAwayTitle' : 'desk.rhythmTitle'));
+        Future<void> tap(Finder f) async {
+          await tester.ensureVisible(f);
+          await tester.pumpAndSettle();
+          await tester.tap(f);
+          await tester.pump(const Duration(milliseconds: 400));
+        }
+
+        switch (what) {
+          case 'done':
+            await tap(find.text(t('desk.doneToday')).first);
+          case 'switch':
+            await tap(find.text(t('desk.takeOver')));
+          case 'remove' || 'awayRemove':
+            await tap(find.text(t('desk.remove')).first);
+            await tap(find.text(t('desk.remove')).last);
+          case 'chip':
+            await tap(find.text('Madratsi pööramine · iga 6 kuu tagant'));
+          case 'own':
+            await tester.enterText(find.byType(TextField), 'Rõdu');
+            await tester.pump();
+            await tap(find.byType(PGo2));
+          default:
+            await tap(find.byType(PSelect).first);
+            await tester.pumpAndSettle();
+            final dialog = find.byType(DatePickerDialog);
+            await tester.tap(find.descendant(of: dialog, matching: find.text('22')).first);
+            await tester.pumpAndSettle();
+            await tester.tap(find.descendant(of: dialog, matching: find.byType(TextButton)).last);
+            await tester.pumpAndSettle();
+            await tap(find.byType(PGo));
+        }
+        expect(find.text(t(word)), findsOneWidget);
+        for (final w in tester.widgetList<PLink>(find.byType(PLink))) {
+          expect(w.onPressed, isNull, reason: w.label);
+        }
+        for (final w in tester.widgetList<PPill>(find.byType(PPill))) {
+          expect(w.onTap, isNull, reason: w.label);
+        }
+        for (final w in tester.widgetList<PSelect>(find.byType(PSelect))) {
+          expect(w.onTap, isNull, reason: w.label);
+        }
+        for (final w in tester.widgetList<PGo2>(find.byType(PGo2))) {
+          expect(w.onPressed, isNull);
+        }
+        for (final w in tester.widgetList<PGo>(find.byType(PGo))) {
+          expect(w.onPressed, isNull);
+        }
+        // Seen and heard as off: a pill fades as a link does, a link and a field say they are off
+        if (!what.startsWith('away')) {
+          expect(tester.widget<Opacity>(find.descendant(of: find.byType(PPill).last, matching: find.byType(Opacity))).opacity, 0.45);
+        }
+        Semantics sem(Finder of) =>
+            tester.widget<Semantics>(find.descendant(of: of, matching: find.byWidgetPredicate((w) => w is Semantics && w.properties.button == true)).first);
+        expect(sem(find.byType(PLink).first).properties.enabled, isFalse);
+        expect(sem(find.byType(PSelect).first).properties.enabled, isFalse);
+        gate.complete();
+        await tester.runAsync(settle);
+        await tester.pumpAndSettle();
+        expect(find.text(t(word)), findsNothing);
+      });
+    }
 
     testWidgets('the e-mail and the phone open mail and the phone, from anywhere on their row', (tester) async {
       final was = UrlLauncherPlatform.instance;

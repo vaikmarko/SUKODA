@@ -65,11 +65,101 @@ void main() {
         }
         if (view == 'contacts') expect([for (final r in rows) _rowOf(r)], want['rows']);
         if (view == 'notes') expect(notes, want['notes']);
+        // Kodu rütm and Eemalolek: the screen as the page paints it, from the home as it is now
+        final mf = MaintForm();
+        final af = AwayForm();
+        const tones = {'err': 'bg-err', 'accent': 'bg-accent', 'line': 'bg-line-strong'};
+        Map<String, dynamic> rhythm() {
+          final v = state.view;
+          return {
+            'rows': [
+              for (final it in (home()['maintenance'] as List? ?? const []).cast<Map<String, dynamic>>())
+                {
+                  'id': it['id'],
+                  'name': v.maintName(it),
+                  'who': v.maintWho(it),
+                  'meta': v.maintMeta(it),
+                  'dot': tones[v.maintTone(it)],
+                  'done': it['doneBy'] == 'provider',
+                  'switch': v.maintSwitchLabel(it),
+                  'remove': it['doneBy'] == 'provider',
+                },
+            ],
+            'chips': [
+              for (final m in v.maintSuggestionsFor(home())) {'id': m['id'], 'label': v.maintChipLabel(m), 'quiet': m['byProvider'] != true},
+            ],
+            'form': mf.toJson(),
+            'addOff': state.busyId.isNotEmpty || mf.name.isEmpty,
+          };
+        }
+
+        Map<String, dynamic> away({bool periods = true}) => {
+              if (periods)
+                'periods': [
+                  for (final p in (home()['awayPeriods'] as List? ?? const []).cast<Map<String, dynamic>>())
+                    {'id': p['id'], 'range': state.view.awayRange(p), 'meta': state.view.awayMeta(p)},
+                ],
+              'form': af.toJson(),
+              'saveOff': state.busyId.isNotEmpty || af.from.isEmpty,
+            };
+        if (view == 'rhythm') {
+          expect({...rhythm(), 'intervals': [for (final m in v.maintenanceIntervals) v.maintIntervalLabel(m)]},
+              {for (final k in ['rows', 'chips', 'form', 'addOff', 'intervals']) k: want[k]});
+        }
+        if (view == 'away') expect(away(), {for (final k in ['periods', 'form', 'saveOff']) k: want[k]});
+        // A press: what it posts with the step's answers, its toast and error, and the screen after
+        Future<void> press(int i, List answers, Future<String?> Function() go, Map<String, dynamic> w) async {
+          queue.addAll(answers.cast<Map<String, dynamic>>());
+          final before = rig.calls.length;
+          state.toast = '';
+          saving = true;
+          final r = await go();
+          final after = view == 'rhythm' ? rhythm() : away(periods: false);
+          await settle();
+          saving = false;
+          final made = rig.calls.sublist(before);
+          expect([for (final c in made) if (c.method == 'POST') {'url': c.url.path, 'body': jsonDecode(c.body)}], w['calls'], reason: 'step $i');
+          // The app loads after a 400 or 404 and the page does not: its screen has no pull (plan osa 4e, Vead)
+          final refused = answers.any((a) => a['status'] == 400 || a['status'] == 404);
+          expect(made.any((c) => c.method == 'GET' && c.url.path == '/api/haldus/me'), w['reload'] == true || refused, reason: 'step $i reloads');
+          expect(queue, isEmpty, reason: 'every answer was asked for');
+          expect(state.toast.isEmpty ? [] : [state.toast], w['toasts'], reason: 'step $i');
+          expect(r ?? '', w['error'], reason: 'step $i');
+          expect(after, {for (final k in after.keys) k: w[k]}, reason: 'step $i, the screen after');
+        }
+
+        Map<String, dynamic> item(Object? id) => (home()['maintenance'] as List).cast<Map<String, dynamic>>().firstWhere((x) => x['id'] == id);
         final steps = (k['steps'] as List).cast<Map<String, dynamic>>();
         final wants = (want['steps'] as List).cast<Map<String, dynamic>>();
         for (var i = 0; i < steps.length; i++) {
           final step = steps[i], w = wants[i];
-          if (step['set'] case final Map<String, dynamic> set) {
+          if (step['press'] case final String what) {
+            final it = item(step['item']);
+            await press(i, step['answers'] as List, () => switch (what) {
+                  'done' => state.rhythmDone(home(), it),
+                  'update' => state.rhythmSwitch(home(), it),
+                  _ => state.rhythmRemove(home(), it),
+                }, w);
+          } else if (step['chip'] case final String id) {
+            await press(i, step['answers'] as List, () => state.rhythmAdd(home(), v.maintenanceCatalogue.firstWhere((m) => m['id'] == id)), w);
+          } else if (step['maintForm'] case final Map<String, dynamic> m) {
+            if (m['name'] case final String s) mf.name = s;
+            if (m['intervalMonths'] case final int n) mf.intervalMonths = n;
+            final r = rhythm();
+            expect({'form': r['form'], 'addOff': r['addOff']}, w, reason: 'step $i');
+          } else if (step['addOwn'] == true) {
+            await press(i, step['answers'] as List, () => state.rhythmAddOwn(home(), mf), w);
+          } else if (step['awayForm'] case final Map<String, dynamic> m) {
+            if (m['from'] case final String s) af.from = s;
+            if (m['to'] case final String s) af.to = s;
+            if (m['note'] case final String s) af.note = s;
+            expect(away(periods: false), w, reason: 'step $i');
+          } else if (step['saveAway'] == true) {
+            await press(i, step['answers'] as List, () => state.addAway(home(), af), w);
+          } else if (step['removeAway'] case final String pid) {
+            final p = (home()['awayPeriods'] as List).cast<Map<String, dynamic>>().firstWhere((x) => x['id'] == pid);
+            await press(i, step['answers'] as List, () => state.removeAway(home(), p), w);
+          } else if (step['set'] case final Map<String, dynamic> set) {
             for (final MapEntry(:key, :value) in set.entries) {
               switch (key) {
                 case 'active':

@@ -338,11 +338,12 @@ String _two(int n) => n < 10 ? '0$n' : '$n';
 /// The date of a visit, as YYYY-MM-DD, or null when closed. Days are counted as dates: a local DateTime minus 70 days
 /// crosses a clock change and lands on the day before. A move goes to the future (`future`); a new visit, and Lisa
 /// klient's one-off visit, can be one already done, from 70 days back or the form's own day.
-Future<String?> pickVisitDate(BuildContext context, DeskView v, String date, {bool future = false}) async {
+Future<String?> pickVisitDate(BuildContext context, DeskView v, String date, {bool future = false, String? from}) async {
   final today = DateTime.parse(v.todayStr);
   final at = DateTime.parse(date);
-  var first = future ? today : DateTime.parse(shiftDateString(v.todayStr, -70));
-  if (!future && at.isBefore(first)) first = at;
+  // `from`: Eemalolek's end starts at its start, as the web's :min
+  var first = from != null ? DateTime.parse(from) : future ? today : DateTime.parse(shiftDateString(v.todayStr, -70));
+  if (from == null && !future && at.isBefore(first)) first = at;
   var last = DateTime.parse(shiftDateString(v.todayStr, 730));
   if (at.isAfter(last)) last = at;
   final picked = await showDatePicker(context: context, initialDate: at.isBefore(first) ? first : at, firstDate: first, lastDate: last);
