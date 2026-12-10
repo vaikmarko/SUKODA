@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'desk/desk_state.dart';
+import 'desk/requests.dart';
+import 'desk/requests_screen.dart';
 import 'desk/today_screen.dart';
 import 'languages.dart';
 import 'theme.dart';
@@ -41,14 +43,16 @@ class _DeskShellState extends State<DeskShell> {
 
   Widget _build(BuildContext context) {
     final s = widget.state;
+    final waiting = _desk.view.pendingRequests.length;
     return _DockScaffold(
       dockLabel: s.t('desk.deskWord'),
-      // Pulling Tööd down is the web's „Uuenda“ button (haldus.html:137)
-      onRefresh: _tab == 0 ? _desk.reload : null,
+      side: 17,
+      // Pulling Tööd or Soovid down is the web's „Uuenda“ button (haldus.html:137)
+      onRefresh: _tab < 2 ? _desk.reload : null,
       toast: _desk.toast,
       items: [
         DockItem(Icons24.calendar, s.t('desk.tabToday')),
-        DockItem(Icons24.wishes, s.t('desk.tabWishes')),
+        DockItem(Icons24.wishes, s.t('desk.tabWishes'), dot: waiting == 0 ? '' : s.t('app.wishesDot', {'n': '$waiting'})),
         DockItem(Icons24.home, s.t('desk.tabHomes')),
       ],
       active: _tab,
@@ -64,6 +68,7 @@ class _DeskShellState extends State<DeskShell> {
           ),
         ]),
         if (_tab == 0) ...[const SizedBox(height: 20), TodayView(state: s, desk: _desk)],
+        if (_tab == 1) ...[const SizedBox(height: 20), WishesView(state: s, desk: _desk)],
       ]),
     );
   }
@@ -176,8 +181,12 @@ class _DockScaffold extends StatelessWidget {
     required this.child,
     this.onRefresh,
     this.toast = '',
+    this.side = 24,
   });
   final String dockLabel;
+
+  /// The page's side: the desk's main is px-4 (haldus.html:185), 17 px at the portal's 17 px root
+  final double side;
   final List<DockItem> items;
   final int active;
   final ValueChanged<int> onTap;
@@ -190,7 +199,7 @@ class _DockScaffold extends StatelessWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final scroll = SingleChildScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(24, 24, 24, 104 + bottom),
+      padding: EdgeInsets.fromLTRB(side, 24, side, 104 + bottom),
       child: SizedBox(width: double.infinity, child: child),
     );
     return Scaffold(

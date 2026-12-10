@@ -1,6 +1,7 @@
 /**
  * The store app's copies of the desk's Tööd logic (mobile/lib/desk/today.dart, mobile/lib/dates.dart) answer as
- * haldus.html does. functions/test/fixtures/desk-today.json holds desks and what the page shows on them; this test runs
+ * haldus.html does. functions/test/fixtures/desk-today.json holds desks and what the page shows on them (desk-requests.json
+ * the same for Soovid, mobile/lib/desk/requests.dart and mobile/test/requests_test.dart); this test runs
  * the page's own methods, main.js's own time helpers and the template expressions the app repeats, taken from
  * haldus.html as text. mobile/test/today_test.dart runs the Dart copies on the same file. When the web changes and the
  * app does not, this test goes red: write the web's new answer into the fixture, then change the app until its test
@@ -201,10 +202,110 @@ function dateAnswers(dates) {
   };
 }
 
+// ---- Soovid (mobile/lib/desk/requests.dart) ----
+
+/** The page's own lists and the globals fmtDateLong and timeOptions read (MONTHS, WEEKDAYS, pad) */
+const PAGE = (() => {
+  const pad = new Function('return ' + pageExpr(/^ {8}const pad = (.*);$/m, 'pad'))();
+  const value = (re, what) => new Function('pad', 'return ' + pageExpr(re, what))(pad);
+  const list = (name) => value(new RegExp('^ {12}' + name + ': (.*),$', 'm'), name);
+  return {
+    timeOptions: list('timeOptions'), durationOptions: list('durationOptions'), proposeClocks: list('proposeClocks'),
+    MONTHS: value(/^ {8}const MONTHS = (.*);$/m, 'MONTHS'), WEEKDAYS: value(/^ {8}const WEEKDAYS = (.*);$/m, 'WEEKDAYS'),
+  };
+})();
+
+const WISH_METHODS = ['pendingRequests', 'proposedRequests', 'handledRequests', 'requestStatusLabel', 'requestChip', 'threadMessages',
+  'lastThreadText', 'hasNewClientMessage', 'termsFor', 'termsIncluded', 'priceIncluded', 'listPriceFor', 'priceApplies', 'termsLine',
+  'requestPriceShown', 'requestPriceSent', 'ownClientRequest', 'fmtDateLong', 'recordDate', 'inLang', 'openConfirmRequest', 'proposeDays',
+  'proposeWished', 'openPropose', 'availFormFrom'];
+
+/** An expression the page writes in more than one place: every place must say the same, since the app repeats it once */
+function samePageExpr(re, what) {
+  const all = [...html.matchAll(re)].map((m) => m[1]);
+  assert.ok(all.length, what + ' is not found in haldus.html');
+  assert.ok(all.every((x) => x === all[0]), what + ' differs between its places in haldus.html');
+  return all[0];
+}
+
+/** Spans with an optional x-show as one expression: a hidden span paints nothing, x-text paints null as nothing */
+function spansExpr(inner) {
+  const parts = inner.split(/<span(?: x-show="([^"]*)")? x-text="([^"]*)"><\/span>/);
+  const out = [];
+  for (let i = 0; i < parts.length; i += 3) {
+    assert.ok(!parts[i].includes('<'), 'a tag the copy does not know in ' + inner);
+    if (parts[i]) out.push(JSON.stringify(parts[i]));
+    if (i + 2 < parts.length) out.push(parts[i + 1] === undefined ? `__text(${parts[i + 2]})` : `((${parts[i + 1]}) ? __text(${parts[i + 2]}) : '')`);
+  }
+  return out.join(' + ');
+}
+
+const WISH_EXPR = {
+  wishMeta: (() => {
+    const m = html.match(/x-for="r in pendingRequests"[\s\S]*?<p [^>]*x-show="([^"]*)">\s*(<span x-text="r\.preferredDate[\s\S]*?)\s*<\/p>/);
+    assert.ok(m, 'the line of a waiting wish is not found in haldus.html');
+    return `(${m[1]}) ? (${spansExpr(m[2])}) : ''`;
+  })(),
+  speakerOf: samePageExpr(/x-text="(\(m\.by === 'client' \? [^"]*\)) \+ ': '"/g, 'the writer of a message'),
+  handledWhen: pageExpr(/x-text="(r\.scheduledAt \? whenLine\([^"]*)"/, 'the day of a handled wish'),
+  conflictLine: samePageExpr(/x-text="(inLang\(c\.labels, c\.label\) \|\| [^"]*)"/g, 'the overlapping visit'),
+  customerAddress: spansExpr(samePageExpr(/<p class="text-sm font-sans font-light text-muted truncate">(<span x-text="r\.customerName">.*?)<\/p>/g, 'the client and address of a wish')),
+};
+
+/** The Tööd desk with Soovid's methods, the catalogue and availForm as loadData leaves them outside the Tööaeg form */
+function wishDesk(me, lang) {
+  const d = deskFor(me, lang);
+  for (const name of WISH_METHODS) {
+    const m = deskMethod(name);
+    if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
+  }
+  Object.assign(d, { catalogue: me.catalogue, durationOptions: PAGE.durationOptions, proposeClocks: PAGE.proposeClocks, activeTab: 'requests', focusForm() {} });
+  d.availForm = d.availFormFrom(me.provider && me.provider.availability);
+  return d;
+}
+
+/** Everything Soovid, „Kinnita“ and „Paku teist aega“ show for one wish */
+function wishAnswers(d, r) {
+  // A desk as loaded: the web keeps a clock openConfirmRequest added for the rest of the session, the app starts each wish anew
+  d.timeOptions = [...PAGE.timeOptions];
+  d.openConfirmRequest(r);
+  const c = d.confirmModal;
+  d.openPropose(r);
+  const thread = d.threadMessages(r);
+  const shown = d.requestPriceShown(r);
+  return {
+    statusLabel: d.requestStatusLabel(r.status, r), chip: d.requestChip(r.status).replace('p-badge-', ''), thread,
+    speakers: thread.map((m) => run(d, WISH_EXPR.speakerOf, { m, r })), lastThreadText: d.lastThreadText(r), hasNewClientMessage: d.hasNewClientMessage(r),
+    termsFor: d.termsFor(r), termsIncluded: d.termsIncluded(r), termsLine: d.termsLine(r), priceIncluded: d.priceIncluded(r),
+    listPrice: d.listPriceFor(r, r.serviceId), priceApplies: d.priceApplies(r, r.serviceId), priceShown: shown, priceSent: d.requestPriceSent(r, shown),
+    ownClient: d.ownClientRequest(r),
+    confirm: { date: c.date, time: c.time, durationMin: c.durationMin, price: c.price, timeOptions: d.timeOptions },
+    propose: { date: d.propose.date, time: d.propose.time }, proposeWished: d.proposeWished(),
+    wishMeta: run(d, WISH_EXPR.wishMeta, { r }), handledWhen: run(d, WISH_EXPR.handledWhen, { r }), customerAddress: run(d, WISH_EXPR.customerAddress, { r }),
+    wishDay: d.fmtDateLong(r.preferredDate),
+  };
+}
+
+/** Soovid for one desk at one moment in one language: the three lists, every listed wish, the offer's days, the overlaps */
+function wishView(desk, view, setNow) {
+  setNow(at(view.now));
+  const d = wishDesk(desk.me, view.lang);
+  const ids = (list) => list.map((r) => r.id);
+  const requests = {};
+  for (const r of [...d.pendingRequests, ...d.proposedRequests, ...d.handledRequests]) requests[r.id] = wishAnswers(d, r);
+  return {
+    todayStr: d.todayStr, pendingRequests: ids(d.pendingRequests), proposedRequests: ids(d.proposedRequests), handledRequests: ids(d.handledRequests),
+    proposeDays: d.proposeDays, conflictLines: desk.conflicts.map((c) => run(d, WISH_EXPR.conflictLine, { c })),
+    fmtDateLong: desk.days.map((v) => d.fmtDateLong(v)), recordDate: desk.days.map((v) => d.recordDate(v)),
+    inLang: desk.texts.map((x) => d.inLang(x.texts, x.fallback)), requests,
+  };
+}
+
 // ---- The tests ----
 
 const FIXTURE = JSON.parse(read('functions/test/fixtures/desk-today.json'));
 const DATES = JSON.parse(read('functions/test/fixtures/dates.json'));
+const WISHES = JSON.parse(read('functions/test/fixtures/desk-requests.json'));
 
 test('the app\'s copies of the desk\'s Tööd logic answer as haldus.html does', async (t) => {
   await loadPage();
@@ -237,5 +338,22 @@ test('the day, the clock and the day heading of dates.json read as main.js and t
   for (const part of ['zones', 'days', 'shifts', 'times', 'headings']) assert.deepEqual(got[part], DATES[part], part);
   for (const { code: lang } of LANGUAGES) {
     assert.equal(new Set(DATES.headings.filter((c) => c.lang === lang).map((c) => c.want.split(/[ ,]/)[0])).size, 7, `every weekday in ${lang}`);
+  }
+});
+
+test('the app\'s copies of the desk\'s Soovid logic answer as haldus.html does', async (t) => {
+  await loadPage();
+  Object.assign(globalThis, { MONTHS: PAGE.MONTHS, WEEKDAYS: PAGE.WEEKDAYS });
+  t.mock.timers.enable({ apis: ['Date'], now: 0 });
+  const setNow = (ms) => t.mock.timers.setTime(ms);
+  assert.deepEqual({ durationOptions: PAGE.durationOptions, proposeClocks: PAGE.proposeClocks },
+    { durationOptions: WISHES.durationOptions, proposeClocks: WISHES.proposeClocks });
+  // Every list has a floor: an emptied list would pass on both sides
+  const views = WISHES.desks.flatMap((d) => d.views);
+  assert.ok(WISHES.desks.length >= 4 && views.length >= 5);
+  assert.ok(views.flatMap((v) => Object.keys(v.want.requests)).length >= 98);
+  for (const { code } of LANGUAGES) assert.ok(views.some((v) => v.lang === code), `a view in ${code}`);
+  for (const desk of WISHES.desks) {
+    for (const view of desk.views) assert.deepEqual(wishView(desk, view, setNow), view.want, `${desk.name}, ${view.lang} ${view.now}`);
   }
 });

@@ -169,3 +169,67 @@ Map<String, dynamic> deskDay() {
 
 /// The code of the first visit in deskDay()
 const deskDayCode = 'Võti postkastis, kood 4512#';
+
+/// Soovid with the longest data a desk has (functions/haldus.js serializeRequest): a visit wish with a thread, flowers
+/// and the door, an issue, a question, a time change, a time offered, and three answered wishes
+Map<String, dynamic> deskWishes() {
+  final me = deskDay();
+  const name = 'Kristiina Tammekivi-Lepasaar';
+  const address = 'Vana-Kalamaja tänav 112-45, Põhja-Tallinna linnaosa, Tallinn';
+  Map<String, dynamic> said(String by, String text, String at) => {'id': '$by$at', 'by': by, 'name': '', 'text': text, 'at': at};
+  Map<String, dynamic> w(String id, {String kind = 'visit', String type = 'service', String status = 'requested', Map<String, dynamic>? extra}) => {
+        'id': id,
+        'type': type,
+        'orderId': 'o1',
+        'customerName': name,
+        'address': address,
+        'serviceId': 'windows',
+        'serviceName': 'Akende pesu ja raamide puhastus',
+        'kind': kind,
+        'status': status,
+        'proposal': null,
+        'preferredDate': '2026-12-12',
+        'preferredTime': '10:15',
+        'timeWindow': 'morning',
+        'note': '',
+        'urgent': false,
+        'access': '',
+        'createdAt': '2026-12-09T10:00:00.000Z',
+        'messages': [said('client', 'Palun pesta kõik aknad ka seestpoolt, rõdu uks samuti, ja vaadake üle kraan köögis.', '2026-12-09T10:00:00.000Z')],
+        ...?extra,
+      };
+  me['requests'] = [
+    w('w1', extra: {
+      'urgent': true,
+      'access': 'Võti postkastis, kood 4512#',
+      'flowerPrice': '35 €',
+      'messages': [
+        said('client', 'Kas reedel sobiks?', '2026-12-08T10:00:00.000Z'),
+        said('provider', 'Reede on kinni, kas laupäev?', '2026-12-08T12:00:00.000Z'),
+        said('client', 'Laupäev sobib, kell kümme või hiljem.', '2026-12-09T10:00:00.000Z'),
+      ],
+    }),
+    w('w2', kind: 'issue', extra: {'serviceId': 'repair', 'serviceName': 'Kraan lekib', 'category': 'warranty', 'preferredDate': null, 'preferredTime': ''}),
+    w('w3', kind: 'question', extra: {'serviceName': 'Küsimus', 'preferredDate': null}),
+    w('w4', type: 'reschedule', extra: {
+      'targetBookingId': 'v3',
+      'targetScheduledAt': deskMorning.add(const Duration(hours: 25)).toIso8601String(),
+      'serviceName': 'Koristus',
+      'serviceId': null,
+    }),
+    w('w5', extra: {'proposal': {'date': '2026-12-14', 'time': '11:00', 'startAt': '2026-12-14T09:00:00.000Z', 'price': ''}}),
+    w('w6', status: 'confirmed', extra: {'scheduledAt': '2026-12-15T08:00:00.000Z', 'confirmedAt': '2026-12-09T12:00:00.000Z'}),
+    w('w7', status: 'declined', kind: 'issue', extra: {'outcome': 'not_covered', 'declinedAt': '2026-12-09T12:00:00.000Z'}),
+    // A visit wish declined: the longest chip, „НУЖНО НОВОЕ ВРЕМЯ“
+    w('w9', status: 'declined', extra: {'declinedAt': '2026-12-09T11:00:00.000Z'}),
+    w('w8', status: 'answered', kind: 'question', extra: {
+      'answeredAt': '2026-12-09T12:00:00.000Z',
+      'messages': [
+        said('client', 'Kas pesete ka kardinaid?', '2026-12-08T10:00:00.000Z'),
+        said('provider', 'Jah, kokkuleppel.', '2026-12-08T12:00:00.000Z'),
+        said('client', 'Siis järgmisel korral palun.', '2026-12-09T13:00:00.000Z'),
+      ],
+    }),
+  ];
+  return me;
+}

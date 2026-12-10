@@ -14,6 +14,7 @@ abstract final class Icons24 {
   static const globe = '$_open<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg>';
   static const chevRight = '$_open<path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg>';
   static const chevLeft = '$_open<path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>';
+  static const chevDown = '$_open<path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>';
   static const tick =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 }
@@ -248,9 +249,12 @@ class PSheet extends StatelessWidget {
 }
 
 class DockItem {
-  const DockItem(this.svg, this.label);
+  const DockItem(this.svg, this.label, {this.dot = ''});
   final String svg;
   final String label;
+
+  /// The accent dot over the icon (haldus.html:175, a wish waits), and what a screen reader hears for it
+  final String dot;
 }
 
 /// .p-dock: the floating bar of three buttons, the active one black
@@ -301,13 +305,22 @@ class _DockButton extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
+      hint: item.dot.isEmpty ? null : item.dot,
       child: GestureDetector(
         onTap: onTap,
         child: Container(
           height: 56,
           decoration: BoxDecoration(color: active ? C.black : C.cream, borderRadius: BorderRadius.circular(20)),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon24(item.svg, color: fg),
+            Stack(clipBehavior: Clip.none, children: [
+              Icon24(item.svg, color: fg),
+              if (item.dot.isNotEmpty)
+                const Positioned(
+                  top: -4,
+                  right: -6,
+                  child: SizedBox(width: 8, height: 8, child: DecoratedBox(decoration: BoxDecoration(color: C.accent, shape: BoxShape.circle))),
+                ),
+            ]),
             const SizedBox(height: 4),
             Text(item.label, style: Txt.dock.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis, textScaler: pxScaler(context)),
           ]),
@@ -475,4 +488,228 @@ class ErrLine extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Semantics(liveRegion: true, child: Text(text, style: Txt.small.copyWith(color: C.err)));
+}
+
+/// .p-field: the one-line white field
+class PField extends StatelessWidget {
+  const PField({super.key, required this.controller, this.hint, this.label, this.maxLength = 300, this.onChanged});
+  final TextEditingController controller;
+  final String? hint;
+
+  /// What a screen reader names the field: the eyebrow above it, as the web's <label for>
+  final String? label;
+  final int maxLength;
+  final ValueChanged<String>? onChanged;
+
+  static final _border = OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: C.lineStrong));
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        label: label,
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          maxLength: maxLength,
+          style: sans(16),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: sans(16, color: C.muted),
+            counterText: '',
+            filled: true,
+            fillColor: C.white,
+            constraints: const BoxConstraints(minHeight: 52),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+            border: _border,
+            enabledBorder: _border,
+            focusedBorder: _border,
+          ),
+        ),
+      );
+}
+
+/// The web's <select class="p-field"> and <input type="date">: the value in a field, a tap opens the choice
+class PSelect extends StatelessWidget {
+  const PSelect({super.key, required this.value, required this.label, required this.onTap});
+  final String value;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        value: value,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: Material(
+          color: C.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: C.lineStrong)),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                child: Row(children: [
+                  // One line in the field's height, as <input type="date"> and <select>: a long date gets smaller
+                  Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: sans(16), maxLines: 1))),
+                  const SizedBox(width: 8),
+                  const Icon24(Icons24.chevDown, size: 18, color: C.muted),
+                ]),
+              ),
+            ),
+          ),
+        ),
+      );
+}
+
+/// A choice from a list in a sheet from below: the web's <select> opened. Null when closed without a choice.
+Future<T?> pickFromList<T>(BuildContext context, {required String title, required List<T> options, required T selected, required String Function(T) label}) {
+  return showModalBottomSheet<T>(
+    context: context,
+    backgroundColor: C.paper,
+    isScrollControlled: true,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    builder: (context) {
+      final at = options.indexOf(selected);
+      return ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.6),
+        child: SafeArea(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Padding(padding: const EdgeInsets.fromLTRB(24, 20, 24, 8), child: Semantics(header: true, child: Eyebrow(title))),
+            Flexible(
+              child: ListView.builder(
+                shrinkWrap: true,
+                // The chosen one in view when the list opens, as a browser's select does
+                controller: ScrollController(initialScrollOffset: at > 3 ? (at - 3) * 56.0 : 0),
+                itemCount: options.length,
+                itemBuilder: (context, i) {
+                  final on = options[i] == selected;
+                  return Semantics(
+                    button: true,
+                    selected: on,
+                    child: InkWell(
+                      onTap: () => Navigator.of(context).pop(options[i]),
+                      child: SizedBox(
+                        height: 56,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Row(children: [
+                            Expanded(child: Text(label(options[i]), style: sans(16, weight: on ? FontWeight.w500 : FontWeight.w400))),
+                            if (on) const Icon24(Icons24.tick, size: 20),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ]),
+        ),
+      );
+    },
+  );
+}
+
+/// The web's <label><input type="checkbox" class="accent-black"> …</label>: at least 44 px tall
+class PCheck extends StatelessWidget {
+  const PCheck({super.key, required this.label, required this.value, required this.onChanged});
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        container: true,
+        checked: value,
+        label: label,
+        excludeSemantics: true,
+        onTap: () => onChanged(!value),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => onChanged(!value),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Row(children: [
+              Checkbox(
+                value: value,
+                onChanged: (v) => onChanged(v ?? false),
+                activeColor: C.black,
+                checkColor: C.paper,
+                side: const BorderSide(color: C.lineStrong, width: 1.5),
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+              ),
+              const SizedBox(width: 4),
+              Expanded(child: Text(label, style: sans(14))),
+            ]),
+          ),
+        ),
+      );
+}
+
+/// .h-chip with .p-badge-ok, -neutral or -warn (haldus.html:28), and the accent chip of „Uus sõnum“
+class PChip extends StatelessWidget {
+  const PChip(this.text, {super.key, this.tone = 'neutral'});
+  final String text;
+
+  /// ok, neutral, warn or accent
+  final String tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final (bg, fg) = switch (tone) {
+      'ok' => (C.okBg, C.ok),
+      'warn' => (C.warnBg, C.warn),
+      'accent' => (C.accent, C.white),
+      _ => (C.cream, C.muted),
+    };
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      // 11px as the web's .h-chip, and the word as written for a screen reader, as Eyebrow
+      child: Text(text.toUpperCase(), semanticsLabel: text, style: sans(11, color: fg, height: 1.3, spacing: 11 * 0.12), textScaler: pxScaler(context)),
+    );
+  }
+}
+
+/// .p-day (a day with its weekday) and .p-seg (one clock time): a choice among several, black when chosen
+class PChoice extends StatelessWidget {
+  const PChoice({super.key, required this.on, required this.onTap, required this.builder, this.label, this.height = 48, this.radius = 14});
+  final bool on;
+
+  /// Null while the screen saves
+  final VoidCallback? onTap;
+
+  /// The content in the colour of its state: paper on black, black on white
+  final Widget Function(Color fg) builder;
+  final String? label;
+  final double height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: on,
+        enabled: onTap != null,
+        label: label,
+        excludeSemantics: label != null,
+        onTap: onTap,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            constraints: BoxConstraints(minHeight: height),
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+            decoration: BoxDecoration(
+              color: on ? C.black : C.white,
+              border: Border.all(color: on ? C.black : C.lineStrong),
+              borderRadius: BorderRadius.circular(radius),
+            ),
+            child: builder(on ? C.paper : C.black),
+          ),
+        ),
+      );
 }

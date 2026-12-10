@@ -32,7 +32,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 |---|---|---|---|
 | 1 | **Kest ja sisenemine** ✅ 10.12.2026 | – | Kaust `mobile/`, välimus, kolm keelt, API klient päisega `X-Sukoda-App`, e-post → kood → töölaud või kodu, sessioon püsib ja pikeneb, keel serverisse, „Logi välja“, CI-töö |
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
-| 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
+| 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | Kodud ja otsing, kodu kaart koos alamekraanidega, kliendi lisamine, visiidi lisamine, ümberpanek ja tühistamine, kutse QR-koodi ja jagamisega, Kalender |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
@@ -336,13 +336,61 @@ Lõik tuleb kahes osas, kumbki oma commit'ina. **3a Tööd:** päev, visiidikaar
 
 Veeb ja server ei muutu.
 
-**3b Soovid** (täpne plaan tuleb 3b alguses):
-- Rühmad tulevad veebist (`pendingRequests`, `proposedRequests` ja `handledRequests` kuni 30). Doki nupul „Soovid“ on täpp, kui midagi ootab.
-- Kaardil on vestlus ja viis tegevust nende päringutega: `/requests/confirm`, `/propose`, `/reply`, `/message` ja `/decline`. Ajakattuvuse vastusel (409 `CONFLICT`) saab saata uuesti valikuga „…siiski“ (`force`).
-- Veebist ei võeta üle kahte viga:
-  - rikke kaart pakub „Paku teist aega“, mida server ei luba (`haldus.js:4887`). Rakendus seda nuppu ei näita;
-  - aja muutmise kaart ei näita vana aega. Rakendus näitab.
-- Teenuse nimi on lugeja keeles: server saadab `serviceNames` ja veeb loeb neid `nameOf` kaudu (main, 10.12.2026). Rakendus kopeerib `nameOf`-i.
+**3b Soovid**
+
+Selle pärast ei pea koduhoidja enam soovile vastamiseks brauserit avama: soov, vestlus, „Kinnita“, „Paku teist aega“, „Vasta“, „Kirjuta kliendile“ ja „Ütle ära“ on rakenduses, nagu veebi Soovid-vaates (`haldus.html:446–527`).
+
+- **Ekraaniloogika** `mobile/lib/desk/requests.dart`: `extension Wishes on DeskView`, veebi meetodid samade nimedega:
+  - rühmad `pendingRequests`, `proposedRequests`, `handledRequests` (kuni 30), `requestStatusLabel`, `requestChip` (toon `ok`, `neutral` või `warn`), `threadMessages`, `lastThreadText`, `hasNewClientMessage`;
+  - kodu tingimused ja hind: `termsFor`, `termsIncluded`, `priceIncluded`, `listPriceFor` (veebi `availForm.extraPrices` on `provider.availability.extraPrices`), `priceApplies`, `termsLine`, `requestPriceShown`, `requestPriceSent`, `ownClientRequest`;
+  - vormide algväärtused: `openConfirmRequest` ilma modaalita (kuupäev, kellaaeg, kestus, hind ja kellaaegade loend, kuhu lisandub soovitud või sama päeva koristuse kellaaeg), `proposeDays` (10 päeva homsest), `proposeClocks`, `proposeWished`, `openPropose` (jätab alles pakkumise, mis on 10 päeva sees), `durationOptions`;
+  - `fmtDateLong` (kuupäeva kuju on sama mis päeva pealkirjal, `dayHeading`), `recordDate`, `inLang`;
+  - malli avaldised: soovi rida (rida 464), kõneleja nimi vestluses, vastatud soovi aja rida (510) ja kattuva visiidi rida (587, 1320).
+- **Koopiate test:** juhtumid on failis `functions/test/fixtures/desk-requests.json`. `toolaud-kopia.test.js` jooksutab neid veebi meetodite peal, `mobile/test/requests_test.dart` Darti koopia peal. Juhtumid katavad iga rühma ja olekusildi, vestluse vana kuju (`note` ja `providerMessage`), uue sõnumi märgi, tingimused (kehtiv, aegunud, garantii, kvoot), oma kliendi ja SUKODA kodu hinna, lillede hinna, soovitud kellaaja, mida loendis polnud, ühe erineva vööndiga töölaua ja kõik neli keelt.
+- **Soovid-vaade** `requests_screen.dart`: kolm rühma veebi järjekorras, tõmme alla värskendab.
+  - „Ootab vastust“: tühjana `wishesNone`. Kaardil on nimi, klient · aadress, saabumise aeg, viimane sõnum, soovi rida (küsimusel mitte), sissepääs ja varasemad sõnumid. Visiidisoovil on must „Kinnita“ ja valge „Paku teist aega“, all lingid „Vasta“ ja „Ütle ära“. Rikkel on must „Kinnita“ kogu laiuses ning lingid „Vasta“ ja „Pole garantii“. Küsimusel on ainult must „Vasta“ ja linke pole.
+  - „Pakutud, ootab klienti“: nimi, klient · aadress, `proposedLine` ja link „Muuda pakkumist“.
+  - „Vastatud“: rida koos märgiga „Uus sõnum“, viimase sõnumi, aja ja olekusildiga. Puudutus avab korraga ühe: sissepääs, kõik sõnumid koos ajaga ning kinnitatud, tehtud, vastatud või ära öeldud soovil valge nupp „Kirjuta kliendile“.
+  - Igal ootel kaardil on oma must nupp, nagu veebis. Ekraanide tabel loeb Soovid-vaates musti nuppe kaardi kaupa, mujal ekraani kaupa.
+  - Töölaua lehe külgedel on 17 px, nagu veebi `px-4` (`haldus.html:185`): 24 px juures murdus vene „Подтвердить“ 360 px laiusel sõna keskelt. Olekusilt võtab rea laiusest kõige rohkem 40 % ja murdub, et pikk silt („НУЖНО НОВОЕ ВРЕМЯ“) ei võtaks nimelt kogu rida.
+- **Doki täpp:** `DockItem.dot`. Täpp on „Soovid“ ikoonil, kui `pendingRequests` pole tühi, nagu veebi mobiilidokis (rida 175). Ekraanilugeja kuuleb `app.wishesDot` („Uusi soove: {n}“). Veebi `newWishes` („{n} uut soovi“) ütleks ühe soovi kohta „1 uut soovi“, ja veebis on täpp ekraanilugeja eest peidus.
+- **Kinnita** `confirm_screen.dart` (`haldus.html:1296–1325`):
+  - Üleval „‹ Soovid“ (päringu ajal lukus), `confirmTime`, nimi · klient, plokk „Kliendile: {termsLine}“, kui see pole tühi, ja `confirmLead`.
+  - Kuupäev avab süsteemi kuupäevavalija. Varaseim päev on töölaua vööndi täna (`todayStr`), viimane kahe aasta pärast. Kellaaeg ja kestus avavad loendi alt avanevas lehes. Väärtus on ühel real nagu veebi väljas, pikk kuupäev läheb väiksemaks.
+  - Hinnaplokk: aja muutmisel hinda pole. Kui `priceIncluded`, on tekst `warrantyFree` (rike või garantii) või `includedPrice`. Muidu on tekstiväli (`maxLength` 60, nagu serveri `str(b.price, 60)`), kui `priceApplies`, ja oma kliendi kodus rida `priceToInvoice`.
+  - Sõnum kliendile on üks rida (`maxLength` 300), vihje `msgPhClean` või `msgPhVisit`.
+  - Nupp „Kinnita ja teavita“. Kattuvuse plokis on visiidid ja linnuke „Kinnita siiski“, nupp jääb vajutatavaks nagu veebis. Uus kuupäev, kellaaeg või kestus tühjendab kattuvuse ja linnukese, nagu veebi „Paku“: `force` läheb ainult nende visiitidega, mida ta nägi. Veebi kinnitus jätab need alles.
+  - Hinnaread ja saadetav hind (`requestPriceSent`) arvutatakse kodu tingimustest nii, nagu need olid ekraani avamisel. Kui tingimused lõpevad ekraani lahtioleku ajal, ei lähe hinnaks sõnad „hinnas sees“.
+- **Paku teist aega** `propose_screen.dart`: 10 päeva viies veerus, 8 kellaaega neljas veerus, sõnum (`maxLength` 300), kattuvuse plokk linnukesega „Paku siiski“, nupp „Paku {when}“. Nupp on lukus, kuni päev või kellaaeg puudub või kattuvus on kinnitamata. Päeva või kellaaja vahetus tühjendab kattuvuse. Päeva ja kellaaja nupud on päringu ajal lukus, et 409 kattuvused ei jääks teise päeva alla. Päevad ja hind arvutatakse ekraani avamisel ja need ei nihku keskööl.
+- **Vasta, Kirjuta kliendile ja Ütle ära** kasutavad 3a lehte `msg_sheet.dart`. Pikkus on serveri piir: vastus ja sõnum 1500, keeldumine 600 märki. Vastus ja sõnum vajavad vähemalt 2 märki, keeldumine ainult rikke puhul. Lehe tekst on `DeskState`-is võtmega `tegevus:soovi id` (`reply:`, `message:`, `decline:`), nii et „Vasta“ tekst ei satu keeldumise lehele.
+- **Tegevused** `DeskState`-is: `confirmRequest`, `proposeRequest`, `replyRequest`, `messageRequest`, `declineRequest`. Korraga käib üks tegevus, sama lukuga mis visiitidel. Vastus 409 `CONFLICT` annab kattuvad visiidid ilma veareata. Muu 409 (`busy`) ja muud vead annavad serveri lause lugeja keeles.
+  - **Keeldumise järel** laaditakse `me` uuesti (veeb laadib ainult õnnestumisel). Kui soov pole enam ootel (vahepeal vastati veebis) või on tühistatud, läheb ekraan või leht Soovid-vaatesse ja serveri lause tuleb teatena.
+  - **Kadunud vastus** (võrk või 5xx). Server ei kaitse „Paku“, „Kirjuta“ ja visiidisoovi „Vasta“ kordamise eest: iga päring lisab vestlusse sõnumi ja saadab perele kirja. „Kinnita“, „Ütle ära“ ja küsimuse „Vasta“ kordus saab 400 `answered`. Rakendus laadib `me` uuesti ja otsustab enne saatmist tehtud pildi järgi, kas päring jõudis kohale:
+    - kinnitus, kui `confirmedAt` muutus (aja muutmise soov läheb olekusse `completed`, `haldus.js:2703`);
+    - keeldumine, kui koduhoidja sõnumeid selle põhjusega on rohkem kui enne (server lisab põhjuse vestlusse). Tühja põhjuse korral, kui `declinedAt` muutus. Olek ei ütle midagi: pere sõnum viib soovi kohe tagasi ootele (`haldus.js:6742`) ja vahepeal veebis tehtud keeldumine muudaks `declinedAt`-i rakenduse vana pildi suhtes;
+    - pakkumine, kui soovil on saadetud päev ja kellaaeg ning enne oli pakkumine teine või vestlusse tuli uus koduhoidja sõnum;
+    - vastus ja sõnum, kui koduhoidja sõnumeid selle tekstiga on rohkem kui enne. Teksti võrreldakse serveri kujul: otstest tühikud maha, esimesed 1500 UTF-16 märki, uuesti tühikud maha.
+  - Kui päring jõudis, sulgub ekraan nagu õnnestumisel, aga teade ei ütle „Klient sai teate“ (`app.confirmedQuiet`, `app.proposedQuiet`, `app.replyQuiet`, `app.declinedQuiet`, nagu 3a „Ei saanud sisse“). Kui ei jõudnud, tuleb `desk.netFail` ja tekst jääb lahtrisse. Kui soovi uues loendis pole (`me` annab 100 uusimat), sulgub ekraan ja midagi ei saadeta.
+  - Kui ka uus laadimine ebaõnnestub, jätab rakendus tegevuse ja soovi kaupa (`/api/haldus/requests/reply w1`) saadetu, kontrolli ja lehe meelde (`_unsureWish`). Hea laadimine seda ei unusta, sest leht hoiab teksti alles. Teine tegevus samal soovil ei puuduta seda. Järgmine sama tegevus laadib enne saatmist ja saadab ainult siis, kui kontroll ütleb „ei jõudnud“. Iga muudatus lehe tekstis (`keepText`) lõpetab kontrolli: mida ta siis saadab, on uus sõnum, ka samade sõnadega.
+- **Veebist ei võeta üle kahte viga:**
+  - rikke kaart pakub „Paku teist aega“, mida server ei luba (`haldus.js:5255`). Rakendus seda nuppu ei näita;
+  - aja muutmise kaart ei näita aega, mille pere loovutas. Rakendus näitab rida `app.wishWas` („Eelmine aeg: {when}“, `targetScheduledAt`). Vana visiit on juba vabastatud (`haldus.js:2033`), seepärast ei ütle tekst „praegune“.
+- **Ekraanilugeja:** valikuväli (`PSelect`), päeva nupp (`PChoice`) ja linnuke (`PCheck`) annavad ekraanilugejale oma puudutuse, muidu ei saanud TalkBackiga päeva valida ega „siiski“ märkida. Olekusilt loeb sõna tavalise kirjana, mitte suurtähtedena, ja on 11 px nagu veebi `.h-chip`.
+- **Teadaolevad piirid, nagu veebis:**
+  - 320 px laiusel murduvad vene „Подтвердить“ ja „Предложить другое время“ sõna keskelt. Veebis lähevad need seal üle ääre;
+  - kinnituse ja pakkumise päev ja kellaaeg on kodu kellas (`haldus.js:5217`, `5260`), sama päeva koristuse kellaaeg, kattuvate visiitide read ja vastatud soovi aeg aga töölaua kellas. Kui vööndid erinevad, võib eeltäidetud kellaaeg olla vale;
+  - kui esimene „Kinnita“ alles käib, saab kordus 409 `busy` lausega „Klient kinnitab seda aega just praegu“;
+  - kui server kukub pärast broneeringu tegemist, aga enne soovi olekut (`haldus.js:2717–2728`), jääb soov ootele ja uus „Kinnita“ teeb teise visiidi. See on serveri viga.
+- Teenuse nimi on lugeja keeles: rakendus kasutab 3a `nameOf`-i (`serviceNames`).
+- **Tekstid:** 79 `desk.*` võtit veebist sõna-sõnalt (`keeled.test.js` valvab) ja kuus rakenduse oma võtit (`app.wishWas`, `app.wishesDot` ja neli vaikset teadet), mis lähevad läbi `/keelekontroll`-i.
+- **Küsimus Markole (raha, veeb ja rakendus koos):** kodus, mille tingimused sisaldavad koristust, ütleb kinnituse ekraan pere enda hinnaga teenuse (oma teenus või lilled) kohta „Hinnas sees“, aga saadab pere valitud hinna ja server paneb selle visiidile ning kuu kokkuvõttesse (`haldus-core.js:2121`). Nii teeb ka veeb (`haldus.html:1310–1315`, `3590–3592`). Kumb on õige: kas see läheb arvele selle hinnaga (siis peab ekraan hinda näitama) või on hinnas sees (siis ei tohi hinda saata)? Rakendus kopeerib veebi, kuni see on otsustatud.
+- **Testid:** `wishes_state_test.dart`: iga tegevuse päring ja keha; 409 annab kattuvused ja „siiski“ saadab `force: true`; `busy` ja 400 annavad serveri lause; kadunud vastus: aja muutmise kinnitus `confirmedAt` järgi (jõudis ja ei jõudnud), keeldumine põhjuse järgi ka siis, kui pere kirjutas kohe vastu, veebis vahepeal tehtud keeldumine ei loe, sama päeva ja kellaaja pakkumine ilma uue sõnumita, vestluses varem olnud tekst, 1500 märgi järgi lõigatud tekst, ebaõnnestunud uue laadimise järel hea laadimine, teine tegevus samal soovil ei kustuta kontrolli, lehe muutmine lõpetab kontrolli, loendist kadunud soov sulgeb ekraani; vahepeal vastatud soov sulgeb ekraani ja lehe; lukk koos visiitidega. `screens_test.dart`: kolm rühma ekraanil veebi järjekorras, doki täpp ja täpi puudumine, küsimuse kaardil pole linke, rikke kaardil pole „Paku teist aega“, aja muutmisel on eelmine aeg, kinnituse algväärtused ja saatmine, oma kliendi hinnakirja hind ja hinnas sees koduga tühi hind, „Kinnita siiski“ saadab `force: true`, vahepeal vastatud soov sulgeb kinnituse, pakkumise nupp on lukus kuni päeva, kellaaja ja kattuvuse linnukeseni (mõlemas järjekorras), uus päev pärast „siiski“ tühjendab kattuvuse, „Vasta“ tekst ei satu „Ütle ära“ lehele, keeldumise kohustuslik tekst, ekraanilugeja puudutus kuupäeval, päeval ja linnukesel, ning Soovid, Vasta, Kinnita ja Paku kattuvusega 320 ja 390 px laiusel eesti, inglise ja vene keeles.
+- **Kontroll (`/verify`, 3b):** emulaatoris saadab iga soovi tegevus kodule kehtiva e-postiga 500 pärast kirjutamist, sest emulaatori kirja varuvariant kukub (`functions/index.js:236`). See on päris „päring jõudis, vastus kadus“, seega:
+  - kodu kehtiva e-postiga: „Paku“, „Vasta“, „Kirjuta“ ja „Kinnita“ annavad rakenduses õnnestumise vaikse teatega, `messages` kasvab täpselt ühe võrra, teist broneeringut ei teki;
+  - kattuvus ja „siiski“, aja muutmise „Kinnita“ (vana broneering liigub, olek `completed`), „Ütle ära“;
+  - lennukirežiim: `netFail`, tekst jääb lahtrisse, Firestore ei muutu;
+  - soov, millele vastati vahepeal mujal: serveri lause ja kaart liigub vastatute alla;
+  - iga sammu eel ja järel `serviceRequests/<id>` (`status`, `proposal`, `messages` pikkus, `confirmedAt`, `declinedAt`) ja `bookings` selle `requestId`-ga; ekraanipildid nelja keelega.
 
 **Kontroll (`/verify`)**: `npm run check` ja `flutter test`. Androidi emulaator Firebase'i emulaatori vastu (projekt `demo-sukoda`). Andmed paneb sisse skript sessiooni kraadikaustas (`emu/seed3.js`, ainult emulaator): koristaja töölaud, millel on täna kaks visiiti (ühel lilled kaasas), homme üks ja eilsest üks märkimata, ning remondimehe töölaud ühe tööga.
 - Kood on näha enne ja pärast oma akent õigesti.

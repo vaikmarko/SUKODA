@@ -1,12 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:sukoda/app_state.dart';
+import 'package:sukoda/desk/confirm_screen.dart';
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/done_screen.dart';
+import 'package:sukoda/desk/propose_screen.dart';
+import 'package:sukoda/desk/requests.dart';
 import 'package:sukoda/desk/today.dart';
 import 'package:sukoda/desk/today_screen.dart';
 import 'package:sukoda/desk/visit_screen.dart';
@@ -59,6 +64,10 @@ final screens = <String, Widget Function(AppState s)>{
   'visit card': (s) => _desk(s, deskDay()),
   'tehtud': (s) => _desk(s, deskDay()),
   'jäi ära': (s) => _desk(s, deskDay()),
+  'soovid': (s) => _desk(s, deskWishes()),
+  'vasta': (s) => _desk(s, deskWishes()),
+  'kinnita, overlap': (s) => _desk(s, deskWishes()),
+  'paku, overlap': (s) => _desk(s, deskWishes()),
   'sign-in code, languages open': (s) {
     s.phase = Phase.signedOut;
     s.step = SignStep.code;
@@ -96,7 +105,48 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
   },
+  'soovid': (tester, s) => _tapText(tester, s.t('desk.tabWishes')),
+  'vasta': (tester, s) async {
+    await _tapText(tester, s.t('desk.tabWishes'));
+    await _tapText(tester, s.t('desk.reply'));
+    expect(find.byType(BottomSheet), findsOneWidget);
+  },
+  'kinnita, overlap': (tester, s) async {
+    await _push(tester, ConfirmScreen(state: s, desk: s.desk!, r: s.desk!.wish('w1')!));
+    await _tapText(tester, s.t('desk.confirmNotify'));
+    expect(find.text(s.t('desk.confirmAnyway')), findsOneWidget);
+  },
+  'paku, overlap': (tester, s) async {
+    await _push(tester, ProposeScreen(state: s, desk: s.desk!, r: s.desk!.wish('w1')!));
+    await _tapText(tester, '11:00');
+    await tester.tap(find.byType(PChoice).first);
+    await tester.pumpAndSettle();
+    await _tapText(tester, s.t('desk.proposeSend', {'when': s.desk!.view.whenMid('2026-12-11', '11:00')}));
+    expect(find.text(s.t('desk.proposeAnyway')), findsOneWidget);
+  },
 };
+
+/// What the fake server answers on a screen: an overlap for Kinnita and Paku, as functions/haldus.js gives it
+final answers = <String, http.Response? Function(http.Request req)>{
+  'kinnita, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
+  'paku, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
+};
+
+const _overlap = {
+  'code': 'CONFLICT',
+  'error': 'Kattub',
+  'conflicts': [
+    {'id': 'v2', 'customerName': 'Kristiina Tammekivi-Lepasaar', 'scheduledAt': '2026-12-12T08:00:00.000Z', 'endTime': '2026-12-12T10:00:00.000Z'},
+    {'id': 'b9', 'customerName': 'Jaan Kask', 'scheduledAt': '2026-12-12T10:00:00.000Z', 'endTime': '2026-12-12T12:00:00.000Z', 'labels': {'et': 'Pühapäeval puhkan', 'en': 'Sunday off', 'ru': 'В воскресенье отдыхаю', 'es': 'Domingo libre'}},
+  ],
+};
+
+Future<void> _tapText(WidgetTester tester, String text) async {
+  await tester.ensureVisible(find.text(text).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(text).first);
+  await tester.pumpAndSettle();
+}
 
 /// The desk signed in on deskMorning with `me`
 Widget _desk(AppState s, Map<String, dynamic> me) {
@@ -123,7 +173,7 @@ void main() {
     for (final lang in ['et', 'en', 'ru']) {
       for (final entry in screens.entries) {
         testWidgets('no screen overflows at $width px in $lang: ${entry.key}', (tester) async {
-          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[entry.key]?.call(req) ?? json(200, {}));
           await show(tester, entry.value(rig.state), width);
           await actions[entry.key]?.call(tester, rig.state);
           await tester.pump();
@@ -132,7 +182,8 @@ void main() {
           // Counted on the top route: a sheet over Tööd has its own
           final sheet = find.byType(BottomSheet);
           final gos = sheet.evaluate().isEmpty ? find.byType(PGo) : find.descendant(of: sheet, matching: find.byType(PGo));
-          expect(gos.evaluate().length, lessThanOrEqualTo(1), reason: 'no screen has more than one PGo');
+          // Soovid has one on every waiting wish, as the web's cards (haldus.html:476)
+          if (entry.key != 'soovid') expect(gos.evaluate().length, lessThanOrEqualTo(1), reason: 'no screen has more than one PGo');
         });
       }
     }
@@ -454,6 +505,225 @@ void main() {
       expect(rig.state.phase, Phase.signedOut);
       expect(find.byType(DoneScreen), findsNothing, reason: 'the closed desk\'s client and money stay hidden');
       expect(find.text('+100 €'), findsNothing);
+    });
+  });
+
+  group('Soovid', () {
+    /// The desk on Soovid against a fake server that keeps every POST and answers `post`
+    Future<Rig> onWishes(WidgetTester tester, {http.Response Function(http.Request req, Map<String, dynamic> me)? post, void Function(Map<String, dynamic> me)? edit}) async {
+      final me = deskWishes();
+      edit?.call(me);
+      final rig = Rig(
+        session: Session('t' * 40, desk: true),
+        clock: TestClock(deskMorning).call,
+        answer: (req) async {
+          if (req.url.path.startsWith('/api/haldus/requests/')) return post?.call(req, me) ?? json(200, {'success': true});
+          return req.url.path == '/api/haldus/me' ? json(200, me) : json(200, {'valid': true});
+        },
+      );
+      await show(tester, SukodaApp(state: rig.state), 390, height: 844);
+      await tester.runAsync(rig.state.start);
+      await tester.pumpAndSettle();
+      await _tapText(tester, 'Soovid');
+      return rig;
+    }
+
+    Finder cardOf(String text) => find.ancestor(of: find.text(text).first, matching: find.byType(PSheet)).first;
+
+    Future<void> tapIn(WidgetTester tester, String card, String text) async {
+      final target = find.descendant(of: cardOf(card), matching: find.text(text)).first;
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('three groups in the web\'s order, the dot on the dock, no Paku on an issue, the time now on a time change', (tester) async {
+      final rig = await onWishes(tester);
+      final t = rig.state.t;
+      final v = rig.state.desk!.view;
+      expect(v.pendingRequests.map((r) => r['id']), ['w1', 'w2', 'w3', 'w4']);
+      expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.hint == t('app.wishesDot', {'n': '4'})), findsOneWidget, reason: 'the dot is read out');
+      double top(String key) => tester.getTopLeft(find.text(t(key).toUpperCase()).first).dy;
+      expect(top('desk.wishesWaiting') < top('desk.proposedWaiting'), isTrue);
+      final issue = cardOf('Kraan lekib');
+      expect(find.descendant(of: issue, matching: find.text(t('desk.confirmShort'))), findsOneWidget);
+      expect(find.descendant(of: issue, matching: find.text(t('desk.proposeTime'))), findsNothing, reason: 'the server answers an issue in writing');
+      expect(find.descendant(of: issue, matching: find.text(t('desk.notWarranty'))), findsOneWidget);
+      final question = cardOf('Küsimus');
+      expect(find.descendant(of: question, matching: find.widgetWithText(PGo, t('desk.reply'))), findsOneWidget);
+      expect(find.descendant(of: question, matching: find.text(t('desk.confirmShort'))), findsNothing);
+      expect(find.descendant(of: question, matching: find.byType(PLink)), findsNothing, reason: 'a question is answered in writing only');
+      final move = cardOf('Koristus');
+      expect(find.descendant(of: move, matching: find.text(t('app.wishWas', {'when': v.whenMid(deskMorning.add(const Duration(hours: 25)).toIso8601String())}))), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(t('desk.proposeEdit')), 300);
+      expect(find.text(t('desk.proposedLine', {'when': v.whenMid('2026-12-14', '11:00')})), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(v.requestStatusLabel('declined', rig.state.desk!.wish('w7')).toUpperCase()), 300);
+      expect(top('desk.proposedWaiting') < top('desk.handled'), isTrue);
+      expect(find.text(t('desk.newMessage').toUpperCase()), findsOneWidget, reason: 'the client wrote after the answer');
+      // An answered wish opens one at a time, with „Kirjuta kliendile“
+      expect(find.text(t('desk.writeClient')), findsNothing);
+      await _tapText(tester, '${v.nameOf(rig.state.desk!.wish('w8'))} · Kristiina Tammekivi-Lepasaar');
+      expect(find.text(t('desk.writeClient')), findsOneWidget);
+      expect(find.textContaining('Siis järgmisel korral palun.', findRichText: true), findsWidgets);
+    });
+
+    testWidgets('Kinnita opens with the wish\'s day and hour and sends them', (tester) async {
+      final rig = await onWishes(tester);
+      final t = rig.state.t;
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.confirmShort'));
+      expect(find.byType(ConfirmScreen), findsOneWidget);
+      expect(find.text('10:15'), findsOneWidget, reason: 'the asked time, though not on the half hour');
+      await _tapText(tester, t('desk.confirmNotify'));
+      final sent = rig.calls.where((c) => c.url.path.startsWith('/api/haldus/requests/')).single;
+      expect(sent.url.path, '/api/haldus/requests/confirm');
+      final body = jsonDecode(sent.body) as Map<String, dynamic>;
+      expect([body['requestId'], body['date'], body['time'], body['force']], ['w1', '2026-12-12', '10:15', false]);
+      expect(find.byType(ConfirmScreen), findsNothing, reason: 'back on Soovid');
+    });
+
+    testWidgets('Paku is locked until a day and an hour, and with an overlap until „Paku siiski“', (tester) async {
+      var overlap = true;
+      final rig = await onWishes(tester, post: (req, me) {
+        if (!overlap) return json(200, {'success': true});
+        overlap = false;
+        return json(409, _overlap);
+      });
+      final t = rig.state.t;
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.proposeTime'));
+      PGo go() => tester.widget<PGo>(find.byType(PGo));
+      expect(go().onPressed, isNull);
+      await _tapText(tester, '11:00');
+      expect(go().onPressed, isNull, reason: 'no day yet');
+      await tester.tap(find.byType(PChoice).first);
+      await tester.pumpAndSettle();
+      expect(go().onPressed, isNotNull);
+      await tester.ensureVisible(find.byType(PGo));
+      await tester.tap(find.byType(PGo));
+      await tester.pumpAndSettle();
+      expect(find.text('Pühapäeval puhkan'), findsOneWidget, reason: 'an overlap says its own words where it has them');
+      expect(go().onPressed, isNull, reason: 'the overlap waits for „siiski“');
+      await _tapText(tester, t('desk.proposeAnyway'));
+      expect(go().onPressed, isNotNull);
+      // Another day after „siiski“: its overlaps were never seen, so the tick goes with the old ones
+      await tester.tap(find.byType(PChoice).at(1));
+      await tester.pumpAndSettle();
+      expect(find.text('Pühapäeval puhkan'), findsNothing);
+      await tester.tap(find.byType(PGo));
+      await tester.pumpAndSettle();
+      final sent = [for (final c in rig.calls) if (c.url.path.startsWith('/api/haldus/requests/')) jsonDecode(c.body) as Map<String, dynamic>];
+      expect(sent.map((b) => [b['date'], b['time'], b['force']]), [
+        ['2026-12-11', '11:00', false],
+        ['2026-12-12', '11:00', false],
+      ]);
+      expect(find.byType(ProposeScreen), findsNothing);
+    });
+
+    testWidgets('Paku waits for an hour when the day is chosen first', (tester) async {
+      final rig = await onWishes(tester);
+      final t = rig.state.t;
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.proposeTime'));
+      PGo go() => tester.widget<PGo>(find.byType(PGo));
+      await tester.tap(find.byType(PChoice).first);
+      await tester.pumpAndSettle();
+      expect(go().onPressed, isNull, reason: 'no hour yet');
+      await _tapText(tester, '11:00');
+      expect(go().onPressed, isNotNull);
+    });
+
+    testWidgets('Kinnita with an overlap sends again with force after „Kinnita siiski“', (tester) async {
+      var overlap = true;
+      final rig = await onWishes(tester, post: (req, me) {
+        if (!overlap) return json(200, {'success': true});
+        overlap = false;
+        return json(409, _overlap);
+      });
+      final t = rig.state.t;
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.confirmShort'));
+      await _tapText(tester, t('desk.confirmNotify'));
+      expect(find.text('Pühapäeval puhkan'), findsOneWidget);
+      await _tapText(tester, t('desk.confirmAnyway'));
+      await _tapText(tester, t('desk.confirmNotify'));
+      expect([for (final c in rig.calls) if (c.url.path == '/api/haldus/requests/confirm') (jsonDecode(c.body) as Map)['force']], [false, true]);
+      expect(find.byType(ConfirmScreen), findsNothing);
+    });
+
+    testWidgets('Kinnita sends her list price in her own client\'s home, and nothing where the price is included', (tester) async {
+      for (final included in [false, true]) {
+        final rig = await onWishes(tester, edit: (me) {
+          (me['provider'] as Map)['availability'] = {
+            'extraPrices': {'windows': '45 €'},
+            'includedExtras': [if (included) 'windows'],
+          };
+        });
+        final t = rig.state.t;
+        await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.confirmShort'));
+        expect(find.text(t('desk.includedPrice')), included ? findsOneWidget : findsNothing);
+        await _tapText(tester, t('desk.confirmNotify'));
+        final body = jsonDecode(rig.calls.lastWhere((c) => c.url.path == '/api/haldus/requests/confirm').body) as Map;
+        expect([body['price'], body['durationMin']], [included ? '' : '45 €', 60]);
+        rig.state.desk!.pause();
+      }
+    });
+
+    testWidgets('a wish answered meanwhile closes Kinnita with the server\'s sentence', (tester) async {
+      final rig = await onWishes(tester, post: (req, me) {
+        ((me['requests'] as List).first as Map)['status'] = 'confirmed';
+        return json(400, {'error': 'Juba kinnitatud'});
+      });
+      final t = rig.state.t;
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.confirmShort'));
+      await _tapText(tester, t('desk.confirmNotify'));
+      expect(find.byType(ConfirmScreen), findsNothing);
+      expect(find.text('Juba kinnitatud'), findsOneWidget);
+    });
+
+    testWidgets('what she typed for „Vasta“ never fills „Ütle ära“', (tester) async {
+      final rig = await onWishes(tester);
+      final t = rig.state.t;
+      Finder inSheet(String text) => find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.reply'));
+      await tester.enterText(find.descendant(of: find.byType(BottomSheet), matching: find.byType(TextField)), 'Tulen laupäeval');
+      await _tapText(tester, t('desk.cancel'));
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.decline'));
+      expect(inSheet('Tulen laupäeval'), findsNothing);
+      await _tapText(tester, t('desk.cancel'));
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.reply'));
+      expect(inSheet('Tulen laupäeval'), findsOneWidget);
+    });
+
+    testWidgets('a screen reader can tap the date, a day and „siiski“', (tester) async {
+      final handle = tester.ensureSemantics();
+      final rig = await onWishes(tester, post: (req, me) => json(409, _overlap));
+      final t = rig.state.t;
+      bool taps(Finder f) => tester.getSemantics(f).getSemanticsData().hasAction(SemanticsAction.tap);
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.confirmShort'));
+      expect(taps(find.byType(PSelect).first), isTrue);
+      await _tapText(tester, t('desk.confirmNotify'));
+      expect(taps(find.byType(PCheck)), isTrue);
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.proposeTime'));
+      expect(taps(find.byType(PChoice).first), isTrue);
+      handle.dispose();
+    });
+
+    testWidgets('no dot on the dock with no wish waiting', (tester) async {
+      final rig = await onWishes(tester, edit: (me) => me['requests'] = <Map<String, dynamic>>[]);
+      final dot = rig.state.t('app.wishesDot', {'n': ''});
+      expect(find.byWidgetPredicate((w) => w is Semantics && (w.properties.hint ?? '').startsWith(dot)), findsNothing);
+    });
+
+    testWidgets('Pole garantii needs a reason, Ütle ära on a visit does not', (tester) async {
+      final rig = await onWishes(tester);
+      final t = rig.state.t;
+      for (final (card, label, needs) in [('Kraan lekib', t('desk.notWarranty'), true), ('Laupäev sobib, kell kümme või hiljem.', t('desk.decline'), false)]) {
+        await tapIn(tester, card, label);
+        final send = find.descendant(of: find.byType(BottomSheet), matching: find.byType(PGo));
+        expect(tester.widget<PGo>(send).onPressed == null, needs);
+        await tester.tap(find.text(t('desk.cancel')));
+        await tester.pumpAndSettle();
+      }
     });
   });
 }

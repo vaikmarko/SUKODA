@@ -503,6 +503,480 @@
     "ru": "Главный кран воды",
     "es": "Llave de paso del agua"
   },
+  "desk.wishesWaiting": {
+    "et": "Ootab sind",
+    "en": "Waiting for you",
+    "ru": "Ждут вас",
+    "es": "Esperan tu respuesta"
+  },
+  "desk.wishesNone": {
+    "et": "Uusi soove pole. Kliendi uus soov ilmub siia.",
+    "en": "No new wishes. A client’s new wish appears here.",
+    "ru": "Новых заявок нет. Новые заявки клиентов появятся здесь.",
+    "es": "No hay solicitudes nuevas. Cuando un cliente envíe una, aparecerá aquí."
+  },
+  "desk.wishDate": {
+    "et": "Klient soovib {date}",
+    "en": "The client asks for {date}",
+    "ru": "Клиент просит {date}",
+    "es": "El cliente pide el {date}"
+  },
+  "desk.earliest": {
+    "et": "Klient soovib esimesel võimalusel",
+    "en": "The client asks for the earliest time",
+    "ru": "Клиент просит как можно скорее",
+    "es": "El cliente pide lo antes posible"
+  },
+  "desk.withVisitTag": {
+    "et": "koos koristusega",
+    "en": "with the clean",
+    "ru": "вместе с уборкой",
+    "es": "con la limpieza"
+  },
+  "desk.urgent": {
+    "et": "Kiire",
+    "en": "Urgent",
+    "ru": "Срочно",
+    "es": "Urgente"
+  },
+  "desk.you": {
+    "et": "Sina",
+    "en": "You",
+    "ru": "Вы",
+    "es": "Tú"
+  },
+  "desk.confirmShort": {
+    "et": "Kinnita",
+    "en": "Confirm",
+    "ru": "Подтвердить",
+    "es": "Confirmar"
+  },
+  "desk.proposeTime": {
+    "et": "Paku teist aega",
+    "en": "Suggest another time",
+    "ru": "Предложить другое время",
+    "es": "Proponer otra hora"
+  },
+  "desk.reply": {
+    "et": "Vasta",
+    "en": "Reply",
+    "ru": "Ответить",
+    "es": "Responder"
+  },
+  "desk.notWarranty": {
+    "et": "Ei kuulu garantiisse",
+    "en": "Not under warranty",
+    "ru": "Негарантийный случай",
+    "es": "Fuera de garantía"
+  },
+  "desk.decline": {
+    "et": "Ütle ära",
+    "en": "Decline",
+    "ru": "Отклонить",
+    "es": "Rechazar"
+  },
+  "desk.proposedWaiting": {
+    "et": "Ootab klienti",
+    "en": "Waiting for the client",
+    "ru": "Ждёт клиента",
+    "es": "Esperando al cliente"
+  },
+  "desk.proposedLine": {
+    "et": "Pakutud: {when}",
+    "en": "Suggested: {when}",
+    "ru": "Предложено: {when}",
+    "es": "Propuesta: {when}"
+  },
+  "desk.proposeEdit": {
+    "et": "Muuda pakkumist",
+    "en": "Change the suggestion",
+    "ru": "Изменить предложение",
+    "es": "Cambiar la propuesta"
+  },
+  "desk.handled": {
+    "et": "Vastatud",
+    "en": "Answered",
+    "ru": "Отвечено",
+    "es": "Respondidas"
+  },
+  "desk.newMessage": {
+    "et": "uus sõnum",
+    "en": "new message",
+    "ru": "новое сообщение",
+    "es": "mensaje nuevo"
+  },
+  "desk.writeClient": {
+    "et": "Kirjuta kliendile",
+    "en": "Write to the client",
+    "ru": "Написать клиенту",
+    "es": "Escribir al cliente"
+  },
+  "desk.statusReviewed": {
+    "et": "Vaadatud üle",
+    "en": "Reviewed",
+    "ru": "Просмотрено",
+    "es": "Revisada"
+  },
+  "desk.statusNewTime": {
+    "et": "Vajab uut aega",
+    "en": "Needs a new time",
+    "ru": "Нужно новое время",
+    "es": "Necesita otra hora"
+  },
+  "desk.statusWaiting": {
+    "et": "Ootab vastust",
+    "en": "Waiting",
+    "ru": "Ждёт ответа",
+    "es": "Esperando respuesta"
+  },
+  "desk.statusConfirmed": {
+    "et": "Kinnitatud",
+    "en": "Confirmed",
+    "ru": "Подтверждено",
+    "es": "Confirmada"
+  },
+  "desk.statusDone": {
+    "et": "Tehtud",
+    "en": "Done",
+    "ru": "Сделано",
+    "es": "Hecha"
+  },
+  "desk.statusAnswered": {
+    "et": "Vastatud",
+    "en": "Answered",
+    "ru": "Ответ дан",
+    "es": "Respondida"
+  },
+  "desk.statusCancelled": {
+    "et": "Tühistatud",
+    "en": "Cancelled",
+    "ru": "Отменено",
+    "es": "Cancelada"
+  },
+  "desk.termsIncluded": {
+    "et": "hinnas sees",
+    "en": "included in the price",
+    "ru": "включено в цену",
+    "es": "incluido en el precio"
+  },
+  "desk.termsWarrantyOk": {
+    "et": "garantii korras",
+    "en": "under warranty",
+    "ru": "по гарантии",
+    "es": "en garantía"
+  },
+  "desk.termsUntil": {
+    "et": "kuni {date}",
+    "en": "until {date}",
+    "ru": "до {date}",
+    "es": "hasta el {date}"
+  },
+  "desk.termsWarrantyEnded": {
+    "et": "garantii lõppes {date}",
+    "en": "warranty ended {date}",
+    "ru": "гарантия закончилась {date}",
+    "es": "la garantía terminó el {date}"
+  },
+  "desk.termsIncludedEnded": {
+    "et": "oli hinnas sees kuni {date}",
+    "en": "was included until {date}",
+    "ru": "было включено до {date}",
+    "es": "estuvo incluido hasta el {date}"
+  },
+  "desk.confirmTime": {
+    "et": "Kinnita aeg",
+    "en": "Confirm a time",
+    "ru": "Подтвердить время",
+    "es": "Confirmar hora"
+  },
+  "desk.forClient": {
+    "et": "Kliendi tingimused",
+    "en": "Client’s terms",
+    "ru": "Условия клиента",
+    "es": "Condiciones del cliente"
+  },
+  "desk.confirmLead": {
+    "et": "Sina määrad aja. Kui töö ei ole kokkuleppes, kirjuta hind.",
+    "en": "You set the time. If the work is not in the agreement, write the price.",
+    "ru": "Вы назначаете время. Если работа не входит в договорённость, укажите цену.",
+    "es": "Tú pones la hora. Si el trabajo no entra en lo acordado, escribe el precio."
+  },
+  "desk.dateLabel": {
+    "et": "Kuupäev",
+    "en": "Date",
+    "ru": "Дата",
+    "es": "Fecha"
+  },
+  "desk.timeLabel": {
+    "et": "Kell",
+    "en": "Time",
+    "ru": "Время",
+    "es": "Hora"
+  },
+  "desk.durationLabel": {
+    "et": "Kestus",
+    "en": "Duration",
+    "ru": "Длительность",
+    "es": "Duración"
+  },
+  "desk.minutes": {
+    "et": "min",
+    "en": "min",
+    "ru": "мин",
+    "es": "min"
+  },
+  "desk.priceLabel": {
+    "et": "Hind",
+    "en": "Price",
+    "ru": "Цена",
+    "es": "Precio"
+  },
+  "desk.pricePh": {
+    "et": "45 €",
+    "en": "45 €",
+    "ru": "45 €",
+    "es": "45 €"
+  },
+  "desk.warrantyFree": {
+    "et": "Garantii korras, kliendile tasuta",
+    "en": "Under warranty, free for the client",
+    "ru": "По гарантии, бесплатно для клиента",
+    "es": "En garantía, gratis para el cliente"
+  },
+  "desk.includedPrice": {
+    "et": "Hinnas sees",
+    "en": "Included in the price",
+    "ru": "Включено в цену",
+    "es": "Incluido en el precio"
+  },
+  "desk.priceToInvoice": {
+    "et": "Hind läheb kuu kokkuvõttesse, kui märgid töö tehtuks. Arve saadad ise.",
+    "en": "The price goes into the month’s summary once you mark the work done. You send the invoice.",
+    "ru": "Цена попадёт в сводку месяца после отметки «Сделано». Счёт вы выставляете сами.",
+    "es": "El precio pasa al resumen del mes cuando marcas el trabajo como hecho. La factura la envías tú."
+  },
+  "desk.messageClient": {
+    "et": "Sõnum kliendile (valikuline)",
+    "en": "Message to the client (optional)",
+    "ru": "Сообщение клиенту (по желанию)",
+    "es": "Mensaje para el cliente (opcional)"
+  },
+  "desk.msgPhClean": {
+    "et": "Toon lilled koristusega kaasa",
+    "en": "I will bring the flowers with the clean",
+    "ru": "Принесу цветы вместе с уборкой",
+    "es": "Llevo las flores el día de la limpieza"
+  },
+  "desk.msgPhVisit": {
+    "et": "Tuleme kahekesi, võtab umbes tunni",
+    "en": "Two of us will come, about an hour",
+    "ru": "Придём вдвоём, займёт около часа",
+    "es": "Vamos dos personas, tardamos más o menos una hora"
+  },
+  "desk.overlap": {
+    "et": "See aeg kattub teise visiidiga:",
+    "en": "This time overlaps another visit:",
+    "ru": "Это время пересекается с другим визитом:",
+    "es": "Esta hora coincide con otra visita:"
+  },
+  "desk.confirmAnyway": {
+    "et": "Kinnita siiski",
+    "en": "Confirm anyway",
+    "ru": "Подтвердить всё равно",
+    "es": "Confirmar de todos modos"
+  },
+  "desk.confirming": {
+    "et": "Kinnitan…",
+    "en": "Confirming…",
+    "ru": "Подтверждение…",
+    "es": "Confirmando…"
+  },
+  "desk.confirmNotify": {
+    "et": "Kinnita",
+    "en": "Confirm",
+    "ru": "Подтвердить",
+    "es": "Confirmar"
+  },
+  "desk.confirmedToast": {
+    "et": "Aeg on kinnitatud. Klient sai teate.",
+    "en": "The time is confirmed. The client was notified.",
+    "ru": "Время подтверждено. Клиент получил уведомление.",
+    "es": "Hora confirmada. El cliente ha recibido el aviso."
+  },
+  "desk.actionFailed": {
+    "et": "Ei õnnestunud. Proovi uuesti.",
+    "en": "Did not work. Try again.",
+    "ru": "Не удалось выполнить. Попробуйте снова.",
+    "es": "No se ha podido completar. Inténtalo de nuevo."
+  },
+  "desk.proposeTitle": {
+    "et": "Paku teist aega",
+    "en": "Suggest another time",
+    "ru": "Предложить другое время",
+    "es": "Proponer otra hora"
+  },
+  "desk.proposeWished": {
+    "et": "{name} soovis: {when}.",
+    "en": "{name} asked for: {when}.",
+    "ru": "{name} просит: {when}.",
+    "es": "{name} pidió: {when}."
+  },
+  "desk.proposeWishedAny": {
+    "et": "{name} soovis esimest vaba aega.",
+    "en": "{name} asked for the first free time.",
+    "ru": "{name} просит ближайшее свободное время.",
+    "es": "{name} pidió la primera hora libre."
+  },
+  "desk.proposeDay": {
+    "et": "Päev",
+    "en": "Day",
+    "ru": "День",
+    "es": "Día"
+  },
+  "desk.proposeClock": {
+    "et": "Kellaaeg",
+    "en": "Time",
+    "ru": "Время",
+    "es": "Hora"
+  },
+  "desk.proposeMsg": {
+    "et": "Sõnum kliendile",
+    "en": "Message to the client",
+    "ru": "Сообщение клиенту",
+    "es": "Mensaje para el cliente"
+  },
+  "desk.proposeAnyway": {
+    "et": "Paku siiski",
+    "en": "Suggest anyway",
+    "ru": "Всё равно предложить",
+    "es": "Proponer de todos modos"
+  },
+  "desk.proposing": {
+    "et": "Pakun…",
+    "en": "Suggesting…",
+    "ru": "Предлагаю…",
+    "es": "Proponiendo…"
+  },
+  "desk.proposeSend": {
+    "et": "Paku: {when}",
+    "en": "Suggest: {when}",
+    "ru": "Предложить: {when}",
+    "es": "Proponer: {when}"
+  },
+  "desk.proposeNote": {
+    "et": "{name} kinnitab aja oma äpis.",
+    "en": "{name} confirms the time in the app.",
+    "ru": "{name} подтвердит время в приложении.",
+    "es": "{name} confirma la hora en su app."
+  },
+  "desk.proposedToast": {
+    "et": "Pakkumine on saadetud. Klient sai teate.",
+    "en": "The suggestion is sent. The client was notified.",
+    "ru": "Предложение отправлено. Клиент получил уведомление.",
+    "es": "Propuesta enviada. El cliente ha recibido el aviso."
+  },
+  "desk.replyTitle": {
+    "et": "Vasta kliendile",
+    "en": "Reply to the client",
+    "ru": "Ответить клиенту",
+    "es": "Responder al cliente"
+  },
+  "desk.msgHint": {
+    "et": "Klient näeb vastust äpis ja saab e-kirja. Klient saab sulle samas kohas tagasi kirjutada.",
+    "en": "The client sees the reply in the app and gets an e-mail. The client can write back in the same place.",
+    "ru": "Клиент увидит ответ в приложении и получит письмо. Ответить вам он сможет там же.",
+    "es": "El cliente ve la respuesta en la app y recibe un correo. Puede contestarte en el mismo sitio."
+  },
+  "desk.replyPh": {
+    "et": "Kirjuta vastus",
+    "en": "Write the reply",
+    "ru": "Напишите ответ",
+    "es": "Escribe la respuesta"
+  },
+  "desk.replySend": {
+    "et": "Saada vastus",
+    "en": "Send the reply",
+    "ru": "Отправить ответ",
+    "es": "Enviar respuesta"
+  },
+  "desk.replySent": {
+    "et": "Vastus on saadetud. Klient sai teate.",
+    "en": "The reply is sent. The client was notified.",
+    "ru": "Ответ отправлен. Клиент получил уведомление.",
+    "es": "Respuesta enviada. El cliente ha recibido el aviso."
+  },
+  "desk.writeHint": {
+    "et": "Klient näeb sõnumit äpis ja saab e-kirja. Sõnum jääb soovi juurde kirja, seis ei muutu.",
+    "en": "The client sees the message in the app and gets an e-mail. The message stays with the wish, the status does not change.",
+    "ru": "Клиент увидит сообщение в приложении и получит письмо. Сообщение останется при заявке.",
+    "es": "El cliente ve el mensaje en la app y recibe un correo. El mensaje queda en la solicitud y su estado no cambia."
+  },
+  "desk.writePh": {
+    "et": "Kirjuta sõnum",
+    "en": "Write the message",
+    "ru": "Напишите сообщение",
+    "es": "Escribe el mensaje"
+  },
+  "desk.send": {
+    "et": "Saada",
+    "en": "Send",
+    "ru": "Отправить",
+    "es": "Enviar"
+  },
+  "desk.messageSent": {
+    "et": "Sõnum on saadetud.",
+    "en": "The message is sent.",
+    "ru": "Сообщение отправлено.",
+    "es": "Mensaje enviado."
+  },
+  "desk.declineIssueHint": {
+    "et": "Kirjuta kliendile, miks see rike ei kuulu garantiisse. Klient näeb vastust äpis.",
+    "en": "Tell the client why this fault is not under warranty. The client sees the reply in the app.",
+    "ru": "Объясните клиенту, почему этот случай не входит в гарантию. Клиент увидит ответ в приложении.",
+    "es": "Explica al cliente por qué esta avería no entra en la garantía. Verá la respuesta en la app."
+  },
+  "desk.declineHint": {
+    "et": "Kirjuta kliendile põhjus. Klient näeb põhjust äpis ja saab pakkuda uue aja.",
+    "en": "Write the reason for the client. The client sees the reason in the app and can suggest a new time.",
+    "ru": "Укажите причину для клиента. Клиент увидит её в приложении и сможет предложить другое время.",
+    "es": "Escribe el motivo para el cliente. Lo verá en la app y podrá proponer otra hora."
+  },
+  "desk.declinePhIssue": {
+    "et": "Kraanide lupjumine tuleb kasutamisest ja ei kuulu garantiisse.",
+    "en": "Limescale on taps comes from use and is not under warranty.",
+    "ru": "Известковый налёт возникает при использовании и не входит в гарантию.",
+    "es": "La cal en los grifos viene del uso y no entra en la garantía."
+  },
+  "desk.declinePhTime": {
+    "et": "Sel nädalal olen täis. Järgmisel nädalal sobib iga hommik.",
+    "en": "I am full this week. Any morning next week works.",
+    "ru": "На этой неделе всё занято. На следующей неделе подойдёт любое утро.",
+    "es": "Esta semana no me quedan horas libres. La semana que viene puedo cualquier mañana."
+  },
+  "desk.sendToClient": {
+    "et": "Saada kliendile",
+    "en": "Send to the client",
+    "ru": "Отправить клиенту",
+    "es": "Enviar al cliente"
+  },
+  "desk.sentToClient": {
+    "et": "Kliendile saadetud. Klient sai teate.",
+    "en": "Sent to the client. The client was notified.",
+    "ru": "Отправлено клиенту. Клиент получил уведомление.",
+    "es": "Enviado. El cliente ha recibido el aviso."
+  },
+  "desk.sending": {
+    "et": "Saadan…",
+    "en": "Sending…",
+    "ru": "Отправка…",
+    "es": "Enviando…"
+  },
+  "desk.cancel": {
+    "et": "Loobu",
+    "en": "Cancel",
+    "ru": "Отмена",
+    "es": "Cancelar"
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",
@@ -514,5 +988,41 @@
     "en": "The new time is tomorrow at the same hour.",
     "ru": "Новое время — завтра в тот же час.",
     "es": "La visita pasa a mañana a la misma hora."
+  },
+  "app.wishWas": {
+    "et": "Eelmine aeg: {when}",
+    "en": "Previous time: {when}",
+    "ru": "Прежнее время: {when}",
+    "es": "Hora anterior: {when}"
+  },
+  "app.confirmedQuiet": {
+    "et": "Aeg on kinnitatud.",
+    "en": "The time is confirmed.",
+    "ru": "Время подтверждено.",
+    "es": "Hora confirmada."
+  },
+  "app.proposedQuiet": {
+    "et": "Pakkumine on saadetud.",
+    "en": "The suggestion is sent.",
+    "ru": "Предложение отправлено.",
+    "es": "Propuesta enviada."
+  },
+  "app.replyQuiet": {
+    "et": "Vastus on saadetud.",
+    "en": "The reply is sent.",
+    "ru": "Ответ отправлен.",
+    "es": "Respuesta enviada."
+  },
+  "app.declinedQuiet": {
+    "et": "Kliendile saadetud.",
+    "en": "Sent to the client.",
+    "ru": "Отправлено клиенту.",
+    "es": "Enviado al cliente."
+  },
+  "app.wishesDot": {
+    "et": "Uusi soove: {n}",
+    "en": "New wishes: {n}",
+    "ru": "Новых заявок: {n}",
+    "es": "Solicitudes nuevas: {n}"
   }
 }

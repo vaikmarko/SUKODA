@@ -10,6 +10,11 @@ abstract final class C {
   static const line = Color(0xFFE6E0D8);
   static const lineStrong = Color(0xFFD1C9BF);
   static const err = Color(0xFF9E382B);
+  // .p-badge-ok and .p-badge-warn: a wish's status chip
+  static const ok = Color(0xFF285943);
+  static const okBg = Color(0xFFECF4F0);
+  static const warn = Color(0xFF8A5A19);
+  static const warnBg = Color(0xFFFAF3E6);
   // Cards and fields are plain white in the web too (no token there)
   static const white = Color(0xFFFFFFFF);
 }

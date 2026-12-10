@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
@@ -287,9 +288,290 @@ class DeskState extends ChangeNotifier {
     }
   }
 
+  // ---- Soovid (slice 3b) ----
+
+  Map<String, dynamic>? wish(String id) {
+    final list = me['requests'];
+    if (list is! List) return null;
+    for (final r in list) {
+      if (r is Map<String, dynamic> && '${r['id']}' == id) return r;
+    }
+    return null;
+  }
+
+  /// Her own messages in the wish's thread, or those with this text as the server keeps it. A lost answer landed when
+  /// the count grew: the family may write after it, and the same short „Aitäh“ may be in the thread from before.
+  int _mine(String id, [String? text]) {
+    final list = wish(id)?['messages'];
+    if (list is! List) return 0;
+    final kept = text == null ? null : serverText(text);
+    return list.where((m) => m is Map && m['by'] == 'provider' && (kept == null || m['text'] == kept)).length;
+  }
+
+  /// Wish actions whose answer was lost and could not be checked, by action and wish: what was sent, the check that tells
+  /// whether it landed, and the sheet that holds its text. A good load keeps it: the sheet still holds the text, and
+  /// the next tap must not mail the family twice. An edit of that sheet ends it (keepText); another action leaves it.
+  final Map<String, ({String sent, bool Function() landed, String? sheet})> _unsureWish = {};
+
+  /// Where a sheet keeps what was typed: by action and wish, so „Vasta“ never fills „Ütle ära“
+  static String sheetKey(String action, Object? id) => '$action:$id';
+
+  /// What she types in a wish sheet. An edit ends a lost answer's check: what she sends next is a new message, even
+  /// in the same words. Sent again untouched, it is checked first.
+  void keepText(String key, String text) {
+    sheetTexts[key] = text;
+    _unsureWish.removeWhere((_, e) => e.sheet == key);
+  }
+
+  /// One wish action (haldus.html:3610–3720).
+  /// - The server guards „Paku“, „Kirjuta“ and a visit wish's „Vasta“ against no repeat: each adds a message and mails
+  ///   the family. A repeated „Kinnita“, „Ütle ära“ or a question's „Vasta“ gets 400 answered.
+  /// - So after a lost answer (no network, or a 5xx after the write) the data is loaded again and `landed`, made before
+  ///   the request, decides. When that load fails too, the next same action on the wish loads and decides first.
+  /// - A refusal loads too (the web does not): a wish answered meanwhile on the web leaves the screen.
+  /// - After a lost answer the toast claims no notice (`quiet`), as 3a's „Ei saanud sisse“.
+  Future<WishResult> _wishAction(
+    Map<String, dynamic> r, {
+    required String path,
+    required Map<String, dynamic> body,
+    required bool Function() Function() landedCheck,
+    required String toast,
+    required String quiet,
+    required String fallbackKey,
+    bool Function(Map<String, dynamic> w)? open,
+    String? sheet,
+  }) async {
+    final id = '${r['id']}';
+    final guard = '$path $id';
+    if (!_begin(id)) return const WishResult(error: '');
+    var reloadAfter = false;
+    bool stillOpen() {
+      final w = wish(id);
+      if (w == null) return false;
+      return open != null ? open(w) : w['status'] == 'requested';
+    }
+
+    try {
+      String err(ApiResult a) => a.status == 401 ? '' : _errOf(a, fallbackKey);
+      final sent = jsonEncode(body);
+      final unsure = _unsureWish.remove(guard);
+      if (unsure != null) {
+        final l = await load(keepError: true);
+        if (!l.ok) {
+          if (l.status != 401) _unsureWish[guard] = unsure;
+          return WishResult(error: err(l));
+        }
+        // The same thing sent again after a lost answer: when the first one landed, it is done. Anything else is new
+        if (unsure.sent == sent && unsure.landed()) {
+          _say(t(quiet));
+          return const WishResult(ok: true);
+        }
+      }
+      final landed = landedCheck();
+      final res = await api.post(path, body);
+      if (res.offline || res.status >= 500) {
+        final l = await load(keepError: true);
+        if (!l.ok && l.status != 401) _unsureWish[guard] = (sent: sent, landed: landed, sheet: sheet);
+        if (l.ok && landed()) {
+          _say(t(quiet));
+          return const WishResult(ok: true);
+        }
+        // Out of the 100 newest that GET me gives: nothing more is sent from a screen that cannot see it
+        if (l.ok && wish(id) == null) return const WishResult(gone: true);
+        return WishResult(error: res.offline ? t('desk.netFail') : err(res));
+      }
+      if (res.status == 409 && res.data['code'] == 'CONFLICT') {
+        return WishResult(conflicts: [for (final c in (res.data['conflicts'] as List?) ?? const []) if (c is Map<String, dynamic>) c]);
+      }
+      if (!res.ok) {
+        final e = err(res);
+        if (res.status == 401) return const WishResult();
+        if ((await load(keepError: true)).ok && !stillOpen()) {
+          _say(e);
+          return WishResult(gone: true, error: e);
+        }
+        return WishResult(error: e);
+      }
+      _say(t(toast));
+      reloadAfter = true;
+      return const WishResult(ok: true);
+    } finally {
+      _end();
+      // The screen closes on the action's own answer; the reload is not awaited, as the web's sheets
+      if (reloadAfter) unawaited(load());
+    }
+  }
+
+  /// „Kinnita“ (haldus.html:3610 confirmRequest). `price` is what is sent: the screen works it out with requestPriceSent
+  /// from the home's terms as it opened, so terms that end while it is open never send the words „hinnas sees“.
+  /// It landed when confirmedAt changed: a time change ends as completed, not confirmed (functions/haldus.js:2703).
+  Future<WishResult> confirmRequest(
+    Map<String, dynamic> r, {
+    required String date,
+    required String time,
+    required int durationMin,
+    required String price,
+    required String message,
+    required bool force,
+  }) {
+    final id = '${r['id']}';
+    return _wishAction(
+      r,
+      path: '/api/haldus/requests/confirm',
+      body: {
+        'requestId': id,
+        'date': date,
+        'time': time,
+        'durationMin': durationMin,
+        'price': price,
+        'message': message,
+        'force': force,
+      },
+      landedCheck: () {
+        final before = wish(id)?['confirmedAt'];
+        return () {
+          final now = wish(id)?['confirmedAt'];
+          return now != null && now != before;
+        };
+      },
+      toast: 'desk.confirmedToast',
+      quiet: 'app.confirmedQuiet',
+      fallbackKey: 'desk.actionFailed',
+    );
+  }
+
+  /// „Paku teist aega“ (haldus.html:3644 sendProposal). `price` is the screen's requestPriceSent of the shown price.
+  Future<WishResult> proposeRequest(
+    Map<String, dynamic> r, {
+    required String date,
+    required String time,
+    required String price,
+    required String message,
+    required bool force,
+  }) {
+    final id = '${r['id']}';
+    bool offered() {
+      final p = wish(id)?['proposal'];
+      return p is Map && p['date'] == date && p['time'] == time;
+    }
+
+    return _wishAction(
+      r,
+      path: '/api/haldus/requests/propose',
+      body: {
+        'requestId': id,
+        'date': date,
+        'time': time,
+        'price': price,
+        'message': message,
+        'force': force,
+      },
+      landedCheck: () {
+        // The same day and time offered again shows only in the thread's new note
+        final had = offered();
+        final mine = _mine(id);
+        return () => offered() && (!had || _mine(id) > mine);
+      },
+      toast: 'desk.proposedToast',
+      quiet: 'app.proposedQuiet',
+      fallbackKey: 'desk.actionFailed',
+    );
+  }
+
+  /// The sheets' three: „Vasta“ (haldus.html:3657), „Kirjuta kliendile“ (3672) and „Ütle ära“ (3686). Null: done, the
+  /// sheet closes. A text: the sheet's error line ('' shows none), and what was typed stays in the field.
+  Future<String?> replyRequest(Map<String, dynamic> r, String text) =>
+      _sheetAction(r, 'reply', {'message': text}, text, 'desk.replySent', 'app.replyQuiet');
+
+  /// A cancelled wish or one gone from the list takes no more messages (functions/haldus.js requests/message)
+  Future<String?> messageRequest(Map<String, dynamic> r, String text) => _sheetAction(
+        r,
+        'message',
+        {'text': text},
+        text,
+        'desk.messageSent',
+        'desk.messageSent',
+        open: (w) => w['status'] != 'cancelled',
+      );
+
+  /// A reason landed when one more of her messages has its words; an empty reason when declinedAt changed. The status
+  /// says nothing: a message from the family puts a declined wish back to requested (haldus.js:6742), and a decline on
+  /// the web meanwhile would move declinedAt from the data the app had.
+  Future<String?> declineRequest(Map<String, dynamic> r, String text) {
+    final id = '${r['id']}';
+    return _wishAction(
+      r,
+      path: '/api/haldus/requests/decline',
+      body: {'requestId': id, 'message': text},
+      landedCheck: () {
+        if (text.trim().isNotEmpty) {
+          final had = _mine(id, text);
+          return () => _mine(id, text) > had;
+        }
+        final before = wish(id)?['declinedAt'];
+        return () {
+          final now = wish(id)?['declinedAt'];
+          return now != null && now != before;
+        };
+      },
+      toast: 'desk.sentToClient',
+      quiet: 'app.declinedQuiet',
+      fallbackKey: 'desk.sendFailed',
+      sheet: sheetKey('decline', id),
+    ).then(_sheetAnswer);
+  }
+
+  Future<String?> _sheetAction(
+    Map<String, dynamic> r,
+    String action,
+    Map<String, dynamic> fields,
+    String text,
+    String toast,
+    String quiet, {
+    bool Function(Map<String, dynamic> w)? open,
+  }) {
+    final id = '${r['id']}';
+    return _wishAction(
+      r,
+      path: '/api/haldus/requests/$action',
+      body: {'requestId': id, ...fields},
+      landedCheck: () {
+        final had = _mine(id, text);
+        return () => _mine(id, text) > had;
+      },
+      toast: toast,
+      quiet: quiet,
+      fallbackKey: 'desk.sendFailed',
+      open: open,
+      sheet: sheetKey(action, id),
+    ).then(_sheetAnswer);
+  }
+
+  /// A wish gone meanwhile closes the sheet: its sentence is the toast
+  static String? _sheetAnswer(WishResult w) => w.ok || w.gone ? null : w.error;
+
   @override
   void dispose() {
     pause();
     super.dispose();
   }
+}
+
+/// A message as functions/haldus.js keeps it: trimmed, its first 1500 UTF-16 units, trimmed again (appendRequestMessage)
+String serverText(String text) {
+  final t = text.trim();
+  return (t.length > 1500 ? t.substring(0, 1500) : t).trim();
+}
+
+/// A wish action's answer:
+/// - ok: done;
+/// - conflicts: the visits the time overlaps (409 CONFLICT), sent again with „siiski“;
+/// - gone: the wish was answered or cancelled meanwhile, the screen goes back to Soovid;
+/// - error: the error line ('' when there is nothing to say: another action runs, or the session ended).
+class WishResult {
+  const WishResult({this.ok = false, this.conflicts = const [], this.error = '', this.gone = false});
+  final bool ok;
+  final List<Map<String, dynamic>> conflicts;
+  final String error;
+  final bool gone;
 }

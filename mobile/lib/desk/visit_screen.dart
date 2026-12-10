@@ -96,7 +96,7 @@ class _VisitScreenState extends State<VisitScreen> {
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
+          padding: const EdgeInsets.fromLTRB(17, 16, 17, 32),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             PBack(label: t('desk.tabToday')),
             const SizedBox(height: 8),
