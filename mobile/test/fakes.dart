@@ -261,3 +261,61 @@ Map<String, dynamic> deskCalendar() {
   ]);
   return me;
 }
+
+/// Kodud with the longest data a desk has: the full day's homes with an own client's schedule, rhythm, away days,
+/// contacts, notes and a month's invoice, a home she does not manage, a home with only a door code, an ended home
+Map<String, dynamic> deskHomes() {
+  final me = deskCalendar();
+  me['provider'] = {
+    ...(me['provider'] as Map<String, dynamic>),
+    'country': 'EE',
+    'inviteUrl': 'https://sukoda.app/k/KRISTIINA-TAMMEKIVI-LEPASAAR-7Q2',
+    'inviteCode': 'KRISTIINA-7Q2',
+  };
+  // deskMe's homes are literal maps of Object: copied, so they take any value
+  final customers = me['customers'] = <Map<String, dynamic>>[for (final c in me['customers'] as List) Map<String, dynamic>.of(c as Map<String, dynamic>)];
+  final o1 = customers[0];
+  o1.addAll({
+    'email': 'kristiina.tammekivi-lepasaar@example.test',
+    'source': 'manual',
+    'canEditHome': true,
+    'role': 'cleaning',
+    'schedule': {'frequency': 'biweekly', 'anchorDate': '2026-12-08', 'time': '10:00', 'durationMin': 180, 'price': '65 €', 'active': true},
+    'maintenance': [
+      {'id': 'm1', 'catalogId': null, 'name': 'Akende pesu mõlemalt poolt koos raamidega', 'intervalMonths': 6},
+      {'id': 'm2', 'catalogId': null, 'name': 'Vaipade süvapuhastus', 'intervalMonths': 12},
+    ],
+    'awayPeriods': [
+      {'id': 'a1', 'from': '2026-12-13', 'to': '2026-12-20', 'note': ''},
+    ],
+    'contacts': [
+      {'name': 'Jaan-Eerik Tammekivi-Lepasaar', 'email': 'jaan@example.test', 'notify': true},
+    ],
+    'providerNotes': 'Võti on naabri juures, kolmas korrus vasakul. Koer on rahulik.',
+  });
+  final o2 = customers[1];
+  // Another trade's home: a cleaning role always manages its home (haldus.js canManageHome)
+  o2.addAll({'email': 'jaan@example.test', 'source': 'stripe', 'canEditHome': false, 'role': 'handyman', 'homeProfile': {'pets': 'Koer'}});
+  customers.add({
+    'id': 'o3', 'name': 'Mari Mets', 'email': '', 'status': 'cancelled', 'source': 'manual', 'canEditHome': true, 'role': 'cleaning',
+    'ownHome': true, 'size': 'small', 'address': 'Kadaka tee 3, Tallinn', 'homeProfile': {'access': '1234'},
+  });
+  me['invoice'] = {
+    'months': [
+      {
+        'month': '2026-11',
+        'homes': [
+          {
+            'orderId': 'o1',
+            'cents': 13000,
+            'lines': [
+              {'id': 'i1', 'at': '2026-11-10T08:00:00.000Z', 'name': '', 'cents': 6500, 'price': '65 €', 'included': false},
+              {'id': 'i2', 'at': '2026-11-24T08:00:00.000Z', 'name': 'Akende pesu', 'cents': 6500, 'price': '65 €', 'included': false},
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  return me;
+}

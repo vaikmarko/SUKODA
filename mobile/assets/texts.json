@@ -1187,6 +1187,384 @@
     "ru": "Добавить выполненный визит",
     "es": "Añadir visita hecha"
   },
+  "desk.searchHomes": {
+    "et": "Otsi nime või aadressi järgi",
+    "en": "Search by name or address",
+    "ru": "Поиск по имени или адресу",
+    "es": "Buscar por nombre o dirección"
+  },
+  "desk.homesNoMatch": {
+    "et": "Sellise nime või aadressiga kodu ei ole",
+    "en": "No home matches that name or address",
+    "ru": "Дома с таким именем или адресом не найдено",
+    "es": "No hay ninguna casa con ese nombre o dirección"
+  },
+  "desk.homesEmpty": {
+    "et": "Sul pole veel ühtki kodu",
+    "en": "You have no homes yet",
+    "ru": "У вас пока нет ни одного дома",
+    "es": "Todavía no tienes ninguna casa"
+  },
+  "desk.inviteRow": {
+    "et": "Jaga kutselinki või QR-koodi",
+    "en": "Share the invite link or QR code",
+    "ru": "Поделиться ссылкой или QR-кодом",
+    "es": "Compartir el enlace o el código QR"
+  },
+  "desk.routeWarranty": {
+    "et": "Garantii teated lähevad",
+    "en": "Warranty notices go to",
+    "ru": "Гарантийные обращения идут",
+    "es": "Los avisos de garantía van a"
+  },
+  "desk.roleHandyman": {
+    "et": "Remondimees",
+    "en": "Handyman",
+    "ru": "Мастер",
+    "es": "Reparaciones"
+  },
+  "desk.roleChildcare": {
+    "et": "Lapsehoid",
+    "en": "Childcare",
+    "ru": "Няня",
+    "es": "Cuidado de niños"
+  },
+  "desk.rolePets": {
+    "et": "Lemmikloomad",
+    "en": "Pet care",
+    "ru": "Питомцы",
+    "es": "Mascotas"
+  },
+  "desk.roleBuilding": {
+    "et": "Haldur",
+    "en": "Manager",
+    "ru": "Управляющий",
+    "es": "Administración"
+  },
+  "desk.roleGarden": {
+    "et": "Aed",
+    "en": "Garden",
+    "ru": "Сад",
+    "es": "Jardín"
+  },
+  "desk.roleCleaning": {
+    "et": "Koristus",
+    "en": "Cleaning",
+    "ru": "Уборка",
+    "es": "Limpieza"
+  },
+  "desk.schedWeek": {
+    "et": "Iga nädal",
+    "en": "Every week",
+    "ru": "Каждую неделю",
+    "es": "Cada semana"
+  },
+  "desk.schedTwo": {
+    "et": "Iga 2 nädala tagant",
+    "en": "Every 2 weeks",
+    "ru": "Раз в 2 недели",
+    "es": "Cada 2 semanas"
+  },
+  "desk.schedMonth": {
+    "et": "Kord kuus",
+    "en": "Once a month",
+    "ru": "Раз в месяц",
+    "es": "Una vez al mes"
+  },
+  "desk.needsTime": {
+    "et": "Graafik puudub. Ava kodu ja pane päev paika.",
+    "en": "No schedule yet. Open the home and set a day.",
+    "ru": "Графика нет. Откройте дом и укажите день.",
+    "es": "Sin horario fijo. Abre la casa y elige un día."
+  },
+  "desk.archived": {
+    "et": "Koostöö lõppenud",
+    "en": "Ended",
+    "ru": "Завершено",
+    "es": "Colaboración terminada"
+  },
+  "desk.awayRange": {
+    "et": "Eemal {range}",
+    "en": "Away {range}",
+    "ru": "В отъезде {range}",
+    "es": "Ausencia: {range}"
+  },
+  "desk.ownClient": {
+    "et": "Sinu klient",
+    "en": "Your client",
+    "ru": "Ваш клиент",
+    "es": "Tu cliente"
+  },
+  "desk.sukodaClient": {
+    "et": "SUKODA klient",
+    "en": "SUKODA client",
+    "ru": "Клиент SUKODA",
+    "es": "Cliente de SUKODA"
+  },
+  "desk.emailLabel": {
+    "et": "E-post",
+    "en": "E-mail",
+    "ru": "Эл. почта",
+    "es": "Correo electrónico"
+  },
+  "desk.phoneLabel": {
+    "et": "Telefon",
+    "en": "Phone",
+    "ru": "Телефон",
+    "es": "Teléfono"
+  },
+  "desk.noPhone": {
+    "et": "Telefoni pole kirjas",
+    "en": "No phone on file",
+    "ru": "Телефон не указан",
+    "es": "Sin teléfono"
+  },
+  "desk.sizeLabel": {
+    "et": "Kodu suurus",
+    "en": "Home size",
+    "ru": "Размер дома",
+    "es": "Tamaño de la casa"
+  },
+  "desk.sizeSmall": {
+    "et": "1–2 tuba",
+    "en": "1–2 rooms",
+    "ru": "1–2 комн.",
+    "es": "Estudio o 1 dormitorio"
+  },
+  "desk.sizeMed": {
+    "et": "3 tuba",
+    "en": "3 rooms",
+    "ru": "3 комн.",
+    "es": "2 dormitorios"
+  },
+  "desk.sizeLarge": {
+    "et": "4+ tuba",
+    "en": "4+ rooms",
+    "ru": "4+ комн.",
+    "es": "3+ dormitorios"
+  },
+  "desk.statusLabel": {
+    "et": "Seis",
+    "en": "Status",
+    "ru": "Статус",
+    "es": "Estado"
+  },
+  "desk.clientEnded": {
+    "et": "Koostöö lõppenud",
+    "en": "Ended",
+    "ru": "Сотрудничество завершено",
+    "es": "Colaboración terminada"
+  },
+  "desk.clientPaused": {
+    "et": "Pausil",
+    "en": "Paused",
+    "ru": "На паузе",
+    "es": "En pausa"
+  },
+  "desk.clientActive": {
+    "et": "Aktiivne",
+    "en": "Active",
+    "ru": "Активен",
+    "es": "Activo"
+  },
+  "desk.homeProfile": {
+    "et": "Kodu kohta (kliendi kirjutatud)",
+    "en": "About the home (written by the client)",
+    "ru": "О доме (заполнено клиентом)",
+    "es": "Sobre la casa (lo escribe el cliente)"
+  },
+  "desk.pets": {
+    "et": "Lemmikloomad",
+    "en": "Pets",
+    "ru": "Животные",
+    "es": "Mascotas"
+  },
+  "desk.allergies": {
+    "et": "Allergiad",
+    "en": "Allergies",
+    "ru": "Аллергии",
+    "es": "Alergias"
+  },
+  "desk.flowerPreference": {
+    "et": "Lilled",
+    "en": "Flowers",
+    "ru": "Цветы",
+    "es": "Flores"
+  },
+  "desk.linens": {
+    "et": "Voodipesu",
+    "en": "Linens",
+    "ru": "Постельное бельё",
+    "es": "Ropa de cama"
+  },
+  "desk.towels": {
+    "et": "Rätikud",
+    "en": "Towels",
+    "ru": "Полотенца",
+    "es": "Toallas"
+  },
+  "desk.specialRequests": {
+    "et": "Erisoovid",
+    "en": "Special requests",
+    "ru": "Особые пожелания",
+    "es": "Peticiones especiales"
+  },
+  "desk.scheduleTitle": {
+    "et": "Korduv graafik",
+    "en": "Repeating schedule",
+    "ru": "Регулярный график",
+    "es": "Horario fijo"
+  },
+  "desk.noSchedule": {
+    "et": "Graafikut pole. Lisa visiidid ükshaaval.",
+    "en": "No schedule. Add visits one by one.",
+    "ru": "Графика нет. Добавляйте визиты по одному.",
+    "es": "Sin horario fijo. Añade las visitas una a una."
+  },
+  "desk.atTime": {
+    "et": "kell",
+    "en": "at",
+    "ru": "в",
+    "es": "a las"
+  },
+  "desk.rhythmTitle": {
+    "et": "Kodu rütm",
+    "en": "Home rhythm",
+    "ru": "Ритм дома",
+    "es": "Mantenimiento de la casa"
+  },
+  "desk.clientAwayTitle": {
+    "et": "Eemalolek",
+    "en": "Away",
+    "ru": "Отъезд",
+    "es": "Ausencia"
+  },
+  "desk.noAway": {
+    "et": "Klient ei ole eemal.",
+    "en": "The client is not away.",
+    "ru": "Клиент дома.",
+    "es": "El cliente no está fuera."
+  },
+  "desk.contactsTitle": {
+    "et": "Kes saab teated",
+    "en": "Who gets the notices",
+    "ru": "Кто получает уведомления",
+    "es": "Quién recibe los avisos"
+  },
+  "desk.notesTitle": {
+    "et": "Märkmed endale",
+    "en": "Notes for yourself",
+    "ru": "Заметки для себя",
+    "es": "Notas para ti"
+  },
+  "desk.invoiceForClient": {
+    "et": "Arvele",
+    "en": "To invoice",
+    "ru": "К счёту",
+    "es": "Por facturar"
+  },
+  "desk.invoiceOwn": {
+    "et": "Need summad on sinu ja kliendi vahel. Saada arve ise.",
+    "en": "These sums stay between you and the client. Send the invoice yourself.",
+    "ru": "Эти суммы остаются между вами и клиентом. Счёт вы отправляете сами.",
+    "es": "Estos importes quedan entre tú y el cliente. La factura la envías tú."
+  },
+  "desk.agreedPrice": {
+    "et": "hind kokkuleppel",
+    "en": "price as agreed",
+    "ru": "цена по договорённости",
+    "es": "precio a convenir"
+  },
+  "desk.upcomingTitle": {
+    "et": "Järgmised visiidid",
+    "en": "Upcoming visits",
+    "ru": "Ближайшие визиты",
+    "es": "Próximas visitas"
+  },
+  "desk.noUpcoming": {
+    "et": "Järgmisi visiite pole.",
+    "en": "No upcoming visits.",
+    "ru": "Ближайших визитов нет.",
+    "es": "No hay próximas visitas."
+  },
+  "desk.sendAppLink": {
+    "et": "Saada kliendile link uuesti",
+    "en": "Send the client the link again",
+    "ru": "Отправить ссылку клиенту ещё раз",
+    "es": "Reenviar el enlace al cliente"
+  },
+  "desk.linkResent": {
+    "et": "Link läks aadressile {email}.",
+    "en": "The link went to {email}.",
+    "ru": "Ссылка отправлена на {email}.",
+    "es": "El enlace se ha enviado a {email}."
+  },
+  "desk.copyWord": {
+    "et": "Kopeeri",
+    "en": "Copy",
+    "ru": "Копировать",
+    "es": "Copiar"
+  },
+  "desk.copied": {
+    "et": "Link on kopeeritud. Saada link kliendile sõnumiga.",
+    "en": "The link is copied. Send the link to the client in a message.",
+    "ru": "Ссылка скопирована. Отправьте её клиенту в сообщении.",
+    "es": "Enlace copiado. Envíaselo al cliente en un mensaje."
+  },
+  "desk.copyFailed": {
+    "et": "Kopeerimine ei õnnestunud. Hoia sõrme lingi peal ja vali Kopeeri.",
+    "en": "Could not copy. Press and hold the link and choose Copy.",
+    "ru": "Не удалось скопировать. Удерживайте ссылку и выберите «Копировать».",
+    "es": "No se ha podido copiar. Mantén pulsado el enlace y elige «Copiar»."
+  },
+  "desk.endClient": {
+    "et": "Lõpeta koostöö",
+    "en": "End the partnership",
+    "ru": "Завершить сотрудничество",
+    "es": "Terminar la colaboración"
+  },
+  "desk.endClientAsk": {
+    "et": "Lõpeta koostöö kliendiga {name}? Kõik järgmised visiidid tühistatakse. Klient automaatset kirja ei saa.",
+    "en": "End the partnership with {name}? All upcoming visits are cancelled. The client gets no automatic e-mail.",
+    "ru": "Завершить сотрудничество с {name}? Все будущие визиты отменятся. Автоматическое письмо клиенту не отправляется.",
+    "es": "¿Terminar la colaboración con {name}? Se cancelan todas las próximas visitas. El cliente no recibe ningún correo automático."
+  },
+  "desk.clientEndedToast": {
+    "et": "Koostöö on lõpetatud.",
+    "en": "The partnership is ended.",
+    "ru": "Сотрудничество завершено.",
+    "es": "Colaboración terminada."
+  },
+  "desk.inviteTitle": {
+    "et": "Kutselink",
+    "en": "Invite link",
+    "ru": "Ссылка-приглашение",
+    "es": "Enlace de invitación"
+  },
+  "desk.inviteLead": {
+    "et": "Klient avab lingi, kirjutab oma andmed ja ilmub sinu kodude alla.",
+    "en": "The client opens the link, fills in their details and appears under your homes.",
+    "ru": "Клиент открывает ссылку, вводит свои данные и появляется в списке ваших домов.",
+    "es": "El cliente abre el enlace, escribe sus datos y aparece en tus casas."
+  },
+  "desk.scanQrHint": {
+    "et": "Näita seda kliendile telefoni ekraanilt.",
+    "en": "Show this to the client on your phone screen.",
+    "ru": "Покажите это клиенту с экрана телефона.",
+    "es": "Muéstraselo al cliente en la pantalla de tu teléfono."
+  },
+  "desk.shareLink": {
+    "et": "Jaga linki",
+    "en": "Share the link",
+    "ru": "Поделиться ссылкой",
+    "es": "Compartir enlace"
+  },
+  "desk.shareInviteBtn": {
+    "et": "Jaga kutselinki",
+    "en": "Share invite link",
+    "ru": "Поделиться ссылкой",
+    "es": "Compartir enlace de invitación"
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",

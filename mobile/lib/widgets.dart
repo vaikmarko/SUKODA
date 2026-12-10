@@ -145,7 +145,8 @@ class PBack extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon24(Icons24.chevLeft, size: 18, color: C.muted),
                 const SizedBox(width: 6),
-                Text(label, style: sans(15)),
+                // A home's name on the visit form's back link can be long: one line, cut at its end
+                Flexible(child: Text(label, style: sans(15), maxLines: 1, overflow: TextOverflow.ellipsis)),
               ]),
             ),
           ),

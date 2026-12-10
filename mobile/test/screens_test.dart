@@ -2,16 +2,20 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:sukoda/app_state.dart';
 import 'package:sukoda/desk/calendar.dart';
 import 'package:sukoda/desk/calendar_screen.dart';
 import 'package:sukoda/desk/confirm_screen.dart';
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/done_screen.dart';
+import 'package:sukoda/desk/homes_screen.dart';
 import 'package:sukoda/desk/propose_screen.dart';
 import 'package:sukoda/desk/requests.dart';
 import 'package:sukoda/desk/today.dart';
@@ -23,6 +27,8 @@ import 'package:sukoda/main.dart';
 import 'package:sukoda/session.dart';
 import 'package:sukoda/shells.dart';
 import 'package:sukoda/widgets.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'fakes.dart';
 
@@ -74,6 +80,9 @@ final screens = <String, Widget Function(AppState s)>{
   'kalender, a full day': (s) => _desk(s, deskCalendar()),
   'lisa visiit, away and overlap': (s) => _desk(s, deskCalendar()),
   'muuda aega': (s) => _desk(s, deskCalendar()),
+  'kodud': (s) => _desk(s, deskHomes()),
+  'kodu kaart': (s) => _desk(s, deskHomes()),
+  'kutselink': (s) => _desk(s, deskHomes()),
   'sign-in code, languages open': (s) {
     s.phase = Phase.signedOut;
     s.step = SignStep.code;
@@ -138,6 +147,9 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
         tester,
         VisitFormScreen(state: s, desk: s.desk!, draft: s.desk!.view.visitFormDraft(booking: s.desk!.booking('c4')), backKey: 'desk.tabCalendar'),
       ),
+  'kodud': (tester, s) => _tapText(tester, s.t('desk.tabHomes')),
+  'kodu kaart': (tester, s) => _push(tester, HomeScreen(state: s, desk: s.desk!, id: 'o1')),
+  'kutselink': (tester, s) => _push(tester, InviteScreen(state: s, desk: s.desk!, backKey: 'desk.tabHomes')),
   'paku, overlap': (tester, s) async {
     await _push(tester, ProposeScreen(state: s, desk: s.desk!, r: s.desk!.wish('w1')!));
     await _tapText(tester, '11:00');
@@ -160,6 +172,8 @@ final answers = <String, http.Response? Function(http.Request req)>{
 };
 
 var _awaySeen = 0;
+
+const _spanish = {'kodud', 'kodu kaart', 'kutselink'};
 
 const _overlap = {
   'code': 'CONFLICT',
@@ -189,6 +203,16 @@ Future<void> _push(WidgetTester tester, Widget screen) async {
   await tester.pumpAndSettle();
 }
 
+/// The link sheet's „Kopeeri“ keeps its word whole, as the web's `p-go-2 shrink-0`: „Копировать“ at 320 px never breaks
+/// in two. The test font's square letters are wider than Inter, so a word that fits here fits on the phone.
+void expectWholeCopy(WidgetTester tester) {
+  final copy = find.descendant(of: find.byType(LinkSheet), matching: find.byType(PGo2));
+  for (final e in find.descendant(of: copy, matching: find.byType(RichText)).evaluate()) {
+    final p = e.renderObject! as RenderParagraph;
+    expect(p.size.height, lessThan((p.text.style?.fontSize ?? 14) * 1.8), reason: '${p.text.toPlainText()} is on one line');
+  }
+}
+
 Future<void> show(WidgetTester tester, Widget app, double width, {double height = 640}) async {
   tester.view.devicePixelRatio = 3;
   tester.view.physicalSize = Size(width * 3, height * 3);
@@ -199,8 +223,10 @@ Future<void> show(WidgetTester tester, Widget app, double width, {double height 
 
 void main() {
   for (final width in [320.0, 390.0]) {
-    for (final lang in ['et', 'en', 'ru']) {
+    for (final lang in ['et', 'en', 'ru', 'es']) {
       for (final entry in screens.entries) {
+        // Spanish is the longest language on Kodud's screens (its labels and rows); the others ran before it shipped
+        if (lang == 'es' && !_spanish.contains(entry.key)) continue;
         testWidgets('no screen overflows at $width px in $lang: ${entry.key}', (tester) async {
           final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[entry.key]?.call(req) ?? json(200, {}));
           await show(tester, entry.value(rig.state), width);
@@ -208,6 +234,7 @@ void main() {
           await tester.pump();
           // An overflow is reported as an exception: the test fails on it
           expect(tester.takeException(), isNull);
+          expectWholeCopy(tester);
           // Counted on the top route: a sheet over Tööd has its own
           final sheet = find.byType(BottomSheet);
           final gos = sheet.evaluate().isEmpty ? find.byType(PGo) : find.descendant(of: sheet, matching: find.byType(PGo));
@@ -830,6 +857,393 @@ void main() {
     });
   });
 
+  group('Kodud', () {
+    /// The desk against a server that keeps deskHomes(): archive ends a home or takes it off her list, resend makes a
+    /// link; `gate` holds their answers, `lostEnd` loses the archive's answer after it landed
+    Future<Rig> onHomes(WidgetTester tester, {Map<String, dynamic>? me, Completer<void>? gate, bool lostEnd = false}) async {
+      final data = me ?? deskHomes();
+      var links = 0;
+      final rig = Rig(
+        session: Session('h' * 40, desk: true),
+        clock: TestClock(deskMorning).call,
+        answer: (req) async {
+          final customers = data['customers'] as List;
+          if (req.url.path == '/api/haldus/customers/archive') {
+            if (gate != null) await gate.future;
+            final c = customers.firstWhere((x) => x['id'] == jsonDecode(req.body)['orderId']) as Map<String, dynamic>;
+            if (c['canEditHome'] == true) {
+              c['status'] = 'cancelled';
+            } else {
+              customers.remove(c);
+            }
+            // Its visits to come are cancelled with it (haldus.js:4928)
+            for (final b in data['bookings'] as List) {
+              if (b['orderId'] == c['id']) b['status'] = 'cancelled';
+            }
+            if (lostEnd) throw const SocketException('lost');
+            return json(200, {'success': true, 'cancelledVisits': 1});
+          }
+          if (req.url.path == '/api/haldus/customers/resend-portal') {
+            if (gate != null) await gate.future;
+            return json(200, {'success': true, 'inviteUrl': 'https://sukoda.app/minu?s=link${++links}'});
+          }
+          if (req.url.path != '/api/haldus/me') return json(200, {'valid': true});
+          return json(200, {...data, 'range': {'from': req.url.queryParameters['from'], 'to': req.url.queryParameters['to']}});
+        },
+      );
+      await show(tester, SukodaApp(state: rig.state), 390, height: 844);
+      await tester.runAsync(rig.state.start);
+      await tester.pumpAndSettle();
+      await _tapText(tester, rig.state.t('desk.tabHomes'));
+      return rig;
+    }
+
+    Future<void> back(WidgetTester tester) async {
+      await tester.ensureVisible(find.byType(PBack).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PBack).last);
+      await tester.pumpAndSettle();
+    }
+
+    Finder eyebrow(String text) => find.byWidgetPredicate((w) => w is Eyebrow && w.text == text);
+
+    Future<void> openCard(WidgetTester tester, String name) async {
+      await _tapText(tester, name);
+      expect(find.byType(HomeScreen), findsOneWidget);
+    }
+
+    testWidgets('the search keeps the homes whose name or address matches and says when none do', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      expect(find.text('Kristiina Tammekivi-Lepasaar'), findsOneWidget);
+      expect(find.text('Mari Mets'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '  KADAKA ');
+      await tester.pump();
+      expect(find.text('Mari Mets'), findsOneWidget);
+      expect(find.text('Kristiina Tammekivi-Lepasaar'), findsNothing);
+      await tester.enterText(find.byType(TextField), 'zzz');
+      await tester.pump();
+      expect(find.text(t('desk.homesNoMatch')), findsOneWidget);
+      // The row's second line: the next visit, then the away days within 14 days
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pump();
+      expect(find.text('Täna 10:00 · Eemal 13. detsember – 20. detsember'), findsOneWidget);
+      expect(find.text('Koostöö lõppenud'), findsOneWidget);
+    });
+
+    testWidgets('a row opens the card with the blocks of that home', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      for (final text in [
+        'kristiina.tammekivi-lepasaar@example.test',
+        '+372 5555 1234',
+        t('desk.sizeMed'),
+        t('desk.clientActive'),
+        'Kass Miisu, palun ära lase teda välja',
+        'Iga 2 nädala tagant, teisipäev kell 10:00 · 180 min · 65 €',
+        'Akende pesu mõlemalt poolt koos raamidega, Vaipade süvapuhastus',
+        '13. detsember 2026 – 20. detsember 2026',
+        'kristiina.tammekivi-lepasaar@example.test, Jaan-Eerik Tammekivi-Lepasaar',
+        'Võti on naabri juures, kolmas korrus vasakul. Koer on rahulik.',
+        'november 2026',
+        '130,00 €',
+        '10. november · Koristus · 65 €',
+        'Täna',
+        t('desk.sendAppLink'),
+        t('desk.endClient'),
+      ]) {
+        expect(find.text(text), findsWidgets, reason: text);
+      }
+      // The visits to come are named by their day, with their links, and not by the home they are in
+      expect(find.text(t('desk.changeTime')), findsWidgets);
+      expect(find.descendant(of: find.byType(DayRow), matching: find.textContaining('Kristiina')), findsNothing);
+      // A fact sits in the middle of its row and a profile row at its top, as the web's p-line is-static and is-top
+      const email = 'kristiina.tammekivi-lepasaar@example.test';
+      expect(tester.getCenter(find.text(t('desk.emailLabel'))).dy, closeTo(tester.getCenter(find.text(email)).dy, 0.5));
+      expect(tester.getTopLeft(find.text(t('desk.pets'))).dy, closeTo(tester.getTopLeft(find.text('Kass Miisu, palun ära lase teda välja')).dy, 0.5));
+      // Lisa visiit and Kopeeri sit at the right edge of their lines, as the web's justify-between
+      expect(tester.getTopRight(find.text(t('desk.addVisit'))).dx, closeTo(390 - 17, 0.5));
+      await _tapText(tester, t('desk.sendAppLink'));
+      expect(tester.getTopRight(find.widgetWithText(PGo2, t('desk.copyWord'))).dx, closeTo(390 - 17 - 1 - 6, 0.5), reason: 'inside the sheet\'s border and padding');
+    });
+
+    testWidgets('the door code is never on the card, and a home with only a door code has no Kodu profiil heading', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      expect(find.textContaining('4512#'), findsNothing);
+      expect(eyebrow(t('desk.homeProfile')), findsOneWidget);
+      await back(tester);
+      await openCard(tester, 'Mari Mets');
+      expect(find.textContaining('1234'), findsNothing);
+      expect(eyebrow(t('desk.homeProfile')), findsNothing);
+    });
+
+    testWidgets('a home she does not manage has no rows to change and no resend; an ended home has no Lisa visiit and no end', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Jaan Kask');
+      expect(find.text(t('desk.scheduleTitle')), findsNothing);
+      expect(find.text(t('desk.contactsTitle')), findsNothing);
+      expect(find.text(t('desk.notesTitle')), findsOneWidget);
+      expect(find.text(t('desk.sendAppLink')), findsNothing);
+      expect(find.text(t('desk.endClient')), findsOneWidget, reason: 'she can leave a home she does not manage');
+      expect(find.text(t('desk.addVisit')), findsOneWidget);
+      await back(tester);
+      await openCard(tester, 'Mari Mets');
+      expect(find.text(t('desk.clientEnded')), findsOneWidget);
+      expect(find.text(t('desk.scheduleTitle')), findsNothing);
+      expect(find.text(t('desk.contactsTitle')), findsOneWidget);
+      expect(find.text(t('desk.addVisit')), findsNothing);
+      expect(find.text(t('desk.endClient')), findsNothing);
+      expect(find.text(t('desk.noUpcoming')), findsOneWidget);
+    });
+
+    testWidgets('the resent link is on the card until it closes, and Kopeeri puts it on the clipboard', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.sendAppLink'));
+      expect(find.text(t('desk.linkResent', {'email': 'kristiina.tammekivi-lepasaar@example.test'})), findsOneWidget);
+      expect(find.text('sukoda.app/minu?s=link1'), findsOneWidget);
+      await _tapText(tester, t('desk.copyWord'));
+      expect(copied, 'https://sukoda.app/minu?s=link1');
+      await back(tester);
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      expect(find.text('sukoda.app/minu?s=link1'), findsNothing);
+    });
+
+    testWidgets('ending asks in a dialog, Loobu keeps the home, the yes closes the card once and the list reloads', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.endClient'));
+      expect(find.text(t('desk.endClientAsk', {'name': 'Kristiina Tammekivi-Lepasaar'})), findsOneWidget);
+      await tester.tap(find.text(t('desk.cancel')));
+      await tester.pumpAndSettle();
+      expect(rig.paths.where((p) => p.endsWith('/archive')), isEmpty);
+      await _tapText(tester, t('desk.endClient'));
+      await tester.tap(find.text(t('desk.endClient')).last);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.paths.where((p) => p.endsWith('/archive')), hasLength(1));
+      expect(find.byType(HomeScreen), findsNothing);
+      expect(find.byType(HomesView), findsOneWidget, reason: 'one pop: back on Kodud, not out of the desk');
+      expect(find.text(t('desk.clientEndedToast')), findsOneWidget);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Koostöö lõppenud'), findsNWidgets(2));
+    });
+
+    testWidgets('a lost answer on ending that landed closes the card and says it', (tester) async {
+      final rig = await onHomes(tester, lostEnd: true);
+      final t = rig.state.t;
+      await openCard(tester, 'Jaan Kask');
+      await _tapText(tester, t('desk.endClient'));
+      await tester.tap(find.text(t('desk.endClient')).last);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsNothing);
+      expect(find.text(t('desk.clientEndedToast')), findsOneWidget);
+      expect(find.text('Jaan Kask'), findsNothing, reason: 'a home she did not manage leaves her list');
+    });
+
+    testWidgets('ending and resending lock the rows, Lisa visiit and back', (tester) async {
+      final gate = Completer<void>();
+      final rig = await onHomes(tester, gate: gate);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.sendAppLink'));
+      expect(find.text(t('desk.sending')), findsOneWidget);
+      PLink link(String label) => tester.widget<PLink>(find.widgetWithText(PLink, label).first);
+      expect(link(t('desk.addVisit')).onPressed, isNull);
+      expect(link(t('desk.changeTime')).onPressed, isNull);
+      expect(link(t('desk.endClient')).onPressed, isNull);
+      gate.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(link(t('desk.endClient')).onPressed, isNotNull);
+    });
+
+    testWidgets('ending locks back until its answer', (tester) async {
+      final hold = Completer<void>();
+      final rig = await onHomes(tester, gate: hold);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.endClient'));
+      await tester.tap(find.text(t('desk.endClient')).last);
+      await tester.pump();
+      expect(tester.widget<PLink>(find.widgetWithText(PLink, t('desk.addVisit'))).onPressed, isNull);
+      expect(tester.widget<PGo2>(find.widgetWithText(PGo2, t('desk.sendAppLink'))).onPressed, isNull);
+      // Back waits for the answer, as the web's detail.saving: the phone's back and the back link
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      await tester.ensureVisible(find.byType(PBack));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+      hold.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsNothing);
+      expect(rig.paths.where((p) => p.endsWith('/archive')), hasLength(1));
+    });
+
+    testWidgets('the card under an open form stays read only when its home is gone, and closes when it is on top', (tester) async {
+      final me = deskHomes();
+      final rig = await onHomes(tester, me: me);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.addVisit'));
+      expect(find.byType(VisitFormScreen), findsOneWidget);
+      // Back on the form says the home's name, as the web's formBack
+      expect(find.widgetWithText(PBack, 'Kristiina Tammekivi-Lepasaar'), findsOneWidget);
+      (me['customers'] as List).removeWhere((c) => c['id'] == 'o1');
+      await tester.runAsync(rig.state.desk!.reload);
+      await tester.pumpAndSettle();
+      expect(find.byType(VisitFormScreen), findsOneWidget, reason: 'the form stays on top');
+      // Under the form the card has none of its buttons
+      final card = find.byType(HomeScreen, skipOffstage: false);
+      for (final label in [t('desk.endClient'), t('desk.addVisit'), t('desk.sendAppLink'), t('desk.changeTime')]) {
+        expect(find.descendant(of: card, matching: find.text(label, skipOffstage: false)), findsNothing, reason: label);
+      }
+      await back(tester);
+      expect(find.byType(HomeScreen), findsNothing);
+      expect(find.byType(HomesView), findsOneWidget);
+    });
+
+    testWidgets('a home gone under the end dialog closes the card once the dialog is gone', (tester) async {
+      final me = deskHomes();
+      final rig = await onHomes(tester, me: me);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.endClient'));
+      expect(find.byType(Dialog), findsOneWidget);
+      (me['customers'] as List).removeWhere((c) => c['id'] == 'o1');
+      await tester.runAsync(rig.state.desk!.reload);
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget, reason: 'the dialog stays until she answers it');
+      await tester.tap(find.text(t('desk.cancel')));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsNothing);
+    });
+
+    testWidgets('Muuda aega on the card goes back to the home\'s name', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      await _tapText(tester, t('desk.changeTime'));
+      expect(find.byType(VisitFormScreen), findsOneWidget);
+      expect(find.text('Kristiina Tammekivi-Lepasaar'), findsWidgets);
+      expect(find.text(t('desk.tabHomes')), findsNothing);
+    });
+
+    testWidgets('the e-mail and the phone open mail and the phone, from anywhere on their row', (tester) async {
+      final was = UrlLauncherPlatform.instance;
+      final opened = _Launcher();
+      UrlLauncherPlatform.instance = opened;
+      addTearDown(() => UrlLauncherPlatform.instance = was);
+      final handle = tester.ensureSemantics();
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
+      for (final text in ['kristiina.tammekivi-lepasaar@example.test', '+372 5555 1234']) {
+        expect(tester.getSemantics(find.text(text)).getSemanticsData().flagsCollection.isLink, isTrue, reason: text);
+      }
+      // The labels are at the row's far side from the values: a tap there opens them too
+      await tester.tap(find.text(t('desk.emailLabel')));
+      await tester.tap(find.text(t('desk.phoneLabel')));
+      await tester.pumpAndSettle();
+      expect(opened.urls, ['mailto:kristiina.tammekivi-lepasaar@example.test', 'tel:+37255551234']);
+      handle.dispose();
+    });
+
+    testWidgets('pulling Kodud down reloads it', (tester) async {
+      final me = deskHomes();
+      final rig = await onHomes(tester, me: me);
+      (me['customers'] as List).add({'id': 'o9', 'name': 'Uus Kodu', 'email': '', 'status': 'paid', 'source': 'manual', 'canEditHome': true, 'role': 'cleaning', 'address': 'Uus tn 1'});
+      final loads = rig.paths.where((p) => p.startsWith('GET /api/haldus/me')).length;
+      await tester.fling(find.text('Kristiina Tammekivi-Lepasaar'), const Offset(0, 400), 1000);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.paths.where((p) => p.startsWith('GET /api/haldus/me')).length, loads + 1);
+      expect(find.text('Uus Kodu'), findsOneWidget);
+    });
+
+    testWidgets('the search stays when the dock goes to another view and back', (tester) async {
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await tester.enterText(find.byType(TextField), 'kadaka');
+      await tester.pump();
+      await _tapText(tester, t('desk.tabToday'));
+      await _tapText(tester, t('desk.tabHomes'));
+      expect(find.text('Mari Mets'), findsOneWidget);
+      expect(find.text('Kristiina Tammekivi-Lepasaar'), findsNothing);
+    });
+
+    testWidgets('with no homes and no invite link Kodud has no search, no invite row, and Tööd no invite button', (tester) async {
+      final me = deskHomes()..['customers'] = [];
+      (me['provider'] as Map<String, dynamic>)
+        ..remove('inviteUrl')
+        ..remove('inviteCode');
+      final rig = await onHomes(tester, me: me);
+      final t = rig.state.t;
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text(t('desk.homesEmpty')), findsOneWidget);
+      expect(find.text(t('desk.inviteRow')), findsNothing);
+      await _tapText(tester, t('desk.tabToday'));
+      expect(find.text(t('desk.shareInviteBtn')), findsNothing);
+    });
+
+    testWidgets('the invite shows the QR of the link, Jaga copies when the share sheet fails, and Tööd opens it on the first day', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final was = shareSheet;
+      final shared = <String>[];
+      shareSheet = (url, origin) async {
+        shared.add(url);
+        return false;
+      };
+      addTearDown(() => shareSheet = was);
+      final rig = await onHomes(tester);
+      final t = rig.state.t;
+      await _tapText(tester, t('desk.inviteRow'));
+      // The code's own data is read from the emulator's screenshot in /verify: qr_flutter keeps it private
+      final qr = tester.widget<QrImageView>(find.byType(QrImageView));
+      expect(qr.semanticsLabel, t('desk.inviteTitle'));
+      expect(qr.errorCorrectionLevel, QrErrorCorrectLevel.M);
+      expect(find.text('sukoda.app/k/KRISTIINA-TAMMEKIVI-LEPASAAR-7Q2'), findsOneWidget);
+      expect(find.text('KRISTIINA-7Q2'), findsOneWidget);
+      expect(find.text(t('desk.tabHomes')), findsOneWidget, reason: 'back names Kodud');
+      await _tapText(tester, t('desk.shareLink'));
+      expect(shared, ['https://sukoda.app/k/KRISTIINA-TAMMEKIVI-LEPASAAR-7Q2']);
+      expect(copied, 'https://sukoda.app/k/KRISTIINA-TAMMEKIVI-LEPASAAR-7Q2');
+      expect(find.text(t('desk.copied')), findsOneWidget);
+
+      // The first day: no home yet, the invite from Tööd, and back to Tööd
+      final empty = deskHomes()..['customers'] = [];
+      final rig2 = await onHomes(tester, me: empty);
+      await _tapText(tester, rig2.state.t('desk.tabToday'));
+      await _tapText(tester, t('desk.shareInviteBtn'));
+      expect(find.byType(InviteScreen), findsOneWidget);
+      await _tapText(tester, t('desk.tabToday'));
+      expect(find.byType(InviteScreen), findsNothing);
+    });
+  });
+
   group('Soovid', () {
     /// The desk on Soovid against a fake server that keeps every POST and answers `post`
     Future<Rig> onWishes(WidgetTester tester, {http.Response Function(http.Request req, Map<String, dynamic> me)? post, void Function(Map<String, dynamic> me)? edit}) async {
@@ -1048,4 +1462,21 @@ void main() {
       }
     });
   });
+}
+
+/// The phone's link opener: records what the app asked it to open
+class _Launcher extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
+  final urls = <String>[];
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> canLaunch(String url) async => true;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    urls.add(url);
+    return true;
+  }
 }

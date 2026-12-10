@@ -278,25 +278,33 @@ class _Day extends StatelessWidget {
       if (visits.isEmpty && desk.dayLoaded(date))
         Text(t('desk.calEmpty'), style: sans(16, color: C.muted))
       else if (visits.isNotEmpty)
-        PRows(children: [for (final b in visits) _DayRow(state: state, desk: desk, b: b)]),
+        PRows(children: [for (final b in visits) DayRow(state: state, desk: desk, b: b)]),
     ]);
   }
 }
 
 /// A visit of the day (haldus.html:381): the time, the street, done or unmarked and the price, the client and the job,
-/// her note, the note to the client, then the links of a visit still to be marked
-class _DayRow extends StatelessWidget {
-  const _DayRow({required this.state, required this.desk, required this.b});
+/// her note, the note to the client, then the links of a visit still to be marked. On a home's card (haldus.html:1143)
+/// the row is named by its day and its line leaves out the home.
+class DayRow extends StatelessWidget {
+  const DayRow({super.key, required this.state, required this.desk, required this.b, this.onCard = false, this.live = true, this.backLabel});
   final AppState state;
   final DeskState desk;
   final Map<String, dynamic> b;
+  final bool onCard;
+
+  /// False on a card whose home a reload no longer has: the row shows the visit without its links
+  final bool live;
+
+  /// The visit form's back link from a home's card: the home's name
+  final String? backLabel;
 
   @override
   Widget build(BuildContext context) {
     final t = state.t;
     final v = desk.view;
     final side = v.visitRowSide(b);
-    final meta = v.visitRowMeta(b, false);
+    final meta = v.visitRowMeta(b, onCard);
     final note = '${b['note'] ?? ''}';
     final toClient = '${b['customerNote'] ?? ''}';
     final busy = desk.busyId == '${b['id']}';
@@ -309,19 +317,21 @@ class _DayRow extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-              Expanded(child: Text(v.streetTitle(b), style: Txt.rowName)),
+              Expanded(child: Text(onCard ? v.whenLine('${b['scheduledAt']}', false) : v.streetTitle(b), style: Txt.rowName)),
               if (side.isNotEmpty) ...[const SizedBox(width: 12), Text(side, style: Txt.rowSide)],
             ]),
             if (meta.isNotEmpty) ...[const SizedBox(height: 2), Text(meta, style: Txt.rowMeta)],
             if (note.isNotEmpty) ...[const SizedBox(height: 2), Text(note, style: Txt.rowMeta)],
             if (toClient.isNotEmpty) ...[const SizedBox(height: 2), Text('${t('desk.toClientPrefix')} $toClient', style: Txt.rowMeta)],
-            if (v.visitIsLive(b))
+            if (live && v.visitIsLive(b))
               Wrap(spacing: 20, children: [
                 if (v.visitIsPast(b))
                   PLink(label: busy ? t('desk.saving') : t('desk.done'), onPressed: free ? () => desk.markDone(b, screen: false) : null),
                 PLink(
                   label: t('desk.changeTime'),
-                  onPressed: free ? () => openVisitForm(context, state, desk, booking: b, backKey: 'desk.tabCalendar') : null,
+                  onPressed: free
+                      ? () => openVisitForm(context, state, desk, booking: b, backKey: onCard ? 'desk.tabHomes' : 'desk.tabCalendar', backLabel: backLabel)
+                      : null,
                 ),
                 PLink(label: t('desk.cancelVisitShort'), onPressed: free ? () => askCancel(context, state, desk, b) : null),
               ]),

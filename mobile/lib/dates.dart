@@ -218,6 +218,16 @@ String monthTitle(String month, String lang) {
   return s[0].toUpperCase() + s.substring(1);
 }
 
+/// haldus.html invoiceMonthLabel: Intl's { month: 'long', year: 'numeric' } as it is, „november 2026“, „November 2026“,
+/// „ноябрь 2026 г.“, „noviembre de 2026“: the month heading without its capital letter, English keeps its own.
+String monthYear(String month, String lang) {
+  final s = monthTitle(month, lang);
+  return lang == 'en' ? s : s[0].toLowerCase() + s.substring(1);
+}
+
+/// A YYYY-MM-DD day's weekday as Intl's { weekday: 'long' } writes it: „teisipäev“, „Tuesday“, „вторник“, „martes“.
+String weekdayName(String day, String lang) => _wordsOf(lang).weekdays[DateTime.parse('${day}T12:00:00Z').weekday - 1];
+
 /// main.js tallinnDateTimeToIso in the page's zone: a YYYY-MM-DD day and an HH:MM clock in `zone` as a moment; the
 /// earlier of two when the clock goes back. Null when the text is not a day and a clock.
 DateTime? zonedMoment(String day, String clock, [String zone = tallinnZone]) {

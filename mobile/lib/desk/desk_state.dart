@@ -36,6 +36,9 @@ class DeskState extends ChangeNotifier {
   final notes = <String, String>{};
   final sheetTexts = <String, String>{};
 
+  /// Kodud's search stays when the dock switches views, as the web's customerSearch
+  String homesSearch = '';
+
   /// The Tehtud screen. `doneAlready` hides the notice row: for a visit marked before, the web's
   /// „Klient teadet ei saanud“ may be untrue.
   DoneInfo? done;
@@ -180,6 +183,12 @@ class DeskState extends ChangeNotifier {
     start();
     final at = _loadedAt;
     if (at == null || clock().difference(at) >= const Duration(minutes: 1)) await reload();
+  }
+
+  /// A toast from a screen: „Kopeeritud“ under the invite link
+  void say(String text) {
+    _say(text);
+    notifyListeners();
   }
 
   /// The web's showToast (haldus.html:2227): a long sentence stays long enough to read, 70 ms a character between 3.2
@@ -772,6 +781,54 @@ class DeskState extends ChangeNotifier {
       final s = toDate(b['scheduledAt']), e = toDate(b['endTime']);
       return marks(b) != before && s != null && e != null && e.difference(s).inMinutes == durationMin;
     };
+  }
+
+  // ---- Kodud (osa 4b) ----
+
+  /// „Saada rakenduse link uuesti“ (haldus.html:3559 resendPortal). The new link, or null; the toast says where it went
+  /// or why not. The server makes a new link and mails it on every request, so a lost answer says netFail and sends
+  /// nothing again by itself.
+  Future<String?> resendPortal(Map<String, dynamic> c) async {
+    if (!_begin('resend ${c['id']}')) return null;
+    try {
+      final r = await api.post('/api/haldus/customers/resend-portal', {'orderId': c['id']});
+      if (!r.ok) {
+        if (r.status != 401) _say(_errOf(r, 'desk.sendFailed'));
+        return null;
+      }
+      _say(t('desk.linkResent', {'email': '${c['email'] ?? ''}'}));
+      return '${r.data['inviteUrl'] ?? ''}';
+    } finally {
+      _end();
+    }
+  }
+
+  /// „Lõpeta koostöö“ after its dialog (haldus.html:3568 archiveCustomer). True: the home has ended and the card closes.
+  /// The server ends the home of the one who added it, or takes a specialist who does not manage it off the home
+  /// (haldus.js:4906): it leaves her list. A repeat mails no one, and on a home she has left it is a 404. So a lost
+  /// answer, a 5xx and a 404 reload and look: the home ended or is gone, or the error is said.
+  Future<bool> archiveCustomer(Map<String, dynamic> c) async {
+    if (!_begin('end ${c['id']}')) return false;
+    var reload = false;
+    try {
+      final r = await api.post('/api/haldus/customers/archive', {'orderId': c['id']});
+      var ok = r.ok;
+      if ((r.offline || r.status >= 500 || r.status == 404) && (await load()).ok) {
+        final now = view.customers.where((x) => x['id'] == c['id']).firstOrNull;
+        ok = now == null || now['status'] != 'paid';
+      }
+      if (!ok) {
+        if (r.status != 401) _say(_errOf(r, 'desk.saveFailed'));
+        return false;
+      }
+      _say(t('desk.clientEndedToast'));
+      reload = r.ok;
+      return true;
+    } finally {
+      _end();
+      // The card closes with the answer; the list reloads behind it, as on the web
+      if (reload) unawaited(load());
+    }
   }
 
   @override

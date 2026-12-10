@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
 import 'desk/desk_state.dart';
+import 'desk/homes_screen.dart';
 import 'desk/requests.dart';
 import 'desk/requests_screen.dart';
 import 'desk/today_screen.dart';
@@ -47,8 +48,8 @@ class _DeskShellState extends State<DeskShell> {
     return _DockScaffold(
       dockLabel: s.t('desk.deskWord'),
       side: 17,
-      // Pulling Tööd or Soovid down is the web's „Uuenda“ button (haldus.html:137)
-      onRefresh: _tab < 2 ? _desk.reload : null,
+      // Pulling a tab down is the web's „Uuenda“ button (haldus.html:137)
+      onRefresh: _desk.reload,
       toast: _desk.toast,
       items: [
         DockItem(Icons24.calendar, s.t('desk.tabToday')),
@@ -69,6 +70,7 @@ class _DeskShellState extends State<DeskShell> {
         ]),
         if (_tab == 0) ...[const SizedBox(height: 20), TodayView(state: s, desk: _desk)],
         if (_tab == 1) ...[const SizedBox(height: 20), WishesView(state: s, desk: _desk)],
+        if (_tab == 2) ...[const SizedBox(height: 20), HomesView(state: s, desk: _desk)],
       ]),
     );
   }

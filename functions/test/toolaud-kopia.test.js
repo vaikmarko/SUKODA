@@ -212,6 +212,7 @@ const PAGE = (() => {
   const list = (name) => value(new RegExp('^ {12}' + name + ': (.*),$', 'm'), name);
   return {
     pad, timeOptions: list('timeOptions'), durationOptions: list('durationOptions'), proposeClocks: list('proposeClocks'),
+    homeProfileFields: list('homeProfileFields'),
     MONTHS: value(/^ {8}const MONTHS = (.*);$/m, 'MONTHS'), WEEKDAYS: value(/^ {8}const WEEKDAYS = (.*);$/m, 'WEEKDAYS'),
   };
 })();
@@ -380,12 +381,73 @@ function calView(desk, view, setNow) {
   };
 }
 
+const HOME_METHODS = ['filteredCustomers', 'homeWhen', 'roleLabel', 'nextVisitFor', 'customerUpcoming', 'awayLabel', 'listDate', 'clientSource',
+  'sizeLabel', 'scheduleLabel', 'visibleHomeProfileFields', 'inEstonia', 'hasHomeProfile', 'rhythmLine', 'awayLine', 'contactsLine', 'homeInvoice',
+  'invoiceMonthLabel', 'euroLabel', 'sumWord', 'invoiceLine'];
+
+const HOME_EXPR = {
+  empty: pageExpr(/<p x-show="filteredCustomers\.length === 0"[^>]* x-text="([^"]*)"/, 'the empty Kodud line'),
+  search: pageExpr(/<input type="text" x-show="([^"]*)" x-model="customerSearch"/, 'the Kodud search field'),
+  invite: pageExpr(/id="homes-invite-link" x-show="([^"]*)"/, 'the invite link under Kodud'),
+  inviteUrl: pageExpr(/<span class="min-w-0 truncate select-all" x-text="(\(provider\?\.inviteUrl[^"]*)"/, 'the invite link\'s text'),
+  status: pageExpr(/x-text="t\('statusLabel'\)"><\/span><span x-text="([^"]*)"/, 'the home\'s status'),
+  rows: pageExpr(/<div class="p-rows mt-3\.5" x-show="([^"]*)">\s*<button type="button" class="p-row" id="detail-row-schedule"/, 'the home\'s rows'),
+  schedule: pageExpr(/id="detail-row-schedule" x-show="([^"]*)"/, 'the schedule row'),
+  rhythm: pageExpr(/id="detail-row-rhythm" x-show="([^"]*)"/, 'the rhythm row'),
+  away: pageExpr(/id="detail-row-away" x-show="([^"]*)"/, 'the away row'),
+  addVisit: pageExpr(/x-text="t\('upcomingTitle'\)"><\/p>\s*<button type="button" x-show="([^"]*)"/, 'Lisa visiit on the home'),
+  resend: pageExpr(/<div x-show="([^"]*)" class="mt-6">\s*<button type="button" @click="resendPortal\(\)"/, 'Saada rakenduse link uuesti'),
+  end: pageExpr(/<div class="text-center mt-3" x-show="([^"]*)">\s*<button type="button" @click="archiveCustomer\(\)"/, 'Lõpeta koostöö'),
+};
+
+/** The Kalender desk with Kodud's methods, the invoice and the open card */
+function homeDesk(me, lang) {
+  const d = calDesk(me, lang);
+  for (const name of HOME_METHODS) {
+    const m = deskMethod(name);
+    if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
+  }
+  Object.assign(d, { invoice: me.invoice || { months: [] }, homeProfileFields: PAGE.homeProfileFields, customerSearch: '', detail: { customer: null } });
+  return d;
+}
+
+/** Kodud for one desk at one moment in one language: the list and its searches, and every home's card */
+function homeView(desk, view, setNow) {
+  setNow(at(view.now));
+  const d = homeDesk(desk.me, view.lang);
+  const ids = (list) => list.map((x) => x.id);
+  const searches = desk.searches.map((q) => {
+    d.customerSearch = q;
+    return { q, homes: ids(d.filteredCustomers), empty: d.filteredCustomers.length ? '' : run(d, HOME_EXPR.empty) };
+  });
+  d.customerSearch = '';
+  const homes = {};
+  for (const c of d.customers) {
+    d.detail.customer = c;
+    const shown = (expr) => Boolean(run(d, expr));
+    homes[c.id] = {
+      when: d.homeWhen(c), source: d.clientSource(c), size: d.sizeLabel(c.size), status: run(d, HOME_EXPR.status),
+      profile: d.hasHomeProfile(c) ? d.visibleHomeProfileFields.filter((f) => c.homeProfile?.[f.key]).map((f) => [d.t(f.key), c.homeProfile[f.key]]) : null,
+      rows: shown(HOME_EXPR.rows), schedule: shown(HOME_EXPR.schedule) ? d.scheduleLabel(c.schedule) : null,
+      rhythm: shown(HOME_EXPR.rhythm) ? d.rhythmLine(c) : null, away: shown(HOME_EXPR.away) ? d.awayLine(c) : null,
+      contacts: shown(HOME_EXPR.rows) ? d.contactsLine(c) : null,
+      invoice: d.homeInvoice(c.id).map((b) => ({ month: d.invoiceMonthLabel(b.month), sum: b.cents ? d.euroLabel(b.cents) : d.sumWord(b), lines: b.lines.map((l) => d.invoiceLine(l)) })),
+      upcoming: ids(d.customerUpcoming(c.id)), addVisit: shown(HOME_EXPR.addVisit), resend: shown(HOME_EXPR.resend), end: shown(HOME_EXPR.end),
+    };
+  }
+  return {
+    todayStr: d.todayStr, search: Boolean(run(d, HOME_EXPR.search)), invite: Boolean(run(d, HOME_EXPR.invite)), inviteUrl: run(d, HOME_EXPR.inviteUrl),
+    searches, homes,
+  };
+}
+
 // ---- The tests ----
 
 const FIXTURE = JSON.parse(read('functions/test/fixtures/desk-today.json'));
 const DATES = JSON.parse(read('functions/test/fixtures/dates.json'));
 const WISHES = JSON.parse(read('functions/test/fixtures/desk-requests.json'));
 const CALENDAR = JSON.parse(read('functions/test/fixtures/desk-calendar.json'));
+const HOMES = JSON.parse(read('functions/test/fixtures/desk-homes.json'));
 
 test('the app\'s copies of the desk\'s Tööd logic answer as haldus.html does', async (t) => {
   await loadPage();
@@ -458,5 +520,21 @@ test('the app\'s copies of the desk\'s Kalender logic answer as haldus.html does
     const d = calDesk({ provider: { timeZone: 'Europe/Tallinn' }, customers: [], bookings: [], requests: [], catalogue: [] }, c.lang);
     d.calMonth = c.month;
     assert.equal(d.calMonthLabel, c.want, `${c.lang} ${c.month}`);
+  }
+});
+
+test('the app\'s copies of the desk\'s Kodud logic answer as haldus.html does', async (t) => {
+  await loadPage();
+  Object.assign(globalThis, { MONTHS: PAGE.MONTHS, WEEKDAYS: PAGE.WEEKDAYS });
+  t.mock.timers.enable({ apis: ['Date'], now: 0 });
+  const setNow = (ms) => t.mock.timers.setTime(ms);
+  assert.deepEqual(PAGE.homeProfileFields, HOMES.homeProfileFields);
+  // Every list has a floor: an emptied list would pass on both sides
+  const views = HOMES.desks.flatMap((d) => d.views);
+  assert.ok(HOMES.desks.length >= 3 && views.length >= 8);
+  assert.ok(views.flatMap((v) => Object.keys(v.want.homes)).length >= 50);
+  for (const { code } of LANGUAGES) assert.ok(views.some((v) => v.lang === code), `a view in ${code}`);
+  for (const desk of HOMES.desks) {
+    for (const view of desk.views) assert.deepEqual(homeView(desk, view, setNow), view.want, `${desk.name}, ${view.lang} ${view.now}`);
   }
 });

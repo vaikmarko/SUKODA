@@ -14,13 +14,16 @@ import 'today.dart';
 /// the price of a new visit, a note to herself, a word to the client, the overlap or the away day with „Salvesta
 /// siiski“, and whether the client gets a confirmation. Plan lõik 4a.
 class VisitFormScreen extends StatefulWidget {
-  const VisitFormScreen({super.key, required this.state, required this.desk, required this.draft, required this.backKey});
+  const VisitFormScreen({super.key, required this.state, required this.desk, required this.draft, required this.backKey, this.backLabel});
   final AppState state;
   final DeskState desk;
   final VisitDraft draft;
 
   /// Where „‹“ returns: Tööd or Kalender, as the web's formBack
   final String backKey;
+
+  /// The back link's own words, as the web's formBack on a home's card: the home's name
+  final String? backLabel;
 
   @override
   State<VisitFormScreen> createState() => _VisitFormScreenState();
@@ -35,10 +38,11 @@ void openVisitForm(
   String? orderId,
   Map<String, dynamic>? booking,
   required String backKey,
+  String? backLabel,
 }) {
   final draft = desk.view.visitFormDraft(date: date, orderId: orderId, booking: booking);
   Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => VisitFormScreen(state: state, desk: desk, draft: draft, backKey: backKey)),
+    MaterialPageRoute<void>(builder: (_) => VisitFormScreen(state: state, desk: desk, draft: draft, backKey: backKey, backLabel: backLabel)),
   );
 }
 
@@ -166,7 +170,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(17, 16, 17, 40),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              PBack(label: t(widget.backKey)),
+              PBack(label: widget.backLabel ?? t(widget.backKey)),
               const SizedBox(height: 8),
               Semantics(header: true, child: Text(title, style: Txt.subTitle)),
               if (_moves) ...[const SizedBox(height: 8), Text(v.visitSubtitle(_d), style: Txt.lead)],

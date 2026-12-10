@@ -33,7 +33,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 1 | **Kest ja sisenemine** ✅ 10.12.2026 | – | Kaust `mobile/`, välimus, kolm keelt, API klient päisega `X-Sukoda-App`, e-post → kood → töölaud või kodu, sessioon püsib ja pikeneb, keel serverisse, „Logi välja“, CI-töö |
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
-| 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega, kliendi lisamine. 4c: kodu kaardi alamekraanid |
+| 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c: kliendi lisamine. 4d: kodu kaardi alamekraanid |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
@@ -407,7 +407,7 @@ Selle pärast ei pea koduhoidja enam soovile vastamiseks brauserit avama: soov, 
 - „Jäi ära“ teade ütleb alati, et klient sai teate;
 - „Tehtud“ ekraani „Kuu kokkuvõttesse“ liidab kõik selle kodu sama päeva visiidid, ka eraldi kaardil oleva hilisema lisatöö, mis pole veel tehtud (veebi `markTodayDone`).
 
-Taustal suletud rakendus ilma võrguta ei näita ukse koodi (otsus 3: andmed on ainult mälus). Telefoni rakenduste vahetaja pilt võib koodi ja aadressi kettale salvestada, kui rakendus läheb koodi aknas taustale.
+Taustal suletud rakendus ilma võrguta ei näita ukse koodi (otsus 3: andmed on ainult mälus). Telefoni rakenduste vahetaja pilt võib koodi ja aadressi kettale salvestada, kui rakendus läheb koodi aknas taustale. Osast 4b alates võib pilt hoida ka kodu kaardi andmeid (pere e-post ja telefon, märkmed endale) ja uuesti saadetud omaniku linki. „Kopeeri“ jätab lingi telefoni lõikelaua ajalukku. Brauseris on veeb samas seisus.
 
 Märkimata visiidid on Tööd-vaates kaardi kohal, nagu veebis. Kui neid on, jääb kaardi „Tehtud“ iPhone'i kõrgusel ekraani alla ja vajab kerimist.
 
@@ -415,12 +415,13 @@ Märkimata visiidid on Tööd-vaates kaardi kohal, nagu veebis. Kui neid on, jä
 
 Selle pärast ei pea koduhoidja enam brauserit avama, et visiiti lisada, aega muuta, kalendrit vaadata, uut klienti lisata või kutselinki jagada: kõik see on rakenduses.
 
-Lõik tuleb kolmes osas, igaüks oma commit'iga:
+Lõik tuleb neljas osas, igaüks oma commit'iga:
 - **4a Kalender ja visiidi vorm:** kuu kalender, päeva visiidid, „Lisa visiit“ ja „Muuda aega“. Tööd-vaate lingid „Ava kalender“, „Lisa visiit“, „Kalender“ ja homsed read hakkavad tööle.
-- **4b Kodud:** nimekiri ja otsing, kodu kaart koos tulevaste visiitidega, kutselink QR-koodi ja jagamisega, „Lisa klient“, „Saada rakenduse link uuesti“ ja „Lõpeta koostöö“.
-- **4c Kodu kaardi alamekraanid:** korduv graafik, kodu rütm, eemalolek, kes saab teated ja märkmed.
+- **4b Kodud:** nimekiri ja otsing, kodu kaart koos tulevaste visiitidega ja „Arvele“ plokiga, kutselink QR-koodi ja jagamisega, „Saada rakenduse link uuesti“ ja „Lõpeta koostöö“.
+- **4c Lisa klient:** vorm, lisateenuste read ja valmis-vaade. See on omaette osa, sest selles on paketi piir, korduskindlus ja kõige rohkem kirju.
+- **4d Kodu kaardi alamekraanid:** korduv graafik, kodu rütm, eemalolek, kes saab teated ja märkmed.
 
-4a tuleb esimesena, sest kodu kaart avab sama visiidi vormi. Osad 4b ja 4c saavad oma tehnilise plaani siia oma alguses.
+4a tuleb esimesena, sest kodu kaart avab sama visiidi vormi. Osad 4b–4d saavad oma tehnilise plaani siia oma alguses.
 
 **Vundament (4a)**
 - **Laaditud vahemik:** `DeskState` hoiab kahte vahemikku: küsitud ja laaditud.
@@ -544,13 +545,90 @@ Lõik tuleb kolmes osas, igaüks oma commit'iga:
 - viis kuud edasi ja tagasi: `from` ja `to` kasvavad ainult siis, kui kuu jääb vahemikust välja;
 - ekraanipildid et, en, ru ja es keeles.
 
-**4b ja 4c (osade alguses täpsemalt)**
-- Kodu kaart näitab sama mis veebis: päis, e-post ja telefon, suurus, olek, kodu profiil (ilma ukse koodita, `visibleHomeProfileFields`), alamekraanide read, „Arvele“ ja tulevased visiidid. Kliendi andmete muutmise ekraani veebis pole, nii et rakenduses ka mitte.
-- QR-kood tuleb paketist `qr_flutter` ja jagamine paketist `share_plus` (telefoni jagamisleht). Kopeerimine on Flutteri `Clipboard`.
+### Osa 4b: Kodud, kodu kaart ja kutselink
+
+Selle pärast ei pea koduhoidja enam brauserit avama, et kodu andmeid, järgmisi visiite või kuu arvet vaadata või uuele kliendile kutselinki näidata.
+
+**Loogika (4b)** `mobile/lib/desk/homes.dart`, laiendus `Homes` klassile `DeskView`, kopeerib `haldus.html`-i meetodeid samade nimedega. Mis `DeskView`-s juba olemas on (`whenMid`, `recordDate`, `maintName`, `nameOf`), seda kasutatakse uuesti.
+- nimekiri: `filteredCustomers(q)` (`haldus.html:2235`, ainult nimi ja aadress, väiketähtedega, tühikud ära), `homeWhen` (2466) koos `roleLabel`, `nextVisitFor` ja `awayLabel` (3173). „Praegu“ on `DeskState`-i kell, nagu 4a `visitIsPast`;
+- kaardi päis ja faktid: `clientSource` (3181), `sizeLabel` (2308) ja oleku rida (`clientEnded`, `clientPaused`, `clientActive`, `haldus.html:1083`);
+- kodu profiil: `visibleHomeProfileFields` (2453; `access` mitte kunagi, lillerida ainult Eesti kodul, teistel ametitel ainult `pets`, `allergies` ja `specialRequests`) ja `hasHomeProfile`;
+- alamekraanide read: `scheduleLabel` (2309, nädalapäev töölaua keeles), `rhythmLine`, `awayLine` ja `contactsLine` (3166–3171);
+- „Arvele“: `homeInvoice` (3412), `invoiceMonthLabel` (3303), `euroLabel`, `sumWord` ja `invoiceLine` (3402);
+- tulevased visiidid: `customerUpcoming` (2356).
+- **Koopiate test:** juhtumid on failis `functions/test/fixtures/desk-homes.json`, mida loevad `toolaud-kopia.test.js` ja `mobile/test/homes_test.dart`, nagu 4a-s. Juhtumid:
+  - otsing nime ja aadressi järgi, suured tähed ja tühikud, ilma tulemuseta;
+  - `homeWhen`: järgmine visiit, rütm, `needsTime`, lõppenud kodu, eemal praegu, 14 päeva pärast ja 15 päeva pärast, remondimehe kodu;
+  - `clientSource` arendaja, oma ja SUKODA kliendiga;
+  - profiili väljad koristajal Eestis ja välismaal ning remondimehel;
+  - `scheduleLabel` hinnaga ja peatatud graafikuga neljas keeles;
+  - `contactsLine` (teateta kontakt jääb välja), `awayLine`, `rhythmLine` inglise keeles kataloogi nimega;
+  - „Arvele“ kahe kuuga: summa, `includedPrice` ja `agreedPrice`, read hinnaga ja ilma, kuu nimi neljas keeles.
+
+**Ekraanid (4b)**
+- **Kodud** (dokis, `homes_screen.dart`, `haldus.html:404–425`):
+  - otsinguväli ainult siis, kui kodusid on (`searchHomes`). Otsing jääb alles, kui dokk vahepeal teise vaatesse viib, nagu veebi `customerSearch`;
+  - tühjal nimekirjal `homesNoMatch` või `homesEmpty`;
+  - read: nimi, aadress ja `homeWhen`, puudutus avab kodu kaardi;
+  - rea all link `inviteRow` (kui `provider.inviteUrl` on olemas), mis avab kutselingi ekraani. Nupp „Lisa klient“ tuleb osas 4c;
+  - tõmme alla laadib uuesti, nagu Tööd ja Soovid.
+- **Tööd, esimene päev** (`haldus.html:203–208`): kui kodusid pole ja `inviteUrl` on olemas, on kaardil hall nupp `shareInviteBtn`, mis avab kutselingi. Kutselingi tagasi-link nimetab vaate, kust see avati (Tööd või Kodud). „Lisa klient“ tuleb sinna osas 4c.
+- **Kodu kaart** (`homes_screen.dart`, `haldus.html:1073–1172`) on eraldi ekraan ilma dokita, link „‹ Kodud“. See loeb kodu iga kord `DeskView`-st id järgi, nii et laadimine uuendab kaarti. Kui kodu loendist kaob, sulgub kaart, kui see on pealmine ekraan. Vormi, lehe või dialoogi all jääb kaart viimase pildiga ja ilma nuppudeta (ka visiidiridadel pole linke) ning sulgub, kui see jälle pealmiseks saab. Lõpetamise järel sulgub kaart üks kord.
+  - päis: nimi, aadress, `clientSource` silt;
+  - faktiread: e-post avab `mailto:`, telefon `telHref` (3a `openLink`), telefoni puudumisel `noPhone`; suurus ja olek. E-posti ja telefoni rida on puudutatav kogu laiuses (sõrm leiab selle ka kindaga). Silt võtab kuni poole reast ja murdub, nagu `PLine` (hispaania „Correo electrónico“);
+  - kodu profiil, kui mõnel `visibleHomeProfileFields` väljal on väärtus. Read on tavalise kirjaga ja ülaservas, nagu veebi `p-line is-top`. Faktiread on rea keskel, nagu `is-static`. Ukse kood ei jõua kaardile kunagi. Veeb näitab pealkirja ilma ridadeta, kui kodus on ainult ukse kood (veebi viga, Markole);
+  - rolli silt kopeerib veebi. Garantiikodul ütleb veeb `routeWarranty` („Garantii teated lähevad“), mis on suunamise tekst, mitte rolli nimi. Rakendus kopeerib seda, ja veebi viga läheb Markole, et parandada mõlemad korraga;
+  - alamekraanide read (graafik, rütm, eemalolek ja kontaktid `canEditHome` korral, graafik, rütm ja eemalolek ainult aktiivsel kodul, märkmed alati) pealkirja ja reaga. Osas 4b ei ole need puudutatavad ega näita noolt, osa 4d avab neist ekraanid;
+  - „Arvele“ (`invoiceForClient`, `invoiceOwn`), kui `homeInvoice` pole tühi;
+  - `upcomingTitle` ja aktiivsel kodul link „Lisa visiit“ (4a vorm selle koduga), `noUpcoming` või read. Read on 4a kalendri read (`DayRow`, avalikuks), ainult rea nimi on `whenLine(b.scheduledAt, false)` ja meta `visitRowMeta(b, true)`. „Tehtud“, „Muuda aega“ ja „Tühista“ teevad sama mis kalendris. „Lisa visiit“ ja „Muuda aega“ avavad vormi, mille tagasi-link on kodu nimi (veebi `formBack`; tühja nime korral `tabHomes`);
+  - „Saada kliendile link uuesti“ (`sendAppLink`, `sending`), kui `source == 'manual'` ja `canEditHome`. Pärast vastust on all rida lingiga ilma `https://`-ta ja nupuga `copyWord`. Link jääb kaardile, kuni kaart sulgub, nagu veebi `detail.inviteUrl`;
+  - „Lõpeta koostöö“ (`endClient`), kui kodu on aktiivne ja `source == 'manual'` või `!canEditHome`. Telefoni dialoog (`AlertDialog.adaptive`, iOS-is Cupertino nupud paketist `cupertino_ui`, Androidis taust `C.paper`, mitte teema lilla pind) `endClientAsk`, nupud `endClient` ja `cancel` („Loobu“).
+- **Kutselink** (`homes_screen.dart`, `haldus.html:427–444`): `inviteTitle`, `inviteLead`, valge kast QR-koodiga (`qr_flutter`, veaparandus M nagu `functions/lib/qr.js`, `semanticsLabel: inviteTitle`), `scanQrHint`, link ilma `https://`-ta ja `copyWord`, kood ning must nupp `shareLink`.
+  - erinevused veebist: QR-koodil pole oma vaikset ääretsooni, selle annab valge kasti 24 px serv (umbes 3,5 moodulit). `qr_flutter` valib teise maski kui `qr.js`, mõlemad on standardi järgi loetavad. Lingi rida ei lõpe „…“-ga, vaid keritakse (`SelectableText`), sest `copyFailed` palub lingil sõrme hoida. „Kopeeri“ jääb terveks sõnaks nagu veebi `shrink-0` ja link võtab ülejäänu;
+  - jagamine on `SharePlus.instance.share(ShareParams(uri, title: 'SUKODA'))`. Kui see viskab vea, kopeerib rakendus lingi, nagu veebi `shareInvite`. Tulemused `success`, `dismissed` ja `unavailable` ei tee midagi;
+  - kopeerimine on Flutteri `Clipboard` ja teade `copied`, vea korral `copyFailed`.
+- **Päringu ajal:** mõlemad toimingud käivad läbi `busyId` (`end <id>`, `resend <id>`). Selle ajal on lukus teine nupp, „Lisa visiit“ ja ridade lingid, tõmme ootab lõppu. Lõpetamise ajal on ka tagasi lukus, nagu veebi `detail.saving`. Vead tulevad teatena nagu veebis.
+- **Tagasi:** Androidi tagasi-nupp ja iOS-i servapühe viivad kaardilt ja kutselingilt sinna, kust need avati.
+
+**Päringud ja vastused (4b)**
+
+| Nupp | Päring | Mida rakendus vastusega teeb |
+|---|---|---|
+| „Saada kliendile link uuesti“ | `POST /api/haldus/customers/resend-portal` `{orderId}` | Server kirjutab uue 90-päevase omaniku sessiooni (`portalSessions`), saadab perele kirja ja teate telefoni (`sendCustomerMail` → `deliverMailPush`) ja vastab `inviteUrl`-iga. Rakendus näitab teadet `linkResent` ja linki kaardil, kuni kaart sulgub |
+| „Lõpeta koostöö“ | `POST /api/haldus/customers/archive` `{orderId}` | teade `clientEndedToast`, kaart sulgub, laadimine |
+| Kaardi read | 3a ja 4a päringud | 3a ja 4a teated |
+
+- **Lõpetamisel on serveris kaks haru.** Kodu lisanud koduhoidjal (`source == 'manual'`) tühistab server kodu kõik tulevased visiidid ja kirjutab `orders`-ile `status: cancelled` ning `schedule.active: false` (`haldus.js:4925–4934`). Spetsialistil, kes kodu ei halda, eemaldab server ainult tema enda ja tema tulevased visiidid (`4906–4919`). Kodu jääb perele ja kaob tema loendist. Kirja ega teadet ei saadeta kummalgi juhul.
+- **Kadunud vastus, lõpetamine:** võrguviga, ajapiir, 5xx või 404 (abispetsialisti kordus jõuab `accessOrder` null'ini). Siis laadib rakendus uuesti. Kui kodu pole loendis või selle olek pole `paid`, tuleb `clientEndedToast` ja kaart sulgub. Muidu tuleb `netFail` või serveri lause. Kui ka laadimine ebaõnnestub, tuleb `netFail`.
+- **Kadunud vastus, link uuesti:** server teeb uue 90-päevase lingi ja saadab kirja ning teate telefoni (`haldus.js:4937–4950`). Kontrollida pole midagi, nii et rakendus ütleb `netFail`. Uus puudutus saadab teise kirja teise lingiga, mõlemad lingid kehtivad. See on teadlik kordus, nagu veebis.
+- Vead tulevad `errText` kaudu teatena (`sendFailed` lingil, `saveFailed` lõpetamisel), 401 logib välja.
+
+**Paketid (4b):** `qr_flutter` 4.1.0 ja `share_plus` 13.3.1 lähevad faili `mobile/pubspec.yaml`. `cupertino_ui` oli juba `material_ui` kaudu lukufailis ja saab otseseks sõltuvuseks, et dialoogil oleks iOS-i nupud. Natiivset seadistust pole vaja: `share_plus` nõuab iOS 13 ja minSdk 21, iPadi hüpikakna paneb paika plugin ise.
+
+**Failid (4b):**
+- uued: `mobile/lib/desk/homes.dart`, `mobile/lib/desk/homes_screen.dart`, `mobile/test/homes_test.dart`, `mobile/test/homes_state_test.dart`, `functions/test/fixtures/desk-homes.json`;
+- muutuvad: `desk_state.dart`, `calendar_screen.dart` (`DayRow`), `visit_form_screen.dart` (tagasi-silt), `today_screen.dart`, `shells.dart` (Kodud-vaade ja tõmme), `widgets.dart` (pikk tagasi-silt lõigatakse ühele reale), `dates.dart`, `texts.json`, `pubspec.yaml`, `pubspec.lock`, `fakes.dart`, `screens_test.dart`, `toolaud-kopia.test.js`, see plaan;
+- ei puudutata: `mobile/Gemfile*`, `mobile/fastlane/`, `.github/workflows/release.yml`, `android/app/build.gradle.kts`, `ios/Runner.xcodeproj`, manifestid.
+
+**Tekstid (4b):** veebist sõna-sõnalt (`keeled.test.js`): `searchHomes`, `homesNoMatch`, `homesEmpty`, `inviteRow`, rollide sildid, `schedWeek`, `schedTwo`, `schedMonth`, `needsTime`, `archived`, `awayRange`, `ownClient`, `sukodaClient`, `emailLabel`, `phoneLabel`, `noPhone`, `sizeLabel`, `sizeSmall`, `sizeMed`, `sizeLarge`, `statusLabel`, `clientEnded`, `clientPaused`, `clientActive`, `homeProfile` ja profiili väljad, `scheduleTitle`, `noSchedule`, `atTime`, `minutes`, `rhythmTitle`, `clientAwayTitle`, `noAway`, `contactsTitle`, `notesTitle`, `invoiceForClient`, `invoiceOwn`, `includedPrice`, `agreedPrice`, `svcSignCleaning`, `upcomingTitle`, `noUpcoming`, `sendAppLink`, `sending`, `linkResent`, `sendFailed`, `copyWord`, `copied`, `copyFailed`, `endClient`, `endClientAsk`, `clientEndedToast`, `inviteTitle`, `inviteLead`, `scanQrHint`, `shareLink`, `shareInviteBtn`. Rakenduse omi tekste pole plaanis.
+
+**Testid (4b)**, nimetatud väite järgi:
+- Node ja Dart: `the app's copies of the desk's Kodud logic answer as haldus.html does`.
+- Dart, olek (`homes_state_test.dart`): `a resent link comes back and the toast names the e-mail`; `a lost answer on resend says netFail and sends nothing more by itself`; `ending a client posts once and says it`; `a lost answer, a 5xx or a 404 on ending that landed says it`; `a lost answer on ending that did not land says netFail`; `a specialist who does not manage the home ends only her part and the home leaves the list`.
+- Dart, ekraanid: `the search keeps the homes whose name or address matches and says when none do`; `a row opens the card with the blocks of that home`; `the door code is never on the card`; `a home with only a door code has no Kodu profiil heading`; `an ended home has no schedule rows, no Lisa visiit and no Lõpeta koostöö`; `a SUKODA home has no resend button`; `the resent link is gone when the card is opened again`; `ending asks in a dialog, closes the card once and the list reloads`; `ending and resending lock the rows, Lisa visiit and back`; `the card under an open form stays read only when its home is gone`; `Muuda aega on the card goes back to the home's name`; `the e-mail and the phone open mail and the phone`; `the invite shows the QR of the link and Kopeeri puts it on the clipboard`; `Jaga falls back to copying when the share sheet fails`; `Jaga kutselinki on the first day opens the invite and back returns to Tööd`; ekraanilugeja ja ülevoolu maatriksis Kodud, kaart ja kutselink pikima keelega.
+
+**Kontroll (`/verify`, 4b):** `npm run check`, `flutter analyze` ja `flutter test`, siis Androidi emulaator Firebase'i emulaatori vastu. Seemnes on aktiivne oma kodu profiili, graafiku, rütmi, peatse eemaloleku ja kuu ridadega, lõppenud kodu, SUKODA kodu ja kodu ilma e-postita. Kontrollitakse:
+- otsing ja tühi tulemus, kaardi plokid võrreldes veebiga samal andmel;
+- „Lõpeta koostöö“: `orders.status` on `cancelled`, tulevased visiidid `cancelled`, kirja pole;
+- link uuesti kodul ilma e-postita (400 serveri lausega) ja e-postiga kodul (emulaatoris kukub kiri 500-ga pärast sessiooni kirjutamist, rakendus näitab viga ega saada ise uuesti);
+- kutselingi QR loetakse ekraanipildilt (`zbarimg`, kui see on olemas, muidu telefoni kaameraga Marko käigus), kopeerimine ja jagamisleht;
+- ekraanipildid et, en, ru ja es keeles.
+
+### Osa 4c: Lisa klient (osa alguses täpsemalt)
 - „Lisa klient“: rakendus saadab päise `X-Sukoda-App`, nii et paketi piiril vastab server ilma `upgrade`-ita ja saadab kirja (lõik 2). Rakendus näitab serveri lauset ilma nuputa „Vaata pakette“.
 - Kodu lisamine on korduskindel: teine päring saab vastuseks `ALREADY_MINE` või `EXISTING_ORDER`. Kadunud vastuse järel laadib rakendus uuesti ja ütleb vaikselt, et klient on lisatud, kui kodu on nimekirjas. Lisateenuste read (`customers/maintenance`) lähevad ainult pärast lisamise vastust, nagu veebis.
 - Kinnitused (`endClientAsk`, `removeAwayAsk`, `removeRowAsk`) on telefoni dialoogid, mitte alt avanev leht.
-- Ükski neist toimingutest ei saada perele teadet telefoni, ainult kirja.
+- „Lisa klient“ graafikuga saadab perele kirja ja teate telefoni (`notifyOrder`, `deliverMailPush`), nagu veebis. Rakendus ei lisa ühtegi saajat.
 
 ### Lõigud 5–9
 
