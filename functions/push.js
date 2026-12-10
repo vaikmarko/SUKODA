@@ -131,14 +131,14 @@ function requestStatus(vars) {
       title: {
         et: `SUKODA | Soov „${service}“ vajab uut aega`,
         en: `SUKODA | "${service}" needs a new time`,
-        ru: `SUKODA | «${service}» нужно новое время`,
+        ru: `SUKODA | «${service}»: нужно новое время`,
         es: `SUKODA | «${service}» necesita otra hora`,
       },
       body: {
-        et: who ? `${who} ei saa kahjuks soovitud ajal. Ava pöördumine portaalis ja paku uut aega — nii jääb vestlus kodu juurde.` : 'Soovitud aeg kahjuks ei sobi. Ava pöördumine portaalis ja paku uut aega.',
-        en: who ? `Unfortunately ${who} cannot make the requested time. Open the request in your portal and propose a new time — that way the conversation stays with the home.` : 'Unfortunately the requested time does not work. Open the request in your portal and propose a new time.',
-        ru: who ? `К сожалению, ${who} не может прийти в желаемое время. Откройте обращение в портале и предложите новое время — так разговор останется при доме.` : 'К сожалению, желаемое время не подходит. Откройте обращение в портале и предложите новое время.',
-        es: who ? `Lamentablemente, ${who} no puede venir a la hora que pediste. Abre la solicitud en la app y propón otra hora: así toda la conversación queda en un mismo sitio.` : 'Lamentablemente, la hora que pediste no es posible. Abre la solicitud en la app y propón otra hora.',
+        et: who ? `${who} ei saa kahjuks soovitud ajal tulla. Paku rakenduses teist aega.` : 'Soovitud aeg kahjuks ei sobi. Paku rakenduses teist aega.',
+        en: who ? `Unfortunately ${who} cannot come at the requested time. Suggest another time in the app.` : 'Unfortunately the requested time does not work. Suggest another time in the app.',
+        ru: who ? `К сожалению, ${who} не может прийти в желаемое время. Предложите в приложении другое время.` : 'К сожалению, желаемое время не подходит. Предложите в приложении другое время.',
+        es: who ? `Lamentablemente, ${who} no puede venir a la hora solicitada. Propón otra hora en la app.` : 'Lamentablemente, la hora solicitada no viene bien. Propón otra hora en la app.',
       },
     };
   }
@@ -252,9 +252,9 @@ function rhythmDue(vars) {
       es: `SUKODA | Mantenimiento: ${n === 1 ? one : `${n} tareas este mes`}`,
     },
     body: {
-      et: `${home || 'Sinu kodu'} — need asjad on järgmise kahe nädala jooksul aeg üle vaadata. Tee ise ja märgi portaalis tehtuks, või telli tegija sealt samast.`,
-      en: `${home || 'Your home'} — these are due within the next two weeks. Do them yourself and tick them off in the portal, or order someone from the same place.`,
-      ru: `${home || 'Ваш дом'} — эти дела нужно проверить в ближайшие две недели. Сделайте сами и отметьте в портале, или закажите исполнителя там же.`,
+      et: `${home || 'Sinu kodu'} — need asjad on järgmise kahe nädala jooksul aeg üle vaadata. Tee ise ja märgi rakenduses tehtuks või telli tegija sealt samast.`,
+      en: `${home || 'Your home'} — these are due within the next two weeks. Do them yourself and tick them off in the app, or book someone to do them there.`,
+      ru: `${home || 'Ваш дом'} — эти дела нужно проверить в ближайшие две недели. Сделайте сами и отметьте в приложении или закажите работу там же.`,
       es: `${home || 'Tu casa'}: hay que revisar estas tareas en las próximas dos semanas. Hazlas tú y márcalas como hechas en la app, o encárgalas a un profesional desde allí mismo.`,
     },
   };

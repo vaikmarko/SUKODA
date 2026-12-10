@@ -256,8 +256,8 @@ module.exports = function createHaldus(deps) {
       requestReceivedNote: 'Kui tahad midagi lisada, kirjuta rakenduses.',
 
       subjRequestDeclined: (s) => `SUKODA | „${s}“ vajab uut aega`,
-      requestDeclinedTitle: 'Vali uus aeg',
-      requestDeclinedIntro: (p) => (p ? `${p} ei saa kahjuks soovitud ajal tulla. Vali rakenduses uus sobiv aeg.` : 'Soovitud aeg kahjuks ei sobi. Vali rakenduses uus sobiv aeg.'),
+      requestDeclinedTitle: 'Paku teist aega',
+      requestDeclinedIntro: (p) => (p ? `${p} ei saa kahjuks soovitud ajal tulla. Paku rakenduses teist aega.` : 'Soovitud aeg kahjuks ei sobi. Paku rakenduses teist aega.'),
       subjIssueReviewed: (s) => `SUKODA | Vastus sinu teatele: ${s}`,
       issueReviewedTitle: 'Vastus sinu teatele',
       issueReviewedIntro: (p) => (p ? `${p} vaatas sinu teate üle. Kirjeldatud puudus ei kuulu garantii alla.` : 'Vaatasime sinu teate üle. Kirjeldatud puudus ei kuulu garantii alla.'),
@@ -452,8 +452,8 @@ module.exports = function createHaldus(deps) {
       requestReceivedNote: 'If you want to add anything, write in the app.',
 
       subjRequestDeclined: (s) => `SUKODA | "${s}" needs a new time`,
-      requestDeclinedTitle: 'Pick a new time',
-      requestDeclinedIntro: (p) => (p ? `Unfortunately ${p} cannot come at the requested time. Pick a new time that suits you in the app.` : 'Unfortunately the requested time does not work. Pick a new time that suits you in the app.'),
+      requestDeclinedTitle: 'Suggest another time',
+      requestDeclinedIntro: (p) => (p ? `Unfortunately ${p} cannot come at the requested time. Suggest another time in the app.` : 'Unfortunately the requested time does not work. Suggest another time in the app.'),
       subjIssueReviewed: (s) => `SUKODA | Reply to your report: ${s}`,
       issueReviewedTitle: 'Reply to your report',
       issueReviewedIntro: (p) => (p ? `${p} reviewed your report. The described defect is not covered by the warranty.` : 'We reviewed your report. The described defect is not covered by the warranty.'),
@@ -649,8 +649,8 @@ module.exports = function createHaldus(deps) {
       requestReceivedNote: 'Если хотите что-то добавить, напишите в приложении.',
 
       subjRequestDeclined: (s) => `SUKODA | «${s}»: нужно новое время`,
-      requestDeclinedTitle: 'Выберите новое время',
-      requestDeclinedIntro: (p) => (p ? `К сожалению, ${p} не может прийти в желаемое время. Выберите в приложении новое удобное время.` : 'К сожалению, желаемое время не подходит. Выберите в приложении новое удобное время.'),
+      requestDeclinedTitle: 'Предложите другое время',
+      requestDeclinedIntro: (p) => (p ? `К сожалению, ${p} не может прийти в желаемое время. Предложите в приложении другое время.` : 'К сожалению, желаемое время не подходит. Предложите в приложении другое время.'),
       subjIssueReviewed: (s) => `SUKODA | Ответ на ваше обращение: ${s}`,
       issueReviewedTitle: 'Ответ на ваше обращение',
       issueReviewedIntro: (p) => (p ? `${p} рассмотрел(а) ваше обращение. Описанный недостаток не входит в гарантию.` : 'Мы рассмотрели ваше обращение. Описанный недостаток не входит в гарантию.'),
@@ -845,8 +845,8 @@ module.exports = function createHaldus(deps) {
       requestReceivedNote: 'Si quieres añadir algo, escribe en la app.',
 
       subjRequestDeclined: (s) => `SUKODA | «${s}» necesita otra hora`,
-      requestDeclinedTitle: 'Elige otra hora',
-      requestDeclinedIntro: (p) => (p ? `Lamentablemente, ${p} no puede venir a la hora solicitada. Elige otra hora en la app.` : 'Lamentablemente, la hora solicitada no es posible. Elige otra hora en la app.'),
+      requestDeclinedTitle: 'Propón otra hora',
+      requestDeclinedIntro: (p) => (p ? `Lamentablemente, ${p} no puede venir a la hora solicitada. Propón otra hora en la app.` : 'Lamentablemente, la hora solicitada no viene bien. Propón otra hora en la app.'),
       subjIssueReviewed: (s) => `SUKODA | Respuesta a tu incidencia: ${s}`,
       issueReviewedTitle: 'Respuesta a tu incidencia',
       issueReviewedIntro: (p) => (p ? `${p} ha revisado tu incidencia. El defecto que describes no está cubierto por la garantía.` : 'Hemos revisado tu incidencia. El defecto que describes no está cubierto por la garantía.'),
