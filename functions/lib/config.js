@@ -22,6 +22,8 @@ const SECRETS = [
   'CAL_API_KEY',
   'CAL_WEBHOOK_SECRET',
   'ADMIN_PASSWORD',
+  // The #häired alerts and the #hommik counts (lib/slack.js)
+  'SLACK_BOT_TOKEN',
 ];
 
 if (!admin.apps.length) admin.initializeApp();

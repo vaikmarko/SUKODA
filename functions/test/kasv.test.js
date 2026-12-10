@@ -164,7 +164,7 @@ test('the family view marks when a home was last opened, in GET /api/me only', (
 
 test('the growth counts run every night at 04:30 Tallinn time for yesterday, and haldus.js hands the job out', () => {
   const haldus = read('../haldus.js');
-  assert.match(haldus, /\.pubsub\.schedule\('30 4 \* \* \*'\)\s+\.timeZone\('Europe\/Tallinn'\)\s+\.onRun\(async \(\) => \{ await growthStatsFor\(core\.localTodayStr\('Europe\/Tallinn', -1\)\); return null; \}\);/);
+  assert.match(haldus, /\.pubsub\.schedule\('30 4 \* \* \*'\)\s+\.timeZone\('Europe\/Tallinn'\)\s+\.onRun\(slack\.watchJob\('computeGrowthStats', \(\) => growthStatsFor\(core\.localTodayStr\('Europe\/Tallinn', -1\)\)\)\);/);
   assert.match(haldus, /\n\s+computeGrowthStats: computeGrowthStatsJob,\n/);
 });
 

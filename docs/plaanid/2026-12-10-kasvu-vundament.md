@@ -13,11 +13,11 @@ Mida testida: (1) emulaatoris /haldus?alusta&utm_source=proov kaudu loodud töö
 ## Lõigud
 
 1. **Allikas ja päeva arvud** (see lõik). Puudutab funktsioone ja kahte HTML-lehte, eelmisi lõike ei vaja. **Ehitatud ja üles läinud 10.12.2026.** Privaatsusleht ütleb nüüd, et töölaud hoiab oma allikat ja kodu viimase avamise aega ning et neist tehakse koondarve.
-2. **Slack: hommik ja häired.** Vajab lõigu 1 dokumenti `stats/{päev}` ja kolme kanali webhooki saladustena. **Tööruum SUKODA ja kanalid #hommik, #järjekord ja #häired on loodud 10.12.2026, tasuta paketis.**
+2. **Slack: hommik ja häired.** Vajab lõigu 1 dokumenti `stats/{päev}` ja kolme kanali webhooki saladustena. **Tööruum SUKODA ja kanalid #hommik, #järjekord ja #häired on loodud 10.12.2026, tasuta paketis.** **Ehitatud 10.12.2026 harus `feat/kasv-loik2-slack`. `main`-i läheb pärast Slacki rakendust ja saladust (vt „Järjekord ja Marko käigud“).**
    - `functions/lib/slack.js` (üks fail iga välise süsteemi kohta, `functions.mdc`).
    - Kell 07:30 postitab bot #hommik kanalisse eilsed arvud.
    - #häired saab nelja liiki teateid. Öise töö viga. Vahele jäänud käivitus: iga öine töö kirjutab südamelöögi ja valvur kontrollib, et see pole vana. API 5xx-viga, sama viga kuni korra tunnis. Stripe'i webhooki viga.
-   - Privaatsuslehele lisanduvad töötlejatena Anthropic ja Slack. Leht on eesti ja inglise keeles, mõlemad läbivad /keelekontrolli.
+   - Privaatsusleht ei muutu: Slacki ei lähe isikuandmeid. Anthropic ja Slack nimetatakse töötlejana koos agentidega (Marko 10.12.2026).
 3. **Väljalase ühe käsuga ja Crashlytics.** Tehakse mobiiliplaani (`docs/plaanid/2026-12-10-mobiilirakendus.md`) lõigu 9 sees, et kaks plaani ei muudaks korraga kausta `mobile/`. Nõuded:
    - Fastlane GitHub Actionsis: uus silt saadab äpi TestFlighti ja Play sisemisele rajale.
    - Avalikuks teeb versiooni Marko klõps.
@@ -148,12 +148,84 @@ stats/2026-12-10 {
 
 Hosting, `haldusApi`, `getClientProfile` ja `computeGrowthStats`.
 
+## Tehniline plaan (lõik 2)
+
+Slacki lähevad ainult koondarvud, tööde ja aadresside nimed ning vea liik (`TypeError`, `resource_missing`). Veateksti, id-sid ja isikuandmeid ei saadeta (`docs/arutelud/2026-12-10-agentide-armee.md`: „Slacki lähevad koondarvud ja lingid“). Iga teate lõpus on link viimase tunni vigadele Cloud Loggingus.
+
+### Fail `functions/lib/slack.js`
+
+- `createSlack({ db, fetchImpl, env })` tagastab `post`, `alert`, `watchJob`, `serverError`, `itemFailed`, `mailFailed`, `stripeAlert` ja `morningReport`. See on tehas, sest testid jooksevad CI-s ilma `node_modules`-ita ning annavad sisse võlts-Firestore'i ja võlts-`fetch`-i. `index.js` ja `haldus.js` loovad kumbki oma eksemplari, nii et `haldus.js`-i sõltuvused ja selle testid ei muutu.
+- `post(channel, text)`: `chat.postMessage` boti võtmega `SLACK_BOT_TOKEN`, 3-sekundilise ajapiiriga. Ei viska kunagi: Slacki rike logitakse ja töö või päring läheb edasi. Võtmeta (emulaator, testid) jätab saatmise vahele.
+- Kanalid on koodis: #hommik `C0CR4NCEKJR`, #häired `C0CR9RNA5A6`. Id pole saladus, ilma võtmeta sinna kirjutada ei saa.
+- `alert(key, text)` saadab #häired kanalisse sama võtmega teate kuni korra kellatunnis:
+  - kõigepealt instantsi mälu, siis `create()` dokumendile `alerts/{võti-tund}` (`core.alertBucketId`). Võidab esimene, kes dokumendi loob, ja teised jätavad saatmata. Lugemist ega lukku pole, nii et vigade tulv ei tekita tehingute tüli;
+  - kui Firestore ise ei vasta, läheb teade ikkagi välja, aga sellest instantsist kuni korra tunnis;
+  - see oodatakse ära enne vastust, sest 1. põlvkonna funktsioon pidurdatakse pärast vastust.
+- `watchJob(name, run)` ümbritseb ajastatud tööd: õnnestumisel kirjutab `heartbeats/{name}.lastOkAt`, veal saadab häire, logib ja viskab vea edasi.
+- `morningReport(day)` loeb `stats/{day}`, `heartbeats` ja töötlemata Stripe'i sündmuste arvu (`count()`). Arvud lähevad #hommik kanalisse, vanad südamelöögid ja töötlemata sündmused #häired kanalisse. Kui `stats/{day}` puudub, ütleb #hommik, et arve pole.
+
+### Puhtad funktsioonid `haldus-core.js`-is
+
+- `alertDocId(key)`: väiketähed, muu kui `a-z0-9` asendub kriipsuga, kuni 100 märki.
+- `alertBucketId(key, nowMs)`: `alertDocId` ja kellatund UTC järgi (`…-2026121005`).
+- `errorKind(error)`: `name` ja `code` (või `statusCode`), ainult `A-Za-z0-9_./-`, kumbki kuni 40 märki. Veateksti (`message`) ei loe kunagi.
+- `JOB_MAX_AGE_HOURS` ja `staleJobs(heartbeats, nowMs)`: tunnised tööd 3 h, päevased 25 h (vahele jäänud öö on ka kevadisel kellakeeramisel vähemalt 26 h vana), nädalane 7 × 24 + 3 h (vahele jäänud esmaspäev paistab teisipäeval). Tööd, millel südamelööki veel pole, ei loeta vanaks (vt piirid).
+- `morningStatsText(stats, day)`: pealkiri „Eilsed arvud, 9. detsember“ ja read uute töölaudade, 7. päeva ja 28. päeva kohordi, aktiivsete kodude, tehtud visiitide ja pere avamiste kohta. Allikaid on kuni viis suurimat, ülejäänud on üks arv („muud 3“). Kui `errors > 0`, lisandub rida lugemata töölaudadega.
+
+### Mis saadab mida
+
+| Liik | Koht | Võti |
+|---|---|---|
+| Töö katkes | `watchJob` viiel tööl: `sendVisitReminders` (`index.js`), `generateScheduledVisits`, `sendFlowerOrders`, `sendMaintenanceReminders`, `computeGrowthStats` (`haldus.js`) | `job:<nimi>` |
+| Töö jäi vahele | uus töö `postMorningStats`, `'30 7 * * *'` Tallinna aja järgi, `morningReport(eile)` | `stale:<nimi>` |
+| Töö osa jäi tegemata | iga töö sees ühe kodu, visiidi või kirja `catch` (`generateScheduledVisits`, `sendVisitReminders`, `sendFlowerOrders`, `sendMaintenanceReminders` kahes kohas) | `items:<nimi>` |
+| Serveri viga | `haldus.js` `router`-i `catch` (neli API-t, võtmeks käsitleja võti, mitte aadress), neli `haldus.js`-i käsitlejat, mis vastavad ise 500-ga (`login verify`, `account delete`, `handover mail`, `home checkout`), ja `index.js`-i 12 kohta, mis vastavad 500-ga | `api:<koht>` |
+| Kiri jäi saatmata | `sendEmail` (`index.js`), kui Resend keeldub või ei vasta. See katab ka sisenemiskoodi kirja | `mail` |
+| Stripe | `stripeWebhook`: saladus puudub; allkiri ei klapi (ainult siis, kui päis `stripe-signature` on olemas, nii et skänneritest häiret ei tule); järjekorda ei saanud. `processStripeWebhookEvent`: sündmus jäi töötlemata, ainult esimesel korral, sest Stripe proovib uuesti kuni 7 päeva. Hommikune kontroll loeb ülejäänud | `stripe:<mis>` |
+
+- `sendVisitReminders`-i oma `try/catch` asendub `watchJob`-iga, nii et viga jõuab häireni.
+- `SLACK_BOT_TOKEN` lisandub `config.js`-i `SECRETS`-i loendisse. `computeGrowthStats` ja `postMorningStats` saavad selle eraldi (`secrets: ['SLACK_BOT_TOKEN']`).
+- Uued kogud `alerts` ja `heartbeats` on ainult serveri omad. Firestore'i reeglid keelavad kõik, mida seal pole, nii et reegleid ei muudeta.
+
+### Piirid
+
+- Tunnise töö vahelejäämist kontrollitakse kord päevas kell 07:30. Viga ise jõuab #häired kanalisse kohe. Kui tunnine töö ületab iga kord 540 sekundit, näeb seda alles hommikune kontroll.
+- Töö, mis pärast deploy'd pole kordagi õnnestunud, pole valve all enne esimest õnnestumist. Teadmata nimega südamelööki ei loeta.
+- `alerts`-kogusse jääb üks väike dokument iga häire võtme ja tunni kohta. Neid on vähe ja neid ei kustutata.
+- Tund märgitakse enne saatmist. Kui Slack ise ei vasta või bot pole kanalis, jääb selle tunni teade saatmata ja alles on ainult logi. Nii ei oota iga veaga päring Slacki rikke ajal 3 sekundit.
+- #hommik näitab allika nimesid, mille valis lingi tegija (`utm_source`). Need on koodina, nii et Slack ei tee neist linke, ja `<`, `@` ning `!` ei pääse allikasse.
+- Kui `postMorningStats` ise ei käivitu, jääb hommikune teade tulemata ja see ongi märk.
+
+### Kuidas tõestan
+
+- `functions/test/hairet.test.js` (uus):
+  - `alertDocId`, `alertBucketId` (kellatunni piir), `errorKind` (e-posti aadressiga veatekst ei jõua tulemusse), `staleJobs` (piirid koos kellakeeramisega, puuduv ja tundmatu töö), `morningStatsText` (allikad ja „muud“, `errors`, kuupäev eesti keeles);
+  - `createSlack` võlts-`fetch`-i ja võlts-Firestore'iga: päis `Bearer`, kanal, `ok: false` ja ajapiir ei viska, võtmeta saatmist pole, sama võti tunni sees saadab kahe instantsi peale ühe teate, Firestore'i rike saadab ikkagi ühe, `watchJob` kirjutab südamelöögi ja veal saadab häire ning viskab edasi, `itemFailed` ja `mailFailed`, `morningReport` postitab arvud, vana töö ja töötlemata Stripe'i sündmused;
+  - ühendus: kõik ajastatud tööd on `watchJob`-is, `router`-i `catch` ja `index.js`-i 500-vastused ootavad häire ära enne vastust, neli `haldus.js`-i käsitlejat, `sendEmail` kaks rikkekohta, töö osade `catch`-id, Stripe'i neli kohta, `SECRETS` sisaldab võtit, uus töö on eksporditud.
+- `npm run check`; `/verify` võlts-Slackiga: `functions:shell`-is `postMorningStats` ja üks visatud viga.
+
+### Failid, mida tohib puutuda
+
+`functions/lib/slack.js` (uus), `functions/lib/haldus-core.js`, `functions/lib/config.js` (`SECRETS`), `functions/haldus.js` (`router`-i `catch`, nelja töö `onRun` ja nende osade `catch`-id, neli käsitlejat, uus töö ja tagastus), `functions/index.js` (`slack`-i loomine, `sendEmail`, Stripe'i kaks käsitlejat, 12 kohta 500-ga, `sendVisitReminders`, eksport), `functions/test/hairet.test.js` (uus), `functions/test/kasv.test.js` ja `functions/test/haldus-core.test.js` (kolm rida, mis lukustasid vana kuju).
+
+### Järjekord ja Marko käigud
+
+Kui see haru on `main`-is, ei lähe ükski funktsioonide deploy läbi enne, kui saladus `SLACK_BOT_TOKEN` on olemas. See kehtib ka mobiilisessiooni deploy'de kohta. Seepärast:
+
+1. Slacki rakendus SUKODA õigusega `chat:write`: tehtud 10.12.2026 (rakendus A0CR4V7P093). Slacki manifestileht pakub ainult nuppu „Create and Install“, seega rakendus on tööruumis juba paigaldatud.
+2. `firebase functions:secrets:set SLACK_BOT_TOKEN`. Väärtus on „Bot User OAuth Token“ (`xoxb-…`) lehel https://app.slack.com/app-settings/T0CR9R2VDR8/A0CR4V7P093/oauth. Selle teeb Marko, sest võti ei käi Claude'i kaudu.
+3. Bot kutsutakse kanalitesse #hommik ja #häired: tehtud 10.12.2026.
+4. Mobiilirakenduse lõik 2 läheb `main`-i enne. See haru tehakse selle peale uuesti (`index.js`-is ja `haldus.js`-is on samad failid) ja läheb `main`-i alles pärast sammu 2.
+5. Deploy: kõik funktsioonid (`npm run deploy:functions`), sest `SECRETS` muutub kõigil. Ka võtme vahetus tähendab kõigi funktsioonide uut deploy'd.
+
 ## Otsused
 
 Otsused tegin mina, sest need on mõõtmise definitsioonid ja neid saab hiljem muuta:
 - kustutatud töölaud loetakse läbikukkunuks;
 - ka töölaud, kuhu kunagi sisse ei logitud, läheb nimetajasse;
 - aktiveerumiseks loeb esimesel nädalal lisatud iga tühistamata visiit (plaani „Kasv masinatega“ sõnastus; esimene mustand luges visiidi päeva, ülevaatus parandas selle).
+
+Marko otsustas 10.12.2026 (lõik 2): privaatsusleht ei muutu enne agente, sest Slacki lähevad ainult koondarvud, nimed ja vea liik. Slack ja Anthropic nimetatakse töötlejana siis, kui agendid hakkavad tugikirju lugema.
 
 Marko otsustas 10.12.2026: privaatsusleht ütleb, et SUKODA märgib töölaua päritolu ja kodu viimase avamise aja. Read lisati lõiku 1, et need läheksid üles koos andmete kogumisega.
 

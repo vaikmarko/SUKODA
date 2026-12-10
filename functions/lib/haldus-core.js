@@ -2659,6 +2659,83 @@ function keepCohortSnapshot(prev, fresh) {
   return { total: Object.values(bySource).reduce((sum, n) => sum + n, 0), bySource };
 }
 
+// ============================================================
+// Slack for Marko (docs/plaanid/2026-12-10-kasvu-vundament.md, lõik 2): alerts and the morning counts
+// ============================================================
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/** A Firestore id for an alert key. Keys are job names and handler keys, never what a visitor typed. */
+function alertDocId(key) {
+  return String(key || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100) || 'alert';
+}
+
+/** The alert's document for this clock hour (UTC): one create() per key and hour wins, so instances agree without a read */
+function alertBucketId(key, nowMs) {
+  return `${alertDocId(key)}-${new Date(nowMs).toISOString().slice(0, 13).replace(/[-T]/g, '')}`;
+}
+
+/** The kind of an error for Slack: its name and code. The message can carry an e-mail or a name, so it is never read. */
+function errorKind(error) {
+  const clean = (v) => String(v ?? '').replace(/[^A-Za-z0-9_./-]/g, '').slice(0, 40);
+  return [clean(error?.name), clean(error?.code ?? error?.statusCode)].filter(Boolean).join(' ') || 'Error';
+}
+
+/** How long a scheduled job may go without a finished run before the 07:30 check says it stopped */
+const JOB_MAX_AGE_HOURS = {
+  sendVisitReminders: 3, // every hour
+  generateScheduledVisits: 3, // every hour
+  // Normally at most 23.5 h old at 07:30; a missed run is at least 26 h old, also across the spring clock change
+  computeGrowthStats: 25, // 04:30
+  sendFlowerOrders: 25, // 09:00, normally 22.5 h old at 07:30
+  sendMaintenanceReminders: 7 * 24 + 3, // Mondays 08:00: 167.5 h old on a Monday at 07:30, a missed week shows on Tuesday
+};
+
+/**
+ * heartbeats: { [job]: lastOkAtMs } → [{ name, hours }] for the jobs that stopped. A job with no heartbeat yet is not
+ * judged: right after a deploy the weekly job has none for days, and a false alarm every morning teaches to ignore it.
+ */
+function staleJobs(heartbeats = {}, nowMs) {
+  const out = [];
+  for (const [name, maxHours] of Object.entries(JOB_MAX_AGE_HOURS)) {
+    const last = Object.hasOwn(heartbeats, name) ? heartbeats[name] : NaN;
+    if (Number.isFinite(last) && nowMs - last > maxHours * HOUR_MS) out.push({ name, hours: Math.floor((nowMs - last) / HOUR_MS) });
+  }
+  return out;
+}
+
+const ET_MONTHS = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
+const ET_MONTHS_GEN = ['jaanuari', 'veebruari', 'märtsi', 'aprilli', 'mai', 'juuni', 'juuli', 'augusti', 'septembri', 'oktoobri', 'novembri', 'detsembri'];
+
+/** The #hommik post: day D's counts from stats/{D}. Only Marko reads it, so it is in Estonian alone. */
+function morningStatsText(stats, day) {
+  const etDay = (s, months) => {
+    const d = parseDateStr(s);
+    return d ? `${d.getUTCDate()}. ${months[d.getUTCMonth()]}` : '?';
+  };
+  const n = (v) => (Number.isFinite(v) ? v : 0);
+  const title = `*Eilsed arvud, ${etDay(day, ET_MONTHS)}*`;
+  if (!stats) return `${title}\nArve pole: öine arvutus ei jõudnud lõpuni.`;
+  // Sources are link tags a visitor chose: the five largest, each as code so Slack makes no link of `evil.example`,
+  // and the rest as one number, so the post stays short
+  const all = Object.entries(stats.newProviders?.bySource || {}).filter(([, c]) => n(c) > 0).sort((a, b) => b[1] - a[1]);
+  const shown = all.slice(0, 5).map(([src, c]) => `\`${src}\` ${c}`);
+  if (all.length > 5) shown.push(`muud ${all.slice(5).reduce((sum, [, c]) => sum + c, 0)}`);
+  const sources = shown.join(', ');
+  const cohort = (c) => `${n(c?.passed)}/${n(c?.total)} (${etDay(c?.cohortDay, ET_MONTHS_GEN)} töölauad)`;
+  const lines = [
+    title,
+    `Uusi töölaudu: ${n(stats.newProviders?.total)}${sources ? ` (${sources})` : ''}`,
+    `Alustas nädalaga: ${cohort(stats.activated7)}`,
+    `Läbis 28. päeva värava: ${cohort(stats.gate28)}`,
+    `Aktiivseid kodusid: ${n(stats.homesActive)}`,
+    `Tehtud visiite: ${n(stats.visitsDone)}`,
+    `Kodusid, mille pere avas: ${n(stats.familiesSeen)}`,
+  ];
+  if (n(stats.errors) > 0) lines.push(`Lugemata töölaudu: ${stats.errors}`);
+  return lines.join('\n');
+}
+
 module.exports = {
   providerSource,
   providerSourceGroup,
@@ -2669,6 +2746,12 @@ module.exports = {
   tallyBySource,
   cohortTally,
   keepCohortSnapshot,
+  alertDocId,
+  alertBucketId,
+  errorKind,
+  JOB_MAX_AGE_HOURS,
+  staleJobs,
+  morningStatsText,
   LANGS,
   langOf,
   pick,

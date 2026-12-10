@@ -14,6 +14,8 @@ const calService = require('./cal-service');
 const { waitlistSchema, validate } = require('./lib/schemas');
 const haldusCore = require('./lib/haldus-core');
 const emailUi = require('./lib/email-ui');
+// Alerts and the morning counts in Slack (docs/plaanid/2026-12-10-kasvu-vundament.md, lõik 2)
+const slack = require('./lib/slack').createSlack({ db });
 // Provider portal module — initialised at the bottom of this file once shared helpers exist
 let haldus;
 
@@ -99,6 +101,7 @@ exports.stripeWebhook = functions
     const webhookSecret = (process.env.STRIPE_WEBHOOK_SECRET || '').trim();
     if (!webhookSecret) {
       console.error('Missing STRIPE_WEBHOOK_SECRET in function environment');
+      await slack.stripeAlert('secret');
       return res.status(500).json({ error: 'Webhook not configured' });
     }
 
@@ -108,6 +111,8 @@ exports.stripeWebhook = functions
       event = getStripe().webhooks.constructEvent(req.rawBody, sig, webhookSecret);
     } catch (err) {
       console.error('Webhook signature verification failed:', err.message);
+      // Only a request that carries Stripe's header: a scanner without one is not news
+      if (sig) await slack.stripeAlert('signature');
       return res.status(400).send(`Webhook Error: ${err.message}`);
     }
 
@@ -127,6 +132,7 @@ exports.stripeWebhook = functions
         return res.status(200).json({ received: true, duplicate: true });
       }
       console.error('Failed to queue Stripe webhook event:', event.id, error);
+      await slack.stripeAlert('queue', { error });
       return res.status(500).json({ error: 'Failed to queue webhook event' });
     }
 
@@ -167,6 +173,9 @@ exports.processStripeWebhookEvent = functions
       });
     } catch (error) {
       console.error('Failed processing Stripe webhook event:', eventId, error);
+      // Stripe retries a failed event for days (failurePolicy): its first failure alerts, the morning check counts it after
+      const before = await snap.ref.get().then((d) => d.get('status')).catch(() => null);
+      if (before !== 'failed') await slack.stripeAlert('process', { type: eventType, error });
       await snap.ref.update({
         status: 'failed',
         lastError: String(error && error.message ? error.message : error),
@@ -252,6 +261,7 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
 
     if (error) {
       console.error('Resend error:', error);
+      await slack.mailFailed(error);
       await db.collection('mail').add({
         to,
         message: { subject, html },
@@ -265,6 +275,7 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
     }
   } catch (error) {
     console.error('Email send error:', error);
+    await slack.mailFailed(error);
     // Save to Firestore as backup
     await db.collection('mail').add({
       to,
@@ -454,6 +465,7 @@ exports.calWebhook = functions
       res.status(200).json({ received: true });
     } catch (error) {
       console.error('Cal.com webhook error:', error);
+      await slack.serverError('calWebhook', error);
       res.status(500).json({ error: error.message });
     }
   });
@@ -709,14 +721,7 @@ exports.sendVisitReminders = functions
   .runWith({ secrets: SECRETS, timeoutSeconds: 540 }).region('europe-west1')
   .pubsub.schedule('0 * * * *')
   .timeZone('Europe/Tallinn')
-  .onRun(async () => {
-    try {
-      await haldus.sendVisitReminders();
-    } catch (error) {
-      console.error('Reminder function error:', error);
-    }
-    return null;
-  });
+  .onRun(slack.watchJob('sendVisitReminders', () => haldus.sendVisitReminders()));
 
 // ============================================================
 // LUXURY EMAIL TEMPLATES
@@ -882,6 +887,7 @@ exports.waitlist = functions
 
       } catch (error) {
         console.error('Waitlist error:', error);
+        await slack.serverError('waitlist', error);
         res.status(500).json({ error: error.message });
       }
     });
@@ -972,6 +978,7 @@ exports.getPublicSlots = functions
 
       } catch (error) {
         console.error('Get slots error:', error);
+        await slack.serverError('getPublicSlots', error);
         res.status(500).json({ error: error.message });
       }
     });
@@ -1010,6 +1017,7 @@ exports.validatePortalToken = functions
         res.status(200).json({ token, orderId: s.orderId, name: s.viewer.name || s.order.customer?.name || '', viewer: s.viewer });
       } catch (error) {
         console.error('Token validation error:', error);
+        await slack.serverError('validatePortalToken', error);
         res.status(500).json({ error: 'Server error' });
       }
     });
@@ -1165,6 +1173,7 @@ exports.sendMagicLink = functions
         res.status(200).json({ sent: true });
       } catch (error) {
         console.error('Magic link error:', error);
+        await slack.serverError('sendMagicLink', error);
         res.status(500).json({ error: 'Server error' });
       }
     });
@@ -1253,6 +1262,7 @@ exports.getClientProfile = functions
         });
       } catch (error) {
         console.error('Get client profile error:', error);
+        await slack.serverError('getClientProfile', error);
         res.status(500).json({ error: 'Server error' });
       }
     });
@@ -1297,6 +1307,7 @@ exports.updateHomeProfile = functions
         res.status(200).json({ success: true });
       } catch (error) {
         console.error('Update home profile error:', error);
+        await slack.serverError('updateHomeProfile', error);
         res.status(500).json({ error: 'Server error' });
       }
     });
@@ -1383,6 +1394,7 @@ exports.pauseSubscription = functions
         });
       } catch (error) {
         console.error('Pause subscription error:', error);
+        await slack.serverError('pauseSubscription', error);
         res.status(500).json({ error: 'Server error' });
       }
     });
@@ -1431,6 +1443,7 @@ exports.resumeSubscription = functions
         res.status(200).json({ success: true });
       } catch (error) {
         console.error('Resume subscription error:', error);
+        await slack.serverError('resumeSubscription', error);
         res.status(500).json({ error: 'Server error' });
       }
     });
@@ -1499,6 +1512,7 @@ exports.clientReschedule = functions
             );
           } catch (calErr) {
             console.error('Cal.com booking creation failed:', calErr);
+            await slack.serverError('clientReschedule', calErr);
             return res.status(500).json({ error: 'Failed to create new booking' });
           }
         }
@@ -1550,6 +1564,7 @@ exports.clientReschedule = functions
         });
       } catch (error) {
         console.error('Client reschedule error:', error);
+        await slack.serverError('clientReschedule', error);
         res.status(500).json({ error: 'Server error' });
       }
     });
@@ -1585,6 +1600,7 @@ exports.logoutAllDevices = functions
         res.status(200).json({ success: true });
       } catch (error) {
         console.error('Logout all devices error:', error);
+        await slack.serverError('logoutAllDevices', error);
         res.status(500).json({ error: 'Server error' });
       }
     });
@@ -1624,3 +1640,4 @@ exports.generateScheduledVisits = haldus.functions.generateScheduledVisits;
 exports.sendFlowerOrders = haldus.functions.sendFlowerOrders;
 exports.sendMaintenanceReminders = haldus.functions.sendMaintenanceReminders;
 exports.computeGrowthStats = haldus.functions.computeGrowthStats;
+exports.postMorningStats = haldus.functions.postMorningStats;

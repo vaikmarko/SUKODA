@@ -761,7 +761,7 @@ test('both hourly jobs run every hour for up to 540 s, and a reminder is taken b
   const job = cut(index, 'exports.sendVisitReminders = functions', '.onRun(');
   assert.match(job, /timeoutSeconds: 540/);
   assert.match(job, /\.pubsub\.schedule\('0 \* \* \* \*'\)\s*\.timeZone\(/);
-  assert.match(cut(index, 'exports.sendVisitReminders = functions', 'LUXURY EMAIL'), /await haldus\.sendVisitReminders\(\)/);
+  assert.match(cut(index, 'exports.sendVisitReminders = functions', 'LUXURY EMAIL'), /slack\.watchJob\('sendVisitReminders', \(\) => haldus\.sendVisitReminders\(\)\)/);
   const remind = cut(haldus, 'async function sendVisitReminders', '\n  }\n');
   const take = remind.indexOf('reminderSent: true');
   assert.ok(take > 0 && take < remind.indexOf('db.runTransaction') + 600 && remind.indexOf('db.runTransaction') < take, 'taken in the transaction');
@@ -809,6 +809,8 @@ test('a letter Resend refused with 429 goes again after 1 and 3 seconds; a 5xx o
       getResend: () => ({ emails: { send: async (m) => { tries.push(m.to); return answers[Math.min(tries.length, answers.length) - 1]; } } }),
       db: { collection: () => ({ add: async (row) => { kept.push(row.attempts); } }) },
       admin: { firestore: { FieldValue: { serverTimestamp: () => null } } },
+      // A kept letter alerts #häired (lib/slack.js); hairet.test.js checks that wiring
+      slack: { mailFailed: async () => {} },
     };
     vm.createContext(sandbox);
     vm.runInContext(`${src.slice(from, to + 2)}\nthis.sendEmail = sendEmail;`, sandbox);
