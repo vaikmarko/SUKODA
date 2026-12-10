@@ -493,9 +493,26 @@ class ErrLine extends StatelessWidget {
 
 /// .p-field: the one-line white field
 class PField extends StatelessWidget {
-  const PField({super.key, required this.controller, this.hint, this.label, this.maxLength = 300, this.onChanged});
+  const PField({
+    super.key,
+    required this.controller,
+    this.hint,
+    this.label,
+    this.maxLength = 300,
+    this.onChanged,
+    this.keyboardType,
+    this.autofillHints,
+    this.textCapitalization = TextCapitalization.none,
+  });
   final TextEditingController controller;
   final String? hint;
+
+  /// The web's input type (tel, email) and autocomplete: the phone's keyboard and its saved contacts
+  final TextInputType? keyboardType;
+  final Iterable<String>? autofillHints;
+
+  /// A name or an address starts with a capital, as a phone's browser starts a text field
+  final TextCapitalization textCapitalization;
 
   /// What a screen reader names the field: the eyebrow above it, as the web's <label for>
   final String? label;
@@ -511,6 +528,9 @@ class PField extends StatelessWidget {
           controller: controller,
           onChanged: onChanged,
           maxLength: maxLength,
+          keyboardType: keyboardType,
+          autofillHints: autofillHints,
+          textCapitalization: textCapitalization,
           style: sans(16),
           decoration: InputDecoration(
             hintText: hint,
@@ -674,6 +694,45 @@ class PChip extends StatelessWidget {
       child: Text(text.toUpperCase(), semanticsLabel: text, style: sans(11, color: fg, height: 1.3, spacing: 11 * 0.12), textScaler: pxScaler(context)),
     );
   }
+}
+
+/// .p-chip: one of several short choices in a row that wraps, black when chosen (Lisa klient's size, day, clock, extras)
+class PPill extends StatelessWidget {
+  const PPill({super.key, required this.label, required this.on, required this.onTap});
+  final String label;
+  final bool on;
+
+  /// Null while the screen saves
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: on,
+        enabled: onTap != null,
+        label: label,
+        excludeSemantics: true,
+        onTap: onTap,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: on ? C.black : C.white,
+              border: Border.all(color: on ? C.black : C.lineStrong),
+              borderRadius: BorderRadius.circular(22),
+            ),
+            // 44 px with the border, the word in the middle; a long one wraps inside the pill (.p-chip.is-wrap)
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 42),
+              child: Center(widthFactor: 1, child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Text(label, style: sans(15, color: on ? C.paper : C.black)),
+              )),
+            ),
+          ),
+        ),
+      );
 }
 
 /// .p-day (a day with its weekday) and .p-seg (one clock time): a choice among several, black when chosen

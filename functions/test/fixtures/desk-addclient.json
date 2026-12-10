@@ -1,0 +1,2909 @@
+{
+  "about": "Desks as GET /api/haldus/me gives them and haldus.html's Lisa klient on them at a moment in a language: where its back link points, what the form opens with and offers (rhythms, sizes, working days, hours, extras), then each step: the first visit line after a field changes, the extras after a tap, and for a save the requests the page sends in order (POST /api/haldus/customers, then customers/maintenance per extra) with the answers given, whether it reloads, and what the form shows (done, error, the existing-home warning). Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/add_client_test.dart runs mobile/lib/desk/add_client.dart and DeskState.addClient; when the web changes, write its new answer here and change the app until its test is green. A lost answer is the app's own path and is in mobile/test/add_client_state_test.dart. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 4c.",
+  "desks": [
+    {
+      "name": "a cleaner in Tallinn who works Monday to Friday",
+      "me": {
+        "provider": {"id":"p1","name":"Kati Kask","services":["cleaning"],"timeZone":"Europe/Tallinn","country":"EE","availability":{"days":[1,2,3,4,5]}},
+        "maintenanceCatalogue": [
+          {
+            "id": "vent-filters",
+            "name": "Ventilatsiooni filtrid",
+            "nameEn": "Ventilation filters",
+            "nameRu": "Фильтры вентиляции",
+            "nameEs": "Filtros de ventilación",
+            "intervalMonths": 6,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "warranty-inspection",
+            "name": "Garantiiülevaatus",
+            "nameEn": "Warranty inspection",
+            "nameRu": "Гарантийный осмотр",
+            "nameEs": "Revisión de garantía",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "floor-heating",
+            "name": "Põrandakütte termostaadid",
+            "nameEn": "Floor-heating thermostats",
+            "nameRu": "Термостаты тёплого пола",
+            "nameEs": "Termostatos del suelo radiante",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "sealant-check",
+            "name": "Silikoonvuukide kontroll",
+            "nameEn": "Silicone seal check",
+            "nameRu": "Проверка силиконовых швов",
+            "nameEs": "Revisión de las juntas de silicona",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "washer-service",
+            "name": "Pesumasina hooldus",
+            "nameEn": "Washing machine service",
+            "nameRu": "Обслуживание стиральной машины",
+            "nameEs": "Mantenimiento de la lavadora",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "dishwasher-filter",
+            "name": "Nõudepesumasina filter",
+            "nameEn": "Dishwasher filter",
+            "nameRu": "Фильтр посудомоечной машины",
+            "nameEs": "Filtro del lavavajillas",
+            "intervalMonths": 1,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "hood-filter",
+            "name": "Pliidikubu filter",
+            "nameEn": "Range hood filter",
+            "nameRu": "Фильтр вытяжки",
+            "nameEs": "Filtro de la campana",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "mattress",
+            "name": "Madratsi pööramine",
+            "nameEn": "Mattress turning",
+            "nameRu": "Переворот матраса",
+            "nameEs": "Dar la vuelta al colchón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "smoke-detector",
+            "name": "Suitsuanduri kontroll",
+            "nameEn": "Smoke detector check",
+            "nameRu": "Проверка дымового датчика",
+            "nameEs": "Revisión del detector de humo",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "heat-pump",
+            "name": "Soojuspumba filtrid",
+            "nameEn": "Heat pump filters",
+            "nameRu": "Фильтры теплового насоса",
+            "nameEs": "Filtros de la bomba de calor",
+            "intervalMonths": 3,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "boiler",
+            "name": "Boileri ja veesüsteemi kontroll",
+            "nameEn": "Water heater and plumbing check",
+            "nameRu": "Проверка бойлера и водопровода",
+            "nameEs": "Revisión del calentador de agua y las tuberías",
+            "intervalMonths": 24,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "deep-clean",
+            "name": "Süvapuhastus",
+            "nameEn": "Deep clean",
+            "nameRu": "Генеральная уборка",
+            "nameEs": "Limpieza a fondo",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "windows",
+            "name": "Aknad ja rõdu",
+            "nameEn": "Windows and balcony",
+            "nameRu": "Окна и балкон",
+            "nameEs": "Ventanas y balcón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "gutters",
+            "name": "Vihmaveerennid",
+            "nameEn": "Gutters",
+            "nameRu": "Водостоки",
+            "nameEs": "Canalones",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "chimney",
+            "name": "Korstnapühkija",
+            "nameEn": "Chimney sweep",
+            "nameRu": "Трубочист",
+            "nameEs": "Deshollinador",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          }
+        ],
+        "customers": [
+          {
+            "id": "c1",
+            "role": "cleaning",
+            "canEditHome": true,
+            "name": "Kristiina Kask",
+            "email": "c1@example.test",
+            "phone": "",
+            "address": "Pärnu mnt 10-4, Tallinn",
+            "size": "medium",
+            "source": "manual",
+            "status": "paid",
+            "pausedAt": null,
+            "contacts": [],
+            "schedule": null,
+            "awayPeriods": [],
+            "homeProfile": null,
+            "providerNotes": "",
+            "brand": null,
+            "maintenance": [],
+            "country": "EE",
+            "ownHome": true
+          }
+        ],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]}
+      },
+      "cases": [
+        {
+          "name": "every two weeks with two extras and the welcome sent",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn","size":"large"}},
+            {"toggle":"windows"},
+            {"toggle":"hood-filter"},
+            {"toggle":"windows"},
+            {"toggle":"windows"},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n1"},
+                    "createdVisits": [
+                      {"id":"v1","scheduledAt":"2026-12-15T08:00:00.000Z","endTime":"2026-12-15T08:00:00.000Z","status":"scheduled"},
+                      {"id":"v2","scheduledAt":"2026-12-29T08:00:00.000Z","endTime":"2026-12-29T08:00:00.000Z","status":"scheduled"}
+                    ],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n1"
+                  }
+                },
+                {"status":200,"data":{"success":true}},
+                {"status":200,"data":{"success":true}}
+              ]
+            }
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 4 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"services":["windows"]},
+              {"services":["windows","hood-filter"]},
+              {"services":["hood-filter"]},
+              {"services":["hood-filter","windows"]},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "large",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":240,"price":""}
+                    }
+                  },
+                  {"url":"/api/haldus/customers/maintenance","body":{"orderId":"n1","action":"add","catalogId":"hood-filter","startsAt":"2027-03-15"}},
+                  {"url":"/api/haldus/customers/maintenance","body":{"orderId":"n1","action":"add","catalogId":"windows","startsAt":"2027-06-15"}}
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "T 15. detsember 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n1",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "every week, first day a public holiday, no mail",
+          "lang": "en",
+          "now": "2026-12-18T09:00:00Z",
+          "from": "homes",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "frequency": "weekly",
+                "weekday": 4,
+                "time": "09:00",
+                "price": "55 €"
+              }
+            },
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n2"},
+                    "createdVisits": [{"id":"v3","scheduledAt":"2026-12-31T07:00:00.000Z","endTime":"2026-12-31T07:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": false,
+                    "inviteUrl": null
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Homes",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-19",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Every week"],
+              ["biweekly","Every 2 weeks"],
+              ["monthly","Once a month"],
+              ["once","One-off visit"],
+              ["none","On request (add times manually)"]
+            ],
+            "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
+            "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Windows"],
+              ["deep-clean","Deep clean"],
+              ["mattress","Linens"],
+              ["hood-filter","Range hood"],
+              ["dishwasher-filter","Dishwasher"],
+              ["washer-service","Washing machine"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {
+                "firstVisit": "The first visit is Thursday 24 December at 09:00. It takes 3 hours. That day is a public holiday. The first visit moves to the next one.",
+                "shows": {"day":true,"date":false,"time":true,"price":true}
+              },
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"weekly","anchorDate":"2026-12-24","time":"09:00","durationMin":180,"price":"55 €"}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","when":"Thu 31 December 09:00","inviteUrl":"","welcomeSent":false,"missed":false},
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "every week on today's weekday starts a week on",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "frequency": "weekly",
+                "weekday": 4,
+                "time": "16:00"
+              }
+            },
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n10"},
+                    "createdVisits": [{"id":"v9","scheduledAt":"2026-12-17T14:00:00.000Z","endTime":"2026-12-17T14:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n10"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Esimene kord on neljapäev, 17. detsember kell 16:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"weekly","anchorDate":"2026-12-17","time":"16:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "N 17. detsember 16:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n10",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "once tomorrow with a price",
+          "lang": "ru",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "frequency": "once",
+                "price": "70 €",
+                "size": "small"
+              }
+            },
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n3"},
+                    "createdVisits": [{"id":"v4","scheduledAt":"2026-12-11T08:00:00.000Z","endTime":"2026-12-11T08:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n3"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Дома",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Каждую неделю"],
+              ["biweekly","Раз в 2 недели"],
+              ["monthly","Раз в месяц"],
+              ["once","Разовый визит"],
+              ["none","По договорённости (время добавлю вручную)"]
+            ],
+            "sizes": [["small","1–2 комн."],["medium","3 комн."],["large","4+ комн."]],
+            "weekdays": [[1,"Пн"],[2,"Вт"],[3,"Ср"],[4,"Чт"],[5,"Пт"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Окна"],
+              ["deep-clean","Ген. уборка"],
+              ["mattress","Бельё"],
+              ["hood-filter","Вытяжка"],
+              ["dishwasher-filter","Посудомойка"],
+              ["washer-service","Стиральная машина"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Первый визит: пятница, 11 декабря в 10:00. Длительность 2 ч.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "small",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "oneOffVisit": {"date":"2026-12-11","time":"10:00","price":"70 €"}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "завтра 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n3",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "no fixed time",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn","frequency":"none"}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n4"},
+                    "createdVisits": [],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n4"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"","shows":{"day":false,"date":false,"time":false,"price":false}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": []
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n4",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "already hers",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"c1@example.test","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn"}},
+            {
+              "save": [
+                {
+                  "status": 409,
+                  "data": {"error":{"et":"See klient on juba sinu nimekirjas","en":"This client is already on your list."},"code":"ALREADY_MINE","orderId":"c1"}
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "c1@example.test",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": null,
+                "error": "See klient on juba sinu kodude all.",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "a home with the e-mail exists, then added as new",
+          "lang": "en",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn"}},
+            {
+              "save": [
+                {
+                  "status": 409,
+                  "data": {
+                    "error": {"et":"Selle e-posti aadressiga kodu on SUKODA-s juba olemas.","en":"A home with this e-mail address is already in SUKODA."},
+                    "code": "EXISTING_ORDER"
+                  }
+                }
+              ]
+            },
+            {"set":{"force":true}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n5"},
+                    "createdVisits": [{"id":"v5","scheduledAt":"2026-12-15T08:00:00.000Z","endTime":"2026-12-15T08:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n5"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Homes",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Every week"],
+              ["biweekly","Every 2 weeks"],
+              ["monthly","Once a month"],
+              ["once","One-off visit"],
+              ["none","On request (add times manually)"]
+            ],
+            "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
+            "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Windows"],
+              ["deep-clean","Deep clean"],
+              ["mattress","Linens"],
+              ["hood-filter","Range hood"],
+              ["dishwasher-filter","Dishwasher"],
+              ["washer-service","Washing machine"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"The first visit is Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": false,
+                "done": null,
+                "error": "",
+                "existing": "A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again."
+              },
+              {"firstVisit":"The first visit is Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": true,
+                      "contacts": [],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "Tue 15 December 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n5",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": "A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again."
+              }
+            ]
+          }
+        },
+        {
+          "name": "the plan is full",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn"}},
+            {
+              "save": [
+                {
+                  "status": 402,
+                  "data": {
+                    "error": {
+                      "et": "Tasuta paketis saab hallata kuni 3 kodu. Saatsime sulle kirja, kuidas jätkata.",
+                      "en": "The free plan holds up to 3 homes. We sent you an e-mail on how to go on."
+                    },
+                    "plan": "free",
+                    "limit": 3,
+                    "homes": 3
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": false,
+                "done": null,
+                "error": "Tasuta paketis saab hallata kuni 3 kodu. Saatsime sulle kirja, kuidas jätkata.",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "no name",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"  ","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn"}},
+            {"save":[{"status":400,"data":{"error":{"et":"Nimi on kohustuslik","en":"Name is required.","ru":"Укажите имя.","es":"Escribe el nombre."}}}]}
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": false,
+                "done": null,
+                "error": "Nimi on kohustuslik",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "too many tries",
+          "lang": "ru",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn"}},
+            {"save":[{"status":429,"data":{}}]}
+          ],
+          "want": {
+            "back": "Дома",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Каждую неделю"],
+              ["biweekly","Раз в 2 недели"],
+              ["monthly","Раз в месяц"],
+              ["once","Разовый визит"],
+              ["none","По договорённости (время добавлю вручную)"]
+            ],
+            "sizes": [["small","1–2 комн."],["medium","3 комн."],["large","4+ комн."]],
+            "weekdays": [[1,"Пн"],[2,"Вт"],[3,"Ср"],[4,"Чт"],[5,"Пт"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Окна"],
+              ["deep-clean","Ген. уборка"],
+              ["mattress","Бельё"],
+              ["hood-filter","Вытяжка"],
+              ["dishwasher-filter","Посудомойка"],
+              ["washer-service","Стиральная машина"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Первый визит: вторник, 15 декабря в 10:00. Длительность 3 ч.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": false,
+                "done": null,
+                "error": "Слишком много попыток. Попробуйте через несколько минут.",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "once at the end of January, one extra does not save",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "frequency": "once",
+                "oneOffDate": "2027-01-31",
+                "time": "14:00"
+              }
+            },
+            {"toggle":"deep-clean"},
+            {"toggle":"dishwasher-filter"},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n6"},
+                    "createdVisits": [{"id":"v6","scheduledAt":"2027-01-31T12:00:00.000Z","endTime":"2027-01-31T12:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n6"
+                  }
+                },
+                {"status":500,"data":{}},
+                {"status":200,"data":{"success":true}}
+              ]
+            }
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Esimene kord on pühapäev, 31. jaanuar kell 14:00. Kestus 3 tundi.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {"services":["deep-clean"]},
+              {"services":["deep-clean","dishwasher-filter"]},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "oneOffVisit": {"date":"2027-01-31","time":"14:00","price":""}
+                    }
+                  },
+                  {"url":"/api/haldus/customers/maintenance","body":{"orderId":"n6","action":"add","catalogId":"deep-clean","startsAt":"2027-07-31"}},
+                  {"url":"/api/haldus/customers/maintenance","body":{"orderId":"n6","action":"add","catalogId":"dishwasher-filter","startsAt":"2027-02-28"}}
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "P 31. jaanuar 2027 14:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n6",
+                  "welcomeSent": true,
+                  "missed": true
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "from the first day on Tööd, with a family member by e-mail only",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "today",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "showContact2": true,
+                "contact2": {"name":"","email":"poeg@example.test"}
+              }
+            },
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n7"},
+                    "createdVisits": [{"id":"v7","scheduledAt":"2026-12-15T08:00:00.000Z","endTime":"2026-12-15T08:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n7"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Tööd",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [{"name":"","email":"poeg@example.test","notify":true}],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "T 15. detsember 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n7",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "a family member left empty is not sent",
+          "lang": "en",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "showContact2": true,
+                "contact2": {"name":"","email":""}
+              }
+            },
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n8"},
+                    "createdVisits": [],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n8"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Homes",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Every week"],
+              ["biweekly","Every 2 weeks"],
+              ["monthly","Once a month"],
+              ["once","One-off visit"],
+              ["none","On request (add times manually)"]
+            ],
+            "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
+            "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Windows"],
+              ["deep-clean","Deep clean"],
+              ["mattress","Linens"],
+              ["hood-filter","Range hood"],
+              ["dishwasher-filter","Dishwasher"],
+              ["washer-service","Washing machine"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"The first visit is Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "Tue 15 December 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n8",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "once in the past",
+          "lang": "en",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "frequency": "once",
+                "oneOffDate": "2026-12-01"
+              }
+            },
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n9"},
+                    "createdVisits": [{"id":"v8","scheduledAt":"2026-12-01T08:00:00.000Z","endTime":"2026-12-01T08:00:00.000Z","status":"completed"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n9"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Homes",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Every week"],
+              ["biweekly","Every 2 weeks"],
+              ["monthly","Once a month"],
+              ["once","One-off visit"],
+              ["none","On request (add times manually)"]
+            ],
+            "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
+            "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Windows"],
+              ["deep-clean","Deep clean"],
+              ["mattress","Linens"],
+              ["hood-filter","Range hood"],
+              ["dishwasher-filter","Dishwasher"],
+              ["washer-service","Washing machine"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"The first visit is Tuesday 1 December at 10:00. It takes 3 hours.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "oneOffVisit": {"date":"2026-12-01","time":"10:00","price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "1 December 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n9",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "once on a public holiday has no holiday line",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "frequency": "once",
+                "oneOffDate": "2026-12-24"
+              }
+            },
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n10"},
+                    "createdVisits": [{"id":"v10","scheduledAt":"2026-12-24T08:00:00.000Z","endTime":"2026-12-24T08:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n10"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Esimene kord on neljapäev, 24. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "oneOffVisit": {"date":"2026-12-24","time":"10:00","price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "N 24. detsember 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n10",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "once with no visit made shows no first time",
+          "lang": "en",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn","frequency":"once"}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"n11"},
+                    "createdVisits": [],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-n11"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Homes",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Every week"],
+              ["biweekly","Every 2 weeks"],
+              ["monthly","Once a month"],
+              ["once","One-off visit"],
+              ["none","On request (add times manually)"]
+            ],
+            "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
+            "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Windows"],
+              ["deep-clean","Deep clean"],
+              ["mattress","Linens"],
+              ["hood-filter","Range hood"],
+              ["dishwasher-filter","Dishwasher"],
+              ["washer-service","Washing machine"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"The first visit is Friday 11 December at 10:00. It takes 3 hours.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "oneOffVisit": {"date":"2026-12-11","time":"10:00","price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-n11",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a cleaner in Madrid who works Monday, Wednesday and Friday",
+      "me": {
+        "provider": {"id":"p2","name":"Lucía García","services":["cleaning"],"timeZone":"Europe/Madrid","country":"ES","lang":"es","availability":{"days":[1,3,5]}},
+        "maintenanceCatalogue": [
+          {
+            "id": "vent-filters",
+            "name": "Ventilatsiooni filtrid",
+            "nameEn": "Ventilation filters",
+            "nameRu": "Фильтры вентиляции",
+            "nameEs": "Filtros de ventilación",
+            "intervalMonths": 6,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "washer-service",
+            "name": "Pesumasina hooldus",
+            "nameEn": "Washing machine service",
+            "nameRu": "Обслуживание стиральной машины",
+            "nameEs": "Mantenimiento de la lavadora",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "dishwasher-filter",
+            "name": "Nõudepesumasina filter",
+            "nameEn": "Dishwasher filter",
+            "nameRu": "Фильтр посудомоечной машины",
+            "nameEs": "Filtro del lavavajillas",
+            "intervalMonths": 1,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "hood-filter",
+            "name": "Pliidikubu filter",
+            "nameEn": "Range hood filter",
+            "nameRu": "Фильтр вытяжки",
+            "nameEs": "Filtro de la campana",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "mattress",
+            "name": "Madratsi pööramine",
+            "nameEn": "Mattress turning",
+            "nameRu": "Переворот матраса",
+            "nameEs": "Dar la vuelta al colchón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "smoke-detector",
+            "name": "Suitsuanduri kontroll",
+            "nameEn": "Smoke detector check",
+            "nameRu": "Проверка дымового датчика",
+            "nameEs": "Revisión del detector de humo",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "boiler",
+            "name": "Boileri ja veesüsteemi kontroll",
+            "nameEn": "Water heater and plumbing check",
+            "nameRu": "Проверка бойлера и водопровода",
+            "nameEs": "Revisión del calentador de agua y las tuberías",
+            "intervalMonths": 24,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "deep-clean",
+            "name": "Süvapuhastus",
+            "nameEn": "Deep clean",
+            "nameRu": "Генеральная уборка",
+            "nameEs": "Limpieza a fondo",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "windows",
+            "name": "Aknad ja rõdu",
+            "nameEn": "Windows and balcony",
+            "nameRu": "Окна и балкон",
+            "nameEs": "Ventanas y balcón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          }
+        ],
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]}
+      },
+      "cases": [
+        {
+          "name": "monthly, first workday",
+          "lang": "es",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn","frequency":"monthly"}},
+            {"toggle":"washer-service"},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"m1"},
+                    "createdVisits": [{"id":"w1","scheduledAt":"2026-12-14T09:00:00.000Z","endTime":"2026-12-14T09:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-m1"
+                  }
+                },
+                {"status":200,"data":{"success":true}}
+              ]
+            }
+          ],
+          "want": {
+            "back": "Casas",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 1,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Cada semana"],
+              ["biweekly","Cada 2 semanas"],
+              ["monthly","Una vez al mes"],
+              ["once","Visita única"],
+              ["none","A convenir (añado yo las horas)"]
+            ],
+            "sizes": [["small","Estudio o 1 dormitorio"],["medium","2 dormitorios"],["large","3+ dormitorios"]],
+            "weekdays": [[1,"L"],[3,"X"],[5,"V"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Ventanas"],
+              ["deep-clean","Limpieza a fondo"],
+              ["mattress","Cambio de sábanas"],
+              ["hood-filter","Campana extractora"],
+              ["dishwasher-filter","Lavavajillas"],
+              ["washer-service","Lavadora"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Primera visita: lunes, 14 de diciembre, a las 10:00. Dura 3 horas.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"services":["washer-service"]},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"monthly","anchorDate":"2026-12-14","time":"10:00","durationMin":180,"price":""}
+                    }
+                  },
+                  {"url":"/api/haldus/customers/maintenance","body":{"orderId":"m1","action":"add","catalogId":"washer-service","startsAt":"2027-03-14"}}
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "lun, 14 de diciembre 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-m1",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "every week on Friday 25 December, no holiday outside Estonia",
+          "lang": "es",
+          "now": "2026-12-19T08:00:00Z",
+          "from": "today",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "frequency": "weekly",
+                "weekday": 5
+              }
+            },
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"m2"},
+                    "createdVisits": [{"id":"w2","scheduledAt":"2026-12-25T09:00:00.000Z","endTime":"2026-12-25T09:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-m2"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Trabajos",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 1,
+              "oneOffDate": "2026-12-20",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Cada semana"],
+              ["biweekly","Cada 2 semanas"],
+              ["monthly","Una vez al mes"],
+              ["once","Visita única"],
+              ["none","A convenir (añado yo las horas)"]
+            ],
+            "sizes": [["small","Estudio o 1 dormitorio"],["medium","2 dormitorios"],["large","3+ dormitorios"]],
+            "weekdays": [[1,"L"],[3,"X"],[5,"V"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Ventanas"],
+              ["deep-clean","Limpieza a fondo"],
+              ["mattress","Cambio de sábanas"],
+              ["hood-filter","Campana extractora"],
+              ["dishwasher-filter","Lavavajillas"],
+              ["washer-service","Lavadora"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Primera visita: viernes, 25 de diciembre, a las 10:00. Dura 3 horas.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"weekly","anchorDate":"2026-12-25","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "vie, 25 de diciembre 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-m2",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a handyman with no working days saved",
+      "me": {
+        "provider": {"id":"p3","name":"Rein Rebane","services":["handyman"],"timeZone":"Europe/Tallinn","country":"EE"},
+        "maintenanceCatalogue": [
+          {
+            "id": "vent-filters",
+            "name": "Ventilatsiooni filtrid",
+            "nameEn": "Ventilation filters",
+            "nameRu": "Фильтры вентиляции",
+            "nameEs": "Filtros de ventilación",
+            "intervalMonths": 6,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "warranty-inspection",
+            "name": "Garantiiülevaatus",
+            "nameEn": "Warranty inspection",
+            "nameRu": "Гарантийный осмотр",
+            "nameEs": "Revisión de garantía",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "floor-heating",
+            "name": "Põrandakütte termostaadid",
+            "nameEn": "Floor-heating thermostats",
+            "nameRu": "Термостаты тёплого пола",
+            "nameEs": "Termostatos del suelo radiante",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "sealant-check",
+            "name": "Silikoonvuukide kontroll",
+            "nameEn": "Silicone seal check",
+            "nameRu": "Проверка силиконовых швов",
+            "nameEs": "Revisión de las juntas de silicona",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "washer-service",
+            "name": "Pesumasina hooldus",
+            "nameEn": "Washing machine service",
+            "nameRu": "Обслуживание стиральной машины",
+            "nameEs": "Mantenimiento de la lavadora",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "dishwasher-filter",
+            "name": "Nõudepesumasina filter",
+            "nameEn": "Dishwasher filter",
+            "nameRu": "Фильтр посудомоечной машины",
+            "nameEs": "Filtro del lavavajillas",
+            "intervalMonths": 1,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "hood-filter",
+            "name": "Pliidikubu filter",
+            "nameEn": "Range hood filter",
+            "nameRu": "Фильтр вытяжки",
+            "nameEs": "Filtro de la campana",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "mattress",
+            "name": "Madratsi pööramine",
+            "nameEn": "Mattress turning",
+            "nameRu": "Переворот матраса",
+            "nameEs": "Dar la vuelta al colchón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "smoke-detector",
+            "name": "Suitsuanduri kontroll",
+            "nameEn": "Smoke detector check",
+            "nameRu": "Проверка дымового датчика",
+            "nameEs": "Revisión del detector de humo",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "heat-pump",
+            "name": "Soojuspumba filtrid",
+            "nameEn": "Heat pump filters",
+            "nameRu": "Фильтры теплового насоса",
+            "nameEs": "Filtros de la bomba de calor",
+            "intervalMonths": 3,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "boiler",
+            "name": "Boileri ja veesüsteemi kontroll",
+            "nameEn": "Water heater and plumbing check",
+            "nameRu": "Проверка бойлера и водопровода",
+            "nameEs": "Revisión del calentador de agua y las tuberías",
+            "intervalMonths": 24,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "deep-clean",
+            "name": "Süvapuhastus",
+            "nameEn": "Deep clean",
+            "nameRu": "Генеральная уборка",
+            "nameEs": "Limpieza a fondo",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "windows",
+            "name": "Aknad ja rõdu",
+            "nameEn": "Windows and balcony",
+            "nameRu": "Окна и балкон",
+            "nameEs": "Ventanas y balcón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "gutters",
+            "name": "Vihmaveerennid",
+            "nameEn": "Gutters",
+            "nameRu": "Водостоки",
+            "nameEs": "Canalones",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "chimney",
+            "name": "Korstnapühkija",
+            "nameEn": "Chimney sweep",
+            "nameRu": "Трубочист",
+            "nameEs": "Deshollinador",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          }
+        ],
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]}
+      },
+      "cases": [
+        {
+          "name": "starts on one visit, no extras",
+          "lang": "et",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn"}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"h1"},
+                    "createdVisits": [{"id":"x1","scheduledAt":"2026-12-11T08:00:00.000Z","endTime":"2026-12-11T08:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-h1"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "once",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[1,"E"],[2,"T"],[3,"K"],[4,"N"],[5,"R"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": false,
+            "steps": [
+              {"firstVisit":"Esimene kord on reede, 11. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "oneOffVisit": {"date":"2026-12-11","time":"10:00","price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "homme 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-h1",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a cleaner whose working days list is empty",
+      "me": {
+        "provider": {"id":"p4","name":"Mari Maasikas","services":["cleaning"],"timeZone":"Europe/Tallinn","country":"EE","availability":{"days":[]}},
+        "maintenanceCatalogue": [
+          {
+            "id": "vent-filters",
+            "name": "Ventilatsiooni filtrid",
+            "nameEn": "Ventilation filters",
+            "nameRu": "Фильтры вентиляции",
+            "nameEs": "Filtros de ventilación",
+            "intervalMonths": 6,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "warranty-inspection",
+            "name": "Garantiiülevaatus",
+            "nameEn": "Warranty inspection",
+            "nameRu": "Гарантийный осмотр",
+            "nameEs": "Revisión de garantía",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "floor-heating",
+            "name": "Põrandakütte termostaadid",
+            "nameEn": "Floor-heating thermostats",
+            "nameRu": "Термостаты тёплого пола",
+            "nameEs": "Termostatos del suelo radiante",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "sealant-check",
+            "name": "Silikoonvuukide kontroll",
+            "nameEn": "Silicone seal check",
+            "nameRu": "Проверка силиконовых швов",
+            "nameEs": "Revisión de las juntas de silicona",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "washer-service",
+            "name": "Pesumasina hooldus",
+            "nameEn": "Washing machine service",
+            "nameRu": "Обслуживание стиральной машины",
+            "nameEs": "Mantenimiento de la lavadora",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "dishwasher-filter",
+            "name": "Nõudepesumasina filter",
+            "nameEn": "Dishwasher filter",
+            "nameRu": "Фильтр посудомоечной машины",
+            "nameEs": "Filtro del lavavajillas",
+            "intervalMonths": 1,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "hood-filter",
+            "name": "Pliidikubu filter",
+            "nameEn": "Range hood filter",
+            "nameRu": "Фильтр вытяжки",
+            "nameEs": "Filtro de la campana",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "mattress",
+            "name": "Madratsi pööramine",
+            "nameEn": "Mattress turning",
+            "nameRu": "Переворот матраса",
+            "nameEs": "Dar la vuelta al colchón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "smoke-detector",
+            "name": "Suitsuanduri kontroll",
+            "nameEn": "Smoke detector check",
+            "nameRu": "Проверка дымового датчика",
+            "nameEs": "Revisión del detector de humo",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "heat-pump",
+            "name": "Soojuspumba filtrid",
+            "nameEn": "Heat pump filters",
+            "nameRu": "Фильтры теплового насоса",
+            "nameEs": "Filtros de la bomba de calor",
+            "intervalMonths": 3,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "boiler",
+            "name": "Boileri ja veesüsteemi kontroll",
+            "nameEn": "Water heater and plumbing check",
+            "nameRu": "Проверка бойлера и водопровода",
+            "nameEs": "Revisión del calentador de agua y las tuberías",
+            "intervalMonths": 24,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "deep-clean",
+            "name": "Süvapuhastus",
+            "nameEn": "Deep clean",
+            "nameRu": "Генеральная уборка",
+            "nameEs": "Limpieza a fondo",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "windows",
+            "name": "Aknad ja rõdu",
+            "nameEn": "Windows and balcony",
+            "nameRu": "Окна и балкон",
+            "nameEs": "Ventanas y balcón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "gutters",
+            "name": "Vihmaveerennid",
+            "nameEn": "Gutters",
+            "nameRu": "Водостоки",
+            "nameEs": "Canalones",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "chimney",
+            "name": "Korstnapühkija",
+            "nameEn": "Chimney sweep",
+            "nameRu": "Трубочист",
+            "nameEs": "Deshollinador",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          }
+        ],
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]}
+      },
+      "cases": [
+        {
+          "name": "falls back to Monday to Friday",
+          "lang": "en",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {"set":{"name":"Liis Lepp","email":"Liis.Lepp@Example.test ","phone":"+372 5555 0000","address":"Narva mnt 7-9, Tallinn"}},
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"d1"},
+                    "createdVisits": [{"id":"y1","scheduledAt":"2026-12-15T08:00:00.000Z","endTime":"2026-12-15T08:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-d1"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Homes",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 2,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Every week"],
+              ["biweekly","Every 2 weeks"],
+              ["monthly","Once a month"],
+              ["once","One-off visit"],
+              ["none","On request (add times manually)"]
+            ],
+            "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
+            "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Windows"],
+              ["deep-clean","Deep clean"],
+              ["mattress","Linens"],
+              ["hood-filter","Range hood"],
+              ["dishwasher-filter","Dishwasher"],
+              ["washer-service","Washing machine"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"The first visit is Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"biweekly","anchorDate":"2026-12-15","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "Tue 15 December 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-d1",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "a cleaner who works Wednesday, Saturday and Sunday",
+      "me": {
+        "provider": {"id":"p5","name":"Anu Allikas","services":["cleaning"],"timeZone":"Europe/Tallinn","country":"EE","availability":{"days":[3,6,7]}},
+        "maintenanceCatalogue": [
+          {
+            "id": "vent-filters",
+            "name": "Ventilatsiooni filtrid",
+            "nameEn": "Ventilation filters",
+            "nameRu": "Фильтры вентиляции",
+            "nameEs": "Filtros de ventilación",
+            "intervalMonths": 6,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "warranty-inspection",
+            "name": "Garantiiülevaatus",
+            "nameEn": "Warranty inspection",
+            "nameRu": "Гарантийный осмотр",
+            "nameEs": "Revisión de garantía",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "floor-heating",
+            "name": "Põrandakütte termostaadid",
+            "nameEn": "Floor-heating thermostats",
+            "nameRu": "Термостаты тёплого пола",
+            "nameEs": "Termostatos del suelo radiante",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house"]
+          },
+          {
+            "id": "sealant-check",
+            "name": "Silikoonvuukide kontroll",
+            "nameEn": "Silicone seal check",
+            "nameRu": "Проверка силиконовых швов",
+            "nameEs": "Revisión de las juntas de silicona",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "washer-service",
+            "name": "Pesumasina hooldus",
+            "nameEn": "Washing machine service",
+            "nameRu": "Обслуживание стиральной машины",
+            "nameEs": "Mantenimiento de la lavadora",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "dishwasher-filter",
+            "name": "Nõudepesumasina filter",
+            "nameEn": "Dishwasher filter",
+            "nameRu": "Фильтр посудомоечной машины",
+            "nameEs": "Filtro del lavavajillas",
+            "intervalMonths": 1,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "hood-filter",
+            "name": "Pliidikubu filter",
+            "nameEn": "Range hood filter",
+            "nameRu": "Фильтр вытяжки",
+            "nameEs": "Filtro de la campana",
+            "intervalMonths": 3,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "mattress",
+            "name": "Madratsi pööramine",
+            "nameEn": "Mattress turning",
+            "nameRu": "Переворот матраса",
+            "nameEs": "Dar la vuelta al colchón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "smoke-detector",
+            "name": "Suitsuanduri kontroll",
+            "nameEn": "Smoke detector check",
+            "nameRu": "Проверка дымового датчика",
+            "nameEs": "Revisión del detector de humo",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "heat-pump",
+            "name": "Soojuspumba filtrid",
+            "nameEn": "Heat pump filters",
+            "nameRu": "Фильтры теплового насоса",
+            "nameEs": "Filtros de la bomba de calor",
+            "intervalMonths": 3,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "boiler",
+            "name": "Boileri ja veesüsteemi kontroll",
+            "nameEn": "Water heater and plumbing check",
+            "nameRu": "Проверка бойлера и водопровода",
+            "nameEs": "Revisión del calentador de agua y las tuberías",
+            "intervalMonths": 24,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "deep-clean",
+            "name": "Süvapuhastus",
+            "nameEn": "Deep clean",
+            "nameRu": "Генеральная уборка",
+            "nameEs": "Limpieza a fondo",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "windows",
+            "name": "Aknad ja rõdu",
+            "nameEn": "Windows and balcony",
+            "nameRu": "Окна и балкон",
+            "nameEs": "Ventanas y balcón",
+            "intervalMonths": 6,
+            "byProvider": true,
+            "homeTypes": ["apartment","house","summer"]
+          },
+          {
+            "id": "gutters",
+            "name": "Vihmaveerennid",
+            "nameEn": "Gutters",
+            "nameRu": "Водостоки",
+            "nameEs": "Canalones",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          },
+          {
+            "id": "chimney",
+            "name": "Korstnapühkija",
+            "nameEn": "Chimney sweep",
+            "nameRu": "Трубочист",
+            "nameEs": "Deshollinador",
+            "intervalMonths": 12,
+            "byProvider": false,
+            "homeTypes": ["house","summer"]
+          }
+        ],
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]}
+      },
+      "cases": [
+        {
+          "name": "no Tuesday: the first working day, then every week on Sunday",
+          "lang": "ru",
+          "now": "2026-12-10T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "frequency": "weekly",
+                "weekday": 7
+              }
+            },
+            {
+              "save": [
+                {
+                  "status": 200,
+                  "data": {
+                    "success": true,
+                    "customer": {"id":"s1"},
+                    "createdVisits": [{"id":"z1","scheduledAt":"2026-12-13T08:00:00.000Z","endTime":"2026-12-13T08:00:00.000Z","status":"scheduled"}],
+                    "skippedHolidays": [],
+                    "welcomeSent": true,
+                    "inviteUrl": "https://sukoda.ee/minu?token=t-s1"
+                  }
+                }
+              ]
+            }
+          ],
+          "want": {
+            "back": "Дома",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 3,
+              "oneOffDate": "2026-12-11",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Каждую неделю"],
+              ["biweekly","Раз в 2 недели"],
+              ["monthly","Раз в месяц"],
+              ["once","Разовый визит"],
+              ["none","По договорённости (время добавлю вручную)"]
+            ],
+            "sizes": [["small","1–2 комн."],["medium","3 комн."],["large","4+ комн."]],
+            "weekdays": [[3,"Ср"],[6,"Сб"],[7,"Вс"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Окна"],
+              ["deep-clean","Ген. уборка"],
+              ["mattress","Бельё"],
+              ["hood-filter","Вытяжка"],
+              ["dishwasher-filter","Посудомойка"],
+              ["washer-service","Стиральная машина"]
+            ],
+            "servicesShown": true,
+            "steps": [
+              {"firstVisit":"Первый визит: воскресенье, 13 декабря в 10:00. Длительность 3 ч.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {
+                "calls": [
+                  {
+                    "url": "/api/haldus/customers",
+                    "body": {
+                      "name": "Liis Lepp",
+                      "email": "Liis.Lepp@Example.test ",
+                      "phone": "+372 5555 0000",
+                      "address": "Narva mnt 7-9, Tallinn",
+                      "size": "medium",
+                      "sendWelcome": true,
+                      "force": false,
+                      "contacts": [],
+                      "schedule": {"frequency":"weekly","anchorDate":"2026-12-13","time":"10:00","durationMin":180,"price":""}
+                    }
+                  }
+                ],
+                "reload": true,
+                "done": {
+                  "name": "Liis Lepp",
+                  "email": "Liis.Lepp@Example.test ",
+                  "when": "вс 13 декабря 10:00",
+                  "inviteUrl": "https://sukoda.ee/minu?token=t-s1",
+                  "welcomeSent": true,
+                  "missed": false
+                },
+                "error": "",
+                "existing": ""
+              }
+            ]
+          }
+        },
+        {
+          "name": "on a Sunday, every week on Sunday starts a week on",
+          "lang": "et",
+          "now": "2026-12-13T08:00:00Z",
+          "from": "homes",
+          "steps": [
+            {
+              "set": {
+                "name": "Liis Lepp",
+                "email": "Liis.Lepp@Example.test ",
+                "phone": "+372 5555 0000",
+                "address": "Narva mnt 7-9, Tallinn",
+                "frequency": "weekly",
+                "weekday": 7
+              }
+            }
+          ],
+          "want": {
+            "back": "Kodud",
+            "form": {
+              "name": "",
+              "email": "",
+              "phone": "",
+              "address": "",
+              "size": "medium",
+              "frequency": "biweekly",
+              "weekday": 3,
+              "oneOffDate": "2026-12-14",
+              "time": "10:00",
+              "price": "",
+              "services": [],
+              "showContact2": false,
+              "contact2": {"name":"","email":""},
+              "force": false
+            },
+            "rhythms": [
+              ["weekly","Iga nädal"],
+              ["biweekly","Iga 2 nädala tagant"],
+              ["monthly","Kord kuus"],
+              ["once","Ühekordne visiit"],
+              ["none","Kokkuleppel (lisan ajad ise)"]
+            ],
+            "sizes": [["small","1–2 tuba"],["medium","3 tuba"],["large","4+ tuba"]],
+            "weekdays": [[3,"K"],[6,"L"],[7,"P"]],
+            "hours": ["09:00","10:00","11:00","12:00","13:00","14:00","15:00","16:00"],
+            "services": [
+              ["windows","Aknad"],
+              ["deep-clean","Süvapuhastus"],
+              ["mattress","Voodipesu"],
+              ["hood-filter","Pliidikubu"],
+              ["dishwasher-filter","Nõudepesumasin"],
+              ["washer-service","Pesumasin"]
+            ],
+            "servicesShown": true,
+            "steps": [{"firstVisit":"Esimene kord on pühapäev, 20. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}}]
+          }
+        }
+      ]
+    }
+  ]
+}

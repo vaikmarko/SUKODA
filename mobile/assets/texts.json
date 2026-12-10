@@ -1565,6 +1565,252 @@
     "ru": "Поделиться ссылкой",
     "es": "Compartir enlace de invitación"
   },
+  "desk.addClient": {
+    "et": "Lisa klient",
+    "en": "Add a client",
+    "ru": "Добавить клиента",
+    "es": "Añadir cliente"
+  },
+  "desk.addClientTitle": {
+    "et": "Lisa klient",
+    "en": "Add a client",
+    "ru": "Добавить клиента",
+    "es": "Añadir cliente"
+  },
+  "desk.addedTitle": {
+    "et": "{name} on lisatud",
+    "en": "{name} is added",
+    "ru": "{name} добавлен(а)",
+    "es": "{name} ya está en tu agenda"
+  },
+  "desk.addedWhen": {
+    "et": "Esimene kord on {when}.",
+    "en": "The first visit is {when}.",
+    "ru": "Первый визит: {when}.",
+    "es": "Primera visita: {when}."
+  },
+  "desk.addedMail": {
+    "et": "Link läks aadressile {email}. Kui klient kirja ei leia, kopeeri link ja saada kliendile sõnumiga.",
+    "en": "The link went to {email}. If the client cannot find the e-mail, copy the link and send it to the client in a message.",
+    "ru": "Ссылка отправлена на {email}. Если клиент не видит письмо, скопируйте ссылку и отправьте в мессенджере.",
+    "es": "El enlace se ha enviado a {email}. Si el cliente no encuentra el correo, copia el enlace y envíaselo en un mensaje."
+  },
+  "desk.addedNoMail": {
+    "et": "Kiri ei läinud välja. Kopeeri link ja saada kliendile sõnumiga.",
+    "en": "The e-mail did not go out. Copy the link and send it to the client in a message.",
+    "ru": "Письмо не ушло. Скопируйте ссылку и отправьте клиенту сообщением.",
+    "es": "No se ha podido enviar el correo. Copia el enlace y envíaselo al cliente en un mensaje."
+  },
+  "desk.addedMissed": {
+    "et": "Üks lisateenus ei salvestunud. Ava kodu ja märgi lisateenus uuesti.",
+    "en": "One extra service did not save. Open the home and mark the extra service again.",
+    "ru": "Одна допуслуга не сохранилась. Откройте дом и отметьте её снова.",
+    "es": "Un servicio extra no se ha guardado. Abre la casa y vuelve a marcarlo."
+  },
+  "desk.appLink": {
+    "et": "Kliendi link",
+    "en": "Client link",
+    "ru": "Ссылка для клиента",
+    "es": "Enlace del cliente"
+  },
+  "desk.doneClose": {
+    "et": "Valmis",
+    "en": "Done",
+    "ru": "Готово",
+    "es": "Listo"
+  },
+  "desk.nameReq": {
+    "et": "Nimi",
+    "en": "Name",
+    "ru": "Имя",
+    "es": "Nombre"
+  },
+  "desk.namePh": {
+    "et": "Ees- ja perekonnanimi",
+    "en": "First and last name",
+    "ru": "Имя и фамилия",
+    "es": "Nombre y apellidos"
+  },
+  "desk.phonePh": {
+    "et": "+372 5555 5555",
+    "en": "Phone number",
+    "ru": "Номер телефона",
+    "es": "+34 600 000 000"
+  },
+  "desk.emailReq": {
+    "et": "E-post",
+    "en": "E-mail",
+    "ru": "Эл. почта",
+    "es": "Correo electrónico"
+  },
+  "desk.emailPh": {
+    "et": "nimi@näide.ee",
+    "en": "name@example.com",
+    "ru": "name@example.com",
+    "es": "nombre@example.com"
+  },
+  "desk.addressReq": {
+    "et": "Aadress",
+    "en": "Address",
+    "ru": "Адрес",
+    "es": "Dirección"
+  },
+  "desk.addressPh": {
+    "et": "Tänav, maja, korter, linn",
+    "en": "Street, building, apartment, city",
+    "ru": "Улица, дом, квартира, город",
+    "es": "Calle, número, piso, ciudad"
+  },
+  "desk.rhythmLabel": {
+    "et": "Kui tihti",
+    "en": "How often",
+    "ru": "Как часто",
+    "es": "Cada cuánto"
+  },
+  "desk.schedOnce": {
+    "et": "Ühekordne visiit",
+    "en": "One-off visit",
+    "ru": "Разовый визит",
+    "es": "Visita única"
+  },
+  "desk.schedFlex": {
+    "et": "Kokkuleppel (lisan ajad ise)",
+    "en": "On request (add times manually)",
+    "ru": "По договорённости (время добавлю вручную)",
+    "es": "A convenir (añado yo las horas)"
+  },
+  "desk.dayLabel": {
+    "et": "Nädalapäev",
+    "en": "Weekday",
+    "ru": "День недели",
+    "es": "Día de la semana"
+  },
+  "desk.visitPriceOpt": {
+    "et": "Visiidi hind (valikuline)",
+    "en": "Visit price (optional)",
+    "ru": "Цена визита (по желанию)",
+    "es": "Precio de la visita (opcional)"
+  },
+  "desk.cleanPricePh": {
+    "et": "65 €",
+    "en": "65 €",
+    "ru": "65 €",
+    "es": "65 €"
+  },
+  "desk.firstVisit": {
+    "et": "Esimene kord on {when} kell {time}. Kestus {hours} tundi.",
+    "en": "The first visit is {when} at {time}. It takes {hours} hours.",
+    "ru": "Первый визит: {when} в {time}. Длительность {hours} ч.",
+    "es": "Primera visita: {when}, a las {time}. Dura {hours} horas."
+  },
+  "desk.holidaySkip": {
+    "et": "See päev on riigipüha. Esimene visiit liigub järgmisele korrale.",
+    "en": "That day is a public holiday. The first visit moves to the next one.",
+    "ru": "Этот день — государственный праздник. Первый визит перенесётся на следующий раз.",
+    "es": "Ese día es festivo. La primera visita pasa a la siguiente fecha."
+  },
+  "desk.moreOptions": {
+    "et": "+ Rohkem valikuid (telefon, pereliige, lisateenused)",
+    "en": "+ More options (phone, family member, extras)",
+    "ru": "+ Дополнительные поля (телефон, семья, допуслуги)",
+    "es": "+ Más opciones (teléfono, familia, servicios extra)"
+  },
+  "desk.lessOptions": {
+    "et": "Peida lisavalikud",
+    "en": "Hide extra options",
+    "ru": "Скрыть доп. поля",
+    "es": "Ocultar opciones"
+  },
+  "desk.addFamilyMember": {
+    "et": "+ Lisa teine pereliige",
+    "en": "+ Add another household member",
+    "ru": "+ Добавить члена семьи",
+    "es": "+ Añadir otro miembro de la familia"
+  },
+  "desk.familyMemberTitle": {
+    "et": "Teine pereliige",
+    "en": "Second household member",
+    "ru": "Второй член семьи",
+    "es": "Segundo miembro de la familia"
+  },
+  "desk.remove": {
+    "et": "Eemalda",
+    "en": "Remove",
+    "ru": "Удалить",
+    "es": "Quitar"
+  },
+  "desk.nameLabel": {
+    "et": "Nimi",
+    "en": "Name",
+    "ru": "Имя",
+    "es": "Nombre"
+  },
+  "desk.whatLabel": {
+    "et": "Lisaks koristusele",
+    "en": "Besides the clean",
+    "ru": "Кроме обычной уборки",
+    "es": "Además de la limpieza"
+  },
+  "desk.svcWindows": {
+    "et": "Aknad",
+    "en": "Windows",
+    "ru": "Окна",
+    "es": "Ventanas"
+  },
+  "desk.svcDeep": {
+    "et": "Süvapuhastus",
+    "en": "Deep clean",
+    "ru": "Ген. уборка",
+    "es": "Limpieza a fondo"
+  },
+  "desk.svcLinens": {
+    "et": "Voodipesu",
+    "en": "Linens",
+    "ru": "Бельё",
+    "es": "Cambio de sábanas"
+  },
+  "desk.svcHood": {
+    "et": "Pliidikubu",
+    "en": "Range hood",
+    "ru": "Вытяжка",
+    "es": "Campana extractora"
+  },
+  "desk.svcDish": {
+    "et": "Nõudepesumasin",
+    "en": "Dishwasher",
+    "ru": "Посудомойка",
+    "es": "Lavavajillas"
+  },
+  "desk.svcWasher": {
+    "et": "Pesumasin",
+    "en": "Washing machine",
+    "ru": "Стиральная машина",
+    "es": "Lavadora"
+  },
+  "desk.clientExists": {
+    "et": "Selle e-posti aadressiga kodu on SUKODA-s juba olemas. Kui see on uus klient, märgi „Jah, lisa uue kliendina“ ja vajuta uuesti „Lisa klient“.",
+    "en": "A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again.",
+    "ru": "Дом с такой эл. почтой уже есть в SUKODA. Если это новый клиент, отметьте «Да, добавить как нового клиента» и нажмите «Добавить клиента» ещё раз.",
+    "es": "Ya hay una casa con este correo en SUKODA. Si es un cliente nuevo, marca «Sí, añadir como cliente nuevo» y toca otra vez «Añadir cliente»."
+  },
+  "desk.forceNew": {
+    "et": "Jah, lisa uue kliendina",
+    "en": "Yes, add as a new client",
+    "ru": "Да, добавить как нового клиента",
+    "es": "Sí, añadir como cliente nuevo"
+  },
+  "desk.clientMine": {
+    "et": "See klient on juba sinu kodude all.",
+    "en": "This client is already under your homes.",
+    "ru": "Этот клиент уже есть в списке ваших домов.",
+    "es": "Este cliente ya está en tus casas."
+  },
+  "desk.adding": {
+    "et": "Lisan…",
+    "en": "Adding…",
+    "ru": "Добавляю…",
+    "es": "Añadiendo…"
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",
@@ -1624,5 +1870,11 @@
     "en": "This visit can no longer be changed.",
     "ru": "Этот визит уже нельзя изменить.",
     "es": "Esta visita ya no se puede cambiar."
+  },
+  "app.clientAddedUnsure": {
+    "et": "Ei ole kindel, kas kiri läks välja. Kui klient kirja ei leia, ava kodu ja saada link uuesti.",
+    "en": "The e-mail may not have gone out. If the client cannot find it, open the home and send the link again.",
+    "ru": "Неизвестно, ушло ли письмо. Если клиент его не найдёт, откройте дом и отправьте ссылку ещё раз.",
+    "es": "Puede que el correo no se haya enviado. Si el cliente no lo encuentra, abre la casa y reenvía el enlace."
   }
 }

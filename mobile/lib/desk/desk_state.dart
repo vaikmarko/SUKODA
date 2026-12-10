@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../api.dart';
 import '../dates.dart';
+import 'add_client.dart';
 import 'calendar.dart';
 import 'today.dart';
 
@@ -626,6 +627,8 @@ class DeskState extends ChangeNotifier {
   void _keep(Object? b) {
     final list = me['bookings'];
     if (b is! Map<String, dynamic> || list is! List) return;
+    // A load already on its way read the server before this write: its answer would take the visit away again
+    _seq++;
     final i = list.indexWhere((x) => x is Map && x['id'] == b['id']);
     if (i < 0) {
       list.add(b);
@@ -801,6 +804,128 @@ class DeskState extends ChangeNotifier {
     } finally {
       _end();
     }
+  }
+
+  // ---- Kodud: Lisa klient (plan osa 4c) ----
+
+  /// Adds whose answer was lost, by e-mail: the homes the data held before the first send. The next add with that
+  /// e-mail loads and decides by that picture before it sends: a load meanwhile would put the home in a newer picture,
+  /// and the repeat would read the server's ALREADY_MINE as a client already there. A desk at her plan's cap would
+  /// also get 402 and the plan letter for a client already in: the cap is checked before the repeat (haldus.js:3098).
+  final Map<String, Set<String>> _unsureClients = {};
+
+  /// „Lisa klient“ (haldus.html:3074 saveCustomer): POST /api/haldus/customers, then each ticked extra.
+  /// - The server answers a repeat with ALREADY_MINE (a live home of hers with that e-mail). A 5xx can come after the
+  ///   home is written (a Firestore error in production; in the emulator every mail throws, index.js:236). So a lost
+  ///   answer loads and looks for a home with the e-mail that was not there before: that is the client added, said
+  ///   without the link.
+  /// - The extras go only to a home that exists: after the answer, or once the home is found.
+  Future<ClientAdd> addClient(ClientForm f) async {
+    if (!_begin('add-client')) return const ClientAdd();
+    var reloadAfter = false;
+    try {
+      String err(ApiResult a) => a.status == 401 ? '' : _errOf(a, 'desk.saveFailed');
+      // normalizeEmail (haldus-core.js:625): the ends trimmed, lower case
+      final key = f.email.trim().toLowerCase();
+      // Counted once, as the web's saveCustomer does: the extras' first dates
+      final anchor = view.anchorOf(f);
+      final unsure = _unsureClients[key];
+      final had = unsure ?? {for (final c in view.customers) '${c['id']}'};
+      // As the server's ALREADY_MINE: a live home of her own with the e-mail, never an ended one or another trade's
+      String? found() => view.customers
+          .where((c) =>
+              !had.contains('${c['id']}') &&
+              const ['paid', 'cancelling'].contains(c['status']) &&
+              c['canEditHome'] == true &&
+              '${c['email'] ?? ''}'.trim().toLowerCase() == key)
+          .map((c) => '${c['id']}')
+          .firstOrNull;
+      Future<ClientAdd> landed(String id) async {
+        _unsureClients.remove(key);
+        final missed = await _addExtras(id, f, anchor);
+        reloadAfter = true;
+        final visits = [for (final b in view.bookings) if (b['orderId'] == id) b]
+          ..sort((a, b) => '${a['scheduledAt']}'.compareTo('${b['scheduledAt']}'));
+        // Only a visit the load found: the home can be written before its visits (syncSchedule after the order)
+        return ClientAdd(
+          done: ClientDone(name: f.name, email: f.email, when: visits.isEmpty ? '' : view.addedWhen(visits, f), missed: missed, unsure: true),
+        );
+      }
+
+      if (unsure != null) {
+        final l = await load(keepError: true);
+        if (!l.ok) return ClientAdd(error: err(l));
+        final id = found();
+        if (id != null) return await landed(id);
+      }
+      final res = await api.post('/api/haldus/customers', view.customerBody(f));
+      if (res.offline || res.status >= 500) {
+        _unsureClients[key] = had;
+        final l = await load(keepError: true);
+        final id = l.ok ? found() : null;
+        if (id != null) return await landed(id);
+        return ClientAdd(error: res.offline ? t('desk.netFail') : err(res));
+      }
+      if (res.status == 409 && res.data['code'] == 'ALREADY_MINE') {
+        final id = '${res.data['orderId'] ?? ''}';
+        await load(keepError: true);
+        // A home of hers the picture did not hold: an earlier add that landed after its check, or one from another device
+        if (id.isNotEmpty && !had.contains(id)) return await landed(id);
+        _unsureClients.remove(key);
+        return ClientAdd(error: t('desk.clientMine'));
+      }
+      // 402, 429, 400 and EXISTING_ORDER say nothing of an earlier add still on its way: its picture stays
+      if (res.status == 409 && res.data['code'] == 'EXISTING_ORDER') return const ClientAdd(existing: true);
+      if (!res.ok) return ClientAdd(error: err(res));
+      _unsureClients.remove(key);
+      // The home and its visits go into the data at once: the list holds the client even when the reload fails
+      final customer = res.data['customer'];
+      final created = res.data['createdVisits'];
+      _keepHome(customer);
+      if (created is List) created.forEach(_keep);
+      final id = customer is Map ? '${customer['id'] ?? ''}' : '';
+      final missed = id.isEmpty ? false : await _addExtras(id, f, anchor);
+      reloadAfter = true;
+      return ClientAdd(
+        done: ClientDone(
+          name: f.name,
+          email: f.email,
+          when: view.addedWhen(created is List ? created : const [], f),
+          inviteUrl: '${res.data['inviteUrl'] ?? ''}',
+          welcomeSent: res.data['welcomeSent'] == true,
+          missed: missed,
+        ),
+      );
+    } finally {
+      _end();
+      if (reloadAfter) unawaited(load());
+    }
+  }
+
+  /// A home a 200 carries goes into the data at once, as a visit does (_keep)
+  void _keepHome(Object? c) {
+    final list = me['customers'];
+    if (c is! Map<String, dynamic> || list is! List || list.any((x) => x is Map && x['id'] == c['id'])) return;
+    // As _keep: an older load's answer would take the home away again
+    _seq++;
+    list.add(c);
+    _changed();
+  }
+
+  /// The ticked extras, one after another, each first due its interval after the first visit's day; any that fails
+  /// makes the done view say so
+  Future<bool> _addExtras(String orderId, ClientForm f, String anchor) async {
+    var missed = false;
+    for (final id in f.services) {
+      final r = await api.post('/api/haldus/customers/maintenance', {
+        'orderId': orderId,
+        'action': 'add',
+        'catalogId': id,
+        'startsAt': view.addMonthsStr(anchor, view.intervalOf(id)),
+      });
+      if (!r.ok) missed = true;
+    }
+    return missed;
   }
 
   /// „Lõpeta koostöö“ after its dialog (haldus.html:3568 archiveCustomer). True: the home has ended and the card closes.

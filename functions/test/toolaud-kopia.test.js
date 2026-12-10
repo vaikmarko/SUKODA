@@ -441,6 +441,71 @@ function homeView(desk, view, setNow) {
   };
 }
 
+const ADD_METHODS = ['openCustomerModal', 'clientBack', 'blankCustomerForm', 'sizeChoices', 'rhythmChoices', 'weekdayChoices', 'hourChoices',
+  'offerServices', 'durationForSize', 'nextWeekday', 'addMonthsStr', 'intervalOf', 'toggleService', 'firstVisitLine', 'saveCustomer',
+  'caughtText'];
+
+const ADD_EXPR = {
+  day: pageExpr(/<div x-show="([^"]*)">\s*<p class="eyebrow" x-text="t\('dayLabel'\)"/, 'Lisa klient\'s day row'),
+  date: pageExpr(/<div x-show="([^"]*)" x-cloak>\s*<label class="eyebrow" for="add-client-date"/, 'Lisa klient\'s date row'),
+  time: pageExpr(/<div x-show="([^"]*)">\s*<p class="eyebrow" x-text="t\('timeLabel'\)"/, 'Lisa klient\'s time row'),
+  price: pageExpr(/<div x-show="([^"]*)" class="grid sm:grid-cols-2 gap-4 items-end">\s*<div>\s*<label class="eyebrow" for="add-client-price"/, 'Lisa klient\'s price row'),
+  services: pageExpr(/<div x-show="([^"]*)">\s*<p class="eyebrow" x-text="t\('whatLabel'\)"/, 'Lisa klient\'s extras'),
+};
+
+/** The Kodud desk with Lisa klient's methods. Its api answers a save from the step's answers, in order, and keeps every call. */
+function addDesk(me, lang, from) {
+  const d = homeDesk(me, lang);
+  for (const name of ADD_METHODS) {
+    const m = deskMethod(name);
+    if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
+  }
+  Object.assign(d, {
+    calls: [], answers: [], activeTab: from, customerModal: { open: false, form: {} }, availForm: d.availFormFrom(me.provider && me.provider.availability),
+    $nextTick() {}, focusForm() {}, logout() { this.calls.push({ logout: true }); },
+    async loadData() { this.calls.push({ reload: true }); },
+    async api(url, opts) {
+      this.calls.push({ url, body: JSON.parse(opts.body) });
+      const a = this.answers.shift();
+      assert.ok(a, `an answer for ${url}`);
+      return { status: a.status, ok: a.status >= 200 && a.status < 300, json: async () => a.data };
+    },
+  });
+  return d;
+}
+
+/** Lisa klient for one desk at one moment in one language: what the form opens with and offers, then every step's answer */
+async function addView(desk, kase, setNow) {
+  setNow(at(kase.now));
+  const d = addDesk(desk.me, kase.lang, kase.from);
+  d.openCustomerModal();
+  const m = d.customerModal;
+  const want = {
+    back: d.clientBack(), form: JSON.parse(JSON.stringify(m.form)),
+    rhythms: d.rhythmChoices.map((r) => [r.id, d.t(r.key)]), sizes: d.sizeChoices.map((c) => [c.id, d.t(c.key)]),
+    weekdays: d.weekdayChoices.map((w) => [w.n, w.label]), hours: d.hourChoices, services: d.offerServices.map((x) => [x.id, x.label]),
+    servicesShown: Boolean(run(d, ADD_EXPR.services)), steps: [],
+  };
+  for (const step of kase.steps) {
+    if (step.set) {
+      Object.assign(m.form, JSON.parse(JSON.stringify(step.set)));
+      const shows = Object.fromEntries(['day', 'date', 'time', 'price'].map((k) => [k, Boolean(run(d, ADD_EXPR[k]))]));
+      want.steps.push({ firstVisit: d.firstVisitLine(), shows });
+    } else if (step.toggle) {
+      d.toggleService(step.toggle);
+      want.steps.push({ services: [...m.form.services] });
+    } else {
+      d.calls = []; d.answers = JSON.parse(JSON.stringify(step.save));
+      await d.saveCustomer();
+      want.steps.push({
+        calls: d.calls.filter((c) => c.url).map((c) => ({ url: c.url, body: c.body })), reload: d.calls.some((c) => c.reload),
+        done: m.done, error: m.error, existing: m.existingWarning,
+      });
+    }
+  }
+  return JSON.parse(JSON.stringify(want));
+}
+
 // ---- The tests ----
 
 const FIXTURE = JSON.parse(read('functions/test/fixtures/desk-today.json'));
@@ -448,6 +513,7 @@ const DATES = JSON.parse(read('functions/test/fixtures/dates.json'));
 const WISHES = JSON.parse(read('functions/test/fixtures/desk-requests.json'));
 const CALENDAR = JSON.parse(read('functions/test/fixtures/desk-calendar.json'));
 const HOMES = JSON.parse(read('functions/test/fixtures/desk-homes.json'));
+const ADDS = JSON.parse(read('functions/test/fixtures/desk-addclient.json'));
 
 test('the app\'s copies of the desk\'s Tööd logic answer as haldus.html does', async (t) => {
   await loadPage();
@@ -536,5 +602,20 @@ test('the app\'s copies of the desk\'s Kodud logic answer as haldus.html does', 
   for (const { code } of LANGUAGES) assert.ok(views.some((v) => v.lang === code), `a view in ${code}`);
   for (const desk of HOMES.desks) {
     for (const view of desk.views) assert.deepEqual(homeView(desk, view, setNow), view.want, `${desk.name}, ${view.lang} ${view.now}`);
+  }
+});
+
+test('the app\'s copy of the desk\'s Lisa klient answers as haldus.html does', async (t) => {
+  await loadPage();
+  Object.assign(globalThis, { MONTHS: PAGE.MONTHS, WEEKDAYS: PAGE.WEEKDAYS });
+  t.mock.timers.enable({ apis: ['Date'], now: 0 });
+  const setNow = (ms) => t.mock.timers.setTime(ms);
+  // Every list has a floor: an emptied list would pass on both sides
+  const cases = ADDS.desks.flatMap((d) => d.cases);
+  assert.ok(ADDS.desks.length >= 4 && cases.length >= 12);
+  assert.ok(cases.flatMap((c) => c.want.steps).filter((s) => s.calls).length >= 14);
+  for (const { code } of LANGUAGES) assert.ok(cases.some((c) => c.lang === code), `a case in ${code}`);
+  for (const desk of ADDS.desks) {
+    for (const kase of desk.cases) assert.deepEqual(await addView(desk, kase, setNow), kase.want, `${desk.name}, ${kase.name}`);
   }
 });

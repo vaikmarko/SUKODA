@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'add_client_screen.dart';
 import 'calendar_screen.dart';
 import 'desk_state.dart';
 import 'done_screen.dart';
@@ -42,9 +43,10 @@ class TodayView extends StatelessWidget {
             Text(t('desk.firstClientTitle'), style: serif(30, weight: FontWeight.w400, height: 1.25)),
             const SizedBox(height: 12),
             Text(t('desk.firstClientLead'), style: sans(16, color: C.muted, height: 1.625)),
-            // „Lisa klient“ above it comes in osa 4c
+            const SizedBox(height: 24),
+            PGo(label: t('desk.addClient'), onPressed: () => openAddClient(context, state, desk, 'today')),
             if (v.inviteUrl != null) ...[
-              const SizedBox(height: 24),
+              const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
                 child: PGo2(label: t('desk.shareInviteBtn'), onPressed: () => openInvite(context, state, desk, 'desk.tabToday')),

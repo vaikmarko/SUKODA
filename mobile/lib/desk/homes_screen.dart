@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import '../app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'add_client_screen.dart';
 import 'calendar_screen.dart';
 import 'desk_state.dart';
 import 'homes.dart';
@@ -14,8 +15,8 @@ import 'today.dart';
 import 'today_screen.dart';
 import 'visit_form_screen.dart';
 
-/// Kodud (haldus.html:404–425): the search, the homes with their next visit, and the invite link under them. „Lisa
-/// klient“ comes in osa 4c.
+/// Kodud (haldus.html:404–425): the search, the homes with their next visit, „Lisa klient“ and the invite link under
+/// them.
 class HomesView extends StatefulWidget {
   const HomesView({super.key, required this.state, required this.desk});
   final AppState state;
@@ -55,6 +56,8 @@ class _HomesViewState extends State<HomesView> {
             _HomeRow(view: v, c: c, onTap: () => openHome(context, widget.state, desk, '${c['id']}')),
         ]),
       ],
+      const SizedBox(height: 14),
+      PGo(label: t('desk.addClient'), onPressed: () => openAddClient(context, widget.state, desk, 'homes')),
       if (v.inviteUrl != null) ...[
         const SizedBox(height: 4),
         Center(child: PLink(label: t('desk.inviteRow'), onPressed: () => openInvite(context, widget.state, desk, 'desk.tabHomes'))),

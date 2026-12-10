@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:sukoda/app_state.dart';
+import 'package:sukoda/desk/add_client_screen.dart';
 import 'package:sukoda/desk/calendar.dart';
 import 'package:sukoda/desk/calendar_screen.dart';
 import 'package:sukoda/desk/confirm_screen.dart';
@@ -83,6 +84,8 @@ final screens = <String, Widget Function(AppState s)>{
   'kodud': (s) => _desk(s, deskHomes()),
   'kodu kaart': (s) => _desk(s, deskHomes()),
   'kutselink': (s) => _desk(s, deskHomes()),
+  'lisa klient, every field and the warning': (s) => _desk(s, deskHomes()),
+  'lisa klient, added': (s) => _desk(s, deskHomes()),
   'sign-in code, languages open': (s) {
     s.phase = Phase.signedOut;
     s.step = SignStep.code;
@@ -150,6 +153,22 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   'kodud': (tester, s) => _tapText(tester, s.t('desk.tabHomes')),
   'kodu kaart': (tester, s) => _push(tester, HomeScreen(state: s, desk: s.desk!, id: 'o1')),
   'kutselink': (tester, s) => _push(tester, InviteScreen(state: s, desk: s.desk!, backKey: 'desk.tabHomes')),
+  'lisa klient, every field and the warning': (tester, s) async {
+    await _push(tester, AddClientScreen(state: s, desk: s.desk!, from: 'homes'));
+    await _fillClient(tester);
+    await _tapText(tester, s.t('desk.moreOptions'));
+    await _tapText(tester, s.t('desk.addFamilyMember'));
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('desk.clientExists')), findsOneWidget);
+  },
+  'lisa klient, added': (tester, s) async {
+    await _push(tester, AddClientScreen(state: s, desk: s.desk!, from: 'homes'));
+    await _fillClient(tester);
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+    expect(find.byType(LinkSheet), findsOneWidget);
+  },
   'paku, overlap': (tester, s) async {
     await _push(tester, ProposeScreen(state: s, desk: s.desk!, r: s.desk!.wish('w1')!));
     await _tapText(tester, '11:00');
@@ -164,6 +183,11 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
 final answers = <String, http.Response? Function(http.Request req)>{
   'kinnita, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
   'paku, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
+  'lisa klient, every field and the warning': (req) => req.url.path == '/api/haldus/customers' ? json(409, _elsewhere) : null,
+  'lisa klient, added': (req) {
+    if (req.url.path == '/api/haldus/me') return json(200, deskHomes());
+    return req.url.path == '/api/haldus/customers' ? json(200, _added) : null;
+  },
   // The first save is on an away day, the second overlaps: the form shows both, as the web does
   'lisa visiit, away and overlap': (req) {
     if (req.method != 'POST') return null;
@@ -173,7 +197,29 @@ final answers = <String, http.Response? Function(http.Request req)>{
 
 var _awaySeen = 0;
 
-const _spanish = {'kodud', 'kodu kaart', 'kutselink'};
+const _spanish = {'kodud', 'kodu kaart', 'kutselink', 'lisa klient, every field and the warning', 'lisa klient, added'};
+
+/// createHome's answer for a client found with another provider (haldus.js:3150) and for one added
+const _elsewhere = {'error': 'Selle e-postiga klient on juba olemas', 'code': 'EXISTING_ORDER'};
+const _added = {
+  'success': true,
+  'customer': {'id': 'n1', 'name': 'Aleksandra Konstantinopolskaja', 'email': 'aleksandra.konstantinopolskaja@example.test', 'status': 'paid', 'source': 'manual'},
+  'createdVisits': [
+    {'id': 'nv1', 'orderId': 'n1', 'scheduledAt': '2026-12-15T08:00:00.000Z', 'endTime': '2026-12-15T11:00:00.000Z', 'status': 'scheduled', 'kind': 'regular'},
+  ],
+  'welcomeSent': true,
+  'inviteUrl': 'https://sukoda.ee/minu?token=aleksandra-konstantinopolskaja-7Q2X9',
+};
+
+/// The client's name, phone, e-mail and address, the longest the form takes on one line
+Future<void> _fillClient(WidgetTester tester) async {
+  final fields = find.byType(TextField);
+  await tester.enterText(fields.at(0), 'Aleksandra Konstantinopolskaja-Rimskaja');
+  await tester.enterText(fields.at(1), '+372 5555 0000');
+  await tester.enterText(fields.at(2), 'aleksandra.konstantinopolskaja@example.test');
+  await tester.enterText(fields.at(3), 'Kreutzwaldi tänav 123-45, Tallinn');
+  await tester.pumpAndSettle();
+}
 
 const _overlap = {
   'code': 'CONFLICT',
@@ -1241,6 +1287,215 @@ void main() {
       expect(find.byType(InviteScreen), findsOneWidget);
       await _tapText(tester, t('desk.tabToday'));
       expect(find.byType(InviteScreen), findsNothing);
+    });
+  });
+
+  group('Lisa klient', () {
+    /// The desk against a server whose add answers `add`; the extras and the reload answer as the server does
+    Future<Rig> onAdd(
+      WidgetTester tester, {
+      Map<String, dynamic>? me,
+      required FutureOr<http.Response> Function(Map<String, dynamic> body, Map<String, dynamic> data) add,
+      bool fromToday = false,
+    }) async {
+      final data = me ?? deskHomes();
+      final rig = Rig(
+        session: Session('a' * 40, desk: true),
+        clock: TestClock(deskMorning).call,
+        answer: (req) async {
+          if (req.url.path == '/api/haldus/customers') return add(jsonDecode(req.body) as Map<String, dynamic>, data);
+          if (req.url.path == '/api/haldus/customers/maintenance') return json(200, {'success': true});
+          if (req.url.path != '/api/haldus/me') return json(200, {'valid': true});
+          return json(200, data);
+        },
+      );
+      await show(tester, SukodaApp(state: rig.state), 390, height: 844);
+      await tester.runAsync(rig.state.start);
+      await tester.pumpAndSettle();
+      if (!fromToday) await _tapText(tester, rig.state.t('desk.tabHomes'));
+      await _tapText(tester, rig.state.t('desk.addClient'));
+      expect(find.byType(AddClientScreen), findsOneWidget);
+      return rig;
+    }
+
+    /// The home the server writes, as createHome answers (haldus.js:3264)
+    http.Response added(Map<String, dynamic> body, Map<String, dynamic> data) {
+      final c = {'id': 'n1', 'name': body['name'], 'email': '${body['email']}'.trim().toLowerCase(), 'status': 'paid', 'source': 'manual', 'canEditHome': true};
+      (data['customers'] as List).add(c);
+      return json(200, {'success': true, 'customer': c, 'createdVisits': [], 'welcomeSent': true, 'inviteUrl': 'https://sukoda.ee/minu?token=liis'});
+    }
+
+    Future<void> submit(WidgetTester tester) async {
+      await tester.tap(find.byType(PGo));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Lisa klient opens from Kodud and from the first day on Tööd, and back names where it came from', (tester) async {
+      final rig = await onAdd(tester, add: added);
+      final t = rig.state.t;
+      expect(find.text(t('desk.tabHomes')), findsOneWidget, reason: 'back names Kodud');
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(AddClientScreen), findsNothing);
+
+      await onAdd(tester, me: deskHomes()..['customers'] = [], add: added, fromToday: true);
+      expect(find.text(t('desk.tabToday')), findsOneWidget, reason: 'back names Tööd');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AddClientScreen), findsNothing);
+      expect(find.text(t('desk.firstClientTitle')), findsOneWidget);
+    });
+
+    testWidgets('the fields follow how often: a day for a schedule, a date for one visit, no clock without a fixed time', (tester) async {
+      // Window washing is one of her own extras in her country's catalogue
+      final me = deskHomes()
+        ..['maintenanceCatalogue'] = [
+          {'id': 'windows', 'name': 'Akende pesu', 'nameEn': 'Window washing', 'intervalMonths': 6, 'byProvider': true},
+        ];
+      final rig = await onAdd(tester, me: me, add: added);
+      final t = rig.state.t;
+      // The labels over the choices are eyebrows, drawn in capitals
+      // A cleaner starts every two weeks on Tuesday (her desk works Monday to Friday)
+      expect(find.text(t('desk.dayLabel').toUpperCase()), findsOneWidget);
+      expect(find.text(t('desk.dateLabel').toUpperCase()), findsNothing);
+      expect(find.text(t('desk.timeLabel').toUpperCase()), findsOneWidget);
+      expect(find.textContaining('15. detsember'), findsOneWidget, reason: 'the first visit is the next Tuesday');
+      await _tapText(tester, t('desk.schedOnce'));
+      expect(find.text(t('desk.dayLabel').toUpperCase()), findsNothing);
+      expect(find.text(t('desk.dateLabel').toUpperCase()), findsWidgets);
+      await _tapText(tester, t('desk.schedFlex'));
+      expect(find.text(t('desk.dateLabel').toUpperCase()), findsNothing);
+      expect(find.text(t('desk.timeLabel').toUpperCase()), findsNothing);
+      expect(find.text(t('desk.visitPriceOpt').toUpperCase()), findsNothing);
+      // The extras stay folded until asked for
+      expect(find.text(t('desk.svcWindows')), findsNothing);
+      await _tapText(tester, t('desk.moreOptions'));
+      expect(find.text(t('desk.svcWindows')), findsOneWidget);
+      expect(find.text(t('desk.lessOptions')), findsOneWidget);
+    });
+
+    testWidgets('a one-off visit on a past day is sent with that day', (tester) async {
+      Map<String, dynamic>? sent;
+      final rig = await onAdd(tester, add: (body, data) {
+        sent = body;
+        return added(body, data);
+      });
+      final t = rig.state.t;
+      await _fillClient(tester);
+      await _tapText(tester, t('desk.schedOnce'));
+      await tester.tap(find.byType(PSelect));
+      await tester.pumpAndSettle();
+      final dialog = find.byType(DatePickerDialog);
+      await tester.tap(find.descendant(of: dialog, matching: find.text('1')).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: dialog, matching: find.byType(TextButton)).last);
+      await tester.pumpAndSettle();
+      await submit(tester);
+      expect((sent?['oneOffVisit'] as Map?)?['date'], '2026-12-01');
+    });
+
+    testWidgets('a client with another provider is warned about; a new e-mail takes the warning and its tick away', (tester) async {
+      final bodies = <Map<String, dynamic>>[];
+      final rig = await onAdd(tester, add: (body, data) {
+        bodies.add(body);
+        return body['force'] == true || body['email'] != 'aleksandra.konstantinopolskaja@example.test' ? added(body, data) : json(409, _elsewhere);
+      });
+      final t = rig.state.t;
+      await _fillClient(tester);
+      await submit(tester);
+      expect(find.text(t('desk.clientExists')), findsOneWidget);
+      await _tapText(tester, t('desk.forceNew'));
+      expect(tester.widget<PCheck>(find.byType(PCheck)).value, isTrue);
+      await tester.enterText(find.byType(TextField).at(2), 'liis@example.test');
+      await tester.pumpAndSettle();
+      expect(find.text(t('desk.clientExists')), findsNothing);
+      await submit(tester);
+      expect(bodies.map((b) => b['force']), [false, false]);
+      expect(find.text(t('desk.addedTitle', {'name': 'Aleksandra Konstantinopolskaja-Rimskaja'})), findsOneWidget);
+    });
+
+    testWidgets('the client added: the first visit, the mail, the link to copy, and the home in the list', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final rig = await onAdd(tester, add: added);
+      final t = rig.state.t;
+      await _fillClient(tester);
+      await submit(tester);
+      expect(find.text(t('desk.addedTitle', {'name': 'Aleksandra Konstantinopolskaja-Rimskaja'})), findsOneWidget);
+      expect(find.text(t('desk.addedMail', {'email': 'aleksandra.konstantinopolskaja@example.test'})), findsOneWidget);
+      expect(find.text(t('desk.addedWhen', {'when': rig.state.desk!.view.whenMid('2026-12-15', '10:00')})), findsOneWidget);
+      expect(find.byType(TextField), findsNothing, reason: 'the form is gone');
+      // A screen reader hears the title once the client is in, as the web moves focus to it
+      expect(
+        find.byWidgetPredicate((w) => w is Semantics && w.properties.header == true && w.properties.liveRegion == true),
+        findsOneWidget,
+      );
+      await _tapText(tester, t('desk.copyWord'));
+      expect(copied, 'https://sukoda.ee/minu?token=liis');
+      expect(find.text(t('desk.copied')), findsOneWidget, reason: 'the toast answers on this screen');
+      await _tapText(tester, t('desk.doneClose'));
+      expect(find.byType(AddClientScreen), findsNothing);
+      expect(find.text('Aleksandra Konstantinopolskaja-Rimskaja'), findsOneWidget);
+    });
+
+    testWidgets('an answer lost after the home was written says the mail may not have gone out, with no link', (tester) async {
+      final rig = await onAdd(tester, add: (body, data) {
+        added(body, data);
+        return json(500, {'error': 'Internal Server Error'});
+      });
+      final t = rig.state.t;
+      await _fillClient(tester);
+      await submit(tester);
+      expect(find.text(t('desk.addedTitle', {'name': 'Aleksandra Konstantinopolskaja-Rimskaja'})), findsOneWidget);
+      expect(find.text(t('app.clientAddedUnsure')), findsOneWidget);
+      expect(find.byType(LinkSheet), findsNothing);
+      expect(find.text(t('desk.addedNoMail')), findsNothing);
+    });
+
+    testWidgets('a warning below the fold is brought into view, and stays when the add after it fails', (tester) async {
+      final rig = await onAdd(tester, add: (body, data) {
+        if (body['force'] == true) return json(402, {'error': {'et': 'Paketis saab hallata kuni 5 kodu.', 'en': 'Up to 5 homes.'}});
+        return json(409, _elsewhere);
+      });
+      final t = rig.state.t;
+      await _fillClient(tester);
+      await submit(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(t('desk.clientExists')).hitTestable(), findsOneWidget);
+      await _tapText(tester, t('desk.forceNew'));
+      await submit(tester);
+      await tester.pumpAndSettle();
+      expect(find.text(t('desk.clientExists')), findsOneWidget, reason: 'the web keeps its warning until the form closes');
+      expect(find.text('Paketis saab hallata kuni 5 kodu.').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('while it saves the button says so and back waits for the answer', (tester) async {
+      final hold = Completer<void>();
+      final rig = await onAdd(tester, add: (body, data) async {
+        await hold.future;
+        return added(body, data);
+      });
+      final t = rig.state.t;
+      await _fillClient(tester);
+      await tester.tap(find.byType(PGo));
+      await tester.pump();
+      expect(find.text(t('desk.adding')), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AddClientScreen), findsOneWidget);
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(AddClientScreen), findsOneWidget);
+      hold.complete();
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text(t('desk.doneClose')), findsOneWidget);
     });
   });
 

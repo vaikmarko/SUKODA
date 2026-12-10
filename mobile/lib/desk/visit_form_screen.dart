@@ -87,22 +87,9 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
   void _syncPrice() => _price.text = widget.desk.view.syncVisitPrice(_orderId, _serviceId, _price.text);
 
   Future<void> _pickDate(DeskView v) async {
-    // Days counted as dates: a local DateTime minus 70 days crosses a clock change and lands on the day before
-    final today = DateTime.parse(v.todayStr);
-    final at = DateTime.parse(_date);
-    // A move goes to the future; a past visit can be added as done, from 70 days back or the form's own day
-    var first = _moves ? today : DateTime.parse(shiftDateString(v.todayStr, -70));
-    if (!_moves && at.isBefore(first)) first = at;
-    var last = DateTime.parse(shiftDateString(v.todayStr, 730));
-    if (at.isAfter(last)) last = at;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: at.isBefore(first) ? first : at,
-      firstDate: first,
-      lastDate: last,
-    );
+    final picked = await pickVisitDate(context, v, _date, future: _moves);
     if (picked == null || !mounted) return;
-    _change(() => _date = '${picked.year}-${_two(picked.month)}-${_two(picked.day)}');
+    _change(() => _date = picked);
   }
 
   Future<void> _save(bool past, bool priced) async {
@@ -347,3 +334,18 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
 }
 
 String _two(int n) => n < 10 ? '0$n' : '$n';
+
+/// The date of a visit, as YYYY-MM-DD, or null when closed. Days are counted as dates: a local DateTime minus 70 days
+/// crosses a clock change and lands on the day before. A move goes to the future (`future`); a new visit, and Lisa
+/// klient's one-off visit, can be one already done, from 70 days back or the form's own day.
+Future<String?> pickVisitDate(BuildContext context, DeskView v, String date, {bool future = false}) async {
+  final today = DateTime.parse(v.todayStr);
+  final at = DateTime.parse(date);
+  var first = future ? today : DateTime.parse(shiftDateString(v.todayStr, -70));
+  if (!future && at.isBefore(first)) first = at;
+  var last = DateTime.parse(shiftDateString(v.todayStr, 730));
+  if (at.isAfter(last)) last = at;
+  final picked = await showDatePicker(context: context, initialDate: at.isBefore(first) ? first : at, firstDate: first, lastDate: last);
+  if (picked == null) return null;
+  return '${picked.year}-${_two(picked.month)}-${_two(picked.day)}';
+}

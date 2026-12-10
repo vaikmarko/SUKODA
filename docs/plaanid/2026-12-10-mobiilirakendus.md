@@ -33,7 +33,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 1 | **Kest ja sisenemine** ✅ 10.12.2026 | – | Kaust `mobile/`, välimus, kolm keelt, API klient päisega `X-Sukoda-App`, e-post → kood → töölaud või kodu, sessioon püsib ja pikeneb, keel serverisse, „Logi välja“, CI-töö |
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
-| 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c: kliendi lisamine. 4d: kodu kaardi alamekraanid |
+| 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d: kodu kaardi alamekraanid |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
@@ -624,11 +624,76 @@ Selle pärast ei pea koduhoidja enam brauserit avama, et kodu andmeid, järgmisi
 - kutselingi QR loetakse ekraanipildilt (`zbarimg`, kui see on olemas, muidu telefoni kaameraga Marko käigus), kopeerimine ja jagamisleht;
 - ekraanipildid et, en, ru ja es keeles.
 
-### Osa 4c: Lisa klient (osa alguses täpsemalt)
-- „Lisa klient“: rakendus saadab päise `X-Sukoda-App`, nii et paketi piiril vastab server ilma `upgrade`-ita ja saadab kirja (lõik 2). Rakendus näitab serveri lauset ilma nuputa „Vaata pakette“.
-- Kodu lisamine on korduskindel: teine päring saab vastuseks `ALREADY_MINE` või `EXISTING_ORDER`. Kadunud vastuse järel laadib rakendus uuesti ja ütleb vaikselt, et klient on lisatud, kui kodu on nimekirjas. Lisateenuste read (`customers/maintenance`) lähevad ainult pärast lisamise vastust, nagu veebis.
-- Kinnitused (`endClientAsk`, `removeAwayAsk`, `removeRowAsk`) on telefoni dialoogid, mitte alt avanev leht.
-- „Lisa klient“ graafikuga saadab perele kirja ja teate telefoni (`notifyOrder`, `deliverMailPush`), nagu veebis. Rakendus ei lisa ühtegi saajat.
+### Osa 4c: Lisa klient
+
+Selle pärast ei pea koduhoidja enam uue kliendi lisamiseks brauserisse minema: kliendi saab lisada samast rakendusest, kus on kodud ja visiidid.
+
+**Loogika (4c)** `mobile/lib/desk/add_client.dart`, laiendus `AddClient` klassile `DeskView`, kopeerib `haldus.html`-i meetodeid samade nimedega:
+- `blankCustomerForm` (päev: teisipäev, kui see on tööpäev, muidu esimene tööpäev; sagedus `biweekly` koristajal, muidu `once`; kuupäev homme; kell 10:00; suurus `medium`);
+- `weekdayChoices` (`availability.days` või E–R, sildid `calWeekdays`), `hourChoices`, `sizeChoices`, `rhythmChoices`;
+- `offerServices` (kuus valikut, ainult need, mis on `maintenanceCatalogue`-s `byProvider`), `durationForSize`, `nextWeekday` (tänasest järgmine, sama päev on nädala pärast), `addMonthsStr`, `intervalOf`;
+- `firstVisitLine` koos `holidaySkip`-iga korduval graafikul;
+- `customerBody(form)` ehk päringu keha nagu `saveCustomer`: `sendWelcome: true`, `schedule` korduval, `oneOffVisit` ühekordsel, `contacts` pereliikmega, `force`;
+- `addedWhen(createdVisits, form)` valmis-vaate esimese korra jaoks (`whenMid` esimesest loodud visiidist, graafiku korral muidu ankrust).
+
+Juhtumid lähevad faili `functions/test/fixtures/desk-addclient.json`. Iga oodatud vastuse kirjutavad `haldus.html`-i enda meetodid: test avab vormi (`openCustomerModal`), muudab välju, käivitab veebi `saveCustomer`-i võlts-`api`-ga, mis vastab juhtumi vastustega, ja salvestab, mis päringud läksid (aadress ja keha), kas andmed laaditi uuesti ning mis jäi vormile (`done`, `error`, `existingWarning`). Faili loevad `toolaud-kopia.test.js` ja `mobile/test/add_client_test.dart`. Dart test käivitab samad juhtumid `DeskState.addClient`-iga võlts-API vastu ja võrdleb päringuid ning tulemust. Vastused 200, 409 mõlemat koodi, 402, 400 ja 429 on fikstuuris. Kadunud vastus on ainult rakenduses, sest veeb näitab siis lihtsalt viga, ja see on olekutestis. Juhtumid katavad koristaja ja muu ala, tööpäevad ilma teisipäevata, tühjad tööpäevad, iga sageduse, riigipüha ankru, kuu lõpu `addMonthsStr`-i (31. jaanuar + 1), pereliikme ilma nime või e-postita ning eesti, inglise, vene ja hispaania keele.
+
+**Kes saab kirja (4c).** Server ei muutu, rakendus ei lisa ühtegi saajat. Kõigepealt kirjutatakse kodu (`haldus.js:3196`), siis visiidid. Klient saab tervituskirja lingiga (`:3230`, `try` sees). Graafikuga kodu korral saavad graafiku kirja ja teate kõik teadetega kontaktid, ka pereliige (`notifyOrder`, `:3243`). Tulevase ühekordse visiidi kohta läheb kinnitus (`:3246`), möödunud visiidi kohta mitte. Edasi läheb operaatori kiri (`:3253`). Kui kutsutud koduhoidja lisab esimese kliendi, saavad mõlemad tasuta kuu (`:3259`, üks kord). Rakendus seda teadet ei näita, see tuleb lõigus 5. Paketi piiril saab koduhoidja kirja kõige rohkem kord ööpäevas (`mailPlanCap`, `:2977`). 402 lause kirja ei maini (otsus 8, 2.12).
+
+**Olek (4c)** `DeskState.addClient(form)`:
+- `POST /api/haldus/customers` läbib `busyId` (`add-client`). Päis `X-Sukoda-App` on juba igal päringul, nii et paketi piiril vastab server poe lausega ilma `upgrade`-ita;
+- 200: vastuse `customer` ja `createdVisits` lähevad kohe andmetesse, nagu 4a `_keep`, et ebaõnnestunud taustalaadimise järel oleks kodu nimekirjas. Siis lähevad lisateenused järjest (`customers/maintenance`, `action: add`, `startsAt = addMonthsStr(ankur, intervalOf(id))`). Ebaõnnestunud rida annab `addedMissed`. Siis avaneb valmis-vaade ja andmed laaditakse taustal;
+- 409 `EXISTING_ORDER`: hoiatus ja linnuke `forceNew`. Kui e-posti muudetakse, kaovad hoiatus ja linnuke, nagu 4a „Salvesta siiski“. Veebis jäävad need alles ja `force: true` looks teise aadressiga kodu ilma hoiatuseta (`haldus.js:3150`);
+- 409 `ALREADY_MINE`: rakendus laadib andmed. Kui vastuse `orderId` oli kodude pildis enne esimest saatmist, tuleb `clientMine`. Kui seda polnud, on kodu tema oma, aga rakendus ei teadnud seda: varasem päring jõudis kohale pärast kontroll-laadimist või lisati kodu teises seadmes. Siis lähevad lisateenused selle `orderId`-ga, andmed laaditakse uuesti ja avaneb vaikne valmis-vaade;
+- 402, 400 ja 429: serveri lause vormi all (`_errOf`, 429 on `errMany`). Nuppu „Vaata pakette“ rakenduses pole (otsus 8);
+- vastus kadus (võrk või 5xx): rakendus jätab selle e-posti juurde meelde kodude pildi enne esimest saatmist ja laadib andmed. Kui nimekirjas on selle e-postiga elav kodu (`paid` või `cancelling`), mida ta saab hallata (`canEditHome`) ja mida pildis polnud, nagu serveri `ALREADY_MINE` (e-post nagu `normalizeEmail`, `haldus-core.js:625`: otstest tühikud ära ja väiketähed), on klient lisatud. Lisateenused lähevad selle id-ga, andmed laaditakse uuesti ja avaneb vaikne valmis-vaade. Kui sellist kodu pole, tuleb viga (`desk.netFail` või serveri lause) ja vorm jääb lahti. Tootmises `sendEmail` viga ei viska (`functions/index.js:276`), sealne 500 pärast kirjutamist tuleb Firestore'i veast. Emulaatoris viskab iga kiri (`index.js:236`), nii et seal on vastus alati 500;
+- järgmine „Lisa klient“ sama e-postiga laadib andmed enne saatmist ja otsustab sama pildi järgi. Kui see laadimine ebaõnnestub, ei saadeta midagi. Kui kodu on olemas, avaneb vaikne valmis-vaade. Kui kodu pole, saadetakse päring. Vahepealne õnnestunud laadimine pilti ei kustuta. Muidu oleks kodu juba „enne“ pildis ja kordus saaks `ALREADY_MINE` tuntud id-ga ning ütleks ekslikult `clientMine`. Pilt kustub, kui kodu leitakse või server vastab 200 või `ALREADY_MINE`. Vastused 402, 429, 400 ja `EXISTING_ORDER` ei ütle varasema saatmise kohta midagi, nii et pilt jääb. Vaikse valmis-vaate esimene kord on ainult laaditud visiit: server kirjutab kodu enne visiite, nii et visiiti ei pruugi olla. Laadimine enne saatmist hoiab ära ka 402 ja paketi kirja kliendile, kes on juba lisatud (paketi piiri kontroll on enne korduse kontrolli, `haldus.js:3098`);
+- vaikne valmis-vaade on tavaline valmis-vaade ilma lingita. Esimese korra annab selle kodu varaseim visiit laaditud andmetes. Kirja kohta ütleb see `app.clientAddedUnsure`: „Ei ole kindel, kas kiri läks välja. Kui klient kirja ei leia, ava kodu ja saada link uuesti.“ Tootmises läks tervituskiri enamasti välja, sest see saadetakse enne graafiku ja operaatori kirja: tingimus hoiab ära teise kirja kliendile, kes esimese juba sai (4b nupp kodu kaardil).
+
+Teadaolev piir: kui vastus kaob, kontroll-laadimine jõuab enne serveri kirjutamist ja koduhoidja on paketi piiril, saab teine vajutus 402, kuigi klient lisati.
+
+Teadaolev piir veebis ja rakenduses: kui graafiku aeg on koduhoidjal juba teise kodu visiidiga kinni, ei loo server ühtegi visiiti (`syncSchedule`, `taken`) ja valmis-vaade ei nimeta esimest korda. Põhjust ei näita kumbki (emulaatoris nähtud 10.12).
+
+**Veebist ei võeta üle (4c):** kadunud vastuse kontroll ja vaikne valmis-vaade; nupp „Vaata pakette“ (otsus 8); HTML-i `required` (nimi, e-post ja aadress kontrollitakse serveris enne paketi piiri, kirjutamist ja kirju, `haldus.js:3093–3095`, nii et tühi väli maksab ühe päringu ja server ütleb lause igas keeles); `ALREADY_MINE` tundmatu id-ga, mis veebis on viga; e-posti muutus, mis kustutab hoiatuse ja linnukese.
+
+**Ekraanid (4c)** `mobile/lib/desk/add_client_screen.dart`, `haldus.html:940–1068`:
+- „Lisa klient“ on must nupp Kodude nimekirja all (kutselingi lingi kohal) ja Tööd vaate esimese päeva kaardil halli `shareInviteBtn` kohal. Tagasi-link nimetab vaate, kust vorm avati (`tabToday` või `tabHomes`, veebi `clientBack`);
+- vorm: nimi, telefon (`phone` klaviatuur), e-post (`emailAddress`), aadress, sagedus kahe veeruna, suurus, päev (korduval), kuupäev (ühekordsel, 4a kuupäevavalija, mis tehakse avalikuks: täna−70 kuni täna+730, väli pole kunagi tühi, sest tühja kuupäevaga looks server kodu ilma visiidita). Möödunud aeg, ka tänane varasem kell, teeb visiidist tehtud visiidi: `totalVisits` on 1, kinnitust ei saadeta ja tervituskiri esimest korda ei nimeta (`haldus.js:3207`, `3231`), kell, hind ja `firstVisitLine` (kui sagedus pole `none`). „Rohkem valikuid“ avab pereliikme ja lisateenused, nagu veebis. Kohustuslikke välju kontrollib server oma lausega igas keeles (`ERR.name`, `ERR.email`, `ERR.address`), rakendus omi tekste ei lisa;
+- sagedus on `.p-seg` (3a/4a `PChoice`) kahes veerus. Suurus, päev, kell ja lisateenused on `.p-chip`: uus `PPill` failis `widgets.dart` (44 px, ümar serv, 16 px sisevahe, pikk sõna murdub kapsli sees nagu `is-wrap`). Valitud olek on `selected` ka ekraanilugejale, nagu veebi `aria-pressed`. `PField` saab klaviatuuri tüübi ja automaattäite vihjed (veebi `type` ja `autocomplete`);
+- „Lisa klient“ / „Lisan…“ on ekraani all kinni, nagu veebi `sticky bottom-0`. Saatmise ajal on tagasi lukus, nagu veebis;
+- vea või hoiatuse korral keritakse see nähtavale (veebi `scrollIntoView`);
+- valmis-vaade: `addedTitle`, `addedWhen`, `addedMail` või `addedNoMail`, `addedMissed`, silt `appLink` ja 4b `LinkSheet` „Kopeeri“ nupuga, must nupp `doneClose`. Tagasi sulgeb sama moodi.
+
+**Tekstid (4c):** veebist sõna-sõnalt: `addClient`, `addClientTitle`, `addedTitle`, `addedWhen`, `addedMail`, `addedNoMail`, `addedMissed`, `appLink`, `doneClose`, `nameReq`, `namePh`, `phonePh`, `emailReq`, `emailPh`, `addressReq`, `addressPh`, `rhythmLabel`, `schedOnce`, `schedFlex`, `dayLabel`, `visitPriceOpt`, `cleanPricePh`, `firstVisit`, `holidaySkip`, `moreOptions`, `lessOptions`, `addFamilyMember`, `familyMemberTitle`, `remove`, `nameLabel`, `whatLabel`, `svcWindows`, `svcDeep`, `svcLinens`, `svcHood`, `svcDish`, `svcWasher`, `clientExists`, `forceNew`, `clientMine`, `adding`. Rakenduse oma: `app.clientAddedUnsure`, läbib `/keelekontroll`-i.
+
+**Testid (4c)**, väite järgi:
+- `add_client_test.dart`: rakenduse koopiad ja `DeskState.addClient` vastavad fikstuuril veebile: vorm, valikud, nähtavad väljad, esimese korra rida, päringud ja nende kehad, uuesti laadimine, valmis-vaade, viga ja hoiatus. Fikstuuris on ka tööpäevana pühapäev (veebi `7 % 7`) ja tänane nädalapäev (esimene kord nädala pärast);
+- `add_client_state_test.dart`:
+  - kadunud vastus pärast kirjutamist annab vaikse valmis-vaate, ühe kodu ja lisateenused selle id-ga;
+  - kadunud vastus enne serverit annab vea, uus vajutus saadab;
+  - kadunud vastus, mille kontroll-laadimine ebaõnnestub: järgmine vajutus laadib enne ega saada teist korda, ka paketi piiril;
+  - kadunud vastus, mille laadimine enne saatmist ebaõnnestub, ei saada midagi;
+  - kadunud vastus, mille kodu leiab vahepealne õnnestunud laadimine, on vaikne valmis-vaade, mitte `clientMine`;
+  - `ALREADY_MINE` tuntud koduga annab `clientMine`, tundmatu koduga saadab lisateenused selle `orderId`-ga;
+  - lisatud klient on kohe nimekirjas, kui laadimine pärast seda ebaõnnestub;
+  - 402 annab serveri lause ega saada lisateenuseid;
+  - teise toimingu ajal ei saadeta midagi;
+- `screens_test.dart`: nupp Kodudes ja esimese päeva kaardil ning tagasi-link mõlemast; väljad sõltuvad sagedusest; möödunud ühekordne kuupäev läheb päringusse; uus e-post kustutab hoiatuse ja linnukese; valmis-vaade ja „Kopeeri“; tagasi on saatmise ajal lukus; ülevool et/en/ru/es 320 ja 390 px laiusel.
+
+**Kontroll (`/verify`, 4c):** emulaatoris vastab server lisamisele alati 500-ga (kiri viskab), seega kontrollitakse seal vaikset teed:
+- graafik, ühekordne visiit, möödunud ühekordne visiit (`completed`, `totalVisits` 1) ja klient ilma ajata: Firestore'is on üks `orders` dokument õigete väljadega, visiidid ja lisateenuse read;
+- remondimehe töölaud: vaikimisi „Ühekordne visiit“, lisateenuste plokki pole, visiidil on `serviceId`;
+- välismaa töölaud: kodu saab töölaualt `timeZone` ja `country`;
+- vajutus ilma võrguta, siis võrguga: tekib üks kodu;
+- sama e-post annab `clientMine`; teise koduhoidja kliendi e-post annab hoiatuse, e-posti muutus kustutab linnukese;
+- tasuta töölaud piiril: 402 poe lausega, `providers.planCapMailAt` on kirjutatud ja teine vajutus seda ei muuda;
+- ekraanipildid et, en, ru ja es keeles.
+
+200 vastus (link, „Kopeeri“, `addedMail`, lisateenused pärast vastust, kirjad postkastis) jääb Marko käiguks tootmise demotöölaual.
+
+**Failid (4c):** see plaan, `mobile/lib/desk/add_client.dart` (uus), `mobile/lib/desk/add_client_screen.dart` (uus), `mobile/lib/desk/desk_state.dart`, `mobile/lib/desk/visit_form_screen.dart` (kuupäevavalija avalikuks), `mobile/lib/widgets.dart` (`PPill`, `PField` vihjed), `mobile/lib/desk/homes_screen.dart`, `mobile/lib/desk/today_screen.dart`, `mobile/assets/texts.json`, `mobile/test/add_client_test.dart`, `mobile/test/add_client_state_test.dart`, `mobile/test/screens_test.dart`, `functions/test/toolaud-kopia.test.js`, `functions/test/fixtures/desk-addclient.json`.
+
+**Osa 4d jaoks juba teada:** kinnitused `removeAwayAsk` ja `removeRowAsk` on telefoni dialoogid nagu 4b `endClientAsk`, mitte alt avanev leht.
 
 ### Lõigud 5–9
 
