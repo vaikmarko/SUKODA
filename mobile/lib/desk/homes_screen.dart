@@ -397,10 +397,13 @@ class _Part extends StatelessWidget {
 
 /// A link in a white sheet with „Kopeeri“ beside it (haldus.html:438 and 1165): the address without its scheme
 class LinkSheet extends StatelessWidget {
-  const LinkSheet({super.key, required this.state, required this.desk, required this.url});
+  const LinkSheet({super.key, required this.state, required this.desk, required this.url, this.copiedKey = 'desk.copied'});
   final AppState state;
   final DeskState desk;
   final String url;
+
+  /// The toast's text key once copied
+  final String copiedKey;
 
   @override
   Widget build(BuildContext context) => PSheet(
@@ -409,17 +412,17 @@ class LinkSheet extends StatelessWidget {
         child: Row(children: [
           Expanded(child: SelectableText(desk.view.linkText(url), style: sans(16), maxLines: 1)),
           const SizedBox(width: 12),
-          PGo2(label: state.t('desk.copyWord'), onPressed: url.isEmpty ? null : () => copyLink(desk, url)),
+          PGo2(label: state.t('desk.copyWord'), onPressed: url.isEmpty ? null : () => copyLink(desk, url, key: copiedKey)),
         ]),
       );
 }
 
-/// copyInvite: the link on the clipboard, and a toast that says so or that it failed
-Future<void> copyLink(DeskState desk, String url) async {
+/// copyInvite: the link on the clipboard, and a toast that says so (`key`) or that it failed
+Future<void> copyLink(DeskState desk, String url, {String key = 'desk.copied'}) async {
   if (url.isEmpty) return;
   try {
     await Clipboard.setData(ClipboardData(text: url));
-    desk.say(desk.t('desk.copied'));
+    desk.say(desk.t(key));
   } catch (_) {
     desk.say(desk.t('desk.copyFailed'));
   }

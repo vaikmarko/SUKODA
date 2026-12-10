@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -6,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'api.dart';
 import 'dates.dart';
 import 'app_state.dart';
+import 'desk/money_screen.dart' show sweepStatements;
 import 'languages.dart';
 import 'session.dart';
 import 'shells.dart';
@@ -20,6 +23,8 @@ Future<void> main() async {
     yield LicenseEntryWithLineBreaks(['Cormorant Garamond', 'Inter'], await rootBundle.loadString('assets/fonts/OFL.txt'));
   });
   initDates();
+  // A month's statement left on the phone by an app closed while sharing it (plan osa 5c)
+  unawaited(sweepStatements());
   final prefs = await SharedPrefs.load();
   final texts = await Texts.load();
   String? zone;

@@ -11,12 +11,13 @@ import 'calendar.dart' show Calendar;
 import 'confirm_screen.dart' show FieldPair, Labelled;
 import 'desk_state.dart';
 import 'home_parts.dart' show AwayForm;
+import 'money_screen.dart';
 import 'visit_form_screen.dart' show pickVisitDate;
 
 /// Konto's screens (haldus.html 597–648, 709–790): Teenused ja hinnad, Tööaeg, Puhkus või eemalolek and Minu andmed.
 /// Each form is filled from what is saved when it opens, and a load does not touch it; leaving it drops the draft, as
-/// the web's decision 8 (3443).
-enum AccountPart { services, work, away, profile }
+/// the web's decision 8 (3443). Kuu kokkuvõte, Pakett and Kutsu kolleeg are in money_screen.dart (osa 5c).
+enum AccountPart { services, work, away, profile, month, plan, colleague }
 
 void openAccountPart(BuildContext context, AppState state, DeskState desk, AccountPart part) {
   Navigator.of(context).push(
@@ -26,6 +27,9 @@ void openAccountPart(BuildContext context, AppState state, DeskState desk, Accou
         AccountPart.work => WorkScreen(state: state, desk: desk),
         AccountPart.away => MyAwayScreen(state: state, desk: desk),
         AccountPart.profile => ProfileScreen(state: state, desk: desk),
+        AccountPart.month => MonthScreen(state: state, desk: desk),
+        AccountPart.plan => PlanScreen(state: state, desk: desk),
+        AccountPart.colleague => ColleagueScreen(state: state, desk: desk),
       },
     ),
   );
@@ -33,11 +37,14 @@ void openAccountPart(BuildContext context, AppState state, DeskState desk, Accou
 
 /// The page they stand on: back to Konto, the title, the fields, and the toast over it. The way back waits while an
 /// action runs, as the web's buttons do.
-class _AccountPage extends StatelessWidget {
-  const _AccountPage({required this.state, required this.desk, required this.title, required this.children, this.bar});
+class AccountPage extends StatelessWidget {
+  const AccountPage({super.key, required this.state, required this.desk, required this.title, required this.children, this.bar, this.head});
   final AppState state;
   final DeskState desk;
   final String title;
+
+  /// In place of the title: Kuu kokkuvõte's arrows and month
+  final Widget? head;
   final List<Widget> children;
 
   /// The web's .p-order-bar: the button stays under the thumb below a list that runs past the screen
@@ -51,14 +58,15 @@ class _AccountPage extends StatelessWidget {
       child: Scaffold(
         body: Stack(fit: StackFit.expand, children: [
           SafeArea(
-            child: Column(children: [
+            // Stretched: a page with no full-width row (Pakett with no invoices) stands at its edge, not in the middle
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(17, 16, 17, bar == null ? 40 + bottom : 24),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     PBack(label: state.t('desk.tabAccount')),
                     const SizedBox(height: 8),
-                    Semantics(header: true, child: Text(title, style: Txt.subTitle)),
+                    head ?? Semantics(header: true, child: Text(title, style: Txt.subTitle)),
                     ...children,
                   ]),
                 ),
@@ -129,7 +137,7 @@ class _WorkScreenState extends State<WorkScreen> with _Press {
     final t = widget.state.t;
     final desk = widget.desk;
     final free = desk.busyId.isEmpty;
-    return _AccountPage(state: widget.state, desk: desk, title: t('desk.workTitle'), children: [
+    return AccountPage(state: widget.state, desk: desk, title: t('desk.workTitle'), children: [
       const SizedBox(height: 8),
       Text(t('desk.workLead'), style: Txt.lead),
       const SizedBox(height: 24),
@@ -252,7 +260,7 @@ class _MyAwayScreenState extends State<MyAwayScreen> with _Press {
 
     // The end's calendar starts at the start, or today
     final start = _f.from.isEmpty ? v.todayStr : _f.from;
-    return _AccountPage(state: widget.state, desk: desk, title: t('desk.awayTitle'), children: [
+    return AccountPage(state: widget.state, desk: desk, title: t('desk.awayTitle'), children: [
       const SizedBox(height: 8),
       Text(t('desk.awayBody'), style: Txt.lead),
       if (periods.isNotEmpty) ...[
@@ -366,7 +374,7 @@ class _ProfileScreenState extends State<ProfileScreen> with _Press {
           label: label,
           child: PField(controller: c, label: label, hint: hint, keyboardType: keyboard, autofillHints: autofill, textCapitalization: caps, onChanged: set),
         );
-    return _AccountPage(state: widget.state, desk: desk, title: t('desk.myDetails'), children: [
+    return AccountPage(state: widget.state, desk: desk, title: t('desk.myDetails'), children: [
       const SizedBox(height: 24),
       field(t('desk.nameLabel'), _name, (s) => _f.name = s, autofill: const [AutofillHints.name], caps: TextCapitalization.words),
       const SizedBox(height: 20),
@@ -446,7 +454,7 @@ class _ServicesScreenState extends State<ServicesScreen> with _Press {
     final offered = v.offeredRows(_f);
     final addable = v.addableRows(_f);
     final included = sans(16, color: C.muted);
-    return _AccountPage(
+    return AccountPage(
         state: widget.state,
         desk: desk,
         title: t('desk.servicesTitle'),

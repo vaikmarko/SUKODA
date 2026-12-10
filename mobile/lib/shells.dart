@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'app_state.dart';
@@ -5,6 +7,7 @@ import 'desk/account.dart';
 import 'desk/account_screen.dart';
 import 'desk/desk_state.dart';
 import 'desk/homes_screen.dart';
+import 'desk/money.dart';
 import 'desk/requests.dart';
 import 'desk/requests_screen.dart';
 import 'desk/today_screen.dart';
@@ -67,7 +70,11 @@ class _DeskShellState extends State<DeskShell> {
           PIconBtn(
             svg: Icons24.person,
             label: s.t('desk.tabAccount'),
-            onPressed: () => Navigator.of(context).push(_page((_) => DeskAccount(state: s, backKey: _tabs[_tab]))),
+            onPressed: () {
+              // Teenitud and Pakett's invoices are read as Konto opens, as the web's openView('account')
+              unawaited(_desk.loadMoney());
+              Navigator.of(context).push(_page((_) => DeskAccount(state: s, backKey: _tabs[_tab])));
+            },
           ),
         ]),
         if (_tab == 0) ...[const SizedBox(height: 20), TodayView(state: s, desk: _desk)],
@@ -149,6 +156,9 @@ class DeskAccount extends StatelessWidget {
           ],
           if (v != null) ...[
             PRows(children: [
+              // Kuu kokkuvõte and Teenitud (haldus.html 661–668, osa 5c)
+              if (v.hasOwnClients) PRow(name: v.monthRowLabel, side: v.euroShort(v.currentMonthCents), trailing: chev, onTap: () => open(AccountPart.month)),
+              if ((desk?.earnedCents ?? 0) > 0) PSideLine(name: s.t('desk.earned'), side: v.earnedLabel(desk!.earnedCents!)),
               // Teenused ja hinnad: a cleaner's own prices (haldus.html:672, osa 5b)
               if (v.isCleaningProvider) PRow(name: s.t('desk.servicesTitle'), trailing: chev, onTap: () => open(AccountPart.services)),
               PRow(name: s.t('desk.workTitle'), side: v.workSide, trailing: chev, onTap: () => open(AccountPart.work)),
@@ -156,6 +166,11 @@ class DeskAccount extends StatelessWidget {
             const SizedBox(height: 12),
           ],
           PRows(children: [
+            // Pakett and Kutsu kolleeg (haldus.html 678–687, osa 5c)
+            if (v != null) ...[
+              PRow(name: s.t('desk.planLabel'), side: v.planRowText, trailing: chev, onTap: () => open(AccountPart.plan)),
+              if (v.colleagueUrl != null) PRow(name: s.t('desk.colleagueTitle'), side: s.t('desk.colleagueSub'), trailing: chev, onTap: () => open(AccountPart.colleague)),
+            ],
             _langRow(context, s, 'desk', 'desk.tabAccount'),
             if (v != null) ...[
               PRow(name: s.t('desk.awayTitle'), side: v.awaySide.isEmpty ? null : v.awaySide, trailing: chev, onTap: () => open(AccountPart.away)),

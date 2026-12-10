@@ -1772,3 +1772,15 @@ test('a deleted resident leaves no open join link', async () => {
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(b.db._cols.homeJoins.size, 0);
 });
+
+test('invoices/mark with invoiced: true twice keeps the mark, as the app sends it again after a lost answer; the web\'s press without it toggles', async () => {
+  const b = boot({});
+  for (let i = 0; i < 2; i++) {
+    const r = await b.call('/api/haldus/invoices/mark', { month: '2026-11', orderId: 'o1', invoiced: true });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.body.invoicedMonths, { '2026-11': ['o1'] });
+  }
+  assert.deepEqual(b.db._cols.providers.get('p1').invoicedMonths, { '2026-11': ['o1'] });
+  assert.equal((await b.call('/api/haldus/invoices/mark', { month: '2026-11', orderId: 'o1' })).body.invoiced, false);
+  assert.deepEqual(b.db._cols.providers.get('p1').invoicedMonths, {});
+});

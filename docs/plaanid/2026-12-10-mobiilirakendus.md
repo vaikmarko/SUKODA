@@ -34,7 +34,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
-| 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle |
+| 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
@@ -1214,6 +1214,168 @@ Selle pärast ei pea puhastuse koduhoidja enam brauserit avama, et valida, milli
 3. Kas server võiks `availability` salvestusel jätta alles väljad, mida päring ei saada (oma väike lõik ja `functions:haldusApi` deploy enne poeversiooni)? Siis saadab Tööaeg ainult tööaja ja Teenused ainult hinnad, ja kahe salvestuse vahelt kaob vana andmete tagasikirjutamine.
 4. Kas koduhoidja rea eemaldamine peab peitma teenuse ka kodudes, mis tulid SUKODA kaudu ja maksavad kaardiga? Praegu peidab, veebis on sama ja 5b seda ei muuda.
 5. Kataloogi soovitushind („alates 45 €“, „hind kokkuleppel“) ei mahu hinnavälja ka veebis ja hispaania keeles jääb alles ainult „desde…“. Kas soovitushind võiks olla rea nime all halli tekstina, nagu „+ Lisa teenus“ valikus (soovitus, veebi ja rakenduse ühine väike lõik)? Teine variant on hoida see vihjena väljas.
+
+### Osa 5c: kuu kokkuvõte, teenitud summa, pakett ja kolleeg
+
+Selle pärast ei pea koduhoidja enam brauserit avama, et näha, kui palju ta selles ja eelmises kuus oma klientidelt teenis, märkida kodu arve saadetuks, saata kuu väljavõtet edasi, vaadata oma paketti ja makstud arveid või kutsuda kolleegi.
+
+**Andmed (5c).** `GET /api/haldus/me` annab juba:
+- `invoice`: eelmine ja see kuu töölaua vööndis (`haldus.js:4642–4685`, `core.invoiceSummary`). Sees on ainult tehtud visiidid tema enda kodudes ja pere kustutatud kodudes; rakenduses makstud visiidid on väljas;
+- `billing` (`billingView`, `haldus.js:2868`): päisega `X-Sukoda-App` ilma ostuta, `plans: []` ja `purchase: false`;
+- `colleagueUrl`, `colleagues` ja `provider.invoicedMonths`.
+
+Juurde tulevad kaks lugemist, mida veeb teeb Konto avamisel (`haldus.html:1994`):
+- `GET /api/haldus/earned` annab `{cents}`: rakenduses makstud visiitide `payment.providerCents` summa (`haldus.js:4599–4609`). Täna seda välja keegi ei kirjuta (broneeringu `payment` saab ainult `priceCents`, `residentCents`, `sponsorCents` ja `status`, `haldus.js:6588`), nii et vastus on 0 ja rida „Teenitud“ ei ilmu veebis ega rakenduses. Rakendus ehitab rea siiski, sest poeversiooni ei saa samal päeval uuendada, kui makse hakkab summat kirjutama (küsimus Markole 2). Vastus, mis pole korras, jätab vana summa; vastuseta jääb summa 0 (`loadEarned`, `3285`);
+- `GET /api/haldus/billing/invoices` küsib Stripe'ist kuni 24 arvet ja annab makstud arved (`haldus.js:4155–4165`). Ilma `stripeCustomerId`-ta on nimekiri tühi. Viga jätab vana nimekirja alles (`loadInvoices`, `3276`).
+
+`DeskState.loadMoney()` käivitub, kui päise nupp avab Konto (`shells.dart`). Mõlemad päringud lähevad korraga ja ilma lukuta, sest need ainult loevad. Kumbki ei näita veateksti ega laadimise viga ja vanem vastus ei kirjuta uuemat üle (oma järjenumber). 401 lõpetab sessiooni. `earnedCents` ja `invoices` on `DeskState`-is, mitte `me`-s.
+
+**Konto read (5c)** veebi järjekorras (`haldus.html:661–687`):
+- esimese ploki algusesse „{Kuu} kokkuvõte“ (`monthRow` omastava kuuga, esimene täht suur), kui tal on oma kodu (`hasOwnClients`). Küljel on selle kuu summa (`euroShort`);
+- selle järel rida „Teenitud“, kui summa on üle nulli, küljel `earnedLabel` alati kahe kohaga („12,50 €“). Rida on `.p-line.h-pad` (56 px, `PSideLine`) ja ei avane;
+- teise ploki algusesse „Pakett“, küljel `planRowText`: „Tasuta · 2 / 5 kodu“, ebaõnnestunud makse korral „Makse ei õnnestunud, proovime uuesti“;
+- selle järel „Kutsu kolleeg“, kui `colleagueUrl` on olemas, küljel `colleagueSub`.
+
+**Kuu kokkuvõte (5c)** on `MonthScreen` (`haldus.html:530–564`, kujundus `docs/disain/ekraanid/TegijaKuu.html`):
+- „‹ Konto“, siis rida kolmest osast:
+  - eelmise kuu nupp (`PStepper`, `.p-stepper-btn`), mis esimesel kuul puhkab (läbipaistvus 0,35 nagu `main.css:683`);
+  - pealkiri `invoiceMonthLabel` esimese suure tähega (`.h-month-title`: serif 32, ühel real). Veebis on `white-space: nowrap` ja pikk kuu („Septiembre de 2026“, „Сентябрь 2026 г.“) voolab kitsal telefonil nuppudest üle. Rakenduses jääb pealkiri ühele reale ja kahaneb, kuni mahub (`FittedBox`);
+  - järgmise kuu nupp, mis viimasel kuul puhkab.
+
+  Kuud on `monthChoices`: vastuse kuud ja see kuu, sorditult. See kuu tuleb töölaua tänasest päevast (`todayStr` töölaua vööndis), nagu server arvutab oma kuud (`haldus.js:4664`). Avaneb viimane ehk see kuu. Ekraan hoiab valitud kuu võtit (`YYYY-MM`), mitte järjekorranumbrit. Rakendus loeb tänast päeva iga 30 sekundi järel, veeb ainult laadimisel. Kui töölaua vööndis algab uus kuu, tuleb nimekirja lõppu tühi uus kuu ja avatud kuu ei hüppa. Kui valitud kuud pärast laadimist enam pole, avaneb viimane;
+- kaart: „Kokku teenitud“ (eyebrow), summa (`.h-big-sum`: serif 56, `euroShort`, kitsal telefonil kahaneb nagu pealkiri) ja selle all `monthCountLine` („3 visiiti · 2 kodu“), kui kodusid on;
+- kodudeta kuul `monthEmpty` ja riba pole;
+- kodud serveri järjekorras: vasakul nimi ja selle all `homeCountLine` („2 korda · lilled“). Paremal (`.h-month-side`, pool rida) on summa või `sumWord` ja selle all kas hall „Arve saadetud“ või link „Märgi arve saadetuks“. Kui nime pikim sõna ja külje pikim sõna mahuvad reale kõrvuti, ei murdu kumbki keset sõna: külg kasvab poolest või annab ruumi niipalju, kui teine vajab („Отметить счёт отправленным“, „цена по договорённости“). Sidekriips lõpetab sõna, sest seal murravad mõlemad. Summa eurodes loeb tervikuna, nii et „€“ ei jää omaette reale. Kui need kõrvuti ei mahu, jääb pool nagu veebis, või rohkem, kui nimi jätab rohkem ruumi. Link on igal kodul, millel on `orderId`. Ka pere kustutatud kodu hoiab oma `orderId`-d (`residentVisitPatch` seda ei võta, `haldus-core.js:2446`), nii et seda saab märkida nagu veebis. Selle nimi on serveri eestikeelne „Kustutatud kodu“ igas keeles (`haldus.js:4672`). Linki pole ainult vanal visiidil, millel `orderId` puudub (`invoiceSummary` rühmitab siis nime järgi, `haldus-core.js:1872`);
+- all riba „Laadi väljavõte alla“ (`.p-go`), kui kodusid on. Riba on väljaspool kerimist nagu 5b-s.
+
+`countWord` tuleb Darti veebi vormidega: eesti, inglise ja hispaania keeles kaks vormi, vene keeles kolm vene reegliga.
+
+**„Märgi arve saadetuks“ (5c)** on `DeskState.markInvoiced(month, orderId)`. See saadab `POST /api/haldus/invoices/mark` kehaga `{month, orderId, invoiced: true}`:
+- server (`haldus.js:5177–5191`) võtab koduhoidja dokumendi sisselogimise kontrollist, arvutab `toggleInvoicedHome`-iga uue `invoicedMonths`-i (18 kuud, kuni 300 kodu kuus, `haldus-core.js:2351`) ja kirjutab selle koos `updatedAt`-iga tervikuna üle, ilma tehinguta. Kirja ega teadet ei saadeta ja `providers`-il päästikut pole;
+- `invoicedMonths`-i kirjutab ainult see tee. Seemneskriptid ja `functions/index.js` seda ei kirjuta; `serializeProvider` annab vanale kontole `{}` (`haldus.js:2490`) ja tugilaud jätab selle välja (`6856`). Loevad ainult veebi `isInvoiced`, väljavõtte staatus ja rakendus;
+- veeb saadab ilma `invoiced`-ita ja server lülitab märget, nii et topeltvajutus märgib ja võtab märke maha. Rakendus saadab `true` ja kordus kirjutab sama. Serveri `explicitState` haru saab `haldus-core.test.js`-is juhtumi: `true` kaks korda jätab märke;
+- vajutus võtab töölaua luku (`_begin`): lingil on „Märgin…“ (`desk.saving`) ning teised lingid, kuu nupud, väljavõtte riba ja tagasi puhkavad. Lukk on vajalik, sest server kirjutab kogu kaardi oma lugemise põhjal üle ja kaks korraga saadetud märget jätaksid alles ühe. Teises seadmes (veebis) samal hetkel tehtud märge võib samal põhjusel kaduda. See on teadaolev piir;
+- 200 korral läheb vastuse `invoicedMonths` `_patchProvider`-iga kohe töölauale, ilma laadimiseta. Kui laadimine oli teel, jääb selle vastus kõrvale ja `_end()` laadib uuesti, nii et vana vastus linki tagasi ei too;
+- viga on teade `_errOf(r, 'desk.saveFailed')` (veebis `showToast`). 400 annab serveri lause ja laadimist ei ole. Kadunud vastuse (võrguta, 5xx, ajapiir) järel laadib rakendus nagu 5b-s ja kordus on ohutu, sest keha on `true`;
+- märget maha võtta ei saa, nagu veebis.
+
+**Väljavõte (5c)** `statement(block)` on veebi `downloadInvoiceCsv` (`haldus.html:3319–3339`) koopia:
+- iga lahter on jutumärkides (jutumärk kahekordne), eraldaja `;`, read `\r\n`, ees BOM, kodeering UTF-8;
+- päis on igas keeles eesti keeles: „Kuu;Klient;Kuupäev;Teenus;Summa EUR;Staatus“;
+- iga visiit on oma rida, ka lillede read: kuu (`YYYY-MM`), kodu nimi ja kuupäev `dateOf(line.at)` töölaua vööndis kujul `YYYY-MM-DD`;
+- teenus on `line.name` (kataloogi teenus tuleb serverist eesti keeles, `haldus.js:4673`), nimeta real `desk.svcSignCleaning` töölaua keeles;
+- summa on `line.cents` kujul „45,00“, „Hinnas sees“ real `desk.includedPrice` töölaua keeles, kokkuleppel hinnaga real tühi;
+- staatus on `desk.invoiceSentDone` töölaua keeles, kui kodu on selles kuus märgitud, muidu tühi.
+
+Koopiatest kirjutab CSV teksti lehe enda meetodiga (`Blob`, `URL.createObjectURL` ja `document.createElement('a')` on asendatud), nii et iga lahknemine on punane.
+
+**Jagamine (5c).** `XFile.fromData` üksi ei sobi. Telefonis jätab `cross_file` nime kõrvale ja `share_plus` kirjutab baidid juhusliku nimega kausta `getTemporaryDirectory()/<uuid>/` ega kustuta neid. See läheks vastu otsusele 3 („Andmed on ainult mälus“). Seepärast:
+- rakendus kirjutab faili ise oma kausta `Directory.systemTemp.createTemp('sukoda')`, nimeks `sukoda-YYYY-MM.csv`, ja annab selle edasi kujul `XFile(path, mimeType: 'text/csv')` koos `sharePositionOrigin`-iga (riba nupu kast, sest iOS-i ehitus jookseb ka iPadil);
+- kausta nimi algab `sukoda-csv-` (Androidis `code_cache`, iOS-is `tmp`). Kui jagamisleht sulgub (jagatud, loobutud või viga), kustutab rakendus oma kausta `finally`-s. Androidis saabub vastus alles siis, kui inimene rakendusse naaseb. Kui rakendus suletakse jagamise ajal, jääb kaust alles ja kustub järgmisel käivitusel (`sweepStatements` `main`-is, enne kui ükski jagamine saab alata). Androidis jääb `share_plus`-i koopia rakenduse vahemällu järgmise jagamiseni;
+- kui faili kirjutamine või jagamine viskab vea, tuleb teade `desk.actionFailed`. Loobumine ja teadmata tulemus ei ütle midagi;
+- testi koht on tipptaseme muutuja `shareFiles` (`Future<ShareResult> Function(ShareParams)`, nagu 4b `shareSheet`). Test näeb päris `ShareParams`-i ja faili ennast.
+
+Failis on klientide nimed, kuupäevad, teenused ja summad, aga aadresse ega uksekoode ei ole.
+
+**Pakett (5c)** on `PlanScreen` (`haldus.html:792–823`):
+- „‹ Konto“, pealkiri „Pakett“;
+- hall rida `planLine`: paketi nimi keeles (`inLang`) ja `planHomes`. Tellimuse korral tuleb juurde „· Uueneb {date}“ või „· Lõpeb {date}“, ebaõnnestunud makse korral ka „· makse ei õnnestunud…“, kingitud kuu korral „· tasuta kuni {date}“;
+- arved, kui neid on: „Arved“ ja iga makstud arve kohta rida nagu veebi `.p-line.h-pad` (14 px 44-pikslise lingi ümber): „14. dets · SUK-0001“, summa „9,00 €“ ja link „PDF“, mis avab Stripe'i PDF-i brauseris. Lingi puutekoht on vähemalt 44 px lai. Rakendus lingib ainult `pdf`-i. Makstud arvel on see olemas; kui seda pole, linki ei ole. Veebi varulink `url` on Stripe'i arveleht (küsimus Markole 1).
+
+Plaanikaarte, hindu, `planNote`-i ega nuppe ei ole. Ekraan ei loe `billing.plans`-i ega `purchase`-it üldse, nii et ostu pole ka siis, kui server need saadaks. Apple'i reegli 3.1.3(f) järgi pole rakenduses ostu ega ostule kutsumist.
+
+**Kutsu kolleeg (5c)** on `ColleagueScreen` (`haldus.html:827–848`, kujundus `docs/disain/ekraanid/KutsuKolleeg.html`):
+- „‹ Konto“, pealkiri ja `colleagueLead`. Kolleegi nimi hoiab oma pikimat sõna nagu Konto rida, külg annab ruumi kuni 30 %-ni;
+- must kaart: `colleagueSub` ja `colleagueGift`. See ei ole nupp ega reageeri puutele, nii et ekraanil on üks `PGo`, „Jaga linki“;
+- link ilma `https://`-ta ja „Kopeeri“ (4b `LinkSheet`; `copyLink` ja `LinkSheet` saavad teate võtme, siin `desk.colleagueCopied`);
+- „Jaga linki“ (`.p-go`): jagamisleht, mille puudumisel link kopeeritakse;
+- kutsutud kolleegid: nimi ja „Ootab esimest klienti“ või „Liitus · kuu teenitud“.
+
+Link on `https://sukoda.ee/haldus?alusta&kolleeg=<kood>` (`haldus.js:4725`) ja avab kolleegi telefonis veebi liitumise. Lõik 8 otsustab universaalsete linkide juures, kas `/haldus?alusta` avab rakenduse (siis võtab 5e liitumine `kolleeg` koodi vastu) või jääb välja nagu `/haldus?billing=*`. Ekraan päringut ei tee.
+
+**Välja jääb (5c):**
+- veebi `noticeFreeMonth` teade pärast laadimist („{name} lisas esimese kliendi…“, „Sul on Pro tasuta kuni…“). Rakenduses on sama kuupäev Paketi real (küsimus Markole 4);
+- ostu read ja tekstid: `choosePlan`, `resumePlan`, „Vaata pakette“, `planNote`, `perMonth`.
+
+**Veebist erineb (5c):**
+- märge saadab `invoiced: true`, nii et kordus märget maha ei võta. Vajutuse ajal on lingil „Märgin…“ ja ülejäänu puhkab. Veebis pole lukku ega sõna;
+- väljavõte läheb jagamislehele, mitte allalaadimisse, ja rakenduse fail kustub pärast jagamist. Nupu tekst jääb veebi omaks („Laadi väljavõte alla“): iOS-i jagamislehel on „Salvesta failidesse“, Androidis Drive või failirakendus;
+- kuu ekraan hoiab kuu võtit, mitte järjekorranumbrit, ja tänane päev tuleb kellast, mitte laadimisest;
+- kuu pealkiri ja kaardi summa kahanevad, et mahtuda; veebis voolavad need üle (küsimus Markole 6);
+- kodu rea külg pole alati täpselt pool: see kasvab või annab ruumi, et nimi ja külg ei murduks keset sõna. Veebis voolab pikk sõna poole rea kastist välja. Kolleegi nimi hoiab samamoodi oma sõna, veebis murdub;
+- `Teenitud` saab nulli ka siis, kui vastus pole JSON (Hosting'u vealeht), nagu veebi `res.json()` viskab oma `catch`-i;
+- arve link on ainult `pdf`;
+- `loadMoney` käib ainult siis, kui päise nupp avab Konto. Veeb loeb ka Kuu kokkuvõttest naastes ja pärast iga laadimist Kontos (`haldus.html:2043`).
+
+**Veebi ja serveri vead, mida rakendus näitab, mitte ei paranda (5c)** (küsimus Markole 7):
+- „Kustutatud kodu“ on eesti keeles ka inglise, vene ja hispaania töölaual ning väljavõttes;
+- kui koduhoidja ainus oma kodu on kustutatud, kaob Konto rida „{Kuu} kokkuvõte“ (`hasOwnClients` loeb ainult elusaid kodusid), kuigi kuus on selle kodu tehtud töö ja summa;
+- `invoices/mark` ei kontrolli, kas `orderId` kuulub talle (`functions.mdc` „Auth first“). Märge läheb ainult tema enda dokumenti ega puuduta teiste andmeid;
+- väljavõtte päis on eesti keeles, read töölaua keeles. Lahter, mis algab märgiga `=`, `+`, `-` või `@` (kliendi nimi), võib tabelarvutuses käivituda valemina.
+
+**Tekstid (5c):** veebist tulevad sõna-sõnalt `monthRow`, `monthTotal`, `monthEmpty`, `markInvoicedLong`, `downloadStatement`, `invoiceSentDone`, `earned`, `planLabel`, `pastDue`, `freeUntil`, `renews`, `endsOn`, `invoices`, `colleagueTitle`, `colleagueSub`, `colleagueLead`, `colleagueGift`, `colleagueCopied`, `colleagueWaiting` ja `colleagueRewarded`. „PDF“ ja CSV päis on veebis sõnad, mitte võtmed. Uusi `app.*` tekste ei ole.
+
+**Loogika (5c)** on failis `desk/money.dart` laiendusena `Money` klassile `DeskView`, veebi nimedega: `hasOwnClients`, `currentMonthKey`, `currentMonthCents`, `monthGenitive`, `monthRowLabel`, `monthChoices`, `monthPos`, `monthBlock`, `countWord`, `monthCountLine`, `homeCountLine`, `homeSum`, `isInvoiced`, `homeSent`, `homeToMark`, `statement`, `earnedLabel`, `planHomes`, `planRowText`, `planLine`, `invoiceRow`, `invoiceAmount`, `invoicePdf`, `colleagueUrl`, `colleagues` ja `colleagueSide`.
+
+**Testid (5c):**
+- veebiga võrdlus: uue faili `functions/test/fixtures/desk-money.json` vastused kirjutavad veebi enda meetodid ja märgistus. Seda loevad `toolaud-kopia.test.js` uus test ja `mobile/test/money_test.dart`. Juhtumid:
+  - töölauad eesti, inglise, vene ja hispaania keeles; kuu keskel ja aastavahetuse hetkel: 22.30 UTC 31.12 on Tallinnas juba jaanuar, Madridis veel detsember;
+  - ilma oma koduta, lilledega, ainult lilledega kodu, hinnas sees, kokkuleppel hinnaga, nimeta tavaline visiit (väljavõttes `svcSignCleaning` töölaua keeles), märgitud ja märkimata kodu, kustutatud kodu oma `orderId`-ga (link on) ja vana visiit ilma `orderId`-ta (linki pole); vene arvud 0–112;
+  - Konto read, kuu vaade iga kuu kohta ja väljavõtte tekst;
+  - pakett tasuta, täis, Pro tellimusega, lõppev ja makstud tellimus, ebaõnnestunud makse uueneval tellimusel, lõppev tellimus ebaõnnestunud maksega, kingitud kuu ilma tellimuseta ja tellimuse kõrval; arve rida, ka ilma kuupäeva ja PDF-ita;
+- Node: `toggleInvoicedHome(…, true)` kaks korda jätab märke; `billing-handlers.test.js`-is teekond `invoices/mark` annab `invoiced: true` edasi (kaks korda jääb märge) ja veebi vajutus ilma selleta lülitab;
+- olek (`money_state_test.dart`):
+  - märge saadab `invoiced: true` ja 200 paneb `invoicedMonths` töölauale ilma laadimiseta; kordus jätab märke;
+  - kadunud vastus laadib, 400 ei lae ja ütleb serveri lause, 401 vaikib;
+  - teise kodu märge märkimise ajal ei saada midagi; tühi kuu või `orderId` ei saada midagi;
+  - märkimise ajal teel olnud laadimise vastus jääb kõrvale ja laadimine tehakse uuesti;
+  - `loadMoney`: mõlemad korraga (arved lähevad, kui teenitud ootab veel vastust) ja ilma lukuta; vastuseta või JSON-ita vastusega teenitud on 0, serveri JSON-veaga vastus jätab summa ja arved alles; vanem vastus ei kirjuta uuemat üle;
+- ekraanid (`money_screen_test.dart`):
+  - Konto read koos tingimustega;
+  - kuu nupud ja nende puhkamine; märkimine („Märgin…“, kuu nupud, teise kodu link ja riba puhkavad, siis „Arve saadetud“);
+  - kuu piiril jääb avatud kuu paigale ja uus tühi kuu tuleb järele; kui laadimises avatud kuud enam pole, avaneb viimane;
+  - jagamine `shareFiles` asendusega: nimi `sukoda-2026-12.csv`, `text/csv`, `sharePositionOrigin` olemas, baidid BOM-iga ja võrdsed koopia tekstiga, fail ja kaust on pärast kadunud ka vea korral (`actionFailed`); `sweepStatements` kustutab ainult `sukoda-csv-` kaustad;
+  - pakett, mille andmetes on `plans: [pro]` ja `purchase: true`: hinda ega ostunuppu pole, PDF ainult seal, kus see on, ja vähemalt 44 px lai; arveteta pakett seisab lehe serval, mitte keskel;
+  - kolleeg: „Kopeeri“ ja jagamislehe puudumisel kopeerimine ütlevad mõlemad `colleagueCopied`, üks `PGo`, must kaart pole nupp;
+  - „Septiembre de 2026“ ja „Сентябрь 2026 г.“ ning „12345,50 €“ 320 ja 390 px juures nuppude vahel ja tervena (`didExceedMaxLines`);
+- ülevoolu maatriks (`screens_test.dart`): Konto kõigi ridadega, kuu kokkuvõte märkimise lingiga ja ilma koduta, pakett ning kolleeg, 320 ja 390 px juures neljas keeles; november ja detsember on eri summaga, nii et Konto rida näitab selle kuu oma;
+- `row_words_test.dart` rakenduse fontidega: Konto nimed tervete sõnadena ka „Paketi“ pika külje kõrval; kuu kokkuvõtte kodu nimi ja külg tervete sõnadena, kui need kõrvuti mahuvad, ning kolleegi nimi, kui külg jääb vähemalt 30 % peale; 320, 360 ja 390 px, neljas keeles, tavaline, paks ja 130 % tekst.
+
+**Kontroll (`/verify`, 5c)** emulaatoris oma kodu, millel on tehtud visiidid eelmises ja selles kuus, üks „Hinnas sees“ ja üks kokkuleppel hinnaga:
+- kuu summa ja read võrreldakse Firestore'i `bookings`-iga;
+- märkimine: `providers/{id}.invoicedMonths` enne ja pärast. Rakenduse kordus märget maha ei võta ja võrguta märkimine Firestore'i ei muuda;
+- väljavõte: jagamislehel on nimi `sukoda-YYYY-MM.csv`, fail avatakse ja täpitähed ning kirillitsa on terved. Pärast jagamist pole rakenduse kaustas meie CSV-d (Androidis `adb shell run-as ee.sukoda.app ls -R cache code_cache`). Rakendus suletakse jagamislehe ajal (`am force-stop`): kaust on alles ja kaob järgmisel käivitusel;
+- iOS-i jagamislehe „Kopeeri“ võib panna lõikelauale viite failile, mitte selle sisu, ja pärast kausta kustumist ei pruugi kleepimine õnnestuda. Kontrollitakse iOS-i simulaatoris enne poeversiooni (lõik 8); kui ei õnnestu, on see teadaolev piir;
+- Pakett päisega `X-Sukoda-App`: `GET /me` vastuses on `plans: []` ja ekraanil ostu pole. Emulaatoris Stripe'i pole, nii et „Arved“ on kontrollitud testidega;
+- „Teenitud“ ilmub ainult siis, kui emulaatoris on broneeringul `payment.providerCents`; ilma selleta on väravate real põhjus;
+- kolleegi link kopeeritakse ja jagamisleht avaneb;
+- ekraanipildid et, en, ru ja es keeles.
+
+**Failid (5c):**
+- `mobile/lib/desk/money.dart` ja `mobile/lib/desk/money_screen.dart` (uued);
+- `mobile/lib/desk/account_screen.dart`: `AccountPart` saab `month`, `plan` ja `colleague`; `_AccountPage` muutub avalikuks `AccountPage`-iks (pealkirja asemel võib olla `head`), et uutel ekraanidel oleks sama tagasi-lukk, riba ja teade. Selle veerg venib täislaiuseks, sest täislaiuses reata leht (arveteta pakett) tõmbus muidu keskele;
+- `mobile/lib/desk/desk_state.dart`: `earnedCents`, `invoices`, `loadMoney`, `markInvoiced`; `_availFailed` saab nimeks `_saveFailed`;
+- `mobile/lib/shells.dart`: Konto read ja `loadMoney`;
+- `mobile/lib/dates.dart`: `monthLong`, kuu nimi üksi en, ru ja es keeles;
+- `mobile/lib/widgets.dart`: kalendri `_Stepper` tuleb ühiseks `PStepper`-iks puhkeasendiga; `PSideLine` (`.p-line.h-pad` halli küljega, nimi hoiab oma sõna); `PLink` saab paremale joonduse; `longestWord` lõpetab sõna ka sidekriipsu järel ja `drawnWord` mõõdab nagu Text joonistab;
+- `mobile/lib/main.dart`: `sweepStatements` käivitusel;
+- `mobile/lib/desk/calendar_screen.dart`;
+- `mobile/lib/desk/homes_screen.dart`: `copyLink` ja `LinkSheet` saavad teate võtme, vaikimisi `desk.copied`;
+- `mobile/assets/texts.json`;
+- `functions/test/haldus-core.test.js`: `invoiced: true` juhtum;
+- `functions/test/toolaud-kopia.test.js` koos `functions/test/fixtures/desk-money.json`-iga; `functions/test/billing-handlers.test.js`: `invoices/mark` teekond;
+- Darti testid ja see plaan.
+
+Veeb ja server ei muutu.
+
+**Küsimused Markole (5c):**
+1. Arve link: ainult PDF (soovitus, nii on ehitatud) või nagu veebis ka Stripe'i arveleht, kui PDF-i pole?
+2. Rida „Teenitud“: ehitatud, kuigi ükski serveri tee ei kirjuta praegu `payment.providerCents`-i ja rida ei ilmu. Soovitus: jääb. Enne, kui rakenduses makstud visiidid lähevad käima, tuleb parandada `/earned`-i järjestamata `.limit(100)`.
+3. Kolleegi tekstid lubavad „ühe kuu Pro paketti tasuta“ ja link viib veebi liitumisse, kus Pro on müügil. Soovitus: jääb nagu veebis ja ülevaatuse märkmetes selgitame, et Pro müüakse ainult veebis ja tasuta kuu on kutse eest. Kui Apple küsib, võtame rakendusest ära kingituse rea (`colleagueGift`), sõna „Pro“ ja ka „Kuu tasuta mõlemale“ (`colleagueSub`) Konto real ja mustal kaardil.
+4. Tasuta kuu teade (`noticeFreeMonth`) rakenduses: soovitus mitte praegu, kuupäev on Paketi real.
+5. Ebaõnnestunud makse korral ütleb rakendus „Makse ei õnnestunud, proovime uuesti“ ega paku parandamise teed, sest reegli 3.1.3(f) järgi ei tohi see suunata veebi. Soovitus: nii jääb; `/ops-review` kontrollib, et Stripe'i kirjad ebaõnnestunud makse kohta on sees.
+6. Pikk kuu pealkiri ja summa kahanevad rakenduses, veebis voolavad üle. Soovitus: parandame veebi samamoodi järgmises `/design-review` ringis.
+7. Serveri ja veebi parandused oma väikese lõiguna pärast 5. lõiku ja enne poeversiooni: `invoices/mark` tehingus ja `orderId` omaniku kontrolliga, „Kustutatud kodu“ tõlge, väljavõtte päis töölaua keeles ja valemimärgiga lahtrite kaitse ning kustutatud kodude arvestamine Konto kuurea jaoks. Soovitus: jah, deploy `functions:haldusApi` ja hosting sinu loal.
 
 ### Lõigud 5–9
 

@@ -1532,6 +1532,12 @@ test('primaryTrade, providerInviteCode and toggleInvoicedHome support all trades
   assert.equal(core.toggleInvoicedHome({}, 'bad', 'home-1').error, 'invalid');
   assert.equal(core.toggleInvoicedHome({}, '2026-13', 'home-1').error, 'invalid');
   assert.equal(core.toggleInvoicedHome({}, '2026-11', '').error, 'invalid');
+  // The app sends invoiced: true (mobile plan osa 5c): a repeat keeps the mark, where a toggle would take it off
+  const once = core.toggleInvoicedHome(null, '2026-11', 'home-1', true);
+  const twice = core.toggleInvoicedHome(once.invoicedMonths, '2026-11', 'home-1', true);
+  assert.equal(twice.invoiced, true);
+  assert.deepEqual(twice.invoicedMonths, { '2026-11': ['home-1'] });
+  assert.deepEqual(core.toggleInvoicedHome(twice.invoicedMonths, '2026-11', 'home-1', false).invoicedMonths, {});
 
   // Childcare & pet care categories + safe public directory card
   assert.equal(core.primaryTrade({ services: ['childcare'] }), 'childcare');

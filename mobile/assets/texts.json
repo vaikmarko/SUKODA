@@ -2315,6 +2315,126 @@
     "ru": "Убрать: {name}",
     "es": "Quitar {name}"
   },
+  "desk.monthRow": {
+    "et": "{month} kokkuvõte",
+    "en": "{month} summary",
+    "ru": "Сводка за {month}",
+    "es": "Resumen de {month}"
+  },
+  "desk.monthTotal": {
+    "et": "Kokku teenitud",
+    "en": "Earned in total",
+    "ru": "Всего заработано",
+    "es": "Total ganado"
+  },
+  "desk.monthEmpty": {
+    "et": "Selles kuus ei ole veel tehtud töid.",
+    "en": "No work done this month yet.",
+    "ru": "В этом месяце ещё нет выполненных работ.",
+    "es": "Este mes todavía no hay trabajos hechos."
+  },
+  "desk.markInvoicedLong": {
+    "et": "Märgi arve saadetuks",
+    "en": "Mark as invoiced",
+    "ru": "Отметить счёт отправленным",
+    "es": "Marcar la factura como enviada"
+  },
+  "desk.downloadStatement": {
+    "et": "Laadi väljavõte alla",
+    "en": "Download the statement",
+    "ru": "Скачать выписку",
+    "es": "Descargar el resumen"
+  },
+  "desk.invoiceSentDone": {
+    "et": "Arve saadetud",
+    "en": "Invoiced",
+    "ru": "Счёт отправлен",
+    "es": "Factura enviada"
+  },
+  "desk.earned": {
+    "et": "Teenitud",
+    "en": "Earned",
+    "ru": "Заработано",
+    "es": "Ganado"
+  },
+  "desk.planLabel": {
+    "et": "Pakett",
+    "en": "Plan",
+    "ru": "Тариф",
+    "es": "Plan"
+  },
+  "desk.pastDue": {
+    "et": "makse ei õnnestunud, proovime uuesti",
+    "en": "payment failed, we will try again",
+    "ru": "оплата не прошла, повторим попытку",
+    "es": "el pago ha fallado, lo volveremos a intentar"
+  },
+  "desk.freeUntil": {
+    "et": "tasuta kuni {date}",
+    "en": "free until {date}",
+    "ru": "бесплатно до {date}",
+    "es": "gratis hasta el {date}"
+  },
+  "desk.renews": {
+    "et": "Uueneb {date}",
+    "en": "Renews {date}",
+    "ru": "Продление {date}",
+    "es": "Se renueva el {date}"
+  },
+  "desk.endsOn": {
+    "et": "Lõpeb {date}",
+    "en": "Ends {date}",
+    "ru": "Завершится {date}",
+    "es": "Termina el {date}"
+  },
+  "desk.invoices": {
+    "et": "Arved",
+    "en": "Invoices",
+    "ru": "Счета",
+    "es": "Facturas"
+  },
+  "desk.colleagueTitle": {
+    "et": "Kutsu kolleeg",
+    "en": "Invite a colleague",
+    "ru": "Пригласить коллегу",
+    "es": "Invitar a un colega"
+  },
+  "desk.colleagueSub": {
+    "et": "Kuu tasuta mõlemale",
+    "en": "A free month for both of you",
+    "ru": "Месяц бесплатно вам обоим",
+    "es": "Un mes gratis para ti y para tu colega"
+  },
+  "desk.colleagueLead": {
+    "et": "Tead koduhoidjat, kes peab aegu märkmikus? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.",
+    "en": "Know a housekeeper who keeps times in a notebook? Send them the link. Their clients and prices stay their own.",
+    "ru": "Знаете специалиста по дому, который ведёт записи в блокноте? Отправьте ему ссылку. Клиенты и цены останутся у коллеги.",
+    "es": "¿Conoces a alguna limpiadora que apunte las horas en una libreta? Envíale el enlace. Sus clientes y sus precios siguen siendo suyos."
+  },
+  "desk.colleagueGift": {
+    "et": "Kui kolleeg lisab oma esimese kliendi, saate mõlemad ühe kuu Pro paketti tasuta.",
+    "en": "When your colleague adds their first client, you both get a month of Pro free.",
+    "ru": "Когда коллега добавит первого клиента, вы оба получите месяц тарифа Pro бесплатно.",
+    "es": "Cuando tu colega añada su primer cliente, tendrás un mes de Pro gratis, y tu colega también."
+  },
+  "desk.colleagueCopied": {
+    "et": "Link on kopeeritud. Saada see kolleegile.",
+    "en": "The link is copied. Send it to your colleague.",
+    "ru": "Ссылка скопирована. Отправьте её коллеге.",
+    "es": "Enlace copiado. Envíaselo a tu colega."
+  },
+  "desk.colleagueWaiting": {
+    "et": "Ootab esimest klienti",
+    "en": "Waiting for a first client",
+    "ru": "Ждём первого клиента",
+    "es": "Esperando su primer cliente"
+  },
+  "desk.colleagueRewarded": {
+    "et": "Liitus · kuu teenitud",
+    "en": "Joined · month earned",
+    "ru": "Уже с нами · месяц получен",
+    "es": "Se unió · mes ganado"
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",

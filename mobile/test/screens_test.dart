@@ -18,6 +18,7 @@ import 'package:sukoda/desk/confirm_screen.dart';
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/done_screen.dart';
 import 'package:sukoda/desk/home_parts_screen.dart';
+import 'package:sukoda/desk/money_screen.dart';
 import 'package:sukoda/desk/homes.dart';
 import 'package:sukoda/desk/homes_screen.dart';
 import 'package:sukoda/desk/propose_screen.dart';
@@ -93,7 +94,11 @@ final screens = <String, Widget Function(AppState s)>{
   'märkmed and the error': (s) => _desk(s, deskHomes()),
   'kodu rütm and the error': (s) => _desk(s, deskRhythm()),
   'eemalolek, every field and the error': (s) => _desk(s, deskRhythm()),
-  'konto, every row': (s) => _desk(s, deskKonto()),
+  'konto, every row': (s) => _desk(s, deskMoney()),
+  'kuu kokkuvõte, a home to mark': (s) => _desk(s, deskMoney()),
+  'kuu kokkuvõte, no home': (s) => _desk(s, deskKonto()),
+  'pakett, a failed payment and invoices': (s) => _desk(s, deskMoney()),
+  'kutsu kolleeg': (s) => _desk(s, deskMoney()),
   'tööaeg and the error': (s) => _desk(s, deskKonto()),
   'teenused, the choice and the error': (s) => _desk(s, deskServices()),
   'oma eemalolek and the error': (s) => _desk(s, deskKonto()),
@@ -229,6 +234,13 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     expect(find.text(s.t('desk.errMany')), findsOneWidget);
   },
   'konto, every row': (tester, s) => tester.tap(find.bySemanticsLabel(s.t('desk.tabAccount'))).then((_) => tester.pumpAndSettle()),
+  'kuu kokkuvõte, a home to mark': (tester, s) => _push(tester, MonthScreen(state: s, desk: s.desk!)),
+  'kuu kokkuvõte, no home': (tester, s) => _push(tester, MonthScreen(state: s, desk: s.desk!)),
+  'pakett, a failed payment and invoices': (tester, s) async {
+    s.desk!.invoices = deskInvoices;
+    await _push(tester, PlanScreen(state: s, desk: s.desk!));
+  },
+  'kutsu kolleeg': (tester, s) => _push(tester, ColleagueScreen(state: s, desk: s.desk!)),
   'tööaeg and the error': (tester, s) async {
     await _push(tester, WorkScreen(state: s, desk: s.desk!));
     await _saveAndErr(tester, s);
@@ -285,6 +297,8 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
 
 /// What the fake server answers on a screen: an overlap for Kinnita and Paku, as functions/haldus.js gives it
 final answers = <String, http.Response? Function(http.Request req)>{
+  // Teenitud, read as Konto opens: a sum with thousands
+  'konto, every row': (req) => req.url.path == '/api/haldus/earned' ? json(200, {'cents': 1234567}) : null,
   'kinnita, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
   'paku, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
   'graafik, monthly and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
@@ -322,6 +336,10 @@ const _spanish = {
   'kodu rütm and the error',
   'eemalolek, every field and the error',
   'konto, every row',
+  'kuu kokkuvõte, a home to mark',
+  'kuu kokkuvõte, no home',
+  'pakett, a failed payment and invoices',
+  'kutsu kolleeg',
   'tööaeg and the error',
   'teenused, the choice and the error',
   'oma eemalolek and the error',
@@ -427,6 +445,56 @@ Map<String, dynamic> deskKonto() {
   return me;
 }
 
+/// A month's line as core.invoiceSummary writes it
+Map<String, dynamic> _line(String id, String day, {int cents = 4500, String? serviceId, String name = 'Koristus', bool included = false}) => {
+      'id': id, 'at': '${day}T08:00:00.000Z', 'name': name, 'names': null, 'serviceId': serviceId,
+      'kind': serviceId == null ? 'regular' : 'extra', 'cents': cents, 'price': '', 'included': included,
+    };
+
+/// Konto's money rows and screens with their longest texts (osa 5c): last month and this with a long name, eleven times
+/// and flowers, a deleted home at a price as agreed, a home marked, a failed payment that ends, and two colleagues.
+/// Pakett's invoices come from GET billing/invoices: deskInvoices.
+Map<String, dynamic> deskMoney() {
+  final me = deskKonto();
+  List<Map<String, dynamic>> homes(String m) => [
+        {
+          'orderId': 'o1',
+          'customerName': 'Kristiina Tammekivi-Lepasaar',
+          'cents': 11 * 4500 + 2000,
+          'lines': [for (var i = 1; i <= 11; i++) _line('$m-a$i', '$m-${(i + 10).toString()}'), _line('$m-f', '$m-12', cents: 2000, serviceId: 'flowers', name: 'Lilled')],
+        },
+        {'orderId': null, 'customerName': 'Aleksandra Konstantinopolskaja', 'cents': 0, 'lines': [_line('$m-d', '$m-03', cents: 0)]},
+        // November another sum than December, so Konto's row is seen to read this month
+        {'orderId': 'o2', 'customerName': 'Jaan Kask', 'cents': m == '2026-11' ? 9000 : 4500, 'lines': [_line('$m-k', '$m-04'), if (m == '2026-11') _line('$m-k2', '$m-05')]},
+      ];
+  me['invoice'] = {
+    'months': [
+      {'month': '2026-11', 'cents': 11 * 4500 + 2000 + 9000, 'homes': homes('2026-11')},
+      {'month': '2026-12', 'cents': 11 * 4500 + 2000 + 4500, 'homes': homes('2026-12')},
+    ],
+  };
+  (me['provider'] as Map<String, dynamic>)['invoicedMonths'] = {
+    '2026-12': ['o2'],
+  };
+  me['billing'] = {
+    'plan': 'pro', 'planName': 'Pro', 'planNames': {'et': 'Pro', 'en': 'Pro', 'ru': 'Pro', 'es': 'Pro'}, 'grantUntil': null, 'homes': 21,
+    'limit': null, 'status': 'past_due', 'periodEnd': '2027-01-20T09:00:00.000Z', 'cancelAtPeriodEnd': true, 'hasSubscription': true,
+    'purchase': false, 'plans': [],
+  };
+  me['colleagueUrl'] = 'https://sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34';
+  me['colleagues'] = [
+    {'name': 'Aleksandra Konstantinopolskaja-Lepasaar', 'rewarded': true},
+    {'name': 'Pille Puhastus OÜ', 'rewarded': false},
+  ];
+  return me;
+}
+
+/// GET billing/invoices: Stripe's paid invoices, one with no number
+final deskInvoices = <Map<String, dynamic>>[
+  {'id': 'in_1QxYzAbCdEfGhIjK', 'number': null, 'amount': 9, 'currency': 'eur', 'paidAt': '2026-12-05T08:00:00.000Z', 'pdf': 'https://pay.stripe.com/invoice/acct_1/test_2/pdf', 'url': 'https://invoice.stripe.com/i/x'},
+  {'id': 'in_0', 'number': 'SUK-0001', 'amount': 12.5, 'currency': 'eur', 'paidAt': '2026-11-05T08:00:00.000Z', 'pdf': null, 'url': 'https://invoice.stripe.com/i/y'},
+];
+
 /// Teenused ja hinnad with every cleaner row: GET me's catalogue as the copy fixture has it (Liis, a cleaner in Estonia),
 /// nine rows offered with prices and ticks, two left to add, and two own services
 Map<String, dynamic> deskServices() {
@@ -468,6 +536,17 @@ void expectWholeCopy(WidgetTester tester) {
 }
 
 /// Every PRow's name has room for its longest word, as a flex item's min-content on the web: no word breaks inside
+/// The widest unit Text may not break: a word, or the part of one up to and with its hyphen, as drawn
+double wordOf(RenderParagraph p) {
+  var word = 0.0;
+  for (final w in p.text.toPlainText().split(RegExp(r'\s+|(?<=-)'))) {
+    final tp = TextPainter(text: TextSpan(text: w, style: p.text.style), textDirection: TextDirection.ltr, textScaler: p.textScaler)..layout();
+    word = word > tp.width ? word : tp.width;
+    tp.dispose();
+  }
+  return word;
+}
+
 void expectWholeNames(WidgetTester tester) {
   final rows = find.byType(PRow);
   expect(rows, findsWidgets);
@@ -620,6 +699,8 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Konto'));
     await tester.pumpAndSettle();
     expect(find.byType(DeskAccount), findsOneWidget);
+    // Pakett's row (osa 5c) puts it below a 640 px screen
+    await tester.ensureVisible(find.text('Logi välja'));
     await tester.tap(find.text('Logi välja'));
     await tester.runAsync(settle);
     await tester.pumpAndSettle();

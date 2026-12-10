@@ -107,9 +107,12 @@ class PGo extends StatelessWidget {
 
 /// .p-link: an underlined action at least 44 px tall
 class PLink extends StatelessWidget {
-  const PLink({super.key, required this.label, this.onPressed});
+  const PLink({super.key, required this.label, this.onPressed, this.end = false});
   final String label;
   final VoidCallback? onPressed;
+
+  /// .p-link.text-right: on the right, its wrapped lines too
+  final bool end;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -122,9 +125,12 @@ class PLink extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 44),
             child: Align(
-              alignment: Alignment.centerLeft,
+              alignment: end ? Alignment.centerRight : Alignment.centerLeft,
               widthFactor: 1,
-              child: Opacity(opacity: onPressed == null ? 0.45 : 1, child: Text(label, style: Txt.link)),
+              child: Opacity(
+                opacity: onPressed == null ? 0.45 : 1,
+                child: Text(label, style: Txt.link, textAlign: end ? TextAlign.right : null),
+              ),
             ),
           ),
         ),
@@ -252,16 +258,86 @@ class PRow extends StatelessWidget {
       );
 }
 
-/// The widest word of a row's name, in the style its Text draws it with (the default style merged)
-/// The widest word of `name` as drawn: a flex item's min-content, which the web never breaks
+/// The widest word of `name` as drawn: a flex item's min-content, which the web never breaks. A hyphen ends a word,
+/// as both break after it („Tammekivi-“)
 double longestWord(String name, TextStyle style, TextScaler scaler) {
   var most = 0.0;
-  for (final w in name.split(RegExp(r'\s+'))) {
+  for (final w in name.split(RegExp(r'\s+|(?<=-)'))) {
     final p = TextPainter(text: TextSpan(text: w, style: style), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
     most = math.max(most, p.width);
     p.dispose();
   }
   return most;
+}
+
+/// [longestWord] as a Text here draws it: the default style merged, the scale, and bold when the phone asks for it.
+/// `whole`: the text as one line, for a sum that should not break („123,50 €“)
+double drawnWord(BuildContext context, String text, TextStyle own, {bool whole = false}) {
+  var style = DefaultTextStyle.of(context).style.merge(own);
+  if (MediaQuery.boldTextOf(context)) style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+  if (!whole) return longestWord(text, style, MediaQuery.textScalerOf(context));
+  final p = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout();
+  final width = p.width;
+  p.dispose();
+  return width;
+}
+
+/// .p-stepper-btn: a month back or forward, 48 px. With no onTap it rests at 0.35, as the web's :disabled
+class PStepper extends StatelessWidget {
+  const PStepper({super.key, required this.svg, required this.label, required this.onTap});
+  final String svg;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: label,
+        child: Opacity(
+          opacity: onTap == null ? 0.35 : 1,
+          child: Material(
+            color: C.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: C.lineStrong)),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: onTap,
+              child: SizedBox(width: 48, height: 48, child: Center(child: Icon24(svg, size: 20))),
+            ),
+          ),
+        ),
+      );
+}
+
+/// .p-line.h-pad with a .p-row-side: a line that does not open, the value grey on the right and wrapping inside 65 %.
+/// The name keeps its longest word as a PRow's does, the side giving way down to 30 %
+class PSideLine extends StatelessWidget {
+  const PSideLine({super.key, required this.name, required this.side, this.nameStyle});
+  final String name;
+  final String side;
+
+  /// .p-row-name unless given
+  final TextStyle? nameStyle;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 56),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: LayoutBuilder(
+            builder: (context, box) => Row(children: [
+              Expanded(child: Text(name, style: nameStyle ?? Txt.rowName)),
+              const SizedBox(width: 12),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: (box.maxWidth - 12 - drawnWord(context, name, nameStyle ?? Txt.rowName)).clamp(box.maxWidth * 0.3, box.maxWidth * 0.65),
+                ),
+                child: Text(side, style: Txt.rowSide, textAlign: TextAlign.right),
+              ),
+            ]),
+          ),
+        ),
+      );
 }
 
 /// .p-sheet: the white card

@@ -69,7 +69,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     PBack(label: t('desk.tabToday')),
                     const SizedBox(height: 8),
                     Row(children: [
-                      _Stepper(svg: Icons24.chevLeft, label: t('desk.prevMonth'), onTap: () => _step(-1)),
+                      PStepper(svg: Icons24.chevLeft, label: t('desk.prevMonth'), onTap: () => _step(-1)),
                       Expanded(
                         child: Semantics(
                           header: true,
@@ -77,7 +77,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           child: Text(v.calMonthLabel(_month), textAlign: TextAlign.center, style: serif(24, weight: FontWeight.w300, height: 1.33)),
                         ),
                       ),
-                      _Stepper(svg: Icons24.chevRight, label: t('desk.nextMonth'), onTap: () => _step(1)),
+                      PStepper(svg: Icons24.chevRight, label: t('desk.nextMonth'), onTap: () => _step(1)),
                     ]),
                     const SizedBox(height: 24),
                     // A failed „Tehtud“ or „Tühista“ on a row says why here, as the web's globalError above every tab
@@ -106,29 +106,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
 void openCalendar(BuildContext context, AppState state, DeskState desk, {String? day}) =>
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CalendarScreen(state: state, desk: desk, day: day)));
-
-/// .p-stepper-btn: 48 px, white, a strong line, radius 14
-class _Stepper extends StatelessWidget {
-  const _Stepper({required this.svg, required this.label, required this.onTap});
-  final String svg;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: label,
-        child: Material(
-          color: C.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14), side: const BorderSide(color: C.lineStrong)),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(14),
-            onTap: onTap,
-            child: SizedBox(width: 48, height: 48, child: Center(child: Icon24(svg, size: 20))),
-          ),
-        ),
-      );
-}
 
 /// The weekday row and the month's cells, seven to a row, with a line on every side as the web's border grid
 class _Grid extends StatelessWidget {

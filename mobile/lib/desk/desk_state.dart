@@ -1276,7 +1276,7 @@ class DeskState extends ChangeNotifier {
   }
 
   /// Tööaeg „Salvesta“ (haldus.html saveAvailability): the whole availability, the answer's on the desk at once and no
-  /// load, as the web. It writes the same over and mails no one, so a lost answer is said, loads (_availFailed), and the
+  /// load, as the web. It writes the same over and mails no one, so a lost answer is said, loads (_saveFailed), and the
   /// same press sends again.
   /// The services' fields come from the last load, not from the form's opening: a price changed on the web meanwhile
   /// stays (plan osa 5a, Veebist erineb).
@@ -1285,7 +1285,7 @@ class DeskState extends ChangeNotifier {
     try {
       final latest = AvailForm.from(view.provider?['availability']).body();
       final r = await api.post('/api/haldus/availability', {...f.body(), for (final k in AvailForm.serviceKeys) k: latest[k]});
-      if (!r.ok) return _availFailed(r);
+      if (!r.ok) return _saveFailed(r);
       if (r.data['availability'] is Map<String, dynamic>) _patchProvider({'availability': r.data['availability']});
       _say(t('desk.saved'));
       return null;
@@ -1294,10 +1294,11 @@ class DeskState extends ChangeNotifier {
     }
   }
 
-  /// A failed Tööaeg or Teenused save. A lost answer (no network, 5xx, the time limit) may have saved: the load after it
-  /// brings what the server holds, or the other of the two would send this one's old fields back (plan osa 5b). The open
-  /// form stays as typed. A 4xx saved nothing, and 401 has ended the session.
-  String _availFailed(ApiResult r) {
+  /// A failed Tööaeg or Teenused save, or an invoice's mark. A lost answer (no network, 5xx, the time limit) may have
+  /// saved: the load after it brings what the server holds, or the other of Tööaeg and Teenused would send this one's
+  /// old fields back (plan osa 5b), and Kuu kokkuvõte shows the mark that landed (5c). The open form stays as typed. A
+  /// 4xx saved nothing, and 401 has ended the session.
+  String _saveFailed(ApiResult r) {
     if (r.status == 401) return '';
     if (r.offline || r.status >= 500) _reloadAfter = true;
     return _errOf(r, 'desk.saveFailed');
@@ -1305,7 +1306,7 @@ class DeskState extends ChangeNotifier {
 
   /// Teenused ja hinnad „Salvesta“ (haldus.html saveAvailability, osa 5b): the form's four price fields and the rest as
   /// the last load has them, so working hours saved elsewhere meanwhile stay. As Tööaeg: the answer's on the desk at once
-  /// with no load; a lost answer is said and then loads (_availFailed). The same press again only writes the same and mails
+  /// with no load; a lost answer is said and then loads (_saveFailed). The same press again only writes the same and mails
   /// no one.
   Future<String?> saveServices(AvailForm f) async {
     if (!_begin('services me')) return '';
@@ -1315,7 +1316,7 @@ class DeskState extends ChangeNotifier {
         ...AvailForm.from(view.provider?['availability']).body(),
         for (final k in AvailForm.priceKeys) k: mine[k],
       });
-      if (!r.ok) return _availFailed(r);
+      if (!r.ok) return _saveFailed(r);
       if (r.data['availability'] is Map<String, dynamic>) _patchProvider({'availability': r.data['availability']});
       _say(t('desk.saved'));
       return null;
@@ -1384,6 +1385,55 @@ class DeskState extends ChangeNotifier {
         _patchProvider({'awayPeriods': [for (final x in view.myAwayPeriods) if (x['id'] != p['id']) x]});
         _say(t('desk.awayRemovedProvider'));
       });
+
+  // ---------- Konto: Kuu kokkuvõte, Teenitud and Pakett (osa 5c) ----------
+
+  /// Teenitud (haldus.html loadEarned): money paid in the app. None until the first answer, 0 when it does not come
+  int? earnedCents;
+
+  /// Pakett's paid invoices (loadInvoices): a refused load keeps the list
+  List<Map<String, dynamic>> invoices = const [];
+
+  int _moneySeq = 0;
+
+  /// Konto opened from the header (haldus.html:1994): both reads at once and with no lock, as they only read. Neither
+  /// says an error, as on the web, and an older answer never overwrites a newer one. The web reads them on every return
+  /// to Konto; the app on its opening only (plan osa 5c, Veebist erineb).
+  Future<void> loadMoney() async {
+    final seq = ++_moneySeq;
+    final rs = await Future.wait([api.get('/api/haldus/earned'), api.get('/api/haldus/billing/invoices')]);
+    if (seq != _moneySeq) return;
+    final earned = rs[0], paid = rs[1];
+    // Number(d.cents) || 0 on an answer; 0 when none came or it was no JSON (Hosting's error page: the web's res.json()
+    // throws into its catch); a refusal with the server's JSON keeps what was there
+    if (earned.ok) {
+      earnedCents = earned.data['cents'] is num ? (earned.data['cents'] as num).round() : 0;
+    } else if (earned.offline || earned.data.isEmpty) {
+      earnedCents = 0;
+    }
+    if (paid.ok) invoices = [for (final x in (paid.data['invoices'] as List?) ?? const []) if (x is Map<String, dynamic>) x];
+    notifyListeners();
+  }
+
+  /// „Märgi arve saadetuks“ (haldus.html toggleInvoiceSent): `invoiced: true`, so a second press writes the same where
+  /// the web's toggle takes the mark off (plan osa 5c, Veebist erineb). The answer's marks go on the desk at once; a
+  /// failure is a toast, as on the web, and a lost answer loads (_saveFailed). No one is mailed.
+  /// The lock is more than the screen's: the server writes the whole invoicedMonths from its own read, with no
+  /// transaction, so two marks sent at once would keep one.
+  Future<void> markInvoiced(String month, String orderId) async {
+    if (month.isEmpty || orderId.isEmpty || !_begin('invoice:$month:$orderId')) return;
+    try {
+      final r = await api.post('/api/haldus/invoices/mark', {'month': month, 'orderId': orderId, 'invoiced': true});
+      if (!r.ok) {
+        final text = _saveFailed(r);
+        if (text.isNotEmpty) _say(text);
+        return;
+      }
+      if (r.data['invoicedMonths'] is Map<String, dynamic>) _patchProvider({'invoicedMonths': r.data['invoicedMonths']});
+    } finally {
+      _end();
+    }
+  }
 
   @override
   void dispose() {

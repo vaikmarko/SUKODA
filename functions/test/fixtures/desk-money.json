@@ -1,0 +1,2797 @@
+{
+  "about": "Desks as GET /api/haldus/me gives them (invoice from core.invoiceSummary, billing as billingView with X-Sukoda-App) and what haldus.html shows on them at a moment in a language: Konto's month, earned, plan and colleague rows, every month of Kuu kokkuvõte with its statement file, Pakett's line and invoices, and Kutsu kolleeg; then countWord. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/money_test.dart runs mobile/lib/desk/money.dart; when the web changes, write its new answer here and change the app until its test is green. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 5c.",
+  "desks": [
+    {
+      "name": "Mari: own homes in two months, free plan, two colleagues",
+      "me": {
+        "provider": {
+          "id": "p-mari",
+          "name": "Mari Maasikas",
+          "timeZone": "Europe/Tallinn",
+          "services": ["cleaning"],
+          "invoicedMonths": {"2026-11":["o2"],"2026-10":["o9"]}
+        },
+        "customers": [{"id":"o1","ownHome":true},{"id":"o2","ownHome":true},{"id":"o3","ownHome":false},{"id":"o4","ownHome":true}],
+        "bookings": [],
+        "requests": [],
+        "invoice": {
+          "months": [
+            {
+              "month": "2026-11",
+              "cents": 5500,
+              "homes": [
+                {
+                  "orderId": "o9",
+                  "customerName": "Kustutatud kodu",
+                  "lines": [
+                    {
+                      "id": "b8",
+                      "at": "2026-11-20T10:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 3000,
+                      "price": "30 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 3000,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": null,
+                  "customerName": "Kustutatud kodu",
+                  "lines": [
+                    {
+                      "id": "b12",
+                      "at": "2026-11-21T10:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 2500,
+                      "price": "25 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2500,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "o2",
+                  "customerName": "Olga \"Oja\" Org",
+                  "lines": [
+                    {
+                      "id": "b6",
+                      "at": "2026-11-05T10:00:00.000Z",
+                      "name": "Aknad ja rõdu",
+                      "names": {"et":"Aknad ja rõdu","en":"Windows and balcony","ru":"Окна и балкон","es":"Ventanas y balcón"},
+                      "serviceId": "windows",
+                      "kind": "extra",
+                      "cents": null,
+                      "price": null,
+                      "included": true
+                    },
+                    {
+                      "id": "b7",
+                      "at": "2026-11-12T10:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    }
+                  ],
+                  "cents": 0,
+                  "unpriced": 1,
+                  "included": 1
+                }
+              ]
+            },
+            {
+              "month": "2026-12",
+              "cents": 21550,
+              "homes": [
+                {
+                  "orderId": "o1",
+                  "customerName": "Kati Kask",
+                  "lines": [
+                    {
+                      "id": "b1",
+                      "at": "2026-12-02T08:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 4500,
+                      "price": "45 €",
+                      "included": false
+                    },
+                    {
+                      "id": "b2",
+                      "at": "2026-12-09T08:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 4550,
+                      "price": "45,50",
+                      "included": false
+                    },
+                    {
+                      "id": "b3",
+                      "at": "2026-12-09T09:00:00.000Z",
+                      "name": "Lilled",
+                      "names": {"et":"Lilled","en":"Flowers","ru":"Цветы","es":"Flores"},
+                      "serviceId": "flowers",
+                      "kind": "extra",
+                      "cents": 2000,
+                      "price": "20 €",
+                      "included": false
+                    },
+                    {
+                      "id": "b4",
+                      "at": "2026-12-10T09:00:00.000Z",
+                      "name": "Aknad ja rõdu",
+                      "names": {"et":"Aknad ja rõdu","en":"Windows and balcony","ru":"Окна и балкон","es":"Ventanas y balcón"},
+                      "serviceId": "windows",
+                      "kind": "extra",
+                      "cents": null,
+                      "price": null,
+                      "included": true
+                    },
+                    {
+                      "id": "b13",
+                      "at": "2026-12-11T07:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 4500,
+                      "price": "45 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 15550,
+                  "unpriced": 0,
+                  "included": 1
+                },
+                {
+                  "orderId": "o4",
+                  "customerName": "Mia Mänd",
+                  "lines": [
+                    {
+                      "id": "b14",
+                      "at": "2026-12-08T09:00:00.000Z",
+                      "name": "Lilled",
+                      "names": {"et":"Lilled","en":"Flowers","ru":"Цветы","es":"Flores"},
+                      "serviceId": "flowers",
+                      "kind": "extra",
+                      "cents": 2000,
+                      "price": "20 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2000,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "o2",
+                  "customerName": "Olga \"Oja\" Org",
+                  "lines": [
+                    {
+                      "id": "b11",
+                      "at": "2026-11-30T22:30:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 4000,
+                      "price": "40 €",
+                      "included": false
+                    },
+                    {
+                      "id": "b5",
+                      "at": "2026-12-03T10:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    }
+                  ],
+                  "cents": 4000,
+                  "unpriced": 1,
+                  "included": 0
+                }
+              ]
+            }
+          ]
+        },
+        "billing": {
+          "plan": "free",
+          "planName": "Tasuta",
+          "planNames": {"et":"Tasuta","en":"Free","ru":"Бесплатно","es":"Gratis"},
+          "grantUntil": null,
+          "homes": 2,
+          "limit": 5,
+          "status": null,
+          "periodEnd": null,
+          "cancelAtPeriodEnd": false,
+          "hasSubscription": false,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": "https://sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
+        "colleagues": [{"name":"Liis Lepp","rewarded":true},{"name":"Pille Puhastus OÜ","rewarded":false}]
+      },
+      "cases": [
+        {
+          "name": "et in December",
+          "lang": "et",
+          "now": "2026-12-11T10:00:00.000Z",
+          "earned": 1250,
+          "want": {
+            "konto": {
+              "month": {"label":"Detsembri kokkuvõte","side":"215,50 €"},
+              "earned": "12,50 €",
+              "plan": "Tasuta · 2 / 5 kodu",
+              "colleague": "Kuu tasuta mõlemale"
+            },
+            "opens": 1,
+            "months": [
+              {
+                "month": "2026-11",
+                "title": "november 2026",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "55 €",
+                "count": "4 visiiti · 3 kodu",
+                "empty": false,
+                "homes": [
+                  {"name":"Kustutatud kodu","meta":"1 kord","sum":"30 €","sent":false,"mark":true},
+                  {"name":"Kustutatud kodu","meta":"1 kord","sum":"25 €","sent":false,"mark":false},
+                  {"name":"Olga \"Oja\" Org","meta":"2 korda","sum":"hind kokkuleppel","sent":true,"mark":false}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-20\";\"Koristus\";\"30,00\";\"\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-21\";\"Koristus\";\"25,00\";\"\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-05\";\"Aknad ja rõdu\";\"Hinnas sees\";\"Arve saadetud\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-12\";\"Koristus\";\"\";\"Arve saadetud\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-11.csv"
+                }
+              },
+              {
+                "month": "2026-12",
+                "title": "detsember 2026",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "215,50 €",
+                "count": "6 visiiti · 3 kodu",
+                "empty": false,
+                "homes": [
+                  {"name":"Kati Kask","meta":"4 korda · lilled","sum":"155,50 €","sent":false,"mark":true},
+                  {"name":"Mia Mänd","meta":"lilled","sum":"20 €","sent":false,"mark":true},
+                  {"name":"Olga \"Oja\" Org","meta":"2 korda","sum":"40 €","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-02\";\"Koristus\";\"45,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Koristus\";\"45,50\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-10\";\"Aknad ja rõdu\";\"Hinnas sees\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-11\";\"Koristus\";\"45,00\";\"\"\r\n\"2026-12\";\"Mia Mänd\";\"2026-12-08\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-01\";\"Koristus\";\"40,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-03\";\"Koristus\";\"\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Tasuta · 2 / 5 kodu","invoices":[]},
+            "colleague": {
+              "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
+              "rows": [
+                {"name":"Liis Lepp","side":"Liitus · kuu teenitud"},
+                {"name":"Pille Puhastus OÜ","side":"Ootab esimest klienti"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "en in December",
+          "lang": "en",
+          "now": "2026-12-11T10:00:00.000Z",
+          "earned": 0,
+          "want": {
+            "konto": {
+              "month": {"label":"December summary","side":"215,50 €"},
+              "earned": null,
+              "plan": "Free · 2 / 5 homes",
+              "colleague": "A free month for both of you"
+            },
+            "opens": 1,
+            "months": [
+              {
+                "month": "2026-11",
+                "title": "November 2026",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "55 €",
+                "count": "4 visits · 3 homes",
+                "empty": false,
+                "homes": [
+                  {"name":"Kustutatud kodu","meta":"1 time","sum":"30 €","sent":false,"mark":true},
+                  {"name":"Kustutatud kodu","meta":"1 time","sum":"25 €","sent":false,"mark":false},
+                  {"name":"Olga \"Oja\" Org","meta":"2 times","sum":"price as agreed","sent":true,"mark":false}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-20\";\"Koristus\";\"30,00\";\"\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-21\";\"Koristus\";\"25,00\";\"\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-05\";\"Aknad ja rõdu\";\"Included in the price\";\"Invoiced\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-12\";\"Koristus\";\"\";\"Invoiced\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-11.csv"
+                }
+              },
+              {
+                "month": "2026-12",
+                "title": "December 2026",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "215,50 €",
+                "count": "6 visits · 3 homes",
+                "empty": false,
+                "homes": [
+                  {"name":"Kati Kask","meta":"4 times · flowers","sum":"155,50 €","sent":false,"mark":true},
+                  {"name":"Mia Mänd","meta":"flowers","sum":"20 €","sent":false,"mark":true},
+                  {"name":"Olga \"Oja\" Org","meta":"2 times","sum":"40 €","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-02\";\"Koristus\";\"45,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Koristus\";\"45,50\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-10\";\"Aknad ja rõdu\";\"Included in the price\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-11\";\"Cleaning\";\"45,00\";\"\"\r\n\"2026-12\";\"Mia Mänd\";\"2026-12-08\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-01\";\"Koristus\";\"40,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-03\";\"Koristus\";\"\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Free · 2 / 5 homes","invoices":[]},
+            "colleague": {
+              "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
+              "rows": [
+                {"name":"Liis Lepp","side":"Joined · month earned"},
+                {"name":"Pille Puhastus OÜ","side":"Waiting for a first client"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "ru in December",
+          "lang": "ru",
+          "now": "2026-12-11T10:00:00.000Z",
+          "earned": null,
+          "want": {
+            "konto": {
+              "month": {"label":"Сводка за декабрь","side":"215,50 €"},
+              "earned": null,
+              "plan": "Бесплатно · 2 / 5 домов",
+              "colleague": "Месяц бесплатно вам обоим"
+            },
+            "opens": 1,
+            "months": [
+              {
+                "month": "2026-11",
+                "title": "ноябрь 2026 г.",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "55 €",
+                "count": "4 визита · 3 дома",
+                "empty": false,
+                "homes": [
+                  {"name":"Kustutatud kodu","meta":"1 раз","sum":"30 €","sent":false,"mark":true},
+                  {"name":"Kustutatud kodu","meta":"1 раз","sum":"25 €","sent":false,"mark":false},
+                  {"name":"Olga \"Oja\" Org","meta":"2 раза","sum":"цена по договорённости","sent":true,"mark":false}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-20\";\"Koristus\";\"30,00\";\"\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-21\";\"Koristus\";\"25,00\";\"\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-05\";\"Aknad ja rõdu\";\"Включено в цену\";\"Счёт отправлен\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-12\";\"Koristus\";\"\";\"Счёт отправлен\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-11.csv"
+                }
+              },
+              {
+                "month": "2026-12",
+                "title": "декабрь 2026 г.",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "215,50 €",
+                "count": "6 визитов · 3 дома",
+                "empty": false,
+                "homes": [
+                  {"name":"Kati Kask","meta":"4 раза · цветы","sum":"155,50 €","sent":false,"mark":true},
+                  {"name":"Mia Mänd","meta":"цветы","sum":"20 €","sent":false,"mark":true},
+                  {"name":"Olga \"Oja\" Org","meta":"2 раза","sum":"40 €","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-02\";\"Koristus\";\"45,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Koristus\";\"45,50\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-10\";\"Aknad ja rõdu\";\"Включено в цену\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-11\";\"Уборка\";\"45,00\";\"\"\r\n\"2026-12\";\"Mia Mänd\";\"2026-12-08\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-01\";\"Koristus\";\"40,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-03\";\"Koristus\";\"\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Бесплатно · 2 / 5 домов","invoices":[]},
+            "colleague": {
+              "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
+              "rows": [
+                {"name":"Liis Lepp","side":"Уже с нами · месяц получен"},
+                {"name":"Pille Puhastus OÜ","side":"Ждём первого клиента"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "es in December",
+          "lang": "es",
+          "now": "2026-12-11T10:00:00.000Z",
+          "earned": null,
+          "want": {
+            "konto": {
+              "month": {"label":"Resumen de diciembre","side":"215,50 €"},
+              "earned": null,
+              "plan": "Gratis · 2 / 5 casas",
+              "colleague": "Un mes gratis para ti y para tu colega"
+            },
+            "opens": 1,
+            "months": [
+              {
+                "month": "2026-11",
+                "title": "noviembre de 2026",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "55 €",
+                "count": "4 visitas · 3 casas",
+                "empty": false,
+                "homes": [
+                  {"name":"Kustutatud kodu","meta":"1 vez","sum":"30 €","sent":false,"mark":true},
+                  {"name":"Kustutatud kodu","meta":"1 vez","sum":"25 €","sent":false,"mark":false},
+                  {"name":"Olga \"Oja\" Org","meta":"2 veces","sum":"precio a convenir","sent":true,"mark":false}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-20\";\"Koristus\";\"30,00\";\"\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-21\";\"Koristus\";\"25,00\";\"\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-05\";\"Aknad ja rõdu\";\"Incluido en el precio\";\"Factura enviada\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-12\";\"Koristus\";\"\";\"Factura enviada\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-11.csv"
+                }
+              },
+              {
+                "month": "2026-12",
+                "title": "diciembre de 2026",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "215,50 €",
+                "count": "6 visitas · 3 casas",
+                "empty": false,
+                "homes": [
+                  {"name":"Kati Kask","meta":"4 veces · flores","sum":"155,50 €","sent":false,"mark":true},
+                  {"name":"Mia Mänd","meta":"flores","sum":"20 €","sent":false,"mark":true},
+                  {"name":"Olga \"Oja\" Org","meta":"2 veces","sum":"40 €","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-02\";\"Koristus\";\"45,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Koristus\";\"45,50\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-10\";\"Aknad ja rõdu\";\"Incluido en el precio\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-11\";\"Limpieza\";\"45,00\";\"\"\r\n\"2026-12\";\"Mia Mänd\";\"2026-12-08\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-01\";\"Koristus\";\"40,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-03\";\"Koristus\";\"\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Gratis · 2 / 5 casas","invoices":[]},
+            "colleague": {
+              "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
+              "rows": [
+                {"name":"Liis Lepp","side":"Se unió · mes ganado"},
+                {"name":"Pille Puhastus OÜ","side":"Esperando su primer cliente"}
+              ]
+            }
+          }
+        },
+        {
+          "name": "et on 1 January in Tallinn: the new month has no work yet",
+          "lang": "et",
+          "now": "2026-12-31T22:30:00.000Z",
+          "earned": 4500,
+          "want": {
+            "konto": {
+              "month": {"label":"Jaanuari kokkuvõte","side":"0 €"},
+              "earned": "45,00 €",
+              "plan": "Tasuta · 2 / 5 kodu",
+              "colleague": "Kuu tasuta mõlemale"
+            },
+            "opens": 2,
+            "months": [
+              {
+                "month": "2026-11",
+                "title": "november 2026",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "55 €",
+                "count": "4 visiiti · 3 kodu",
+                "empty": false,
+                "homes": [
+                  {"name":"Kustutatud kodu","meta":"1 kord","sum":"30 €","sent":false,"mark":true},
+                  {"name":"Kustutatud kodu","meta":"1 kord","sum":"25 €","sent":false,"mark":false},
+                  {"name":"Olga \"Oja\" Org","meta":"2 korda","sum":"hind kokkuleppel","sent":true,"mark":false}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-20\";\"Koristus\";\"30,00\";\"\"\r\n\"2026-11\";\"Kustutatud kodu\";\"2026-11-21\";\"Koristus\";\"25,00\";\"\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-05\";\"Aknad ja rõdu\";\"Hinnas sees\";\"Arve saadetud\"\r\n\"2026-11\";\"Olga \"\"Oja\"\" Org\";\"2026-11-12\";\"Koristus\";\"\";\"Arve saadetud\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-11.csv"
+                }
+              },
+              {
+                "month": "2026-12",
+                "title": "detsember 2026",
+                "prevOff": false,
+                "nextOff": false,
+                "total": "215,50 €",
+                "count": "6 visiiti · 3 kodu",
+                "empty": false,
+                "homes": [
+                  {"name":"Kati Kask","meta":"4 korda · lilled","sum":"155,50 €","sent":false,"mark":true},
+                  {"name":"Mia Mänd","meta":"lilled","sum":"20 €","sent":false,"mark":true},
+                  {"name":"Olga \"Oja\" Org","meta":"2 korda","sum":"40 €","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-02\";\"Koristus\";\"45,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Koristus\";\"45,50\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-09\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-10\";\"Aknad ja rõdu\";\"Hinnas sees\";\"\"\r\n\"2026-12\";\"Kati Kask\";\"2026-12-11\";\"Koristus\";\"45,00\";\"\"\r\n\"2026-12\";\"Mia Mänd\";\"2026-12-08\";\"Lilled\";\"20,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-01\";\"Koristus\";\"40,00\";\"\"\r\n\"2026-12\";\"Olga \"\"Oja\"\" Org\";\"2026-12-03\";\"Koristus\";\"\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              },
+              {
+                "month": "2027-01",
+                "title": "jaanuar 2027",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Tasuta · 2 / 5 kodu","invoices":[]},
+            "colleague": {
+              "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
+              "rows": [
+                {"name":"Liis Lepp","side":"Liitus · kuu teenitud"},
+                {"name":"Pille Puhastus OÜ","side":"Ootab esimest klienti"}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Olga: 21 homes in March, Pro to renew, invoices",
+      "me": {
+        "provider": {
+          "id": "p-olga",
+          "name": "Ольга",
+          "timeZone": "Europe/Tallinn",
+          "services": ["cleaning"],
+          "invoicedMonths": {"2027-03":["h1","h4"]}
+        },
+        "customers": [
+          {"id":"h0","ownHome":true},
+          {"id":"h1","ownHome":true},
+          {"id":"h2","ownHome":true},
+          {"id":"h3","ownHome":true},
+          {"id":"h4","ownHome":true},
+          {"id":"h5","ownHome":true},
+          {"id":"h6","ownHome":true},
+          {"id":"h7","ownHome":true},
+          {"id":"h8","ownHome":true},
+          {"id":"h9","ownHome":true},
+          {"id":"h10","ownHome":true},
+          {"id":"h11","ownHome":true},
+          {"id":"h12","ownHome":true},
+          {"id":"h13","ownHome":true},
+          {"id":"h14","ownHome":true},
+          {"id":"h15","ownHome":true},
+          {"id":"h16","ownHome":true},
+          {"id":"h17","ownHome":true},
+          {"id":"h18","ownHome":true},
+          {"id":"h19","ownHome":true},
+          {"id":"h20","ownHome":true}
+        ],
+        "bookings": [],
+        "requests": [],
+        "invoice": {
+          "months": [
+            {
+              "month": "2027-03",
+              "cents": 62600,
+              "homes": [
+                {
+                  "orderId": "h0",
+                  "customerName": "Дом 01",
+                  "lines": [
+                    {
+                      "id": "r0-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": true
+                    }
+                  ],
+                  "cents": 0,
+                  "unpriced": 0,
+                  "included": 1
+                },
+                {
+                  "orderId": "h1",
+                  "customerName": "Дом 02",
+                  "lines": [
+                    {
+                      "id": "r1-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1100,
+                      "price": "11 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r1-1",
+                      "at": "2027-03-02T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1100,
+                      "price": "11 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2200,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h2",
+                  "customerName": "Дом 03",
+                  "lines": [
+                    {
+                      "id": "r2-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1200,
+                      "price": "12 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r2-1",
+                      "at": "2027-03-02T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1200,
+                      "price": "12 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r2-2",
+                      "at": "2027-03-03T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1200,
+                      "price": "12 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r2-3",
+                      "at": "2027-03-04T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1200,
+                      "price": "12 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r2-4",
+                      "at": "2027-03-05T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1200,
+                      "price": "12 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 6000,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h3",
+                  "customerName": "Дом 04",
+                  "lines": [
+                    {
+                      "id": "r3-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-1",
+                      "at": "2027-03-02T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-2",
+                      "at": "2027-03-03T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-3",
+                      "at": "2027-03-04T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-4",
+                      "at": "2027-03-05T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-5",
+                      "at": "2027-03-06T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-6",
+                      "at": "2027-03-07T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-7",
+                      "at": "2027-03-08T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-8",
+                      "at": "2027-03-09T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-9",
+                      "at": "2027-03-10T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "r3-10",
+                      "at": "2027-03-11T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    }
+                  ],
+                  "cents": 0,
+                  "unpriced": 11,
+                  "included": 0
+                },
+                {
+                  "orderId": "h4",
+                  "customerName": "Дом 05",
+                  "lines": [
+                    {
+                      "id": "r4-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-1",
+                      "at": "2027-03-02T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-2",
+                      "at": "2027-03-03T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-3",
+                      "at": "2027-03-04T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-4",
+                      "at": "2027-03-05T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-5",
+                      "at": "2027-03-06T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-6",
+                      "at": "2027-03-07T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-7",
+                      "at": "2027-03-08T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-8",
+                      "at": "2027-03-09T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-9",
+                      "at": "2027-03-10T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-10",
+                      "at": "2027-03-11T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-11",
+                      "at": "2027-03-12T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-12",
+                      "at": "2027-03-13T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-13",
+                      "at": "2027-03-14T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-14",
+                      "at": "2027-03-15T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-15",
+                      "at": "2027-03-16T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-16",
+                      "at": "2027-03-17T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-17",
+                      "at": "2027-03-18T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-18",
+                      "at": "2027-03-19T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-19",
+                      "at": "2027-03-20T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    },
+                    {
+                      "id": "r4-20",
+                      "at": "2027-03-21T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1400,
+                      "price": "14 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 29400,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h5",
+                  "customerName": "Дом 06",
+                  "lines": [
+                    {
+                      "id": "r5-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1500,
+                      "price": "15 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 1500,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h6",
+                  "customerName": "Дом 07",
+                  "lines": [
+                    {
+                      "id": "r6-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": true
+                    }
+                  ],
+                  "cents": 0,
+                  "unpriced": 0,
+                  "included": 1
+                },
+                {
+                  "orderId": "h7",
+                  "customerName": "Дом 08",
+                  "lines": [
+                    {
+                      "id": "r7-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1700,
+                      "price": "17 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 1700,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h8",
+                  "customerName": "Дом 09",
+                  "lines": [
+                    {
+                      "id": "r8-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 1800,
+                      "price": "18 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 1800,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h9",
+                  "customerName": "Дом 10",
+                  "lines": [
+                    {
+                      "id": "r9-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    }
+                  ],
+                  "cents": 0,
+                  "unpriced": 1,
+                  "included": 0
+                },
+                {
+                  "orderId": "h10",
+                  "customerName": "Дом 11",
+                  "lines": [
+                    {
+                      "id": "r10-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 2000,
+                      "price": "20 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2000,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h11",
+                  "customerName": "Дом 12",
+                  "lines": [
+                    {
+                      "id": "r11-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 2100,
+                      "price": "21 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2100,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h12",
+                  "customerName": "Дом 13",
+                  "lines": [
+                    {
+                      "id": "r12-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": true
+                    }
+                  ],
+                  "cents": 0,
+                  "unpriced": 0,
+                  "included": 1
+                },
+                {
+                  "orderId": "h13",
+                  "customerName": "Дом 14",
+                  "lines": [
+                    {
+                      "id": "r13-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 2300,
+                      "price": "23 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2300,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h14",
+                  "customerName": "Дом 15",
+                  "lines": [
+                    {
+                      "id": "r14-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 2400,
+                      "price": "24 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2400,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h15",
+                  "customerName": "Дом 16",
+                  "lines": [
+                    {
+                      "id": "r15-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    }
+                  ],
+                  "cents": 0,
+                  "unpriced": 1,
+                  "included": 0
+                },
+                {
+                  "orderId": "h16",
+                  "customerName": "Дом 17",
+                  "lines": [
+                    {
+                      "id": "r16-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 2600,
+                      "price": "26 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2600,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h17",
+                  "customerName": "Дом 18",
+                  "lines": [
+                    {
+                      "id": "r17-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 2700,
+                      "price": "27 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2700,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h18",
+                  "customerName": "Дом 19",
+                  "lines": [
+                    {
+                      "id": "r18-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": true
+                    }
+                  ],
+                  "cents": 0,
+                  "unpriced": 0,
+                  "included": 1
+                },
+                {
+                  "orderId": "h19",
+                  "customerName": "Дом 20",
+                  "lines": [
+                    {
+                      "id": "r19-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 2900,
+                      "price": "29 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 2900,
+                  "unpriced": 0,
+                  "included": 0
+                },
+                {
+                  "orderId": "h20",
+                  "customerName": "Дом 21",
+                  "lines": [
+                    {
+                      "id": "r20-0",
+                      "at": "2027-03-01T07:00:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 3000,
+                      "price": "30 €",
+                      "included": false
+                    }
+                  ],
+                  "cents": 3000,
+                  "unpriced": 0,
+                  "included": 0
+                }
+              ]
+            }
+          ]
+        },
+        "billing": {
+          "plan": "pro",
+          "planName": "Pro",
+          "planNames": {"et":"Pro","en":"Pro","ru":"Pro","es":"Pro"},
+          "grantUntil": null,
+          "homes": 21,
+          "limit": null,
+          "status": "active",
+          "periodEnd": "2027-04-05T09:00:00.000Z",
+          "cancelAtPeriodEnd": false,
+          "hasSubscription": true,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": null,
+        "colleagues": []
+      },
+      "cases": [
+        {
+          "name": "ru in March",
+          "lang": "ru",
+          "now": "2027-03-29T12:00:00.000Z",
+          "earned": 900,
+          "invoices": [
+            {
+              "id": "in_1",
+              "number": "SUK-0002",
+              "amount": 9,
+              "currency": "eur",
+              "paidAt": "2027-03-05T09:00:00.000Z",
+              "pdf": "https://pay.stripe.com/invoice/acct_1/test_2/pdf",
+              "url": "https://invoice.stripe.com/i/acct_1/test_2"
+            },
+            {
+              "id": "in_0",
+              "number": null,
+              "amount": 12.5,
+              "currency": "eur",
+              "paidAt": "2026-12-05T09:00:00.000Z",
+              "pdf": "https://pay.stripe.com/invoice/acct_1/test_1/pdf",
+              "url": "https://invoice.stripe.com/i/acct_1/test_1"
+            },
+            {
+              "id": "in_x",
+              "number": "SUK-0003",
+              "amount": 9,
+              "currency": "eur",
+              "paidAt": null,
+              "pdf": null,
+              "url": "https://invoice.stripe.com/i/acct_1/test_3"
+            }
+          ],
+          "want": {
+            "konto": {"month":{"label":"Сводка за март","side":"626 €"},"earned":"9,00 €","plan":"Pro · 21 дом","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2027-03",
+                "title": "март 2027 г.",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "626 €",
+                "count": "56 визитов · 21 дом",
+                "empty": false,
+                "homes": [
+                  {"name":"Дом 01","meta":"1 раз","sum":"Включено в цену","sent":false,"mark":true},
+                  {"name":"Дом 02","meta":"2 раза","sum":"22 €","sent":true,"mark":false},
+                  {"name":"Дом 03","meta":"5 раз","sum":"60 €","sent":false,"mark":true},
+                  {"name":"Дом 04","meta":"11 раз","sum":"цена по договорённости","sent":false,"mark":true},
+                  {"name":"Дом 05","meta":"21 раз","sum":"294 €","sent":true,"mark":false},
+                  {"name":"Дом 06","meta":"1 раз","sum":"15 €","sent":false,"mark":true},
+                  {"name":"Дом 07","meta":"1 раз","sum":"Включено в цену","sent":false,"mark":true},
+                  {"name":"Дом 08","meta":"1 раз","sum":"17 €","sent":false,"mark":true},
+                  {"name":"Дом 09","meta":"1 раз","sum":"18 €","sent":false,"mark":true},
+                  {"name":"Дом 10","meta":"1 раз","sum":"цена по договорённости","sent":false,"mark":true},
+                  {"name":"Дом 11","meta":"1 раз","sum":"20 €","sent":false,"mark":true},
+                  {"name":"Дом 12","meta":"1 раз","sum":"21 €","sent":false,"mark":true},
+                  {"name":"Дом 13","meta":"1 раз","sum":"Включено в цену","sent":false,"mark":true},
+                  {"name":"Дом 14","meta":"1 раз","sum":"23 €","sent":false,"mark":true},
+                  {"name":"Дом 15","meta":"1 раз","sum":"24 €","sent":false,"mark":true},
+                  {"name":"Дом 16","meta":"1 раз","sum":"цена по договорённости","sent":false,"mark":true},
+                  {"name":"Дом 17","meta":"1 раз","sum":"26 €","sent":false,"mark":true},
+                  {"name":"Дом 18","meta":"1 раз","sum":"27 €","sent":false,"mark":true},
+                  {"name":"Дом 19","meta":"1 раз","sum":"Включено в цену","sent":false,"mark":true},
+                  {"name":"Дом 20","meta":"1 раз","sum":"29 €","sent":false,"mark":true},
+                  {"name":"Дом 21","meta":"1 раз","sum":"30 €","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2027-03\";\"Дом 01\";\"2027-03-01\";\"Koristus\";\"Включено в цену\";\"\"\r\n\"2027-03\";\"Дом 02\";\"2027-03-01\";\"Koristus\";\"11,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 02\";\"2027-03-02\";\"Koristus\";\"11,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-01\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-02\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-03\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-04\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-05\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-02\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-03\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-04\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-05\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-06\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-07\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-08\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-09\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-10\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-11\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-01\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-02\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-03\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-04\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-05\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-06\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-07\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-08\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-09\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-10\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-11\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-12\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-13\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-14\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-15\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-16\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-17\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-18\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-19\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-20\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-21\";\"Koristus\";\"14,00\";\"Счёт отправлен\"\r\n\"2027-03\";\"Дом 06\";\"2027-03-01\";\"Koristus\";\"15,00\";\"\"\r\n\"2027-03\";\"Дом 07\";\"2027-03-01\";\"Koristus\";\"Включено в цену\";\"\"\r\n\"2027-03\";\"Дом 08\";\"2027-03-01\";\"Koristus\";\"17,00\";\"\"\r\n\"2027-03\";\"Дом 09\";\"2027-03-01\";\"Koristus\";\"18,00\";\"\"\r\n\"2027-03\";\"Дом 10\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 11\";\"2027-03-01\";\"Koristus\";\"20,00\";\"\"\r\n\"2027-03\";\"Дом 12\";\"2027-03-01\";\"Koristus\";\"21,00\";\"\"\r\n\"2027-03\";\"Дом 13\";\"2027-03-01\";\"Koristus\";\"Включено в цену\";\"\"\r\n\"2027-03\";\"Дом 14\";\"2027-03-01\";\"Koristus\";\"23,00\";\"\"\r\n\"2027-03\";\"Дом 15\";\"2027-03-01\";\"Koristus\";\"24,00\";\"\"\r\n\"2027-03\";\"Дом 16\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 17\";\"2027-03-01\";\"Koristus\";\"26,00\";\"\"\r\n\"2027-03\";\"Дом 18\";\"2027-03-01\";\"Koristus\";\"27,00\";\"\"\r\n\"2027-03\";\"Дом 19\";\"2027-03-01\";\"Koristus\";\"Включено в цену\";\"\"\r\n\"2027-03\";\"Дом 20\";\"2027-03-01\";\"Koristus\";\"29,00\";\"\"\r\n\"2027-03\";\"Дом 21\";\"2027-03-01\";\"Koristus\";\"30,00\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2027-03.csv"
+                }
+              }
+            ],
+            "plan": {
+              "line": "Pro · 21 дом · Продление 5 апр.",
+              "invoices": [
+                {"line":"5 мар. · SUK-0002","amount":"9,00 €","href":"https://pay.stripe.com/invoice/acct_1/test_2/pdf"},
+                {
+                  "line": "5 дек. 2026 г. · in_0",
+                  "amount": "12,50 €",
+                  "href": "https://pay.stripe.com/invoice/acct_1/test_1/pdf"
+                },
+                {"line":" · SUK-0003","amount":"9,00 €","href":"https://invoice.stripe.com/i/acct_1/test_3"}
+              ]
+            },
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "et in March",
+          "lang": "et",
+          "now": "2027-03-29T12:00:00.000Z",
+          "earned": 900,
+          "invoices": [
+            {
+              "id": "in_1",
+              "number": "SUK-0002",
+              "amount": 9,
+              "currency": "eur",
+              "paidAt": "2027-03-05T09:00:00.000Z",
+              "pdf": "https://pay.stripe.com/invoice/acct_1/test_2/pdf",
+              "url": "https://invoice.stripe.com/i/acct_1/test_2"
+            },
+            {
+              "id": "in_0",
+              "number": null,
+              "amount": 12.5,
+              "currency": "eur",
+              "paidAt": "2026-12-05T09:00:00.000Z",
+              "pdf": "https://pay.stripe.com/invoice/acct_1/test_1/pdf",
+              "url": "https://invoice.stripe.com/i/acct_1/test_1"
+            },
+            {
+              "id": "in_x",
+              "number": "SUK-0003",
+              "amount": 9,
+              "currency": "eur",
+              "paidAt": null,
+              "pdf": null,
+              "url": "https://invoice.stripe.com/i/acct_1/test_3"
+            }
+          ],
+          "want": {
+            "konto": {
+              "month": {"label":"Märtsi kokkuvõte","side":"626 €"},
+              "earned": "9,00 €",
+              "plan": "Pro · 21 kodu",
+              "colleague": null
+            },
+            "opens": 0,
+            "months": [
+              {
+                "month": "2027-03",
+                "title": "märts 2027",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "626 €",
+                "count": "56 visiiti · 21 kodu",
+                "empty": false,
+                "homes": [
+                  {"name":"Дом 01","meta":"1 kord","sum":"Hinnas sees","sent":false,"mark":true},
+                  {"name":"Дом 02","meta":"2 korda","sum":"22 €","sent":true,"mark":false},
+                  {"name":"Дом 03","meta":"5 korda","sum":"60 €","sent":false,"mark":true},
+                  {"name":"Дом 04","meta":"11 korda","sum":"hind kokkuleppel","sent":false,"mark":true},
+                  {"name":"Дом 05","meta":"21 korda","sum":"294 €","sent":true,"mark":false},
+                  {"name":"Дом 06","meta":"1 kord","sum":"15 €","sent":false,"mark":true},
+                  {"name":"Дом 07","meta":"1 kord","sum":"Hinnas sees","sent":false,"mark":true},
+                  {"name":"Дом 08","meta":"1 kord","sum":"17 €","sent":false,"mark":true},
+                  {"name":"Дом 09","meta":"1 kord","sum":"18 €","sent":false,"mark":true},
+                  {"name":"Дом 10","meta":"1 kord","sum":"hind kokkuleppel","sent":false,"mark":true},
+                  {"name":"Дом 11","meta":"1 kord","sum":"20 €","sent":false,"mark":true},
+                  {"name":"Дом 12","meta":"1 kord","sum":"21 €","sent":false,"mark":true},
+                  {"name":"Дом 13","meta":"1 kord","sum":"Hinnas sees","sent":false,"mark":true},
+                  {"name":"Дом 14","meta":"1 kord","sum":"23 €","sent":false,"mark":true},
+                  {"name":"Дом 15","meta":"1 kord","sum":"24 €","sent":false,"mark":true},
+                  {"name":"Дом 16","meta":"1 kord","sum":"hind kokkuleppel","sent":false,"mark":true},
+                  {"name":"Дом 17","meta":"1 kord","sum":"26 €","sent":false,"mark":true},
+                  {"name":"Дом 18","meta":"1 kord","sum":"27 €","sent":false,"mark":true},
+                  {"name":"Дом 19","meta":"1 kord","sum":"Hinnas sees","sent":false,"mark":true},
+                  {"name":"Дом 20","meta":"1 kord","sum":"29 €","sent":false,"mark":true},
+                  {"name":"Дом 21","meta":"1 kord","sum":"30 €","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2027-03\";\"Дом 01\";\"2027-03-01\";\"Koristus\";\"Hinnas sees\";\"\"\r\n\"2027-03\";\"Дом 02\";\"2027-03-01\";\"Koristus\";\"11,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 02\";\"2027-03-02\";\"Koristus\";\"11,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-01\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-02\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-03\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-04\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-05\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-02\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-03\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-04\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-05\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-06\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-07\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-08\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-09\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-10\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-11\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-01\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-02\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-03\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-04\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-05\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-06\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-07\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-08\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-09\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-10\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-11\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-12\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-13\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-14\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-15\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-16\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-17\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-18\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-19\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-20\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-21\";\"Koristus\";\"14,00\";\"Arve saadetud\"\r\n\"2027-03\";\"Дом 06\";\"2027-03-01\";\"Koristus\";\"15,00\";\"\"\r\n\"2027-03\";\"Дом 07\";\"2027-03-01\";\"Koristus\";\"Hinnas sees\";\"\"\r\n\"2027-03\";\"Дом 08\";\"2027-03-01\";\"Koristus\";\"17,00\";\"\"\r\n\"2027-03\";\"Дом 09\";\"2027-03-01\";\"Koristus\";\"18,00\";\"\"\r\n\"2027-03\";\"Дом 10\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 11\";\"2027-03-01\";\"Koristus\";\"20,00\";\"\"\r\n\"2027-03\";\"Дом 12\";\"2027-03-01\";\"Koristus\";\"21,00\";\"\"\r\n\"2027-03\";\"Дом 13\";\"2027-03-01\";\"Koristus\";\"Hinnas sees\";\"\"\r\n\"2027-03\";\"Дом 14\";\"2027-03-01\";\"Koristus\";\"23,00\";\"\"\r\n\"2027-03\";\"Дом 15\";\"2027-03-01\";\"Koristus\";\"24,00\";\"\"\r\n\"2027-03\";\"Дом 16\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 17\";\"2027-03-01\";\"Koristus\";\"26,00\";\"\"\r\n\"2027-03\";\"Дом 18\";\"2027-03-01\";\"Koristus\";\"27,00\";\"\"\r\n\"2027-03\";\"Дом 19\";\"2027-03-01\";\"Koristus\";\"Hinnas sees\";\"\"\r\n\"2027-03\";\"Дом 20\";\"2027-03-01\";\"Koristus\";\"29,00\";\"\"\r\n\"2027-03\";\"Дом 21\";\"2027-03-01\";\"Koristus\";\"30,00\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2027-03.csv"
+                }
+              }
+            ],
+            "plan": {
+              "line": "Pro · 21 kodu · Uueneb 5. apr",
+              "invoices": [
+                {
+                  "line": "5. märts · SUK-0002",
+                  "amount": "9,00 €",
+                  "href": "https://pay.stripe.com/invoice/acct_1/test_2/pdf"
+                },
+                {
+                  "line": "5. dets 2026 · in_0",
+                  "amount": "12,50 €",
+                  "href": "https://pay.stripe.com/invoice/acct_1/test_1/pdf"
+                },
+                {"line":" · SUK-0003","amount":"9,00 €","href":"https://invoice.stripe.com/i/acct_1/test_3"}
+              ]
+            },
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "en in March",
+          "lang": "en",
+          "now": "2027-03-29T12:00:00.000Z",
+          "earned": 900,
+          "invoices": [
+            {
+              "id": "in_1",
+              "number": "SUK-0002",
+              "amount": 9,
+              "currency": "eur",
+              "paidAt": "2027-03-05T09:00:00.000Z",
+              "pdf": "https://pay.stripe.com/invoice/acct_1/test_2/pdf",
+              "url": "https://invoice.stripe.com/i/acct_1/test_2"
+            },
+            {
+              "id": "in_0",
+              "number": null,
+              "amount": 12.5,
+              "currency": "eur",
+              "paidAt": "2026-12-05T09:00:00.000Z",
+              "pdf": "https://pay.stripe.com/invoice/acct_1/test_1/pdf",
+              "url": "https://invoice.stripe.com/i/acct_1/test_1"
+            },
+            {
+              "id": "in_x",
+              "number": "SUK-0003",
+              "amount": 9,
+              "currency": "eur",
+              "paidAt": null,
+              "pdf": null,
+              "url": "https://invoice.stripe.com/i/acct_1/test_3"
+            }
+          ],
+          "want": {
+            "konto": {
+              "month": {"label":"March summary","side":"626 €"},
+              "earned": "9,00 €",
+              "plan": "Pro · 21 homes",
+              "colleague": null
+            },
+            "opens": 0,
+            "months": [
+              {
+                "month": "2027-03",
+                "title": "March 2027",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "626 €",
+                "count": "56 visits · 21 homes",
+                "empty": false,
+                "homes": [
+                  {"name":"Дом 01","meta":"1 time","sum":"Included in the price","sent":false,"mark":true},
+                  {"name":"Дом 02","meta":"2 times","sum":"22 €","sent":true,"mark":false},
+                  {"name":"Дом 03","meta":"5 times","sum":"60 €","sent":false,"mark":true},
+                  {"name":"Дом 04","meta":"11 times","sum":"price as agreed","sent":false,"mark":true},
+                  {"name":"Дом 05","meta":"21 times","sum":"294 €","sent":true,"mark":false},
+                  {"name":"Дом 06","meta":"1 time","sum":"15 €","sent":false,"mark":true},
+                  {"name":"Дом 07","meta":"1 time","sum":"Included in the price","sent":false,"mark":true},
+                  {"name":"Дом 08","meta":"1 time","sum":"17 €","sent":false,"mark":true},
+                  {"name":"Дом 09","meta":"1 time","sum":"18 €","sent":false,"mark":true},
+                  {"name":"Дом 10","meta":"1 time","sum":"price as agreed","sent":false,"mark":true},
+                  {"name":"Дом 11","meta":"1 time","sum":"20 €","sent":false,"mark":true},
+                  {"name":"Дом 12","meta":"1 time","sum":"21 €","sent":false,"mark":true},
+                  {"name":"Дом 13","meta":"1 time","sum":"Included in the price","sent":false,"mark":true},
+                  {"name":"Дом 14","meta":"1 time","sum":"23 €","sent":false,"mark":true},
+                  {"name":"Дом 15","meta":"1 time","sum":"24 €","sent":false,"mark":true},
+                  {"name":"Дом 16","meta":"1 time","sum":"price as agreed","sent":false,"mark":true},
+                  {"name":"Дом 17","meta":"1 time","sum":"26 €","sent":false,"mark":true},
+                  {"name":"Дом 18","meta":"1 time","sum":"27 €","sent":false,"mark":true},
+                  {"name":"Дом 19","meta":"1 time","sum":"Included in the price","sent":false,"mark":true},
+                  {"name":"Дом 20","meta":"1 time","sum":"29 €","sent":false,"mark":true},
+                  {"name":"Дом 21","meta":"1 time","sum":"30 €","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2027-03\";\"Дом 01\";\"2027-03-01\";\"Koristus\";\"Included in the price\";\"\"\r\n\"2027-03\";\"Дом 02\";\"2027-03-01\";\"Koristus\";\"11,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 02\";\"2027-03-02\";\"Koristus\";\"11,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-01\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-02\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-03\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-04\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-05\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-02\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-03\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-04\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-05\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-06\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-07\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-08\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-09\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-10\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-11\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-01\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-02\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-03\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-04\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-05\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-06\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-07\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-08\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-09\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-10\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-11\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-12\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-13\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-14\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-15\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-16\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-17\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-18\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-19\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-20\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-21\";\"Koristus\";\"14,00\";\"Invoiced\"\r\n\"2027-03\";\"Дом 06\";\"2027-03-01\";\"Koristus\";\"15,00\";\"\"\r\n\"2027-03\";\"Дом 07\";\"2027-03-01\";\"Koristus\";\"Included in the price\";\"\"\r\n\"2027-03\";\"Дом 08\";\"2027-03-01\";\"Koristus\";\"17,00\";\"\"\r\n\"2027-03\";\"Дом 09\";\"2027-03-01\";\"Koristus\";\"18,00\";\"\"\r\n\"2027-03\";\"Дом 10\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 11\";\"2027-03-01\";\"Koristus\";\"20,00\";\"\"\r\n\"2027-03\";\"Дом 12\";\"2027-03-01\";\"Koristus\";\"21,00\";\"\"\r\n\"2027-03\";\"Дом 13\";\"2027-03-01\";\"Koristus\";\"Included in the price\";\"\"\r\n\"2027-03\";\"Дом 14\";\"2027-03-01\";\"Koristus\";\"23,00\";\"\"\r\n\"2027-03\";\"Дом 15\";\"2027-03-01\";\"Koristus\";\"24,00\";\"\"\r\n\"2027-03\";\"Дом 16\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 17\";\"2027-03-01\";\"Koristus\";\"26,00\";\"\"\r\n\"2027-03\";\"Дом 18\";\"2027-03-01\";\"Koristus\";\"27,00\";\"\"\r\n\"2027-03\";\"Дом 19\";\"2027-03-01\";\"Koristus\";\"Included in the price\";\"\"\r\n\"2027-03\";\"Дом 20\";\"2027-03-01\";\"Koristus\";\"29,00\";\"\"\r\n\"2027-03\";\"Дом 21\";\"2027-03-01\";\"Koristus\";\"30,00\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2027-03.csv"
+                }
+              }
+            ],
+            "plan": {
+              "line": "Pro · 21 homes · Renews 5 Apr",
+              "invoices": [
+                {"line":"5 Mar · SUK-0002","amount":"9,00 €","href":"https://pay.stripe.com/invoice/acct_1/test_2/pdf"},
+                {
+                  "line": "5 Dec 2026 · in_0",
+                  "amount": "12,50 €",
+                  "href": "https://pay.stripe.com/invoice/acct_1/test_1/pdf"
+                },
+                {"line":" · SUK-0003","amount":"9,00 €","href":"https://invoice.stripe.com/i/acct_1/test_3"}
+              ]
+            },
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "es in March",
+          "lang": "es",
+          "now": "2027-03-29T12:00:00.000Z",
+          "earned": 900,
+          "invoices": [
+            {
+              "id": "in_1",
+              "number": "SUK-0002",
+              "amount": 9,
+              "currency": "eur",
+              "paidAt": "2027-03-05T09:00:00.000Z",
+              "pdf": "https://pay.stripe.com/invoice/acct_1/test_2/pdf",
+              "url": "https://invoice.stripe.com/i/acct_1/test_2"
+            },
+            {
+              "id": "in_0",
+              "number": null,
+              "amount": 12.5,
+              "currency": "eur",
+              "paidAt": "2026-12-05T09:00:00.000Z",
+              "pdf": "https://pay.stripe.com/invoice/acct_1/test_1/pdf",
+              "url": "https://invoice.stripe.com/i/acct_1/test_1"
+            },
+            {
+              "id": "in_x",
+              "number": "SUK-0003",
+              "amount": 9,
+              "currency": "eur",
+              "paidAt": null,
+              "pdf": null,
+              "url": "https://invoice.stripe.com/i/acct_1/test_3"
+            }
+          ],
+          "want": {
+            "konto": {
+              "month": {"label":"Resumen de marzo","side":"626 €"},
+              "earned": "9,00 €",
+              "plan": "Pro · 21 casas",
+              "colleague": null
+            },
+            "opens": 0,
+            "months": [
+              {
+                "month": "2027-03",
+                "title": "marzo de 2027",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "626 €",
+                "count": "56 visitas · 21 casas",
+                "empty": false,
+                "homes": [
+                  {"name":"Дом 01","meta":"1 vez","sum":"Incluido en el precio","sent":false,"mark":true},
+                  {"name":"Дом 02","meta":"2 veces","sum":"22 €","sent":true,"mark":false},
+                  {"name":"Дом 03","meta":"5 veces","sum":"60 €","sent":false,"mark":true},
+                  {"name":"Дом 04","meta":"11 veces","sum":"precio a convenir","sent":false,"mark":true},
+                  {"name":"Дом 05","meta":"21 veces","sum":"294 €","sent":true,"mark":false},
+                  {"name":"Дом 06","meta":"1 vez","sum":"15 €","sent":false,"mark":true},
+                  {"name":"Дом 07","meta":"1 vez","sum":"Incluido en el precio","sent":false,"mark":true},
+                  {"name":"Дом 08","meta":"1 vez","sum":"17 €","sent":false,"mark":true},
+                  {"name":"Дом 09","meta":"1 vez","sum":"18 €","sent":false,"mark":true},
+                  {"name":"Дом 10","meta":"1 vez","sum":"precio a convenir","sent":false,"mark":true},
+                  {"name":"Дом 11","meta":"1 vez","sum":"20 €","sent":false,"mark":true},
+                  {"name":"Дом 12","meta":"1 vez","sum":"21 €","sent":false,"mark":true},
+                  {"name":"Дом 13","meta":"1 vez","sum":"Incluido en el precio","sent":false,"mark":true},
+                  {"name":"Дом 14","meta":"1 vez","sum":"23 €","sent":false,"mark":true},
+                  {"name":"Дом 15","meta":"1 vez","sum":"24 €","sent":false,"mark":true},
+                  {"name":"Дом 16","meta":"1 vez","sum":"precio a convenir","sent":false,"mark":true},
+                  {"name":"Дом 17","meta":"1 vez","sum":"26 €","sent":false,"mark":true},
+                  {"name":"Дом 18","meta":"1 vez","sum":"27 €","sent":false,"mark":true},
+                  {"name":"Дом 19","meta":"1 vez","sum":"Incluido en el precio","sent":false,"mark":true},
+                  {"name":"Дом 20","meta":"1 vez","sum":"29 €","sent":false,"mark":true},
+                  {"name":"Дом 21","meta":"1 vez","sum":"30 €","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2027-03\";\"Дом 01\";\"2027-03-01\";\"Koristus\";\"Incluido en el precio\";\"\"\r\n\"2027-03\";\"Дом 02\";\"2027-03-01\";\"Koristus\";\"11,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 02\";\"2027-03-02\";\"Koristus\";\"11,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-01\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-02\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-03\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-04\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 03\";\"2027-03-05\";\"Koristus\";\"12,00\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-02\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-03\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-04\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-05\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-06\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-07\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-08\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-09\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-10\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 04\";\"2027-03-11\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-01\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-02\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-03\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-04\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-05\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-06\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-07\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-08\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-09\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-10\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-11\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-12\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-13\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-14\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-15\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-16\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-17\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-18\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-19\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-20\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 05\";\"2027-03-21\";\"Koristus\";\"14,00\";\"Factura enviada\"\r\n\"2027-03\";\"Дом 06\";\"2027-03-01\";\"Koristus\";\"15,00\";\"\"\r\n\"2027-03\";\"Дом 07\";\"2027-03-01\";\"Koristus\";\"Incluido en el precio\";\"\"\r\n\"2027-03\";\"Дом 08\";\"2027-03-01\";\"Koristus\";\"17,00\";\"\"\r\n\"2027-03\";\"Дом 09\";\"2027-03-01\";\"Koristus\";\"18,00\";\"\"\r\n\"2027-03\";\"Дом 10\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 11\";\"2027-03-01\";\"Koristus\";\"20,00\";\"\"\r\n\"2027-03\";\"Дом 12\";\"2027-03-01\";\"Koristus\";\"21,00\";\"\"\r\n\"2027-03\";\"Дом 13\";\"2027-03-01\";\"Koristus\";\"Incluido en el precio\";\"\"\r\n\"2027-03\";\"Дом 14\";\"2027-03-01\";\"Koristus\";\"23,00\";\"\"\r\n\"2027-03\";\"Дом 15\";\"2027-03-01\";\"Koristus\";\"24,00\";\"\"\r\n\"2027-03\";\"Дом 16\";\"2027-03-01\";\"Koristus\";\"\";\"\"\r\n\"2027-03\";\"Дом 17\";\"2027-03-01\";\"Koristus\";\"26,00\";\"\"\r\n\"2027-03\";\"Дом 18\";\"2027-03-01\";\"Koristus\";\"27,00\";\"\"\r\n\"2027-03\";\"Дом 19\";\"2027-03-01\";\"Koristus\";\"Incluido en el precio\";\"\"\r\n\"2027-03\";\"Дом 20\";\"2027-03-01\";\"Koristus\";\"29,00\";\"\"\r\n\"2027-03\";\"Дом 21\";\"2027-03-01\";\"Koristus\";\"30,00\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2027-03.csv"
+                }
+              }
+            ],
+            "plan": {
+              "line": "Pro · 21 casas · Se renueva el 5 abr",
+              "invoices": [
+                {"line":"5 mar · SUK-0002","amount":"9,00 €","href":"https://pay.stripe.com/invoice/acct_1/test_2/pdf"},
+                {
+                  "line": "5 dic 2026 · in_0",
+                  "amount": "12,50 €",
+                  "href": "https://pay.stripe.com/invoice/acct_1/test_1/pdf"
+                },
+                {"line":" · SUK-0003","amount":"9,00 €","href":"https://invoice.stripe.com/i/acct_1/test_3"}
+              ]
+            },
+            "colleague": {"link":"","rows":[]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ana: Pro ends, a failed payment, no work this month",
+      "me": {
+        "provider": {"id":"p-ana","name":"Ana","timeZone":"Europe/Madrid","services":["cleaning"]},
+        "customers": [{"id":"m1","ownHome":true}],
+        "bookings": [],
+        "requests": [],
+        "invoice": {
+          "months": [
+            {
+              "month": "2026-12",
+              "cents": 5000,
+              "homes": [
+                {
+                  "orderId": "m1",
+                  "customerName": "Lucía",
+                  "lines": [
+                    {
+                      "id": "m",
+                      "at": "2026-12-31T22:30:00.000Z",
+                      "name": "Koristus",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 5000,
+                      "price": "50",
+                      "included": false
+                    }
+                  ],
+                  "cents": 5000,
+                  "unpriced": 0,
+                  "included": 0
+                }
+              ]
+            }
+          ]
+        },
+        "billing": {
+          "plan": "pro",
+          "planName": "Pro",
+          "planNames": {"et":"Pro","en":"Pro","ru":"Pro","es":"Pro"},
+          "grantUntil": null,
+          "homes": 1,
+          "limit": null,
+          "status": "past_due",
+          "periodEnd": "2027-01-20T09:00:00.000Z",
+          "cancelAtPeriodEnd": true,
+          "hasSubscription": true,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": "https://sukoda.ee/haldus?alusta&kolleeg=SK-ZZ99YY88",
+        "colleagues": []
+      },
+      "cases": [
+        {
+          "name": "es on New Year's Eve in Madrid",
+          "lang": "es",
+          "now": "2026-12-31T22:45:00.000Z",
+          "earned": 0,
+          "want": {
+            "konto": {
+              "month": {"label":"Resumen de diciembre","side":"50 €"},
+              "earned": null,
+              "plan": "El pago ha fallado, lo volveremos a intentar",
+              "colleague": "Un mes gratis para ti y para tu colega"
+            },
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "diciembre de 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "50 €",
+                "count": "1 visita · 1 casa",
+                "empty": false,
+                "homes": [{"name":"Lucía","meta":"1 vez","sum":"50 €","sent":false,"mark":true}],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-12\";\"Lucía\";\"2026-12-31\";\"Koristus\";\"50,00\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {
+              "line": "Pro · 1 casa · Termina el 20 ene 2027 · el pago ha fallado, lo volveremos a intentar",
+              "invoices": []
+            },
+            "colleague": {"link":"sukoda.ee/haldus?alusta&kolleeg=SK-ZZ99YY88","rows":[]}
+          }
+        },
+        {
+          "name": "et after the year turned",
+          "lang": "et",
+          "now": "2027-01-02T10:00:00.000Z",
+          "earned": 0,
+          "want": {
+            "konto": {
+              "month": {"label":"Jaanuari kokkuvõte","side":"0 €"},
+              "earned": null,
+              "plan": "Makse ei õnnestunud, proovime uuesti",
+              "colleague": "Kuu tasuta mõlemale"
+            },
+            "opens": 1,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "detsember 2026",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "50 €",
+                "count": "1 visiit · 1 kodu",
+                "empty": false,
+                "homes": [{"name":"Lucía","meta":"1 kord","sum":"50 €","sent":false,"mark":true}],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-12\";\"Lucía\";\"2026-12-31\";\"Koristus\";\"50,00\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              },
+              {
+                "month": "2027-01",
+                "title": "jaanuar 2027",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 1 kodu · Lõpeb 20. jaan · makse ei õnnestunud, proovime uuesti","invoices":[]},
+            "colleague": {"link":"sukoda.ee/haldus?alusta&kolleeg=SK-ZZ99YY88","rows":[]}
+          }
+        },
+        {
+          "name": "en",
+          "lang": "en",
+          "now": "2026-12-20T10:00:00.000Z",
+          "want": {
+            "konto": {
+              "month": {"label":"December summary","side":"50 €"},
+              "earned": null,
+              "plan": "Payment failed, we will try again",
+              "colleague": "A free month for both of you"
+            },
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "December 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "50 €",
+                "count": "1 visit · 1 home",
+                "empty": false,
+                "homes": [{"name":"Lucía","meta":"1 time","sum":"50 €","sent":false,"mark":true}],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-12\";\"Lucía\";\"2026-12-31\";\"Koristus\";\"50,00\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Pro · 1 home · Ends 20 Jan 2027 · payment failed, we will try again","invoices":[]},
+            "colleague": {"link":"sukoda.ee/haldus?alusta&kolleeg=SK-ZZ99YY88","rows":[]}
+          }
+        },
+        {
+          "name": "ru",
+          "lang": "ru",
+          "now": "2026-12-20T10:00:00.000Z",
+          "want": {
+            "konto": {
+              "month": {"label":"Сводка за декабрь","side":"50 €"},
+              "earned": null,
+              "plan": "Оплата не прошла, повторим попытку",
+              "colleague": "Месяц бесплатно вам обоим"
+            },
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "декабрь 2026 г.",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "50 €",
+                "count": "1 визит · 1 дом",
+                "empty": false,
+                "homes": [{"name":"Lucía","meta":"1 раз","sum":"50 €","sent":false,"mark":true}],
+                "statement": {
+                  "text": "﻿\"Kuu\";\"Klient\";\"Kuupäev\";\"Teenus\";\"Summa EUR\";\"Staatus\"\r\n\"2026-12\";\"Lucía\";\"2026-12-31\";\"Koristus\";\"50,00\";\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Pro · 1 дом · Завершится 20 янв. 2027 г. · оплата не прошла, повторим попытку","invoices":[]},
+            "colleague": {"link":"sukoda.ee/haldus?alusta&kolleeg=SK-ZZ99YY88","rows":[]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Liis: a free month from a colleague, no own homes",
+      "me": {
+        "provider": {"id":"p-liis","name":"Liis","timeZone":"Europe/Tallinn","services":["handyman"]},
+        "customers": [{"id":"x1","ownHome":false}],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]},
+        "billing": {
+          "plan": "pro",
+          "planName": "Pro",
+          "planNames": {"et":"Pro","en":"Pro","ru":"Pro","es":"Pro"},
+          "grantUntil": "2027-01-10",
+          "homes": 1,
+          "limit": null,
+          "status": null,
+          "periodEnd": null,
+          "cancelAtPeriodEnd": false,
+          "hasSubscription": false,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": "https://sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
+        "colleagues": [{"name":"Mari Maasikas","rewarded":true}]
+      },
+      "cases": [
+        {
+          "name": "et",
+          "lang": "et",
+          "now": "2026-12-15T10:00:00.000Z",
+          "earned": 3999,
+          "want": {
+            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 kodu","colleague":"Kuu tasuta mõlemale"},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "detsember 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 1 kodu · tasuta kuni 10. jaan 2027","invoices":[]},
+            "colleague": {
+              "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
+              "rows": [{"name":"Mari Maasikas","side":"Liitus · kuu teenitud"}]
+            }
+          }
+        },
+        {
+          "name": "en",
+          "lang": "en",
+          "now": "2026-12-15T10:00:00.000Z",
+          "earned": 3999,
+          "want": {
+            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 home","colleague":"A free month for both of you"},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "December 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 1 home · free until 10 Jan 2027","invoices":[]},
+            "colleague": {
+              "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
+              "rows": [{"name":"Mari Maasikas","side":"Joined · month earned"}]
+            }
+          }
+        },
+        {
+          "name": "ru",
+          "lang": "ru",
+          "now": "2026-12-15T10:00:00.000Z",
+          "earned": 3999,
+          "want": {
+            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 дом","colleague":"Месяц бесплатно вам обоим"},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "декабрь 2026 г.",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 1 дом · бесплатно до 10 янв. 2027 г.","invoices":[]},
+            "colleague": {
+              "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
+              "rows": [{"name":"Mari Maasikas","side":"Уже с нами · месяц получен"}]
+            }
+          }
+        },
+        {
+          "name": "es",
+          "lang": "es",
+          "now": "2026-12-15T10:00:00.000Z",
+          "earned": 3999,
+          "want": {
+            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 casa","colleague":"Un mes gratis para ti y para tu colega"},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "diciembre de 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 1 casa · gratis hasta el 10 ene 2027","invoices":[]},
+            "colleague": {
+              "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
+              "rows": [{"name":"Mari Maasikas","side":"Se unió · mes ganado"}]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kadri: the free plan full",
+      "me": {
+        "provider": {"id":"p-kadri","name":"Kadri","timeZone":"Europe/Tallinn","services":["cleaning"]},
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]},
+        "billing": {
+          "plan": "free",
+          "planName": "Tasuta",
+          "planNames": {"et":"Tasuta","en":"Free","ru":"Бесплатно","es":"Gratis"},
+          "grantUntil": null,
+          "homes": 5,
+          "limit": 5,
+          "status": null,
+          "periodEnd": null,
+          "cancelAtPeriodEnd": false,
+          "hasSubscription": false,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": "https://sukoda.ee/haldus?alusta&kolleeg=SK-KADRI001",
+        "colleagues": []
+      },
+      "cases": [
+        {
+          "name": "et",
+          "lang": "et",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Tasuta · 5 / 5 kodu","colleague":"Kuu tasuta mõlemale"},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "detsember 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Tasuta · 5 / 5 kodu","invoices":[]},
+            "colleague": {"link":"sukoda.ee/haldus?alusta&kolleeg=SK-KADRI001","rows":[]}
+          }
+        },
+        {
+          "name": "ru",
+          "lang": "ru",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Бесплатно · 5 / 5 домов","colleague":"Месяц бесплатно вам обоим"},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "декабрь 2026 г.",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Бесплатно · 5 / 5 домов","invoices":[]},
+            "colleague": {"link":"sukoda.ee/haldus?alusta&kolleeg=SK-KADRI001","rows":[]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eva: Pro cancelled and paid, it ends",
+      "me": {
+        "provider": {"id":"p-eva1","name":"Eva","timeZone":"Europe/Tallinn","services":["cleaning"]},
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]},
+        "billing": {
+          "plan": "pro",
+          "planName": "Pro",
+          "planNames": {"et":"Pro","en":"Pro","ru":"Pro","es":"Pro"},
+          "grantUntil": null,
+          "homes": 3,
+          "limit": null,
+          "status": "active",
+          "periodEnd": "2027-02-01T09:00:00.000Z",
+          "cancelAtPeriodEnd": true,
+          "hasSubscription": true,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": null,
+        "colleagues": []
+      },
+      "cases": [
+        {
+          "name": "et",
+          "lang": "et",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Pro · 3 kodu","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "detsember 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 kodu · Lõpeb 1. veebr 2027","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "en",
+          "lang": "en",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Pro · 3 homes","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "December 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 homes · Ends 1 Feb 2027","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "ru",
+          "lang": "ru",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Pro · 3 дома","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "декабрь 2026 г.",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 дома · Завершится 1 февр. 2027 г.","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "es",
+          "lang": "es",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Pro · 3 casas","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "diciembre de 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 casas · Termina el 1 feb 2027","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eva: a failed payment on a Pro that renews",
+      "me": {
+        "provider": {"id":"p-eva2","name":"Eva","timeZone":"Europe/Tallinn","services":["cleaning"]},
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]},
+        "billing": {
+          "plan": "pro",
+          "planName": "Pro",
+          "planNames": {"et":"Pro","en":"Pro","ru":"Pro","es":"Pro"},
+          "grantUntil": null,
+          "homes": 3,
+          "limit": null,
+          "status": "past_due",
+          "periodEnd": "2027-02-01T09:00:00.000Z",
+          "cancelAtPeriodEnd": false,
+          "hasSubscription": true,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": null,
+        "colleagues": []
+      },
+      "cases": [
+        {
+          "name": "et",
+          "lang": "et",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Makse ei õnnestunud, proovime uuesti","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "detsember 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 kodu · Uueneb 1. veebr 2027 · makse ei õnnestunud, proovime uuesti","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "en",
+          "lang": "en",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Payment failed, we will try again","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "December 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 homes · Renews 1 Feb 2027 · payment failed, we will try again","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "ru",
+          "lang": "ru",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Оплата не прошла, повторим попытку","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "декабрь 2026 г.",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 дома · Продление 1 февр. 2027 г. · оплата не прошла, повторим попытку","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "es",
+          "lang": "es",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"El pago ha fallado, lo volveremos a intentar","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "diciembre de 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {
+              "line": "Pro · 3 casas · Se renueva el 1 feb 2027 · el pago ha fallado, lo volveremos a intentar",
+              "invoices": []
+            },
+            "colleague": {"link":"","rows":[]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Eva: a colleague's free month beside a subscription",
+      "me": {
+        "provider": {"id":"p-eva3","name":"Eva","timeZone":"Europe/Tallinn","services":["cleaning"]},
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "invoice": {"months":[]},
+        "billing": {
+          "plan": "pro",
+          "planName": "Pro",
+          "planNames": {"et":"Pro","en":"Pro","ru":"Pro","es":"Pro"},
+          "grantUntil": "2027-01-10",
+          "homes": 3,
+          "limit": null,
+          "status": "active",
+          "periodEnd": "2027-02-01T09:00:00.000Z",
+          "cancelAtPeriodEnd": false,
+          "hasSubscription": true,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": null,
+        "colleagues": []
+      },
+      "cases": [
+        {
+          "name": "et",
+          "lang": "et",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Pro · 3 kodu","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "detsember 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 kodu · Uueneb 1. veebr 2027","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "en",
+          "lang": "en",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Pro · 3 homes","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "December 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 homes · Renews 1 Feb 2027","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "ru",
+          "lang": "ru",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Pro · 3 дома","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "декабрь 2026 г.",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 дома · Продление 1 февр. 2027 г.","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "es",
+          "lang": "es",
+          "now": "2026-12-15T10:00:00.000Z",
+          "want": {
+            "konto": {"month":null,"earned":null,"plan":"Pro · 3 casas","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "diciembre de 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "0 €",
+                "count": null,
+                "empty": true,
+                "homes": [],
+                "statement": null
+              }
+            ],
+            "plan": {"line":"Pro · 3 casas · Se renueva el 1 feb 2027","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        }
+      ]
+    }
+  ],
+  "counts": [
+    {"lang":"et","kind":"visit","n":0,"want":"0 visiiti"},
+    {"lang":"et","kind":"visit","n":1,"want":"1 visiit"},
+    {"lang":"et","kind":"visit","n":2,"want":"2 visiiti"},
+    {"lang":"et","kind":"visit","n":3,"want":"3 visiiti"},
+    {"lang":"et","kind":"visit","n":4,"want":"4 visiiti"},
+    {"lang":"et","kind":"visit","n":5,"want":"5 visiiti"},
+    {"lang":"et","kind":"visit","n":11,"want":"11 visiiti"},
+    {"lang":"et","kind":"visit","n":12,"want":"12 visiiti"},
+    {"lang":"et","kind":"visit","n":14,"want":"14 visiiti"},
+    {"lang":"et","kind":"visit","n":21,"want":"21 visiiti"},
+    {"lang":"et","kind":"visit","n":22,"want":"22 visiiti"},
+    {"lang":"et","kind":"visit","n":25,"want":"25 visiiti"},
+    {"lang":"et","kind":"visit","n":101,"want":"101 visiiti"},
+    {"lang":"et","kind":"visit","n":111,"want":"111 visiiti"},
+    {"lang":"et","kind":"visit","n":112,"want":"112 visiiti"},
+    {"lang":"et","kind":"home","n":0,"want":"0 kodu"},
+    {"lang":"et","kind":"home","n":1,"want":"1 kodu"},
+    {"lang":"et","kind":"home","n":2,"want":"2 kodu"},
+    {"lang":"et","kind":"home","n":3,"want":"3 kodu"},
+    {"lang":"et","kind":"home","n":4,"want":"4 kodu"},
+    {"lang":"et","kind":"home","n":5,"want":"5 kodu"},
+    {"lang":"et","kind":"home","n":11,"want":"11 kodu"},
+    {"lang":"et","kind":"home","n":12,"want":"12 kodu"},
+    {"lang":"et","kind":"home","n":14,"want":"14 kodu"},
+    {"lang":"et","kind":"home","n":21,"want":"21 kodu"},
+    {"lang":"et","kind":"home","n":22,"want":"22 kodu"},
+    {"lang":"et","kind":"home","n":25,"want":"25 kodu"},
+    {"lang":"et","kind":"home","n":101,"want":"101 kodu"},
+    {"lang":"et","kind":"home","n":111,"want":"111 kodu"},
+    {"lang":"et","kind":"home","n":112,"want":"112 kodu"},
+    {"lang":"et","kind":"time","n":0,"want":"0 korda"},
+    {"lang":"et","kind":"time","n":1,"want":"1 kord"},
+    {"lang":"et","kind":"time","n":2,"want":"2 korda"},
+    {"lang":"et","kind":"time","n":3,"want":"3 korda"},
+    {"lang":"et","kind":"time","n":4,"want":"4 korda"},
+    {"lang":"et","kind":"time","n":5,"want":"5 korda"},
+    {"lang":"et","kind":"time","n":11,"want":"11 korda"},
+    {"lang":"et","kind":"time","n":12,"want":"12 korda"},
+    {"lang":"et","kind":"time","n":14,"want":"14 korda"},
+    {"lang":"et","kind":"time","n":21,"want":"21 korda"},
+    {"lang":"et","kind":"time","n":22,"want":"22 korda"},
+    {"lang":"et","kind":"time","n":25,"want":"25 korda"},
+    {"lang":"et","kind":"time","n":101,"want":"101 korda"},
+    {"lang":"et","kind":"time","n":111,"want":"111 korda"},
+    {"lang":"et","kind":"time","n":112,"want":"112 korda"},
+    {"lang":"en","kind":"visit","n":0,"want":"0 visits"},
+    {"lang":"en","kind":"visit","n":1,"want":"1 visit"},
+    {"lang":"en","kind":"visit","n":2,"want":"2 visits"},
+    {"lang":"en","kind":"visit","n":3,"want":"3 visits"},
+    {"lang":"en","kind":"visit","n":4,"want":"4 visits"},
+    {"lang":"en","kind":"visit","n":5,"want":"5 visits"},
+    {"lang":"en","kind":"visit","n":11,"want":"11 visits"},
+    {"lang":"en","kind":"visit","n":12,"want":"12 visits"},
+    {"lang":"en","kind":"visit","n":14,"want":"14 visits"},
+    {"lang":"en","kind":"visit","n":21,"want":"21 visits"},
+    {"lang":"en","kind":"visit","n":22,"want":"22 visits"},
+    {"lang":"en","kind":"visit","n":25,"want":"25 visits"},
+    {"lang":"en","kind":"visit","n":101,"want":"101 visits"},
+    {"lang":"en","kind":"visit","n":111,"want":"111 visits"},
+    {"lang":"en","kind":"visit","n":112,"want":"112 visits"},
+    {"lang":"en","kind":"home","n":0,"want":"0 homes"},
+    {"lang":"en","kind":"home","n":1,"want":"1 home"},
+    {"lang":"en","kind":"home","n":2,"want":"2 homes"},
+    {"lang":"en","kind":"home","n":3,"want":"3 homes"},
+    {"lang":"en","kind":"home","n":4,"want":"4 homes"},
+    {"lang":"en","kind":"home","n":5,"want":"5 homes"},
+    {"lang":"en","kind":"home","n":11,"want":"11 homes"},
+    {"lang":"en","kind":"home","n":12,"want":"12 homes"},
+    {"lang":"en","kind":"home","n":14,"want":"14 homes"},
+    {"lang":"en","kind":"home","n":21,"want":"21 homes"},
+    {"lang":"en","kind":"home","n":22,"want":"22 homes"},
+    {"lang":"en","kind":"home","n":25,"want":"25 homes"},
+    {"lang":"en","kind":"home","n":101,"want":"101 homes"},
+    {"lang":"en","kind":"home","n":111,"want":"111 homes"},
+    {"lang":"en","kind":"home","n":112,"want":"112 homes"},
+    {"lang":"en","kind":"time","n":0,"want":"0 times"},
+    {"lang":"en","kind":"time","n":1,"want":"1 time"},
+    {"lang":"en","kind":"time","n":2,"want":"2 times"},
+    {"lang":"en","kind":"time","n":3,"want":"3 times"},
+    {"lang":"en","kind":"time","n":4,"want":"4 times"},
+    {"lang":"en","kind":"time","n":5,"want":"5 times"},
+    {"lang":"en","kind":"time","n":11,"want":"11 times"},
+    {"lang":"en","kind":"time","n":12,"want":"12 times"},
+    {"lang":"en","kind":"time","n":14,"want":"14 times"},
+    {"lang":"en","kind":"time","n":21,"want":"21 times"},
+    {"lang":"en","kind":"time","n":22,"want":"22 times"},
+    {"lang":"en","kind":"time","n":25,"want":"25 times"},
+    {"lang":"en","kind":"time","n":101,"want":"101 times"},
+    {"lang":"en","kind":"time","n":111,"want":"111 times"},
+    {"lang":"en","kind":"time","n":112,"want":"112 times"},
+    {"lang":"ru","kind":"visit","n":0,"want":"0 визитов"},
+    {"lang":"ru","kind":"visit","n":1,"want":"1 визит"},
+    {"lang":"ru","kind":"visit","n":2,"want":"2 визита"},
+    {"lang":"ru","kind":"visit","n":3,"want":"3 визита"},
+    {"lang":"ru","kind":"visit","n":4,"want":"4 визита"},
+    {"lang":"ru","kind":"visit","n":5,"want":"5 визитов"},
+    {"lang":"ru","kind":"visit","n":11,"want":"11 визитов"},
+    {"lang":"ru","kind":"visit","n":12,"want":"12 визитов"},
+    {"lang":"ru","kind":"visit","n":14,"want":"14 визитов"},
+    {"lang":"ru","kind":"visit","n":21,"want":"21 визит"},
+    {"lang":"ru","kind":"visit","n":22,"want":"22 визита"},
+    {"lang":"ru","kind":"visit","n":25,"want":"25 визитов"},
+    {"lang":"ru","kind":"visit","n":101,"want":"101 визит"},
+    {"lang":"ru","kind":"visit","n":111,"want":"111 визитов"},
+    {"lang":"ru","kind":"visit","n":112,"want":"112 визитов"},
+    {"lang":"ru","kind":"home","n":0,"want":"0 домов"},
+    {"lang":"ru","kind":"home","n":1,"want":"1 дом"},
+    {"lang":"ru","kind":"home","n":2,"want":"2 дома"},
+    {"lang":"ru","kind":"home","n":3,"want":"3 дома"},
+    {"lang":"ru","kind":"home","n":4,"want":"4 дома"},
+    {"lang":"ru","kind":"home","n":5,"want":"5 домов"},
+    {"lang":"ru","kind":"home","n":11,"want":"11 домов"},
+    {"lang":"ru","kind":"home","n":12,"want":"12 домов"},
+    {"lang":"ru","kind":"home","n":14,"want":"14 домов"},
+    {"lang":"ru","kind":"home","n":21,"want":"21 дом"},
+    {"lang":"ru","kind":"home","n":22,"want":"22 дома"},
+    {"lang":"ru","kind":"home","n":25,"want":"25 домов"},
+    {"lang":"ru","kind":"home","n":101,"want":"101 дом"},
+    {"lang":"ru","kind":"home","n":111,"want":"111 домов"},
+    {"lang":"ru","kind":"home","n":112,"want":"112 домов"},
+    {"lang":"ru","kind":"time","n":0,"want":"0 раз"},
+    {"lang":"ru","kind":"time","n":1,"want":"1 раз"},
+    {"lang":"ru","kind":"time","n":2,"want":"2 раза"},
+    {"lang":"ru","kind":"time","n":3,"want":"3 раза"},
+    {"lang":"ru","kind":"time","n":4,"want":"4 раза"},
+    {"lang":"ru","kind":"time","n":5,"want":"5 раз"},
+    {"lang":"ru","kind":"time","n":11,"want":"11 раз"},
+    {"lang":"ru","kind":"time","n":12,"want":"12 раз"},
+    {"lang":"ru","kind":"time","n":14,"want":"14 раз"},
+    {"lang":"ru","kind":"time","n":21,"want":"21 раз"},
+    {"lang":"ru","kind":"time","n":22,"want":"22 раза"},
+    {"lang":"ru","kind":"time","n":25,"want":"25 раз"},
+    {"lang":"ru","kind":"time","n":101,"want":"101 раз"},
+    {"lang":"ru","kind":"time","n":111,"want":"111 раз"},
+    {"lang":"ru","kind":"time","n":112,"want":"112 раз"},
+    {"lang":"es","kind":"visit","n":0,"want":"0 visitas"},
+    {"lang":"es","kind":"visit","n":1,"want":"1 visita"},
+    {"lang":"es","kind":"visit","n":2,"want":"2 visitas"},
+    {"lang":"es","kind":"visit","n":3,"want":"3 visitas"},
+    {"lang":"es","kind":"visit","n":4,"want":"4 visitas"},
+    {"lang":"es","kind":"visit","n":5,"want":"5 visitas"},
+    {"lang":"es","kind":"visit","n":11,"want":"11 visitas"},
+    {"lang":"es","kind":"visit","n":12,"want":"12 visitas"},
+    {"lang":"es","kind":"visit","n":14,"want":"14 visitas"},
+    {"lang":"es","kind":"visit","n":21,"want":"21 visitas"},
+    {"lang":"es","kind":"visit","n":22,"want":"22 visitas"},
+    {"lang":"es","kind":"visit","n":25,"want":"25 visitas"},
+    {"lang":"es","kind":"visit","n":101,"want":"101 visitas"},
+    {"lang":"es","kind":"visit","n":111,"want":"111 visitas"},
+    {"lang":"es","kind":"visit","n":112,"want":"112 visitas"},
+    {"lang":"es","kind":"home","n":0,"want":"0 casas"},
+    {"lang":"es","kind":"home","n":1,"want":"1 casa"},
+    {"lang":"es","kind":"home","n":2,"want":"2 casas"},
+    {"lang":"es","kind":"home","n":3,"want":"3 casas"},
+    {"lang":"es","kind":"home","n":4,"want":"4 casas"},
+    {"lang":"es","kind":"home","n":5,"want":"5 casas"},
+    {"lang":"es","kind":"home","n":11,"want":"11 casas"},
+    {"lang":"es","kind":"home","n":12,"want":"12 casas"},
+    {"lang":"es","kind":"home","n":14,"want":"14 casas"},
+    {"lang":"es","kind":"home","n":21,"want":"21 casas"},
+    {"lang":"es","kind":"home","n":22,"want":"22 casas"},
+    {"lang":"es","kind":"home","n":25,"want":"25 casas"},
+    {"lang":"es","kind":"home","n":101,"want":"101 casas"},
+    {"lang":"es","kind":"home","n":111,"want":"111 casas"},
+    {"lang":"es","kind":"home","n":112,"want":"112 casas"},
+    {"lang":"es","kind":"time","n":0,"want":"0 veces"},
+    {"lang":"es","kind":"time","n":1,"want":"1 vez"},
+    {"lang":"es","kind":"time","n":2,"want":"2 veces"},
+    {"lang":"es","kind":"time","n":3,"want":"3 veces"},
+    {"lang":"es","kind":"time","n":4,"want":"4 veces"},
+    {"lang":"es","kind":"time","n":5,"want":"5 veces"},
+    {"lang":"es","kind":"time","n":11,"want":"11 veces"},
+    {"lang":"es","kind":"time","n":12,"want":"12 veces"},
+    {"lang":"es","kind":"time","n":14,"want":"14 veces"},
+    {"lang":"es","kind":"time","n":21,"want":"21 veces"},
+    {"lang":"es","kind":"time","n":22,"want":"22 veces"},
+    {"lang":"es","kind":"time","n":25,"want":"25 veces"},
+    {"lang":"es","kind":"time","n":101,"want":"101 veces"},
+    {"lang":"es","kind":"time","n":111,"want":"111 veces"},
+    {"lang":"es","kind":"time","n":112,"want":"112 veces"}
+  ]
+}

@@ -218,6 +218,14 @@ String monthTitle(String month, String lang) {
   return s[0].toUpperCase() + s.substring(1);
 }
 
+/// Intl's { month: 'long' } of a YYYY-MM month on its own, as the desk's monthGenitive takes it outside Estonian:
+/// „December“, „декабрь“, „diciembre“
+String monthLong(String month, String lang) {
+  final code = _monthsAlone.containsKey(lang) ? lang : 'et';
+  final s = _monthsAlone[code]![int.parse(month.substring(5, 7)) - 1];
+  return code == 'en' ? s : s.toLowerCase();
+}
+
 /// haldus.html invoiceMonthLabel: Intl's { month: 'long', year: 'numeric' } as it is, „november 2026“, „November 2026“,
 /// „ноябрь 2026 г.“, „noviembre de 2026“: the month heading without its capital letter, English keeps its own.
 String monthYear(String month, String lang) {

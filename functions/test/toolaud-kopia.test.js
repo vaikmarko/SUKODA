@@ -796,6 +796,125 @@ async function accountView(desk, kase, setNow) {
   return JSON.parse(JSON.stringify(want));
 }
 
+const MONEY_METHODS = ['earnedLabel', 'hasOwnClients', 'invoiceMonthLabel', 'isInvoiced', 'downloadInvoiceCsv', 'currentMonthKey', 'monthChoices',
+  'monthPos', 'monthBlock', 'currentMonthCents', 'monthGenitive', 'monthCountLine', 'homeCountLine', 'countWord', 'sumWord', 'inLang', 'planHomes',
+  'planRowText', 'planRenewal', 'fmtDateShort'];
+
+/** A line of spans, some shown only on a condition („<span x-show="s" x-text="e"></span>“), as one expression */
+function spanLine(inner) {
+  const bits = inner.split(/<span(?: x-show="([^"]*)")? x-text="([^"]*)"><\/span>/);
+  const parts = [];
+  for (let i = 0; i < bits.length; i += 3) {
+    if (bits[i]) parts.push(JSON.stringify(bits[i]));
+    if (i + 2 < bits.length) parts.push(bits[i + 1] ? `((${bits[i + 1]}) ? __text(${bits[i + 2]}) : '')` : `__text(${bits[i + 2]})`);
+  }
+  return parts.join(' + ');
+}
+
+const MONEY_EXPR = {
+  // Konto's rows (haldus.html 661–687)
+  monthShown: pageExpr(/id="acc-row-month" x-show="([^"]*)"/, 'the month row\'s condition'),
+  monthLabel: pageExpr(/id="acc-row-month"[^>]*>\s*<span class="p-row-name" x-text="([^"]*)"/, 'the month row\'s name'),
+  monthSide: pageExpr(/id="acc-row-month"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'the month row\'s side'),
+  earnedShown: pageExpr(/<div class="p-line h-pad" x-show="([^"]*)">\s*<span class="p-row-name" x-text="t\('earned'\)"/, 'the earned line\'s condition'),
+  earnedSide: pageExpr(/x-text="t\('earned'\)"><\/span>\s*<span class="p-row-side text-muted" x-text="([^"]*)"/, 'the earned line\'s side'),
+  planSide: pageExpr(/id="acc-row-plan"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'the plan row\'s side'),
+  colleagueShown: pageExpr(/id="acc-row-colleague" x-show="([^"]*)"/, 'the colleague row\'s condition'),
+  colleagueSide: pageExpr(/id="acc-row-colleague"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'the colleague row\'s side'),
+  // The month (530–564)
+  title: pageExpr(/id="acc-month-title" tabindex="-1" x-text="([^"]*)"/, 'the month\'s title'),
+  prevOff: pageExpr(/class="p-stepper-btn" :disabled="([^"]*)" @click="monthIndex = monthPos - 1"/, 'the previous month\'s button'),
+  nextOff: pageExpr(/class="p-stepper-btn" :disabled="([^"]*)" @click="monthIndex = monthPos \+ 1"/, 'the next month\'s button'),
+  total: pageExpr(/<p class="h-big-sum mt-2" x-text="([^"]*)"/, 'the month\'s sum'),
+  countShown: pageExpr(/<p class="text-muted mt-2" x-show="([^"]*)" x-text="monthCountLine/, 'the count line\'s condition'),
+  countLine: pageExpr(/<p class="text-muted mt-2" x-show="[^"]*" x-text="(monthCountLine[^"]*)"/, 'the count line'),
+  empty: pageExpr(/<p x-show="([^"]*)" class="text-sm text-muted mt-5" x-text="t\('monthEmpty'\)"/, 'the empty month'),
+  homes: pageExpr(/x-for="home in ([^"]*)" :key="home\.orderId/, 'the month\'s homes'),
+  homeName: pageExpr(/x-for="home in [\s\S]*?<span class="p-row-name" x-text="([^"]*)"/, 'a home\'s name'),
+  homeMeta: pageExpr(/x-for="home in [\s\S]*?<span class="p-row-meta" x-text="([^"]*)"/, 'a home\'s count'),
+  homeSum: pageExpr(/<span class="h-month-side">\s*<span class="block font-medium" x-text="([^"]*)"/, 'a home\'s sum'),
+  sent: pageExpr(/<span x-show="([^"]*)" class="block text-sm text-muted mt-0\.5" x-text="t\('invoiceSentDone'\)"/, '„Arve saadetud“'),
+  mark: pageExpr(/<button type="button" x-show="([^"]*)" class="p-link text-right" @click="toggleInvoiceSent/, '„Märgi arve saadetuks“'),
+  bar: pageExpr(/<div class="p-order-bar is-stack" x-show="([^"]*)">\s*<button type="button" class="p-go is-wide" @click="downloadInvoiceCsv/, 'the statement\'s bar'),
+  // Pakett (792–823) and Kutsu kolleeg (827–848)
+  planLine: spanLine(pageExpr(/id="acc-plan-title"[^>]*><\/h1>\s*<p class="text-muted mt-2">([\s\S]*?)<\/p>/, 'Pakett\'s line')),
+  invoiceLine: lineExpr(pageExpr(/x-for="inv in invoices"[\s\S]*?<span class="min-w-0">((?:<span x-text="[^"]*"><\/span>| · )+)<\/span>/, 'an invoice\'s line')),
+  invoiceAmount: pageExpr(/x-for="inv in invoices"[\s\S]*?<span class="font-serif text-base" x-text="([^"]*)"/, 'an invoice\'s sum'),
+  invoiceHref: pageExpr(/<a :href="([^"]*)" target="_blank" rel="noopener" class="p-link">PDF<\/a>/, 'an invoice\'s PDF'),
+  colleagueLink: pageExpr(/id="acc-colleague-title"[\s\S]*?<span class="min-w-0 truncate select-all" x-text="([^"]*)"/, 'the colleague link'),
+  colleagues: pageExpr(/x-for="\(c, i\) in ([^"]*)" :key="i"/, 'the invited colleagues'),
+  colleagueRow: pageExpr(/x-text="c\.name"><\/span>\s*<span class="p-row-side text-muted" x-text="([^"]*)"/, 'an invited colleague\'s side'),
+};
+
+/** The statement downloadInvoiceCsv hands the browser: the Blob's text and type, and the file's name */
+function statementOf(d, block) {
+  let file = null;
+  const was = { Blob: globalThis.Blob, URL: globalThis.URL, document: globalThis.document };
+  globalThis.Blob = class { constructor(parts, opts) { this.text = parts.join(''); this.type = opts.type; } };
+  globalThis.URL = { createObjectURL: (b) => { file = { text: b.text, type: b.type }; return 'blob:statement'; }, revokeObjectURL() {} };
+  globalThis.document = { createElement: () => ({ click() { file.name = this.download; } }) };
+  try { d.downloadInvoiceCsv(block); } finally { Object.assign(globalThis, was); }
+  return file;
+}
+
+/** Konto's money rows, every month of Kuu kokkuvõte with its statement, Pakett and Kutsu kolleeg, at a moment in a language */
+function moneyView(desk, kase, setNow) {
+  setNow(at(kase.now));
+  const me = JSON.parse(JSON.stringify(desk.me));
+  const d = deskFor(me, kase.lang);
+  for (const name of MONEY_METHODS) {
+    const m = deskMethod(name);
+    if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
+  }
+  // loadData keeps these from /me (2027–2033), loadEarned and loadInvoices their own answers
+  Object.assign(d, {
+    invoice: me.invoice || { months: [] }, billing: me.billing, colleagueUrl: me.colleagueUrl || null, colleagues: me.colleagues || [],
+    earnedCents: kase.earned === undefined ? null : kase.earned, invoices: kase.invoices || [], monthIndex: -1,
+  });
+  const opens = d.monthPos;
+  const months = d.monthChoices.map((_, i) => {
+    d.monthIndex = i;
+    const block = d.monthBlock;
+    return {
+      month: block.month, title: run(d, MONEY_EXPR.title), prevOff: Boolean(run(d, MONEY_EXPR.prevOff)), nextOff: Boolean(run(d, MONEY_EXPR.nextOff)),
+      total: run(d, MONEY_EXPR.total), count: run(d, MONEY_EXPR.countShown) ? run(d, MONEY_EXPR.countLine) : null,
+      empty: Boolean(run(d, MONEY_EXPR.empty)),
+      homes: run(d, MONEY_EXPR.homes).map((home) => ({
+        name: run(d, MONEY_EXPR.homeName, { home }), meta: run(d, MONEY_EXPR.homeMeta, { home }), sum: run(d, MONEY_EXPR.homeSum, { home }),
+        sent: Boolean(run(d, MONEY_EXPR.sent, { home })), mark: Boolean(run(d, MONEY_EXPR.mark, { home })),
+      })),
+      statement: run(d, MONEY_EXPR.bar) ? statementOf(d, block) : null,
+    };
+  });
+  d.monthIndex = -1;
+  return JSON.parse(JSON.stringify({
+    konto: {
+      month: run(d, MONEY_EXPR.monthShown) ? { label: run(d, MONEY_EXPR.monthLabel), side: run(d, MONEY_EXPR.monthSide) } : null,
+      earned: run(d, MONEY_EXPR.earnedShown) ? run(d, MONEY_EXPR.earnedSide) : null,
+      plan: run(d, MONEY_EXPR.planSide),
+      colleague: run(d, MONEY_EXPR.colleagueShown) ? run(d, MONEY_EXPR.colleagueSide) : null,
+    },
+    opens, months,
+    plan: {
+      line: run(d, MONEY_EXPR.planLine),
+      invoices: d.invoices.map((inv) => ({
+        line: run(d, MONEY_EXPR.invoiceLine, { inv }), amount: run(d, MONEY_EXPR.invoiceAmount, { inv }), href: run(d, MONEY_EXPR.invoiceHref, { inv }),
+      })),
+    },
+    colleague: {
+      link: run(d, MONEY_EXPR.colleagueLink),
+      rows: run(d, MONEY_EXPR.colleagues).map((c) => ({ name: c.name, side: run(d, MONEY_EXPR.colleagueRow, { c }) })),
+    },
+  }));
+}
+
+/** countWord: the number and its word in the desk's language */
+function countAnswer(c) {
+  const d = deskFor({ provider: {}, customers: [], bookings: [], requests: [] }, c.lang);
+  d.countWord = deskMethod('countWord').fn;
+  return d.countWord(c.n, c.kind);
+}
+
 // ---- The tests ----
 
 const FIXTURE = JSON.parse(read('functions/test/fixtures/desk-today.json'));
@@ -806,6 +925,7 @@ const HOMES = JSON.parse(read('functions/test/fixtures/desk-homes.json'));
 const ADDS = JSON.parse(read('functions/test/fixtures/desk-addclient.json'));
 const PARTS = JSON.parse(read('functions/test/fixtures/desk-homeparts.json'));
 const ACCOUNT = JSON.parse(read('functions/test/fixtures/desk-account.json'));
+const MONEY = JSON.parse(read('functions/test/fixtures/desk-money.json'));
 
 test('the app\'s copies of the desk\'s Tööd logic answer as haldus.html does', async (t) => {
   await loadPage();
@@ -965,4 +1085,39 @@ test('the app\'s copies of the desk\'s Konto logic answer as haldus.html does', 
   for (const desk of ACCOUNT.desks) {
     for (const kase of desk.cases) assert.deepEqual(await accountView(desk, kase, setNow), kase.want, `${desk.name}, ${kase.name}`);
   }
+});
+
+test('the app\'s copies of the desk\'s month, plan and colleague logic answer as haldus.html does', async (t) => {
+  await loadPage();
+  Object.assign(globalThis, { MONTHS: PAGE.MONTHS, WEEKDAYS: PAGE.WEEKDAYS });
+  t.mock.timers.enable({ apis: ['Date'], now: 0 });
+  const setNow = (ms) => t.mock.timers.setTime(ms);
+  // Every list has a floor: an emptied list would pass on both sides
+  const cases = MONEY.desks.flatMap((d) => d.cases);
+  assert.ok(MONEY.desks.length >= 8 && cases.length >= 31);
+  for (const { code } of LANGUAGES) {
+    assert.ok(cases.some((c) => c.lang === code && c.want.konto.month && c.want.months.some((m) => m.statement)), `a month with a statement in ${code}`);
+    assert.ok(cases.some((c) => c.lang === code && c.want.plan.invoices.length), `invoices in ${code}`);
+    assert.ok(cases.some((c) => c.lang === code && c.want.colleague.rows.length), `colleagues in ${code}`);
+  }
+  const months = cases.flatMap((c) => c.want.months);
+  const homes = months.flatMap((m) => m.homes);
+  for (const [what, ok] of [['a marked home', homes.some((h) => h.sent)], ['a home to mark', homes.some((h) => h.mark)],
+    ['a home that cannot be marked', homes.some((h) => !h.sent && !h.mark)], ['a month with no work', months.some((m) => m.empty)],
+    ['two months', cases.some((c) => c.want.months.length === 2)], ['no own homes', cases.some((c) => !c.want.konto.month)],
+    ['the earned line', cases.some((c) => c.want.konto.earned)], ['no earned line', cases.some((c) => !c.want.konto.earned)],
+    ['no colleague row', cases.some((c) => !c.want.konto.colleague)],
+    ['a deleted home to mark', homes.some((h) => h.name === 'Kustutatud kodu' && h.mark)],
+    ['a line with no name', MONEY.desks.some((d) => (d.me.invoice.months || []).some((m) => m.homes.some((h) => h.lines.some((l) => !l.name))))],
+    ['a home with only flowers', homes.some((h) => h.meta && !/\d/.test(h.meta))],
+    ...[['a plan that ends, paid', (b) => b.cancelAtPeriodEnd && b.status !== 'past_due'], ['a failed payment that renews', (b) => b.status === 'past_due' && !b.cancelAtPeriodEnd],
+      ['a free month beside a subscription', (b) => b.grantUntil && b.hasSubscription]].map(([what, is]) => [what, MONEY.desks.some((d) => d.me.billing.hasSubscription !== undefined && is(d.me.billing))]),
+    ['an invoice with no day and no PDF', cases.some((c) => c.want.plan.invoices.some((i) => i.line.startsWith(' · ') && !i.href.endsWith('/pdf')))], ['a failed payment', cases.some((c) => c.want.plan.line.includes(' · ') && c.want.konto.plan === c.want.konto.plan.charAt(0).toLocaleUpperCase() + c.want.konto.plan.slice(1) && !/\d/.test(c.want.konto.plan))]]) {
+    assert.ok(ok, what);
+  }
+  assert.ok(MONEY.counts.length >= 180);
+  for (const desk of MONEY.desks) {
+    for (const kase of desk.cases) assert.deepEqual(moneyView(desk, kase, setNow), kase.want, `${desk.name}, ${kase.name}`);
+  }
+  for (const c of MONEY.counts) assert.equal(countAnswer(c), c.want, JSON.stringify(c));
 });
