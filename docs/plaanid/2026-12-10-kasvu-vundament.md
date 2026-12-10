@@ -18,7 +18,7 @@ Mida testida: (1) emulaatoris /haldus?alusta&utm_source=proov kaudu loodud töö
    - Kell 07:30 postitab bot #hommik kanalisse eilsed arvud.
    - #häired saab nelja liiki teateid. Öise töö viga. Vahele jäänud käivitus: iga öine töö kirjutab südamelöögi ja valvur kontrollib, et see pole vana. API 5xx-viga, sama viga kuni korra tunnis. Stripe'i webhooki viga.
    - Privaatsusleht ei muutu: Slacki ei lähe isikuandmeid. Anthropic ja Slack nimetatakse töötlejana koos agentidega (Marko 10.12.2026).
-3. **Väljalase ühe käsuga ja Crashlytics.** Tehakse mobiiliplaani (`docs/plaanid/2026-12-10-mobiilirakendus.md`) lõigu 9 sees, et kaks plaani ei muudaks korraga kausta `mobile/`. Nõuded:
+3. **Väljalase ühe käsuga ja Crashlytics.** Androidi väljalase tehakse kohe (Marko 10.12.2026), vt „Tehniline plaan (lõik 3: Android)“. iOS, poe tekstid ja Crashlytics tehakse mobiiliplaani (`docs/plaanid/2026-12-10-mobiilirakendus.md`) lõigu 9 sees, et kaks plaani ei muudaks korraga kausta `mobile/`. Nõuded:
    - Fastlane GitHub Actionsis: uus silt saadab äpi TestFlighti ja Play sisemisele rajale.
    - Avalikuks teeb versiooni Marko klõps.
    - Poe tekstid on failidena hoidlas.
@@ -217,6 +217,74 @@ Kui see haru on `main`-is, ei lähe ükski funktsioonide deploy läbi enne, kui 
 3. Bot kutsutakse kanalitesse #hommik ja #häired: tehtud 10.12.2026.
 4. Mobiilirakenduse lõik 2 läheb `main`-i enne. See haru tehakse selle peale uuesti (`index.js`-is ja `haldus.js`-is on samad failid) ja läheb `main`-i alles pärast sammu 2.
 5. Deploy: kõik funktsioonid (`npm run deploy:functions`), sest `SECRETS` muutub kõigil. Ka võtme vahetus tähendab kõigi funktsioonide uut deploy'd.
+
+## Tehniline plaan (lõik 3: Android)
+
+Marko otsustas 10.12.2026, et Androidi väljalase tehakse kohe. iOS vajab sõbra konto Team ID-d, Crashlytics vajab Firebase'i rakenduse seadistust, mis tuleb mobiiliplaani lõigus 8, ja poe tekstid kirjutatakse siis, kui rakendus on valmis. Need kolm jäävad lõiku 9.
+
+Selle pärast ei pea Marko iga mobiililõigu järel äppi kaabli või APK-failiga telefoni panema: uus silt viib ehituse Play sisemisele testrajale ja telefon uuendab rakenduse ise.
+
+### Kuidas see töötab
+
+- Silt `app-v1.2.3` käivitab töövoo `.github/workflows/release.yml`. See ehitab allkirjastatud AAB-i ja saadab selle Play sisemisele testrajale (`internal`) olekuga `completed`, nii et testijad saavad selle kohe. Avalikuks teeb versiooni Marko klõps Play Console'is.
+- Käsitsi käivitatud töövoog (`workflow_dispatch`) ainult ehitab ja jätab AAB-i üheks päevaks GitHubi artefaktiks. Selle AAB-iga tehakse esimene üleslaadimine, sest uue rakenduse esimese ehituse võtab Play vastu ainult Console'is.
+- Versiooni nimi tuleb sildist (`app-v1.2.3` → `1.2.3`). Versioonikood on ühe võrra suurem kui suurim kood Play radadel (`google_play_track_version_codes`), nii et seda ei pea keegi meeles pidama.
+
+### Failid
+
+- `mobile/android/app/build.gradle.kts`: `release` allkirjastatakse üleslaadimisvõtmega failist `android/key.properties`, kui see on olemas. Kui faili pole, jääb tänane silumisvõti, nii et `flutter run --release` töötab edasi. `key.properties`, `*.jks` ja `*.keystore` on juba failis `mobile/android/.gitignore`.
+- `mobile/Gemfile` ja `mobile/Gemfile.lock`: Fastlane kindla versiooniga (2.242.0, vajab Ruby 3.2 või uuemat).
+- `mobile/fastlane/Appfile` ja `mobile/fastlane/Fastfile`: rajad `android aab` (ehitab) ja `android internal` (ehitab ja saadab). Kui Play jätab väljalaske ülevaatuse ootele, katkeb töövoog veaga ega jää roheliseks, kuigi testijad midagi ei saanud. Fastlane'i kasutusandmete saatmine on välja lülitatud. Lõigus 9 lisanduvad samasse faili `ios`-i rajad ja poe tekstid kausta `mobile/fastlane/metadata`.
+- `mobile/.gitignore`: Fastlane'i jäljed (`report.xml`, loodud `README.md`, `vendor/bundle`).
+- `.github/workflows/release.yml`: käivitub ainult sildi ja käsitsi käivitusega, õigusega `contents: read`. Kaks välist actionit on lukustatud kindla commiti külge, sest töö hoiab allkirjavõtit ja Play võtit. Saladused on `ANDROID_UPLOAD_KEYSTORE` (base64), `ANDROID_UPLOAD_PASSWORD` ja `PLAY_SERVICE_ACCOUNT_JSON`. Töövoog kirjutab need jooksja ajutisse kausta, logisse need ei jõua. Käsitsi käivitus vajab kahte võtme saladust, silt lisaks JSON-võtit. Kui mõni puudub, peatub töövoog selge veaga ega ehita silumisvõtmega.
+
+Mobiilisessioon ei muuda neid faile. See lepitakse temaga kokku enne ehitamist.
+
+### Kuidas tõestan
+
+- Kohapeal Homebrew Ruby'ga (`/opt/homebrew/opt/ruby/bin`, süsteemi Ruby 2.6 on Fastlane'i jaoks liiga vana): `bundle exec fastlane lanes` näitab mõlemat rada. Rada `android aab` ehitab ilma võtmeta AAB-i silumisvõtmega ja ajutise testvõtmega AAB-i, mille allkirjastaja on testvõti ning versioon ja kood tulevad rajale antud väärtustest. Testvõtme paroolis on kaldkriips, nii et töövoo paojärjestus saab ka kontrollitud. Testvõti ja `key.properties` kustutatakse kohe.
+- Töövoo YAML parsitakse.
+- Pärast Marko käike 2 ja 3 ehitab käsitsi käivitus AAB-i, mille allkirjastaja on üleslaadimisvõti. Pärast käike 4–6 jõuab silt sisemisele rajale ja Marko telefon pakub uuendust.
+
+### Marko käigud
+
+0. See haru on `main`-is, sest GitHub lubab töövoogu käsitsi käivitada alles siis, kui see on põhiharus. Selle teeb Claude.
+1. Play Console'is (Epic Ship OÜ) luuakse tasuta rakendus SUKODA. Paketi nime vorm ei küsi: esimene üleslaaditud ehitus seob nime `ee.sukoda.app` rakendusega jäädavalt.
+2. Üleslaadimisvõti tehakse terminalis. Käsk küsib parooli kaks korda, sama parool kehtib ka võtmele. Nime ja organisatsiooni vastused võivad olla ükskõik mis, Play neid ei kontrolli. Parool läheb paroolihaldurisse ja fail `~/sukoda-upload.jks` varukoopiasse.
+   ```bash
+   keytool -genkeypair -v -keystore ~/sukoda-upload.jks -storetype PKCS12 -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+   ```
+3. Võti ja parool lähevad GitHubi saladusteks. Teine käsk küsib parooli ise, nii et see ei jää käsuajalukku. Seejärel käivitab Claude töövoo käsitsi ja annab AAB-i.
+   ```bash
+   base64 -i ~/sukoda-upload.jks | gh secret set ANDROID_UPLOAD_KEYSTORE
+   gh secret set ANDROID_UPLOAD_PASSWORD
+   ```
+4. Play Console'is: sisemine testimine, uus väljalase.
+   - Kui Play küsib rakenduse allkirjavõtit, jääb vaikimisi valik: Google'i loodud võti (Play App Signing).
+   - AAB laaditakse üles, testijaks lisatakse Google'i konto, mis on telefoni Play poes, ja väljalase lastakse välja.
+   - Testija nõusolekulink avatakse selle kontoga.
+   - Kui telefonis on kaabliga paigaldatud SUKODA, eemaldatakse see enne, sest Play ei saa teise võtmega allkirjastatud rakendust üle uuendada.
+5. Google Cloudis lülitatakse sisse Play API ning tehakse teenusekonto ja selle JSON-võti:
+   ```bash
+   gcloud services enable androidpublisher.googleapis.com --project sukoda-77b52
+   gcloud iam service-accounts create play-release --display-name "Play release" --project sukoda-77b52
+   gcloud iam service-accounts keys create ~/sukoda-play.json --iam-account play-release@sukoda-77b52.iam.gserviceaccount.com
+   ```
+   Play Console'is, jaotises „Users and permissions“, kutsutakse aadress `play-release@sukoda-77b52.iam.gserviceaccount.com` ja antakse rakendusele SUKODA õigused „View app information (read-only)“ ja „Release apps to testing tracks“.
+6. JSON-võti läheb GitHubi saladuseks ja fail kustutatakse kettalt:
+   ```bash
+   gh secret set PLAY_SERVICE_ACCOUNT_JSON < ~/sukoda-play.json && rm ~/sukoda-play.json
+   ```
+7. Esimese sildi paneb Claude Marko sõnaga.
+
+### Piirid
+
+- Uue rakenduse esimese ehituse võtab Play vastu ainult Console'is (käik 4). Kui esimene silt annab vea „Only releases with status draft may be created on draft app“, lõpetatakse käigu 4 väljalase Console'is ja pannakse järgmine silt. Versioonikood on siis veel vaba, sest Play ei salvestanud midagi.
+- Versioonikood loetakse nelja raja praegustest väljalasetest. Kui Play'l on suurem kood mujal, näiteks eraldi suletud rajal või Console'is üles laaditud ja ära visatud ehitusel, annab iga silt vea „already used“. Siis tuleb Fastfile'is koodile alampiir panna.
+- Kaks silti järjest lähevad järjekorras. Kolmas ootav silt tühistab teise ootava.
+- Rakenduse allkirjavõti on Google'i käes (Play App Signing). Universaalsete linkide SHA-256 (mobiiliplaani lõigud 8 ja 9) võetakse Console'i lehelt „App integrity“, mitte meie AAB-ist.
+- Silt `app-v*` viib ehituse testijate telefoni. Selle paneb ainult Marko või keegi tema sõnaga, nagu deploy.
+- Kaotatud üleslaadimisvõtme saab Play toe kaudu vahetada, aga see võtab päevi. Seepärast läheb see varukoopiasse.
 
 ## Otsused
 

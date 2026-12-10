@@ -56,3 +56,11 @@ key.properties
 *.mobileprovision
 google-services.json
 GoogleService-Info.plist
+
+# What a fastlane run leaves behind (fastlane/Fastfile)
+/fastlane/README.md
+/fastlane/report.xml
+/fastlane/Preview.html
+/fastlane/test_output
+/vendor/bundle
+/.bundle

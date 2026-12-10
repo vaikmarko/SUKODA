@@ -1,0 +1,89 @@
+name: Release
+
+# A tag app-vX.Y.Z sends a signed Android build to the Play internal testing track; making it public stays a click in
+# Play Console (docs/plaanid/2026-12-10-kasvu-vundament.md, lõik 3). Run by hand, it only builds and keeps the bundle for
+# a day: Play takes a new app's first build through the Console alone. iOS joins in slice 9 of the app plan.
+on:
+  push:
+    tags: ['app-v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Two tags never race for the same version code
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # The same Flutter as the Mobile workflow. The two outside actions are pinned to a commit, because this job holds the
+      # upload key and the Play credentials
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+
+      - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1
+        with:
+          ruby-version: '4.0'
+          bundler-cache: true
+          working-directory: mobile
+
+      - run: flutter pub get
+
+      # The key goes to the runner's temp folder and never into the log. Without it the run stops here rather than
+      # sign with the debug key, which Play refuses anyway. A backslash is doubled because key.properties reads it as
+      # an escape.
+      - name: Upload key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_UPLOAD_KEYSTORE }}
+          PASSWORD: ${{ secrets.ANDROID_UPLOAD_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ] || [ -z "$PASSWORD" ]; then
+            echo "::error::The secrets ANDROID_UPLOAD_KEYSTORE and ANDROID_UPLOAD_PASSWORD are needed"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          PASSWORD="${PASSWORD//\\/\\\\}"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' \
+            "$RUNNER_TEMP/upload.jks" "$PASSWORD" "$PASSWORD" > android/key.properties
+
+      - name: Build only
+        if: github.event_name == 'workflow_dispatch'
+        run: bundle exec fastlane android aab
+
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: sukoda-android
+          path: mobile/build/app/outputs/bundle/release/app-release.aab
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Play internal testing
+        if: github.event_name == 'push'
+        env:
+          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_JSON" ]; then
+            echo "::error::The secret PLAY_SERVICE_ACCOUNT_JSON is needed"
+            exit 1
+          fi
+          printf '%s' "$PLAY_JSON" > "$RUNNER_TEMP/play.json"
+          PLAY_JSON_KEY_PATH="$RUNNER_TEMP/play.json" bundle exec fastlane android internal version:"${GITHUB_REF_NAME#app-v}"

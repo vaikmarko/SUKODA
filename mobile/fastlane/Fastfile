@@ -1,0 +1,36 @@
+# The store release (docs/plaanid/2026-12-10-kasvu-vundament.md, lõik 3), run from mobile/ by .github/workflows/release.yml.
+# The ios platform and the store texts (fastlane/metadata) come in slice 9 of docs/plaanid/2026-12-10-mobiilirakendus.md.
+# fastlane sends usage counts to its makers by default; SUKODA's builds stay unreported
+opt_out_usage
+default_platform(:android)
+
+platform :android do
+  desc "A signed app bundle in build/app/outputs/bundle/release"
+  lane :aab do |options|
+    args = ["flutter", "build", "appbundle", "--release"]
+    args << "--build-number=#{options[:number]}" if options[:number]
+    args << "--build-name=#{options[:version]}" if options[:version]
+    # sh and Ruby run inside fastlane/, the Flutter project is one level up
+    Dir.chdir("..") { sh(*args) }
+  end
+
+  desc "A signed build to the Play internal testing track, for the testers at once; going public stays a click in Play Console"
+  lane :internal do |options|
+    version = options[:version].to_s
+    UI.user_error!("The tag must look like app-v1.2.3, not app-v#{version}") unless version.match?(/\A\d+\.\d+\.\d+\z/)
+    # Play takes a version code once in the app's life: one more than the highest on any track
+    codes = %w[internal alpha beta production].flat_map { |track| google_play_track_version_codes(track: track) }
+    aab(number: (codes.max || 0) + 1, version: version)
+    # Actions run in mobile/. No store texts until slice 9, so only the bundle goes up
+    upload_to_play_store(
+      track: "internal",
+      aab: "build/app/outputs/bundle/release/app-release.aab",
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      # A release Play holds for review fails the run instead of going green while the testers get nothing
+      rescue_changes_not_sent_for_review: false
+    )
+  end
+end

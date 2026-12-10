@@ -1,0 +1,4 @@
+# The store release (fastlane/Fastfile). CI installs it with ruby/setup-ruby (.github/workflows/release.yml).
+source "https://rubygems.org"
+
+gem "fastlane", "2.242.0"

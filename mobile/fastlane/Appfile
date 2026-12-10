@@ -1,0 +1,3 @@
+# The Play service account key: the release workflow writes it to the runner's temp folder
+json_key_file(ENV["PLAY_JSON_KEY_PATH"])
+package_name("ee.sukoda.app")
