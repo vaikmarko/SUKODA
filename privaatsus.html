@@ -87,14 +87,14 @@
                 <div>
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '2. Milliseid andmeid me hoiame' : '2. What data we keep'">2. Milliseid andmeid me hoiame</h2>
                     <div x-show="lang === 'et'">
-                        <p class="mb-3"><strong class="text-black font-normal">Kodu ja pere.</strong> Nimi, e-post, telefon, aadress; pere kontaktid, kelle koduomanik on lisanud; kodu profiil (kodu tüüp, sisenemisjuhised, eelistused, märkused teenusepakkujale); visiitide ajad ja ajalugu; eemalolekud; hooldusrütmi kirjed ja kuupäevad; dokumentide pealkirjad, märkmed ja lingid (faile me ei hoia); portaalist saadetud soovid ja huvi teenuste vastu.</p>
-                        <p class="mb-3"><strong class="text-black font-normal">Teenusepakkuja.</strong> Nimi, ettevõte, e-post, telefon, piirkond, pakutavad teenused; klientide nimekiri ja visiidid, mida ta töölaual haldab.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Kodu ja pere.</strong> Nimi, e-post, telefon, aadress; pere kontaktid, kelle koduomanik on lisanud; kodu profiil (kodu tüüp, sisenemisjuhised, eelistused, märkused teenusepakkujale); visiitide ajad ja ajalugu; eemalolekud; hooldusrütmi kirjed ja kuupäevad; dokumentide pealkirjad, märkmed ja lingid (faile me ei hoia); portaalist saadetud soovid ja huvi teenuste vastu; millal kodu portaalis või äpis viimati avati.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Teenusepakkuja.</strong> Nimi, ettevõte, e-post, telefon, piirkond, pakutavad teenused; klientide nimekiri ja visiidid, mida ta töölaual haldab; töölaua allikas (kampaanialingi märgend, pere kutse või kolleegi link).</p>
                         <p class="mb-3"><strong class="text-black font-normal">Tehniline.</strong> Sisenemislinkide ja sessioonide kirjed, saadetud e-kirjade logi (kellele, millal, mis teemal), turvalisuse tagamiseks vajalikud päringuandmed.</p>
                         <p><strong class="text-black font-normal">Maksed.</strong> Kui SUKODA müüb ise kinkekaarti või paketti, töötleb makset Stripe. Kaardiandmed ei jõua meieni; meil on ostu summa, aeg ja Stripe’i viide.</p>
                     </div>
                     <div x-show="lang === 'en'" x-cloak>
-                        <p class="mb-3"><strong class="text-black font-normal">Home and household.</strong> Name, e-mail, phone, address; household contacts the homeowner has added; home profile (home type, entry instructions, preferences, notes to the provider); visit times and history; away periods; upkeep items and dates; document titles, notes and links (we do not store files); requests sent from the portal and interest in services.</p>
-                        <p class="mb-3"><strong class="text-black font-normal">Service provider.</strong> Name, company, e-mail, phone, area, services offered; the list of clients and visits they manage on their desk.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Home and household.</strong> Name, e-mail, phone, address; household contacts the homeowner has added; home profile (home type, entry instructions, preferences, notes to the provider); visit times and history; away periods; upkeep items and dates; document titles, notes and links (we do not store files); requests sent from the portal and interest in services; when the home was last opened in the portal or the app.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Service provider.</strong> Name, company, e-mail, phone, area, services offered; the list of clients and visits they manage on their desk; the desk’s source (the tag on a campaign link, a household’s invite or a colleague’s link).</p>
                         <p class="mb-3"><strong class="text-black font-normal">Technical.</strong> Records of sign-in links and sessions, a log of e-mails sent (to whom, when, subject), request data needed for security.</p>
                         <p><strong class="text-black font-normal">Payments.</strong> Where SUKODA itself sells a gift card or package, Stripe processes the payment. Card details never reach us; we hold the amount, time and a Stripe reference.</p>
                     </div>
@@ -108,6 +108,7 @@
                             <li><strong class="text-black font-normal">Meeldetuletused</strong> — visiidi eel ja hooldusrütmi kirjete tähtajal. Alus: leping; hooldusrütmi meeldetuletusi saab portaalis välja lülitada.</li>
                             <li><strong class="text-black font-normal">Turvalisus ja väärkasutuse tõkestamine</strong> — sisenemislinkide kontroll, päringute piiramine, logid. Alus: õigustatud huvi.</li>
                             <li><strong class="text-black font-normal">Raamatupidamine</strong> — kui SUKODA müüb ise. Alus: seadusest tulenev kohustus.</li>
+                            <li><strong class="text-black font-normal">Teenuse arendamine</strong> — loeme kokku, mitu uut töölauda igast allikast lisandub ja mitu neist on 28 päeva pärast veel kasutusel. Selleks kasutame töölaua allikat ja seda, millal kodu portaalis või äpis viimati avati. Tulemuseks on ainult koondarvud. Alus: õigustatud huvi.</li>
                             <li><strong class="text-black font-normal">Turundusküpsised</strong> — ainult sinu nõusolekul (vt punkt 8).</li>
                         </ul>
                         <p class="mt-3">Me ei müü andmeid ega kasuta neid profileerimiseks. Turunduskirju saadame ainult siis, kui oled selleks eraldi soovi avaldanud.</p>
@@ -118,6 +119,7 @@
                             <li><strong class="text-black font-normal">Reminders</strong> — before a visit and when an upkeep item falls due. Basis: contract; upkeep reminders can be switched off in the portal.</li>
                             <li><strong class="text-black font-normal">Security and abuse prevention</strong> — checking sign-in links, rate limiting, logs. Basis: legitimate interest.</li>
                             <li><strong class="text-black font-normal">Accounting</strong> — where SUKODA sells directly. Basis: legal obligation.</li>
+                            <li><strong class="text-black font-normal">Improving the service</strong> — we count how many new desks come from each source and how many of them are still in use 28 days later. For this we use each desk’s source and when each home was last opened in the portal or the app. The results are totals only. Basis: legitimate interest.</li>
                             <li><strong class="text-black font-normal">Marketing cookies</strong> — only with your consent (see section 8).</li>
                         </ul>
                         <p class="mt-3">We do not sell data or use it for profiling. We send marketing e-mails only if you have separately asked for them.</p>
@@ -227,7 +229,7 @@
             </div>
 
             <div class="mt-12 pt-8 border-t border-[#E8E3DD]">
-                <p class="text-xs text-muted/60 font-sans" x-text="lang === 'et' ? 'Viimati uuendatud: September 2026' : 'Last updated: September 2026'">Viimati uuendatud: September 2026</p>
+                <p class="text-xs text-muted/60 font-sans" x-text="lang === 'et' ? 'Viimati uuendatud: detsember 2026' : 'Last updated: December 2026'">Viimati uuendatud: detsember 2026</p>
             </div>
         </section>
 

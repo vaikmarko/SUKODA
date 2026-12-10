@@ -12,12 +12,12 @@ Mida testida: (1) emulaatoris /haldus?alusta&utm_source=proov kaudu loodud töö
 
 ## Lõigud
 
-1. **Allikas ja päeva arvud** (see lõik). Puudutab funktsioone ja kahte HTML-lehte, eelmisi lõike ei vaja. **Ehitatud 10.12.2026, ootab deploy'd.** Soovitus: privaatsuslehe rida (vt „Otsused“) läheb üles samas deploy's, sest lõik 1 hakkab neid andmeid kohe koguma.
+1. **Allikas ja päeva arvud** (see lõik). Puudutab funktsioone ja kahte HTML-lehte, eelmisi lõike ei vaja. **Ehitatud 10.12.2026, ootab deploy'd.** Privaatsusleht ütleb nüüd, et töölaud hoiab oma allikat ja kodu viimase avamise aega ning et neist tehakse koondarve. See läheb üles samas deploy's.
 2. **Slack: hommik ja häired.** Vajab lõigu 1 dokumenti `stats/{päev}`, Marko Slacki tööruumi ja kolme kanali webhooki saladustena.
    - `functions/lib/slack.js` (üks fail iga välise süsteemi kohta, `functions.mdc`).
    - Kell 07:30 postitab bot #hommik kanalisse eilsed arvud.
    - #häired saab nelja liiki teateid. Öise töö viga. Vahele jäänud käivitus: iga öine töö kirjutab südamelöögi ja valvur kontrollib, et see pole vana. API 5xx-viga, sama viga kuni korra tunnis. Stripe'i webhooki viga.
-   - Privaatsuslehele lisanduvad töötlejatena Anthropic ja Slack, kolmes keeles läbi /keelekontrolli.
+   - Privaatsuslehele lisanduvad töötlejatena Anthropic ja Slack. Leht on eesti ja inglise keeles, mõlemad läbivad /keelekontrolli.
 3. **Väljalase ühe käsuga ja Crashlytics.** Tehakse mobiiliplaani (`docs/plaanid/2026-12-10-mobiilirakendus.md`) lõigu 9 sees, et kaks plaani ei muudaks korraga kausta `mobile/`. Nõuded:
    - Fastlane GitHub Actionsis: uus silt saadab äpi TestFlighti ja Play sisemisele rajale.
    - Avalikuks teeb versiooni Marko klõps.
@@ -155,7 +155,7 @@ Otsused tegin mina, sest need on mõõtmise definitsioonid ja neid saab hiljem m
 - ka töölaud, kuhu kunagi sisse ei logitud, läheb nimetajasse;
 - aktiveerumiseks loeb esimesel nädalal lisatud iga tühistamata visiit (plaani „Kasv masinatega“ sõnastus; esimene mustand luges visiidi päeva, ülevaatus parandas selle).
 
-Marko otsus jääb lõiku 2: kas privaatsusleht ütleb, et SUKODA märgib töölaua päritolu ja kodu viimase avamise aja. Soovitus on jah, üks rida lõigu 2 privaatsusmuudatuses.
+Marko otsustas 10.12.2026: privaatsusleht ütleb, et SUKODA märgib töölaua päritolu ja kodu viimase avamise aja. Read lisati lõiku 1, et need läheksid üles koos andmete kogumisega.
 
 ## Väljaspool skoopi
 
