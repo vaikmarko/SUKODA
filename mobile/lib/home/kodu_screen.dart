@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
@@ -5,10 +7,11 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'home_state.dart';
 import 'kodu.dart';
+import 'thread_screen.dart';
 
 /// Kodu of the family (minu.html 2194–2251, plan osa 6a): the address, the next visit or the one thing that waits, „Ava
 /// kalender“ and the developer's emergency line. Only buttons whose screen exists are drawn: the offer and the thread
-/// come in 6b, „Muuda aega“ in 6c, feedback in 6d, the profile, away and Telli in slice 7.
+/// since 6b, „Muuda aega“ in 6c, feedback in 6d, the profile, away and Telli in slice 7.
 class KoduTab extends StatelessWidget {
   const KoduTab({super.key, required this.state, required this.home});
   final AppState state;
@@ -30,6 +33,8 @@ class KoduTab extends StatelessWidget {
         children: [
           if (v.titleShown || failed) Semantics(header: true, child: Text(v.homeTitle(), style: Txt.homeTitle)),
           if (visit != null) ...[const SizedBox(height: 20), _VisitCard(state: state, view: v, visit: visit)],
+          // minu.html:2214: why „Sobib“ did not take, between the visit card and the next card
+          if (home.proposalError.isNotEmpty) ...[const SizedBox(height: 16), ErrLine(home.proposalError)],
           if (v.nextShown) ...[
             const SizedBox(height: 20),
             PSheet(
@@ -43,7 +48,16 @@ class KoduTab extends StatelessWidget {
                   const SizedBox(height: 12),
                   Text(n.body, style: Txt.quiet),
                   if (n.thenLine.isNotEmpty) ...[const SizedBox(height: 16), Text(n.thenLine, style: Txt.quiet)],
-                  if (action != null) ...[
+                  if (n.kind == 'proposal' && action != null) ...[
+                    const SizedBox(height: 24),
+                    _TwoAnswers(
+                      yes: home.proposalBusy ? t('home.confirming') : n.action,
+                      yesWords: '${n.action} ${t('home.confirming')}',
+                      other: n.action2 ?? '',
+                      onYes: home.proposalBusy ? null : action,
+                      onOther: home.proposalBusy ? null : _other(context, n),
+                    ),
+                  ] else if (action != null) ...[
                     const SizedBox(height: 24),
                     // Only the pressed button rests and says its verb (portal-html.mdc Words); a quiet reload leaves it be
                     PGo(
@@ -89,13 +103,34 @@ class KoduTab extends StatelessWidget {
     },
   );
 
-  /// minu.html runNext for the cards whose screen exists in 6a: an unpaid order loads again, a new time waiting opens
-  /// Ajad. Every other card shows its text without a button until its part.
+  /// minu.html runNext: a button whose screen exists; every card but the offer's clears the line of a failed „Sobib“.
+  /// An unpaid order loads again, a new time waiting opens Ajad, an offer and a wish open their thread (6b).
   VoidCallback? _action(BuildContext context, NextThing n) {
     if (n.action.isEmpty) return null;
-    if (n.kind == 'unpaid') return () => home.reload(asked: true);
-    if (n.kind == 'visit' && n.pending) return () => openTimes(context, state, home);
+    if (n.kind == 'unpaid') {
+      return () {
+        home.clearProposalError();
+        home.reload(asked: true);
+      };
+    }
+    if (n.kind == 'visit' && n.pending) {
+      return () {
+        home.clearProposalError();
+        openTimes(context, state, home);
+      };
+    }
+    final r = home.request(n.refId);
+    if (r == null) return null;
+    if (n.kind == 'proposal') return () => home.acceptProposal(r);
+    // The thread clears the line as it opens (openThread)
+    if (n.kind == 'request') return () => openThread(context, state, home, r);
     return null;
+  }
+
+  /// „Paku teist aega“: the thread, whose next message turns the offer down
+  VoidCallback? _other(BuildContext context, NextThing n) {
+    final r = home.request(n.refId);
+    return r == null ? null : () => openThread(context, state, home, r, declines: true);
   }
 }
 
@@ -294,6 +329,37 @@ class TimesScreen extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      );
+    },
+  );
+}
+
+/// The offer's „Sobib“ and „Paku teist aega“: side by side as the web's flex-1 pair, each half the row. On a narrow
+/// phone, where a label would break inside a word in its half, the second goes under the first, the whole row wide.
+class _TwoAnswers extends StatelessWidget {
+  const _TwoAnswers({required this.yes, required this.yesWords, required this.other, required this.onYes, required this.onOther});
+  final String yes, other;
+
+  /// Every label „Sobib“ takes („Kinnitan…“ too), so the pair does not jump while it runs
+  final String yesWords;
+  final VoidCallback? onYes, onOther;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      // A half less the gap (12) and the small button's padding (2 × 12)
+      final half = (box.maxWidth - 12) / 2 - 24;
+      final need = math.max(
+        drawnWord(context, yesWords, Txt.go.copyWith(fontSize: 15, height: 1.2)),
+        drawnWord(context, other, Txt.go2.copyWith(height: 1.2)),
+      );
+      final a = PGo(label: yes, small: true, onPressed: onYes), b = PGo2(label: other, small: true, onPressed: onOther);
+      if (need > half) return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [a, const SizedBox(height: 12), b]);
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [Expanded(child: a), const SizedBox(width: 12), Expanded(child: b)],
         ),
       );
     },

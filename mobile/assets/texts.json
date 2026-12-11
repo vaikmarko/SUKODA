@@ -491,6 +491,162 @@
     "ru": "Время",
     "es": "Horarios"
   },
+  "home.proposalFailed": {
+    "et": "Aega ei saanud kinnitada. Proovi uuesti.",
+    "en": "The time could not be confirmed. Try again.",
+    "ru": "Не удалось подтвердить время. Повторите попытку.",
+    "es": "No se ha podido confirmar la hora. Inténtalo de nuevo."
+  },
+  "home.proposalOtherPh": {
+    "et": "Kirjuta, mis päev ja kell sulle sobib",
+    "en": "Write which day and time suits you",
+    "ru": "Напишите, какой день и время вам подходят",
+    "es": "Escribe qué día y a qué hora te viene bien"
+  },
+  "home.confirming": {
+    "et": "Kinnitan…",
+    "en": "Confirming…",
+    "ru": "Подтверждение…",
+    "es": "Confirmando…"
+  },
+  "home.sentLabel": {
+    "et": "Saadetud",
+    "en": "Sent",
+    "ru": "Отправлено",
+    "es": "Enviado"
+  },
+  "home.confirmedTime": {
+    "et": "Kinnitatud aeg",
+    "en": "Confirmed time",
+    "ru": "Подтверждённое время",
+    "es": "Hora confirmada"
+  },
+  "home.priceLabel": {
+    "et": "Hind",
+    "en": "Price",
+    "ru": "Цена",
+    "es": "Precio"
+  },
+  "home.accessThisTime": {
+    "et": "Sissepääs sel korral",
+    "en": "Access this time",
+    "ru": "Вход в этот раз",
+    "es": "Acceso esta vez"
+  },
+  "home.youShort": {
+    "et": "Sina",
+    "en": "You",
+    "ru": "Вы",
+    "es": "Tú"
+  },
+  "home.addMessage": {
+    "et": "Lisa sõnum",
+    "en": "Add a message",
+    "ru": "Добавить сообщение",
+    "es": "Añadir mensaje"
+  },
+  "home.threadPh": {
+    "et": "Kirjuta siia, kui tahad midagi lisada",
+    "en": "Write here if you want to add something",
+    "ru": "Напишите здесь, если хотите что-то добавить",
+    "es": "Escribe aquí si quieres añadir algo"
+  },
+  "home.sendWord": {
+    "et": "Saada",
+    "en": "Send",
+    "ru": "Отправить",
+    "es": "Enviar"
+  },
+  "home.telliSending": {
+    "et": "Saadan…",
+    "en": "Sending…",
+    "ru": "Отправка…",
+    "es": "Enviando…"
+  },
+  "home.telliFailed": {
+    "et": "Saatmine ei õnnestunud. Proovi uuesti.",
+    "en": "Sending did not work. Try again.",
+    "ru": "Отправить не удалось. Попробуйте снова.",
+    "es": "No se ha podido enviar. Inténtalo de nuevo."
+  },
+  "home.withdraw": {
+    "et": "Võta tagasi",
+    "en": "Withdraw",
+    "ru": "Отозвать",
+    "es": "Retirar"
+  },
+  "home.withdrawAsk": {
+    "et": "Võtad soovi tagasi? Pärast tagasivõtmist vastust ei tule.",
+    "en": "Withdraw this request? After that no reply will come.",
+    "ru": "Отозвать заявку? После этого ответ не придёт.",
+    "es": "¿Retirar la solicitud? Después ya no recibirás respuesta."
+  },
+  "home.withdrawFail": {
+    "et": "Tagasivõtmine ei õnnestunud. Proovi uuesti.",
+    "en": "Withdrawing did not work. Try again.",
+    "ru": "Отозвать не удалось. Попробуйте снова.",
+    "es": "No se ha podido retirar. Inténtalo de nuevo."
+  },
+  "home.docCancel": {
+    "et": "Loobu",
+    "en": "Cancel",
+    "ru": "Отмена",
+    "es": "Cancelar"
+  },
+  "home.errMany": {
+    "et": "Liiga palju katseid. Proovi mõne minuti pärast uuesti.",
+    "en": "Too many attempts. Try again in a few minutes.",
+    "ru": "Слишком много попыток. Попробуйте через несколько минут.",
+    "es": "Demasiados intentos. Inténtalo de nuevo en unos minutos."
+  },
+  "home.netFail": {
+    "et": "Ühendust ei ole. Kontrolli võrku ja proovi uuesti.",
+    "en": "No connection. Check the network and try again.",
+    "ru": "Нет соединения. Проверьте сеть и попробуйте снова.",
+    "es": "Sin conexión. Revisa la red e inténtalo de nuevo."
+  },
+  "home.statusRequested": {
+    "et": "Ootab vastust",
+    "en": "Awaiting reply",
+    "ru": "Ждёт ответа",
+    "es": "Esperando respuesta"
+  },
+  "home.statusConfirmed": {
+    "et": "Kinnitatud",
+    "en": "Confirmed",
+    "ru": "Подтверждено",
+    "es": "Confirmado"
+  },
+  "home.statusCompleted": {
+    "et": "Tehtud",
+    "en": "Done",
+    "ru": "Сделано",
+    "es": "Hecho"
+  },
+  "home.statusAnswered": {
+    "et": "Vastatud",
+    "en": "Answered",
+    "ru": "Ответ дан",
+    "es": "Respondido"
+  },
+  "home.statusDeclined": {
+    "et": "Vajab uut aega",
+    "en": "Needs a new time",
+    "ru": "Нужно новое время",
+    "es": "Necesita otra hora"
+  },
+  "home.statusCancelled": {
+    "et": "Tühistatud",
+    "en": "Cancelled",
+    "ru": "Отменено",
+    "es": "Cancelado"
+  },
+  "home.statusReviewed": {
+    "et": "Vaadatud üle",
+    "en": "Reviewed",
+    "ru": "Просмотрено",
+    "es": "Revisado"
+  },
   "app.loadFail": {
     "et": "Andmeid ei õnnestunud laadida. Proovi uuesti.",
     "en": "Could not load the data. Try again.",
@@ -2908,5 +3064,11 @@
     "en": "The e-mail may not have gone out. If the client cannot find it, open the home and send the link again.",
     "ru": "Неизвестно, ушло ли письмо. Если клиент его не найдёт, откройте дом и отправьте ссылку ещё раз.",
     "es": "Puede que el correo no se haya enviado. Si el cliente no lo encuentra, abre la casa y reenvía el enlace."
+  },
+  "app.withdrawing": {
+    "et": "Võtan tagasi…",
+    "en": "Withdrawing…",
+    "ru": "Отзываю…",
+    "es": "Retirando…"
   }
 }

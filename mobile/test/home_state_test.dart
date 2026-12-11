@@ -45,6 +45,12 @@ class _Home {
     await settle();
   }
 
+  /// Answers the newest request still waiting, ahead of older ones
+  Future<void> answerNewest(int status, Object body) async {
+    pending.removeLast().complete(_json(status, body));
+    await settle();
+  }
+
   Future<void> drop() async {
     pending.removeAt(0).completeError(http.ClientException('down'));
     await settle();
@@ -245,5 +251,534 @@ void main() {
     await settle();
     expect(rig.state.phase, Phase.signedOut);
     expect(home.extrasError, '');
+  });
+
+  group('osa 6b', () {
+    final offer = {'id': 'r2', 'status': 'requested', 'proposal': {'startAt': '2027-01-13T09:00:00.000Z'}, 'messages': <Object>[]};
+    Map<String, dynamic> said(String text, {String by = 'client'}) => {...offer, 'messages': [{'by': by, 'text': text}]};
+    Future<_Home> withExtras(List<Map<String, dynamic>> requests) async {
+      final h = _Home();
+      unawaited(h.home.loadExtras());
+      await settle();
+      await h.answer(200, {'requests': requests});
+      h.calls.clear();
+      return h;
+    }
+
+    int posts(_Home h) => h.paths.where((p) => p.startsWith('POST')).length;
+
+    test('„Sobib“ loads the home after every answer but a 401, also offline, and rests until it has', () async {
+      for (final (status, body, line) in <(int?, Map<String, Object>, String)>[
+        (200, {'success': true}, ''),
+        (409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}}, 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'),
+        (409, {'error': {'et': 'See pakkumine ei kehti enam. Kirjuta soovi juurde, mis aeg sulle sobib.'}, 'code': 'PROPOSAL_GONE'}, 'See pakkumine ei kehti enam. Kirjuta soovi juurde, mis aeg sulle sobib.'),
+        (429, {'error': 'Too many requests'}, 'home.errMany'),
+        (500, {'error': 'Server error'}, 'home.proposalFailed'),
+        (null, {}, 'home.netFail'),
+      ]) {
+        final h = await withExtras([offer]);
+        unawaited(h.home.acceptProposal(offer));
+        await settle();
+        unawaited(h.home.acceptProposal(offer));
+        await settle();
+        expect(h.paths, ['POST /api/me/requests/accept-proposal'], reason: 'one at a time');
+        expect(jsonDecode(h.calls.single.body), {'requestId': 'r2'});
+        status == null ? await h.drop() : await h.answer(status, body);
+        await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+        expect(h.home.proposalBusy, isTrue, reason: 'until the extras answer');
+        await h.answer(200, {'requests': [offer]});
+        expect(h.paths, ['POST /api/me/requests/accept-proposal', 'GET /api/me', 'GET /api/me/extras?lang=et'], reason: '$status');
+        expect(h.home.proposalError, line, reason: '$status');
+        expect(h.home.proposalBusy, isFalse);
+      }
+      final h = await withExtras([offer]);
+      unawaited(h.home.acceptProposal(offer));
+      await settle();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(h.paths, ['POST /api/me/requests/accept-proposal'], reason: 'signed out: nothing loads');
+      expect(h.home.proposalError, '');
+    });
+
+    test('„Sobib“ that made the visit but lost its answer says nothing once Kodu shows the visit', () async {
+      for (final lost in [true, false]) {
+        final h = await withExtras([offer]);
+        unawaited(h.home.acceptProposal(offer));
+        await settle();
+        lost ? await h.drop() : await h.answer(500, {'error': 'Server error'});
+        await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+        await h.answer(200, {'requests': [{...offer, 'status': 'confirmed', 'bookingId': 'b9', 'proposal': null}]});
+        expect(h.home.proposalError, '', reason: lost ? 'offline' : '500');
+        expect(h.home.view.nextThing.kind, isNot('proposal'));
+      }
+      final h = await withExtras([offer]);
+      unawaited(h.home.acceptProposal(offer));
+      await settle();
+      await h.drop();
+      await h.drop();
+      await h.drop();
+      expect(h.paths, ['POST /api/me/requests/accept-proposal', 'GET /api/me', 'GET /api/me/extras?lang=et']);
+      expect(h.home.proposalError, 'home.netFail', reason: 'the load failed too: the card and the line stay');
+      h.home.clearProposalError();
+      expect(h.home.proposalError, '');
+    });
+
+    test('„Sobib“ whose reload a return from the background takes over still decides its line on extras asked after it', () async {
+      final h = await withExtras([offer]);
+      final done = h.home.acceptProposal(offer);
+      await settle();
+      await h.drop();
+      expect(h.paths.last, 'GET /api/me');
+      // The phone comes back from the background while „Sobib“'s load is on its way
+      unawaited(h.home.reload());
+      await settle();
+      await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      expect(h.home.proposalBusy, isTrue, reason: 'its own load was taken over: it waits for extras');
+      expect(h.paths.last, 'GET /api/me/extras?lang=et');
+      await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      final made = {...offer, 'status': 'confirmed', 'bookingId': 'b9', 'proposal': null};
+      while (h.pending.isNotEmpty) {
+        await h.answer(200, {'requests': [made]});
+      }
+      await done;
+      expect(h.home.proposalError, '', reason: 'the visit was made');
+      expect(h.home.proposalBusy, isFalse);
+    });
+
+    test('the „Sobib“ line reads in the language of the moment', () async {
+      final h = await withExtras([offer]);
+      unawaited(h.home.acceptProposal(offer));
+      await settle();
+      await h.answer(409, {'error': {'et': 'Ei kehti.', 'en': 'Not open.'}, 'code': 'PROPOSAL_GONE'});
+      await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      await h.answer(200, {'requests': [offer]});
+      expect(h.home.proposalError, 'Ei kehti.');
+      h.lang = 'en';
+      expect(h.home.proposalError, 'Not open.');
+    });
+
+    test('a message goes with declineProposal only when it turns the offer down, and its answer is in the extras at once', () async {
+      final h = await withExtras([offer]);
+      final sent = h.home.sendMessage(offer, '  Neljapäev sobib paremini  ', declines: true);
+      await settle();
+      expect(h.home.threadBusy, 'send');
+      expect(await h.home.sendMessage(offer, 'teine', declines: false), isNull, reason: 'one at a time');
+      expect(jsonDecode(h.calls.single.body), {'requestId': 'r2', 'text': 'Neljapäev sobib paremini', 'declineProposal': true});
+      await h.answer(200, {'success': true, 'request': {'id': 'r2', 'proposal': null, 'messages': [{'by': 'client', 'text': 'Neljapäev sobib paremini'}]}});
+      expect(await sent, '');
+      expect(h.home.request('r2')?['proposal'], isNull);
+      expect(h.home.request('r2')?['status'], 'requested', reason: 'the rest of the wish stays');
+      expect(h.home.view.nextThing.kind, isNot('proposal'));
+      final plain = h.home.sendMessage(offer, 'Võti on postkastis', declines: false);
+      await settle();
+      expect(jsonDecode(h.calls.last.body), {'requestId': 'r2', 'text': 'Võti on postkastis'});
+      await h.answer(400, {'error': {'et': 'See soov on tühistatud. Sõnumit ei saa enam saata.', 'en': 'Cancelled.'}});
+      expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: 'nothing was written: the wish loads as it is');
+      await h.answer(200, {'requests': [{...offer, 'status': 'cancelled'}]});
+      expect(await plain, 'See soov on tühistatud. Sõnumit ei saa enam saata.');
+      expect(h.home.request('r2')?['status'], 'cancelled');
+      final many = h.home.sendMessage(offer, 'x y', declines: false);
+      await settle();
+      await h.answer(429, {'error': 'Too many requests'});
+      expect(await many, 'home.errMany');
+      expect(h.home.threadBusy, isNull);
+    });
+
+    test('a lost message, offline or a 5xx, loads the thread at once and is not sent twice when it is there', () async {
+      for (final lost in [true, false]) {
+        final h = await withExtras([said('Kas reede sobib?')]);
+        final first = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+        await settle();
+        lost ? await h.drop() : await h.answer(500, {'error': 'Server error'});
+        expect(h.paths.last, 'GET /api/me/extras?lang=et');
+        // The same text once before, twice now: this one is in
+        await h.answer(200, {'requests': [{...offer, 'messages': [{'by': 'client', 'text': 'Kas reede sobib?'}, {'by': 'client', 'text': 'Kas reede sobib?'}]}]});
+        expect(await first, '', reason: lost ? 'offline' : '500');
+        expect(posts(h), 1);
+      }
+      // The load shows it is not there: the line, and the next press loads first and sends
+      final h = await withExtras([offer]);
+      final lost = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+      await settle();
+      await h.answer(502, {'error': 'Bad gateway'});
+      await h.answer(200, {'requests': [offer]});
+      expect(await lost, 'home.telliFailed');
+      final again = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+      await settle();
+      expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: 'the message may have arrived since');
+      await h.answer(200, {'requests': [offer]});
+      expect(h.paths.last, 'POST /api/me/requests/message');
+      await h.answer(200, {'success': true});
+      await h.answer(200, {'requests': [said('Kas reede sobib?')]});
+      expect(await again, '');
+      expect(posts(h), 2);
+    });
+
+    test('a lost message whose check cannot read the server: the next press loads first, sends nothing offline, a new text goes', () async {
+      final h = await withExtras([offer]);
+      final lost = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect(await lost, 'home.netFail');
+      final blind = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+      await settle();
+      await h.drop();
+      expect(await blind, 'home.netFail');
+      expect(posts(h), 1);
+      final found = h.home.sendMessage(offer, ' Kas reede sobib? ', declines: false);
+      await settle();
+      await h.answer(200, {'requests': [said('Kas reede sobib?')]});
+      expect(await found, '', reason: 'the same text as the server keeps it');
+      expect(posts(h), 1);
+      final other = h.home.sendMessage(offer, 'Kas laupäev sobib?', declines: false);
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests/message', reason: 'a changed text is a new message');
+      await h.answer(200, {'success': true});
+      await h.answer(200, {'requests': <Object>[]});
+      expect(await other, '');
+    });
+
+    test('another text sent after a lost one leaves the lost one\'s check in place', () async {
+      final h = await withExtras([offer]);
+      final a = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect(await a, 'home.netFail');
+      final b = h.home.sendMessage(offer, 'Või laupäev?', declines: false);
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests/message', reason: 'another text goes at once');
+      await h.answer(200, {'success': true});
+      await h.answer(200, {'requests': [said('Või laupäev?')]});
+      expect(await b, '');
+      final again = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+      await settle();
+      expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: 'the lost one may still be there');
+      await h.answer(200, {'requests': [{...offer, 'messages': [{'by': 'client', 'text': 'Või laupäev?'}, {'by': 'client', 'text': 'Kas reede sobib?'}]}]});
+      expect(await again, '');
+      expect(posts(h), 2);
+    });
+
+    test('a cut that ends inside an emoji drops its half, so the server keeps the text as sent', () async {
+      final h = await withExtras([offer]);
+      final sent = h.home.sendMessage(offer, 'a${'😀' * 760}', declines: false);
+      await settle();
+      expect(jsonDecode(h.calls.single.body)['text'], 'a${'😀' * 749}');
+      await h.answer(200, {'success': true});
+      await h.answer(200, {'requests': <Object>[]});
+      expect(await sent, '');
+    });
+
+    test('a thread answer for a wish no longer among the extras is kept for the thread', () async {
+      final h = await withExtras([]);
+      final sent = h.home.sendMessage(offer, 'Tere', declines: false);
+      await settle();
+      await h.answer(200, {'success': true, 'request': said('Tere')});
+      expect(await sent, '');
+      expect(h.home.lastMerged?['messages'], hasLength(1));
+      expect(h.home.request('r2'), isNull);
+    });
+
+    test('a long message is compared as the server cuts it: 1500 UTF-16 units, trimmed', () async {
+      final long = '${'😀' * 760} ';
+      final kept = '😀' * 750;
+      final h = await withExtras([offer]);
+      final lost = h.home.sendMessage(offer, long, declines: false);
+      await settle();
+      expect(jsonDecode(h.calls.single.body)['text'], kept);
+      await h.drop();
+      await h.answer(200, {'requests': [said(kept)]});
+      expect(await lost, '');
+      expect(posts(h), 1);
+    });
+
+    test('an extras load asked before a message\'s answer is merged does not bring the old thread back', () async {
+      final h = await withExtras([offer]);
+      unawaited(h.home.loadExtras());
+      await settle();
+      final sent = h.home.sendMessage(offer, 'Neljapäev', declines: true);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et', 'POST /api/me/requests/message']);
+      await h.answerNewest(200, {'success': true, 'request': {...said('Neljapäev'), 'proposal': null}});
+      expect(await sent, '');
+      // The load sent before the merge answers with the offer still in it
+      await h.answer(200, {'requests': [offer]});
+      expect(h.home.request('r2')?['proposal'], isNull);
+      expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: 'asked again');
+      expect(h.paths.where((p) => p.startsWith('GET')).length, 2);
+      await h.answer(200, {'requests': [{...said('Neljapäev'), 'proposal': null}]});
+      expect(h.home.request('r2')?['messages'], hasLength(1));
+      expect(h.home.extrasLoading, isFalse);
+    });
+
+    test('„Võta tagasi“ loads the wish after every answer but a 401, and a wish found withdrawn is done', () async {
+      final cancelled = {...offer, 'status': 'cancelled'};
+      for (final (status, body, after, line) in <(int?, Map<String, Object>, Map<String, dynamic>, String)>[
+        (200, {'success': true}, cancelled, ''),
+        (500, {'error': 'Server error'}, cancelled, ''),
+        (null, {}, cancelled, ''),
+        // Another member of the family withdrew it first
+        (400, {'error': {'et': 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.'}}, cancelled, ''),
+        (400, {'error': {'et': 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.'}}, {...offer, 'status': 'confirmed'}, 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.'),
+        (500, {'error': 'Server error'}, offer, 'home.withdrawFail'),
+        (404, {'error': 'Not found'}, offer, 'home.withdrawFail'),
+        (null, {}, offer, 'home.netFail'),
+      ]) {
+        // A 200's withdrawal is in the extras at once; the others are read from the load
+        final h = await withExtras([offer]);
+        final done = h.home.cancelRequest(offer);
+        await settle();
+        expect(h.home.threadBusy, 'cancel');
+        expect(await h.home.cancelRequest(offer), isNull, reason: 'one at a time');
+        expect(jsonDecode(h.calls.single.body), {'requestId': 'r2'});
+        status == null ? await h.drop() : await h.answer(status, body);
+        expect(h.paths, ['POST /api/me/requests/cancel', 'GET /api/me/extras?lang=et'], reason: '$status');
+        await h.answer(200, {'requests': [after]});
+        expect(await done, line, reason: '$status ${after['status']}');
+        expect(h.home.threadBusy, isNull);
+      }
+      final h = await withExtras([offer]);
+      final out = h.home.cancelRequest(offer);
+      await settle();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await out, isNull);
+      expect(h.paths, ['POST /api/me/requests/cancel']);
+    });
+
+    test('„Sobib“ 500 whose load shows a confirmed wish without a visit keeps the line', () async {
+      final h = await withExtras([offer]);
+      unawaited(h.home.acceptProposal(offer));
+      await settle();
+      await h.answer(500, {'error': 'Server error'});
+      await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      await h.answer(200, {'requests': [{...offer, 'status': 'confirmed', 'proposal': null}]});
+      expect(h.home.proposalError, 'home.proposalFailed');
+    });
+
+    test('„Sobib“ 500 whose load shows the wish still waiting with a bookingId keeps the line', () async {
+      final h = await withExtras([offer]);
+      unawaited(h.home.acceptProposal(offer));
+      await settle();
+      await h.answer(500, {'error': 'Server error'});
+      await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      await h.answer(200, {'requests': [{...offer, 'bookingId': 'b1'}]});
+      expect(h.home.proposalError, 'home.proposalFailed');
+    });
+
+    test('a second „Sobib“ after 409 busy clears the line as it is pressed, and a 200 leaves none', () async {
+      final h = await withExtras([offer]);
+      unawaited(h.home.acceptProposal(offer));
+      await settle();
+      await h.answer(409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}});
+      await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      await h.answer(200, {'requests': [offer]});
+      expect(h.home.proposalError, isNotEmpty);
+      unawaited(h.home.acceptProposal(offer));
+      await settle();
+      expect(h.home.proposalError, '', reason: 'the press clears it');
+      await h.answer(200, {'success': true});
+      await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      await h.answer(200, {'requests': [{...offer, 'status': 'confirmed', 'bookingId': 'b9', 'proposal': null}]});
+      expect(h.home.proposalError, '');
+    });
+
+    test('a lost message whose text the family sent once before: a load with it once is not „in“', () async {
+      final h = await withExtras([said('Aitäh')]);
+      final first = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.drop();
+      await h.answer(200, {'requests': [said('Aitäh')]});
+      expect(await first, 'home.netFail', reason: 'still one: this one is not in');
+      unawaited(h.home.sendMessage(offer, 'Aitäh', declines: false));
+      await settle();
+      expect(h.paths.last, 'GET /api/me/extras?lang=et');
+      await h.answer(200, {'requests': [said('Aitäh')]});
+      expect(h.paths.last, 'POST /api/me/requests/message', reason: 'still not there: it goes');
+      expect(posts(h), 2);
+    });
+
+    test('a lost message whose wish left the extras: the next press sends nothing and says telliFailed', () async {
+      final h = await withExtras([offer]);
+      final lost = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect(await lost, 'home.netFail');
+      final next = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+      await settle();
+      await h.answer(200, {'requests': <Object>[]});
+      expect(await next, 'home.telliFailed');
+      expect(posts(h), 1);
+    });
+
+    test('a lost message: the specialist writing the same text meanwhile does not count as the family\'s', () async {
+      final h = await withExtras([offer]);
+      final lost = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.drop();
+      await h.answer(200, {'requests': [said('Aitäh', by: 'provider')]});
+      expect(await lost, 'home.netFail');
+    });
+
+    test('a 404 on a message loads the extras', () async {
+      final h = await withExtras([offer]);
+      final sent = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.answer(404, {'error': 'Not found'});
+      expect(h.paths.last, 'GET /api/me/extras?lang=et');
+      await h.answer(200, {'requests': <Object>[]});
+      expect(await sent, 'home.telliFailed');
+    });
+
+    test('after a doubt is settled by a good send, the same text sent on purpose again goes at once', () async {
+      final h = await withExtras([offer]);
+      final lost = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.drop();
+      await h.answer(200, {'requests': [offer]});
+      expect(await lost, 'home.netFail');
+      final again = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.answer(200, {'requests': [offer]});
+      await h.answer(200, {'success': true, 'request': said('Aitäh')});
+      expect(await again, '');
+      final onPurpose = h.home.sendMessage(said('Aitäh'), 'Aitäh', declines: false);
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests/message', reason: 'no doubt is left: it goes without a load');
+      await h.answer(200, {'success': true, 'request': {...offer, 'messages': [{'by': 'client', 'text': 'Aitäh'}, {'by': 'client', 'text': 'Aitäh'}]}});
+      expect(await onPurpose, '');
+    });
+
+    test('a doubt settled by finding the message: the same text sent on purpose again goes at once', () async {
+      final h = await withExtras([offer]);
+      final lost = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect(await lost, 'home.netFail');
+      final found = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.answer(200, {'requests': [said('Aitäh')]});
+      expect(await found, '');
+      unawaited(h.home.sendMessage(said('Aitäh'), 'Aitäh', declines: false));
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests/message');
+    });
+
+    test('the immediate check finds a lost message: the same text sent on purpose again goes at once', () async {
+      final h = await withExtras([offer]);
+      final lost = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.drop();
+      await h.answer(200, {'requests': [said('Aitäh')]});
+      expect(await lost, '');
+      unawaited(h.home.sendMessage(said('Aitäh'), 'Aitäh', declines: false));
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests/message');
+    });
+
+    test('a doubt on one wish does not hold back the same text on another', () async {
+      final other = {...offer, 'id': 'r9'};
+      final h = await withExtras([offer, other]);
+      final lost = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect(await lost, 'home.netFail');
+      unawaited(h.home.sendMessage(other, 'Aitäh', declines: false));
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests/message', reason: 'another wish: no load first');
+    });
+
+    test('a merged answer keeps the fields it does not carry', () async {
+      final h = await withExtras([{...offer, 'serviceName': 'Akende pesu'}]);
+      final sent = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.answer(200, {'success': true, 'request': {'id': 'r2', 'messages': [{'by': 'client', 'text': 'Aitäh'}]}});
+      expect(await sent, '');
+      expect(h.home.request('r2')?['serviceName'], 'Akende pesu');
+    });
+    test('a 401 on a message says nothing and loads nothing', () async {
+      final h = await withExtras([offer]);
+      final out = h.home.sendMessage(offer, 'Aitäh', declines: false);
+      await settle();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await out, isNull);
+      expect(h.paths, ['POST /api/me/requests/message']);
+    });
+    test('while a lost text is in doubt, a changed text goes at once', () async {
+      final h = await withExtras([offer]);
+      final lost = h.home.sendMessage(offer, 'Kas reede sobib?', declines: false);
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect(await lost, 'home.netFail');
+      unawaited(h.home.sendMessage(offer, 'Kas laupäev sobib?', declines: false));
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests/message');
+    });
+
+    test('a withdrawal\'s 5xx read only by a load asked before it says the connection', () async {
+      final h = await withExtras([offer]);
+      // Opening the thread loads; the withdrawal is pressed while that load runs
+      unawaited(h.home.loadExtras());
+      await settle();
+      final out = h.home.cancelRequest(offer);
+      await settle();
+      await h.answerNewest(500, {'error': 'Server error'});
+      await h.answer(200, {'requests': [offer]});
+      await h.drop();
+      expect(await out, 'home.netFail', reason: 'no load asked after the answer read the server');
+    });
+
+    test('a 200 withdrawal answers before the load after it', () async {
+      final h = await withExtras([offer]);
+      var done = false;
+      unawaited(h.home.cancelRequest(offer).then((_) => done = true));
+      await settle();
+      await h.answer(200, {'success': true});
+      expect(done, isTrue, reason: 'the thread closes without waiting for the load');
+      expect(h.home.threadBusy, isNull);
+      expect(h.paths.last, 'GET /api/me/extras?lang=et');
+    });
+
+    test('„Sobib“ whose reload is taken over during its own extras loads them no extra time', () async {
+      final h = await withExtras([offer]);
+      final done = h.home.acceptProposal(offer);
+      await settle();
+      await h.answer(500, {'error': 'Server error'});
+      await h.answer(200, {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      expect(h.paths.last, 'GET /api/me/extras?lang=et');
+      unawaited(h.home.reload());
+      await settle();
+      final made = {...offer, 'status': 'confirmed', 'bookingId': 'b9', 'proposal': null};
+      await h.answer(200, {'requests': [made]});
+      while (h.pending.isNotEmpty) {
+        final p = h.paths[h.calls.length - h.pending.length];
+        await h.answer(200, p.startsWith('GET /api/me/extras') ? {'requests': [made]} : {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      }
+      await done;
+      expect(h.home.proposalError, '');
+      expect(h.paths.where((p) => p.startsWith('GET /api/me/extras')).length, 2, reason: 'its own and the return\'s');
+    });
+
+    test('a withdrawal whose load fails: a 200 still drops the wish, a 400 or a 5xx says the connection, not the server', () async {
+      final h = await withExtras([offer]);
+      final ok = h.home.cancelRequest(offer);
+      await settle();
+      await h.answer(200, {'success': true});
+      expect(h.home.request('r2')?['status'], 'cancelled');
+      await h.drop();
+      expect(await ok, '');
+      expect(h.home.request('r2')?['status'], 'cancelled', reason: 'a failed load keeps the last answer');
+      for (final (status, body) in [(400, {'error': {'et': 'See aeg on juba kinnitatud.'}}), (500, {'error': 'Server error'})]) {
+        final h = await withExtras([offer]);
+        final out = h.home.cancelRequest(offer);
+        await settle();
+        await h.answer(status, body);
+        await h.drop();
+        expect(await out, 'home.netFail', reason: 'it may be withdrawn already: $status');
+      }
+    });
   });
 }

@@ -30,6 +30,7 @@ import 'package:sukoda/desk/visit_form_screen.dart';
 import 'package:sukoda/desk/visit_screen.dart';
 import 'package:sukoda/home/home_state.dart';
 import 'package:sukoda/home/kodu_screen.dart';
+import 'package:sukoda/home/thread_screen.dart';
 import 'package:sukoda/languages.dart';
 import 'package:sukoda/main.dart';
 import 'package:sukoda/session.dart';
@@ -76,6 +77,8 @@ final screens = <String, Widget Function(AppState s)>{
   'kodu, the extras failed': (s) => _home(s, bookings: const [], extras: null, error: s.t('app.loadFail')),
   'kodu, a visit with no name': (s) => _home(s, order: {'provider': null}, bookings: [{..._homeVisit, 'providerName': null}], extras: {..._homeExtras(), 'provider': null}),
   'kodu, calm with the emergency line': (s) => _home(s, bookings: [_homeDone], extras: _homeExtras(brand: {'emergencyPhone': '+372 5555 0101'})),
+  'vestlus, confirmed with every fact': (s) => _home(s, extras: _homeExtras(requests: [_confirmedWish])),
+  'vestlus, waiting with the form': (s) => _home(s, bookings: const [], extras: _homeExtras(requests: [_offer])),
   'ajad, every row': (s) => _home(s, bookings: [_homeVisit, _homeExtra, _homeDone], extras: _homeExtras(requests: [_newTime])),
   'ajad, empty': (s) => _home(s, bookings: const [], extras: _homeExtras()),
   'desk account': (s) {
@@ -157,6 +160,8 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   },
   'home account': (tester, s) => tester.tap(find.text(s.t('home.tabMine')).last),
   'ajad, every row': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
+  'vestlus, confirmed with every fact': (tester, s) => _push(tester, ThreadScreen(state: s, home: s.home!, request: _confirmedWish)),
+  'vestlus, waiting with the form': (tester, s) => _push(tester, ThreadScreen(state: s, home: s.home!, request: _offer, declines: true)),
   'ajad, empty': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
   'tehtud': (tester, s) {
@@ -419,6 +424,8 @@ const _spanish = {
   'kodu, the extras failed',
   'kodu, a visit with no name',
   'kodu, calm with the emergency line',
+  'vestlus, confirmed with every fact',
+  'vestlus, waiting with the form',
   'ajad, every row',
   'ajad, empty',
 };
@@ -677,9 +684,34 @@ const _offer = {
   'type': 'visit',
   'kind': 'visit',
   'status': 'requested',
+  'category': 'cleaning',
   'serviceName': 'Akende ja rõduklaaside põhjalik pesu',
   'providerName': 'Kristiina Tammekivi-Lepasaar',
+  'createdAt': '2026-12-08T09:00:00.000Z',
   'proposal': {'startAt': '2027-01-13T09:00:00.000Z', 'price': '145,50 €'},
+  'messages': [
+    {'id': 'm1', 'by': 'client', 'name': 'Kristiina Tammekivi-Lepasaar', 'text': 'Kas järgmisel nädalal sobib?', 'at': '2026-12-08T09:00:00.000Z'},
+    {'id': 'm2', 'by': 'provider', 'name': 'Kristiina Tammekivi-Lepasaar', 'text': 'Pakun 13. jaanuari kell 11.', 'at': '2026-12-10T16:45:00.000Z'},
+  ],
+};
+/// The calm card's body (home.allClearOrderBody)
+const _calmBody = 'Kui vajad koristust või remondimeest, ava Telli.';
+const _confirmedWish = {
+  'id': 'r4',
+  'type': 'visit',
+  'kind': 'visit',
+  'status': 'confirmed',
+  'category': 'cleaning',
+  'serviceName': 'Akende ja rõduklaaside põhjalik pesu',
+  'providerName': 'Kristiina Tammekivi-Lepasaar',
+  'createdAt': '2026-12-01T08:00:00.000Z',
+  'scheduledAt': '2026-12-18T12:00:00.000Z',
+  'price': '145,50 €',
+  'access': 'Uksekood 4512, võti on valvelauas fuajees.',
+  'messages': [
+    {'id': 'm3', 'by': 'client', 'name': 'Kristiina Tammekivi-Lepasaar', 'text': 'Palun ka rõdu klaasid ja aknalauad.', 'at': '2026-12-01T08:00:00.000Z'},
+    {'id': 'm4', 'by': 'provider', 'name': 'Kristiina Tammekivi-Lepasaar', 'text': 'Kinnitan 18. detsembri kell 14.', 'at': '2026-12-02T07:30:00.000Z'},
+  ],
 };
 const _newTime = {
   'id': 'r3',
@@ -3305,19 +3337,308 @@ void main() {
       tester.platformDispatcher.clearTextScaleFactorTestValue();
     });
 
-    testWidgets('a card whose answer comes in a later part shows its words without a button or an empty row', (tester) async {
-      await open(tester, screens['kodu, an offer']!);
+    testWidgets('the offer: „Sobib“ and „Paku teist aega“; „Sobib“ rests both, says „Kinnitan…“ and loads Kodu again', (tester) async {
+      final reply = Completer<http.Response>();
+      final rig = await open(tester, screens['kodu, an offer']!, answer: (req) => switch (req.url.path) {
+        '/api/me/requests/accept-proposal' => reply.future,
+        '/api/me' => Future.value(json(200, {'order': {'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': [{..._homeVisit, 'scheduledAt': '2027-01-13T09:00:00.000Z'}]})),
+        _ => Future.value(json(200, _homeExtras())),
+      });
       expect(find.text('KRISTIINA PAKUB AEGA'), findsOneWidget);
       expect(find.text('Kolmapäev, 13. jaanuar 2027, 11:00'), findsOneWidget);
-      expect(find.text('Akende ja rõduklaaside põhjalik pesu · 145,50 €'), findsOneWidget);
-      // „Sobib“ and „Paku teist aega“ come with the thread in 6b
-      expect(find.byType(PGo), findsNothing);
-      expect(find.byType(PGo2), findsNothing);
-      expect(find.text('Sobib'), findsNothing);
-      final body = tester.getBottomLeft(find.text('Akende ja rõduklaaside põhjalik pesu · 145,50 €')).dy;
-      final card = tester.getBottomLeft(find.byType(PSheet)).dy;
-      expect(card - body, 25, reason: 'the card ends at its padding and border under the last line');
+      // Side by side or one under the other: row_words_test.dart, with the phone's fonts
+      expect(find.widgetWithText(PGo2, 'Paku teist aega'), findsOneWidget);
+      await press(tester, find.widgetWithText(PGo, 'Sobib'));
+      await tester.pump();
+      expect(find.text('Kinnitan…'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
+      expect(rig.paths, ['POST /api/me/requests/accept-proposal']);
+      expect(jsonDecode(rig.calls.single.body), {'requestId': 'r2'});
+      reply.complete(json(200, {'success': true}));
+      await tester.pumpAndSettle();
+      expect(rig.paths, ['POST /api/me/requests/accept-proposal', 'GET /api/me', 'GET /api/me/extras']);
+      expect(find.text('KRISTIINA PAKUB AEGA'), findsNothing);
+      expect(find.text('11:00'), findsOneWidget, reason: 'the visit it made');
     });
+
+    testWidgets('a „Sobib“ the server turns down says why over the card; another card\'s button clears the line', (tester) async {
+      await open(tester, screens['kodu, an offer']!, answer: (req) async => switch (req.url.path) {
+        '/api/me/requests/accept-proposal' => json(409, {'error': {'et': 'See pakkumine ei kehti enam. Kirjuta soovi juurde, mis aeg sulle sobib.'}, 'code': 'PROPOSAL_GONE'}),
+        '/api/me' => json(200, {'order': {'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': [_homeVisit]}),
+        _ => json(200, _homeExtras(requests: [_newTime])),
+      });
+      await press(tester, find.widgetWithText(PGo, 'Sobib'));
+      await tester.pumpAndSettle();
+      final line = find.text('See pakkumine ei kehti enam. Kirjuta soovi juurde, mis aeg sulle sobib.');
+      expect(line, findsOneWidget);
+      expect(find.text('Uus aeg on kinnitamisel'), findsOneWidget, reason: 'Kodu shows what is true now');
+      expect(tester.getTopLeft(line).dy, lessThan(tester.getTopLeft(find.text('Uus aeg on kinnitamisel')).dy));
+      await press(tester, find.widgetWithText(PGo, 'Ava kalender'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Kodu').first);
+      await tester.pumpAndSettle();
+      expect(line, findsNothing);
+    });
+
+    testWidgets('„Sobib“ without a connection says so after trying to load Kodu', (tester) async {
+      final rig = await open(tester, screens['kodu, an offer']!, answer: (req) async => throw http.ClientException('down'));
+      await press(tester, find.widgetWithText(PGo, 'Sobib'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ühendust ei ole. Kontrolli võrku ja proovi uuesti.'), findsOneWidget);
+      expect(rig.paths, ['POST /api/me/requests/accept-proposal', 'GET /api/me', 'GET /api/me/extras']);
+      expect(find.text('KRISTIINA PAKUB AEGA'), findsOneWidget);
+    });
+
+    testWidgets('„Paku teist aega“ opens the thread whose message turns the offer down; Kodu has no offer after it', (tester) async {
+      final rig = await open(tester, screens['kodu, an offer']!, answer: (req) async => switch (req.url.path) {
+        '/api/me/requests/message' => json(200, {
+          'success': true,
+          'request': {..._offer, 'proposal': null, 'messages': [..._offer['messages']! as List, {'id': 'm9', 'by': 'client', 'name': '', 'text': 'Neljapäev sobib paremini', 'at': '2026-12-11T08:00:00.000Z'}]},
+        }),
+        _ => json(200, _homeExtras(requests: [_offer])),
+      });
+      await press(tester, find.widgetWithText(PGo2, 'Paku teist aega'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsOneWidget);
+      expect(rig.paths, ['GET /api/me/extras'], reason: 'the thread as it is now');
+      expect(find.text('Kirjuta, mis päev ja kell sulle sobib'), findsOneWidget);
+      expect(tester.widget<PGo>(find.widgetWithText(PGo, 'Saada')).onPressed, isNull, reason: 'nothing written yet');
+      await tester.enterText(find.byType(TextField), 'Neljapäev sobib paremini');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(rig.calls.last.body), {'requestId': 'r2', 'text': 'Neljapäev sobib paremini', 'declineProposal': true});
+      expect(find.text('Neljapäev sobib paremini'), findsOneWidget, reason: 'in the thread, and the field is empty');
+      expect(find.text('Kirjuta siia, kui tahad midagi lisada'), findsOneWidget, reason: 'the next message is an ordinary one');
+      await press(tester, find.text('Kodu').first);
+      await tester.pumpAndSettle();
+      expect(find.text('KRISTIINA PAKUB AEGA'), findsNothing);
+    });
+
+    testWidgets('a thread: its state and who answers, the facts, the messages with the specialist\'s in a box; a cancelled one has no form', (tester) async {
+      final handle = tester.ensureSemantics();
+      final rig = await open(tester, screens['vestlus, confirmed with every fact']!, answer: (_) async => json(200, _homeExtras(requests: [_confirmedWish])));
+      await actions['vestlus, confirmed with every fact']!(tester, rig.state);
+      expect(find.text('KINNITATUD · KRISTIINA TAMMEKIVI-LEPASAAR'), findsOneWidget);
+      expect(tester.getSemantics(find.text('Akende ja rõduklaaside põhjalik pesu')), matchesSemantics(isHeader: true, label: 'Akende ja rõduklaaside põhjalik pesu'));
+      for (final text in ['SAADETUD', '1. detsember 10:00', 'KINNITATUD AEG', 'R 18. detsember 14:00', 'HIND', '145,50 €', 'SISSEPÄÄS SEL KORRAL', 'Uksekood 4512, võti on valvelauas fuajees.']) {
+        expect(find.text(text), findsOneWidget, reason: text);
+      }
+      // Two facts a row or one: row_words_test.dart, with the phone's fonts
+      expect(find.text('Palun ka rõdu klaasid ja aknalauad.'), findsOneWidget);
+      final boxed = find.ancestor(of: find.text('Kinnitan 18. detsembri kell 14.'), matching: find.byType(Container));
+      expect((tester.widget<Container>(boxed.first).decoration! as BoxDecoration).color, C.cream.withValues(alpha: 0.5));
+      expect(find.ancestor(of: find.text('Palun ka rõdu klaasid ja aknalauad.'), matching: find.byType(Container)), findsNothing);
+      expect(find.text('Muuda aega'), findsNothing, reason: '6c');
+      expect(find.text('Võta tagasi'), findsNothing, reason: 'a confirmed wish is not withdrawn');
+      expect(find.widgetWithText(PGo, 'Saada'), findsOneWidget);
+      rig.state.home!.mergeRequest({'id': 'r4', 'status': 'cancelled'});
+      await tester.pumpAndSettle();
+      expect(find.text('TÜHISTATUD · KRISTIINA TAMMEKIVI-LEPASAAR'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Saada'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('„Saada“ says „Saadan…“ and the way out waits; a refusal keeps the text and says why', (tester) async {
+      final reply = Completer<http.Response>();
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) => req.url.path == '/api/me/requests/message' ? reply.future : Future.value(json(200, _homeExtras(requests: [_offer]))));
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await tester.enterText(find.byType(TextField), 'Võti on postkastis');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pump();
+      expect(find.text('Saadan…'), findsOneWidget);
+      expect(tester.widget<PGo2>(find.widgetWithText(PGo2, 'Võta tagasi')).onPressed, isNull);
+      await press(tester, find.text('Kodu').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsOneWidget, reason: 'back waits for the answer');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsOneWidget, reason: 'and so does the phone\'s back');
+      reply.complete(json(400, {'error': {'et': 'See soov on tühistatud. Sõnumit ei saa enam saata.'}}));
+      await tester.pumpAndSettle();
+      expect(find.text('See soov on tühistatud. Sõnumit ei saa enam saata.'), findsOneWidget);
+      expect(find.text('Võti on postkastis'), findsOneWidget, reason: 'the text stays to send again');
+      expect(find.text('Saada'), findsOneWidget);
+    });
+
+    testWidgets('„Võta tagasi“ asks first: „Loobu“ sends nothing, „Võta tagasi“ withdraws and closes the thread', (tester) async {
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) async => req.url.path == '/api/me/requests/cancel'
+          ? json(200, {'success': true})
+          : json(200, _homeExtras(requests: [_offer])));
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      rig.calls.clear();
+      await press(tester, find.widgetWithText(PGo2, 'Võta tagasi'));
+      await tester.pumpAndSettle();
+      expect(find.text('Võtad soovi tagasi? Pärast tagasivõtmist vastust ei tule.'), findsOneWidget);
+      await tester.tap(find.text('Loobu'));
+      await tester.pumpAndSettle();
+      expect(rig.calls, isEmpty);
+      await press(tester, find.widgetWithText(PGo2, 'Võta tagasi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Võta tagasi').last);
+      await tester.pumpAndSettle();
+      expect(rig.paths, ['POST /api/me/requests/cancel', 'GET /api/me/extras']);
+      expect(find.byType(ThreadScreen), findsNothing);
+    });
+
+    testWidgets('„Võta tagasi“ says „Võtan tagasi…“ while it runs, both buttons rest and the way out waits', (tester) async {
+      final reply = Completer<http.Response>();
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) => req.url.path == '/api/me/requests/cancel'
+          ? reply.future
+          : Future.value(json(200, _homeExtras(requests: [_offer]))));
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await tester.enterText(find.byType(TextField), 'Võti on postkastis');
+      await press(tester, find.widgetWithText(PGo2, 'Võta tagasi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Võta tagasi').last);
+      await tester.pump();
+      expect(find.text('Võtan tagasi…'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsOneWidget);
+      // The wish is no longer withdrawable (the offer became a visit): the load still shows it waiting, so the line stays
+      reply.complete(json(400, {'error': {'et': 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.'}}));
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsOneWidget, reason: 'the wish still waits in this load');
+      expect(find.text('See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.'), findsOneWidget);
+    });
+
+    testWidgets('a wish whose offer was taken meanwhile: the open\'s load leaves an ordinary message, not a refusal', (tester) async {
+      final taken = {..._offer, 'status': 'confirmed', 'bookingId': 'b9', 'proposal': null};
+      final rig = await open(tester, screens['kodu, an offer']!, answer: (req) async => req.url.path == '/api/me/requests/message'
+          ? json(200, {'success': true})
+          : json(200, _homeExtras(requests: [taken])));
+      await press(tester, find.widgetWithText(PGo2, 'Paku teist aega'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kirjuta siia, kui tahad midagi lisada'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Aitäh');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(rig.calls.firstWhere((c) => c.url.path == '/api/me/requests/message').body), {'requestId': 'r2', 'text': 'Aitäh'});
+    });
+
+    testWidgets('a session ended while sending: the thread closes to the sign-in screen without a line', (tester) async {
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) async => req.url.path == '/api/me/requests/message'
+          ? json(401, {'error': 'Unauthorized'})
+          : json(200, _homeExtras(requests: [_offer])));
+      rig.state.api.token = 'h' * 40;
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await tester.enterText(find.byType(TextField), 'Võti on postkastis');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsNothing);
+      expect(find.byType(ErrLine), findsNothing);
+      expect(rig.state.phase, Phase.signedOut);
+    });
+
+    testWidgets('a 200 withdrawal closes the thread at once, also while the load after it is slow', (tester) async {
+      final extras = Completer<http.Response>();
+      var withdrawn = false;
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) {
+        if (req.url.path == '/api/me/requests/cancel') {
+          withdrawn = true;
+          return Future.value(json(200, {'success': true}));
+        }
+        return withdrawn ? extras.future : Future.value(json(200, _homeExtras(requests: [_offer])));
+      });
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await press(tester, find.widgetWithText(PGo2, 'Võta tagasi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Võta tagasi').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsNothing);
+      extras.complete(json(200, _homeExtras()));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('with the keyboard open on a tall phone in Russian, the stacked „Отозвать“ stays above it too', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'ru'}, answer: (_) async => json(200, _homeExtras(requests: [_offer])));
+      await show(tester, screens['vestlus, waiting with the form']!(rig.state), 390, height: 844);
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Ключ в почтовом ящике');
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byType(PGo2)).dy, greaterThan(tester.getBottomLeft(find.byType(PGo)).dy), reason: 'they stand one under the other');
+      expect(tester.getBottomLeft(find.byType(PGo2)).dy, lessThanOrEqualTo(844 - 336));
+      tester.view.resetViewInsets();
+    });
+
+    testWidgets('a failed „Saada“ with the keyboard open: the line appears and the buttons stay above the keyboard', (tester) async {
+      for (final lang in ['et', 'ru']) {
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => req.url.path == '/api/me/requests/message'
+            ? throw http.ClientException('down')
+            : throw http.ClientException('down'));
+        await show(tester, screens['vestlus, waiting with the form']!(rig.state), 320, height: 568);
+        await actions['vestlus, waiting with the form']!(tester, rig.state);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 260 * 3);
+        await tester.showKeyboard(find.byType(TextField));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Ключ в почтовом ящике');
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(PGo));
+        await tester.pumpAndSettle();
+        expect(find.byType(ErrLine), findsOneWidget);
+        expect(tester.getBottomLeft(find.byType(PGo)).dy, lessThanOrEqualTo(568 - 260), reason: lang);
+        expect(tester.getBottomLeft(find.byType(PGo2)).dy, lessThanOrEqualTo(568 - 260), reason: lang);
+        tester.view.resetViewInsets();
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('what is typed while a message goes stays in the field; the field is named once to a screen reader', (tester) async {
+      final handle = tester.ensureSemantics();
+      final reply = Completer<http.Response>();
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) => req.url.path == '/api/me/requests/message'
+          ? reply.future
+          : Future.value(json(200, _homeExtras(requests: [_offer]))));
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      expect(find.bySemanticsLabel(RegExp('Lisa sõnum')), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Võti on postkastis');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'Võti on postkastis. Ja kass on toas.');
+      reply.complete(json(200, {'success': true}));
+      await tester.pumpAndSettle();
+      expect(find.text('Võti on postkastis. Ja kass on toas.'), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('a wish no longer among the extras shows the message the server took', (tester) async {
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) async => req.url.path == '/api/me/requests/message'
+          ? json(200, {'success': true, 'request': {..._offer, 'proposal': null, 'messages': [..._offer['messages']! as List, {'id': 'm9', 'by': 'client', 'name': '', 'text': 'Tere jälle', 'at': '2026-12-11T08:00:00.000Z'}]}})
+          : json(200, _homeExtras()));
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await tester.enterText(find.byType(TextField), 'Tere jälle');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tere jälle'), findsOneWidget);
+    });
+
+    testWidgets('with the keyboard open on a small phone, „Saada“ and „Võta tagasi“ stay above it', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'ru'}, answer: (_) async => json(200, _homeExtras(requests: [_offer])));
+      await show(tester, screens['vestlus, waiting with the form']!(rig.state), 320, height: 568);
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260 * 3);
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Ключ в почтовом ящике');
+      await tester.pumpAndSettle();
+      expect(tester.getBottomLeft(find.byType(PGo)).dy, lessThanOrEqualTo(568 - 260));
+      expect(tester.getBottomLeft(find.byType(PGo2)).dy, lessThanOrEqualTo(568 - 260));
+      tester.view.resetViewInsets();
+    });
+
 
     testWidgets('a new time waiting opens Ajad from its button, and „Ava kalender“ is not under it', (tester) async {
       await open(tester, screens['kodu, a new time waiting']!);
@@ -3397,6 +3718,9 @@ void main() {
       expect(find.text('Järgmist visiiti ei ole plaanis'), findsOneWidget);
       expect(find.text('Telli teenus'), findsNothing, reason: 'Telli comes in slice 7');
       expect(find.text('Avarii 24h: +372 5555 0101'), findsOneWidget);
+      // A card without a button ends at its padding and border, with no empty row
+      final body = tester.getBottomLeft(find.text(_calmBody)).dy;
+      expect(tester.getBottomLeft(find.byType(PSheet)).dy - body, 25);
       await press(tester, find.text('Ava kalender'));
       await tester.pumpAndSettle();
       expect(find.text('Tehtud visiidid'.toUpperCase()), findsOneWidget);
@@ -3439,6 +3763,192 @@ void main() {
       expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsOneWidget);
       expect(find.byType(PGo), findsNothing);
       expect(find.text('TEHTUD VISIIDID'), findsNothing);
+    });
+
+    const declined = {'id': 'r7', 'type': 'visit', 'kind': 'visit', 'status': 'declined', 'outcome': 'new_time', 'category': 'cleaning', 'serviceName': 'Akende pesu',
+      'providerName': 'Kristiina Tammekivi-Lepasaar', 'createdAt': '2026-12-08T09:00:00.000Z', 'messages': <Object>[]};
+
+    testWidgets('a declined wish\'s card opens its thread, whose message is an ordinary one', (tester) async {
+      final rig = await open(tester, (s) => _home(s, bookings: const [], extras: _homeExtras(requests: [declined])), answer: (req) async => req.url.path == '/api/me/requests/message'
+          ? json(200, {'success': true, 'request': {...declined, 'status': 'requested'}})
+          : json(200, _homeExtras(requests: [declined])));
+      await press(tester, find.widgetWithText(PGo, 'Paku teist aega'));
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsOneWidget);
+      expect(find.text('Kirjuta siia, kui tahad midagi lisada'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Reede sobib');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(rig.calls.firstWhere((c) => c.url.path == '/api/me/requests/message').body), {'requestId': 'r7', 'text': 'Reede sobib'});
+    });
+
+    testWidgets('opening the thread clears the line of a failed „Sobib“', (tester) async {
+      await open(tester, screens['kodu, an offer']!, answer: (req) async => switch (req.url.path) {
+        '/api/me/requests/accept-proposal' => json(409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}}),
+        '/api/me' => json(200, {'order': {'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': const <Object>[]}),
+        _ => json(200, _homeExtras(requests: [_offer])),
+      });
+      await press(tester, find.widgetWithText(PGo, 'Sobib'));
+      await tester.pumpAndSettle();
+      final line = find.text('Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.');
+      expect(line, findsOneWidget);
+      await press(tester, find.widgetWithText(PGo2, 'Paku teist aega'));
+      await tester.pumpAndSettle();
+      await press(tester, find.text('Kodu').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsNothing);
+      expect(line, findsNothing);
+    });
+
+    testWidgets('a message to a wish cancelled meanwhile: the form goes and the line stays', (tester) async {
+      var cancelled = false;
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) async {
+        if (req.url.path == '/api/me/requests/message') {
+          cancelled = true;
+          return json(400, {'error': {'et': 'See soov on tühistatud. Sõnumit ei saa enam saata.'}});
+        }
+        return json(200, _homeExtras(requests: [cancelled ? {..._offer, 'status': 'cancelled'} : _offer]));
+      });
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await tester.enterText(find.byType(TextField), 'Võti on postkastis');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('See soov on tühistatud. Sõnumit ei saa enam saata.'), findsOneWidget);
+    });
+
+    testWidgets('a long eyebrow stays one line', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'ru'}, answer: (_) async => json(200, _homeExtras(requests: [_confirmedWish])));
+      await show(tester, screens['vestlus, confirmed with every fact']!(rig.state), 320);
+      await actions['vestlus, confirmed with every fact']!(tester, rig.state);
+      final eyebrow = find.textContaining('KRISTIINA');
+      expect(tester.getSize(eyebrow.first).height, lessThan(24), reason: 'one line');
+    });
+
+    testWidgets('the dot of a wish of another category is muted-light', (tester) async {
+      final rig = await open(tester, (s) => _home(s, extras: _homeExtras(requests: [{..._confirmedWish, 'category': 'pets'}])));
+      await _push(tester, ThreadScreen(state: rig.state, home: rig.state.home!, request: {..._confirmedWish, 'category': 'pets'}));
+      final dots = find.descendant(of: find.byType(ThreadScreen), matching: find.byWidgetPredicate((w) => w is Container && w.decoration is BoxDecoration && (w.decoration! as BoxDecoration).shape == BoxShape.circle));
+      expect((tester.widget<Container>(dots.first).decoration! as BoxDecoration).color, C.mutedLight);
+    });
+
+    testWidgets('the field takes 1500 characters', (tester) async {
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (_) async => json(200, _homeExtras(requests: [_offer])));
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await tester.enterText(find.byType(TextField), 'a' * 1600);
+      await tester.pump();
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text.length, 1500);
+    });
+
+    testWidgets('a wish that leaves the extras stays on the screen as last seen, the sent message too', (tester) async {
+      var gone = false;
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) async {
+        if (req.url.path == '/api/me/requests/message') {
+          gone = true;
+          return json(200, {'success': true, 'request': {..._offer, 'proposal': null, 'messages': [..._offer['messages']! as List, {'id': 'm9', 'by': 'client', 'name': '', 'text': 'Neljapäev sobib', 'at': '2026-12-11T08:00:00.000Z'}]}});
+        }
+        return json(200, _homeExtras(requests: gone ? const [] : [_offer]));
+      });
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await tester.enterText(find.byType(TextField), 'Neljapäev sobib');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      await rig.state.home!.loadExtras();
+      await tester.pumpAndSettle();
+      expect(rig.state.home!.request('r2'), isNull);
+      expect(find.text('Neljapäev sobib'), findsOneWidget);
+    });
+
+    testWidgets('a decline whose answer has no wish and whose load fails: the next message is an ordinary one', (tester) async {
+      var sent = 0;
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) async {
+        if (req.url.path == '/api/me/requests/message') {
+          sent++;
+          return json(200, {'success': true});
+        }
+        if (sent > 0) throw http.ClientException('down');
+        return json(200, _homeExtras(requests: [_offer]));
+      });
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await tester.enterText(find.byType(TextField), 'Neljapäev sobib');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      expect(find.text('Kirjuta siia, kui tahad midagi lisada'), findsOneWidget);
+    });
+
+    testWidgets('a send error goes when „Saada“ is pressed again', (tester) async {
+      final reply = <Completer<http.Response>>[];
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) {
+        if (req.url.path == '/api/me/requests/message') {
+          final c = Completer<http.Response>();
+          reply.add(c);
+          return c.future;
+        }
+        return Future.value(json(200, _homeExtras(requests: [_offer])));
+      });
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await tester.enterText(find.byType(TextField), 'Võti');
+      await tester.pump();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pump();
+      reply.last.complete(json(429, {'error': 'Too many requests'}));
+      await tester.pumpAndSettle();
+      expect(find.byType(ErrLine), findsOneWidget);
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pump();
+      expect(find.byType(ErrLine), findsNothing, reason: 'the press clears it while it sends');
+      reply.last.complete(json(200, {'success': true}));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('the line of a failed „Sobib“ is read out at once', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, screens['kodu, an offer']!, answer: (req) async => switch (req.url.path) {
+        '/api/me/requests/accept-proposal' => json(409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}}),
+        '/api/me' => json(200, {'order': {'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': const <Object>[]}),
+        _ => json(200, _homeExtras(requests: [_offer])),
+      });
+      await press(tester, find.widgetWithText(PGo, 'Sobib'));
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(find.text('Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.')), matchesSemantics(isLiveRegion: true, label: 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'));
+      handle.dispose();
+    });
+
+    testWidgets('the unpaid card\'s button clears the line of a failed „Sobib“', (tester) async {
+      final rig = await open(tester, (s) => _home(s, order: {'status': 'pending'}, extras: _homeExtras()), answer: (req) async => switch (req.url.path) {
+        '/api/me/requests/accept-proposal' => json(409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}}),
+        '/api/me' => json(200, {'order': {'status': 'pending', 'timeZone': 'Europe/Tallinn'}, 'bookings': const <Object>[]}),
+        _ => json(200, _homeExtras()),
+      });
+      await rig.state.home!.acceptProposal(_offer);
+      await tester.pumpAndSettle();
+      final line = find.text('Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.');
+      expect(line, findsOneWidget);
+      await press(tester, find.byType(PGo));
+      await tester.pump();
+      expect(line, findsNothing);
+    });
+
+    testWidgets('a withdrawal refused because another member withdrew it first: the load shows it, the thread closes without a line', (tester) async {
+      var gone = false;
+      final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) async {
+        if (req.url.path == '/api/me/requests/cancel') {
+          gone = true;
+          return json(400, {'error': {'et': 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.'}});
+        }
+        return json(200, _homeExtras(requests: [gone ? {..._offer, 'status': 'cancelled'} : _offer]));
+      });
+      await actions['vestlus, waiting with the form']!(tester, rig.state);
+      await press(tester, find.widgetWithText(PGo2, 'Võta tagasi'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Võta tagasi').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsNothing);
+      expect(find.byType(ErrLine), findsNothing);
     });
   });
 }

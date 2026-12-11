@@ -35,7 +35,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel. 5d ✅ 11.12.2026: konto kustutamine koodiga; kuues number ei saada midagi, pärast kustutamist on kohe sisenemise ekraan tühja e-posti ja reaga „Konto on kustutatud.“ ning kadunud vastuse järel kontrollib rakendus enne tagasi lubamist, kas konto on alles. 5e ✅ 11.12.2026: uus koduhoidja liitub sisenemise ekraanilt („Uus spetsialist? Ava tasuta töölaud“) ilma hinna ja paketita, koristaja jõuab pärast koodi hinnasammule „Pane hinnad paika“; „Saada uus kood“ toob vormi väärtustega tagasi ja e-posti klaviatuuri „Edasi“ viib piirkonda |
-| 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella |
+| 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella. 6b ✅ 11.12.2026: pakkumisele „Sobib“ ja „Paku teist aega“, soovi vestlus kirjutamise ja tagasivõtmisega, kadunud vastus ei tee teist sõnumit ega visiiti |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
 | 9 | **Poodi** | 8, Team ID, SHA-256 | Ülevaatuskonto andmed (`scripts/seed-review.js`), poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
@@ -1753,6 +1753,127 @@ Kahe nupu paigutus tuleb 6b-s.
 3. Kas lisaandmete vea korral on rida ja „Proovi uuesti“? Veebis jääb ekraan alatiseks tühjaks. Soovitus: jah.
 4. Kas otsus 10 (kirjasuurused nagu veebis) kehtib ka pere Kodule, koos 92 px kellaga? Soovitus: jah, disainiülevaatus ühtlustab mõlemad korraga.
 5. Kas väikese algustähe ja vene topeltpunkti parandame hiljem veebis ja rakenduses korraga? Soovitus: jah, disainiülevaatusega.
+
+### Osa 6b: vestlus ja pakkumine
+
+**Standard (6b).** Tänu sellele ei pea pere enam brauserit avama, et võtta vastu koduhoidja pakutud aeg, küsida teist aega või vastata soovile, mille Kodu kaart ette toob. Kodu kaart toob ette pakkumise ja tagasi lükatud soovi. Kui tulevat visiiti ei ole, toob ta ette ka vastuse ja ootel küsimuse või probleemi (`kodu.js:181–275`). Teised soovid avanevad rakenduses lõigus 7 (Telli nimekiri) ja lõigus 8 (teate link), seni veebis.
+
+**Kust avaneb.** 6b-s avaneb vestlus ainult Kodu kaardilt. Kaardi nupud kopeerivad `minu.html runNext`-i (`minu.html:76–104`):
+- pakkumine (`proposal`): vasakul `PGo` „Sobib“ (`proposalFits`), paremal `PGo2` „Paku teist aega“ (`proposalOther`), kõrvuti pool rea laiusest nagu veebi `flex gap-3`. See kehtib, kui kõik kolm silti, ka saatmise silt „Kinnitan…“ (`home.confirming`), mahuvad oma poolele tervete sõnadena (`drawnWord`, telefoni kirjasuurusega). Muidu on „Paku teist aega“ „Sobib“-i all täies laiuses. Saatmise silt on mõõdus, sest vajutatud nupp hoiab oma laiust (sõnade reegel 3). 320 px juures on nupud üksteise all igas keeles, 390 px juures vene ja hispaania keeles;
+- „Sobib“ teeb `acceptProposal`-i. Kuni kaardil on uued andmed, on mõlemad nupud lukus ja „Sobib“ ütleb „Kinnitan…“ (veebis nupp ainult lukustub);
+- „Paku teist aega“ avab vestluse loobumise režiimis (vt „Värske vestlus“);
+- soovi kaart (`request`: tagasi lükatud, vastatud, ootel küsimus või probleem) avab vestluse oma nupuga: „Paku teist aega“ (`suggestDay`), „Ava vastus“ (`openReply`) või „Ava“ (`openIt`), alati ilma loobumise režiimita (`minu.html:89–92`).
+
+**„Sobib“** (`HomeState.acceptProposal(r)`, koopia `minu.html:1186–1207`):
+- `POST /api/me/requests/accept-proposal {requestId}`. Vastused:
+  - 200, ka kordusel ja teise pereliikme järel, kui visiit on olemas (`haldus.js:6792`);
+  - 409 „Aega kinnitatakse just praegu…“ ilma koodita, kui teine kinnitamine käib (2640, 6790);
+  - 409 `PROPOSAL_GONE`: „See pakkumine ei kehti enam…“ (6785, 6795) või „See aeg läks vahepeal täis. Kirjuta soovi juurde…“ (6820). Viimase kirjutab server ka vestlusesse pere nimel;
+  - 404, 429 (20 minutis), 5xx. 5xx võib tulla pärast visiiti, sest `placeRequest` saadab perele kinnituskirja püüdmata (2730, 6808–6811).
+- Iga vastuse järel peale 401 laetakse `/api/me` ja lisaandmed (`reload()`), ka võrguta. Veeb võrguta ei lae (`minu.html:1202–1203`). Rakendus laeb, sest kadunud vastusega võis visiit tulla ja kaart peab seda näitama. Kui laadimine ei õnnestu, jäävad kaart ja rida. Kui taustalt naasmise laadimine võtab „Sobib“-i laadimise üle enne lisaandmeid, laeb „Sobib“ lisaandmed ise: rida otsustatakse alati lisaandmetel, mis küsiti pärast vastust.
+- Rida otsustatakse laaditud andmetel. Kui soov on nüüd `confirmed` või `completed` ja sel on `bookingId`, rida ei tule. Muidu on rida serveri lause (`homeErrText`), `proposalFailed`, 429 korral `errMany` või `netFail`. Rida on visiidikaardi all ja muu kaardi kohal (`minu.html:2214`), ekraanilugeja loeb selle kohe (`ErrLine`). Rakendus hoiab vastust, mitte valmis lauset, nii et keele vahetuse järel on rida uues keeles nagu 6a kontrolli rida.
+- 401: rida ei tule ja edasi ei laeta.
+- Rida kaob järgmise kaardinupu vajutusel ja vestluse avamisel (`runNext`, `openThread`).
+
+**Vestlus** on lükatud ekraan „‹ Kodu“ (`ThreadScreen`). Veebis on see dialoog, mis vahetab taustal vahekaardi Tellile (`openThread`: `activeTab = 'extras'`), nii et pärast sulgemist on pere Tellis. Rakendus jääb Kodule. Ekraan kopeerib `minu.html:2516–2570`:
+- päis: „‹ Kodu“, siis rida täpi ja eyebrow'ga. Täpp on soovi kategooria värvi (`partnerDot`: koristus must, garantii `accent`, meister `muted`, muu `muted-light` ehk uus `C.mutedLight #AEAAA3` failist `main.css`). Eyebrow on `requestStatusLabel` + `· shortName(providerName)`, kui `showProvider`; see on üks rida ja pikk nimi lõigatakse nagu veebi `truncate`. Siis tuleb `serviceName` alamekraani pealkirjana (`Txt.subTitle`), nagu Ajad. Ekraanilugejale on pealkiri päis;
+- andmed: „Saadetud“ `formatMsgTime(createdAt)`, „Kinnitatud aeg“ (kui on), „Hind“ (kui on) ja „Sissepääs sel korral“ täies laiuses (kui on, `leading-relaxed`). Kinnitatud aja „Muuda aega“ tuleb 6c-s. Andmed on kahes veerus nagu veebi `dl grid-cols-2 gap-x-6`, kui iga sildi ja väärtuse pikim sõna mahub oma veergu (`drawnWord`). Muidu on iga rida täies laiuses: 320 px juures murduks vene „ПОДТВЕРЖДЁННОЕ“ keset sõna;
+- sõnumid (`threadMessages`): eyebrow nimi ja ` · aeg`, siis tekst. Koduhoidja sõnum on kastis (`bg-cream/50 border border-line p-3`). Pere sõnumi nimi on `m.name || youShort`. Koduhoidja oma on `showProvider` korral `m.name || providerName`, muidu „SUKODA“. Kui `messages` on tühi, on sõnumiteks `note` ja `providerMessage`;
+- vorm, kui soov ei ole tühistatud (`canReplyTo`): silt „Lisa sõnum“, väli kuni 1500 märki, vihje `threadPh` või loobumise režiimis `proposalOtherPh`, vea rida, `PGo` „Saada“ (puhkab tühja tekstiga) ja ootel soovil `PGo2` „Võta tagasi“;
+- väli saab `scrollPadding`-u nagu `PField` 5d-s. Väli kerib nähtavale oma kursori, nii et ruum kursori all mahutab välja kaks järgmist rida, vahe ja nupu. Nii jäävad „Saada“ ja „Võta tagasi“ avatud klaviatuuri kohale.
+
+**Värske vestlus.** Avamisel laetakse lisaandmed `HomeState.loadExtras`-iga (üks korraga, osa 6a), sest koduhoidja võis vahepeal kirjutada. Ekraan loeb soovi `home.extras.requests`-ist id järgi. Kui seda seal enam ei ole, jääb viimane teadaolev koopia. Ekraan otsustab alati viimase koopia järgi:
+- loobumise režiim (vihje `proposalOtherPh` ja `declineProposal: true`) kehtib ainult seni, kuni koopias on pakkumine (`proposal`, mis on `null`, kui see aegus, `haldus.js:2764`). Kui avamise laadimine näitab, et pakkumine võeti vahepeal vastu (ka kadunud „Sobib“-i vastusega) või aegus, on vihje `threadPh` ja sõnum ei ütle millestki ära;
+- „Võta tagasi“ ja vorm järgivad koopia olekut (`canWithdraw`, `canReplyTo`);
+- laadimise vastus, mille päring läks teele enne saatmise vastuse liitmist, ei kirjuta liidetud soovi üle: see laadimine algab uuesti. Muidu kaoks aeglasel võrgul äsja saadetud sõnum ja ära öeldud pakkumine tuleks Kodu kaardile tagasi.
+
+**Saatmine** (`HomeState.sendMessage(r, text, declines)`, koopia `sendThread`, `minu.html:1288–1316`):
+- `POST /api/me/requests/message {requestId, text, declineProposal?}`. Tekst läheb serveri kujul (`serverText`: trim, esimesed 1500 UTF-16 ühikut, trim). `declineProposal` läheb ainult loobumise režiimis;
+- 200: vastuse `request` läheb lisaandmetesse (`mergeRequest`), väli tühjeneb ja režiim lõpeb. Kodu kaart muutub kohe. Kui soov ei ole enam lisaandmete 30 uusima seas, näitab vestlus vastuse soovi ikkagi (`lastMerged`), nagu veebi `{...r, ...data.request}`. Mis saatmise ajal väljale juurde kirjutati, jääb väljale;
+- server lõikab 1500 UTF-16 ühiku juurest ja see võib langeda keset emojit. Pool emojit läheb ära enne saatmist, nii et server hoiab teksti täpselt sellisena, nagu see saadeti;
+- 400 (alla kahe märgi „Kirjuta sõnum“ `haldus.js:6736`, tühistatud soov 6738), 404 või 429 (30 minutis, 6728): server ei kirjutanud midagi. Rida on serveri lause `homeErrText`-iga, muidu `telliFailed`, 429 korral `errMany`, ja tekst jääb väljale. Pärast 400 ja 404 laetakse lisaandmed, et ekraan näitaks soovi nii, nagu see on: tühistatud soovil kaob vorm;
+- 401: rida ei tule. Rakendus logib välja ja `main.dart` sulgeb vestluse ka luku ajal (`popUntil`). Ekraan kontrollib pärast iga ootamist, kas ta on veel ees.
+
+**Kadunud vastus (saatmine).** Server ei ole korduskindel: kordus lisab vestlusse teise sõnumi ja saadab koduhoidjale teise kirja. Server kirjutab sõnumi enne kirja (`haldus.js:6740–6752`), nii et ka 5xx võib tulla pärast kirjutamist. Rakendus teeb nagu töölaua soovid (`desk_state.dart:405–482`):
+- kadunud vastus on võrguta päring (ka 45 s piir) või 5xx;
+- enne saatmist loeb rakendus kokku, mitu sama tekstiga (`serverText`) pere sõnumit (`by: 'client'`) soovis juba on. Soovi, teksti ja arvu jätab ta meelde;
+- kadunud vastuse järel laetakse lisaandmed kohe. Kui selliseid sõnumeid on nüüd rohkem, on sõnum kohal: väli tühjeneb, režiim lõpeb ja rida ei tule. Muidu on rida `netFail` (5xx korral `telliFailed`) ja tekst jääb väljale;
+- meelde jäetu kustub alles siis, kui laadimine sõnumit näitab: päring võib serverisse jõuda ka pärast laadimist, mis teda veel ei näinud. Järgmine „Saada“ sama soovi ja sama tekstiga laeb kõigepealt lisaandmed:
+  - kui laadimine ei õnnestu, ei saadeta midagi ja rida on `netFail`;
+  - kui sõnum on kohal, teist korda ei saadeta;
+  - kui soovi lisaandmetes pole (30 uusimat, `haldus.js:6028`), ei saadeta midagi ja rida on `telliFailed`;
+  - muudetud tekst on uus sõnum ja läheb kohe. Teise teksti õnnestunud saatmine ei kustuta esimese meelde jäetud teksti;
+- selleks loeb `HomeState`, mitu korda server lisaandmetele vastas: hilisem viga jätab vanad andmed vaikselt alles (`home_state.dart`, osa 6a) ja kontroll võrdleks muidu vana koopiaga;
+- jääk: kui teine pereliige kirjutas samal ajal täpselt sama teksti, loeb rakendus sõnumi kohal olevaks.
+
+**Võta tagasi** (`HomeState.cancelRequest(r)`, koopia `minu.html:1490–1506`):
+- küsimus nagu veebi `confirm`: `withdrawAsk`, nupud „Loobu“ (`docCancel`) ja „Võta tagasi“ (`withdraw`, punane);
+- `POST /api/me/requests/cancel {requestId}`. Kordus ei muuda midagi ega saada kirja: igale soovile, mis ei oota, vastab server 400 lausega „See aeg on juba kinnitatud…“ (`haldus.js:6765`). Server kirjutab tühistuse enne kirja (6766–6769), nii et 5xx võib tulla pärast tühistamist;
+- seepärast laetakse iga vastuse järel peale 401 lisaandmed, ka võrguta ja 5xx korral. Kui soov on siis tühistatud, sulgub vestlus nagu pärast õnnestumist. See katab kadunud vastuse, 5xx-i ja teise pereliikme tagasivõtmise. Meelde ei jäeta midagi. 200 korral on soov lisaandmetes kohe tühistatud, ka siis, kui laadimine ebaõnnestub, ja vestlus sulgub laadimist ootamata;
+- muidu on vea real serveri lause (400), `withdrawFail` (404, 5xx) või `netFail`. Kui ükski pärast vastust küsitud laadimine serverit ei lugenud, on rida `netFail`, sest soov võib olla juba tagasi võetud ja serveri lause oleks vale. Laadimine, mis küsiti enne vajutust, ei loe. Kui soov ei oota enam (koduhoidja kinnitas, vastas või ütles ära), kaob „Võta tagasi“ ja ekraan näitab uut olekut;
+- 401: rida ei tule, rakendus logib välja;
+- saatmise ja tagasivõtmise ajal on mõlemad nupud lukus ja vestlusest ei saa lahkuda (tagasi, Androidi tagasinupp, iOS-i libistus). Vajutatud nupp ütleb oma tegusõna: „Saadan…“ (`telliSending`) või „Võtan tagasi…“ (uus `app.withdrawing`, sõnade reegel 3; veebis nupp ei lukustu);
+- „Saada“ on vasakul ja „Võta tagasi“ paremal nagu veebi `flex justify-between`. Kumbki on oma kahest sildist laiema laiune, nii et tegusõna ei muuda nupu laiust ega ridu. Kui kaks ühte ritta ei mahu (suur kiri), on nad üksteise all täies laiuses. Välja ruum klaviatuuri kohal arvestab mõlema nupu ja telefoni kirjasuurusega; nuppude mõõt võetakse samas kirjas, millega need joonistatakse. 320×568 ekraanil suurima kirjaga (1,65 ja üle selle) väli ja kaks nuppu klaviatuuri kohale ei mahu. Vea rea järel keritakse nupud klaviatuuri kohale tagasi.
+
+**Puhas loogika** läheb `HomeView`-sse (`kodu.dart`): `threadMessages(r)`, `requestStatusLabel(r)`, `shortName`, `formatMsgTime`, `canReplyTo`, `canWithdraw` ja `partnerDot(category)`. `homeErrText(data, status, lang, t, fallback)` on `kodu.dart`-is `minu.html errText`-i ja `failText`-i koopia.
+
+**Ühised juhtumid.** `kodu-next.json` saab iga vaate kohta `threads`: iga lisaandmete soovi vestlus, nagu veebi mall selle näitab (eyebrow, pealkiri, andmeread, sõnumid nime, aja ja kastiga, vorm, „Võta tagasi“, vihje). Veebi poolt kirjutab need `kodu-kopia.test.js` malli avaldistest `viewRequest`-iga. Uued kodud:
+- igas olekus soovid (`requested`, `confirmed`, `completed`, `answered`, `declined` koos `not_covered`-iga ja ilma, `cancelled`);
+- sõnumitega ja ilma (`note` ning `providerMessage` iga nelja ajaväljaga), peidetud koduhoidjaga („SUKODA“), pika ettevõtte nimega („Arco Vara järelteenindus · tehnik“);
+- kategooriad koristus, garantii, meister ja kaks väljaspool neid;
+- sõnum möödunud aastast ja täna (aasta `auto`), sõnum ilma ajata ja tühja tekstiga sõnum, sõnum kesköö lähedal Tallinna ja New Yorgi kodus, soov ilma teenuse nimeta.
+Põrandad (assert testis nagu 6a): vestlus igas olekus ja `statusReviewed`; koduhoidja kastiga sõnum; „SUKODA“; vähemalt neli `note`-i ja `providerMessage`-i paari ajaga; `muted-light`; sõnum ilma ajata; kellad, mis erinevad tsooniti. `errors` saab 6b vastused: 409 busy, mõlemad `PROPOSAL_GONE` laused, 400 „Kirjuta sõnum“, tühistatud soov, tagasivõtmise 400, 404 `Not found`, 500 `Server error`, 429, igaüks oma tagavaraga (`proposalFailed`, `telliFailed`, `withdrawFail`), kokku vähemalt 28.
+
+**Tekstid (6b).** Uued `home.*` võtmed, sõna-sõnalt veebist (`keeled.test.js`): `proposalFailed`, `proposalOtherPh`, `confirming`, `sentLabel`, `confirmedTime`, `priceLabel`, `accessThisTime`, `youShort`, `addMessage`, `threadPh`, `sendWord`, `telliSending`, `telliFailed`, `withdraw`, `withdrawAsk`, `withdrawFail`, `docCancel`, `errMany`, `netFail` ja kuus `status*` pluss `statusReviewed`. Üks uus `app.*` tekst: `app.withdrawing` („Võtan tagasi…“), läbi `/kirjuta` ja `/keelekontroll`.
+
+**Veebist erineb (6b):**
+- vestlus on alamekraan alamekraani pealkirjaga, mitte dialoog, ja pärast sulgemist on pere Kodul, mitte Tellis;
+- „Sobib“ ütleb saatmise ajal „Kinnitan…“, laeb ka võrguta, ja rida ei tule, kui laadimine näitab visiiti;
+- 5xx on kadunud vastus: kadunud vastuse järel ei saada „Saada“ sama sõnumit teist korda;
+- loobumise režiim otsustatakse pärast avamise laadimist;
+- keeldumise (400, 404) järel laetakse andmed;
+- vana laadimine ei kirjuta saatmist üle;
+- „Võta tagasi“ laeb iga vastuse järel, lukustub ja ütleb oma sõna;
+- kaks kaardinuppu lähevad kitsal telefonil üksteise alla ja andmed ühte veergu, kui sõna muidu murduks.
+
+**Veebi vead, mis koopiasse jäävad:**
+- „Paku teist aega“ jätab pakkumise alles, kui pere vestluse sulgeb ja midagi ei kirjuta;
+- soovi pealkiri on pärast saatmist tellimuse keeles (`langOf(order)`), mitte lehe keeles, kuni lisaandmed uuesti laetakse. Ka serveri laused tulevad tellimuse keeles, mis on tavaliselt viimati valitud keel (6150–6156);
+- tagasivõtmise 400 ütleb „See aeg on juba kinnitatud…“ ka vastatud ja tagasi lükatud soovile (`haldus.js:6765`);
+- „Saada“ on lubatud ühe märgiga, server tahab kahte (6736).
+
+**Testid (6b):**
+- `kodu-kopia.test.js` ja `kodu_test.dart`: vestlused ja vastused samadel juhtumitel.
+- `home_state_test.dart`:
+  - „Sobib“: iga vastus laeb (200, 409 busy, `PROPOSAL_GONE`, 429, 500, võrguta), 401 ei lae. Kui 500 või võrguta järel laadimine näitab visiiti, rida ei tule. Kui ka laadimine kukub, jääb `netFail`. Lukk kestab lisaandmete vastuseni, üks POST vajutuse kohta;
+  - saatmine:
+    - 200 liitub ja kaart muutub; `declineProposal` ainult režiimis;
+    - 400 tühistatud → laadimine ja vorm kaob; 429 → `errMany`;
+    - kadunud vastus võrguta ja 500 juures: kohene laadimine leiab sõnumi → teist POST-i ei ole; laadimine ei leia → rida, järgmine vajutus laeb enne ja saadab; laadimine kukub → järgmine vajutus laadimiseta ei saada;
+    - muudetud tekst saadetakse;
+    - tühikud ja üle 1500 UTF-16 ühiku (emoji) võrreldakse `serverText`-iga;
+    - liitmine käiva laadimise ajal → vana vastus ei kirjuta üle ja laadimine kordub;
+  - tagasivõtmine: 200, 500 või võrguta ja tühistatud → sulgub ilma reata; 400 teise pereliikme järel → sulgub; 400 kinnitatud → rida; 500, 404 ootel → `withdrawFail`; võrguta ootel → `netFail`; 401 → mitte midagi.
+- `screens_test.dart`, grupp Kodu: pakkumise kaks nuppu ja „Kinnitan…“, vea rida kaardi kohal ja selle kadumine, võrguta „Sobib“, „Paku teist aega“ loobumisega, vahepeal võetud pakkumine tavalise sõnumina, vestlus igas olekus, sõnumite kast, vorm puhkab tühjana, „Saadan…“ ja lukk lahkumisel, „Võta tagasi“ küsimusega ja „Võtan tagasi…“, 401 saatmise ajal sulgeb vestluse ilma reata, „Saada“ klaviatuuri kohal (320×568, vene keel).
+- `row_words_test.dart` telefoni fontidega (nagu 5a ja 5c): kaardi nupud koos „Kinnitan…“-ga ja vestluse nupud 320 ja 390 px juures et, en, ru ja es keeles, ükski sõna ei murdu; nupud kõrvuti või üksteise all ja andmed ühes või kahes veerus nagu ülal öeldud. Testifondi ruudud on Interist laiemad, nii et `screens_test` seda ei ütle.
+- Ülevoolu maatriks: pakkumise kaart ja vestlus 320 ja 390 px juures nelja keelega.
+
+**Kontroll (6b)** emulaatoris. Emulaatori koopias salvestab kiri end `mail` kogusse, nii et kirjade arvu saab lugeda. 5xx pärast kirjutamist on kontrollitud testides. Iga sammu eel ja järel vaadatakse soovi `status`, `proposal`, `messages` arvu, `bookingId`, `cancelledAt`, kodu broneeringuid ja `mail` kogu:
+- kodu pakkumise ja koduhoidja sõnumiga: „Sobib“ → üks uus visiit, soov `confirmed`, üks kiri koduhoidjale, rida ei tule, kaardil on visiit; teine POST `curl`-iga annab 200 ja teist visiiti ei tee;
+- teine pakkumine: „Paku teist aega“ ja sõnum → üks sõnum juures, pakkumine kadunud, staatus `requested`, üks kiri, väli tühi;
+- vastatud küsimus: „Ava vastus“ ja vastus → staatus `requested`;
+- ootel soov: puhverserveri lõige sõnumil (vastus kaob) → kohene laadimine leiab sõnumi, väli tühjeneb, üks sõnum ja üks kiri; lõige tagasivõtmisel → vestlus sulgub ilma reata, `cancelled`, üks kiri;
+- 320 px, et, en, ru ja es: pakkumise kaart, vestlus, andmed ja klaviatuur.
+Päris kirjad ja teated on Marko käik demokontoga.
+
+**Failid (6b):** `mobile/lib/home/{kodu,home_state,kodu_screen}.dart`, uus `mobile/lib/home/thread_screen.dart`, `mobile/lib/theme.dart` (`mutedLight`), `mobile/lib/widgets.dart` (`PArea.scrollPadding`), `mobile/assets/texts.json`, testid (`home_state_test`, `kodu_test`, `screens_test`, `row_words_test`) ja `kodu-next.json`, `kodu-kopia.test.js`, see plaan.
+
+**Küsimused Markole (6b), soovitus esimesena:**
+1. Kas vestlus on alamekraan „‹ Kodu“ ja pärast sulgemist jääb pere Kodule? Soovitus: jah. Veebis jääb pere pärast sulgemist Telli vahekaardile, mida rakenduses enne lõiku 7 ei ole.
+2. Kas sobib, et 6b-s avanevad rakenduses ainult Kodu kaardi soovid? Tuleva visiidiga kodu vastused ja ootel soovid ning soov, kuhu „Kirjuta soovi juurde“ pärast `PROPOSAL_GONE`-i juhatab, tulevad lõiguga 7. Soovitus: jah, pered rakendust enne lõiku 9 ei näe. Teine võimalus on link „Ava“ selle rea all (`home.openIt`, uut teksti ei ole).
+3. Kas „Sobib“-i, sõnumi ja tagasivõtmise päris kirjad ja teated kontrollib Marko sukoda.ee demokodus: koduhoidja postkastis üks kiri iga tegevuse kohta? Soovitus: jah.
+5. „Sobib“ saadab ainult soovi id. Kui koduhoidja muudab pakkumist ajal, mil pere kaart on lahti (alla minuti, taustalaadimist pole), teeb server visiidi muudetud aja ja hinnaga. Veebis on sama. Kas server peaks võtma vastu ainult kaardil näidatud pakkumise: rakendus ja veeb saadavad `proposal.startAt` ja server vastab `PROPOSAL_GONE`, kui see on muutunud? Soovitus: jah, eraldi serveri ja veebi muudatusena, sest 6b serverit ei muuda.
+4. Veebil on samad vead, mida rakendus väldib: sõnum läheb pärast 5xx-i või kadunud vastust teist korda, „Aega ei saanud kinnitada“ seisab tehtud visiidi kohal, kadunud tagasivõtmise järel tuleb vale lause, vana laadimine kustutab saadetud sõnumi. Kas parandada need hiljem eraldi veebimuudatusena? Soovitus: jah, pärast 6b-d; veebimuudatus ja selle deploy on Marko otsus.
 
 ### Lõigud 5–9
 

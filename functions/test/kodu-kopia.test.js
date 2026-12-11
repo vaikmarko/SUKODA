@@ -45,7 +45,8 @@ function pageExpr(re, what) {
 
 const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingReschedules', 'hasCleaner', 'showProvider', 'homeInEstonia',
   'isNotCovered', 'upcomingBookings', 'pastBookings', 'lastVisit', 'homeTitle', 'homeVisit', 'homeWeekdayDate', 'homeDay',
-  'brand', 'cleanerFirst', 'visitLabel', 'formatDate', 'formatTime', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel'];
+  'brand', 'cleanerFirst', 'visitLabel', 'formatDate', 'formatTime', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel',
+  'threadMessages', 'canReplyTo', 'formatMsgTime', 'requestStatusLabel', 'shortName', 'partnerDot', 'errText', 'failText'];
 
 const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
@@ -64,6 +65,35 @@ const EXPR = {
   upcomingLine: pageExpr(/x-for="booking in upcomingBookings"[\s\S]*?<p class="font-sans" x-text="([^"]*)"/, 'the upcoming day'),
   pastDate: pageExpr(/x-for="booking in pastBookings"[\s\S]*?<p class="text-sm font-sans" x-text="([^"]*)"/, 'the past day'),
   pastMeta: pageExpr(/x-for="booking in pastBookings"[\s\S]*?<p class="text-sm text-muted[^"]*" x-text="([^"]*)"/, 'the past row'),
+};
+
+/** The thread dialog (osa 6b): its expressions are looked for inside it only */
+const threadHtml = html.slice(html.indexOf('aria-labelledby="thread-modal-title"'), html.indexOf('<!-- Propose new time modal'));
+function threadExpr(re, what) {
+  const m = threadHtml.match(re);
+  assert.ok(m, what + ' is not found in the thread dialog of minu.html');
+  return m[1];
+}
+const THREAD = {
+  dot: threadExpr(/<span class="w-2 h-2 rounded-full shrink-0" :class="([^"]*)"/, 'the dot'),
+  eyebrow: threadExpr(/<span class="eyebrow truncate" x-text="([^"]*)"/, 'the eyebrow'),
+  title: threadExpr(/id="thread-modal-title"[^>]*x-text="([^"]*)"/, 'the title'),
+  sent: threadExpr(/t\('sentLabel'\)"><\/dt>\s*<dd class="font-light" x-text="([^"]*)"/, 'the sent line'),
+  whenShown: threadExpr(/<div x-show="([^"]*)">\s*<dt class="eyebrow mb-1" x-text="t\('confirmedTime'\)/, 'the confirmed time box'),
+  when: threadExpr(/t\('confirmedTime'\)"><\/dt>\s*<dd class="font-light" x-text="([^"]*)"/, 'the confirmed time'),
+  priceShown: threadExpr(/<div x-show="([^"]*)">\s*<dt class="eyebrow mb-1" x-text="t\('priceLabel'\)/, 'the price box'),
+  price: threadExpr(/t\('priceLabel'\)"><\/dt>\s*<dd class="font-light" x-text="([^"]*)"/, 'the price'),
+  accessShown: threadExpr(/<div x-show="([^"]*)" class="col-span-2">/, 'the access box'),
+  access: threadExpr(/t\('accessThisTime'\)"><\/dt>\s*<dd class="[^"]*" x-text="([^"]*)"/, 'the access'),
+  messages: threadExpr(/<template x-for="m in ([^"]*)"/, 'the messages'),
+  name: threadExpr(/<p class="eyebrow mb-1">\s*<span x-text="([^"]*)"/, 'the name of a message'),
+  timeShown: threadExpr(/<span x-show="([^"]*)" x-text="' · ' \+ formatMsgTime/, 'the time of a message'),
+  time: threadExpr(/<span x-show="m\.at" x-text="([^"]*)"/, 'the time of a message'),
+  text: threadExpr(/whitespace-pre-line" :class="[^"]*" x-text="([^"]*)"/, 'the text of a message'),
+  boxed: threadExpr(/whitespace-pre-line" :class="([^"]*)"/, 'the box of a message'),
+  form: threadExpr(/<form x-show="([^"]*)"/, 'the reply form'),
+  placeholder: threadExpr(/<textarea id="thread-text"[^>]*:placeholder="([^"]*)"/, 'the placeholder'),
+  withdraw: threadExpr(/<button type="button" x-show="([^"]*)" @click="cancelRequest/, 'Võta tagasi'),
 };
 
 /** Run a template expression on the page as Alpine does: names resolve on the page, `this` is the page */
@@ -140,7 +170,43 @@ function viewAnswers(home, view, setNow) {
       upcoming: p.upcomingBookings.map((b) => ({ id: b.id, line: run(p, EXPR.upcomingLine, { booking: b }), meta: run(p, EXPR.upcomingMeta, { booking: b }) })),
       past: p.pastBookings.map((b) => ({ id: b.id, date: run(p, EXPR.pastDate, { booking: b }), meta: run(p, EXPR.pastMeta, { booking: b }), note: b.completedNote || '' })),
     },
+    threads: (p.extras.requests || []).map((r) => threadAnswer(p, r)),
   };
+}
+
+/** A request's thread as the dialog shows it (osa 6b): `threadDeclinesOffer` only changes the placeholder */
+function threadAnswer(p, r) {
+  p.viewRequest = r;
+  p.threadDeclinesOffer = false;
+  const placeholder = run(p, THREAD.placeholder);
+  p.threadDeclinesOffer = true;
+  const placeholderOffer = run(p, THREAD.placeholder);
+  return {
+    id: r.id,
+    dot: run(p, THREAD.dot),
+    eyebrow: run(p, THREAD.eyebrow),
+    title: run(p, THREAD.title) ?? '',
+    sent: run(p, THREAD.sent),
+    when: run(p, THREAD.whenShown) ? run(p, THREAD.when) : null,
+    price: run(p, THREAD.priceShown) ? run(p, THREAD.price) : null,
+    access: run(p, THREAD.accessShown) ? run(p, THREAD.access) : null,
+    messages: run(p, THREAD.messages).map((m) => ({
+      name: run(p, THREAD.name, { m }),
+      time: run(p, THREAD.timeShown, { m }) ? run(p, THREAD.time, { m }) : '',
+      text: run(p, THREAD.text, { m }),
+      boxed: Boolean(run(p, THREAD.boxed, { m })),
+    })),
+    form: Boolean(run(p, THREAD.form)),
+    withdraw: Boolean(run(p, THREAD.withdraw)),
+    placeholder,
+    placeholderOffer,
+  };
+}
+
+/** A server's answer as a screen says it (minu.html failText through errText); `fallback` is a dictionary key */
+function errAnswer(c) {
+  const p = homeFor({ me: { order: { timeZone: 'Europe/Tallinn' } }, extras: null }, c.lang);
+  return p.failText({ status: c.status }, c.data, p.t(c.fallback));
 }
 
 /** The Kodu card's long day and the visit card's weekday line, in a zone at a moment */
@@ -175,4 +241,30 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.ok(new Set(FIXTURE.dates.map((c) => c.zone)).size >= 2, 'dates in two zones');
   assert.ok(FIXTURE.dates.some((c) => /\d{4}/.test(c.want.long)) && FIXTURE.dates.some((c) => !/\d{4}/.test(c.want.long)), 'dates with and without a year');
   for (const c of FIXTURE.dates) assert.deepEqual(dateAnswer(c, setNow), c.want, `${c.lang} ${c.at} ${c.zone}`);
+  // Osa 6b: a thread in every state, a specialist's message in its box, and the error sentences
+  const threads = views.flatMap((v) => v.want.threads);
+  for (const s of ['Ootab vastust', 'Kinnitatud', 'Tehtud', 'Vastatud', 'Vajab uut aega', 'Vaadatud üle', 'Tühistatud']) {
+    assert.ok(threads.some((th) => th.eyebrow.startsWith(s)), `a thread „${s}“`);
+  }
+  assert.ok(threads.some((th) => th.messages.some((m) => m.boxed)) && threads.some((th) => th.messages.some((m) => m.name === 'SUKODA')));
+  // The note and the answer stand for empty messages, the answer with its time; a dot of „other“; a message without a time
+  assert.ok(threads.filter((th) => th.messages.length === 2 && th.messages[1].boxed && th.messages[1].time).length >= 4, 'note and answer with a time');
+  // Each of the answer's four time fields, and two of them on one wish (their order decides)
+  const answered = FIXTURE.homes.flatMap((h) => h.extras?.requests || []).filter((r) => !(r.messages || []).some((m) => m.text) && r.providerMessage);
+  for (const k of ['answeredAt', 'confirmedAt', 'completedAt', 'declinedAt']) assert.ok(answered.some((r) => r[k]), `an answer timed by ${k}`);
+  assert.ok(answered.some((r) => r.answeredAt && r.confirmedAt) && answered.some((r) => r.answeredAt && r.declinedAt), 'two answer times on one wish');
+  assert.ok(threads.some((th) => th.dot === 'bg-muted-light') && threads.some((th) => th.messages.some((m) => !m.time)));
+  // The same thread in the same language at the same moment reads its times in the home's zone
+  const threadsOf = (name) => FIXTURE.homes.find((h) => h.name === name).views.flatMap((v) => v.want.threads.map((th) => ({ ...th, lang: v.lang, now: v.now })));
+  const tallinn = threadsOf('threads in every state');
+  assert.ok(threadsOf('threads in New York').some((a) => tallinn.some((b) => b.id === a.id && b.lang === a.lang && b.now === a.now
+    && b.messages.map((m) => m.time).join() !== a.messages.map((m) => m.time).join())), 'message times differ by zone');
+  // Every technical word of errText, and a 429 whose map has neither the page's language nor et
+  const technical = FIXTURE.errors.map((c) => typeof c.data?.error === 'string' ? c.data.error.toLowerCase() : '').join('|');
+  for (const w of ['exception', 'firestore', 'undefined', 'token', 'forbidden', 'method not allowed', 'invalid category', 'unknown action']) assert.ok(technical.includes(w), `an error with „${w}“`);
+  assert.ok(FIXTURE.errors.some((c) => c.status === 429 && c.data?.error && typeof c.data.error === 'object' && !c.data.error[c.lang] && !c.data.error.et), 'a 429 in another language');
+  assert.ok(FIXTURE.errors.some((c) => typeof c.data?.error === 'string' && c.data.error.length === 199) && FIXTURE.errors.some((c) => typeof c.data?.error === 'string' && c.data.error.length === 200), 'the 200-character edge');
+  assert.ok(FIXTURE.errors.some((c) => c.data?.error && typeof c.data.error === 'object' && !c.data.error[c.lang] && c.data.error.et), 'a map without the page language falls back to et');
+  assert.ok(FIXTURE.errors.length >= 38);
+  for (const c of FIXTURE.errors) assert.equal(errAnswer(c), c.want, JSON.stringify(c.data));
 });

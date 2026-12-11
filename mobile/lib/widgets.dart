@@ -507,8 +507,21 @@ class PLine extends StatelessWidget {
 
 /// .p-area: the white text field of several lines
 class PArea extends StatelessWidget {
-  const PArea({super.key, required this.controller, this.hint, this.maxLength = 500, this.label, this.onChanged, this.lines = 2, this.autofocus = false});
+  const PArea({
+    super.key,
+    required this.controller,
+    this.hint,
+    this.maxLength = 500,
+    this.label,
+    this.onChanged,
+    this.lines = 2,
+    this.autofocus = false,
+    this.scrollPadding = const EdgeInsets.all(20),
+  });
   final TextEditingController controller;
+
+  /// Room the open keyboard leaves under the field, as PField's: the buttons under it stay in sight
+  final EdgeInsets scrollPadding;
 
   /// A dialog's field takes the keyboard when it opens, as the web's $refs.msgText.focus()
   final bool autofocus;
@@ -531,6 +544,7 @@ class PArea extends StatelessWidget {
           controller: controller,
           autofocus: autofocus,
           onChanged: onChanged,
+          scrollPadding: scrollPadding,
           minLines: lines,
           maxLines: lines + 4,
           maxLength: maxLength,

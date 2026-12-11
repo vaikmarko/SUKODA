@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../api.dart';
 import '../desk/today.dart' show Tr;
+import '../desk/desk_state.dart' show serverText;
 import 'kodu.dart';
 
 /// The home's data (plan osa 6a): GET /api/me and GET /api/me/extras only in memory, as minu.html's loadProfile and
@@ -66,6 +69,10 @@ class HomeState extends ChangeNotifier {
   Future<void>? _extrasRun;
   bool _extrasAgain = false;
 
+  /// The extras GETs asked, and the last one whose answer was taken: a check after a lost answer knows whether it read
+  /// the server after the answer, not a load asked before the press
+  int _extrasAsked = 0, _extrasRead = 0;
+
   /// An extras load runs: „Proovi uuesti“ rests, and the line it answers stays until the answer
   bool get extrasLoading => _extrasRun != null;
 
@@ -73,10 +80,18 @@ class HomeState extends ChangeNotifier {
     try {
       do {
         _extrasAgain = false;
+        final merges = _merges;
+        final asked = ++_extrasAsked;
         final r = await api.get('/api/me/extras?lang=${Uri.encodeQueryComponent(lang())}');
+        if (r.ok && merges != _merges) {
+          // Asked before a thread's answer was merged: it would bring the old wish back, so it is asked again
+          _extrasAgain = true;
+          continue;
+        }
         if (r.ok) {
           extras = r.data;
           extrasError = '';
+          _extrasRead = asked;
         } else if (r.status != 401 && extras == null) {
           // A 401 has already signed out through Api.onUnauthorized
           extrasError = r.offline ? t('shell.netFail') : t('app.loadFail');
@@ -91,8 +106,9 @@ class HomeState extends ChangeNotifier {
 
   /// „Kontrolli uuesti“ (`asked`) and a return from the background: both answers again (the web's loadProfile). A failed
   /// GET /api/me keeps what is on the screen; the button says why, the background load says nothing. Every GET /api/me
-  /// renews the home's session on the server (haldus.findHomeSession).
-  Future<void> reload({bool asked = false}) async {
+  /// renews the home's session on the server (haldus.findHomeSession). False when a newer reload took over before the
+  /// extras: they are that one's.
+  Future<bool> reload({bool asked = false}) async {
     final seq = ++_meSeq;
     // A return from the background that takes over a pressed check answers for it
     final speak = asked || checking;
@@ -103,7 +119,7 @@ class HomeState extends ChangeNotifier {
     }
     try {
       final r = await api.get('/api/me');
-      if (seq != _meSeq) return;
+      if (seq != _meSeq) return false;
       if (r.ok) {
         me = r.data;
         _loadedAt = clock();
@@ -115,6 +131,7 @@ class HomeState extends ChangeNotifier {
       }
       _changed();
       await loadExtras();
+      return true;
     } finally {
       if (seq == _meSeq && checking) {
         checking = false;
@@ -134,5 +151,193 @@ class HomeState extends ChangeNotifier {
     _changed();
     final at = _loadedAt;
     if (at == null || clock().difference(at) >= const Duration(minutes: 1)) await reload();
+  }
+
+  // ---- osa 6b: the offer, the thread and withdrawing ----
+
+  /// A wish of the extras by its id
+  Map<String, dynamic>? request(Object? id) {
+    for (final r in view.requests) {
+      if (r['id'] == id) return r;
+    }
+    return null;
+  }
+
+  /// „Sobib“ runs, until Kodu has loaded again: both buttons of the offer card rest and „Sobib“ says „Kinnitan…“
+  bool proposalBusy = false;
+
+  /// The line over the Kodu card (minu.html proposalError): why „Sobib“ did not take. A card button or an opened
+  /// thread clears it, as the web's runNext and openThread. Kept as the answer, so it reads in the language of the
+  /// moment, as the 6a check line does.
+  String get proposalError {
+    final f = _proposalFail;
+    if (f == null) return '';
+    return f.offline ? t('home.netFail') : homeErrText(f.data, f.status, lang(), t, t('home.proposalFailed'));
+  }
+
+  ({Object? data, int status, bool offline})? _proposalFail;
+
+  void clearProposalError() {
+    if (_proposalFail == null) return;
+    _proposalFail = null;
+    notifyListeners();
+  }
+
+  /// acceptProposal (minu.html:1186–1207). Whatever the answer but a 401, the home loads again, also without a
+  /// connection (the web loads nothing then): a lost answer or a 5xx may come after the visit was made (placeRequest
+  /// mails the family unguarded, haldus.js:2730), and the card shows what is true now. The line is decided on that
+  /// data: a wish now confirmed with its visit says nothing. The server takes a repeat as done (haldus.js:6792).
+  Future<void> acceptProposal(Map<String, dynamic> r) async {
+    if (proposalBusy) return;
+    proposalBusy = true;
+    _proposalFail = null;
+    notifyListeners();
+    try {
+      final res = await api.post('/api/me/requests/accept-proposal', {'requestId': r['id']});
+      // A 401 has signed out through Api.onUnauthorized
+      if (res.status == 401) return;
+      // A newer reload (a return from the background) took over before its extras: the line is decided on extras
+      // asked after this answer, so they load here (a load that runs is asked again)
+      if (!await reload()) await loadExtras();
+      if (res.ok) return;
+      final now = request(r['id']);
+      if (now != null && const ['confirmed', 'completed'].contains(now['status']) && now['bookingId'] != null) return;
+      _proposalFail = (data: res.data, status: res.status, offline: res.offline);
+    } finally {
+      proposalBusy = false;
+      notifyListeners();
+    }
+  }
+
+  /// The thread sends ('send') or withdraws ('cancel'): one at a time, and the way out of the thread waits for it
+  String? threadBusy;
+
+  /// A message whose answer was lost and whose check could not read the server: the wish, the text as the server
+  /// keeps it, and how many of the family's messages had that text before
+  ({Object? id, String text, int count})? _sendDoubt;
+
+  /// Thread answers merged so far: an extras load asked before one is asked again (_runExtras)
+  int _merges = 0;
+
+  /// The last thread answer, also for a wish no longer among the extras' 30 newest: the thread shows it as the web's
+  /// {...r, ...data.request}
+  Map<String, dynamic>? lastMerged;
+
+  /// The web's {...x, ...data.request}: a thread's fresh answer into the extras, so Kodu and the thread show it at once
+  void mergeRequest(Map<String, dynamic> fresh) {
+    lastMerged = fresh;
+    final list = extras?['requests'];
+    if (list is! List) return;
+    _merges++;
+    extras = {
+      ...extras!,
+      'requests': [for (final x in list) x is Map<String, dynamic> && x['id'] == fresh['id'] ? {...x, ...fresh} : x],
+    };
+    _changed();
+  }
+
+  /// Loads the extras and says whether the server answered
+  Future<bool> _extrasFresh() async {
+    final before = _extrasAsked;
+    await loadExtras();
+    return _extrasRead > before;
+  }
+
+  /// The server's 1500 UTF-16 units can end inside an emoji: its half would not store, so it goes, and the server
+  /// keeps the text as sent
+  static String _whole(String text) {
+    if (text.isEmpty) return text;
+    final last = text.codeUnitAt(text.length - 1);
+    return last >= 0xD800 && last <= 0xDBFF ? text.substring(0, text.length - 1).trimRight() : text;
+  }
+
+  /// How many of the family's messages on the wish have this text, as the server keeps it
+  static int _sameMessages(Map<String, dynamic>? r, String body) {
+    final list = r?['messages'];
+    if (list is! List) return 0;
+    return list.where((m) => m is Map && m['by'] == 'client' && serverText('${m['text'] ?? ''}') == body).length;
+  }
+
+  /// sendThread (minu.html:1288–1316): '' when the message is in, a line to show when not, null when nothing is to be
+  /// said (already sending, or signed out). The server is not idempotent: a repeat adds a second message and a second
+  /// mail, and it writes before it mails (haldus.js:6740–6752), so a lost answer or a 5xx may come after the message is
+  /// in. Then the thread loads at once: more of the family's messages with this text than before means it is in. If
+  /// that load fails, the next send of the same text loads first and does not send what is already there.
+  Future<String?> sendMessage(Map<String, dynamic> r, String text, {required bool declines}) async {
+    final body = _whole(serverText(text));
+    if (body.isEmpty || threadBusy != null) return null;
+    threadBusy = 'send';
+    notifyListeners();
+    try {
+      final id = r['id'];
+      final doubt = _sendDoubt;
+      if (doubt != null && doubt.id == id && doubt.text == body) {
+        if (!await _extrasFresh()) return t('home.netFail');
+        final now = request(id);
+        if (now == null) return t('home.telliFailed');
+        if (_sameMessages(now, body) > doubt.count) {
+          _sendDoubt = null;
+          return '';
+        }
+      }
+      final count = _sameMessages(request(id) ?? r, body);
+      final res = await api.post('/api/me/requests/message', {'requestId': id, 'text': body, if (declines) 'declineProposal': true});
+      if (res.ok) {
+        // Only its own doubt goes: an earlier lost text, typed again, is still checked first
+        if (_sendDoubt?.id == id && _sendDoubt?.text == body) _sendDoubt = null;
+        final fresh = res.data['request'];
+        if (fresh is Map<String, dynamic>) {
+          mergeRequest(fresh);
+        } else {
+          await loadExtras();
+        }
+        return '';
+      }
+      if (res.status == 401) return null;
+      if (res.offline || res.status >= 500) {
+        // Kept until a load shows the thread: the message may still reach the server after a load that missed it
+        _sendDoubt = (id: id, text: body, count: count);
+        if (await _extrasFresh() && _sameMessages(request(id), body) > count) {
+          _sendDoubt = null;
+          return '';
+        }
+        return res.offline ? t('home.netFail') : t('home.telliFailed');
+      }
+      // Nothing was written: a cancelled or missing wish loads, so the thread shows it as it is
+      if (res.status == 400 || res.status == 404) await loadExtras();
+      return homeErrText(res.data, res.status, lang(), t, t('home.telliFailed'));
+    } finally {
+      threadBusy = null;
+      notifyListeners();
+    }
+  }
+
+  /// cancelRequest (minu.html:1490–1506) after its question: '' when the wish is withdrawn, a line when not, null when
+  /// signed out. A repeat changes nothing and mails nothing, but answers 400 „See aeg on juba kinnitatud…“, and the
+  /// server writes before it mails (haldus.js:6765–6769). So every answer but a 401 loads the wish, and a wish found
+  /// withdrawn (by this press, a lost one or another member of the family) is done; nothing is remembered.
+  Future<String?> cancelRequest(Map<String, dynamic> r) async {
+    if (threadBusy != null) return null;
+    threadBusy = 'cancel';
+    notifyListeners();
+    try {
+      final id = r['id'];
+      final res = await api.post('/api/me/requests/cancel', {'requestId': id});
+      if (res.status == 401) return null;
+      if (res.ok) {
+        // Kodu drops the wish now, also when the load after it fails, and the thread closes without waiting for it
+        mergeRequest({'id': id, 'status': 'cancelled'});
+        unawaited(loadExtras());
+        return '';
+      }
+      final read = await _extrasFresh();
+      if (request(id)?['status'] == 'cancelled') return '';
+      // Without a fresh look the wish may be withdrawn already: a 400's „juba kinnitatud“ or a 5xx's line would be wrong
+      if (res.offline || !read) return t('home.netFail');
+      return homeErrText(res.data, res.status, lang(), t, t('home.withdrawFail'));
+    } finally {
+      threadBusy = null;
+      notifyListeners();
+    }
   }
 }

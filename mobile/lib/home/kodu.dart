@@ -11,6 +11,29 @@ String _str(Object? v) => _truthy(v) ? '$v' : '';
 List<Map<String, dynamic>> _maps(Object? v) => v is List ? [for (final x in v) if (x is Map<String, dynamic>) x] : const [];
 Map<String, dynamic> _map(Object? v) => v is Map<String, dynamic> ? v : const {};
 
+// minu.html errText's list: a sentence with any of these is technical, or one of the server's English defaults. Longer
+// than the desk's (today.dart _technical): the resident page also hides „failed“ and the request handlers' defaults.
+final _technical = RegExp(
+  r'exception|firestore|undefined|token|unauthorized|forbidden|server error|too many requests|not found|'
+  r'method not allowed|failed|inactive home|invalid category|invalid preferreddate|unknown service|unknown action',
+  caseSensitive: false,
+);
+
+/// minu.html failText through errText: the server's sentence in the page's language, or as it is when short and plain;
+/// otherwise `fallback`, and errMany for a 429 without its own sentence
+String homeErrText(Object? data, int status, String lang, Tr t, String fallback) {
+  final e = data is Map ? data['error'] : null;
+  final fb = status == 429 ? t('home.errMany') : fallback;
+  if (e is Map) {
+    for (final v in [e[lang], e['et']]) {
+      if (_truthy(v)) return '$v';
+    }
+    return fb;
+  }
+  if (e is String && e.isNotEmpty && e.length < 200 && !_technical.hasMatch(e)) return e;
+  return fb;
+}
+
 /// kodu.js FAILED_SUB: a subscription the bank did not pay
 const _failedSub = {'past_due', 'unpaid', 'incomplete', 'incomplete_expired'};
 
@@ -204,6 +227,82 @@ class HomeView {
   String get pendingLine => '${t('home.pendingTitle')}. ${t('home.pendingDroppedShort')}';
   bool get timesEmpty => upcomingBookings.isEmpty && pendingReschedules.isEmpty;
   String bookingMeta(Map<String, dynamic> b) => [visitLabel(b), _str(b['price'])].where((s) => s.isNotEmpty).join(' · ');
+
+  // ---- the thread (minu.html 1226–1240, 1507–1512, 1410, 1439 and its dialog 2516–2570; osa 6b) ----
+
+  /// threadMessages: the messages with a text; a thread without any shows the wish's note and the specialist's message
+  List<Map<String, dynamic>> threadMessages(Map<String, dynamic>? r) {
+    if (r == null) return const [];
+    final msgs = [for (final m in _maps(r['messages'])) if (_truthy(m['text'])) m];
+    if (msgs.isNotEmpty) return msgs;
+    final answered = [r['answeredAt'], r['confirmedAt'], r['completedAt'], r['declinedAt']].where(_truthy);
+    return [
+      if (_truthy(r['note'])) {'id': 'note', 'by': 'client', 'name': _str(r['customerName']), 'text': r['note'], 'at': r['createdAt']},
+      if (_truthy(r['providerMessage']))
+        {'id': 'pm', 'by': 'provider', 'name': _str(r['providerName']), 'text': r['providerMessage'], 'at': answered.isEmpty ? null : answered.first},
+    ];
+  }
+
+  static const _statusKeys = {
+    'requested': 'home.statusRequested',
+    'confirmed': 'home.statusConfirmed',
+    'completed': 'home.statusCompleted',
+    'answered': 'home.statusAnswered',
+    'declined': 'home.statusDeclined',
+    'cancelled': 'home.statusCancelled',
+  };
+
+  /// requestStatusLabel: a declined issue with no outcome was reviewed, as one declined not_covered
+  String requestStatusLabel(Map<String, dynamic>? r) {
+    final status = r?['status'];
+    if (status == 'declined' && r != null && (r['outcome'] == 'not_covered' || (!_truthy(r['outcome']) && r['kind'] == 'issue'))) {
+      return t('home.statusReviewed');
+    }
+    final key = _statusKeys[status];
+    return key != null ? t(key) : _str(status);
+  }
+
+  /// shortName: „Arco Vara järelteenindus“ → „Arco Vara“, „Kodulahe Haldus · tehnik“ → „Kodulahe Haldus“
+  static String shortName(Object? name) {
+    final first = _str(name).split(' · ').first.trim();
+    final words = first.split(RegExp(r'\s+'));
+    return words.length > 2 ? words.take(2).join(' ') : first;
+  }
+
+  /// partnerDot: the colour class of the wish's category; the screen draws the token it names
+  static String partnerDot(Object? category) => switch (category) {
+    'cleaning' => 'bg-black',
+    'warranty' => 'bg-accent',
+    'handyman' => 'bg-muted',
+    _ => 'bg-muted-light',
+  };
+
+  /// formatMsgTime: „2. detsember 14:32“
+  String formatMsgTime(Object? iso) => _truthy(iso) ? formatRecord(iso, lang, year: 'auto', clock: true, now: now, zone: zone) : '';
+
+  bool canReplyTo(Map<String, dynamic>? r) => r != null && r['status'] != 'cancelled';
+  bool canWithdraw(Map<String, dynamic>? r) => r?['status'] == 'requested';
+
+  /// The dialog's eyebrow: the status and, where the specialist is shown, her short name
+  String threadEyebrow(Map<String, dynamic> r) =>
+      requestStatusLabel(r) + (showProvider && _truthy(r['providerName']) ? ' · ${shortName(r['providerName'])}' : '');
+  String threadTitle(Map<String, dynamic> r) => r['serviceName'] == null ? '' : '${r['serviceName']}';
+  String? threadWhen(Map<String, dynamic> r) => _truthy(r['scheduledAt']) ? whenLine(r['scheduledAt']) : null;
+  String? threadPrice(Map<String, dynamic> r) => _truthy(r['price']) ? '${r['price']}' : null;
+  String? threadAccess(Map<String, dynamic> r) => _truthy(r['access']) ? '${r['access']}' : null;
+
+  /// Who wrote a message: the family by its name or „Sina“, the specialist by hers or „SUKODA“ where she is not shown
+  String messageName(Map<String, dynamic> m, Map<String, dynamic> r) {
+    if (m['by'] == 'client') return _truthy(m['name']) ? '${m['name']}' : t('home.youShort');
+    if (!showProvider) return 'SUKODA';
+    return _truthy(m['name']) ? '${m['name']}' : _str(r['providerName']);
+  }
+
+  /// „ · 2. detsember 14:32“, nothing for a message with no moment
+  /// The specialist's message stands in a box (minu.html: `m.by === 'provider'`)
+  static bool messageBoxed(Map<String, dynamic> m) => m['by'] == 'provider';
+
+  String messageTime(Map<String, dynamic> m) => _truthy(m['at']) ? ' · ${formatMsgTime(m['at'])}' : '';
 
   // ---- kodu.js ----
 

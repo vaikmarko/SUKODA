@@ -1,20 +1,23 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:http/http.dart' as http;
 import 'package:sukoda/app_state.dart';
 import 'package:sukoda/desk/account.dart';
 import 'package:sukoda/desk/account_screen.dart';
 import 'package:sukoda/desk/calendar.dart' show Calendar;
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/money_screen.dart';
+import 'package:sukoda/home/thread_screen.dart';
 import 'package:sukoda/main.dart';
 import 'package:sukoda/widgets.dart';
 
 import 'fakes.dart';
-import 'screens_test.dart' show deskInvoices, deskMoney, deskServices, expectWholeNames, show, wordOf;
+import 'screens_test.dart' show actions, deskInvoices, deskMoney, deskServices, expectWholeNames, screens, show, wordOf;
 
 /// The app's own fonts, so a word is as wide as on the phone. The other screen tests keep the test font, whose square
 /// letters are wider than Inter: there a word that fits fits on the phone too, but a row's name would break where the
@@ -180,6 +183,113 @@ void main() {
           expect(seen, greaterThanOrEqualTo(9 + 7));
           for (final f in find.byWidgetPredicate((w) => w is TextField && w.maxLength == 40).evaluate()) {
             expect(tester.getSize(find.byWidget(f.widget)).width, 104);
+          }
+        });
+      }
+    }
+  }
+
+  // Osa 6b: „Sobib“ and „Paku teist aega“ side by side, „Saada“ and „Võta tagasi“ under the thread's field
+  testWidgets('with the keyboard open, „Saada“ and „Võta tagasi“ stay above it at the phone\'s larger text sizes', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (w, h, kb, scales) in [(390.0, 844.0, 336.0, [1.0, 1.12, 1.24, 1.35, 1.65, 1.94]), (320.0, 568.0, 260.0, [1.0, 1.12, 1.24, 1.35])]) {
+      for (final lang in ['et', 'ru']) {
+        for (final s in scales) {
+          tester.platformDispatcher.textScaleFactorTestValue = s;
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await show(tester, screens['vestlus, waiting with the form']!(rig.state), w, height: h);
+          await actions['vestlus, waiting with the form']!(tester, rig.state);
+          tester.view.viewInsets = FakeViewPadding(bottom: kb * 3);
+          await tester.showKeyboard(find.byType(TextField));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(TextField), 'Tere');
+          await tester.pumpAndSettle();
+          for (final b in [find.byType(PGo), find.byType(PGo2)]) {
+            expect(tester.getBottomLeft(b).dy, lessThanOrEqualTo(h - kb), reason: '$w $lang $s');
+          }
+          tester.view.resetViewInsets();
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+  });
+
+  testWidgets('„Saadan…“ and „Võtan tagasi…“ keep their button\'s width and its one row', (tester) async {
+    for (final lang in ['et', 'en', 'ru', 'es']) {
+      for (final width in [320.0, 390.0]) {
+        for (final path in ['/api/me/requests/message', '/api/me/requests/cancel']) {
+          final reply = Completer<http.Response>();
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) => req.url.path == path ? reply.future : Future.value(json(200, {})));
+          await show(tester, screens['vestlus, waiting with the form']!(rig.state), width);
+          await actions['vestlus, waiting with the form']!(tester, rig.state);
+          await tester.enterText(find.byType(TextField), 'Tere');
+          await tester.pump();
+          await tester.ensureVisible(find.byType(PGo2));
+          await tester.pumpAndSettle();
+          final before = [tester.getRect(find.byType(PGo)), tester.getRect(find.byType(PGo2))];
+          if (path.endsWith('message')) {
+            await tester.tap(find.byType(PGo));
+          } else {
+            await tester.tap(find.byType(PGo2));
+            await tester.pumpAndSettle();
+            await tester.tap(find.text(rig.state.t('home.withdraw')).last);
+          }
+          await tester.pump();
+          expect(find.text(rig.state.t(path.endsWith('message') ? 'home.telliSending' : 'app.withdrawing')), findsOneWidget);
+          expect([tester.getRect(find.byType(PGo)), tester.getRect(find.byType(PGo2))], before, reason: '$lang $width $path');
+          for (final b in [find.byType(PGo), find.byType(PGo2)]) {
+            for (final e in find.descendant(of: b, matching: find.byType(RichText)).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              expect(p.size.height, lessThan(15 * 1.2 * 1.8), reason: '$lang $width „${p.text.toPlainText()}“ on one line');
+            }
+          }
+          reply.complete(json(500, {}));
+          await tester.pumpAndSettle();
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+  });
+  testWidgets('the thread\'s facts stand two a row where every word fits its column, one a row where one would break', (tester) async {
+    for (final (lang, width, two) in [('et', 390.0, true), ('en', 390.0, true), ('es', 390.0, true), ('et', 320.0, true), ('ru', 320.0, false)]) {
+      final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+      await show(tester, screens['vestlus, confirmed with every fact']!(rig.state), width);
+      await actions['vestlus, confirmed with every fact']!(tester, rig.state);
+      final sent = rig.state.t('home.sentLabel').toUpperCase(), when = rig.state.t('home.confirmedTime').toUpperCase();
+      expect(tester.getTopLeft(find.text(when)).dy == tester.getTopLeft(find.text(sent)).dy, two, reason: '$lang $width');
+      for (final e in find.descendant(of: find.byType(ThreadScreen), matching: find.byType(RichText)).evaluate()) {
+        final p = e.renderObject! as RenderParagraph;
+        if (p.maxLines == 1) continue;
+        expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$lang $width „${p.text.toPlainText()}“');
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+  // „Kinnitan…“ counts too: at 320 px it would break by a fraction, and „Подтверждение…“ and „Confirmando…“ need more than half of 390
+  testWidgets('the offer\'s buttons stand side by side where both labels fit, one under the other where one would break', (tester) async {
+    for (final (lang, width, stacked) in [('et', 390.0, false), ('en', 390.0, false), ('ru', 390.0, true), ('es', 390.0, true), ('et', 320.0, true), ('ru', 320.0, true)]) {
+      final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+      await show(tester, screens['kodu, an offer']!(rig.state), width);
+      final yes = tester.getRect(find.byType(PGo)), other = tester.getRect(find.byType(PGo2));
+      expect(other.top > yes.bottom, stacked, reason: '$lang $width');
+      if (stacked) expect(other.width, yes.width);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+  for (final width in [320.0, 390.0]) {
+    for (final lang in ['et', 'en', 'ru', 'es']) {
+      for (final key in ['kodu, an offer', 'vestlus, waiting with the form']) {
+        testWidgets('the buttons of $key keep whole words at $width px in $lang', (tester) async {
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await show(tester, screens[key]!(rig.state), width);
+          await actions[key]?.call(tester, rig.state);
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+          for (final b in [find.byType(PGo), find.byType(PGo2)]) {
+            for (final e in find.descendant(of: b, matching: find.byType(RichText)).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '„${p.text.toPlainText()}“ keeps its longest word');
+            }
           }
         });
       }

@@ -54,6 +54,27 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
           {'id': b['id'], 'date': v.listDate(b['scheduledAt']), 'meta': v.bookingMeta(b), 'note': b['completedNote'] ?? ''},
       ],
     },
+    'threads': [
+      for (final r in v.requests)
+        {
+          'id': r['id'],
+          'dot': HomeView.partnerDot(r['category']),
+          'eyebrow': v.threadEyebrow(r),
+          'title': v.threadTitle(r),
+          'sent': v.formatMsgTime(r['createdAt']),
+          'when': v.threadWhen(r),
+          'price': v.threadPrice(r),
+          'access': v.threadAccess(r),
+          'messages': [
+            for (final m in v.threadMessages(r))
+              {'name': v.messageName(m, r), 'time': v.messageTime(m), 'text': m['text'], 'boxed': HomeView.messageBoxed(m)},
+          ],
+          'form': v.canReplyTo(r),
+          'withdraw': v.canWithdraw(r),
+          'placeholder': v.t('home.threadPh'),
+          'placeholderOffer': v.t('home.proposalOtherPh'),
+        },
+    ],
   };
 }
 
@@ -75,6 +96,16 @@ void main() {
       }
     }
     expect(n, greaterThanOrEqualTo(40));
+  });
+
+  test('a server\'s answer reads as minu.html\'s failText says it', () {
+    final errors = [for (final c in _fixture['errors'] as List) c as Map<String, dynamic>];
+    expect(errors.length, greaterThanOrEqualTo(12));
+    for (final c in errors) {
+      final lang = c['lang'] as String;
+      final t = _tr(lang);
+      expect(homeErrText(c['data'], c['status'] as int, lang, t, t('home.${c['fallback']}')), c['want'], reason: '${c['data']}');
+    }
   });
 
   test('the long day and the visit card\'s weekday read as minu.html writes them', () {

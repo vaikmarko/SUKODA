@@ -7,6 +7,7 @@ abstract final class C {
   static const cream = Color(0xFFF3EFE9);
   static const accent = Color(0xFF8F6E43);
   static const muted = Color(0xFF5F5A54);
+  static const mutedLight = Color(0xFFAEAAA3); // --color-muted-light: a wish's dot of „other“
   static const line = Color(0xFFE6E0D8);
   static const lineStrong = Color(0xFFD1C9BF);
   static const err = Color(0xFF9E382B);
