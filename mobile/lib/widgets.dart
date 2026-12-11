@@ -89,14 +89,13 @@ class PGo extends StatelessWidget {
                       child: Center(child: Text(label, style: Txt.go.copyWith(fontSize: 15, height: 1.2), textAlign: TextAlign.center)),
                     ),
                   )
-                : SizedBox(
-                    height: 56,
-                    width: double.infinity,
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 28),
-                        child: Text(label, style: Txt.go, textAlign: TextAlign.center),
-                      ),
+                // 56 px as .p-go; a label the phone's larger text wraps makes it taller rather than cut its second line
+                : ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 56, minWidth: double.infinity),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
+                      // heightFactor 1: a loose parent with a height limit cannot stretch the button to fill it
+                      child: Center(heightFactor: 1, child: Text(label, style: Txt.go, textAlign: TextAlign.center)),
                     ),
                   ),
           ),

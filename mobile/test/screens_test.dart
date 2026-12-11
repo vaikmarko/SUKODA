@@ -31,6 +31,7 @@ import 'package:sukoda/desk/visit_screen.dart';
 import 'package:sukoda/home/home_state.dart';
 import 'package:sukoda/home/kodu_screen.dart';
 import 'package:sukoda/home/new_time_screen.dart';
+import 'package:sukoda/home/note_screen.dart';
 import 'package:sukoda/home/thread_screen.dart';
 import 'package:sukoda/languages.dart';
 import 'package:sukoda/main.dart';
@@ -86,6 +87,11 @@ final screens = <String, Widget Function(AppState s)>{
   'ajad, a long service and a long day': (s) => _home(s, bookings: [_homeVisit, _homeShort], extras: _homeExtras()),
   'uus aeg and the error': (s) => _home(s, bookings: [_homeVisit], extras: _homeExtras()),
   'uus aeg, sent': (s) => _home(s, bookings: [_homeVisit], extras: _homeExtras()),
+  'kodu, the last visit and a message': (s) => _home(s, bookings: [_homeVisit, _homeDone], extras: _homeExtras()),
+  'sõnum and the error': (s) => _home(s, bookings: [_homeVisit, _homeDone], extras: _homeExtras()),
+  'sõnum, sent': (s) => _home(s, bookings: [_homeVisit, _homeDone], extras: _homeExtras()),
+  'sõnum, no housekeeper': (s) => _home(s, order: {'provider': null}, bookings: [_homeDone], extras: _noCleaner),
+  'ajad, two visits done': (s) => _home(s, bookings: [_homeDone, _homeDoneShort], extras: _homeExtras()),
   'desk account': (s) {
     s.phase = Phase.desk;
     s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
@@ -171,6 +177,10 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   'ajad, empty': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
   'uus aeg and the error': (tester, s) => _sendNewTime(tester, s),
   'uus aeg, sent': (tester, s) => _sendNewTime(tester, s),
+  'sõnum and the error': (tester, s) => _sendNote(tester, s),
+  'sõnum, sent': (tester, s) => _sendNote(tester, s),
+  'sõnum, no housekeeper': (tester, s) => _push(tester, NoteScreen(state: s, home: s.home!, visit: _homeDone, back: 'home.tabCalendar')),
+  'ajad, two visits done': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
   'tehtud': (tester, s) {
     final d = s.desk!;
@@ -331,6 +341,9 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   // The code to a 43-letter address, the six digits, and the server's sentence for a wrong code
   'kustuta konto, the code and the error': (tester, s) async {
     await _push(tester, DeleteScreen(state: s, desk: s.desk!));
+    // A label that wraps makes the button taller: brought into sight before the tap
+    await tester.ensureVisible(find.byType(PGo));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(PGo));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), '123456');
@@ -377,6 +390,8 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'eemalolek, every field and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'tööaeg and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'uus aeg and the error': (req) => req.method == 'POST' ? json(409, {'error': alreadyAsked}) : null,
+  'sõnum and the error': (req) => req.method == 'POST' ? json(429, {'error': fiveOpen}) : null,
+  'sõnum, sent': (req) => req.method == 'POST' ? json(200, {'success': true, 'request': _noteSent, 'providerName': 'Kristiina Tammekivi-Lepasaar'}) : null,
   'teenused, the choice and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'hinnasamm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'oma eemalolek and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
@@ -440,6 +455,19 @@ const _spanish = {
   'ajad, empty',
   'uus aeg and the error',
   'uus aeg, sent',
+  'kodu, the last visit and a message',
+  'sõnum and the error',
+  'sõnum, sent',
+  'sõnum, no housekeeper',
+  'ajad, two visits done',
+};
+
+/// The server's 429 to a sixth open wish (functions/haldus.js:6522), in every language
+const fiveOpen = {
+  'et': 'Sul on juba mitu vastuseta soovi. Oota vastust või võta mõni soov tagasi.',
+  'en': 'You already have several open requests. Wait for a reply or withdraw one of them.',
+  'ru': 'У вас уже несколько заявок без ответа. Дождитесь ответа или отзовите одну из них.',
+  'es': 'Ya tienes varias solicitudes sin respuesta. Espera una respuesta o retira alguna.',
 };
 
 /// The server's 409 to a second new time for one visit (functions/haldus.js:6682), in every language
@@ -719,6 +747,36 @@ const _homeDone = {
   'price': '145,50 €',
   'completedNote': 'Vannituba ja köök said põhjalikult puhtaks, kraan tilgub endiselt ja vajab meistrit.',
 };
+/// A home whose housekeeper is gone: the extras mark cleaning unorderable (haldus.js categories)
+final _noCleaner = {
+  ..._homeExtras(),
+  'provider': null,
+  'showProvider': false,
+  'categories': [
+    {'id': 'cleaning', 'orderable': false},
+  ],
+};
+
+/// The server's 200 to a note on the visit done (functions/haldus.js:6646)
+const _noteSent = {
+  'id': 'n1',
+  'serviceId': 'cleaning-note',
+  'category': 'cleaning',
+  'kind': 'question',
+  'status': 'requested',
+  'serviceName': 'Sõnum koduhoidjale',
+  'note': '[2. detsember 2026] Aitäh, kõik oli hea. Järgmine kord palun ka rõdu.',
+  'createdAt': '2026-12-11T08:00:00.000Z',
+  'messages': <Object>[],
+};
+/// A visit done with a short line: „Tagasiside“ can stand beside it
+const _homeDoneShort = {
+  'id': 'b00',
+  'status': 'completed',
+  'scheduledAt': '2026-11-18T08:00:00.000Z',
+  'kind': 'regular',
+  'price': '60 €',
+};
 const _waitingIssue = {'id': 'r1', 'type': 'issue', 'kind': 'issue', 'status': 'requested', 'serviceName': 'Köögikraan tilgub ööpäevaringselt'};
 const _offer = {
   'id': 'r2',
@@ -767,6 +825,16 @@ const _newTime = {
 Future<void> _sendNewTime(WidgetTester tester, AppState s) async {
   await _push(tester, NewTimeScreen(state: s, home: s.home!, booking: _homeVisit, back: 'home.tabCalendar'));
   await tester.enterText(find.byType(TextField), 'Enne kella kümmet ei sobi, palun pärastlõunal.');
+  await tester.ensureVisible(find.byType(PGo));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(PGo));
+  await tester.pumpAndSettle();
+}
+
+/// The note on the visit done, from Ajad: written and „Saada sõnum“ pressed
+Future<void> _sendNote(WidgetTester tester, AppState s) async {
+  await _push(tester, NoteScreen(state: s, home: s.home!, visit: _homeDone, back: 'home.tabCalendar'));
+  await tester.enterText(find.byType(TextField), 'Aitäh, kõik oli hea. Järgmine kord palun ka rõdu.');
   await tester.ensureVisible(find.byType(PGo));
   await tester.pumpAndSettle();
   await tester.tap(find.byType(PGo));
@@ -4190,8 +4258,8 @@ void main() {
       // minu.html:2288: every visit ahead has „Muuda aega“; a time waiting has none
       expect(find.text('Muuda aega'), findsOneWidget);
       expect(find.ancestor(of: find.text('kolmapäev, 13. jaanuar 2027 12:00'), matching: find.byType(Row)), findsNothing);
-      // Where it stands is measured with the phone's fonts (row_words_test.dart)
-      expect(find.text('Tagasiside'), findsNothing, reason: '6d');
+      // Where it stands is measured with the phone's fonts (row_words_test.dart); the visit done has „Tagasiside“
+      expect(find.text('Tagasiside'), findsOneWidget);
       expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsNothing);
     });
 
@@ -4397,6 +4465,247 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ThreadScreen), findsNothing);
       expect(find.byType(ErrLine), findsNothing);
+    });
+
+    // ---- osa 6d: a note to the housekeeper ----
+
+    /// The note's server: the POST answers `post`, the extras hold `requests`
+    Future<http.Response> Function(http.Request) noteServer({Future<http.Response> Function()? post, List<Map<String, dynamic>> Function()? requests}) =>
+        (req) async => switch (req.url.path) {
+          '/api/me/requests' => post == null ? json(200, {'success': true, 'request': _noteSent, 'providerName': 'Kristiina Tammekivi-Lepasaar'}) : await post(),
+          _ => json(200, _homeExtras(requests: requests?.call() ?? const [])),
+        };
+
+    testWidgets('Kodu: the last visit and „Kirjuta Kristiinale“ under the next visit, before „Ava kalender“, each one button', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, screens['kodu, the last visit and a message']!);
+      expect(find.text('VIIMANE VISIIT'), findsOneWidget);
+      expect(find.text('2. detsember · Jäta tagasiside'), findsOneWidget);
+      expect(find.text('Vannituba ja köök said põhjalikult puhtaks, kraan tilgub endiselt ja vajab meistrit.'), findsOneWidget);
+      expect(find.text('Kirjuta Kristiinale'), findsOneWidget);
+      final card = tester.getBottomLeft(find.text('10:00')).dy;
+      final last = tester.getTopLeft(find.text('VIIMANE VISIIT')).dy, write = tester.getTopLeft(find.text('Kirjuta Kristiinale')).dy;
+      expect(card < last && last < write, isTrue, reason: 'under the visit card, the last visit first');
+      expect(write, lessThan(tester.getTopLeft(find.text('Ava kalender')).dy));
+      expect(tester.getSize(find.ancestor(of: find.text('Kirjuta Kristiinale'), matching: find.byType(InkWell))).height, greaterThanOrEqualTo(64));
+      // One button each, its words read whole
+      expect(find.bySemanticsLabel(RegExp(r'^VIIMANE VISIIT\n2\. detsember · Jäta tagasiside\nVannituba')), findsNothing);
+      for (final words in ['2. detsember · Jäta tagasiside', 'Kirjuta Kristiinale']) {
+        final node = tester.getSemantics(find.text(words));
+        expect(node.flagsCollection.isButton, isTrue, reason: words);
+        expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue, reason: words);
+      }
+      expect(tester.getSemantics(find.text('Kirjuta Kristiinale')).label, 'Kirjuta Kristiinale');
+      handle.dispose();
+      await press(tester, find.text('Kirjuta Kristiinale'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoteScreen), findsOneWidget);
+      expect(find.widgetWithText(PBack, 'Kodu'), findsOneWidget, reason: 'back to Kodu');
+      expect(find.text('Sõnum koduhoidjale'), findsOneWidget);
+      expect(find.text('Kirjuta, mis läks hästi või mida järgmine kord tähele panna. Koduhoidja näeb sõnumit kohe ja vastab siia.'), findsOneWidget);
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      await press(tester, find.text('2. detsember · Jäta tagasiside'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tagasiside koduhoidjale'), findsOneWidget);
+      expect(find.text('Visiit: 2. detsember. Kirjuta, mis läks hästi või mida järgmine kord tähele panna. Koduhoidja näeb sõnumit kohe ja vastab siia.'), findsOneWidget);
+      expect(find.text('Kodu'), findsWidgets, reason: 'back to Kodu');
+    });
+
+    testWidgets('the cards wait for what Kodu shows first; „Kirjuta“ needs a name and the last visit a visit that happened', (tester) async {
+      // No visit ahead and no extras yet: Kodu waits, and so do they (a visit ahead shows at once, and they with it)
+      await open(tester, (s) => _home(s, bookings: [_homeDone], extras: null));
+      expect(find.text('VIIMANE VISIIT'), findsNothing);
+      expect(find.textContaining('Kirjuta'), findsNothing);
+      await open(tester, screens['kodu, a visit with no name']!);
+      expect(find.textContaining('Kirjuta'), findsNothing);
+      expect(find.text('VIIMANE VISIIT'), findsNothing);
+      await open(tester, (s) => _home(s, bookings: [_homeVisit, {..._homeDone, 'status': 'cancelled'}], extras: _homeExtras()));
+      expect(find.text('VIIMANE VISIIT'), findsNothing, reason: 'a cancelled visit did not happen');
+      expect(find.text('Kirjuta Kristiinale'), findsOneWidget);
+    });
+
+    testWidgets('the note: the eyebrow, the title, the field and who answers; „Saada sõnum“ waits for five characters', (tester) async {
+      final rig = await open(tester, screens['sõnum and the error']!);
+      await _push(tester, NoteScreen(state: rig.state, home: rig.state.home!, visit: _homeDone, back: 'home.tabCalendar'));
+      expect(find.text('SÕNUM'), findsOneWidget);
+      expect(find.text('Tagasiside koduhoidjale'), findsOneWidget);
+      expect(find.text('SINU SÕNUM'), findsOneWidget);
+      expect(find.text('nt eelmine kord jäi välisuks lukust lahti, palun vaata järgmine kord üle'), findsOneWidget);
+      expect(find.text('Koduhoidja vastab siia.'), findsOneWidget);
+      expect(find.text('Ajad'), findsOneWidget, reason: 'back to Ajad');
+      expect(find.text('Selle teenuse jaoks ei ole sinu kodul veel spetsialisti.'), findsNothing, reason: 'the home has a housekeeper');
+      expect(tester.widget<TextField>(find.byType(TextField)).maxLength, 500);
+      for (final (text, open) in [('', false), ('abcd', false), ('   abcd   ', false), ('abcde', true)]) {
+        await tester.enterText(find.byType(TextField), text);
+        await tester.pump();
+        expect(tester.widget<PGo>(find.widgetWithText(PGo, 'Saada sõnum')).onPressed != null, open, reason: '„$text“');
+      }
+      expect(find.byType(PGo2), findsNothing, reason: 'one button, as the web');
+    });
+
+    testWidgets('a partner\'s name in the eyebrow where the home sees it', (tester) async {
+      final rig = await open(tester, (s) => _home(s, bookings: [_homeDone], extras: {
+            ..._homeExtras(),
+            'categories': [
+              {'id': 'cleaning', 'orderable': true, 'partnerName': 'Puhas Kodu OÜ · koristus'},
+            ],
+          }));
+      await _push(tester, NoteScreen(state: rig.state, home: rig.state.home!, visit: null, back: 'home.tabKodu'));
+      expect(find.text('SÕNUM · PUHAS KODU'), findsOneWidget);
+      expect(find.text('Sõnum koduhoidjale'), findsOneWidget);
+    });
+
+    testWidgets('a home that does not see its partner has „Sõnum“ alone in the eyebrow, as the web (minu.html:2429)', (tester) async {
+      final rig = await open(tester, (s) => _home(s, bookings: [_homeDone], extras: {
+            ..._homeExtras(),
+            'showProvider': false,
+            'categories': [
+              {'id': 'cleaning', 'orderable': true, 'partnerName': 'Puhas Kodu OÜ · koristus'},
+            ],
+          }));
+      await _push(tester, NoteScreen(state: rig.state, home: rig.state.home!, visit: null, back: 'home.tabKodu'));
+      expect(find.text('SÕNUM'), findsOneWidget);
+    });
+
+    testWidgets('a second tap on „Saada sõnum“ in the same frame sends one note', (tester) async {
+      var posts = 0;
+      final rig = await open(tester, screens['sõnum, sent']!, answer: noteServer(post: () async {
+        posts++;
+        return json(200, {'success': true, 'request': _noteSent, 'providerName': 'Kristiina Tammekivi-Lepasaar'});
+      }));
+      await _push(tester, NoteScreen(state: rig.state, home: rig.state.home!, visit: _homeDone, back: 'home.tabCalendar'));
+      await tester.enterText(find.byType(TextField), 'Aitäh, kõik oli hea');
+      await tester.ensureVisible(find.widgetWithText(PGo, 'Saada sõnum'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(PGo, 'Saada sõnum'));
+      await tester.tap(find.widgetWithText(PGo, 'Saada sõnum'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(posts, 1);
+    });
+
+    testWidgets('a home with no housekeeper: the cream line, „Soovin seda“, the interest line, and still five characters', (tester) async {
+      final rig = await open(tester, screens['sõnum, no housekeeper']!);
+      await actions['sõnum, no housekeeper']!(tester, rig.state);
+      expect(find.text('Selle teenuse jaoks ei ole sinu kodul veel spetsialisti.'), findsOneWidget);
+      expect(find.text('Ainult huvi, midagi ei tellita.'), findsOneWidget);
+      expect(tester.widget<PGo>(find.widgetWithText(PGo, 'Soovin seda')).onPressed, isNull, reason: 'the server refuses under five');
+      await tester.enterText(find.byType(TextField), 'Aitäh');
+      await tester.pump();
+      expect(tester.widget<PGo>(find.widgetWithText(PGo, 'Soovin seda')).onPressed, isNotNull);
+      // Ajad has no „Tagasiside“ where the home has no housekeeper; Kodu keeps the last visit
+      await press(tester, find.byType(PBack));
+      await tester.pumpAndSettle();
+      await _push(tester, TimesScreen(state: rig.state, home: rig.state.home!));
+      expect(find.text('2. detsember'), findsOneWidget);
+      expect(find.text('Tagasiside'), findsNothing);
+    });
+
+    testWidgets('Ajad: „Tagasiside“ on a visit done, none on a cancelled one; it opens the note on that visit', (tester) async {
+      final rig = await open(tester, (s) => _home(s, bookings: [_homeDone, {..._homeDone, 'id': 'bx', 'status': 'cancelled', 'scheduledAt': '2026-11-25T08:00:00.000Z'}], extras: _homeExtras()));
+      await _push(tester, TimesScreen(state: rig.state, home: rig.state.home!));
+      expect(find.text('25. november'), findsOneWidget);
+      expect(find.text('Tagasiside'), findsOneWidget);
+      await press(tester, find.text('Tagasiside'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tagasiside koduhoidjale'), findsOneWidget);
+      expect(find.text('Visiit: 2. detsember. Kirjuta, mis läks hästi või mida järgmine kord tähele panna. Koduhoidja näeb sõnumit kohe ja vastab siia.'), findsOneWidget);
+      expect(find.text('Ajad'), findsOneWidget);
+    });
+
+    testWidgets('„Saadan…“ rests the button, the back link, the way back and the field', (tester) async {
+      final answer = Completer<http.Response>();
+      final rig = await open(tester, screens['sõnum, sent']!, answer: noteServer(post: () => answer.future));
+      await _push(tester, NoteScreen(state: rig.state, home: rig.state.home!, visit: _homeDone, back: 'home.tabCalendar'));
+      await tester.enterText(find.byType(TextField), 'Aitäh, kõik oli hea');
+      await press(tester, find.widgetWithText(PGo, 'Saada sõnum'));
+      await tester.pump();
+      expect(find.widgetWithText(PGo, 'Saadan…'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      // The check replaces the form: a tap cannot reopen the field, so nothing is written that would be lost
+      await tester.tap(find.byType(TextField), warnIfMissed: false);
+      await tester.pump();
+      expect(tester.testTextInput.hasAnyClients, isFalse);
+      expect(find.text('Aitäh, kõik oli hea'), findsOneWidget);
+      await press(tester, find.byType(PBack));
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byType(NoteScreen), findsOneWidget);
+      answer.complete(json(200, {'success': true, 'request': _noteSent, 'providerName': 'Kristiina Tammekivi-Lepasaar'}));
+      await tester.pumpAndSettle();
+      expect(find.text('Sõnum on saadetud'), findsOneWidget);
+    });
+
+    testWidgets('a refusal says the server\'s sentence and keeps what was written', (tester) async {
+      final rig = await open(tester, screens['sõnum and the error']!, answer: noteServer(post: () async => json(429, {'error': fiveOpen})));
+      await _sendNote(tester, rig.state);
+      expect(find.text(fiveOpen['et']!), findsOneWidget);
+      expect(find.text('Aitäh, kõik oli hea. Järgmine kord palun ka rõdu.'), findsOneWidget);
+      expect(find.widgetWithText(PGo, 'Saada sõnum'), findsOneWidget);
+      expect(find.byType(NoteScreen), findsOneWidget);
+      // The field opens again to be changed
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+    });
+
+    testWidgets('the check: what was sent and who answers, „Ava“ opens the thread going back to Ajad, the screen stays', (tester) async {
+      final rig = await open(tester, screens['sõnum, sent']!, answer: noteServer(requests: () => [_noteSent]));
+      await _push(tester, TimesScreen(state: rig.state, home: rig.state.home!));
+      await press(tester, find.text('Tagasiside'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Aitäh, kõik oli hea. Järgmine kord palun ka rõdu.');
+      await press(tester, find.widgetWithText(PGo, 'Saada sõnum'));
+      await tester.pumpAndSettle();
+      expect(find.byType(DoneMark), findsOneWidget);
+      expect(find.text('Sõnum on saadetud'), findsOneWidget);
+      // A screen reader hears the check as it comes, as in 6c
+      expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.header == true && w.properties.liveRegion == true), findsOneWidget);
+      expect(find.text('Tagasiside koduhoidjale'), findsOneWidget);
+      expect(find.text('Kristiina Tammekivi-Lepasaar vastab kirjalikult. Vastus tuleb siia.'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.byType(NoteScreen), findsOneWidget, reason: 'it does not close by itself');
+      // „Ava“ and „Selge“ under each other, each its own width, in the middle
+      final ava = tester.getRect(find.widgetWithText(PGo, 'Ava')), selge = tester.getRect(find.widgetWithText(PGo2, 'Selge'));
+      expect(ava.top, lessThan(selge.top));
+      expect(ava.width, lessThan(200));
+      expect(ava.center.dx, closeTo(195, 1));
+      expect(selge.center.dx, closeTo(195, 1));
+      await tester.tap(find.widgetWithText(PGo, 'Ava'));
+      await tester.tap(find.widgetWithText(PGo, 'Ava'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(ThreadScreen), findsOneWidget);
+      expect(find.byType(NoteScreen), findsNothing);
+      expect(find.text('Ajad'), findsOneWidget, reason: 'the thread goes back where the note came from');
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimesScreen), findsOneWidget);
+    });
+
+    testWidgets('„Selge“ closes the check; Kodu shows the note waiting even while the load after it hangs', (tester) async {
+      final hang = Completer<http.Response>();
+      var sent = false;
+      await open(tester, (s) => _home(s, bookings: [_homeDone], extras: _homeExtras()), answer: (req) async {
+        if (req.url.path == '/api/me/requests') {
+          sent = true;
+          return json(200, {'success': true, 'request': _noteSent, 'providerName': null});
+        }
+        return sent ? hang.future : json(200, _homeExtras());
+      });
+      await press(tester, find.text('Kirjuta Kristiinale'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Aitäh, kõik oli hea');
+      await press(tester, find.widgetWithText(PGo, 'Saada sõnum'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Kristiina Tammekivi-Lepasaar vastab kirjalikult. Vastus tuleb siia.'), findsOneWidget, reason: 'the home\'s housekeeper');
+      await tester.tap(find.widgetWithText(PGo2, 'Selge'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NoteScreen), findsNothing);
+      expect(find.text('Sõnum koduhoidjale'), findsOneWidget);
+      expect(find.text('Vastus on veel tulemata. Kui tahad midagi lisada, ava ja kirjuta juurde.'), findsOneWidget);
+      hang.complete(json(200, _homeExtras(requests: [_noteSent])));
+      await tester.pumpAndSettle();
     });
   });
 }

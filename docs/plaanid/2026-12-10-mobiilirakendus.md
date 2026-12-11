@@ -35,7 +35,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel. 5d ✅ 11.12.2026: konto kustutamine koodiga; kuues number ei saada midagi, pärast kustutamist on kohe sisenemise ekraan tühja e-posti ja reaga „Konto on kustutatud.“ ning kadunud vastuse järel kontrollib rakendus enne tagasi lubamist, kas konto on alles. 5e ✅ 11.12.2026: uus koduhoidja liitub sisenemise ekraanilt („Uus spetsialist? Ava tasuta töölaud“) ilma hinna ja paketita, koristaja jõuab pärast koodi hinnasammule „Pane hinnad paika“; „Saada uus kood“ toob vormi väärtustega tagasi ja e-posti klaviatuuri „Edasi“ viib piirkonda |
-| 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella. 6b ✅ 11.12.2026: pakkumisele „Sobib“ ja „Paku teist aega“, soovi vestlus kirjutamise ja tagasivõtmisega, kadunud vastus ei tee teist sõnumit ega visiiti. 6c ✅ 11.12.2026: „Muuda aega“ visiidikaardil ja Aegade igal tuleval visiidil, uus päev homsest kuni kaks aastat kodu vööndis, 24 tunni kell, märkus; soov vabastab vana aja nagu veebis ja kadunud vastus ei tee teist soovi |
+| 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella. 6b ✅ 11.12.2026: pakkumisele „Sobib“ ja „Paku teist aega“, soovi vestlus kirjutamise ja tagasivõtmisega, kadunud vastus ei tee teist sõnumit ega visiiti. 6c ✅ 11.12.2026: „Muuda aega“ visiidikaardil ja Aegade igal tuleval visiidil, uus päev homsest kuni kaks aastat kodu vööndis, 24 tunni kell, märkus; soov vabastab vana aja nagu veebis ja kadunud vastus ei tee teist soovi. 6d ✅ 11.12.2026: Kodu kaardid „Viimane visiit“ ja „Kirjuta {nimi}“ (nimi eesti keeles alaleütlevas käändes), Aegade „Tagasiside“ tehtud visiidil, sõnumi ekraan visiidi päevaga, kinnitus ja „Ava“, kadunud vastus ei tee teist sõnumit; suure kirjaga murduv nupusilt teeb nupu kõrgemaks |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
 | 9 | **Poodi** | 8, Team ID, SHA-256 | Ülevaatuskonto andmed (`scripts/seed-review.js`), poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
@@ -1989,6 +1989,219 @@ Päris kirjad ja teated on Marko käik demokontoga.
 **Küsimused Markole (6c):**
 1. Kas server peaks keelduma uue aja soovist visiidile, mis on juba alanud (`scheduledAt <= now`), olemasoleva lausega „Seda visiiti ei saa enam muuta…“? Soovitus: jah, eraldi serverimuudatusena koos 6b küsimusega 5.
 2. Kas „üks avatud soov visiidi kohta“ peaks olema tehing, kas koduhoidja peaks saama kirja ka siis, kui server kukkus pärast vabastamist, ja kas käsitleja peaks jätma oma kirja ja teate saatmata, kui `releaseVisitForNewTime` ütleb, et visiit oli juba vabastatud? Soovitus: jah, sama serverimuudatusena. Praegu juhtub see ainult üheaegsete saatmiste või serveri vea korral.
+
+### Osa 6d: tagasiside, „Kirjuta {nimi}“ ja „Viimane visiit“
+
+**Standard (6d).** Tänu sellele ei pea pere enam veebi avama, et koduhoidjale kirjutada või visiidi kohta tagasisidet jätta.
+
+**Mida veeb teeb (allikas).** `openVisitFeedback(visit)` (`minu.html:723–737`) avab tellimise dialoogi teenusega `cleaning-note` (`haldus-core.js:460`, `kind: 'question'`). Dialoogis on ainult sõnumi väli. `submitRequest` (`minu.html:1449–1480`) saadab `POST /api/me/requests` (`haldus.js:6451–6651`). Rakendus teeb sellest lükatud ekraani nagu 6b vestluse, sest klaviatuur katab dialoogi. Ekraanil ei ole „Loobu“: `PBack` ja süsteemi „tagasi“ sulgevad selle.
+
+**Kodu (6d).** Kaks lehte tulevad järgmise asja kaardi (või visiidikaardi) järel ning enne lisaandmete vea rida ja „Ava kalender“-it, 14 px vahega (`minu.html:2227–2241`).
+- **„Viimane visiit“**, kui `lastVisit` on olemas ja kaart ei ole `loading`. Veebis pole siin `hasCleaner` kontrolli, rakenduses samuti mitte (küsimus 1).
+  - `PSheet`, vahed 20/16 px, `Eyebrow(lastVisitLabel)`.
+  - Rida 14 px: `listDate + ' · ' + feedbackShort`. Ilma kuupäevata on rida „ · Jäta tagasiside“ nagu veebis.
+  - `completedNote` 14 px tuhmilt ja täies pikkuses.
+  - `Icons24.chevRight` 20 px tuhmilt.
+  - Puudutus avab ekraani selle visiidiga.
+- **„Kirjuta {nimi}“**, kui `cleanerFirst(homeVisit())` ei ole tühi ja kaart ei ole `loading`. `cleanerFirst` võtab nime ka `order.provider.name`-ist.
+  - Leht on vähemalt 64 px kõrge, sest suur kiri ja vene tekst murduvad.
+  - `Icons24.wishes` 20 px (veebi sama jutumull), `writeTo` 16 px w500 ja nool.
+  - `{name}` = `cleanerTo()`.
+  - Puudutus avab ekraani ilma visiidita.
+- Kumbki leht on ekraanilugejale üks nupp (`MergeSemantics`, `button: true`). Ikoon ja nool on talle peidus.
+
+**Ajad (6d).**
+- Tehtud visiidi real on link `leaveFeedback` („Tagasiside“, „Feedback“, „Отзыв“, „Comentar“; `minu.html:2303`), kui visiit ei ole tühistatud ja `hasCleaner` on tõene.
+- Rida jääb tehtud rea kujuks: päev 14 px, „mida tehti · hind“ 14 px tuhmilt ühel real, märkus 12 px, 12 px vertikaalne vahe.
+- `_UpcomingRow` ei muutu. Lingi koha otsus läheb ühte funktsiooni, mida mõlemad read kutsuvad oma päeva stiiliga. Link läheb sõnade alla, kui „mida tehti · hind“ selle kõrvale tervena ei mahu või päev vajaks üle kahe rea. Märkus murdub sõnade veerus.
+- Ilma lingita rida jääb nagu praegu.
+- Link avab ekraani selle visiidiga, `back: 'home.tabCalendar'`.
+
+**Ekraan** (`mobile/lib/home/note_screen.dart`, uus), `openNote(context, state, home, visit, {required back})`:
+- `PBack` nimetab ekraani, kust tuldi („Kodu“ või „Ajad“).
+- Silt `nounMessage`. Kui `showProvider` ja `partnerNameFor('cleaning')` ei ole tühi, siis lisaks „ · {shortName}“.
+- Pealkiri `Txt.subTitle`: visiidiga `feedbackTitle`, ilma `cleanerMsgTitle`. Pealkirja ja kirjelduse vahel on 24 px nagu veebi päise `mb-6`.
+- Selgitus `Txt.quiet`. Kui visiidil on `scheduledAt`: `feedbackVisitRef` (`{date}` = `listDate`) + „. “ + `feedbackLead`. Muidu ainult `feedbackLead`.
+- Kui `isOrderable('cleaning')` on väär (lisaandmete `categories` sees `cleaning.orderable === false`, st kodul pole koduhoidjat): `notOrderable` kreemil kastis.
+- `Labelled(noteMessage)` ja `PArea`: 4 rida, `maxLength` 500, vihje `phCleaningNote`.
+- `ErrLine` ja jalarida `Txt.small` tuhmilt: `footCleaner`, ilma koduhoidjata `footInterest`.
+- Üks `PGo` täies laiuses:
+  - `sendNoun`, kus `{noun}` = `t('home.nounMessage')` väiketähtedega: „Saada sõnum“, „Send the message“, „Отправить“, „Enviar mensaje“ (`minu.html:2509`);
+  - ilma koduhoidjata `wantThis`;
+  - saatmise ajal `telliSending`;
+  - lukus, kuni trimmitud tekst on alla 5 märgi, rakenduses ka ilma koduhoidjata (küsimus 1).
+- Saatmise ajal on lukus nupp, `PBack` ja süsteemi tagasi (`PopScope`). Ka väli puhkab (`IgnorePointer`), sest kinnitus asendab vormi ja vahepeal kirjutatu läheks kaduma (/review leid; 6b vestlus jääb ekraanile, seal jääb väli lahti). Keeldumise järel saab välja jälle muuta.
+- `PGo` lai nupp on vähemalt 56 px kõrge (`.p-go`), mitte täpselt 56 px. Kui telefoni suur kiri murrab sildi kahele reale, läheb nupp kõrgemaks ja teine rida ei jää poolikuks (/review leid: 320 px laiusel ×1,8 kirjaga „Send the message“ ja „Хочу эту услугу“, ×1,94 kirjaga ka „Saada sõnum“). Üherealine nupp jääb samaks. Muudatus kehtib kõigis rakenduse laiades nuppudes.
+- Klaviatuuri kohal püsib „Saada“ nagu 6c-s: välja `scrollPadding` arvestab kursori all olevat kolme rida, veateadet, jalarida ja nuppu, nagu need on joonistatud (paks ja suur kiri).
+  - See ruum ei ole kunagi suurem kui klaviatuuri kohal olev ruum miinus kursori rida ja 24 px. Muidu keriks Flutter kirjutatava rea ekraani ülaserva taha (/review leid). Kirjutatav rida jääb klaviatuuri kohale igas suuruses kuni ×1,94, paksu kirjaga ja ka pärast ridade kustutamist (`row_words_test`).
+  - Piir: kus kõik ei mahu, jõuab nupuni kerides nagu 6b-s. Klaviatuuri kohal püsib nupp:
+    - väikseimal telefonil (320×568, klaviatuuri kohal 308 px) tavalise kirjaga ilma keeldumise reata;
+    - 390×844 telefonil keeldumise reaga kuni ×1,35, ka paksu kirjaga.
+  - 6b vestluse ja 6c uue aja väljal on sama piiramata ruum. See on eraldi parandus.
+
+**Kinnitus** (`minu.html:2406–2419`):
+- `DoneMark.home()` ja pealkiri `doneFeedback`: `Txt.cardTitle`, keskel, `liveRegion`, nagu 6c-s.
+- Rida `feedbackTitle` või `cleanerMsgTitle`, siis `noteDoneBody`, mõlemad keskel ja tuhmilt.
+- Nupud on keskel üksteise all ja oma laiusega (veebi `flex-col items-center is-sm`):
+  - „Ava“ (`openIt`, `PGo small`), kui soov on teada;
+  - „Selge“ (`gotIt`): `PGo2 small`, ilma „Ava“-ta `PGo small`.
+- Ekraan ise ei sulgu. „Selge“, `PBack` ja süsteemi tagasi sulgevad selle.
+
+**„Ava“.**
+- `openThread` saab `back` parameetri nagu `openNewTime` (vaikimisi `home.tabKodu`).
+- Ekraan asendab end vestlusega (`pushReplacement`) ja annab oma `back`-i kaasa, nii et Aegadest avatud vestlus ütleb „‹ Ajad“.
+- Vestlusele läheb `home.request(id) ?? vastuse request`, nii et see avaneb ka laadimata lisaandmetega.
+- Teine puudutus ei ava teist vestlust.
+
+**Saatmine** (`HomeState.sendNote(visit, text, {sent})`). Tagastab nagu `askNewTime`: tühja sõne, rea või null.
+- Keha on veebi oma: `{serviceId: 'cleaning-note', preferredDate: null, timeWindow: 'any', note, access: '', urgent: false}`.
+- `note` arvutatakse vajutusel üks kord ja samal kujul, nagu server selle hoiab (`str`, `haldus.js:99`):
+  - visiidi `scheduledAt`-iga `'[' + recordDate + '] '` + tekst;
+  - trimmitud, 500 UTF-16 ühikut, ilma poole emojita, uuesti trimmitud (`_whole(serverText(…))`).
+
+  `recordDate` on alati aastaga ja kodu vööndis. Sama sõne läheb POST-i ja kontrolli.
+- `sent(request, providerName)` kutsutakse kohe, kui soov on teada (200 või kontrollis leitud), enne laadimist.
+- **200:**
+  - `addRequest` paneb vastuse soovi lisaandmete algusse. Selle `serviceName` on tellimuse keeles (`haldus.js:6649`), mis on pärast keele vahetust (`/api/me/lang`) sama mis rakenduse keel; järgmine laadimine toob rakenduse keele;
+  - kinnitus tuleb kohe ja siis `loadExtras()` (veeb laeb ainult lisaandmed);
+  - Kodu näitab kohe ilma tuleva visiidita järgmise kaardina „Sõnum koduhoidjale“, `waitingReply` ja „Ava“ (`_waitingQuestion`), tuleva visiidiga visiidikaardil rida `alsoWaiting`.
+- **401** logib välja.
+- **400** (kodu ei ole aktiivne, „Kirjuta oma küsimus“) ja **429** (viis vastuseta soovi) näitavad serveri lauset. See on kodu salvestatud keeles (`langOf(order)`) nagu veebis. Kiiruspiirangu „Too many requests“ annab `errMany`. 409 sellel teel ei tule. Kirjutatu jääb väljale ja laadimist ei ole.
+- **Kadunud vastus** (võrguta või ≥ 500). Server kordust ei tunne: kordus teeb teise soovi ja saadab perele, koduhoidjale ja SUKODA-le teised kirjad.
+  - Enne POST-i jätab rakendus meelde lisaandmetes olevate `cleaning-note` soovide id-d.
+  - Pärast kadunud vastust loeb ta lisaandmed värskelt (`_extrasFresh`). Saadetud on `cleaning-note` soov, mille `note` on sama ja mida enne vajutust polnud. Olekut ei vaadata, sest koduhoidja kirjalik vastus teeb küsimusest kohe `answered`-i (`haldus.js:5303`).
+  - Leitud soov annab kinnituse ja „Ava“ avab selle.
+  - Kui soovi ei leitud, jätab `HomeState` kahtluse nagu 6b `_sendDoubt`: saadetud `note` ja id-de hulk. Kahtlus jääb ka siis, kui lugeda sai ja soovi polnud, sest POST võib serverisse jõuda hiljem. Kui lugeda ei saanud, tuleb `netFail`.
+    - Sama `note`-iga järgmine „Saada“ (ka ekraani uuesti avades) loeb enne lisaandmed. Kui soov on seal, tuleb kinnitus ilma POST-ita. Kui lugeda jälle ei saa, tuleb `netFail` ja POST-i ei ole. Kui soovi pole, läheb üks POST.
+    - Muudetud tekst saadetakse. Edu kustutab ainult oma teksti kahtluse nagu 6b-s: varem kadunud tekst, uuesti kirjutatuna, kontrollitakse ikka enne.
+  - Kui lisad pole vajutuse ajal veel loetud, loetakse need enne saatmist (ei õnnestu → „Ühendus katkes“). Muidu oleks „enne olnud sõnumid“ tühi ja kadunud vastuse järel loetaks vanem sama tekstiga sõnum selleks (/review leid).
+  - Piirid:
+    - Serveril ei ole kordusvõtit. Kui POST jõuab serverisse alles pärast seda, kui ka järgmise vajutuse kontroll on lisad lugenud (rakenduse ooteaeg on 45 s), tuleb teine soov. Selle sulgeks ainult serveri kordusvõti, aga server selles lõigus ei muutu.
+    - Kahtlus on seotud saadetava tekstiga, kuupäeva sildi keel kaasa arvatud. Kui keel vahetub kadunud vastuse ja kordamise vahel, kontrollita enne ei tehta. Kodu näitab siis aga juba ootel sõnumit.
+  - Kontrollis leitud soovi korral serveri `providerName`-i ei ole, nii et kinnitus nimetab kodu koduhoidja (`providerFace`), nagu veeb ilma selleta.
+  - Muidu tuleb `netFail` (võrguta või kontroll ei saanud lugeda) või `telliFailed` (5xx ja kontroll luges).
+
+**Puhas loogika** (`kodu.dart`, `HomeView`), mida `kodu_test.dart` võrdleb fikstuuriga:
+- `cleanerTo()`;
+- `recordDate(v)`;
+- `isOrderable('cleaning')`, `partnerNameFor('cleaning')`, `providerFace`;
+- `feedbackTitle(visit)`, `feedbackDesc(visit)`;
+- `noteBody(visit, raw)`;
+- `noteDoneBody(providerName)`.
+
+**Eesti alaleütlev kääne.** `mobile/lib/et_name.dart` kopeerib `functions/lib/et-name.js`-ist `etGenitive` ja `etAllative`.
+- Ühised juhtumid on `functions/test/fixtures/et-name.json`. Seal on `et-name.test.js` 57 reasisest juhtumit ja lisaks juhtumid, mida test ei proovi:
+  - tüvetabeli ülejäänud nimed;
+  - väike algustäht, ümbritsevad tühikud, ainult suurtähed;
+  - sidekriips alguses, kaks osa;
+  - -ke kahe silbiga, -kk ja -pp väljaspool tabelit, pikk täishäälik + k/t;
+  - võõrnimed (Mary, John, Zoë);
+  - kirillitsas nimi „Ольга“. See on veebi viga, aga mõlemad pooled annavad sama.
+- `et-name.test.js` reasisesed juhtumid ja avaliku koopia baidivõrdlus jäävad. Juurde tuleb üks test, mis loeb fikstuuri (põrand ≥ 80).
+- `mobile/test/et_name_test.dart` loeb sama faili.
+- `cleanerTo` käänab ainult eesti keeles.
+
+**Tekstid.** Uued `home.*` võtmed tulevad sõna-sõnalt veebist (`dict.js`, `kodu.js`) eesti, inglise, vene ja hispaania keeles:
+- `feedbackTitle`, `cleanerMsgTitle`, `feedbackLead`, `feedbackVisitRef`, `doneFeedback`;
+- `phCleaningNote`, `noteMessage`, `nounMessage`, `gotIt`, `sendNoun`, `footCleaner`, `notOrderable`, `wantThis`, `footInterest`;
+- `lastVisitLabel`, `feedbackShort`, `writeTo`, `leaveFeedback`, `questionNamed`, `questionIn`.
+
+Neid valvab `keeled.test.js`. Uusi `app.*` tekste ei ole, nii et `/keelekontroll` jääb vahele.
+
+**Testid:**
+- **Node** (`kodu-kopia.test.js`):
+  - `loadPage` paneb `window.SUKODA_ET = require('../lib/et-name')`. Põrand: eesti vaates erineb `writeTo` nimi `cleanerFirst`-ist, en, ru ja es vaates ei erine.
+  - `pageMethod` õpib `async` meetodit. `fetch`, `loadExtras` ja `dialogOpened` on asendatud.
+  - `METHODS` saab juurde: `openVisitFeedback`, `openRequest`, `serviceById`, `requestKind`, `requestNoun`, `requestNeedsNote`, `resolveAccess`, `requestFootKey`, `isOrderable`, `partnerNameFor`, `providerFace`, `requestDoneBody`, `recordDate`, `cleanerTo` ja mida need veel kutsuvad.
+  - Märgendist tulevad kaartide `x-show` ja tekst (`minu.html:2227`, `:2236`) ning tehtud rea lingi `x-show` (`:2303`).
+  - Dialoogist tulevad silt koos punktiga, nupu silt, nupu lukk tekstidega '', 'abcd' ja 'abcde', jalarida, `notOrderable`, kinnituse pealkiri ja sisu.
+  - `submitRequest` keha tekstidega „  Aitäh, kõik oli hea  “ ja 500 märki. Lõige langeb sõna sisse, sest veeb jätab poole emoji alles ja rakendus ei jäta. Poole emoji juhtum on ainult Darti testis.
+  - Põrandad:
+    - Tallinna ja New Yorgi kodu;
+    - visiit kodu kellaga 00:30, mil UTC päev on teine;
+    - eelmise aasta visiit: `feedbackVisitRef` aastaga, silt alati aastaga;
+    - tehtud visiit ilma `scheduledAt`-ita;
+    - kodu ilma koduhoidjata: Kodu kaart on, Aegade linki pole, `notOrderable`;
+    - `showProvider` koos partneri nimega;
+    - tühistatud tehtud rida ilma lingita;
+    - neli keelt.
+- **`home_state_test`:**
+  - keha, silt ja lõikamine;
+  - 200: soov kohe, `sent` enne laadimist;
+  - 400, 429, 401;
+  - kadunud vastus:
+    - uus soov leitud;
+    - sama tekst juba enne vajutust;
+    - teine tekst;
+    - `answered` loeb saadetuks;
+    - lugeda ei saa → `netFail`;
+    - sama tekst uuesti → laeb ja leiab, teist POST-i pole;
+    - sama tekst uuesti, soovi pole → üks POST;
+    - muudetud tekst → POST.
+- **`screens_test`:**
+  - kaardid ja nende tingimused;
+  - ekraan visiidiga ja ilma;
+  - lukk alla 5 märgi, ka ilma koduhoidjata;
+  - „Saadan…“ lukustab;
+  - viga jätab teksti;
+  - kinnitus, „Ava“ avab vestluse „‹ Ajad“-iga, „Selge“;
+  - Kodu ootel kaart enne laadimist;
+  - Ajad link;
+  - 320×568 klaviatuur veateatega.
+- **`row_words_test`** päris fontidega:
+  - kaartide sõnad terved;
+  - tehtud rea link kõrval või all;
+  - nupu ja kinnituse sõnad 4 keeles, 320/390 px, suur ja paks kiri.
+- **`et_name_test`:** fikstuur.
+
+**Veebist erineb (6d):**
+- 200 järel on soov kohe lisaandmetes, nii et „Ava“ avab vestluse ka enne laadimist.
+- Kadunud vastuse kontroll ja kahtlus.
+- Saatmise ajal on tagasi lukus.
+- Lõige ei jäta poolt emojit.
+- Alla viie märgi lukk kehtib ka ilma koduhoidjata (küsimus 1).
+- Piir: silt (umbes 20 märki) lõikab 500-märgise sõnumi lõpu märkamatult. Flutteri `maxLength` loeb graafeeme, nii et emojidega lõige on suurem.
+- Tehtud visiit ilma `scheduledAt`-ita saaks Kodu kaardil rea „ · Jäta tagasiside“ nagu veebis. Sellist visiiti andmetes ei ole, nii et kaitset ei ehitatud.
+
+**Veebi vead Markole:**
+- „Ava“ sulgeb dialoogi enne, kui `loadExtras` on lõppenud, ega ava siis midagi (`minu.html:2414`).
+- Ilma koduhoidjata lubavad tekstid, et midagi ei tellita, aga SUKODA saab soovi ja pere saab kirja.
+- Sildiga läheb välja ka tühi sõnum.
+- Kirillitsas nimi saab eesti käände ladina lõpuga („Ольгаile“).
+
+**Kontroll emulaatoris** (`/verify` on kohustuslik, sest saadetakse kirju):
+- Kodu „Kirjuta“, „Viimane visiit“ ja Aegade „Tagasiside“:
+  - Firestore'is on üks `serviceRequests` dokument (`cleaning-note`, `cleaning`, `requested`, `note` sildiga või ilma);
+  - üks kiri igale pere saajale, üks koduhoidjale ja SUKODA koopia;
+  - Kodu näitab ootel kaarti.
+- Proksi lõikab vastuse: kinnitus tuleb, teist dokumenti ega kirja pole.
+- Kodu ilma koduhoidjata: `providerId: null`, kiri läheb perele ja SUKODA-le „(suunamata)“, koduhoidjale mitte.
+- 320 px et, en, ru ja es ning suur kiri.
+
+**Failid (6d):**
+- `mobile/lib/home/{kodu,kodu_screen,home_state,note_screen,thread_screen}.dart`;
+- `mobile/lib/et_name.dart`;
+- `mobile/assets/texts.json`;
+- `mobile/test/{home_state,kodu,screens,row_words,et_name}_test.dart`;
+- `functions/test/kodu-kopia.test.js` ja `functions/test/fixtures/kodu-next.json`;
+- `functions/test/et-name.test.js` ja `functions/test/fixtures/et-name.json`.
+
+Server ja veeb ei muutu.
+
+**Küsimused Markole (6d), soovitus esimesena:**
+1. **Kodu ilma koduhoidjata.** Rakenduses on „Saada“ alla viie märgi alati lukus (nii on ehitatud). Veeb lubab visiidi sildiga ka tühja sõnumi.
+   - Kas „Viimane visiit“ peaks ilma koduhoidjata olema peidus nagu Aegade link?
+   - Kas „Soovin seda“ ja „Ainult huvi, midagi ei tellita“ tuleks asendada, sest SUKODA saab soovi ja pere kirja?
+   - Soovitus: jah, veebis ja rakenduses korraga, eraldi lõiguna. Kuni selleni kopeerib 6d veebi.
+2. **Viie vastuseta soovi piir** (`haldus.js:6522`). Tagasiside, millele koduhoidja ei vasta, jääb `requested`-iks. Viis sellist blokeerivad pere koristussoovi, ja 6d teeb sõnumi saatmise lihtsamaks.
+   - Kas sõnum koduhoidjale peaks piiri sisse lugema?
+   - Soovitus: ei, eraldi serverimuudatusena.
+3. **Pooleli tekst tagasi minnes.** Standard ütleb, et kirjutatu ei kao. Veeb, 6b, 6c ja 6d kaotavad selle.
+   - Kas kirjutatu peaks jääma mällu kuni saatmiseni?
+   - Soovitus: üks väike lõik teeb selle kõigile kolmele ekraanile korraga.
+4. **Marko mõte (11.12.2026).** Koduhoidja märgib kodu rakenduses tehtuks ja pere saab teate „Koristus on tehtud“, nii et teab, millal koju minna. Pere jätab ühe puudutusega tagasiside („Kõik hästi“ / „Järgmine kord teisiti: …“) ja koduhoidja näeb seda järgmisel visiidil.
+   - Kas see tuleb oma lõiguna?
+   - Soovitus: jah, pärast lõiku 8, sest see vajab pere push-teateid (kes teate saab, on sinu otsus) ja serverit. 6d kopeerib veebi.
 
 ### Lõigud 5–9
 

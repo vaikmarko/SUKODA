@@ -75,6 +75,12 @@ test('Estonian given names take the allative from the genitive stem', () => {
   }
 });
 
+test('the allative follows functions/test/fixtures/et-name.json, the cases the app shares', () => {
+  const { cases } = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/et-name.json'), 'utf8'));
+  assert.ok(cases.length >= 80);
+  for (const c of cases) assert.equal(etAllative(c.name), c.want, JSON.stringify(c));
+});
+
 test('comitative, adessive and partitive follow the same stem', () => {
   const rows = [
     ['Kristi', 'Kristiga', 'Kristil', 'Kristit'],

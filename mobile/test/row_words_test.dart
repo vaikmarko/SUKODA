@@ -13,12 +13,13 @@ import 'package:sukoda/desk/calendar.dart' show Calendar;
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/money_screen.dart';
 import 'package:sukoda/home/new_time_screen.dart';
+import 'package:sukoda/home/note_screen.dart';
 import 'package:sukoda/home/thread_screen.dart';
 import 'package:sukoda/main.dart';
 import 'package:sukoda/widgets.dart';
 
 import 'fakes.dart';
-import 'screens_test.dart' show actions, alreadyAsked, deskInvoices, deskMoney, deskServices, expectWholeNames, screens, show, wordOf;
+import 'screens_test.dart' show actions, alreadyAsked, fiveOpen, deskInvoices, deskMoney, deskServices, expectWholeNames, screens, show, wordOf;
 
 /// The app's own fonts, so a word is as wide as on the phone. The other screen tests keep the test font, whose square
 /// letters are wider than Inter: there a word that fits fits on the phone too, but a row's name would break where the
@@ -565,4 +566,200 @@ void main() {
       }
     }
   }
+
+  // Osa 6d: the note over the keyboard, the Kodu cards, the done row's link
+  // The line being typed stays over the keyboard at every size: the room kept under it is capped by the space there
+  testWidgets('the note\'s line being typed stays over the keyboard at every size, also after a refusal and after deleting lines', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final wrong = <String>[];
+    for (final (w, h, kb) in [(320.0, 568.0, 260.0), (390.0, 844.0, 336.0)]) {
+      for (final bold in [false, true]) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+        for (final scale in [1.0, 1.35, 1.65, 1.94]) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          for (final lang in ['et', 'ru']) {
+            final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => req.method == 'POST' ? json(429, {'error': fiveOpen}) : json(200, {}));
+            await show(tester, screens['sõnum and the error']!(rig.state), w, height: h);
+            await actions['sõnum and the error']!(tester, rig.state);
+            expect(find.text(fiveOpen[lang]!), findsOneWidget);
+            tester.view.viewInsets = FakeViewPadding(bottom: kb * 3);
+            await tester.showKeyboard(find.byType(TextField));
+            await tester.pumpAndSettle();
+            for (final text in ['Tere', 'Üks\nkaks\nkolm\nneli\nviis', 'Tere']) {
+              await tester.enterText(find.byType(TextField), text);
+              await tester.pumpAndSettle();
+              final re = tester.state<EditableTextState>(find.byType(EditableText)).renderEditable;
+              final caret = MatrixUtils.transformRect(re.getTransformTo(null), re.getLocalRectForCaret(TextPosition(offset: text.length)));
+              if (caret.top < -0.01 || caret.bottom > h - kb + 0.01) {
+                wrong.add('$w $lang bold:$bold ×$scale „${text.split('\n').last}“ ${caret.top.toStringAsFixed(0)}…${caret.bottom.toStringAsFixed(0)}');
+              }
+            }
+            tester.view.resetViewInsets();
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
+
+  // Where it fits, „Saada sõnum“ stays over the keyboard too. On the smallest phone (320×568, 308 px over the keyboard)
+  // that is the usual size without a refusal's line; on 375×667 a refusal's line up to ×1.12; on a common one (390×844)
+  // a refusal's line and up to ×1.35, bold too. Larger, the button is reached by scrolling (the plan's limit, as 6b's)
+  testWidgets('„Saada sõnum“ stays above the keyboard: a small phone at the usual size, a common one with a refusal up to ×1.35', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final wrong = <String>[];
+    for (final (w, h, kb, refused, bolds, scales) in [
+      (320.0, 568.0, 260.0, false, [false], [1.0]),
+      // Here the room counts the field's lines by the phone's text size: at 16 px they would leave the button under
+      (375.0, 667.0, 260.0, true, [false], [1.0, 1.12]),
+      (390.0, 844.0, 336.0, true, [false, true], [1.0, 1.12, 1.24, 1.35]),
+    ]) {
+      for (final bold in bolds) {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+        for (final scale in scales) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          for (final lang in ['et', 'en', 'ru', 'es']) {
+            final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => req.method == 'POST' ? json(429, {'error': fiveOpen}) : json(200, {}));
+            await show(tester, screens['sõnum and the error']!(rig.state), w, height: h);
+            if (refused) {
+              await actions['sõnum and the error']!(tester, rig.state);
+              expect(find.text(fiveOpen[lang]!), findsOneWidget);
+            } else {
+              tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(
+                builder: (_) => NoteScreen(state: rig.state, home: rig.state.home!, visit: rig.state.home!.view.lastVisit, back: 'home.tabKodu'),
+              ));
+              await tester.pumpAndSettle();
+            }
+            tester.view.viewInsets = FakeViewPadding(bottom: kb * 3);
+            await tester.showKeyboard(find.byType(TextField));
+            await tester.pumpAndSettle();
+            await tester.enterText(find.byType(TextField), 'Tere');
+            await tester.pumpAndSettle();
+            final lowest = tester.getRect(find.byType(PGo)).bottom;
+            if (lowest > h - kb + 0.01) wrong.add('$w $lang bold:$bold ×$scale ${(lowest - h + kb).toStringAsFixed(1)}');
+            tester.view.resetViewInsets();
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
+
+  testWidgets('the note\'s button keeps its whole label inside it at any size: a wrapped label makes it taller', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final scale in [1.0, 1.35, 1.65, 1.8, 1.94]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 390.0]) {
+          for (final name in ['sõnum and the error', 'sõnum, no housekeeper']) {
+            final why = '$name $lang $width ×$scale';
+            final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+            await show(tester, screens[name]!(rig.state), width, height: 2000);
+            tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(
+              builder: (_) => NoteScreen(state: rig.state, home: rig.state.home!, visit: rig.state.home!.view.lastVisit, back: 'home.tabKodu'),
+            ));
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull, reason: why);
+            final box = tester.getRect(find.byType(PGo));
+            expect(box.height, greaterThanOrEqualTo(56), reason: why);
+            final p = tester.renderObject<RenderParagraph>(find.descendant(of: find.byType(PGo), matching: find.byType(RichText)));
+            // The lines as drawn: a box too low clamps the paragraph's size, not its lines
+            final lines = TextPainter(text: p.text, textDirection: TextDirection.ltr, textScaler: p.textScaler)..layout(maxWidth: p.constraints.maxWidth);
+            expect(p.size.height, greaterThanOrEqualTo(lines.height - 0.01), reason: '$why „${p.text.toPlainText()}“ cut');
+            lines.dispose();
+            final text = MatrixUtils.transformRect(p.getTransformTo(null), Offset.zero & p.size);
+            expect(text.top, greaterThanOrEqualTo(box.top), reason: '$why „${p.text.toPlainText()}“');
+            expect(text.bottom, lessThanOrEqualTo(box.bottom), reason: '$why „${p.text.toPlainText()}“');
+            expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('Ajad: „Tagasiside“ stands beside a visit done where its line fits whole, else under it; never a word cut', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    var beside = 0, under = 0;
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.35, false)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 390.0]) {
+          final why = '$lang $width ×$scale bold:$bold';
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await show(tester, screens['ajad, two visits done']!(rig.state), width, height: 900);
+          await actions['ajad, two visits done']!(tester, rig.state);
+          expect(tester.takeException(), isNull, reason: why);
+          final v = rig.state.home!.view;
+          for (final b in v.pastBookings) {
+            final day = find.text(v.listDate(b['scheduledAt'])), meta = find.text(v.bookingMeta(b));
+            final row = find.ancestor(of: day, matching: find.byType(LayoutBuilder)).first;
+            final link = find.descendant(of: row, matching: find.text(rig.state.t('home.leaveFeedback')));
+            expect(link, findsOneWidget, reason: why);
+            final p = tester.renderObject<RenderParagraph>(find.descendant(of: link, matching: find.byType(RichText)));
+            expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
+            if (tester.getTopLeft(link).dy > tester.getBottomLeft(meta).dy - 1) {
+              under++;
+              expect(tester.getTopLeft(link).dx, 24, reason: '$why under the words');
+              continue;
+            }
+            beside++;
+            // Beside: the line is whole and the link ends at the row's edge
+            final m = tester.renderObject<RenderParagraph>(find.descendant(of: meta, matching: find.byType(RichText)));
+            expect(m.didExceedMaxLines, isFalse, reason: '$why „${m.text.toPlainText()}“');
+            expect(tester.getBottomRight(link).dx, width - 24, reason: why);
+          }
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+    expect(beside, greaterThan(0));
+    expect(under, greaterThan(0));
+  });
+
+  testWidgets('Kodu\'s cards and the note\'s check at larger sizes and bold: no word cut, „Ava“ and „Selge“ on one line each', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.35, false), (1.94, false)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 390.0]) {
+          final why = '$lang $width ×$scale bold:$bold';
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await show(tester, screens['kodu, the last visit and a message']!(rig.state), width, height: 1400);
+          expect(tester.takeException(), isNull, reason: why);
+          final v = rig.state.home!.view;
+          for (final words in [v.lastVisitLine(v.lastVisit!), rig.state.t('home.writeTo', {'name': v.cleanerTo()})]) {
+            final p = tester.renderObject<RenderParagraph>(find.descendant(of: find.text(words), matching: find.byType(RichText)));
+            expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „$words“');
+          }
+          await tester.pumpWidget(const SizedBox());
+          final rig2 = Rig(
+            prefs: {AppState.langKey: lang},
+            answer: (req) async => req.method == 'POST' ? json(200, {'success': true, 'request': {'id': 'n1', 'serviceId': 'cleaning-note'}, 'providerName': 'Kristiina Tammekivi-Lepasaar'}) : json(200, {}),
+          );
+          await show(tester, screens['sõnum, sent']!(rig2.state), width, height: 1400);
+          await actions['sõnum, sent']!(tester, rig2.state);
+          expect(tester.takeException(), isNull, reason: why);
+          expect(find.byType(NoteScreen), findsOneWidget);
+          for (final b in [find.byType(PGo), find.byType(PGo2)]) {
+            expect(b, findsOneWidget, reason: why);
+            for (final e in find.descendant(of: b, matching: find.byType(RichText)).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              expect(p.size.height, lessThan(15 * scale * 1.2 * 1.8), reason: '$why „${p.text.toPlainText()}“ on one line');
+              expect(p.didExceedMaxLines, isFalse);
+            }
+          }
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+  });
 }

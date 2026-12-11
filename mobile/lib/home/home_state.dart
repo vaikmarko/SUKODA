@@ -245,11 +245,7 @@ class HomeState extends ChangeNotifier {
 
   /// The server's 1500 UTF-16 units can end inside an emoji: its half would not store, so it goes, and the server
   /// keeps the text as sent
-  static String _whole(String text) {
-    if (text.isEmpty) return text;
-    final last = text.codeUnitAt(text.length - 1);
-    return last >= 0xD800 && last <= 0xDBFF ? text.substring(0, text.length - 1).trimRight() : text;
-  }
+  static String _whole(String text) => wholeText(text);
 
   /// How many of the family's messages on the wish have this text, as the server keeps it
   static int _sameMessages(Map<String, dynamic>? r, String body) {
@@ -407,6 +403,72 @@ class HomeState extends ChangeNotifier {
     }
     // A refusal: Kodu and Ajad show what is true now (a visit done or dropped, a new time asked by another member)
     if (res.status != 429) await reload();
+    return homeErrText(res.data, res.status, lang(), t, t('home.telliFailed'));
+  }
+
+  // ---- osa 6d: a note to the housekeeper ----
+
+  /// A note whose answer was lost and that no load has shown yet: its text as the server keeps it, and the notes there
+  /// were before the press
+  ({String note, Set<Object?> ids})? _noteDoubt;
+
+  Set<Object?> _noteIds() => {for (final r in view.requests) if (r['serviceId'] == 'cleaning-note') r['id']};
+
+  /// The note with this text that was not there before. Its status says nothing: a written answer makes it `answered`
+  /// at once (haldus.js:5303)
+  Map<String, dynamic>? _noteIn(String note, Set<Object?> before) => view.requests
+      .where((r) => r['serviceId'] == 'cleaning-note' && r['note'] == note && !before.contains(r['id']))
+      .firstOrNull;
+
+  /// submitRequest for a note (minu.html:1449–1479): '' when the note is in, a line to show when not, null when signed
+  /// out. `sent(request, providerName)` runs as soon as the note is known to be in, before the load after it. The
+  /// server is not idempotent: a repeat makes a second wish and mails the family, the housekeeper and SUKODA again,
+  /// and it writes before it mails. So a lost answer is checked on extras asked after it; when they cannot be read, the
+  /// next send of the same text reads them first and does not send what is already there.
+  Future<String?> sendNote(
+    Map<String, dynamic>? visit,
+    String text, {
+    required void Function(Map<String, dynamic>? request, Object? providerName) sent,
+  }) async {
+    final note = view.noteText(visit, text);
+    final doubt = _noteDoubt;
+    if (doubt != null && doubt.note == note) {
+      if (!await _extrasFresh()) return t('home.netFail');
+      final found = _noteIn(note, doubt.ids);
+      if (found != null) {
+        _noteDoubt = null;
+        sent(found, null);
+        return '';
+      }
+    }
+    // Unread extras leave the notes already there unknown, and after a lost answer an older note with this text would
+    // count as this one: they are read before sending
+    if (!view.extrasLoaded && !await _extrasFresh()) return t('home.netFail');
+    final before = _noteIds();
+    final res = await api.post('/api/me/requests', HomeView.noteBody(note));
+    if (res.status == 401) return null;
+    if (res.ok) {
+      // Only its own doubt goes: an earlier lost text, typed again, is still checked first
+      if (_noteDoubt?.note == note) _noteDoubt = null;
+      final fresh = res.data['request'];
+      if (fresh is Map<String, dynamic>) addRequest(fresh);
+      sent(fresh is Map<String, dynamic> ? fresh : null, res.data['providerName']);
+      await loadExtras();
+      return '';
+    }
+    if (res.offline || res.status >= 500) {
+      // Kept until a load shows the note: it may still reach the server after a load that missed it
+      _noteDoubt = (note: note, ids: before);
+      final read = await _extrasFresh();
+      final found = read ? _noteIn(note, before) : null;
+      if (found != null) {
+        _noteDoubt = null;
+        sent(found, null);
+        return '';
+      }
+      return res.offline || !read ? t('home.netFail') : t('home.telliFailed');
+    }
+    // A refusal wrote nothing (400 „Kirjuta oma küsimus“, a home that is not active; 429 five open wishes)
     return homeErrText(res.data, res.status, lang(), t, t('home.telliFailed'));
   }
 }

@@ -24,9 +24,10 @@ const { LANGUAGES } = require('../lib/keeled');
 
 /** A page method or getter as minu.html writes it */
 function pageMethod(name) {
-  const m = html.match(new RegExp('^ {4}(get )?' + name + '\\(([^)]*)\\) \\{(?:\\n([\\s\\S]*?)\\n {4}| (.*) )\\},$', 'm'));
+  const m = html.match(new RegExp('^ {4}(get |async )?' + name + '\\(([^)]*)\\) \\{(?:\\n([\\s\\S]*?)\\n {4}| (.*) )\\},$', 'm'));
   assert.ok(m, name + ' not found in minu.html');
-  return { fn: new Function(m[2], m[3] ?? m[4]), get: m[1] === 'get ' };
+  const Fn = m[1] === 'async ' ? Object.getPrototypeOf(async () => {}).constructor : Function;
+  return { fn: new Fn(m[2], m[3] ?? m[4]), get: m[1] === 'get ' };
 }
 
 /** A data field's starting value as the page writes it (homeProfile, extras) */
@@ -47,7 +48,10 @@ const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingRes
   'isNotCovered', 'upcomingBookings', 'pastBookings', 'lastVisit', 'homeTitle', 'homeVisit', 'homeWeekdayDate', 'homeDay',
   'brand', 'cleanerFirst', 'visitLabel', 'formatDate', 'formatTime', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel',
   'threadMessages', 'canReplyTo', 'formatMsgTime', 'requestStatusLabel', 'shortName', 'partnerDot', 'errText', 'failText',
-  'openPropose', 'minRequestDate'];
+  'openPropose', 'minRequestDate',
+  'openVisitFeedback', 'openRequest', 'serviceById', 'requestKind', 'requestNoun', 'requestNeedsNote', 'requestNoteTooShort',
+  'requestPlaceholder', 'resolveAccess', 'requestFootKey', 'isOrderable', 'partnerNameFor', 'providerFace', 'requestDoneBody',
+  'recordDate', 'cleanerTo', 'submitRequest'];
 
 const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
@@ -66,6 +70,12 @@ const EXPR = {
   upcomingLine: pageExpr(/x-for="booking in upcomingBookings"[\s\S]*?<p class="font-sans" x-text="([^"]*)"/, 'the upcoming day'),
   pastDate: pageExpr(/x-for="booking in pastBookings"[\s\S]*?<p class="text-sm font-sans" x-text="([^"]*)"/, 'the past day'),
   pastMeta: pageExpr(/x-for="booking in pastBookings"[\s\S]*?<p class="text-sm text-muted[^"]*" x-text="([^"]*)"/, 'the past row'),
+  // Osa 6d: the two Kodu cards under the next thing and a done row's „Tagasiside“
+  lastShown: pageExpr(/<button type="button" class="p-sheet mt-3\.5 w-full px-5 py-4[^"]*" x-show="([^"]*)"/, 'the last visit card'),
+  lastLine: pageExpr(/<span class="eyebrow" x-text="t\('lastVisitLabel'\)"><\/span>\s*<span class="block mt-1\.5 text-sm" x-text="([^"]*)"/, 'the last visit line'),
+  writeShown: pageExpr(/<button type="button" class="p-sheet mt-3\.5 w-full px-5 h-16[^"]*" x-show="([^"]*)"/, 'the Kirjuta card'),
+  writeText: pageExpr(/<span x-text="(t\('writeTo'[^"]*)"><\/span>/, 'the Kirjuta text'),
+  pastFeedback: pageExpr(/<button type="button" x-show="([^"]*)" @click="openVisitFeedback\(booking\)"/, 'a done row\'s Tagasiside'),
 };
 
 /** The thread dialog (osa 6b): its expressions are looked for inside it only */
@@ -104,6 +114,28 @@ const PROPOSE = {
 };
 assert.equal(PROPOSE.when.length, 2, 'the visit line of the propose dialog is not found in minu.html');
 
+// Osa 6d: the request dialog as it stands for a note to the housekeeper
+const requestHtml = html.slice(html.indexOf('<!-- Request form:'), html.indexOf('<!-- Propose new time modal'));
+function requestExpr(re, what) {
+  const m = requestHtml.match(re);
+  assert.ok(m, what + ' is not found in the request dialog of minu.html');
+  return m[1];
+}
+const NOTE = {
+  eyebrow: requestExpr(/<span class="eyebrow" x-text="(requestNoun[^"]*)"/, 'the eyebrow'),
+  title: requestExpr(/<h3 id="request-modal-title"[^>]*x-text="([^"]*)"/, 'the title'),
+  lead: requestExpr(/<p class="text-sm text-muted font-sans font-light mb-7 leading-relaxed" x-text="([^"]*)"/, 'the lead'),
+  notOrderable: requestExpr(/<p x-show="([^"]*)" x-cloak class="bg-cream\/60[^"]*" x-text="t\('notOrderable'\)"/, 'the not-orderable line'),
+  label: requestExpr(/<label class="eyebrow" for="request-note" x-text="([^"]*)"/, 'the note label'),
+  foot: requestExpr(/<p class="text-sm text-muted leading-relaxed" x-text="([^"]*)"><\/p>\s*<button type="submit"/, 'the foot line'),
+  locked: requestExpr(/<button type="submit" :disabled="([^"]*)"/, 'the send lock'),
+  button: requestExpr(/<button type="submit"[^>]*x-text="([^"]*)"/, 'the send button'),
+  doneTitle: requestExpr(/<h3 class="font-serif text-2xl font-light mb-3" x-text="([^"]*)"/, 'the done title'),
+  doneName: requestExpr(/<span x-text="(requestService\?\.name)"><\/span>/, 'the done name'),
+  doneBody: requestExpr(/max-w-sm mx-auto" x-text="(requestDoneBody)"/, 'the done body'),
+  openShown: requestExpr(/<button type="button" x-show="([^"]*)" @click="const id = requestDone/, 'Ava'),
+};
+
 /** Run a template expression on the page as Alpine does: names resolve on the page, `this` is the page */
 function run(page, expr, scope = {}) {
   const names = Object.keys(scope);
@@ -132,6 +164,7 @@ async function loadPage() {
   const window = { scrollTo() {} };
   new Function('window', 'formatUpcoming', 'formatRecord', main.slice(main.indexOf('const TALLINN_TIME_ZONE'), main.indexOf('window.Alpine')))(window, formatUpcoming, formatRecord);
   window.SUKODA_SHORT_ADDRESS = require('../lib/aadress').shortAddress;
+  window.SUKODA_ET = require('../lib/et-name');
   const bucket = {};
   new Function('globalThis', read('public/assets/js/minu/kodu.js'))(bucket);
   window.SUKODA_MINU = { pickNextThing: bucket.SUKODA_MINU.pickNextThing, dict: residentDict(bucket) };
@@ -171,13 +204,19 @@ function viewAnswers(home, view, setNow) {
     next: p.nextThing,
     visit: visit && { id: visit.id, clock: run(p, EXPR.visitClock), day: run(p, EXPR.visitDay), cleaner: p.cleanerFirst(visit), label: p.visitLabel(visit) },
     last: p.lastVisit ? p.lastVisit.id : null,
+    cards: {
+      last: run(p, EXPR.lastShown) ? run(p, EXPR.lastLine) : null,
+      write: run(p, EXPR.writeShown) ? run(p, EXPR.writeText) : null,
+    },
+    notes: { write: noteAnswer(p, null), last: p.lastVisit ? noteAnswer(p, p.lastVisit) : null },
     times: {
       pending: p.pendingReschedules.map((r) => run(p, EXPR.pendingAsked, { request: r })),
       pendingLine: run(p, EXPR.pendingLine),
       empty: run(p, EXPR.timesEmpty),
       upcoming: p.upcomingBookings.map((b) => ({ id: b.id, line: run(p, EXPR.upcomingLine, { booking: b }), meta: run(p, EXPR.upcomingMeta, { booking: b }), newTime: newTimeAnswer(p, b) })),
       newTimeMin: p.minRequestDate,
-      past: p.pastBookings.map((b) => ({ id: b.id, date: run(p, EXPR.pastDate, { booking: b }), meta: run(p, EXPR.pastMeta, { booking: b }), note: b.completedNote || '' })),
+      past: p.pastBookings.map((b) => ({ id: b.id, date: run(p, EXPR.pastDate, { booking: b }), meta: run(p, EXPR.pastMeta, { booking: b }), note: b.completedNote || '',
+        feedback: Boolean(run(p, EXPR.pastFeedback, { booking: b })) })),
     },
     threads: (p.extras.requests || []).map((r) => threadAnswer(p, r)),
   };
@@ -188,6 +227,53 @@ function newTimeAnswer(p, b) {
   p.dialogOpened = () => {};
   p.openPropose(b);
   return { date: p.proposeDate, time: p.proposeTime, line: PROPOSE.when.map((e) => run(p, e)).join('') };
+}
+
+/** The note screen (osa 6d) opened from a card or a done row; `visit` null is „Kirjuta {nimi}“. submitRequest builds its
+ * body before its first await: a fetch that never answers records it and leaves the page sending, so `requestProcessing`
+ * is put back. The 500-unit cut is kept as its length and its end */
+function noteAnswer(p, visit) {
+  Object.assign(p, { dialogOpened() {}, refreshQuote() {}, loadExtras() {}, ownServiceRows: [], token: 't', requestProcessing: false });
+  p.openVisitFeedback(visit);
+  const locked = ['', 'abcd', 'abcde', '   abcd   '].map((text) => {
+    p.requestNote = text;
+    return Boolean(run(p, NOTE.locked));
+  });
+  const body = (text) => {
+    let sent = null;
+    const keep = globalThis.fetch;
+    globalThis.fetch = (url, init) => {
+      sent = { url, ...JSON.parse(init.body) };
+      return new Promise(() => {});
+    };
+    p.requestNote = text;
+    p.submitRequest();
+    globalThis.fetch = keep;
+    p.requestProcessing = false;
+    return sent;
+  };
+  const long = body('Aitäh! ' + 'a'.repeat(600));
+  const answer = {
+    eyebrow: run(p, NOTE.eyebrow),
+    title: run(p, NOTE.title),
+    lead: run(p, NOTE.lead),
+    notOrderable: Boolean(run(p, NOTE.notOrderable)),
+    label: run(p, NOTE.label),
+    placeholder: p.requestPlaceholder,
+    foot: run(p, NOTE.foot),
+    button: run(p, NOTE.button),
+    locked,
+    body: body('  Aitäh, kõik oli hea  '),
+    long: { length: long.note.length, end: long.note.slice(-12) },
+  };
+  const done = (providerName) => {
+    p.requestDone = { success: true, request: { id: 'rq' }, providerName };
+    return { title: run(p, NOTE.doneTitle), name: run(p, NOTE.doneName), body: run(p, NOTE.doneBody), open: Boolean(run(p, NOTE.openShown)) };
+  };
+  answer.done = done('Kristi Kask');
+  answer.doneNoName = done('');
+  Object.assign(p, { requestService: null, requestDone: null, feedbackVisit: null, requestNote: '' });
+  return answer;
 }
 
 /** A request's thread as the dialog shows it (osa 6b): `threadDeclinesOffer` only changes the placeholder */
@@ -292,4 +378,25 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.equal(newTimeOf('a summer visit in New York', 'b-summer-ny').date, '2027-06-30', 'the home\'s day, not the UTC day');
   assert.equal(newTimeOf('a summer visit seen in winter', 'b-today').date, '2026-12-12', 'a visit today starts on tomorrow');
   for (const c of FIXTURE.errors) assert.equal(errAnswer(c), c.want, JSON.stringify(c.data));
+  // Osa 6d: the name declines in Estonian only; the tag is the home's day with its year; the cut; a home with no
+  // housekeeper; a partner's name; a done visit with no time; a cancelled done row has no link
+  const named = views.filter((v) => v.want.cards.write);
+  assert.ok(named.some((v) => v.lang === 'et' && v.want.cards.write === 'Kirjuta Peetrile'), 'the Estonian allative');
+  assert.ok(named.filter((v) => v.lang !== 'et').length >= 6 && named.filter((v) => v.lang !== 'et').every((v) => !/Peetri|Kristile/.test(v.want.cards.write)));
+  const noteOf = (name, lang) => FIXTURE.homes.find((h) => h.name === name).views.find((v) => v.lang === lang).want.notes;
+  assert.ok(noteOf('a note in New York late at night', 'et').last.body.note.startsWith('[2. detsember 2026] '), 'the New York day, not the UTC day');
+  assert.ok(noteOf('a note in Tallinn after midnight', 'et').last.body.note.startsWith('[3. detsember 2026] '), 'the Tallinn day after midnight');
+  assert.match(noteOf('the last visit was last year', 'et').last.lead, /2025/);
+  assert.equal(noteOf('a note in Tallinn after midnight', 'et').write.body.note, 'Aitäh, kõik oli hea', 'no tag without a visit');
+  assert.ok(views.every((v) => v.want.notes.write.long.length === 500));
+  assert.ok(views.some((v) => JSON.stringify(v.want.notes.write.locked) === '[true,true,false,true]'), 'five characters after the trim');
+  assert.ok(views.some((v) => v.want.cards.last) && views.some((v) => v.want.last && !v.want.cards.last), 'the last visit card shown and held back');
+  const free = noteOf('a past visit and no housekeeper now', 'et');
+  assert.ok(free.last.notOrderable && free.last.button === 'Soovin seda' && !free.last.locked[0], 'the web sends an empty note with no housekeeper');
+  assert.ok(FIXTURE.homes.find((h) => h.name === 'a past visit and no housekeeper now').views.every((v) => v.want.times.past.every((r) => !r.feedback)));
+  assert.equal(noteOf('a partner\'s name on the note', 'et').write.eyebrow, 'Sõnum · Puhas Kodu');
+  assert.equal(noteOf('a partner\'s name the home does not see', 'et').write.eyebrow, 'Sõnum', 'hidden where the home does not see its partner');
+  assert.ok(noteOf('a done visit with no time', 'et').last.body.note === 'Aitäh, kõik oli hea' && noteOf('a done visit with no time', 'et').last.title === 'Tagasiside koduhoidjale');
+  assert.ok(views.some((v) => v.want.times.past.some((r) => r.id === 'b-cxp' && !r.feedback)) && views.some((v) => v.want.times.past.some((r) => r.feedback)));
+  assert.ok(views.some((v) => v.want.notes.write.done.body !== v.want.notes.write.doneNoName.body), 'a done body with the name');
 });

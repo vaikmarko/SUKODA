@@ -42,6 +42,11 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
             'label': v.visitLabel(visit),
           },
     'last': v.lastVisit?['id'],
+    'cards': {
+      'last': v.showLastVisit ? v.lastVisitLine(v.lastVisit!) : null,
+      'write': v.showWriteTo ? v.t('home.writeTo', {'name': v.cleanerTo()}) : null,
+    },
+    'notes': {'write': _note(v, null), 'last': v.lastVisit == null ? null : _note(v, v.lastVisit)},
     'times': {
       'pending': [for (final r in v.pendingReschedules) v.askedLabel(r)],
       'pendingLine': v.pendingLine,
@@ -58,7 +63,13 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
       'newTimeMin': v.minRequestDate,
       'past': [
         for (final b in v.pastBookings)
-          {'id': b['id'], 'date': v.listDate(b['scheduledAt']), 'meta': v.bookingMeta(b), 'note': b['completedNote'] ?? ''},
+          {
+            'id': b['id'],
+            'date': v.listDate(b['scheduledAt']),
+            'meta': v.bookingMeta(b),
+            'note': b['completedNote'] ?? '',
+            'feedback': v.canLeaveFeedback(b),
+          },
       ],
     },
     'threads': [
@@ -82,6 +93,29 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
           'placeholderOffer': v.t('home.proposalOtherPh'),
         },
     ],
+  };
+}
+
+/// The note screen (osa 6d) as kodu-kopia asks the web's: `locked` is the web's lock, which waits for five characters
+/// only where the home has a housekeeper (the app's button always waits: screens_test); `body` is what the server keeps
+Map<String, dynamic> _note(HomeView v, Map<String, dynamic>? visit) {
+  final long = v.noteText(visit, 'Aitäh! ${'a' * 600}');
+  Map<String, dynamic> done(String name) =>
+      {'title': v.t('home.doneFeedback'), 'name': v.noteTitle(visit), 'body': v.noteDoneBody(name), 'open': true};
+  return {
+    'eyebrow': v.noteEyebrow,
+    'title': v.noteTitle(visit),
+    'lead': v.noteLead(visit),
+    'notOrderable': !v.isOrderable('cleaning'),
+    'label': v.t('home.noteMessage'),
+    'placeholder': v.t('home.phCleaningNote'),
+    'foot': v.noteFoot,
+    'button': v.noteButton,
+    'locked': [for (final x in ['', 'abcd', 'abcde', '   abcd   ']) v.isOrderable('cleaning') && HomeView.noteShort(x)],
+    'body': {'url': '/api/me/requests', ...HomeView.noteBody(v.noteText(visit, '  Aitäh, kõik oli hea  '))},
+    'long': {'length': long.length, 'end': long.substring(long.length - 12)},
+    'done': done('Kristi Kask'),
+    'doneNoName': done(''),
   };
 }
 

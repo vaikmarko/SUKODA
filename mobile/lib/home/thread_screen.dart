@@ -12,25 +12,46 @@ import 'kodu.dart';
 
 /// Opens a wish's thread over Kodu (minu.html openThread): the line of a failed „Sobib“ goes, and the extras load,
 /// because the specialist may have written since. `declines`: „Paku teist aega“, whose next message turns the offer down.
-void openThread(BuildContext context, AppState state, HomeState home, Map<String, dynamic> r, {bool declines = false}) {
+/// `back` names the screen the thread goes back to; `replace`: the thread takes the place of the screen in front (a
+/// note's „Ava“, osa 6d).
+void openThread(
+  BuildContext context,
+  AppState state,
+  HomeState home,
+  Map<String, dynamic> r, {
+  bool declines = false,
+  String back = 'home.tabKodu',
+  bool replace = false,
+}) {
   home.clearProposalError();
   unawaited(home.loadExtras());
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      builder: (_) => ThreadScreen(state: state, home: home, request: r, declines: declines),
-    ),
+  final route = MaterialPageRoute<void>(
+    builder: (_) => ThreadScreen(state: state, home: home, request: r, declines: declines, back: back),
   );
+  if (replace) {
+    Navigator.of(context).pushReplacement(route);
+  } else {
+    Navigator.of(context).push(route);
+  }
 }
 
 /// A wish's thread (minu.html 2516–2570; plan osa 6b): its state and who answers, when it was sent, the confirmed time,
 /// the price and the access, the messages, then a message to add and „Võta tagasi“ while it waits. The web's dialog is
 /// a screen over Kodu here, and closing it leaves the family on Kodu.
 class ThreadScreen extends StatefulWidget {
-  const ThreadScreen({super.key, required this.state, required this.home, required this.request, this.declines = false});
+  const ThreadScreen({
+    super.key,
+    required this.state,
+    required this.home,
+    required this.request,
+    this.declines = false,
+    this.back = 'home.tabKodu',
+  });
   final AppState state;
   final HomeState home;
   final Map<String, dynamic> request;
   final bool declines;
+  final String back;
 
   @override
   State<ThreadScreen> createState() => _ThreadScreenState();
@@ -140,7 +161,7 @@ class _ThreadScreenState extends State<ThreadScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      PBack(label: t('home.tabKodu')),
+                      PBack(label: t(widget.back)),
                       const SizedBox(height: 8),
                       Row(
                         children: [

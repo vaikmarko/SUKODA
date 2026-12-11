@@ -8,11 +8,12 @@ import '../widgets.dart';
 import 'home_state.dart';
 import 'kodu.dart';
 import 'new_time_screen.dart';
+import 'note_screen.dart';
 import 'thread_screen.dart';
 
 /// Kodu of the family (minu.html 2194–2251, plan osa 6a): the address, the next visit or the one thing that waits, „Ava
 /// kalender“ and the developer's emergency line. Only buttons whose screen exists are drawn: the offer and the thread
-/// since 6b, „Muuda aega“ since 6c, feedback in 6d, the profile, away and Telli in slice 7.
+/// since 6b, „Muuda aega“ since 6c, the last visit and „Kirjuta {nimi}“ since 6d, the profile, away and Telli in slice 7.
 class KoduTab extends StatelessWidget {
   const KoduTab({super.key, required this.state, required this.home});
   final AppState state;
@@ -79,6 +80,43 @@ class KoduTab extends StatelessWidget {
                       ErrLine(t(home.checkError)),
                     ],
                   ],
+                ],
+              ),
+            ),
+          ],
+          // minu.html:2227–2242: the last visit, to leave feedback on, and a message to the housekeeper
+          if (v.showLastVisit) ...[
+            const SizedBox(height: 14),
+            _SheetButton(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              onTap: () => openNote(context, state, home, v.lastVisit, back: 'home.tabKodu'),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Eyebrow(t('home.lastVisitLabel')),
+                  const SizedBox(height: 6),
+                  Text(v.lastVisitLine(v.lastVisit!), style: sans(14)),
+                  if ('${v.lastVisit!['completedNote'] ?? ''}'.isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text('${v.lastVisit!['completedNote']}', style: Txt.quiet),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          if (v.showWriteTo) ...[
+            const SizedBox(height: 14),
+            _SheetButton(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              minHeight: 64,
+              onTap: () => openNote(context, state, home, null, back: 'home.tabKodu'),
+              child: Row(
+                children: [
+                  const ExcludeSemantics(child: Icon24(Icons24.wishes, size: 20, color: C.black)),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: Text(t('home.writeTo', {'name': v.cleanerTo()}), style: sans(16, weight: FontWeight.w500)),
+                  ),
                 ],
               ),
             ),
@@ -263,8 +301,8 @@ class _Box extends StatelessWidget {
   );
 }
 
-/// Ajad (minu.html 2262–2306): the new times waiting, the visits ahead and the visits done, as a screen over Kodu. The
-/// web's side column (standing clean, away, pause) comes in slice 7, „Tagasiside“ in 6d.
+/// Ajad (minu.html 2262–2306): the new times waiting, the visits ahead and the visits done with „Tagasiside“, as a
+/// screen over Kodu. The web's side column (standing clean, away, pause) comes in slice 7.
 class TimesScreen extends StatelessWidget {
   const TimesScreen({super.key, required this.state, required this.home});
   final AppState state;
@@ -325,20 +363,7 @@ class TimesScreen extends StatelessWidget {
                   for (final b in v.pastBookings) ...[
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(v.listDate(b['scheduledAt']), style: sans(14)),
-                          Text(v.bookingMeta(b), style: Txt.quiet, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          if ('${b['completedNote'] ?? ''}'.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              '${b['completedNote']}',
-                              style: sans(12, weight: FontWeight.w300, color: C.muted),
-                            ),
-                          ],
-                        ],
-                      ),
+                      child: _DoneRow(state: state, home: home, booking: b),
                     ),
                     const Divider(height: 1, thickness: 1, color: C.line),
                   ],
@@ -410,20 +435,113 @@ class _UpcomingRow extends StatelessWidget {
       label: t('home.reschedule'),
       onPressed: () => openNewTime(context, state, home, booking, back: 'home.tabCalendar'),
     );
-    return LayoutBuilder(
-      builder: (context, box) {
-        final room = box.maxWidth - 16 - drawnWord(context, t('home.reschedule'), Txt.link, whole: true);
-        if (drawnWord(context, meta, Txt.quiet, whole: true) > room || _lines(context, when, sans(16), room) > 2) {
-          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [words, link]);
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [Expanded(child: words), const SizedBox(width: 16), link],
-        );
-      },
-    );
+    return _WithLink(day: when, dayStyle: sans(16), meta: meta, link: t('home.reschedule'), words: words, button: link);
   }
+}
+
+/// A visit done in Ajad (minu.html:2296–2305, the same `flex items-baseline justify-between gap-4`): the day, what was
+/// done with its price on one line, the housekeeper's note, and „Tagasiside“ where the home has a housekeeper and the
+/// visit was not cancelled. It opens the note on this visit.
+class _DoneRow extends StatelessWidget {
+  const _DoneRow({required this.state, required this.home, required this.booking});
+  final AppState state;
+  final HomeState home;
+  final Map<String, dynamic> booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = home.view, t = state.t, b = booking;
+    final day = v.listDate(b['scheduledAt']), meta = v.bookingMeta(b);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(day, style: sans(14)),
+        Text(meta, style: Txt.quiet, maxLines: 1, overflow: TextOverflow.ellipsis),
+        if ('${b['completedNote'] ?? ''}'.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            '${b['completedNote']}',
+            style: sans(12, weight: FontWeight.w300, color: C.muted),
+          ),
+        ],
+      ],
+    );
+    if (!v.canLeaveFeedback(b)) return words;
+    final link = PLink(
+      label: t('home.leaveFeedback'),
+      onPressed: () => openNote(context, state, home, b, back: 'home.tabCalendar'),
+    );
+    return _WithLink(day: day, dayStyle: sans(14), meta: meta, link: t('home.leaveFeedback'), words: words, button: link);
+  }
+}
+
+/// A row's words with its link beside them, its own width; where what is done with its price does not fit whole beside
+/// the link, or the day would take more than two lines, the link stands under the words
+class _WithLink extends StatelessWidget {
+  const _WithLink({
+    required this.day,
+    required this.dayStyle,
+    required this.meta,
+    required this.link,
+    required this.words,
+    required this.button,
+  });
+  final String day, meta, link;
+  final TextStyle dayStyle;
+  final Widget words, button;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final room = box.maxWidth - 16 - drawnWord(context, link, Txt.link, whole: true);
+      if (drawnWord(context, meta, Txt.quiet, whole: true) > room || _lines(context, day, dayStyle, room) > 2) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [words, button]);
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [Expanded(child: words), const SizedBox(width: 16), button],
+      );
+    },
+  );
+}
+
+/// A Kodu card that is one button (the web's `<button class="p-sheet">`): what it says, and the arrow. A screen reader
+/// hears one button; the icon and the arrow are drawn only.
+class _SheetButton extends StatelessWidget {
+  const _SheetButton({required this.padding, required this.onTap, required this.child, this.minHeight = 0});
+  final EdgeInsets padding;
+  final VoidCallback onTap;
+  final Widget child;
+  final double minHeight;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: Material(
+        color: C.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: C.line)),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: minHeight, minWidth: double.infinity),
+            child: Padding(
+              padding: padding,
+              child: Row(
+                children: [
+                  Expanded(child: child),
+                  const SizedBox(width: 12),
+                  const ExcludeSemantics(child: Icon24(Icons24.chevRight, size: 20, color: C.muted)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// The lines `text` takes here in `width`, words whole, as drawn: bold text and the phone's text size. A word wider

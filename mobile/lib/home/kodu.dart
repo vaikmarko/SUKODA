@@ -2,6 +2,7 @@ import '../address.dart';
 import '../dates.dart' hide formatTime;
 import '../dates.dart' as dates show formatTime;
 import '../desk/today.dart' show Tr;
+import '../et_name.dart';
 
 /// JavaScript truthiness, for the web's `a || b`.
 bool _truthy(Object? v) => !(v == null || v == false || v == '' || v == 0 || (v is double && v.isNaN));
@@ -10,6 +11,13 @@ bool _truthy(Object? v) => !(v == null || v == false || v == '' || v == 0 || (v 
 String _str(Object? v) => _truthy(v) ? '$v' : '';
 List<Map<String, dynamic>> _maps(Object? v) => v is List ? [for (final x in v) if (x is Map<String, dynamic>) x] : const [];
 Map<String, dynamic> _map(Object? v) => v is Map<String, dynamic> ? v : const {};
+
+/// A cut can end inside an emoji: its half would not store, so it goes
+String wholeText(String text) {
+  if (text.isEmpty) return text;
+  final last = text.codeUnitAt(text.length - 1);
+  return last >= 0xD800 && last <= 0xDBFF ? text.substring(0, text.length - 1).trimRight() : text;
+}
 
 // minu.html errText's list: a sentence with any of these is technical, or one of the server's English defaults. Longer
 // than the desk's (today.dart _technical): the resident page also hides „failed“ and the request handlers' defaults.
@@ -289,6 +297,84 @@ class HomeView {
     final first = _str(name).split(' · ').first.trim();
     final words = first.split(RegExp(r'\s+'));
     return words.length > 2 ? words.take(2).join(' ') : first;
+  }
+
+  // ---- osa 6d: a note to the housekeeper (minu.html:723–737, 1243–1275, 1327, 1449–1460, 2227–2241, 2303) ----
+
+  /// Kodu's card under the next thing: the last visit that happened, to leave feedback on
+  bool get showLastVisit => lastVisit != null && nextThing.kind != 'loading';
+
+  /// Kodu's „Kirjuta Kristile“: the housekeeper of the next visit, else the home's
+  bool get showWriteTo => cleanerFirst(homeVisit()).isNotEmpty && nextThing.kind != 'loading';
+
+  /// The last visit's line: „2. detsember · Jäta tagasiside“ (homeDay is listDate)
+  String lastVisitLine(Map<String, dynamic> b) => '${listDate(b['scheduledAt'])} · ${t('home.feedbackShort')}';
+
+  /// cleanerTo: the first name in the Estonian allative; the other languages keep it as written
+  String cleanerTo() {
+    final visit = cleanerFirst(homeVisit()), name = visit.isNotEmpty ? visit : cleanerFirst(null);
+    return name.isEmpty || lang != 'et' ? name : etAllative(name);
+  }
+
+  /// Ajad's „Tagasiside“ on a done visit: not on a cancelled one, and only where the home has a housekeeper
+  bool canLeaveFeedback(Map<String, dynamic> b) => b['status'] != 'cancelled' && hasCleaner;
+
+  /// recordDate: „8. detsember 2026“, always with the year, in the home's zone
+  String recordDate(Object? v) => _truthy(v) ? formatRecord(v, lang, now: now, zone: zone) : '';
+
+  /// A category the server marks unorderable has no one for it: with no housekeeper, a note is only interest
+  bool isOrderable(String category) {
+    final c = _maps(extras?['categories']).where((x) => x['id'] == category).firstOrNull;
+    return c == null || c['orderable'] != false;
+  }
+
+  String partnerNameFor(String category) =>
+      _str(_maps(extras?['categories']).where((x) => x['id'] == category).firstOrNull?['partnerName']);
+
+  String get providerFace {
+    final provider = _map(extras?['provider'])['name'], own = _map(order['provider'])['name'];
+    final partners = _maps(extras?['partners']);
+    return shortName(_truthy(provider) ? provider : (_truthy(own) ? own : (partners.isEmpty ? '' : partners.first['name'])));
+  }
+
+  /// The note screen's eyebrow: „Sõnum“, and the partner's short name where the home sees its partners
+  String get noteEyebrow {
+    final partner = showProvider ? partnerNameFor('cleaning') : '';
+    return t('home.nounMessage') + (partner.isNotEmpty ? ' · ${shortName(partner)}' : '');
+  }
+
+  /// Feedback on a visit, or a plain message to the housekeeper
+  String noteTitle(Map<String, dynamic>? visit) => t(visit != null ? 'home.feedbackTitle' : 'home.cleanerMsgTitle');
+
+  String noteLead(Map<String, dynamic>? visit) => _truthy(visit?['scheduledAt'])
+      ? '${t('home.feedbackVisitRef', {'date': listDate(visit!['scheduledAt'])})}. ${t('home.feedbackLead')}'
+      : t('home.feedbackLead');
+
+  /// „Saada sõnum“; with no housekeeper „Soovin seda“
+  String get noteButton =>
+      isOrderable('cleaning') ? t('home.sendNoun', {'noun': t('home.nounMessage').toLowerCase()}) : t('home.wantThis');
+
+  String get noteFoot => t(isOrderable('cleaning') ? 'home.footCleaner' : 'home.footInterest');
+
+  /// The note as the server keeps it (haldus.js `str(note, 500)`): the visit's day as a tag (minu.html:1454), the text
+  /// trimmed, 500 UTF-16 units with no half emoji, and trimmed again, so the server's own trim leaves it as it is
+  String noteText(Map<String, dynamic>? visit, String raw) {
+    final full = ((_truthy(visit?['scheduledAt']) ? '[${recordDate(visit!['scheduledAt'])}] ' : '') + raw.trim()).trim();
+    return wholeText((full.length > 500 ? full.substring(0, 500) : full).trim()).trim();
+  }
+
+  /// The body of POST /api/me/requests for a note, as submitRequest sends it (minu.html:1461–1468)
+  static Map<String, dynamic> noteBody(String note) =>
+      {'serviceId': 'cleaning-note', 'preferredDate': null, 'timeWindow': 'any', 'note': note, 'access': '', 'urgent': false};
+
+  /// The web's requestNoteTooShort: under five characters once trimmed
+  static bool noteShort(String text) => text.trim().length < 5;
+
+  /// requestDoneBody for a question: who answers, where the home sees its partners
+  String noteDoneBody(Object? providerName) {
+    final named = showProvider ? shortName(providerName) : '';
+    final name = named.isNotEmpty || !showProvider ? named : providerFace;
+    return name.isNotEmpty ? t('home.questionNamed', {'name': name}) : t('home.questionIn');
   }
 
   /// partnerDot: the colour class of the wish's category; the screen draws the token it names

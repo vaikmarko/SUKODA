@@ -1008,4 +1008,264 @@ void main() {
       expect(h.home.view.pendingRescheduleIds, ['b1'], reason: 'the list asked before the 200');
     });
   });
+
+  group('osa 6d', () {
+    final visit = {'id': 'b0', 'scheduledAt': '2026-12-02T08:00:00.000Z', 'status': 'completed'};
+    const tagged = '[2. detsember 2026] Aitäh, kõik oli hea';
+    Map<String, dynamic> note(String id, String text, {String status = 'requested', String service = 'cleaning-note'}) =>
+        {'id': id, 'serviceId': service, 'category': 'cleaning', 'kind': 'question', 'status': status, 'note': text};
+    Future<_Home> withExtras(List<Map<String, dynamic>> requests) async {
+      final h = _Home();
+      unawaited(h.home.loadExtras());
+      await settle();
+      await h.answer(200, {'requests': requests});
+      h.calls.clear();
+      return h;
+    }
+
+    int posts(_Home h) => h.paths.where((p) => p == 'POST /api/me/requests').length;
+
+    test('the body is the web\'s: the visit\'s day as a tag with its year, the text trimmed; a plain message has no tag', () async {
+      for (final (v, want) in [(visit, tagged), (null, 'Aitäh, kõik oli hea')]) {
+        final h = await withExtras([]);
+        unawaited(h.home.sendNote(v, '  Aitäh, kõik oli hea  ', sent: (_, _) {}));
+        await settle();
+        expect(h.paths, ['POST /api/me/requests']);
+        expect(jsonDecode(h.calls.single.body), {
+          'serviceId': 'cleaning-note',
+          'preferredDate': null,
+          'timeWindow': 'any',
+          'note': want,
+          'access': '',
+          'urgent': false,
+        });
+      }
+    });
+
+    test('the note is cut at 500 units with its tag, never in the middle of an emoji, and ends as the server keeps it', () async {
+      for (final (v, text, want) in [
+        (visit, 'a' * 600, '[2. detsember 2026] ${'a' * 480}'),
+        (null, '${'a' * 499}😀b', 'a' * 499),
+        (null, '${'a' * 498} 😀', 'a' * 498),
+        // The server trims before its cut, so a space at the cut would not match the stored note
+        (null, '${'a' * 499} b', 'a' * 499),
+      ]) {
+        final h = await withExtras([]);
+        unawaited(h.home.sendNote(v, text, sent: (_, _) {}));
+        await settle();
+        expect(jsonDecode(h.calls.single.body)['note'], want);
+      }
+    });
+
+    test('200: the note is first in the extras at once, „sent“ runs before the load with the wish and who answers', () async {
+      final h = await withExtras([note('n1', 'Eelmine')]);
+      Map<String, dynamic>? got;
+      Object? name;
+      var sentAt = -1;
+      final out = h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (r, n) {
+        got = r;
+        name = n;
+        sentAt = h.calls.length;
+      });
+      await settle();
+      await h.answer(200, {'success': true, 'request': note('n2', tagged), 'providerName': 'Kristi Kask'});
+      expect(sentAt, 1, reason: 'the check shows before the load');
+      expect(got?['id'], 'n2');
+      expect(name, 'Kristi Kask');
+      expect([for (final r in h.home.view.requests) r['id']], ['n2', 'n1']);
+      await h.drop();
+      expect(await out, '');
+      expect([for (final r in h.home.view.requests) r['id']], ['n2', 'n1'], reason: 'a failed load keeps it');
+      expect(h.paths, ['POST /api/me/requests', 'GET /api/me/extras?lang=et'], reason: 'as the web, only the extras load');
+    });
+
+    test('a refusal says the server\'s sentence and loads nothing; a bare 429 says too many; 401 says nothing', () async {
+      for (final (status, body, line) in <(int, Map<String, Object>, String?)>[
+        (400, {'error': 'Kirjuta oma küsimus'}, 'Kirjuta oma küsimus'),
+        (429, {'error': 'Sul on juba mitu vastuseta soovi. Oota vastust või võta mõni soov tagasi.'}, 'Sul on juba mitu vastuseta soovi. Oota vastust või võta mõni soov tagasi.'),
+        (429, {'error': 'Too many requests'}, 'home.errMany'),
+        (401, {'error': 'Unauthorized'}, null),
+      ]) {
+        final h = await withExtras([]);
+        var sent = false;
+        final out = h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) => sent = true);
+        await settle();
+        await h.answer(status, body);
+        expect(await out, line, reason: '$status');
+        expect(sent, isFalse, reason: '$status');
+        expect(h.paths, ['POST /api/me/requests'], reason: '$status');
+      }
+    });
+
+    test('a lost answer is a success when fresh extras hold a new note with this text, whatever its status', () async {
+      for (final (lost, before, found, line) in <(String, List<Map<String, dynamic>>, List<Map<String, dynamic>>, String)>[
+        ('500', [], [note('n2', tagged)], ''),
+        ('offline', [], [note('n2', tagged)], ''),
+        // The housekeeper's written answer makes it answered at once
+        ('500', [], [note('n2', tagged, status: 'answered')], ''),
+        // The same text sent before the press is not this one
+        ('500', [note('n1', tagged)], [note('n1', tagged)], 'home.telliFailed'),
+        ('offline', [note('n1', tagged)], [note('n1', tagged)], 'home.netFail'),
+        ('500', [], [note('n2', '[2. detsember 2026] Muu')], 'home.telliFailed'),
+        ('500', [], [note('n2', tagged, service: 'other')], 'home.telliFailed'),
+      ]) {
+        final h = await withExtras(before);
+        Map<String, dynamic>? got;
+        var sent = false;
+        final out = h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (r, n) {
+          sent = true;
+          got = r;
+          expect(n, isNull, reason: 'who answers is the home\'s, as the web shows it without the answer');
+        });
+        await settle();
+        lost == 'offline' ? await h.drop() : await h.answer(500, {'error': 'Server error'});
+        expect(h.paths.last, 'GET /api/me/extras?lang=et');
+        await h.answer(200, {'requests': found});
+        expect(await out, line, reason: '$lost $found');
+        expect(sent, line.isEmpty, reason: '$lost $found');
+        if (line.isEmpty) expect(got?['id'], 'n2');
+        expect(posts(h), 1, reason: 'never sent twice');
+      }
+    });
+
+    test('the same text again after an unread check does not count a note that was there before the first press', () async {
+      final h = await withExtras([note('n1', tagged)]);
+      unawaited(h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {}));
+      await settle();
+      await h.drop();
+      await h.drop();
+      var sent = false;
+      unawaited(h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) => sent = true));
+      await settle();
+      await h.answer(200, {'requests': [note('n1', tagged)]});
+      expect(sent, isFalse);
+      expect(h.paths.last, 'POST /api/me/requests');
+      expect(posts(h), 2);
+    });
+
+    test('a note found by a check ends its doubt: the same text sent again later goes at once', () async {
+      // Found right after the lost answer
+      final h = await withExtras([]);
+      final out = h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {});
+      await settle();
+      await h.answer(500, {'error': 'Server error'});
+      await h.answer(200, {'requests': [note('n2', tagged)]});
+      expect(await out, '');
+      unawaited(h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {}));
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests');
+      // Found on the next press
+      final h2 = await withExtras([]);
+      unawaited(h2.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {}));
+      await settle();
+      await h2.drop();
+      await h2.drop();
+      final again = h2.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {});
+      await settle();
+      await h2.answer(200, {'requests': [note('n2', tagged)]});
+      expect(await again, '');
+      unawaited(h2.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {}));
+      await settle();
+      expect(h2.paths.last, 'POST /api/me/requests');
+    });
+
+    test('a 5xx: a check that cannot read says the connection; one that read no note keeps the doubt, as the POST may land later', () async {
+      final h = await withExtras([]);
+      final out = h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {});
+      await settle();
+      await h.answer(500, {'error': 'Server error'});
+      await h.drop();
+      expect(await out, 'home.netFail');
+      final h2 = await withExtras([]);
+      final out2 = h2.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {});
+      await settle();
+      await h2.answer(500, {'error': 'Server error'});
+      await h2.answer(200, {'requests': []});
+      expect(await out2, 'home.telliFailed');
+      unawaited(h2.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {}));
+      await settle();
+      expect(h2.paths.last, 'GET /api/me/extras?lang=et', reason: 'the same text again reads first');
+    });
+
+    test('unread extras are read before sending, so an older note with this text never counts as this one', () async {
+      final old = note('n1', 'Aitäh, kõik oli hea', status: 'answered');
+      // Unread: the read comes first, and when it fails nothing is sent
+      final h = _Home();
+      var sent = false;
+      final failed = h.home.sendNote(null, 'Aitäh, kõik oli hea', sent: (_, _) => sent = true);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.drop();
+      expect(await failed, 'home.netFail');
+      expect(posts(h), 0);
+      // Read now: the old note is known before the POST, and a lost answer does not take it for this one
+      final out = h.home.sendNote(null, 'Aitäh, kõik oli hea', sent: (_, _) => sent = true);
+      await settle();
+      expect(h.paths.last, 'GET /api/me/extras?lang=et');
+      await h.answer(200, {'requests': [old]});
+      expect(h.paths.last, 'POST /api/me/requests');
+      await h.answer(500, {'error': 'Server error'});
+      expect(h.paths.last, 'GET /api/me/extras?lang=et');
+      await h.answer(200, {'requests': [old]});
+      expect(await out, 'home.telliFailed');
+      expect(sent, isFalse);
+    });
+
+    test('a check that cannot read says the connection; the same text again reads first and does not send what is there', () async {
+      final h = await withExtras([]);
+      expect(h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {}), completion('home.netFail'));
+      await settle();
+      await h.drop();
+      await h.drop();
+      var sent = false;
+      final again = h.home.sendNote(visit, '  Aitäh, kõik oli hea ', sent: (_, _) => sent = true);
+      await settle();
+      expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: 'it reads before it sends');
+      await h.answer(200, {'requests': [note('n2', tagged)]});
+      expect(await again, '');
+      expect(sent, isTrue);
+      expect(posts(h), 1);
+    });
+
+    test('the same text again when the server still cannot be read: the connection and no second POST', () async {
+      final h = await withExtras([]);
+      unawaited(h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {}));
+      await settle();
+      await h.drop();
+      await h.drop();
+      final again = h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {});
+      await settle();
+      await h.drop();
+      expect(await again, 'home.netFail');
+      expect(posts(h), 1);
+    });
+
+    test('the same text again when the note is not there: one POST; a changed text is sent at once', () async {
+      final h = await withExtras([]);
+      unawaited(h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {}));
+      await settle();
+      await h.drop();
+      await h.drop();
+      // A changed text: straight to the server, the lost one stays in doubt
+      final other = h.home.sendNote(visit, 'Aitäh, kõik oli väga hea', sent: (_, _) {});
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests');
+      await h.answer(200, {'success': true, 'request': note('n3', '[2. detsember 2026] Aitäh, kõik oli väga hea')});
+      await h.answer(200, {'requests': [note('n3', '[2. detsember 2026] Aitäh, kõik oli väga hea')]});
+      expect(await other, '');
+      final again = h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {});
+      await settle();
+      expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: 'the earlier lost text is still checked first');
+      await h.answer(200, {'requests': [note('n3', '[2. detsember 2026] Aitäh, kõik oli väga hea')]});
+      expect(h.paths.last, 'POST /api/me/requests');
+      await h.answer(200, {'success': true, 'request': note('n4', tagged)});
+      await h.answer(200, {'requests': [note('n4', tagged)]});
+      expect(await again, '');
+      expect(posts(h), 3);
+      // Its success ends the doubt: a fourth press of the same text sends without reading first
+      unawaited(h.home.sendNote(visit, 'Aitäh, kõik oli hea', sent: (_, _) {}));
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests');
+    });
+  });
 }

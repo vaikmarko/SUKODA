@@ -3118,5 +3118,125 @@
     "en": "The new time is waiting for confirmation. The previous time is cancelled.",
     "ru": "Новое время ждёт подтверждения. Прежнее время отменяется.",
     "es": "La nueva hora está pendiente de confirmación. La hora anterior se cancela."
+  },
+  "home.feedbackTitle": {
+    "et": "Tagasiside koduhoidjale",
+    "en": "Feedback for the housekeeper",
+    "ru": "Отзыв специалисту по дому",
+    "es": "Comentarios para tu limpiadora"
+  },
+  "home.cleanerMsgTitle": {
+    "et": "Sõnum koduhoidjale",
+    "en": "Message to the housekeeper",
+    "ru": "Сообщение специалисту по дому",
+    "es": "Mensaje para tu limpiadora"
+  },
+  "home.feedbackLead": {
+    "et": "Kirjuta, mis läks hästi või mida järgmine kord tähele panna. Koduhoidja näeb sõnumit kohe ja vastab siia.",
+    "en": "Write what went well or what to keep in mind next time. The housekeeper sees your note right away and replies here.",
+    "ru": "Напишите, что прошло хорошо или на что обратить внимание в следующий раз. Специалист по дому сразу увидит сообщение и ответит здесь.",
+    "es": "Escribe qué ha ido bien o qué tener en cuenta la próxima vez. Tu limpiadora ve el mensaje enseguida y te responde aquí."
+  },
+  "home.feedbackVisitRef": {
+    "et": "Visiit: {date}",
+    "en": "Visit: {date}",
+    "ru": "Визит: {date}",
+    "es": "Visita: {date}"
+  },
+  "home.doneFeedback": {
+    "et": "Sõnum on saadetud",
+    "en": "Message sent",
+    "ru": "Сообщение отправлено",
+    "es": "Mensaje enviado"
+  },
+  "home.phCleaningNote": {
+    "et": "nt eelmine kord jäi välisuks lukust lahti, palun vaata järgmine kord üle",
+    "en": "e.g. last time the front door was left unlocked, please check next time",
+    "ru": "напр. в прошлый раз входная дверь осталась незапертой, проверьте в следующий раз",
+    "es": "p. ej., la última vez la puerta de entrada quedó sin llave, revísala la próxima vez, por favor"
+  },
+  "home.noteMessage": {
+    "et": "Sinu sõnum",
+    "en": "Your message",
+    "ru": "Ваше сообщение",
+    "es": "Tu mensaje"
+  },
+  "home.nounMessage": {
+    "et": "Sõnum",
+    "en": "Message",
+    "ru": "Сообщение",
+    "es": "Mensaje"
+  },
+  "home.gotIt": {
+    "et": "Selge",
+    "en": "Done",
+    "ru": "Понятно",
+    "es": "Entendido"
+  },
+  "home.sendNoun": {
+    "et": "Saada {noun}",
+    "en": "Send the {noun}",
+    "ru": "Отправить",
+    "es": "Enviar {noun}"
+  },
+  "home.footCleaner": {
+    "et": "Koduhoidja vastab siia.",
+    "en": "The housekeeper replies here.",
+    "ru": "Специалист по дому ответит здесь.",
+    "es": "Tu limpiadora responde aquí."
+  },
+  "home.notOrderable": {
+    "et": "Selle teenuse jaoks ei ole sinu kodul veel spetsialisti.",
+    "en": "Your home does not have a specialist for this service yet.",
+    "ru": "Для этой услуги у вашего дома ещё нет специалиста.",
+    "es": "Tu casa aún no tiene ningún profesional para este servicio."
+  },
+  "home.wantThis": {
+    "et": "Soovin seda",
+    "en": "I would like this",
+    "ru": "Хочу эту услугу",
+    "es": "Me interesa"
+  },
+  "home.footInterest": {
+    "et": "Ainult huvi, midagi ei tellita.",
+    "en": "Interest only, nothing is ordered.",
+    "ru": "Это не заказ, мы только отметим интерес.",
+    "es": "Solo anotamos tu interés, no es un pedido."
+  },
+  "home.lastVisitLabel": {
+    "et": "Viimane visiit",
+    "en": "Last visit",
+    "ru": "Последний визит",
+    "es": "Última visita"
+  },
+  "home.feedbackShort": {
+    "et": "Jäta tagasiside",
+    "en": "Leave feedback",
+    "ru": "Оставить отзыв",
+    "es": "Dejar comentario"
+  },
+  "home.writeTo": {
+    "et": "Kirjuta {name}",
+    "en": "Message {name}",
+    "ru": "Написать {name}",
+    "es": "Escribir a {name}"
+  },
+  "home.leaveFeedback": {
+    "et": "Tagasiside",
+    "en": "Feedback",
+    "ru": "Отзыв",
+    "es": "Comentar"
+  },
+  "home.questionNamed": {
+    "et": "{name} vastab kirjalikult. Vastus tuleb siia.",
+    "en": "{name} answers in writing. The reply comes here.",
+    "ru": "{name} ответит письменно. Ответ придёт сюда.",
+    "es": "{name} te responde por escrito. La respuesta te llega aquí."
+  },
+  "home.questionIn": {
+    "et": "Küsimus on kirjas. Vastus tuleb siia.",
+    "en": "The question is noted. The reply comes here.",
+    "ru": "Вопрос записан. Ответ придёт сюда.",
+    "es": "Pregunta anotada. La respuesta te llega aquí."
   }
 }
