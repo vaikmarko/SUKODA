@@ -116,6 +116,17 @@ final screens = <String, Widget Function(AppState s)>{
   // Hooldus (osa 7e): a row open with its day row and a refusal; the suggestions and the own row's form with one
   'hooldus, a row open and the error': (s) => _home(s, order: _kontoOrder, extras: _upkeepExtras()),
   'hooldus, the form and the error': (s) => _home(s, order: _kontoOrder, extras: _upkeepExtras()),
+  // osa 7h1: the owner's Konto with Anna kodu üle and Kustuta konto, and their screens with a long name and a 40-letter address
+  'konto (pere), the owner': (s) => _home(s, order: _kontoOrder, extras: {..._kontoExtras(), 'away': _awayList}, viewer: _owner),
+  'anna kodu üle, the fields and the error': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(), viewer: _owner),
+  'anna kodu üle, the question': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(), viewer: _owner),
+  'kustuta konto (pere), the code and the error': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(), viewer: _owner),
+  'sign-in, the home handed over': (s) {
+    s.phase = Phase.signedOut;
+    s.signNote = 'home.handoverSent';
+    s.signError = s.t('shell.emailFail');
+    return SukodaApp(state: s);
+  },
   // Telli (osa 7f): the list with „Rohkem“ and „Varasemad“ open; an extra's form on a day of its own with a refusal;
   // the owner's invite for a service with no one
   'telli, the list open': (s) => _home(s, bookings: [_homeVisit, _homeExtra], extras: _telliExtras()),
@@ -264,6 +275,32 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   'inimesed, a refusal': (tester, s) => _invite(tester, s, find.text(s.t('home.errMany'))),
   'hooldus, a row open and the error': (tester, s) => _upkeepErr(tester, s),
   'hooldus, the form and the error': (tester, s) => _upkeepErr(tester, s, form: true),
+  'konto (pere), the owner': (tester, s) async {
+    await tester.tap(find.text(s.t('home.tabMine')).last);
+    await tester.pumpAndSettle();
+  },
+  'anna kodu üle, the fields and the error': (tester, s) async {
+    await _handoverAsked(tester, s);
+    // The question's „Anna üle“, over the screen's
+    await tester.tap(find.text(s.t('home.handoverGo')).last);
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('home.handoverFail')), findsOneWidget);
+  },
+  'anna kodu üle, the question': (tester, s) async {
+    await _handoverAsked(tester, s);
+    expect(find.text(s.t('app.handoverAsk', {'email': _handoverTo})), findsOneWidget);
+  },
+  'kustuta konto (pere), the code and the error': (tester, s) async {
+    await _push(tester, HomeDeleteScreen(state: s, home: s.home!));
+    await tester.ensureVisible(find.byType(PGo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pumpAndSettle();
+    await _tapText(tester, s.t('home.deleteGo'));
+    expect(find.text(wrongDeleteCode['error']![s.lang]!), findsOneWidget);
+  },
   'telli, the list open': (tester, s) => _telli(tester, s, [s.t('home.moreExtrasShow'), s.t('home.orderPast')]),
   'telli, a form and the error': (tester, s) async {
     await _telli(tester, s, ['Aknad ja rõdu', s.t('home.pickSeparateDay')]);
@@ -545,6 +582,12 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'hinnasamm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'oma eemalolek and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'minu andmed and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'anna kodu üle, the fields and the error': (req) => req.url.path == '/api/me/handover' ? json(502, {'error': 'mail'}) : null,
+  'kustuta konto (pere), the code and the error': (req) => switch (req.url.path) {
+        '/api/haldus/account/delete-code' => json(200, {'sent': true, 'email': 'aleksandra.konstantinopolskaja@example.test'}),
+        '/api/haldus/account/delete' => json(401, wrongDeleteCode),
+        _ => null,
+      },
   'kustuta konto, the code and the error': (req) => switch (req.url.path) {
         '/api/haldus/account/delete-code' => json(200, {'sent': true, 'email': 'aleksandra.konstantinopolskaja@example.test'}),
         '/api/haldus/account/delete' => json(401, wrongDeleteCode),
@@ -587,6 +630,11 @@ const _spanish = {
   'kustuta konto, the first step',
   'kustuta konto, the code and the error',
   'sign-in, the account deleted',
+  'konto (pere), the owner',
+  'anna kodu üle, the fields and the error',
+  'anna kodu üle, the question',
+  'kustuta konto (pere), the code and the error',
+  'sign-in, the home handed over',
   'sign-up, every field and the error',
   'hinnasamm and the error',
   'home',
@@ -957,6 +1005,22 @@ Future<void> _markAway(WidgetTester tester, AppState s, String line, {bool conta
   await tester.tap(find.byType(PGo));
   await tester.pumpAndSettle();
   expect(contains ? find.textContaining(line) : find.text(line), findsOneWidget);
+}
+
+/// The new owner's address on Anna kodu üle (osa 7h1): 40 letters
+const _handoverTo = 'aleksandra.konstantinopolskaja@example.ee';
+
+/// Anna kodu üle with a long name and a 40-letter address, „Anna üle“ pressed: the question is open
+Future<void> _handoverAsked(WidgetTester tester, AppState s) async {
+  await _push(tester, HomeHandoverScreen(state: s, home: s.home!));
+  await tester.enterText(find.byType(TextField).at(0), 'Aleksandra Konstantinopolskaja-Tammekivi');
+  await tester.enterText(find.byType(TextField).at(1), _handoverTo);
+  await tester.pumpAndSettle();
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.ensureVisible(find.byType(PGo));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(PGo));
+  await tester.pumpAndSettle();
 }
 
 /// Juhised with every field, the wishes on two lines (osa 7b)
@@ -5135,9 +5199,9 @@ void main() {
       expect(find.text('K'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaar'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn'), findsOneWidget);
-      // Anna kodu üle, Kustuta konto and the homes card come with their screens; Pere has nobody yet
+      // A viewer who is not the owner has no Anna kodu üle; the homes card comes with its screen; Pere has nobody yet
       expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Pere', 'Olen eemal', 'Juhised koduhoidjale', 'Soovita Kristiinat', 'Teavitused', 'Keel',
-        'Inimesed sinu kodu juures', 'Hooldus']);
+        'Inimesed sinu kodu juures', 'Hooldus', 'Kustuta konto']);
       expect(find.byType(PRows), findsNWidgets(3));
       expect(tester.widget<PRow>(find.widgetWithText(PRow, 'Pere')).side, isNull, reason: 'nobody listed: no side');
       expect(find.widgetWithText(PRow, 'Lisa kuupäevad'), findsOneWidget);
@@ -5152,7 +5216,7 @@ void main() {
       await tapText(tester, 'Konto');
       // Nobody comes and the viewer is not the owner who could invite one: no Inimesed; a named viewer has Hooldus
       // (minu.js:179)
-      expect(rowNames(tester), ['Pere', 'Juhised koduhoidjale', 'Teavitused', 'Keel', 'Hooldus']);
+      expect(rowNames(tester), ['Pere', 'Juhised koduhoidjale', 'Teavitused', 'Keel', 'Hooldus', 'Kustuta konto']);
       expect(find.byType(PRows), findsNWidgets(3));
       expect(find.widgetWithText(PRow, 'Sees'), findsOneWidget, reason: 'extras with no upkeep read the page\'s own: on');
     });
@@ -6682,6 +6746,347 @@ void main() {
       expect(find.text(t('app.loadFail')), findsOneWidget);
       expect(find.text(t('app.retry')), findsOneWidget);
     });
+
+    // ---- osa 7h1: Anna kodu üle and Kustuta konto ----
+
+    testWidgets('the owner has Anna kodu üle and Kustuta konto after Hooldus; each opens its screen', (tester) async {
+      final rig = await open(tester, viewer: _owner);
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      expect(rowNames(tester).skip(rowNames(tester).indexOf('Hooldus')), ['Hooldus', 'Anna kodu üle', 'Kustuta konto']);
+      await tapText(tester, 'Anna kodu üle');
+      expect(find.byType(HomeHandoverScreen), findsOneWidget);
+      expect(find.text(t('home.handoverBody')), findsOneWidget);
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Kustuta konto');
+      expect(find.byType(HomeDeleteScreen), findsOneWidget);
+      expect(find.text(t('home.deleteOwnerBody')), findsOneWidget, reason: 'the owner\'s sentence');
+      expect(rig.calls, isEmpty);
+    });
+
+    testWidgets('Anna kodu üle: the button wakes with a name of two letters and an address; it asks first, „Loobu“ sends nothing, „Anna üle“ hands over and the sign-in screen says so', (tester) async {
+      final rig = await open(tester, viewer: _owner, answer: (req) async =>
+          req.url.path == '/api/me/handover' ? json(200, {'success': true, 'mailed': true, 'cardStopped': true}) : json(200, {}));
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Anna kodu üle');
+      PGo go() => tester.widget<PGo>(find.byType(PGo));
+      expect(go().onPressed, isNull);
+      await tester.enterText(find.byType(TextField).at(0), ' J ');
+      await tester.enterText(find.byType(TextField).at(1), 'uus@example.test');
+      await tester.pump();
+      expect(go().onPressed, isNull, reason: 'the server wants two letters of a name');
+      await tester.enterText(find.byType(TextField).at(0), 'Jaan Uus');
+      await tester.enterText(find.byType(TextField).at(1), '  ');
+      await tester.pump();
+      expect(go().onPressed, isNull, reason: 'no address');
+      await tester.enterText(find.byType(TextField).at(1), 'uus@example.test');
+      await tester.pump();
+      expect(go().onPressed, isNotNull);
+      // The phone offers no address of its own: a handover to oneself deletes the contacts too
+      expect(tester.widget<TextField>(find.byType(TextField).at(1)).autofillHints, anyOf(isNull, isEmpty));
+      await tester.tap(find.byType(PGo));
+      await tester.pumpAndSettle();
+      expect(find.text(t('app.handoverAsk', {'email': 'uus@example.test'})), findsOneWidget);
+      await tester.tap(find.text(t('home.docCancel')));
+      await tester.pumpAndSettle();
+      expect(rig.calls, isEmpty);
+      // A tap outside the question closes it and sends nothing either
+      await tester.tap(find.byType(PGo));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(8, 8));
+      await tester.pumpAndSettle();
+      expect(find.text(t('app.handoverAsk', {'email': 'uus@example.test'})), findsNothing);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.calls, isEmpty);
+      await tester.tap(find.byType(PGo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t('home.handoverGo')).last);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.paths, ['POST /api/me/handover']);
+      expect(jsonDecode(rig.calls.single.body), {'name': 'Jaan Uus', 'email': 'uus@example.test', 'confirm': true});
+      expect(rig.state.phase, Phase.signedOut);
+      expect(find.text(t('home.handoverSent')), findsOneWidget);
+      expect(tester.getSemantics(find.text(t('home.handoverSent'))).flagsCollection.isLiveRegion, isTrue);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '', reason: 'no address kept');
+    });
+
+    testWidgets('Anna kodu üle: while it runs the way back waits and a second press sends nothing; a refusal stays on the screen with its line', (tester) async {
+      final held = Completer<http.Response>();
+      final rig = await open(tester, viewer: _owner, answer: (req) => req.url.path == '/api/me/handover' ? held.future : Future.value(json(200, {})));
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Anna kodu üle');
+      await tester.enterText(find.byType(TextField).at(0), 'Jaan Uus');
+      await tester.enterText(find.byType(TextField).at(1), 'uus@example.test');
+      await tester.pump();
+      await tester.tap(find.byType(PGo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t('home.handoverGo')).last);
+      await tester.runAsync(settle);
+      await tester.pump();
+      expect(find.text(t('home.handingOver')), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeHandoverScreen), findsOneWidget, reason: 'back waits for the answer');
+      held.complete(json(502, {'error': 'mail'}));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.paths, ['POST /api/me/handover']);
+      expect(find.text(t('home.handoverFail')), findsOneWidget);
+      expect(rig.state.phase, Phase.home);
+      expect(rig.state.home!.endNote, '');
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeHandoverScreen), findsNothing);
+    });
+
+    testWidgets('Kustuta konto: a member\'s sentence, the code to the address, six digits and a paste send nothing, a wrong code says so, „Saada uus kood“ rests a minute, the right one ends on the sign-in screen', (tester) async {
+      var good = false;
+      final rig = await open(tester, answer: (req) async => switch (req.url.path) {
+            '/api/haldus/account/delete-code' => json(200, {'sent': true, 'email': 'liis@example.test'}),
+            '/api/haldus/account/delete' => good ? json(200, {'deleted': true}) : json(401, wrongDeleteCode),
+            _ => json(200, {}),
+          });
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Kustuta konto');
+      expect(find.text(t('home.deleteMemberBody')), findsOneWidget);
+      await tester.tap(find.text(t('home.deleteSendCode')));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      final sentLine = t('home.deleteCodeSent', {'email': 'liis@example.test'});
+      expect(find.text(sentLine), findsOneWidget);
+      expect(tester.getSemantics(find.text(sentLine)).flagsCollection.isLiveRegion, isTrue);
+      PGo go() => tester.widget<PGo>(find.byType(PGo));
+      PLink resend() => tester.widget<PLink>(find.widgetWithText(PLink, t('desk.resendCode')));
+      expect(go().onPressed, isNull);
+      expect(resend().onPressed, isNull, reason: 'a minute after a code');
+      await tester.enterText(find.byType(TextField), '12345');
+      await tester.pump();
+      expect(go().onPressed, isNull, reason: 'five digits');
+      await tester.enterText(find.byType(TextField), '123 456');
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '123456');
+      expect(rig.paths, ['POST /api/haldus/account/delete-code'], reason: 'the sixth digit sends nothing');
+      await tester.tap(find.text(t('home.deleteGo')));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text(wrongDeleteCode['error']!['et']!), findsOneWidget);
+      expect(rig.state.phase, Phase.home);
+      await tester.pump(const Duration(seconds: 55));
+      expect(resend().onPressed, isNull, reason: 'still within the minute');
+      await tester.pump(const Duration(seconds: 6));
+      expect(resend().onPressed, isNotNull);
+      // A new code replaces the old one: the field is empty and the minute starts again
+      await tester.tap(find.text(t('desk.resendCode')));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+      expect(go().onPressed, isNull);
+      expect(resend().onPressed, isNull);
+      await tester.enterText(find.byType(TextField), '123456');
+      await tester.pump();
+      good = true;
+      await tester.tap(find.text(t('home.deleteGo')));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.state.phase, Phase.signedOut);
+      expect(find.text(t('home.deleteDone')), findsOneWidget);
+      expect(rig.paths, isNot(contains('POST /api/haldus/logout')));
+    });
+
+    testWidgets('Kustuta konto: while it runs the way back waits and a second press sends nothing; a refusal stays with its line', (tester) async {
+      final held = Completer<http.Response>();
+      final rig = await open(tester, answer: (req) => switch (req.url.path) {
+            '/api/haldus/account/delete-code' => Future.value(json(200, {'sent': true, 'email': 'liis@example.test'})),
+            '/api/haldus/account/delete' => held.future,
+            _ => Future.value(json(200, {})),
+          });
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Kustuta konto');
+      await tester.tap(find.text(t('home.deleteSendCode')));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '123456');
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t('home.deleteGo')));
+      await tester.runAsync(settle);
+      await tester.pump();
+      expect(find.text(t('home.deleting')), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      await tester.tap(find.byType(PGo), warnIfMissed: false);
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeDeleteScreen), findsOneWidget, reason: 'back waits for the answer');
+      held.complete(json(429, {'error': 'Too many requests'}));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.paths.where((p) => p == 'POST /api/haldus/account/delete').length, 1);
+      expect(find.text(t('home.errMany')), findsOneWidget);
+      expect([rig.state.phase, rig.state.home!.endNote], [Phase.home, '']);
+    });
+
+    testWidgets('Anna kodu üle: a lost answer keeps its note while the screen is open; leaving the screen takes it down', (tester) async {
+      final rig = await open(tester, viewer: _owner, answer: (req) async {
+        if (req.url.path == '/api/me/handover') throw http.ClientException('down');
+        return json(200, {});
+      });
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Anna kodu üle');
+      await tester.enterText(find.byType(TextField).at(0), 'Jaan Uus');
+      await tester.enterText(find.byType(TextField).at(1), 'uus@example.test');
+      await tester.pump();
+      await tester.tap(find.byType(PGo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t('home.handoverGo')).last);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.paths, ['POST /api/me/handover', 'GET /api/me']);
+      expect(find.text(t('home.netFail')), findsOneWidget);
+      expect(rig.state.home!.endNote, 'home.handoverSent', reason: 'the server may still hand over');
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeHandoverScreen), findsNothing);
+      expect(rig.state.home!.endNote, '', reason: 'a later 401 is a plain sign-out, not „Link on saadetud“');
+    });
+
+    testWidgets('Kustuta konto: a lost answer keeps its note while the screen is open; leaving the screen takes it down', (tester) async {
+      final rig = await open(tester, answer: (req) async => switch (req.url.path) {
+            '/api/haldus/account/delete-code' => json(200, {'sent': true, 'email': 'liis@example.test'}),
+            '/api/haldus/account/delete' => throw http.ClientException('down'),
+            _ => json(200, {}),
+          });
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Kustuta konto');
+      await tester.tap(find.text(t('home.deleteSendCode')));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '123456');
+      await tester.pump();
+      await tester.tap(find.text(t('home.deleteGo')));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.paths, ['POST /api/haldus/account/delete-code', 'POST /api/haldus/account/delete', 'GET /api/me']);
+      expect(find.text(t('home.netFail')), findsOneWidget);
+      expect(rig.state.home!.endNote, 'home.deleteDone', reason: 'the server may still delete');
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeDeleteScreen), findsNothing);
+      expect(rig.state.home!.endNote, '', reason: 'a later 401 is a plain sign-out, not „Konto on kustutatud“');
+    });
+
+    testWidgets('Kustuta konto: a refused code request stays on the first step with its line', (tester) async {
+      final rig = await open(tester, answer: (req) async =>
+          req.url.path == '/api/haldus/account/delete-code' ? json(429, {'error': 'Too many requests'}) : json(200, {}));
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Kustuta konto');
+      await tester.tap(find.text(t('home.deleteSendCode')));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text(t('home.errMany')), findsOneWidget);
+      expect(find.text(t('home.deleteSendCode')), findsOneWidget, reason: 'the first step stays');
+      expect(find.byType(TextField), findsNothing);
+      expect(find.textContaining(t('home.deleteCodeSent', {'email': ''})), findsNothing);
+      expect(rig.paths, ['POST /api/haldus/account/delete-code']);
+    });
+
+    testWidgets('Kustuta konto: signed out by a 401 while it runs, a late halfway answer still corrects the sign-in line', (tester) async {
+      const halfway = {'error': {'et': 'Kustutamine jäi pooleli. Küsi uus kood.', 'en': 'Deleting stopped halfway.'}};
+      final held = Completer<http.Response>();
+      var gone = false;
+      final rig = await open(tester, answer: (req) => switch (req.url.path) {
+            '/api/haldus/account/delete-code' => Future.value(json(200, {'sent': true, 'email': 'liis@example.test'})),
+            '/api/haldus/account/delete' => held.future,
+            _ => Future.value(gone ? json(401, {'error': 'Unauthorized'}) : json(200, {})),
+          });
+      // A session of its own, so a 401 reaches Api.onUnauthorized
+      rig.api.token = 'a' * 40;
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Kustuta konto');
+      await tester.tap(find.text(t('home.deleteSendCode')));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '123456');
+      await tester.pump();
+      await tester.tap(find.text(t('home.deleteGo')));
+      await tester.runAsync(settle);
+      await tester.pump();
+      // The server ends the sessions mid-way (haldus.js:3977): a load hears it first, and the screen closes
+      gone = true;
+      await tester.runAsync(() async {
+        await rig.state.home!.reload();
+        await settle();
+      });
+      await tester.pumpAndSettle();
+      expect([rig.state.phase, rig.state.signNote], [Phase.signedOut, 'home.deleteDone']);
+      expect(find.byType(HomeDeleteScreen), findsNothing);
+      // Then the deletion stops halfway: the line says it did not go through
+      held.complete(json(500, halfway));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.state.signNote, 'home.deleteFail');
+      expect(find.text(t('home.deleteFail')), findsOneWidget);
+    });
+
+
+    // The keyboard is up and the screen is small: the button that sends stays above it, also at larger text where
+    // „Удалить окончательно“ wraps. At larger text the name field leaves „Anna üle“ under the keyboard: it waits for the
+    // address, whose field shows it. On 320 at ×1.94 „окончательно“ alone is wider than the button (row_words_test)
+    for (final (lang, scale, w, h, kb) in [
+      ('et', 1.0, 320.0, 568.0, 250.0),
+      ('ru', 1.0, 320.0, 568.0, 250.0),
+      ('ru', 1.5, 320.0, 568.0, 250.0),
+      ('es', 1.5, 320.0, 568.0, 250.0),
+      ('ru', 1.94, 390.0, 844.0, 336.0),
+    ]) {
+      testWidgets('with the keyboard open on a small phone, „Anna üle“ and „Kustuta lõplikult“ stay above it, $lang ${w.toInt()} ×$scale', (tester) async {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async =>
+            req.url.path == '/api/haldus/account/delete-code' ? json(200, {'sent': true, 'email': 'liis@example.test'}) : json(200, {}));
+        await show(tester, _home(rig.state, order: _kontoOrder, extras: _kontoExtras(), viewer: _owner), w, height: h);
+        final t = rig.state.t;
+        for (final field in scale > 1 ? [1] : [0, 1]) {
+          await _push(tester, HomeHandoverScreen(state: rig.state, home: rig.state.home!));
+          tester.view.viewInsets = FakeViewPadding(bottom: kb * 3);
+          await tester.showKeyboard(find.byType(TextField).at(field));
+          await tester.pumpAndSettle();
+          expect(tester.getBottomLeft(find.byType(PGo)).dy, lessThanOrEqualTo(h - kb), reason: 'field $field');
+          tester.view.resetViewInsets();
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(find.byType(PBack));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(PBack));
+          await tester.pumpAndSettle();
+        }
+        await _push(tester, HomeDeleteScreen(state: rig.state, home: rig.state.home!));
+        // The owner's sentence is long: the button is under it on a small phone
+        await tester.ensureVisible(find.text(t('home.deleteSendCode')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(t('home.deleteSendCode')));
+        await tester.runAsync(settle);
+        await tester.pumpAndSettle();
+        tester.view.viewInsets = FakeViewPadding(bottom: kb * 3);
+        await tester.showKeyboard(find.byType(TextField));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), '654321');
+        await tester.pumpAndSettle();
+        expect(tester.getBottomLeft(find.byType(PGo)).dy, lessThanOrEqualTo(h - kb));
+        tester.view.resetViewInsets();
+      });
+    }
   });
 
   group('Telli', () {

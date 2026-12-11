@@ -877,6 +877,53 @@ void main() {
     }
   });
 
+  testWidgets('Anna kodu üle and Kustuta konto keep every word whole at 320 and 390 px up to ×1.94 and bold: the rows, the fields, the question with a 41-letter address and the sign-in line (osa 7h1)', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.3, false), (1.5, false), (1.94, false)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 390.0]) {
+          for (final key in [
+            'konto (pere), the owner',
+            'anna kodu üle, the fields and the error',
+            'anna kodu üle, the question',
+            'kustuta konto (pere), the code and the error',
+            'sign-in, the home handed over',
+          ]) {
+            final why = '$key $lang $width ×$scale bold:$bold';
+            final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
+            await show(tester, screens[key]!(rig.state), width, height: 1400);
+            await actions[key]?.call(tester, rig.state);
+            await tester.pump();
+            expect(tester.takeException(), isNull, reason: why);
+            if (key == 'konto (pere), the owner') {
+              expect(find.text(rig.state.t('home.handoverTitle')), findsOneWidget, reason: why);
+              expect(find.text(rig.state.t('home.deleteTitle')), findsOneWidget, reason: why);
+            }
+            // The question's address is one word: it breaks where the dialog has no room, as the web's
+            final address = find.textContaining('aleksandra.konstantinopolskaja@').evaluate();
+            for (final e in find.byType(RichText).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              if (p.maxLines == 1) continue;
+              if (address.isNotEmpty && p.text.toPlainText().contains('aleksandra.konstantinopolskaja@')) continue;
+              // On 320 at ×1.94 „окончательно“ and „definitivamente“ alone are wider than the button, as the desk's same
+              // button: a limit, as on the web
+              if (width == 320 && scale > 1.9 && p.text.toPlainText() == rig.state.t('home.deleteGo')) continue;
+              // On Konto the two new rows: the others' limits are in the test above
+              if (key == 'konto (pere), the owner' && !{rig.state.t('home.handoverTitle'), rig.state.t('home.deleteTitle')}.contains(p.text.toPlainText())) {
+                continue;
+              }
+              expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
+            }
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      }
+    }
+  });
+
   testWidgets('Hooldus keeps every word whole at 320 and 390 px up to ×1.94 and bold: the day row and „Lisa“ / „Loobu“ stand one under the other where side by side would break a word (osa 7e)', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

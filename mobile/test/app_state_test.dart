@@ -292,6 +292,124 @@ void main() {
     expect([plain.state.signNote, plain.state.email, told > 0], ['desk.deleteDone', '', true]);
   });
 
+  test('osa 7h1: a 401 while a handover or a deletion runs, or after its lost answer, is its end: its line, no address, no logout', () async {
+    for (final (path, note) in [('/api/me/handover', 'home.handoverSent'), ('/api/haldus/account/delete', 'home.deleteDone')]) {
+      var gone = false;
+      final held = Completer<http.Response>();
+      final rig = Rig(
+        session: Session(session, desk: false),
+        prefs: {AppState.pendingKey: 'mari@example.com'},
+        answer: (req) {
+          if (req.url.path == path) return held.future;
+          if (gone) return Future.value(json(401, {'error': 'Unauthorized'}));
+          return Future.value(json(200, req.url.path == '/api/me/extras' ? {'requests': []} : homeMe));
+        },
+      );
+      await rig.state.start();
+      await settle();
+      final home = rig.state.home!;
+      final run = path == '/api/me/handover' ? home.handOver('Uus Omanik', 'uus@example.test') : home.deleteAccount('123456');
+      await settle();
+      // The server ends the sessions before it answers (haldus.js:6398, :3977): a load from the background hears it first
+      gone = true;
+      await home.reload();
+      await settle();
+      expect(rig.state.phase, Phase.signedOut, reason: path);
+      expect(rig.state.signNote, note, reason: path);
+      expect([rig.state.email, rig.state.step], ['', SignStep.email]);
+      expect(rig.prefs.values[AppState.pendingKey], isNull);
+      expect(rig.store.session, isNull);
+      expect(rig.paths, isNot(contains('POST /api/haldus/logout')));
+      // The POST's own 200 after it says the same
+      held.complete(json(200, path == '/api/me/handover' ? {'success': true, 'mailed': true} : {'deleted': true}));
+      final r = await run;
+      expect(r?.end, note);
+      await rig.state.accountDeleted(r!.end);
+      expect([rig.state.phase, rig.state.signNote], [Phase.signedOut, note]);
+    }
+    // Without a handover or a deletion running a 401 is the plain sign-out
+    var gone = false;
+    final plain = Rig(
+      session: Session(session, desk: false),
+      answer: (req) async => gone ? json(401, {'error': 'Unauthorized'}) : json(200, req.url.path == '/api/me/extras' ? {'requests': []} : homeMe),
+    );
+    await plain.state.start();
+    await settle();
+    gone = true;
+    await plain.state.home!.reload();
+    await settle();
+    expect([plain.state.phase, plain.state.signNote], [Phase.signedOut, '']);
+    // The end from the screen's 200 pauses the home it drops: a 7g wait sends nothing after it
+    final ended = Rig(session: Session(session, desk: false), answer: (req) async => json(200, req.url.path == '/api/me/extras' ? {'requests': []} : homeMe));
+    await ended.state.start();
+    await settle();
+    final home = _PausedHome(ended.state);
+    ended.state.home = home;
+    await ended.state.accountDeleted('home.handoverSent');
+    expect(home.pauses, 1);
+    expect([ended.state.phase, ended.state.signNote], [Phase.signedOut, 'home.handoverSent']);
+  });
+
+  test('osa 7h1: a screen\'s late answer ends only its own home, or corrects the line while the sign-in waits for an address', () async {
+    Future<Rig> signedIn() async {
+      final rig = Rig(session: Session(session, desk: false), answer: (req) async => json(200, req.url.path == '/api/me/extras' ? {'requests': []} : homeMe));
+      await rig.state.start();
+      await settle();
+      return rig;
+    }
+
+    // Its own home: the end
+    var rig = await signedIn();
+    await rig.state.homeEnded(rig.state.home!, 'home.handoverSent');
+    expect([rig.state.phase, rig.state.signNote], [Phase.signedOut, 'home.handoverSent']);
+    // Signed out by a 401 meanwhile: the server's last word replaces the line
+    await rig.state.homeEnded(HomeState(api: rig.api, lang: () => 'et', t: rig.state.t, me: homeMe), 'home.deleteFail');
+    expect(rig.state.signNote, 'home.deleteFail');
+    // A code asked for meanwhile: the sign-in goes on
+    rig.state.step = SignStep.code;
+    await rig.state.homeEnded(HomeState(api: rig.api, lang: () => 'et', t: rig.state.t, me: homeMe), 'home.deleteDone');
+    expect([rig.state.signNote, rig.state.step], ['home.deleteFail', SignStep.code]);
+    // Another home opened meanwhile: it stays signed in
+    rig = await signedIn();
+    final old = HomeState(api: rig.api, lang: () => 'et', t: rig.state.t, me: homeMe);
+    await rig.state.homeEnded(old, 'home.handoverSent');
+    expect([rig.state.phase, rig.state.signNote], [Phase.home, '']);
+    expect(rig.store.session, isNotNull);
+  });
+
+  test('osa 7h1: without a handover or a deletion running a home 401 keeps the address, as before', () async {
+    var gone = false;
+    final rig = Rig(
+      session: Session(session, desk: false),
+      prefs: {AppState.pendingKey: 'mari@example.com'},
+      answer: (req) async => gone ? json(401, {'error': 'Unauthorized'}) : json(200, req.url.path == '/api/me/extras' ? {'requests': []} : homeMe),
+    );
+    await rig.state.start();
+    await settle();
+    gone = true;
+    await rig.state.home!.reload();
+    await settle();
+    expect([rig.state.phase, rig.state.signNote, rig.state.email], [Phase.signedOut, '', 'mari@example.com']);
+    expect(rig.prefs.values[AppState.pendingKey], 'mari@example.com');
+  });
+
+  test('osa 7h1: a wrong code on „Kustuta lõplikult“ keeps the home session: its 401 with a sentence is not the end', () async {
+    final rig = Rig(
+      session: Session(session, desk: false),
+      answer: (req) async => req.url.path == '/api/haldus/account/delete'
+          ? json(401, {'error': {'et': 'Kood ei kehti.', 'en': 'The code is not valid.'}})
+          : json(200, req.url.path == '/api/me/extras' ? {'requests': []} : homeMe),
+    );
+    await rig.state.start();
+    await settle();
+    final r = await rig.state.home!.deleteAccount('111111');
+    await settle();
+    expect(r, (end: '', error: 'Kood ei kehti.'));
+    expect([rig.state.phase, rig.state.signNote], [Phase.home, '']);
+    expect(rig.store.session, isNotNull);
+    expect(rig.state.home!.endNote, '');
+  });
+
   test('a timeout, 429 or 5xx on start keeps the token and offers retry', () async {
     final answers = <Future<http.Response> Function()>[
       () => Future.error(TimeoutException('45 s')),

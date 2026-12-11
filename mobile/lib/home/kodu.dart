@@ -695,7 +695,7 @@ class HomeView {
     };
   }
 
-  /// The title of a Konto screen; the other screens' titles come with them
+  /// The title of a Konto screen (minu.html:1930)
   String minePaneTitle(String pane) {
     switch (pane) {
       case 'deal':
@@ -718,6 +718,10 @@ class HomeView {
         return t('home.homePeopleTitle');
       case 'upkeep':
         return t('home.upkeep');
+      case 'handover':
+        return t('home.handoverTitle');
+      case 'delete':
+        return t('home.deleteTitle');
     }
     return t('home.tabMine');
   }
@@ -921,6 +925,9 @@ class HomeView {
 
   /// Only the owner adds, changes and saves (minu.js:503, haldus.js:6427)
   bool get peopleButtons => _primary;
+
+  /// Kustuta konto's sentence: the owner's or a member's and tenant's (minu.js:533)
+  String get deleteBody => t(_primary ? 'home.deleteOwnerBody' : 'home.deleteMemberBody');
 
   /// „Lisa inimene“ rests at the server's six (minu.js:504)
   int get maxContacts => extras?['maxContacts'] is int ? extras!['maxContacts'] as int : 6;

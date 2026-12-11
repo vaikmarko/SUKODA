@@ -4450,5 +4450,107 @@
     "en": "Window washing",
     "ru": "Мытьё окон",
     "es": "Limpieza de ventanas"
+  },
+  "home.handoverTitle": {
+    "et": "Anna kodu üle",
+    "en": "Hand the home over",
+    "ru": "Передать дом",
+    "es": "Traspasar la casa"
+  },
+  "home.handoverBody": {
+    "et": "Uus omanik saab e-kirjaga lingi. Sinu kontaktid, sissepääsu juhis ja küsimused kustutatakse. Dokumendid, hooldus ja visiidid jäävad uuele omanikule.",
+    "en": "The new owner gets a link by e-mail. Your contacts, the access note and your questions are deleted. The documents, the upkeep and the visits stay with the new owner.",
+    "ru": "Новый владелец получит ссылку по электронной почте. Ваши контакты, указание для входа и вопросы будут удалены. Документы, уход за домом и визиты перейдут к новому владельцу.",
+    "es": "El nuevo propietario recibe un enlace por correo. Se borran tus contactos, las indicaciones de acceso y tus preguntas. Los documentos, el mantenimiento y las visitas pasan al nuevo propietario."
+  },
+  "home.handoverGo": {
+    "et": "Anna üle",
+    "en": "Hand over",
+    "ru": "Передать",
+    "es": "Traspasar"
+  },
+  "home.handingOver": {
+    "et": "Annan üle…",
+    "en": "Handing over…",
+    "ru": "Передача…",
+    "es": "Traspasando…"
+  },
+  "home.handoverSent": {
+    "et": "Link on saadetud. See kodu on nüüd uue omaniku käes.",
+    "en": "The link is sent. This home is now with the new owner.",
+    "ru": "Ссылка отправлена. Дом теперь у нового владельца.",
+    "es": "Hemos enviado el enlace. Esta casa ya está en manos del nuevo propietario."
+  },
+  "home.handoverFail": {
+    "et": "Link ei läinud teele. Kontrolli aadressi ja proovi uuesti.",
+    "en": "The link did not go out. Check the address and try again.",
+    "ru": "Ссылка не отправилась. Проверьте адрес и попробуйте снова.",
+    "es": "No se ha podido enviar el enlace. Revisa la dirección e inténtalo de nuevo."
+  },
+  "home.deleteTitle": {
+    "et": "Kustuta konto",
+    "en": "Delete the account",
+    "ru": "Удалить аккаунт",
+    "es": "Eliminar la cuenta"
+  },
+  "home.deleteOwnerBody": {
+    "et": "Kustutame sinu konto ja kõik, mida oled lisanud: kontaktid, dokumendid, soovid ja pereliikmete ligipääsu. Tulevased visiidid tühistatakse ja kaarditellimus lõpeb. Tehtud visiidid jäävad spetsialisti arvestusse ilma nime ja aadressita. Seda ei saa tagasi võtta.",
+    "en": "We delete your account and everything you added: contacts, documents, requests and the household's access. Upcoming visits are cancelled and the card subscription ends. Done visits stay in the specialist's records without your name or address. This cannot be undone.",
+    "ru": "Мы удалим ваш аккаунт и всё, что вы добавили: контакты, документы, запросы и доступ членов семьи. Предстоящие визиты будут отменены, подписка по карте закончится. Выполненные визиты останутся в учёте специалиста без имени и адреса. Отменить это нельзя.",
+    "es": "Eliminamos tu cuenta y todo lo que has añadido: contactos, documentos, solicitudes y el acceso de tu familia. Las próximas visitas se cancelan y la suscripción con tarjeta termina. Las visitas realizadas se quedan en los registros del profesional, sin tu nombre ni tu dirección. No se puede deshacer."
+  },
+  "home.deleteMemberBody": {
+    "et": "Kustutame sinu ligipääsu ja andmed. Kodu jääb teistele alles. Seda ei saa tagasi võtta.",
+    "en": "We delete your access and your data. The home stays for the others. This cannot be undone.",
+    "ru": "Мы удалим ваш доступ и ваши данные. Дом останется у остальных. Отменить это нельзя.",
+    "es": "Eliminamos tu acceso y tus datos. La casa sigue disponible para los demás. No se puede deshacer."
+  },
+  "home.deleteSendCode": {
+    "et": "Saada kinnituskood",
+    "en": "Send a confirmation code",
+    "ru": "Отправить код подтверждения",
+    "es": "Enviar código de confirmación"
+  },
+  "home.deleteCodeSent": {
+    "et": "Saatsime koodi aadressile {email}.",
+    "en": "We sent a code to {email}.",
+    "ru": "Мы отправили код на {email}.",
+    "es": "Hemos enviado un código a {email}."
+  },
+  "home.deleteCodeLabel": {
+    "et": "Kood",
+    "en": "Code",
+    "ru": "Код",
+    "es": "Código"
+  },
+  "home.deleteGo": {
+    "et": "Kustuta lõplikult",
+    "en": "Delete for good",
+    "ru": "Удалить окончательно",
+    "es": "Eliminar definitivamente"
+  },
+  "home.deleteDone": {
+    "et": "Konto on kustutatud.",
+    "en": "The account is deleted.",
+    "ru": "Аккаунт удалён.",
+    "es": "Hemos eliminado la cuenta."
+  },
+  "home.deleteFail": {
+    "et": "Kustutamine ei õnnestunud. Proovi uuesti.",
+    "en": "Deleting did not work. Try again.",
+    "ru": "Удалить не удалось. Попробуйте снова.",
+    "es": "No se ha podido eliminar. Inténtalo de nuevo."
+  },
+  "home.deleting": {
+    "et": "Kustutan…",
+    "en": "Deleting…",
+    "ru": "Удаление…",
+    "es": "Eliminando…"
+  },
+  "app.handoverAsk": {
+    "et": "Kas annad kodu üle aadressile {email}? Seda ei saa tagasi võtta.",
+    "en": "Hand the home over to {email}? This cannot be undone.",
+    "ru": "Передать дом новому владельцу ({email})? Отменить это нельзя.",
+    "es": "¿Traspasar la casa a {email}? No se puede deshacer."
   }
 }

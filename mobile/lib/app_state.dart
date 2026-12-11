@@ -36,6 +36,9 @@ class AppState extends ChangeNotifier {
       // whichever call heard it: the load after it, the next press, a return from the background
       if (desk?.deleteUnsure ?? false) {
         accountDeleted();
+      } else if (home?.endNote.isNotEmpty ?? false) {
+        // The same for the home's handover and deletion, also while the request runs (HomeState.endNote, osa 7h1)
+        accountDeleted(home!.endNote);
       } else {
         _signedOut();
       }
@@ -365,14 +368,21 @@ class AppState extends ChangeNotifier {
 
   /// Konto → Kustuta konto has deleted the account (plan osa 5d): the sign-in screen at once, with an empty address and
   /// „Konto on kustutatud.“ over the field. The server has ended every session, so no logout is sent (the web's
-  /// logout(false)). The address goes before the screen changes: the sign-in screen reads it only when it opens.
-  Future<void> accountDeleted() async {
+  /// logout(false)). The address goes before the screen changes: the sign-in screen reads it only when it opens. The
+  /// home's handover and deletion come the same way with their own line (`note`, osa 7h1).
+  Future<void> accountDeleted([String note = 'desk.deleteDone']) async {
     email = '';
-    signNote = 'desk.deleteDone';
+    signNote = note;
     final out = _signedOut();
     // Also when a 401 elsewhere signed out first
     notifyListeners();
     await Future.wait([out, prefs.remove(pendingKey)]);
+  }
+
+  /// The end a home's own screen heard from its answer (osa 7h1): only while that home is open, or the sign-in screen
+  /// waits for an address, so a session opened in the meantime stays and the line follows the server's last word
+  Future<void> homeEnded(HomeState from, String note) async {
+    if (identical(home, from) || (home == null && phase == Phase.signedOut && step == SignStep.email)) await accountDeleted(note);
   }
 
   /// „Logi välja“ ends this device's session on the server, desk or home (plan lõik 2); the other devices stay

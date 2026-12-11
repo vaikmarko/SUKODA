@@ -22,8 +22,8 @@ part 'upkeep_screen.dart';
 
 const _chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
 
-/// Konto of the home (minu.js:137–212; plan osa 7a–7e): the family's card, the rows whose screen the app has, in the
-/// web's order, and Logi välja. Anna kodu üle, Kustuta konto and the homes card come with their screens.
+/// Konto of the home (minu.js:137–212; plan osa 7a–7h1): the family's card, the rows whose screen the app has, in the
+/// web's order, and Logi välja. The homes card comes with its screen (osa 7h2).
 class KontoTab extends StatelessWidget {
   const KontoTab({super.key, required this.state, required this.home, required this.langRow});
   final AppState state;
@@ -81,12 +81,14 @@ class KontoTab extends StatelessWidget {
               langRow,
             ],
           ),
-          // The third group: Inimesed and Hooldus; Anna kodu üle and Kustuta konto come with their screens (osa 7h)
+          // The third group: Inimesed, Hooldus, Anna kodu üle (the owner) and Kustuta konto
           if (v.mineThird) ...[
             const SizedBox(height: 14),
             PRows(children: [
               if (rows['partners']!) PRow(name: v.minePaneTitle('partners'), trailing: _chev, onTap: () => open('partners')),
               if (rows['upkeep']!) PRow(name: v.minePaneTitle('upkeep'), trailing: _chev, onTap: () => open('upkeep')),
+              if (rows['handover']!) PRow(name: v.minePaneTitle('handover'), trailing: _chev, onTap: () => open('handover')),
+              if (rows['delete']!) PRow(name: v.minePaneTitle('delete'), trailing: _chev, onTap: () => open('delete')),
             ]),
           ],
           const SizedBox(height: 12),
@@ -112,6 +114,8 @@ void openKonto(BuildContext context, AppState state, HomeState home, String pane
         'people' => HomePeopleScreen(state: state, home: home),
         'partners' => HomePartnersScreen(state: state, home: home),
         'upkeep' => HomeUpkeepScreen(state: state, home: home),
+        'handover' => HomeHandoverScreen(state: state, home: home),
+        'delete' => HomeDeleteScreen(state: state, home: home),
         _ => NotifyScreen(state: state, home: home),
       },
     ),
@@ -1426,6 +1430,220 @@ class _HomePartnersScreenState extends State<HomePartnersScreen> {
             ],
             if (_inviteError.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_inviteError)],
           ],
+        ],
+      );
+    },
+  );
+}
+
+/// Anna kodu üle (minu.js:512–528; plan osa 7h1): the sentence, the new owner's name and address, „Anna üle“, and a
+/// question before it, as the app's other irreversible presses (the web sends at once). Handed over, the app is on the
+/// sign-in screen with „Link on saadetud…“, the web's own line its page never shows.
+class HomeHandoverScreen extends StatefulWidget {
+  const HomeHandoverScreen({super.key, required this.state, required this.home});
+  final AppState state;
+  final HomeState home;
+
+  @override
+  State<HomeHandoverScreen> createState() => _HomeHandoverScreenState();
+}
+
+class _HomeHandoverScreenState extends State<HomeHandoverScreen> {
+  final _name = TextEditingController();
+  final _email = TextEditingController();
+  String _error = '';
+
+  @override
+  void dispose() {
+    widget.home.endNote = '';
+    _name.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  /// The server wants two letters of a name (haldus-core.js saleCustomer, 400 `name`), the web's form an address
+  bool get _ready => _name.text.trim().length >= 2 && _email.text.trim().isNotEmpty;
+
+  Future<void> _go() async {
+    final t = widget.state.t;
+    final to = _email.text.trim();
+    FocusManager.instance.primaryFocus?.unfocus();
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog.adaptive(
+        backgroundColor: C.paper,
+        content: Text(t('app.handoverAsk', {'email': to})),
+        actions: [
+          adaptiveAction(context, label: t('home.docCancel'), onPressed: () => Navigator.of(context).pop(false)),
+          adaptiveAction(context, label: t('home.handoverGo'), destructive: true, onPressed: () => Navigator.of(context).pop(true)),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    setState(() => _error = '');
+    final r = await widget.home.handOver(_name.text, to);
+    if (r == null) return;
+    // Before `mounted`: a 401 heard meanwhile may have closed the screen already
+    if (r.end.isNotEmpty) return widget.state.homeEnded(widget.home, r.end);
+    if (mounted) setState(() => _error = r.error);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.home,
+    builder: (context, _) {
+      final home = widget.home;
+      final t = widget.state.t;
+      final free = home.kontoBusy.isEmpty;
+      return _KontoFrame(
+        state: widget.state,
+        home: home,
+        title: home.view.minePaneTitle('handover'),
+        children: [
+          const SizedBox(height: 12),
+          Text(t('home.handoverBody'), style: _muted14),
+          const SizedBox(height: 20),
+          Labelled(
+            label: t('home.nameLabel'),
+            child: PField(
+              controller: _name,
+              label: t('home.nameLabel'),
+              maxLength: 120,
+              textCapitalization: TextCapitalization.words,
+              // The address field and „Anna üle“ under it
+              scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 20 + 28 + 56 + 24 + 56 + 20),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Labelled(
+            label: t('home.emailLabel'),
+            // No autofill: the phone would offer the person's own address, and a handover to oneself still deletes the
+            // contacts and the wishes and stops the card (haldus.js:6368 does not compare)
+            child: PField(
+              controller: _email,
+              label: t('home.emailLabel'),
+              maxLength: 320,
+              keyboardType: TextInputType.emailAddress,
+              // „Anna üle“ and the gap above it; the button grows as its 16 px label (Android scales large sizes less) and
+              // a long label wraps
+              scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.textScalerOf(context).scale(16) / 16 * 56 + 20),
+              onChanged: (_) => setState(() {}),
+            ),
+          ),
+          if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
+          const SizedBox(height: 24),
+          PGo(label: home.kontoBusy == 'handover' ? t('home.handingOver') : t('home.handoverGo'), onPressed: free && _ready ? _go : null),
+        ],
+      );
+    },
+  );
+}
+
+/// Kustuta konto (minu.js:530–544; plan osa 7h1): a code to the account's address, the code, and the account is gone,
+/// as the desk's (DeleteScreen, osa 5d), with its „Saada uus kood“, which the server's own sentences ask for. The steps
+/// are this screen's own: leaving it starts again at the first button, and the code sent stays valid.
+class HomeDeleteScreen extends StatefulWidget {
+  const HomeDeleteScreen({super.key, required this.state, required this.home});
+  final AppState state;
+  final HomeState home;
+
+  @override
+  State<HomeDeleteScreen> createState() => _HomeDeleteScreenState();
+}
+
+class _HomeDeleteScreenState extends State<HomeDeleteScreen> {
+  final _code = TextEditingController();
+
+  /// The address the code went to; null before the first code
+  String? _sentTo;
+  String _error = '';
+
+  /// The minute after a code, when the server sends no new one
+  Timer? _wait;
+
+  @override
+  void dispose() {
+    _wait?.cancel();
+    widget.home.endNote = '';
+    _code.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask() async {
+    setState(() => _error = '');
+    final r = await widget.home.askDeleteCode();
+    if (r == null || !mounted) return;
+    if (r.error.isNotEmpty) return setState(() => _error = r.error);
+    // A new code replaces the old one
+    _code.clear();
+    _wait?.cancel();
+    _wait = Timer(const Duration(minutes: 1), () {
+      if (mounted) setState(() => _wait = null);
+    });
+    setState(() => _sentTo = r.sentTo);
+  }
+
+  Future<void> _delete() async {
+    setState(() => _error = '');
+    final r = await widget.home.deleteAccount(_code.text);
+    if (r == null) return;
+    // Before `mounted`: a 401 heard meanwhile may have closed the screen already
+    if (r.end.isNotEmpty) return widget.state.homeEnded(widget.home, r.end);
+    if (mounted) setState(() => _error = r.error);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.home,
+    builder: (context, _) {
+      final home = widget.home;
+      final t = widget.state.t;
+      final free = home.kontoBusy.isEmpty;
+      final sending = home.kontoBusy == 'delete code';
+      final to = _sentTo;
+      return _KontoFrame(
+        state: widget.state,
+        home: home,
+        title: home.view.minePaneTitle('delete'),
+        children: [
+          const SizedBox(height: 12),
+          Text(home.view.deleteBody, style: _muted14),
+          if (to == null) ...[
+            const SizedBox(height: 24),
+            PGo(label: sending ? t('home.telliSending') : t('home.deleteSendCode'), onPressed: free ? _ask : null),
+          ] else ...[
+            const SizedBox(height: 20),
+            // The button the reader pressed is gone: this line says what happened
+            Semantics(liveRegion: true, child: Text(t('home.deleteCodeSent', {'email': to}), style: sans(16))),
+            const SizedBox(height: 20),
+            // The sixth digit sends nothing, even when the phone fills the code in from the e-mail: a deletion that
+            // cannot be undone waits for „Kustuta lõplikult“
+            Labelled(
+              label: t('home.deleteCodeLabel'),
+              child: PField(
+                controller: _code,
+                label: t('home.deleteCodeLabel'),
+                maxLength: 6,
+                keyboardType: TextInputType.number,
+                autofillHints: const [AutofillHints.oneTimeCode],
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                spacing: 16 * 0.3,
+                // „Kustuta lõplikult“ and the gap above it; the button grows as its 16 px label (Android scales large
+                // sizes less) and „Удалить окончательно“ wraps at ×2
+                scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.textScalerOf(context).scale(16) / 16 * 56 + 20),
+                onChanged: (_) => setState(() {}),
+              ),
+            ),
+            const SizedBox(height: 24),
+            PGo(
+              label: home.kontoBusy == 'delete' ? t('home.deleting') : t('home.deleteGo'),
+              onPressed: free && _code.text.length == 6 ? _delete : null,
+            ),
+            const SizedBox(height: 8),
+            PLink(label: sending ? t('home.telliSending') : t('desk.resendCode'), onPressed: free && _wait == null ? _ask : null),
+          ],
+          if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
         ],
       );
     },

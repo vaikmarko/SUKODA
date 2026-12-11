@@ -3508,4 +3508,245 @@ void main() {
       expect(h.home.telliWhen.addons, isEmpty);
     });
   });
+
+  group('osa 7h1: Anna kodu üle and Kustuta konto', () {
+    Map<String, Object?> sent(_Home h) => jsonDecode(h.calls.last.body) as Map<String, Object?>;
+    const sentence = {'error': {'et': 'Kood ei kehti.', 'en': 'The code is not valid.'}};
+
+    test('„Anna üle“ sends the name, the address and confirm; the note is up while it runs, and every 200 is the end', () async {
+      final h = _Home();
+      final run = h.home.handOver('  Uus Omanik ', ' uus@example.test ');
+      await settle();
+      expect(h.paths, ['POST /api/me/handover']);
+      expect(sent(h), {'name': 'Uus Omanik', 'email': 'uus@example.test', 'confirm': true});
+      // A return from the background or a 7g retry may hear the server's 401 before this answer (haldus.js:6398)
+      expect([h.home.endNote, h.home.kontoBusy], ['home.handoverSent', 'handover']);
+      expect(await h.home.handOver('Teine', 'teine@example.test'), isNull, reason: 'one at a time');
+      await h.answer(200, {'success': true, 'mailed': true, 'cardStopped': false});
+      expect(await run, (end: 'home.handoverSent', error: ''));
+      expect(h.home.kontoBusy, '');
+      expect(h.paths, ['POST /api/me/handover']);
+    });
+
+    test('a refusal that wrote nothing says so and takes its note down: 400, 403, 502 `mail`, 429', () async {
+      for (final (status, body, line) in [
+        (400, {'error': 'name'}, 'home.handoverFail'),
+        (400, {'error': 'email'}, 'home.handoverFail'),
+        (403, {'error': 'Forbidden'}, 'home.handoverFail'),
+        (502, {'error': 'mail'}, 'home.handoverFail'),
+        (429, {'error': 'Too many requests'}, 'home.errMany'),
+      ]) {
+        final h = _Home();
+        final run = h.home.handOver('Uus Omanik', 'uus@example.test');
+        await settle();
+        await h.answer(status, body);
+        expect(await run, (end: '', error: line), reason: '$status $body');
+        expect(h.home.endNote, '', reason: '$status');
+        expect(h.paths, ['POST /api/me/handover'], reason: '$status: no check');
+      }
+    });
+
+    test('a lost answer asks the server: its 401 is the end, its 200 keeps the note and the line, and the next press asks first', () async {
+      for (final (lost, line) in [(true, 'home.netFail'), (false, 'home.handoverFail')]) {
+        final h = _Home();
+        final run = h.home.handOver('Uus Omanik', 'uus@example.test');
+        await settle();
+        // 500: the server may have stopped after the sessions were gone
+        lost ? await h.drop() : await h.answer(500, {'error': 'Server error'});
+        expect(h.paths.last, 'GET /api/me', reason: '$lost');
+        expect(h.home.kontoBusy, 'handover', reason: 'the check is inside the lock: back waits for it');
+        // The server mails before it ends the sessions: the check can still find the home
+        await h.answer(200, {'order': {'id': 'o1'}});
+        expect(await run, (end: '', error: line));
+        expect(h.home.endNote, 'home.handoverSent', reason: 'kept while the screen is open');
+
+        // The next press: the server first, so a home already handed over gets no second link
+        final again = h.home.handOver('Uus Omanik', 'uus@example.test');
+        await settle();
+        expect(h.paths.last, 'GET /api/me');
+        await h.answer(401, {'error': 'Unauthorized'});
+        expect(await again, (end: 'home.handoverSent', error: ''));
+        expect(h.paths.where((p) => p == 'POST /api/me/handover').length, 1, reason: '$lost: no second POST');
+      }
+      // The check's 401 right after the lost answer is the end
+      final h = _Home();
+      final run = h.home.handOver('Uus Omanik', 'uus@example.test');
+      await settle();
+      await h.drop();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await run, (end: 'home.handoverSent', error: ''));
+    });
+
+    test('after a lost answer the home still there sends the next press, and a refusal then keeps the earlier note', () async {
+      final h = _Home();
+      final first = h.home.handOver('Uus Omanik', 'uus@example.test');
+      await settle();
+      await h.drop();
+      await h.answer(200, {'order': {'id': 'o1'}});
+      await first;
+      final again = h.home.handOver('Uus Omanik', 'uus@example.test');
+      await settle();
+      await h.answer(200, {'order': {'id': 'o1'}});
+      expect(h.paths.last, 'POST /api/me/handover');
+      await h.answer(502, {'error': 'mail'});
+      expect(await again, (end: '', error: 'home.handoverFail'));
+      expect(h.home.endNote, 'home.handoverSent', reason: 'the lost answer may still end the session');
+      // A check that cannot reach the server sends nothing
+      final third = h.home.handOver('Uus Omanik', 'uus@example.test');
+      await settle();
+      await h.drop();
+      expect(await third, (end: '', error: 'home.netFail'));
+      expect(h.paths.where((p) => p == 'POST /api/me/handover').length, 2);
+    });
+
+    test('after a lost answer a check that gets a 5xx sends nothing: handoverFail, and the note stays', () async {
+      final h = _Home();
+      final first = h.home.handOver('Uus Omanik', 'uus@example.test');
+      await settle();
+      await h.drop();
+      await h.answer(200, {'order': {'id': 'o1'}});
+      await first;
+      final again = h.home.handOver('Uus Omanik', 'uus@example.test');
+      await settle();
+      expect(h.paths.last, 'GET /api/me');
+      await h.answer(503, {});
+      expect(await again, (end: '', error: 'home.handoverFail'));
+      expect(h.paths.where((p) => p == 'POST /api/me/handover').length, 1, reason: 'the server may have handed over: no second link');
+      expect(h.home.endNote, 'home.handoverSent');
+    });
+
+    test('any 5xx but 502 `mail` on „Anna üle“ is a lost answer: the check, and the note stays', () async {
+      for (final status in [503, 504]) {
+        final h = _Home();
+        final run = h.home.handOver('Uus Omanik', 'uus@example.test');
+        await settle();
+        await h.answer(status, {});
+        expect(h.paths.last, 'GET /api/me', reason: '$status');
+        await h.answer(200, {'order': {'id': 'o1'}});
+        expect(await run, (end: '', error: 'home.handoverFail'), reason: '$status');
+        expect(h.home.endNote, 'home.handoverSent', reason: '$status');
+      }
+    });
+
+    test('„Saada kinnituskood“: the address the code went to, the server\'s sentence, errMany, netFail; no note', () async {
+      final h = _Home()..lang = 'en';
+      final run = h.home.askDeleteCode();
+      await settle();
+      expect([h.paths.single, h.calls.single.body, h.home.kontoBusy], ['POST /api/haldus/account/delete-code', '{}', 'delete code']);
+      expect(h.home.endNote, '');
+      // One Konto request at a time: a second press in the same frame sends nothing
+      final second = h.home.askDeleteCode();
+      await settle();
+      expect(h.calls, hasLength(1), reason: 'one at a time');
+      expect(await second, isNull);
+      await h.answer(200, {'sent': true, 'email': 'mari@example.test'});
+      expect(await run, (sentTo: 'mari@example.test', error: ''));
+      for (final (status, body, offline, line) in [
+        (500, {'error': {'et': 'Koodi ei õnnestunud saata.', 'en': 'The code did not go.'}}, false, 'The code did not go.'),
+        (429, {'error': 'Too many requests'}, false, 'home.errMany'),
+        (503, <String, Object>{}, false, 'home.deleteFail'),
+        (0, <String, Object>{}, true, 'home.netFail'),
+      ]) {
+        final r = h.home.askDeleteCode();
+        await settle();
+        offline ? await h.drop() : await h.answer(status, body);
+        expect(await r, (sentTo: '', error: line), reason: '$status');
+        expect(h.home.endNote, '');
+      }
+      // A 401 has ended the session: nothing to show
+      final gone = h.home.askDeleteCode();
+      await settle();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await gone, isNull);
+    });
+
+    test('„Kustuta lõplikult“: the code, the note up while it runs, 200 is the end; a wrong code and 429 keep the session and take the note down', () async {
+      final h = _Home();
+      final run = h.home.deleteAccount(' 123456 ');
+      await settle();
+      expect(h.paths, ['POST /api/haldus/account/delete']);
+      expect(sent(h), {'code': '123456'});
+      expect([h.home.endNote, h.home.kontoBusy], ['home.deleteDone', 'delete']);
+      expect(await h.home.deleteAccount('123456'), isNull, reason: 'one at a time');
+      await h.answer(200, {'deleted': true});
+      expect(await run, (end: 'home.deleteDone', error: ''));
+      for (final (status, body, line) in [(401, sentence, 'Kood ei kehti.'), (429, {'error': 'Too many requests'}, 'home.errMany')]) {
+        final w = _Home();
+        final r = w.home.deleteAccount('111111');
+        await settle();
+        await w.answer(status, body);
+        expect(await r, (end: '', error: line), reason: '$status');
+        expect(w.home.endNote, '', reason: '$status');
+        expect(w.paths, ['POST /api/haldus/account/delete'], reason: '$status: no check');
+      }
+    });
+
+    test('a lost deletion asks the server: 401 is the account deleted, 200 keeps the doubt and the line', () async {
+      for (final (lost, line) in [(true, 'home.netFail'), (false, 'home.deleteFail')]) {
+        final h = _Home();
+        final run = h.home.deleteAccount('123456');
+        await settle();
+        // A 5xx with no sentence of the server's is a lost answer too
+        lost ? await h.drop() : await h.answer(503, {});
+        expect(h.paths.last, 'GET /api/me');
+        await h.answer(200, {'order': {'id': 'o1'}});
+        expect(await run, (end: '', error: line));
+        // The server ends the sessions only after Stripe, the visits and the files
+        expect(h.home.endNote, 'home.deleteDone');
+        // A wrong code next keeps the doubt: the earlier press may still delete
+        final again = h.home.deleteAccount('111111');
+        await settle();
+        await h.answer(401, sentence);
+        await again;
+        expect(h.home.endNote, 'home.deleteDone');
+      }
+      final h = _Home();
+      final run = h.home.deleteAccount('123456');
+      await settle();
+      await h.drop();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await run, (end: 'home.deleteDone', error: ''));
+    });
+
+    test('a deletion that stopped halfway shows its sentence; after this home\'s sessions ended its 401 says it did not go through', () async {
+      const halfway = {'error': {'et': 'Kustutamine jäi pooleli. Küsi uus kood.', 'en': 'Deleting stopped halfway.'}};
+      final h = _Home();
+      final run = h.home.deleteAccount('123456');
+      await settle();
+      await h.answer(500, halfway);
+      expect(h.home.endNote, 'home.deleteFail');
+      expect(h.paths.last, 'GET /api/me');
+      await h.answer(200, {'order': {'id': 'o1'}});
+      expect(await run, (end: '', error: 'Kustutamine jäi pooleli. Küsi uus kood.'));
+      // A wrong new code puts back what the halfway press left: a later 401 must not say the account is deleted
+      final wrong = h.home.deleteAccount('111111');
+      await settle();
+      expect(h.home.endNote, 'home.deleteDone', reason: 'while it runs this press may delete');
+      await h.answer(401, sentence);
+      await wrong;
+      expect(h.home.endNote, 'home.deleteFail');
+      // haldus.js:3977: an owner's home loses its sessions before its files and the order
+      final gone = _Home();
+      final run2 = gone.home.deleteAccount('123456');
+      await settle();
+      await gone.answer(500, halfway);
+      // The screen closed by a 401 heard meanwhile resets the note: the answer still carries its own line
+      gone.home.endNote = '';
+      await gone.answer(401, {'error': 'Unauthorized'});
+      expect(await run2, (end: 'home.deleteFail', error: ''));
+    });
+
+    test('a return from the background while a handover or a deletion runs finds the note up', () async {
+      for (final run in [(HomeState h) => h.handOver('Uus Omanik', 'uus@example.test'), (HomeState h) => h.deleteAccount('123456')]) {
+        final h = _Home();
+        unawaited(run(h.home));
+        await settle();
+        h.clock.at = h.clock.at.add(const Duration(minutes: 2));
+        unawaited(h.home.resumed());
+        await settle();
+        expect(h.paths.last, 'GET /api/me', reason: 'the home\'s loads do not wait for the lock');
+        expect(h.home.endNote, isNotEmpty);
+      }
+    });
+  });
 }

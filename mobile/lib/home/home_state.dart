@@ -1182,6 +1182,98 @@ class HomeState extends ChangeNotifier {
       _changed();
     }
   }
+
+  // ---- osa 7h1: Anna kodu üle and Kustuta konto ----
+
+  /// The sign-in screen's line when the session ends during a handover or a deletion, or after its lost answer
+  /// (AppState.onUnauthorized). The server ends the sessions before it answers (haldus.js:6398 before :6421, :3977 and
+  /// :4014 before :4372), and the home's loads do not wait for the lock as the desk's do: a return from the background,
+  /// a 7g retry or the extras can hear the 401 first. So it is up before the POST; a refusal that ended nothing takes
+  /// down only its own, and a lost answer's stays while the screen is open (the screen's dispose ends it).
+  String endNote = '';
+
+  /// „Anna üle“ (minu.html handOverHome; haldus.js:6368). `end` is the sign-in line once the home is handed over: every
+  /// 200 is, as the server answers only after the sessions are gone. Null while another Konto request runs. The server
+  /// mails the new owner before it ends the sessions, so a check right after a lost answer can still find the home,
+  /// and a second POST would mail a second link: the press after a lost answer asks the server first.
+  Future<({String end, String error})?> handOver(String name, String email) async {
+    if (kontoBusy.isNotEmpty) return null;
+    kontoBusy = 'handover';
+    final mine = endNote.isEmpty;
+    endNote = 'home.handoverSent';
+    notifyListeners();
+    try {
+      if (!mine) {
+        final me = await api.get('/api/me');
+        if (me.status == 401) return (end: 'home.handoverSent', error: '');
+        if (!me.ok) return (end: '', error: me.offline ? t('home.netFail') : t('home.handoverFail'));
+      }
+      final res = await api.post('/api/me/handover', {'name': name.trim(), 'email': email.trim(), 'confirm': true});
+      if (res.ok) return (end: 'home.handoverSent', error: '');
+      // 502 `mail`: the letter did not go and nothing was written
+      if (res.offline || (res.status >= 500 && res.data['error'] != 'mail')) {
+        final me = await api.get('/api/me');
+        if (me.status == 401) return (end: 'home.handoverSent', error: '');
+        return (end: '', error: res.offline ? t('home.netFail') : t('home.handoverFail'));
+      }
+      if (mine) endNote = '';
+      // The web says handoverFail for every refusal, a name too short (400 `name`) too; errMany for the limit
+      return (end: '', error: res.status == 429 ? t('home.errMany') : t('home.handoverFail'));
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  /// „Saada kinnituskood“ and „Saada uus kood“ (minu.html askDeleteCode). The address the code went to, or the line to
+  /// show; null while another Konto request runs or when the session has ended (its 401 signs out). Within a minute of
+  /// the last code the server answers the same and mails nothing, so a second press after a lost answer mails no one.
+  Future<({String sentTo, String error})?> askDeleteCode() async {
+    if (kontoBusy.isNotEmpty) return null;
+    kontoBusy = 'delete code';
+    notifyListeners();
+    try {
+      final r = await api.post('/api/haldus/account/delete-code');
+      if (r.ok) return (sentTo: '${r.data['email'] ?? ''}', error: '');
+      if (r.status == 401) return null;
+      return (sentTo: '', error: r.offline ? t('home.netFail') : homeErrText(r.data, r.status, lang(), t, t('home.deleteFail')));
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  /// „Kustuta lõplikult“ (minu.html deleteAccount; haldus.js:4350). A wrong code's 401 is a sentence and keeps the
+  /// session (Api.postCode). A lost answer (no network, a 5xx with no sentence) may have deleted: the check's 401 says
+  /// so. A 500 with its sentence stopped halfway, maybe after this home's sessions ended: its 401 says the deletion did
+  /// not go through. The code is spent before any work, so a second press deletes nothing twice.
+  Future<({String end, String error})?> deleteAccount(String code) async {
+    if (kontoBusy.isNotEmpty) return null;
+    kontoBusy = 'delete';
+    // A refusal puts back the note the press found: an earlier lost press may still have deleted or stopped halfway
+    final before = endNote;
+    endNote = 'home.deleteDone';
+    notifyListeners();
+    try {
+      final res = await api.postCode('/api/haldus/account/delete', {'code': code.trim()});
+      if (res.ok) return (end: 'home.deleteDone', error: '');
+      final said = res.data['error'] is Map;
+      final error = res.offline ? t('home.netFail') : homeErrText(res.data, res.status, lang(), t, t('home.deleteFail'));
+      if (res.offline || res.status >= 500) {
+        final end = said ? 'home.deleteFail' : 'home.deleteDone';
+        endNote = end;
+        final me = await api.get('/api/me');
+        // Its own line, not the field: a screen closed by a 401 meanwhile has reset it
+        if (me.status == 401) return (end: end, error: '');
+        return (end: '', error: error);
+      }
+      endNote = before;
+      return (end: '', error: error);
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
 }
 
 /// A Telli wish as the server keeps it, and the wishes there before its press (HomeState._telliMark)
