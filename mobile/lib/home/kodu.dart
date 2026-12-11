@@ -205,6 +205,28 @@ class HomeView {
 
   String whenLine(Object? v) => _capFirst(whenMid(v));
 
+  // ---- osa 6c: „Muuda aega“ ----
+
+  /// minu.html minRequestDate: the home's tomorrow, the earliest day a new time can be asked for
+  String get minRequestDate => shiftDateString(getDateString(now, zone), 1);
+
+  /// openPropose (minu.html:1520–1532): the visit's day in the home, or tomorrow for a visit before it, and its clock
+  ({String date, String time}) newTimeStart(Map<String, dynamic> b) {
+    final at = toDate(b['scheduledAt']);
+    final day = at == null ? '' : getDateString(at, zone);
+    final min = minRequestDate;
+    return (date: day.isNotEmpty && day.compareTo(min) >= 0 ? day : min, time: at == null ? '' : dates.formatTime(at, zone));
+  }
+
+  /// The line over the fields (minu.html:2587): „Täna 16:00 jääb ära.“
+  String newTimeLine(Map<String, dynamic> b) => whenLine(b['scheduledAt']) + t('home.dropsAway');
+
+  /// A day the family picked, as the desk writes a day: „12. detsember“. A calendar day, so it is read at noon UTC: in
+  /// the home's zone a home east of UTC+12 (Auckland in summer) would show the day after. „This year“ is the home's
+  /// year, also on New Year's Eve in New York and New Year's morning in Auckland.
+  String pickedDay(String day) =>
+      formatRecord(day, lang, year: 'auto', now: DateTime.parse('${getDateString(now, zone)}T12:00:00Z'), zone: 'UTC');
+
   /// A record: „14. märts 2026“
   String listDate(Object? v) => _truthy(v) ? formatRecord(v, lang, year: 'auto', now: now, zone: zone) : '';
 

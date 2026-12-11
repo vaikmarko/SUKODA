@@ -12,12 +12,13 @@ import 'package:sukoda/desk/account_screen.dart';
 import 'package:sukoda/desk/calendar.dart' show Calendar;
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/money_screen.dart';
+import 'package:sukoda/home/new_time_screen.dart';
 import 'package:sukoda/home/thread_screen.dart';
 import 'package:sukoda/main.dart';
 import 'package:sukoda/widgets.dart';
 
 import 'fakes.dart';
-import 'screens_test.dart' show actions, deskInvoices, deskMoney, deskServices, expectWholeNames, screens, show, wordOf;
+import 'screens_test.dart' show actions, alreadyAsked, deskInvoices, deskMoney, deskServices, expectWholeNames, screens, show, wordOf;
 
 /// The app's own fonts, so a word is as wide as on the phone. The other screen tests keep the test font, whose square
 /// letters are wider than Inter: there a word that fits fits on the phone too, but a row's name would break where the
@@ -210,6 +211,275 @@ void main() {
           tester.view.resetViewInsets();
           await tester.pumpWidget(const SizedBox());
         }
+      }
+    }
+  });
+
+  testWidgets('Ajad: „Muuda aega“ stands on the right of a visit ahead, on its first line, where the price fits whole and the day in two lines beside it; else under them', (tester) async {
+    for (final (lang, width, beside) in [
+      ('et', 390.0, true),
+      ('en', 390.0, true),
+      ('ru', 390.0, true),
+      ('es', 390.0, true),
+      ('et', 320.0, true),
+      ('en', 320.0, false),
+      ('ru', 320.0, false),
+      ('es', 320.0, false),
+    ]) {
+      {
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+        await show(tester, screens['ajad, every row']!(rig.state), width);
+        await actions['ajad, every row']!(tester, rig.state);
+        expect(tester.takeException(), isNull);
+        final v = rig.state.home!.view, b = v.upcomingBookings.first;
+        final link = find.text(rig.state.t('home.reschedule'));
+        final day = find.text(v.whenLine(b['scheduledAt']));
+        // The price never cut off, the day on at most two lines
+        final meta = tester.renderObject<RenderParagraph>(find.descendant(of: find.text(v.bookingMeta(b)), matching: find.byType(RichText)));
+        expect(meta.didExceedMaxLines, isFalse, reason: '$lang $width „${meta.text.toPlainText()}“');
+        final dayP = tester.renderObject<RenderParagraph>(find.descendant(of: day, matching: find.byType(RichText)));
+        expect(dayP.size.height, lessThan(16 * 17 / 16 * 1.5 * 2.5), reason: '$lang $width „${dayP.text.toPlainText()}“ on two lines at most');
+        if (!beside) {
+          expect(tester.getTopLeft(link).dx, 49, reason: '$lang $width under the words');
+          expect(tester.getTopLeft(link).dy, greaterThan(tester.getBottomLeft(find.text(v.bookingMeta(b))).dy - 1));
+          await tester.pumpWidget(const SizedBox());
+          continue;
+        }
+        expect(tester.getBottomRight(link).dx, width - 49, reason: '$lang $width');
+        // Their first lines share a baseline (items-baseline); the day may take two lines next to the link
+        double baseline(Finder f) {
+          final p = tester.renderObject<RenderParagraph>(find.descendant(of: f, matching: find.byType(RichText)));
+          return p.localToGlobal(Offset.zero).dy + p.computeDistanceToActualBaseline(TextBaseline.alphabetic);
+        }
+
+        expect(baseline(link), closeTo(baseline(day), 0.5), reason: '$lang $width on the day\'s line');
+        for (final f in [link, day]) {
+          final p = tester.renderObject<RenderParagraph>(find.descendant(of: f, matching: find.byType(RichText)));
+          expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$lang $width „${p.text.toPlainText()}“');
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
+  testWidgets('Ajad: where the price would be cut, or the day take more than two lines beside it, „Muuda aega“ stands under the words', (tester) async {
+    Finder row(Finder f) => find.ancestor(of: f, matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_UpcomingRow'));
+    for (final lang in ['et', 'en', 'ru', 'es']) {
+      for (final width in [320.0, 360.0, 390.0]) {
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+        await show(tester, screens['ajad, a long service and a long day']!(rig.state), width);
+        await actions['ajad, a long service and a long day']!(tester, rig.state);
+        expect(tester.takeException(), isNull);
+        final v = rig.state.home!.view;
+        final placed = <String, bool>{};
+        for (final b in v.upcomingBookings) {
+          final why = '$lang $width ${b['id']}';
+          final day = find.text(v.whenLine(b['scheduledAt']));
+          final link = find.descendant(of: row(day), matching: find.text(rig.state.t('home.reschedule')));
+          RenderParagraph para(Finder f) => tester.renderObject<RenderParagraph>(find.descendant(of: f, matching: find.byType(RichText)));
+          final meta = para(find.descendant(of: row(day), matching: find.text(v.bookingMeta(b))));
+          final dayP = para(day);
+          final beside = placed[b['id'] as String] = tester.getTopLeft(link).dx > 49;
+          // Beside the link the price is whole; under it the line has the row's whole width and ends as the web's
+          // `truncate` where even that is too narrow (320 px)
+          if (beside) expect(meta.didExceedMaxLines, isFalse, reason: '$why the price whole');
+          expect((dayP.size.height / dayP.getFullHeightForCaret(const TextPosition(offset: 0))).round(), lessThanOrEqualTo(2), reason: '$why the day');
+          expect(dayP.constraints.maxWidth, greaterThanOrEqualTo(wordOf(dayP) - 0.01), reason: '$why no word cut');
+        }
+        // The long service stands under at every width; the short one beside it where its day fits two lines
+        expect(placed['b1'], isFalse, reason: '$lang $width the long service');
+        if (width == 390) expect(placed['b3'], isTrue, reason: '$lang $width the short one');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
+  testWidgets('with bold text on the phone, the Ajad link still stands under where the day would take three lines or the price be cut', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: true);
+    final wrong = <String>[];
+    for (final key in ['ajad, every row', 'ajad, a long service and a long day']) {
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (var width = 300.0; width <= 440; width += 3) {
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await show(tester, screens[key]!(rig.state), width, height: 1200);
+          await actions[key]!(tester, rig.state);
+          final v = rig.state.home!.view;
+          for (final b in v.upcomingBookings) {
+            final day = find.text(v.whenLine(b['scheduledAt']));
+            final row = find.ancestor(of: day, matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_UpcomingRow'));
+            if (tester.getTopLeft(find.descendant(of: row, matching: find.text(rig.state.t('home.reschedule')))).dx <= 49) continue;
+            final dayP = tester.renderObject<RenderParagraph>(find.descendant(of: day, matching: find.byType(RichText)));
+            final meta = tester.renderObject<RenderParagraph>(
+              find.descendant(of: find.descendant(of: row, matching: find.text(v.bookingMeta(b))), matching: find.byType(RichText)),
+            );
+            final lines = (dayP.size.height / dayP.getFullHeightForCaret(const TextPosition(offset: 0))).round();
+            if (lines > 2 || meta.didExceedMaxLines) wrong.add('$key $lang $width ${b['id']} lines $lines');
+          }
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
+
+  testWidgets('with bold text on the phone and a refusal\'s line shown, „Saada“ and „Loobu“ beside it stay above the keyboard', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: true);
+    final wrong = <String>[];
+    for (final scale in [1.0, 1.12]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 324.0, 336.0, 348.0, 360.0]) {
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => req.method == 'POST' ? json(409, {'error': alreadyAsked}) : json(200, {}));
+          await show(tester, screens['uus aeg, sent']!(rig.state), width, height: 568);
+          await tester.pump();
+          tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(
+            builder: (_) => NewTimeScreen(state: rig.state, home: rig.state.home!, booking: rig.state.home!.view.bookings.first, back: 'home.tabCalendar'),
+          ));
+          await tester.pumpAndSettle();
+          await tester.ensureVisible(find.byType(PGo));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(PGo));
+          await tester.pumpAndSettle();
+          tester.view.viewInsets = const FakeViewPadding(bottom: 260 * 3);
+          await tester.showKeyboard(find.byType(TextField));
+          await tester.pumpAndSettle();
+          await tester.enterText(find.byType(TextField), 'Tere');
+          await tester.pumpAndSettle();
+          // „Saada“: beside it „Loobu“ ends on the same line; stacked, the second may be under the keyboard (the plan)
+          final lowest = tester.getRect(find.byType(PGo)).bottom;
+          if (lowest > 568 - 260 + 0.01) wrong.add('$lang ×$scale $width ${lowest - 308}');
+          tester.view.resetViewInsets();
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
+
+  testWidgets('„Muuda aega“ at the phone\'s larger text sizes: „Saada“ and „Loobu“ keep whole words on one line each, and the Ajad link no word cut', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final lang in ['et', 'en', 'ru', 'es']) {
+      for (final width in [320.0, 360.0, 390.0]) {
+        for (final scale in [1.12, 1.24, 1.35, 1.5, 1.65, 1.8, 1.94]) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await show(tester, screens['ajad, every row']!(rig.state), width, height: 900);
+          await actions['ajad, every row']!(tester, rig.state);
+          expect(tester.takeException(), isNull, reason: 'Ajad $lang $width ×$scale');
+          for (final e in find.byType(RichText).evaluate()) {
+            final p = e.renderObject! as RenderParagraph;
+            if (p.maxLines == 1 || !p.attached) continue;
+            if (p.text.toPlainText() != rig.state.t('home.reschedule') && !p.text.toPlainText().contains(RegExp(r'\d{4}'))) continue;
+            expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: 'Ajad $lang $width ×$scale „${p.text.toPlainText()}“');
+          }
+          await tester.pumpWidget(const SizedBox());
+          final reply = Completer<http.Response>();
+          final rig2 = Rig(prefs: {AppState.langKey: lang}, answer: (req) => req.method == 'POST' ? reply.future : Future.value(json(200, {})));
+          await show(tester, screens['uus aeg, sent']!(rig2.state), width, height: 900);
+          await tester.pump();
+          tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(
+            builder: (_) => NewTimeScreen(state: rig2.state, home: rig2.state.home!, booking: rig2.state.home!.view.bookings.first, back: 'home.tabCalendar'),
+          ));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull, reason: 'uus aeg $lang $width ×$scale');
+          for (final b in [find.byType(PGo), find.byType(PGo2)]) {
+            for (final e in find.descendant(of: b, matching: find.byType(RichText)).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$lang $width ×$scale „${p.text.toPlainText()}“');
+              expect(p.size.height, lessThan(15 * scale * 1.2 * 1.8), reason: '$lang $width ×$scale „${p.text.toPlainText()}“ on one line');
+            }
+          }
+          await tester.ensureVisible(find.byType(PGo));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byType(PGo));
+          await tester.pump();
+          expect(find.text(rig2.state.t('home.telliSending')), findsOneWidget);
+          for (final e in find.descendant(of: find.byType(PGo), matching: find.byType(RichText)).evaluate()) {
+            final p = e.renderObject! as RenderParagraph;
+            expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: 'sending $lang $width ×$scale „${p.text.toPlainText()}“');
+            expect(p.size.height, lessThan(15 * scale * 1.2 * 1.8), reason: 'sending $lang $width ×$scale „${p.text.toPlainText()}“ on one line');
+          }
+          reply.complete(json(429, {'error': 'Too many requests'}));
+          await tester.pumpAndSettle();
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+  });
+
+  testWidgets('the visit card\'s „Muuda aega“ keeps its label off the button\'s edges when a large text size wraps it', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final lang in ['en', 'ru', 'es', 'et']) {
+      for (final scale in [1.0, 1.6, 2.0]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+        await show(tester, screens['kodu, the visit card']!(rig.state), 320, height: 1600);
+        final button = tester.getRect(find.byType(PGo2));
+        final label = tester.getRect(find.descendant(of: find.byType(PGo2), matching: find.byType(RichText)));
+        expect(label.top - button.top, greaterThanOrEqualTo(8), reason: '$lang $scale');
+        expect(button.bottom - label.bottom, greaterThanOrEqualTo(8), reason: '$lang $scale');
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+  });
+
+  testWidgets('„Muuda aega“: the title, the fields, „Saada“ and „Loobu“ and the check keep every word whole; „Saadan…“ keeps its width', (tester) async {
+    for (final lang in ['et', 'en', 'ru', 'es']) {
+      for (final width in [320.0, 390.0]) {
+        final reply = Completer<http.Response>();
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) => req.method == 'POST' ? reply.future : Future.value(json(200, {})));
+        await show(tester, screens['uus aeg, sent']!(rig.state), width);
+        await tester.pump();
+        tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(
+          builder: (_) => NewTimeScreen(state: rig.state, home: rig.state.home!, booking: rig.state.home!.view.bookings.first, back: 'home.tabCalendar'),
+        ));
+        await tester.pumpAndSettle();
+        void whole() {
+          expect(tester.takeException(), isNull);
+          for (final e in find.descendant(of: find.byType(NewTimeScreen), matching: find.byType(RichText)).evaluate()) {
+            final p = e.renderObject! as RenderParagraph;
+            if (p.maxLines == 1) continue;
+            expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$lang $width „${p.text.toPlainText()}“');
+          }
+        }
+
+        whole();
+        await tester.ensureVisible(find.byType(PGo));
+        await tester.pumpAndSettle();
+        final before = [tester.getRect(find.byType(PGo)), tester.getRect(find.byType(PGo2))];
+        expect(before[0].top, before[1].top, reason: '$lang $width: one row');
+        await tester.tap(find.byType(PGo));
+        await tester.pump();
+        expect(find.text(rig.state.t('home.telliSending')), findsOneWidget);
+        expect([tester.getRect(find.byType(PGo)), tester.getRect(find.byType(PGo2))], before, reason: '$lang $width');
+        for (final b in [find.byType(PGo), find.byType(PGo2)]) {
+          for (final e in find.descendant(of: b, matching: find.byType(RichText)).evaluate()) {
+            final p = e.renderObject! as RenderParagraph;
+            expect(p.size.height, lessThan(15 * 1.2 * 1.8), reason: '$lang $width „${p.text.toPlainText()}“ on one line');
+          }
+        }
+        reply.complete(json(200, {'success': true}));
+        await tester.pumpAndSettle();
+        expect(find.text(rig.state.t('home.doneRequest')), findsOneWidget);
+        whole();
+        // text-center: the check, the title and the line stand in the middle of the screen, each line of them
+        for (final f in [find.byType(DoneMark), find.text(rig.state.t('home.doneRequest')), find.text(rig.state.t('home.proposeQuiet'))]) {
+          final o = f.evaluate().single.renderObject!;
+          if (o is RenderParagraph) {
+            final left = o.localToGlobal(Offset.zero).dx;
+            final tp = TextPainter(text: o.text, textAlign: o.textAlign, textDirection: TextDirection.ltr, textScaler: o.textScaler)
+              ..layout(minWidth: o.size.width, maxWidth: o.size.width);
+            for (final line in tp.computeLineMetrics()) {
+              expect(left + line.left + line.width / 2, closeTo(width / 2, 1), reason: '$lang $width $f');
+            }
+          } else {
+            expect(tester.getCenter(f).dx, closeTo(width / 2, 1), reason: '$lang $width');
+          }
+        }
+        await tester.pumpWidget(const SizedBox());
       }
     }
   });

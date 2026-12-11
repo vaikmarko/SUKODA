@@ -7,11 +7,12 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'home_state.dart';
 import 'kodu.dart';
+import 'new_time_screen.dart';
 import 'thread_screen.dart';
 
 /// Kodu of the family (minu.html 2194–2251, plan osa 6a): the address, the next visit or the one thing that waits, „Ava
 /// kalender“ and the developer's emergency line. Only buttons whose screen exists are drawn: the offer and the thread
-/// since 6b, „Muuda aega“ in 6c, feedback in 6d, the profile, away and Telli in slice 7.
+/// since 6b, „Muuda aega“ since 6c, feedback in 6d, the profile, away and Telli in slice 7.
 class KoduTab extends StatelessWidget {
   const KoduTab({super.key, required this.state, required this.home});
   final AppState state;
@@ -32,7 +33,16 @@ class KoduTab extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (v.titleShown || failed) Semantics(header: true, child: Text(v.homeTitle(), style: Txt.homeTitle)),
-          if (visit != null) ...[const SizedBox(height: 20), _VisitCard(state: state, view: v, visit: visit)],
+          if (visit != null) ...[
+            const SizedBox(height: 20),
+            // minu.html:2211 runNext: „Muuda aega“ of the visit, which also clears the line of a failed „Sobib“
+            _VisitCard(
+              state: state,
+              view: v,
+              visit: visit,
+              onChange: () => openNewTime(context, state, home, visit, back: 'home.tabKodu'),
+            ),
+          ],
           // minu.html:2214: why „Sobib“ did not take, between the visit card and the next card
           if (home.proposalError.isNotEmpty) ...[const SizedBox(height: 16), ErrLine(home.proposalError)],
           if (v.nextShown) ...[
@@ -104,7 +114,8 @@ class KoduTab extends StatelessWidget {
   );
 
   /// minu.html runNext: a button whose screen exists; every card but the offer's clears the line of a failed „Sobib“.
-  /// An unpaid order loads again, a new time waiting opens Ajad, an offer and a wish open their thread (6b).
+  /// An unpaid order loads again, a new time waiting opens Ajad, an offer and a wish open their thread (6b), a visit
+  /// „Muuda aega“ (6c; the visit card stands in for this card, so it is drawn there).
   VoidCallback? _action(BuildContext context, NextThing n) {
     if (n.action.isEmpty) return null;
     if (n.kind == 'unpaid') {
@@ -118,6 +129,11 @@ class KoduTab extends StatelessWidget {
         home.clearProposalError();
         openTimes(context, state, home);
       };
+    }
+    if (n.kind == 'visit') {
+      final b = home.view.upcomingBookings.where((x) => x['id'] == n.refId).firstOrNull;
+      // The screen clears the line as it opens (openNewTime)
+      return b == null ? null : () => openNewTime(context, state, home, b, back: 'home.tabKodu');
     }
     final r = home.request(n.refId);
     if (r == null) return null;
@@ -134,70 +150,81 @@ class KoduTab extends StatelessWidget {
   }
 }
 
-/// The confirmed next visit (minu.html 2198–2212): the clock, the day, who comes and what. Read out as one card.
+/// The confirmed next visit (minu.html 2198–2212): the clock, the day, who comes and what, read out as one card, and
+/// „Muuda aega“ under it, heard as a button of its own.
 class _VisitCard extends StatelessWidget {
-  const _VisitCard({required this.state, required this.view, required this.visit});
+  const _VisitCard({required this.state, required this.view, required this.visit, required this.onChange});
   final AppState state;
   final HomeView view;
   final Map<String, dynamic> visit;
+  final VoidCallback onChange;
 
   @override
   Widget build(BuildContext context) {
     final at = visit['scheduledAt'];
     final who = view.cleanerFirst(visit);
     final n = view.nextThing;
-    return MergeSemantics(
-      child: PSheet(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Eyebrow(state.t('home.nextVisitEyebrow')),
-            const SizedBox(height: 10),
-            // Large text makes the 92 px clock smaller rather than cut
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(view.formatTime(at), style: Txt.clock),
-            ),
-            const SizedBox(height: 6),
-            Text(view.homeWeekdayDate(at), style: sans(18, height: 1.56)),
-            if (who.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              const Divider(height: 1, thickness: 1, color: C.line),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  ExcludeSemantics(
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      alignment: Alignment.center,
-                      decoration: const BoxDecoration(color: C.cream, shape: BoxShape.circle),
-                      // Large text shrinks the letter into its circle rather than cutting it
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(who.characters.first, style: serif(20, weight: FontWeight.w400, height: 1.4)),
+    return PSheet(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MergeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Eyebrow(state.t('home.nextVisitEyebrow')),
+                const SizedBox(height: 10),
+                // Large text makes the 92 px clock smaller rather than cut
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(view.formatTime(at), style: Txt.clock),
+                ),
+                const SizedBox(height: 6),
+                Text(view.homeWeekdayDate(at), style: sans(18, height: 1.56)),
+                if (who.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  const Divider(height: 1, thickness: 1, color: C.line),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      ExcludeSemantics(
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          alignment: Alignment.center,
+                          decoration: const BoxDecoration(color: C.cream, shape: BoxShape.circle),
+                          // Large text shrinks the letter into its circle rather than cutting it
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(who.characters.first, style: serif(20, weight: FontWeight.w400, height: 1.4)),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(who, style: sans(16, weight: FontWeight.w500)),
-                        Text(view.visitLabel(visit), style: Txt.quiet),
-                      ],
-                    ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(who, style: sans(16, weight: FontWeight.w500)),
+                            Text(view.visitLabel(visit), style: Txt.quiet),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
-              ),
-            ],
-            if (n.thenLine.isNotEmpty) ...[const SizedBox(height: 16), Text(n.thenLine, style: Txt.quiet)],
-            if (n.away == true) ...[const SizedBox(height: 16), Text(state.t('home.visitAway'), style: Txt.quiet)],
-          ],
-        ),
+                if (n.thenLine.isNotEmpty) ...[const SizedBox(height: 16), Text(n.thenLine, style: Txt.quiet)],
+                if (n.away == true) ...[const SizedBox(height: 16), Text(state.t('home.visitAway'), style: Txt.quiet)],
+              ],
+            ),
+          ),
+          // p-go-2 is-wide mt-5
+          const SizedBox(height: 20),
+          // The small button's padding and line height keep a wrapped label off its edges at a large text size
+          PGo2(label: state.t('home.reschedule'), small: true, onPressed: onChange),
+        ],
       ),
     );
   }
@@ -237,7 +264,7 @@ class _Box extends StatelessWidget {
 }
 
 /// Ajad (minu.html 2262–2306): the new times waiting, the visits ahead and the visits done, as a screen over Kodu. The
-/// web's side column (standing clean, away, pause) comes in slice 7; „Muuda aega“ in 6c and „Tagasiside“ in 6d.
+/// web's side column (standing clean, away, pause) comes in slice 7, „Tagasiside“ in 6d.
 class TimesScreen extends StatelessWidget {
   const TimesScreen({super.key, required this.state, required this.home});
   final AppState state;
@@ -287,17 +314,7 @@ class TimesScreen extends StatelessWidget {
                         child: Text(t('home.upcomingEmpty'), style: Txt.quiet),
                       ),
                     for (final b in v.upcomingBookings)
-                      Padding(
-                        padding: pad,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(v.whenLine(b['scheduledAt']), style: sans(16)),
-                            const SizedBox(height: 4),
-                            Text(v.bookingMeta(b), style: Txt.quiet, maxLines: 1, overflow: TextOverflow.ellipsis),
-                          ],
-                        ),
-                      ),
+                      Padding(padding: pad, child: _UpcomingRow(state: state, home: home, booking: b)),
                   ],
                 ),
                 if (v.pastBookings.isNotEmpty) ...[
@@ -364,4 +381,61 @@ class _TwoAnswers extends StatelessWidget {
       );
     },
   );
+}
+
+/// A visit ahead in Ajad (minu.html:2284–2290, `flex items-baseline justify-between gap-4`): the day and what is done
+/// take the row, „Muuda aega“ its own width, and the day may take two lines beside it as on the web. Where what is
+/// done with its price does not fit whole beside the link, or the day would take more than two lines (Russian and
+/// Spanish at 320 px, a long service, a large text size), the link stands under the words, so the price is not cut
+/// off and no word breaks.
+class _UpcomingRow extends StatelessWidget {
+  const _UpcomingRow({required this.state, required this.home, required this.booking});
+  final AppState state;
+  final HomeState home;
+  final Map<String, dynamic> booking;
+
+  @override
+  Widget build(BuildContext context) {
+    final v = home.view, t = state.t;
+    final when = v.whenLine(booking['scheduledAt']), meta = v.bookingMeta(booking);
+    final words = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(when, style: sans(16)),
+        const SizedBox(height: 4),
+        Text(meta, style: Txt.quiet, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ],
+    );
+    final link = PLink(
+      label: t('home.reschedule'),
+      onPressed: () => openNewTime(context, state, home, booking, back: 'home.tabCalendar'),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final room = box.maxWidth - 16 - drawnWord(context, t('home.reschedule'), Txt.link, whole: true);
+        if (drawnWord(context, meta, Txt.quiet, whole: true) > room || _lines(context, when, sans(16), room) > 2) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [words, link]);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [Expanded(child: words), const SizedBox(width: 16), link],
+        );
+      },
+    );
+  }
+}
+
+/// The lines `text` takes here in `width`, words whole, as drawn: bold text and the phone's text size. A word wider
+/// than the width counts as more than two.
+int _lines(BuildContext context, String text, TextStyle style, double width) {
+  if (drawnWord(context, text, style) > width) return 3;
+  final p = TextPainter(
+    text: TextSpan(text: text, style: drawnStyle(context, style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout(maxWidth: width);
+  final n = p.computeLineMetrics().length;
+  p.dispose();
+  return n;
 }

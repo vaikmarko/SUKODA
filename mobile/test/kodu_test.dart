@@ -47,8 +47,15 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
       'pendingLine': v.pendingLine,
       'empty': v.timesEmpty,
       'upcoming': [
-        for (final b in v.upcomingBookings) {'id': b['id'], 'line': v.whenLine(b['scheduledAt']), 'meta': v.bookingMeta(b)},
+        for (final b in v.upcomingBookings)
+          {
+            'id': b['id'],
+            'line': v.whenLine(b['scheduledAt']),
+            'meta': v.bookingMeta(b),
+            'newTime': {'date': v.newTimeStart(b).date, 'time': v.newTimeStart(b).time, 'line': v.newTimeLine(b)},
+          },
       ],
+      'newTimeMin': v.minRequestDate,
       'past': [
         for (final b in v.pastBookings)
           {'id': b['id'], 'date': v.listDate(b['scheduledAt']), 'meta': v.bookingMeta(b), 'note': b['completedNote'] ?? ''},
@@ -123,5 +130,22 @@ void main() {
       );
       expect({'long': v.formatDate(c['at']), 'day': v.homeWeekdayDate(c['at'])}, c['want'], reason: '${c['lang']} ${c['at']} ${c['zone']}');
     }
+  });
+
+  test('a picked day is that calendar day in every zone, with the year only when it is not the home\'s year (osa 6c)', () {
+    String picked(String zone, String now, String day) =>
+        HomeView(me: {'order': {'timeZone': zone}}, extras: null, lang: 'et', now: DateTime.parse(now), t: _tr('et')).pickedDay(day);
+    // East of UTC+12 the home's zone would show the day after; west of UTC the day before never comes either
+    expect(picked('Pacific/Auckland', '2026-12-11T08:00:00Z', '2026-12-16'), '16. detsember');
+    expect(picked('America/New_York', '2026-12-11T08:00:00Z', '2026-12-16'), '16. detsember');
+    // New Year's Eve in New York is still 2026 at home: tomorrow is next year
+    expect(picked('America/New_York', '2027-01-01T01:00:00Z', '2027-01-01'), '1. jaanuar 2027');
+    // New Year's morning in Auckland is 2027 at home: the 2nd is this year
+    expect(picked('Pacific/Auckland', '2026-12-31T20:00:00Z', '2027-01-02'), '2. jaanuar');
+    // the home's tomorrow, the earliest day, in the same homes
+    String min(String zone, String now) =>
+        HomeView(me: {'order': {'timeZone': zone}}, extras: null, lang: 'et', now: DateTime.parse(now), t: _tr('et')).minRequestDate;
+    expect(min('America/New_York', '2027-01-01T01:00:00Z'), '2027-01-01');
+    expect(min('Pacific/Auckland', '2026-12-31T20:00:00Z'), '2027-01-02');
   });
 }

@@ -30,6 +30,7 @@ import 'package:sukoda/desk/visit_form_screen.dart';
 import 'package:sukoda/desk/visit_screen.dart';
 import 'package:sukoda/home/home_state.dart';
 import 'package:sukoda/home/kodu_screen.dart';
+import 'package:sukoda/home/new_time_screen.dart';
 import 'package:sukoda/home/thread_screen.dart';
 import 'package:sukoda/languages.dart';
 import 'package:sukoda/main.dart';
@@ -81,6 +82,10 @@ final screens = <String, Widget Function(AppState s)>{
   'vestlus, waiting with the form': (s) => _home(s, bookings: const [], extras: _homeExtras(requests: [_offer])),
   'ajad, every row': (s) => _home(s, bookings: [_homeVisit, _homeExtra, _homeDone], extras: _homeExtras(requests: [_newTime])),
   'ajad, empty': (s) => _home(s, bookings: const [], extras: _homeExtras()),
+  // One row whose price does not fit beside the link, one whose day would take more than two lines beside it
+  'ajad, a long service and a long day': (s) => _home(s, bookings: [_homeVisit, _homeShort], extras: _homeExtras()),
+  'uus aeg and the error': (s) => _home(s, bookings: [_homeVisit], extras: _homeExtras()),
+  'uus aeg, sent': (s) => _home(s, bookings: [_homeVisit], extras: _homeExtras()),
   'desk account': (s) {
     s.phase = Phase.desk;
     s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
@@ -160,9 +165,12 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   },
   'home account': (tester, s) => tester.tap(find.text(s.t('home.tabMine')).last),
   'ajad, every row': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
+  'ajad, a long service and a long day': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
   'vestlus, confirmed with every fact': (tester, s) => _push(tester, ThreadScreen(state: s, home: s.home!, request: _confirmedWish)),
   'vestlus, waiting with the form': (tester, s) => _push(tester, ThreadScreen(state: s, home: s.home!, request: _offer, declines: true)),
   'ajad, empty': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
+  'uus aeg and the error': (tester, s) => _sendNewTime(tester, s),
+  'uus aeg, sent': (tester, s) => _sendNewTime(tester, s),
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
   'tehtud': (tester, s) {
     final d = s.desk!;
@@ -368,6 +376,7 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'kodu rütm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'eemalolek, every field and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'tööaeg and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'uus aeg and the error': (req) => req.method == 'POST' ? json(409, {'error': alreadyAsked}) : null,
   'teenused, the choice and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'hinnasamm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'oma eemalolek and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
@@ -427,7 +436,18 @@ const _spanish = {
   'vestlus, confirmed with every fact',
   'vestlus, waiting with the form',
   'ajad, every row',
+  'ajad, a long service and a long day',
   'ajad, empty',
+  'uus aeg and the error',
+  'uus aeg, sent',
+};
+
+/// The server's 409 to a second new time for one visit (functions/haldus.js:6682), in every language
+const alreadyAsked = {
+  'et': 'Sa oled sellele visiidile juba uut aega küsinud. Oota vastust.',
+  'en': 'You have already asked for a new time for this visit. Wait for the reply.',
+  'ru': 'Вы уже попросили новое время для этого визита. Дождитесь ответа.',
+  'es': 'Ya has pedido otra hora para esta visita. Espera la respuesta.',
 };
 
 /// account/delete's answer to a wrong code (functions/haldus.js:4356): a 401 with the server's sentence
@@ -652,6 +672,18 @@ Widget _home(
 Map<String, dynamic> _homeExtras({List<Map<String, dynamic>> requests = const [], List<Map<String, dynamic>> away = const [], Map<String, dynamic>? brand}) =>
     {'requests': requests, 'away': away, 'showProvider': true, 'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}, 'brand': brand};
 
+/// The server's 200 to „Muuda aega“ of the next visit (functions/haldus.js:6722)
+const _newTimeAsked = {
+  'id': 'r-new',
+  'type': 'reschedule',
+  'status': 'requested',
+  'targetBookingId': 'b1',
+  'preferredDate': '2026-12-15',
+  'preferredTime': '10:00',
+  'note': '',
+  'messages': <Object>[],
+};
+
 const _homeVisit = {
   'id': 'b1',
   'status': 'confirmed',
@@ -667,6 +699,15 @@ const _homeExtra = {
   'scheduledAt': '2027-01-05T08:00:00.000Z',
   'kind': 'regular',
   'price': '60 €',
+  'providerName': 'Kristiina Tammekivi-Lepasaar',
+};
+/// A visit ahead with a short service and no price: only its day can be too long beside the link
+const _homeShort = {
+  'id': 'b3',
+  'status': 'confirmed',
+  'scheduledAt': '2027-01-05T08:00:00.000Z',
+  'kind': 'extra',
+  'serviceName': 'Pesu',
   'providerName': 'Kristiina Tammekivi-Lepasaar',
 };
 const _homeDone = {
@@ -721,6 +762,16 @@ const _newTime = {
   'preferredDate': '2027-01-13',
   'preferredTime': '12:00',
 };
+
+/// „Muuda aega“ of the next visit from Ajad, a note written and „Saada“ pressed
+Future<void> _sendNewTime(WidgetTester tester, AppState s) async {
+  await _push(tester, NewTimeScreen(state: s, home: s.home!, booking: _homeVisit, back: 'home.tabCalendar'));
+  await tester.enterText(find.byType(TextField), 'Enne kella kümmet ei sobi, palun pärastlõunal.');
+  await tester.ensureVisible(find.byType(PGo));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(PGo));
+  await tester.pumpAndSettle();
+}
 
 Future<void> _push(WidgetTester tester, Widget screen) async {
   tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -3295,7 +3346,7 @@ void main() {
       return rig;
     }
 
-    testWidgets('the visit card: the clock, the day, who comes and what, a question waiting and the away line; no button yet', (tester) async {
+    testWidgets('the visit card: the clock, the day, who comes and what, a question waiting, the away line and „Muuda aega“', (tester) async {
       final handle = tester.ensureSemantics();
       await open(tester, screens['kodu, the visit card']!);
       expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45'), findsOneWidget);
@@ -3308,10 +3359,15 @@ void main() {
       expect(find.text('Visiidi päeval oled eemal.'), findsOneWidget);
       // The card's body („10:00 · … Kui aeg ei sobi, muuda aega.“) is the plain card's, never shown here
       expect(find.textContaining('Kui aeg ei sobi'), findsNothing);
-      // „Muuda aega“ comes with its screen in 6c
+      // minu.html:2211 p-go-2 is-wide: the card's width, under the words
       expect(find.byType(PGo), findsNothing);
-      expect(find.byType(PGo2), findsNothing);
-      expect(find.text('Muuda aega'), findsNothing);
+      expect(find.widgetWithText(PGo2, 'Muuda aega'), findsOneWidget);
+      // The sheet's border (2 × 1) and padding (2 × 24)
+      expect(tester.getSize(find.byType(PGo2)).width, tester.getSize(find.byType(PSheet).first).width - 50);
+      expect(tester.getTopLeft(find.byType(PGo2)).dy, greaterThan(tester.getBottomLeft(find.text('Visiidi päeval oled eemal.')).dy));
+      // A button of its own, not a word of the card
+      expect(tester.getSemantics(find.byType(PGo2)), isSemantics(isButton: true, isEnabled: true, hasTapAction: true, label: 'Muuda aega'));
+      expect(find.bySemanticsLabel(RegExp(r'Kristiina.*Muuda aega', dotAll: true)), findsNothing);
       expect(find.text('Ava kalender'), findsOneWidget);
       expect(find.textContaining('Avarii'), findsNothing, reason: 'no emergency number in this home');
       // Read out as one card; the initial's circle is not a word of its own
@@ -3538,6 +3594,395 @@ void main() {
       expect(rig.state.phase, Phase.signedOut);
     });
 
+    // ---- osa 6c: „Muuda aega“ ----
+
+    /// /api/me keeps the visit; the extras answer with what the server holds
+    Future<http.Response> Function(http.Request) newTimeServer({
+      Future<http.Response> Function()? post,
+      List<Map<String, dynamic>> Function()? requests,
+    }) =>
+        (req) async => switch (req.url.path) {
+          '/api/me/requests/reschedule' => post == null ? json(200, {'success': true, 'request': _newTimeAsked}) : await post(),
+          '/api/me/requests/accept-proposal' => json(409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}}),
+          '/api/me' => json(200, {'order': {'id': 'o1', 'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': [_homeVisit]}),
+          _ => json(200, _homeExtras(requests: requests?.call() ?? const [])),
+        };
+
+    testWidgets('„Muuda aega“ on the visit card clears the line of a failed „Sobib“ and starts as the web: the visit\'s day, time and line', (tester) async {
+      final rig = await open(tester, screens['kodu, the visit card']!, answer: newTimeServer());
+      await rig.state.home!.acceptProposal(_offer);
+      await tester.pumpAndSettle();
+      expect(find.text('Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'), findsOneWidget);
+      await press(tester, find.widgetWithText(PGo2, 'Muuda aega'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NewTimeScreen), findsOneWidget);
+      expect(rig.state.home!.proposalError, '');
+      expect(find.text('Kodu'), findsWidgets, reason: 'back to Kodu');
+      expect(find.text('Paku teist aega'), findsOneWidget);
+      expect(find.text('T 15. detsember 10:00 jääb ära.', findRichText: true), findsOneWidget);
+      expect(find.text('15. detsember'), findsOneWidget, reason: 'the visit\'s day, as the desk writes a day');
+      expect(find.text('10:00'), findsOneWidget);
+      expect(find.text('UUS PÄEV'), findsOneWidget);
+      expect(find.text('KELLAAEG'), findsOneWidget);
+      expect(find.text('MÄRKUS'), findsOneWidget);
+      expect(find.widgetWithText(PGo, 'Saada'), findsOneWidget);
+      expect(find.widgetWithText(PGo2, 'Loobu'), findsOneWidget);
+      await tester.tap(find.text('Loobu'));
+      await tester.pumpAndSettle();
+      expect(find.byType(NewTimeScreen), findsNothing);
+    });
+
+    testWidgets('the day picker starts tomorrow in the home and ends two years on; a visit before then starts on tomorrow', (tester) async {
+      final soon = {..._homeVisit, 'scheduledAt': '2026-12-11T14:00:00.000Z'};
+      final rig = await open(tester, (s) => _home(s, bookings: [soon], extras: _homeExtras()));
+      await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: soon, back: 'home.tabCalendar'));
+      expect(find.text('12. detsember'), findsOneWidget, reason: 'today\'s visit asks for tomorrow at the earliest');
+      expect(find.text('16:00'), findsOneWidget);
+      await tester.tap(find.text('12. detsember'));
+      await tester.pumpAndSettle();
+      final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      expect(picker.firstDate, DateTime(2026, 12, 12));
+      expect(picker.lastDate, DateTime(2028, 12, 11));
+      // Its own words: „Loobu“ leaves the dialog („Tühista“ would read as dropping the visit), no formal „Valige“
+      expect(find.text('Uus päev'), findsOneWidget);
+      expect(find.text('Loobu'), findsWidgets);
+      expect(find.text('Tühista'), findsNothing);
+      expect(find.textContaining('Valige'), findsNothing);
+      await tester.tap(find.text('18'));
+      await tester.tap(find.text('Valmis'));
+      await tester.pumpAndSettle();
+      expect(find.text('18. detsember'), findsOneWidget);
+    });
+
+    testWidgets('in a home west of UTC the picked day is that day, not the one before', (tester) async {
+      final ny = {..._homeVisit, 'scheduledAt': '2026-12-16T04:30:00.000Z'};
+      final rig = await open(tester, (s) => _home(s, order: {'timeZone': 'America/New_York'}, bookings: [ny], extras: _homeExtras()));
+      await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: ny, back: 'home.tabCalendar'));
+      expect(find.text('15. detsember'), findsOneWidget, reason: '23:30 on the 15th in New York');
+      expect(find.text('23:30'), findsOneWidget);
+    });
+
+    testWidgets('the time picker is a 24-hour clock in English too', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'en'}, answer: (_) async => json(200, {}));
+      await show(tester, _home(rig.state, extras: _homeExtras()), 390);
+      await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: _homeVisit, back: 'home.tabCalendar'));
+      await tester.tap(find.text('10:00'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimePickerDialog), findsOneWidget);
+      expect(find.text('AM'), findsNothing);
+      expect(find.text('PM'), findsNothing);
+      expect(find.text('Time of day'), findsOneWidget);
+      expect(find.text('Done'), findsOneWidget);
+      // On the tokens: the chosen hour is cream, not Material's purple
+      final theme = Theme.of(tester.element(find.byType(TimePickerDialog))).timePickerTheme;
+      expect((theme.hourMinuteColor! as WidgetStateColor).resolve({WidgetState.selected}), C.cream);
+      expect(theme.backgroundColor, C.white);
+      await tester.tap(find.text('Cancel').last);
+      await tester.pumpAndSettle();
+      // The day in English as the app writes it, its week from Monday
+      await tester.tap(find.text('15 December'));
+      await tester.pumpAndSettle();
+      final dialog = tester.element(find.byType(DatePickerDialog));
+      expect(MaterialLocalizations.of(dialog).firstDayOfWeekIndex, 1);
+      expect(Theme.of(dialog).datePickerTheme.backgroundColor, C.white);
+      expect(MaterialLocalizations.of(dialog).formatMediumDate(DateTime(2026, 12, 15)), isNot(contains('Dec 15')));
+    });
+
+    testWidgets('„Saadan…“ rests „Loobu“, the back link, the way back and the fields until the answer', (tester) async {
+      final answer = Completer<http.Response>();
+      final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer(post: () => answer.future));
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      expect(find.text('Ajad'), findsOneWidget, reason: 'back to Ajad');
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pump();
+      expect(find.widgetWithText(PGo, 'Saadan…'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
+      expect([for (final w in tester.widgetList<PSelect>(find.byType(PSelect))) w.onTap], [null, null]);
+      await tester.tap(find.byType(PBack));
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byType(NewTimeScreen), findsOneWidget);
+      answer.complete(json(200, {'success': true, 'request': _newTimeAsked}));
+      await tester.pumpAndSettle();
+      expect(find.text('Soov on saadetud'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 2600));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('the check closes by itself 2.5 s after the load; Ajad shows the new time waiting and no longer the visit', (tester) async {
+      var asked = false;
+      final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer(
+        post: () async {
+          asked = true;
+          return json(200, {'success': true, 'request': _newTimeAsked});
+        },
+        requests: () => [_newTime, if (asked) _newTimeAsked],
+      ));
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      expect(find.text('Soov on saadetud'), findsOneWidget);
+      expect(find.text('Uus aeg on kinnitamisel. Senine aeg jääb ära.'), findsOneWidget);
+      expect(find.byType(DoneMark), findsOneWidget);
+      expect(tester.getSize(find.byType(DoneMark)), const Size(64, 64));
+      await tester.pump(const Duration(milliseconds: 2400));
+      expect(find.byType(NewTimeScreen), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(find.byType(NewTimeScreen), findsNothing);
+      expect(find.byType(TimesScreen), findsOneWidget);
+      expect(find.text('Muuda aega'), findsNothing, reason: 'the visit waits for its new time');
+    });
+
+    testWidgets('back during the check leaves Ajad standing when the 2.5 s are up', (tester) async {
+      final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer());
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(TimesScreen), findsOneWidget);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimesScreen), findsOneWidget);
+    });
+
+    testWidgets('once the check shows, back leaves at once, also while the loads after it hang', (tester) async {
+      final hang = Completer<http.Response>();
+      var asked = false;
+      final server = newTimeServer();
+      final rig = await open(tester, screens['ajad, every row']!, answer: (req) async {
+        if (req.url.path == '/api/me/requests/reschedule') asked = true;
+        if (asked && req.method == 'GET') return hang.future;
+        return server(req);
+      });
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Soov on saadetud'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(NewTimeScreen), findsNothing);
+      hang.complete(json(200, _homeExtras()));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a refusal says the server\'s sentence and keeps what was written', (tester) async {
+      final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer(post: () async => json(409, {'error': alreadyAsked})));
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Pärastlõunal');
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      expect(find.text(alreadyAsked['et']!), findsOneWidget);
+      expect(find.text('Pärastlõunal'), findsOneWidget);
+      expect(find.widgetWithText(PGo, 'Saada'), findsOneWidget);
+    });
+
+    testWidgets('with the keyboard open on a small phone in Russian, „Отправить“ stays above it', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'ru'}, answer: (_) async => json(200, {}));
+      await show(tester, _home(rig.state, extras: _homeExtras()), 320, height: 568);
+      await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: _homeVisit, back: 'home.tabCalendar'));
+      tester.view.viewInsets = const FakeViewPadding(bottom: 260 * 3);
+      await tester.showKeyboard(find.byType(TextField));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'После обеда');
+      await tester.pumpAndSettle();
+      for (final b in [find.byType(PGo), find.byType(PGo2)]) {
+        expect(tester.getBottomLeft(b).dy, lessThanOrEqualTo(568 - 260));
+      }
+      tester.view.resetViewInsets();
+    });
+
+    testWidgets('with a refusal\'s line over them, „Saada“ still stands above the keyboard on a small phone', (tester) async {
+      for (final lang in ['et', 'ru']) {
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => req.method == 'POST' ? json(409, {'error': alreadyAsked}) : json(200, {}));
+        await show(tester, _home(rig.state, extras: _homeExtras()), 320, height: 568);
+        await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: _homeVisit, back: 'home.tabCalendar'));
+        await tester.ensureVisible(find.byType(PGo));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(PGo));
+        await tester.pumpAndSettle();
+        expect(find.text(alreadyAsked[lang]!), findsOneWidget);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 260 * 3);
+        await tester.showKeyboard(find.byType(TextField));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Tere');
+        await tester.pumpAndSettle();
+        // „Saada“ always; „Loobu“ too where they stand side by side. Stacked in Russian, the field, a line of four rows
+        // and two buttons are taller than the 308 px over the keyboard
+        expect(tester.getBottomLeft(find.byType(PGo)).dy, lessThanOrEqualTo(568 - 260), reason: lang);
+        if (lang == 'et') expect(tester.getBottomLeft(find.byType(PGo2)).dy, lessThanOrEqualTo(568 - 260), reason: lang);
+        tester.view.resetViewInsets();
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('a refusal leaves the screen open past 2.5 s with what was written', (tester) async {
+      final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer(post: () async => json(409, {'error': alreadyAsked})));
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Pärastlõunal');
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byType(NewTimeScreen), findsOneWidget);
+      expect(find.text('Pärastlõunal'), findsOneWidget);
+    });
+
+    testWidgets('the check closes 2.5 s after the load, not before and not before the load', (tester) async {
+      var asked = false;
+      final slowMe = Completer<http.Response>();
+      final server = newTimeServer(post: () async {
+        asked = true;
+        return json(200, {'success': true, 'request': _newTimeAsked});
+      });
+      final rig = await open(tester, screens['ajad, every row']!, answer: (req) => req.url.path == '/api/me' && asked ? slowMe.future : server(req));
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Soov on saadetud'), findsOneWidget, reason: 'the check shows before the load');
+      bool current() => ModalRoute.of(tester.element(find.byType(NewTimeScreen)))!.isCurrent;
+      await tester.pump(const Duration(seconds: 3));
+      expect(current(), isTrue, reason: 'GET /api/me is still out');
+      slowMe.complete(json(200, {'order': {'id': 'o1', 'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': [_homeVisit]}));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2400));
+      expect(current(), isTrue, reason: '2.4 s after the load');
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(current(), isFalse, reason: '2.6 s after the load');
+      await tester.pumpAndSettle();
+      expect(find.byType(NewTimeScreen), findsNothing);
+    });
+
+    testWidgets('a time and a day picked show and go as HH:MM and YYYY-MM-DD', (tester) async {
+      final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer());
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      // The day: 7 January, a one-digit month and day
+      await tester.tap(find.byType(PSelect).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('7'));
+      await tester.tap(find.text('Valmis'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('7. jaanuar'), findsOneWidget);
+      // The time: 09:05, typed in the picker's input mode
+      await tester.tap(find.byType(PSelect).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.keyboard_outlined));
+      await tester.pumpAndSettle();
+      final fields = find.descendant(of: find.byType(TimePickerDialog), matching: find.byType(TextField));
+      await tester.enterText(fields.at(0), '9');
+      await tester.enterText(fields.at(1), '5');
+      await tester.tap(find.text('Valmis'));
+      await tester.pumpAndSettle();
+      expect(find.text('09:05'), findsOneWidget);
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      final post = rig.calls.lastWhere((c) => c.method == 'POST');
+      expect(jsonDecode(post.body), containsPair('preferredDate', '2027-01-07'));
+      expect(jsonDecode(post.body), containsPair('preferredTime', '09:05'));
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('the line follows the visit when a load moved it', (tester) async {
+      var moved = false;
+      final rig = await open(tester, screens['kodu, the visit card']!, answer: (req) async => req.url.path == '/api/me'
+          ? json(200, {'order': {'id': 'o1', 'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': [if (moved) {..._homeVisit, 'scheduledAt': '2026-12-15T10:00:00.000Z'} else _homeVisit]})
+          : json(200, _homeExtras()));
+      await press(tester, find.widgetWithText(PGo2, 'Muuda aega'));
+      await tester.pumpAndSettle();
+      expect(find.text('T 15. detsember 10:00 jääb ära.', findRichText: true), findsOneWidget);
+      moved = true;
+      await rig.state.home!.reload();
+      await tester.pumpAndSettle();
+      expect(find.text('T 15. detsember 12:00 jääb ära.', findRichText: true), findsOneWidget);
+    });
+
+    testWidgets('the family\'s check is the accent circle with a white tick', (tester) async {
+      final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer());
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pumpAndSettle();
+      final mark = tester.widget<DoneMark>(find.byType(DoneMark));
+      expect([mark.color, mark.size, mark.tick], [C.accent, 64, 32]);
+      final box = tester.widget<Container>(find.descendant(of: find.byType(DoneMark), matching: find.byType(Container)));
+      expect((box.decoration! as BoxDecoration).color, C.accent);
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('in a home east of UTC+12 the day is the visit\'s day, not the one after', (tester) async {
+      final nz = {..._homeVisit, 'scheduledAt': '2026-12-15T21:00:00.000Z'};
+      final rig = await open(tester, (s) => _home(s, order: {'timeZone': 'Pacific/Auckland'}, bookings: [nz], extras: _homeExtras()));
+      await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: nz, back: 'home.tabCalendar'));
+      expect(find.text('16. detsember'), findsOneWidget, reason: '10:00 on the 16th in Auckland');
+      expect(find.text('10:00'), findsOneWidget);
+    });
+
+    testWidgets('a screen left open past midnight opens the day picker on the new first day', (tester) async {
+      var now = homeNow;
+      final tomorrow = {..._homeVisit, 'scheduledAt': '2026-12-12T08:00:00.000Z'};
+      final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: (req) async => req.url.path == '/api/me'
+          ? json(200, {'order': {'id': 'o1', 'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': [tomorrow]})
+          : json(200, _homeExtras()));
+      final app = _home(rig.state, bookings: [tomorrow], extras: _homeExtras());
+      rig.state.home = HomeState(api: rig.state.api, lang: () => rig.state.lang, t: rig.state.t, me: rig.state.home!.me, clock: () => now)
+        ..extras = _homeExtras();
+      await show(tester, app, 390);
+      await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: tomorrow, back: 'home.tabCalendar'));
+      expect(find.text('12. detsember'), findsOneWidget);
+      now = DateTime.utc(2026, 12, 12, 23);
+      await rig.state.home!.reload();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PSelect).first);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      expect(picker.firstDate, DateTime(2026, 12, 14));
+      expect(picker.initialDate, DateTime(2026, 12, 14));
+    });
+
+    testWidgets('the check is read out as it comes and does not close a screen opened over it', (tester) async {
+      final handle = tester.ensureSemantics();
+      final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer());
+      await actions['ajad, every row']!(tester, rig.state);
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      await press(tester, find.widgetWithText(PGo, 'Saada'));
+      await tester.pump();
+      await tester.pump();
+      expect(tester.getSemantics(find.text('Soov on saadetud')), isSemantics(isLiveRegion: true, isHeader: true, label: 'Soov on saadetud'));
+      Navigator.of(tester.element(find.byType(NewTimeScreen))).push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('over'))));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.text('over'), findsOneWidget);
+      handle.dispose();
+    });
+
     testWidgets('a 200 withdrawal closes the thread at once, also while the load after it is slow', (tester) async {
       final extras = Completer<http.Response>();
       var withdrawn = false;
@@ -3742,7 +4187,10 @@ void main() {
       for (final line in ['Järgmised visiidid', 'kolmapäev, 13. jaanuar 2027 12:00', 'T 5. jaanuar 2027 10:00', 'Koristus · 60 €']) {
         expect(tester.getTopLeft(find.text(line)).dx, 49, reason: line);
       }
-      expect(find.text('Muuda aega'), findsNothing, reason: '6c');
+      // minu.html:2288: every visit ahead has „Muuda aega“; a time waiting has none
+      expect(find.text('Muuda aega'), findsOneWidget);
+      expect(find.ancestor(of: find.text('kolmapäev, 13. jaanuar 2027 12:00'), matching: find.byType(Row)), findsNothing);
+      // Where it stands is measured with the phone's fonts (row_words_test.dart)
       expect(find.text('Tagasiside'), findsNothing, reason: '6d');
       expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsNothing);
     });

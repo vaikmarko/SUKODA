@@ -89,6 +89,23 @@ ThemeData sukodaTheme() {
     ),
     textTheme: base.textTheme.apply(fontFamily: F.sans, fontFamilyFallback: F.sansFallback, bodyColor: C.black, displayColor: C.black),
     textSelectionTheme: const TextSelectionThemeData(cursorColor: C.accent, selectionColor: C.cream, selectionHandleColor: C.accent),
+    // The day and time pickers on the tokens, as a .p-sheet: white, black, cream for what is chosen. Material's own
+    // lavender and purple are no colour of the portals.
+    datePickerTheme: const DatePickerThemeData(
+      backgroundColor: C.white,
+      surfaceTintColor: Colors.transparent,
+      headerForegroundColor: C.black,
+      dividerColor: C.line,
+    ),
+    timePickerTheme: TimePickerThemeData(
+      backgroundColor: C.white,
+      hourMinuteColor: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? C.cream : C.paper),
+      hourMinuteTextColor: C.black,
+      dialBackgroundColor: C.paper,
+      dialHandColor: C.black,
+      dialTextColor: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? C.paper : C.black),
+      entryModeIconColor: C.muted,
+    ),
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
   );

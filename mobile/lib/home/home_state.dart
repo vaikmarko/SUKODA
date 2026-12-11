@@ -340,4 +340,73 @@ class HomeState extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // ---- osa 6c: „Muuda aega“ ----
+
+  /// A wish the server just made goes first in the extras, as the extras list them newest first: Kodu shows „Uus aeg on
+  /// kinnitamisel“ and hides the visit at once, also when the load after it fails. A load asked before it is asked again.
+  void addRequest(Map<String, dynamic> fresh) {
+    final list = extras?['requests'];
+    if (list is! List) return;
+    _merges++;
+    extras = {
+      ...extras!,
+      'requests': [fresh, for (final x in list) if (x is! Map || x['id'] != fresh['id']) x],
+    };
+    _changed();
+  }
+
+  /// This family's new time for the visit is among the extras and still waits: the same visit, day and time. Another
+  /// member's wish for another day is not it, nor an earlier wish carried out to the same time (it stays `completed`
+  /// with its day, and the visit is back at that time). The server keeps one open wish a visit, so a new one waits.
+  bool _newTimeIn(Object? bookingId, String date, String time) => view.requests.any((r) =>
+      r['type'] == 'reschedule' &&
+      r['targetBookingId'] == bookingId &&
+      r['preferredDate'] == date &&
+      r['preferredTime'] == time &&
+      r['status'] == 'requested');
+
+  /// submitPropose (minu.html:1537–1557): '' when the wish is in, a line to show when not, null when signed out. `sent`
+  /// runs as soon as the wish is known to be in, before the loads after it (the web shows its check at once). The
+  /// server writes the wish, drops the visit and then mails (haldus.js:6654–6724); a repeat of the same visit answers
+  /// 409, so a lost answer is checked on extras asked after it.
+  Future<String?> askNewTime(
+    Map<String, dynamic> b, {
+    required String date,
+    required String time,
+    required String note,
+    VoidCallback? sent,
+  }) async {
+    final id = b['id'];
+    final n = note.trim();
+    // The server keeps 500 UTF-16 units (haldus.js:6710); an emoji cut in half would not store
+    final res = await api.post('/api/me/requests/reschedule', {
+      'bookingId': id,
+      'preferredDate': date,
+      'preferredTime': time,
+      'note': _whole((n.length > 500 ? n.substring(0, 500) : n).trim()),
+    });
+    if (res.status == 401) return null;
+    if (res.ok) {
+      final fresh = res.data['request'];
+      if (fresh is Map<String, dynamic>) addRequest(fresh);
+      sent?.call();
+      // The visit was dropped: /api/me changed too
+      await reload();
+      return '';
+    }
+    if (res.offline || res.status >= 500) {
+      final read = await _extrasFresh();
+      // Only extras read after the answer can tell: the ones from before the press say nothing about it
+      if (read && _newTimeIn(id, date, time)) {
+        sent?.call();
+        await reload();
+        return '';
+      }
+      return res.offline || !read ? t('home.netFail') : t('home.telliFailed');
+    }
+    // A refusal: Kodu and Ajad show what is true now (a visit done or dropped, a new time asked by another member)
+    if (res.status != 429) await reload();
+    return homeErrText(res.data, res.status, lang(), t, t('home.telliFailed'));
+  }
 }

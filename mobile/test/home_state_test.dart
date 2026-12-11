@@ -781,4 +781,231 @@ void main() {
       }
     });
   });
+
+  group('osa 6c', () {
+    final visit = {'id': 'b1', 'scheduledAt': '2026-12-15T08:00:00.000Z', 'status': 'scheduled'};
+    Map<String, dynamic> wish({String id = 'r9', String date = '2026-12-17', String time = '14:00', String status = 'requested', String target = 'b1'}) =>
+        {'id': id, 'type': 'reschedule', 'status': status, 'targetBookingId': target, 'preferredDate': date, 'preferredTime': time};
+    Future<_Home> withExtras(List<Map<String, dynamic>> requests) async {
+      final h = _Home();
+      unawaited(h.home.loadExtras());
+      await settle();
+      await h.answer(200, {'requests': requests});
+      h.calls.clear();
+      return h;
+    }
+
+    /// Answers every load still waiting: /api/me with the order, the extras with `requests`
+    Future<void> loads(_Home h, List<Map<String, dynamic>> requests) async {
+      while (h.pending.isNotEmpty) {
+        final p = h.paths[h.calls.length - h.pending.length];
+        await h.answer(200, p.startsWith('GET /api/me/extras') ? {'requests': requests} : {'order': {'id': 'o1'}, 'bookings': <Object>[]});
+      }
+    }
+
+    test('the body is the web\'s: the visit, the day, the time and the note, trimmed', () async {
+      final h = await withExtras([]);
+      unawaited(h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '  Pärastlõunal  '));
+      await settle();
+      expect(h.paths, ['POST /api/me/requests/reschedule']);
+      expect(jsonDecode(h.calls.single.body), {'bookingId': 'b1', 'preferredDate': '2026-12-17', 'preferredTime': '14:00', 'note': 'Pärastlõunal'});
+    });
+
+    test('a note is cut at the server\'s 500 units, never in the middle of an emoji', () async {
+      for (final (note, want) in [('a' * 600, 'a' * 500), ('${'a' * 499}😀b', 'a' * 499), ('${'a' * 498} 😀', 'a' * 498)]) {
+        final h = await withExtras([]);
+        unawaited(h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: note));
+        await settle();
+        expect(jsonDecode(h.calls.single.body)['note'], want);
+      }
+    });
+
+    test('200: the wish is first in the extras at once, „sent“ runs before the loads, the home loads; also when they fail', () async {
+      final h = await withExtras([wish(id: 'r1', target: 'b0', date: '2026-12-20')]);
+      var sentAfter = -1;
+      final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '', sent: () => sentAfter = h.calls.length);
+      await settle();
+      await h.answer(200, {'success': true, 'request': wish()});
+      expect(sentAfter, 1, reason: 'the check shows before any load');
+      expect([for (final r in h.home.view.requests) r['id']], ['r9', 'r1']);
+      expect(h.home.view.pendingRescheduleIds, contains('b1'));
+      expect(h.paths.last, 'GET /api/me', reason: 'the visit was dropped: /api/me changed too');
+      await h.drop();
+      await h.drop();
+      expect(await out, '');
+      expect(h.home.view.pendingRescheduleIds, contains('b1'), reason: 'a failed load keeps it');
+      expect(h.paths, ['POST /api/me/requests/reschedule', 'GET /api/me', 'GET /api/me/extras?lang=et']);
+    });
+
+    test('a load asked before the 200 is asked again, so its old list does not drop the wish', () async {
+      final h = await withExtras([]);
+      unawaited(h.home.loadExtras());
+      await settle();
+      final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '');
+      await settle();
+      await h.answerNewest(200, {'success': true, 'request': wish()});
+      await h.answer(200, {'requests': <Object>[]});
+      await loads(h, [wish()]);
+      expect(await out, '');
+      expect(h.home.view.pendingRescheduleIds, ['b1']);
+    });
+
+    test('a refusal says the server\'s sentence and loads the home; 429 says too many and does not; 401 says nothing', () async {
+      for (final (status, body, line, loaded) in <(int, Map<String, Object>, String?, bool)>[
+        (400, {'error': 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.'}, 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', true),
+        (400, {'error': 'See päev on juba möödas. Vali päev tulevikus.'}, 'See päev on juba möödas. Vali päev tulevikus.', true),
+        (404, {'error': 'Booking not found'}, 'home.telliFailed', true),
+        (409, {'error': 'Sa oled sellele visiidile juba uut aega küsinud. Oota vastust.'}, 'Sa oled sellele visiidile juba uut aega küsinud. Oota vastust.', true),
+        (429, {'error': 'Too many requests'}, 'home.errMany', false),
+        (401, {'error': 'Unauthorized'}, null, false),
+      ]) {
+        final h = await withExtras([]);
+        var sent = false;
+        final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '', sent: () => sent = true);
+        await settle();
+        await h.answer(status, body);
+        await loads(h, []);
+        expect(await out, line, reason: '$status');
+        expect(sent, isFalse, reason: '$status');
+        expect(h.paths.contains('GET /api/me'), loaded, reason: '$status');
+      }
+    });
+
+    test('a lost answer is a success only when fresh extras hold this wish: this visit, day and time, not withdrawn', () async {
+      for (final (lost, found, line) in <(String, List<Map<String, dynamic>>, String)>[
+        ('500', [wish()], ''),
+        ('offline', [wish()], ''),
+        ('500', [], 'home.telliFailed'),
+        ('offline', [], 'home.netFail'),
+        // Another member asked for another day for the same visit
+        ('500', [wish(id: 'r7', date: '2026-12-18')], 'home.telliFailed'),
+        ('500', [wish(id: 'r7', time: '15:00')], 'home.telliFailed'),
+        ('500', [wish(id: 'r7', target: 'b2')], 'home.telliFailed'),
+        ('500', [wish(status: 'cancelled')], 'home.telliFailed'),
+        // An earlier wish carried out to this very time: the visit stands there again, this one never arrived
+        ('500', [wish(id: 'r0', status: 'completed')], 'home.telliFailed'),
+        ('offline', [wish(id: 'r0', status: 'completed')], 'home.netFail'),
+      ]) {
+        final h = await withExtras([]);
+        var sent = false;
+        final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '', sent: () => sent = true);
+        await settle();
+        lost == 'offline' ? await h.drop() : await h.answer(500, {'error': 'Server error'});
+        expect(h.paths.last, 'GET /api/me/extras?lang=et');
+        await h.answer(200, {'requests': found});
+        await loads(h, found);
+        expect(await out, line, reason: '$lost $found');
+        expect(sent, line.isEmpty, reason: '$lost $found');
+        expect(h.paths.contains('GET /api/me'), line.isEmpty, reason: 'a found wish loads the home: $lost $found');
+        expect(h.paths.where((p) => p.startsWith('POST')).length, 1, reason: 'never sent twice');
+      }
+    });
+
+    test('a lost answer whose check cannot read the server says the connection, also after a 5xx', () async {
+      for (final lost in ['500', 'offline']) {
+        final h = await withExtras([]);
+        final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '');
+        await settle();
+        lost == 'offline' ? await h.drop() : await h.answer(500, {'error': 'Server error'});
+        await h.drop();
+        expect(await out, 'home.netFail', reason: lost);
+      }
+    });
+
+    test('offline with no fresh extras, a waiting wish in the old ones is not taken for this one', () async {
+      final h = await withExtras([wish(id: 'r0')]);
+      final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '');
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect(await out, 'home.netFail');
+    });
+
+    test('a lost answer read only by a load asked before the press says the connection', () async {
+      final h = await withExtras([]);
+      unawaited(h.home.loadExtras());
+      await settle();
+      final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '');
+      await settle();
+      await h.answerNewest(500, {'error': 'Server error'});
+      await h.answer(200, {'requests': <Object>[]});
+      await h.drop();
+      expect(await out, 'home.netFail');
+    });
+
+    test('a 200 answers only after the loads, so the screen counts its 2.5 s from them', () async {
+      final h = await withExtras([]);
+      var done = false;
+      final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '');
+      unawaited(out.then((_) => done = true));
+      await settle();
+      await h.answer(200, {'success': true, 'request': wish()});
+      expect(done, isFalse, reason: 'GET /api/me is still out');
+      await loads(h, [wish()]);
+      expect(await out, '');
+      expect(done, isTrue);
+    });
+
+    test('a lost answer that went in shows the check before /api/me loads', () async {
+      final h = await withExtras([]);
+      var sentAt = -1;
+      final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '', sent: () => sentAt = h.calls.length);
+      await settle();
+      await h.answer(500, {'error': 'Server error'});
+      await h.answer(200, {'requests': [wish()]});
+      expect(sentAt, 2, reason: 'after the check, before GET /api/me');
+      await loads(h, [wish()]);
+      expect(await out, '');
+    });
+
+    test('a wish a load already brought is listed once', () async {
+      final h = await withExtras([]);
+      final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '');
+      await settle();
+      unawaited(h.home.loadExtras());
+      await settle();
+      await h.answerNewest(200, {'requests': [wish()]});
+      await h.answer(200, {'success': true, 'request': wish()});
+      expect([for (final r in h.home.view.requests) r['id']], ['r9']);
+      while (h.pending.isNotEmpty) {
+        await h.drop();
+      }
+      expect(await out, '');
+      expect([for (final r in h.home.view.requests) r['id']], ['r9'], reason: 'a failed load keeps one');
+    });
+
+    test('a 200 before the extras ever came does not throw and loads the home', () async {
+      final h = _Home();
+      final out = h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '');
+      await settle();
+      await h.answer(200, {'success': true, 'request': wish()});
+      await loads(h, [wish()]);
+      expect(await out, '');
+      expect(h.home.view.pendingRescheduleIds, ['b1']);
+    });
+
+    test('the wish shows at once also where the view was read before the 200', () async {
+      final h = await withExtras([]);
+      expect(h.home.view.pendingRescheduleIds, isEmpty);
+      var told = 0;
+      h.home.addListener(() => told++);
+      unawaited(h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: ''));
+      await settle();
+      told = 0;
+      await h.answer(200, {'success': true, 'request': wish()});
+      expect(h.home.view.pendingRescheduleIds, ['b1'], reason: 'before GET /api/me answers');
+      expect(told, greaterThan(0));
+    });
+
+    test('an old extras answer after the 200 does not drop the wish, even for a moment', () async {
+      final h = await withExtras([]);
+      unawaited(h.home.loadExtras());
+      await settle();
+      unawaited(h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: ''));
+      await settle();
+      await h.answerNewest(200, {'success': true, 'request': wish()});
+      await h.answer(200, {'requests': <Object>[]});
+      expect(h.home.view.pendingRescheduleIds, ['b1'], reason: 'the list asked before the 200');
+    });
+  });
 }

@@ -35,7 +35,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel. 5d ✅ 11.12.2026: konto kustutamine koodiga; kuues number ei saada midagi, pärast kustutamist on kohe sisenemise ekraan tühja e-posti ja reaga „Konto on kustutatud.“ ning kadunud vastuse järel kontrollib rakendus enne tagasi lubamist, kas konto on alles. 5e ✅ 11.12.2026: uus koduhoidja liitub sisenemise ekraanilt („Uus spetsialist? Ava tasuta töölaud“) ilma hinna ja paketita, koristaja jõuab pärast koodi hinnasammule „Pane hinnad paika“; „Saada uus kood“ toob vormi väärtustega tagasi ja e-posti klaviatuuri „Edasi“ viib piirkonda |
-| 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella. 6b ✅ 11.12.2026: pakkumisele „Sobib“ ja „Paku teist aega“, soovi vestlus kirjutamise ja tagasivõtmisega, kadunud vastus ei tee teist sõnumit ega visiiti |
+| 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella. 6b ✅ 11.12.2026: pakkumisele „Sobib“ ja „Paku teist aega“, soovi vestlus kirjutamise ja tagasivõtmisega, kadunud vastus ei tee teist sõnumit ega visiiti. 6c ✅ 11.12.2026: „Muuda aega“ visiidikaardil ja Aegade igal tuleval visiidil, uus päev homsest kuni kaks aastat kodu vööndis, 24 tunni kell, märkus; soov vabastab vana aja nagu veebis ja kadunud vastus ei tee teist soovi |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
 | 9 | **Poodi** | 8, Team ID, SHA-256 | Ülevaatuskonto andmed (`scripts/seed-review.js`), poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
@@ -1599,7 +1599,7 @@ Välja jääb kõik, mis on ost või hind (Apple 3.1.3(f), `docs/NATIIVNE-RAKEND
 Neli osa, igaüks oma commitiga:
 - **6a:** Kodu ja „järgmine asi“ ning Ajad, vaatamiseks. Nupp, mille siht tuleb hiljem, ei ole veel ekraanil.
 - **6b:** vestlus: soovi avamine, kirjutamine, tagasivõtmine, pakkumise „Sobib“ ja „Paku teist aega“.
-- **6c:** „Muuda aega“: uue aja soov (`POST /api/me/requests/reschedule`) ja Cal-broneeringu ümberpanek (`GET /api/slots`, `POST /api/me/reschedule`).
+- **6c:** „Muuda aega“: uue aja soov (`POST /api/me/requests/reschedule`). Cal-broneeringu otse ümberpanekut rakendus ei tee, sest Marko otsustas 30.11.2026 selle eemaldada (vt osa 6c).
 - **6d:** tagasiside ja „Kirjuta {nimi}“: `cleaning-note` soov, eesti alaleütlev kääne Darti koopiana (`functions/lib/et-name.js`, ühised juhtumid).
 
 ### Osa 6a: Kodu ja Ajad
@@ -1874,6 +1874,121 @@ Päris kirjad ja teated on Marko käik demokontoga.
 3. Kas „Sobib“-i, sõnumi ja tagasivõtmise päris kirjad ja teated kontrollib Marko sukoda.ee demokodus: koduhoidja postkastis üks kiri iga tegevuse kohta? Soovitus: jah.
 5. „Sobib“ saadab ainult soovi id. Kui koduhoidja muudab pakkumist ajal, mil pere kaart on lahti (alla minuti, taustalaadimist pole), teeb server visiidi muudetud aja ja hinnaga. Veebis on sama. Kas server peaks võtma vastu ainult kaardil näidatud pakkumise: rakendus ja veeb saadavad `proposal.startAt` ja server vastab `PROPOSAL_GONE`, kui see on muutunud? Soovitus: jah, eraldi serveri ja veebi muudatusena, sest 6b serverit ei muuda.
 4. Veebil on samad vead, mida rakendus väldib: sõnum läheb pärast 5xx-i või kadunud vastust teist korda, „Aega ei saanud kinnitada“ seisab tehtud visiidi kohal, kadunud tagasivõtmise järel tuleb vale lause, vana laadimine kustutab saadetud sõnumi. Kas parandada need hiljem eraldi veebimuudatusena? Soovitus: jah, pärast 6b-d; veebimuudatus ja selle deploy on Marko otsus.
+
+### Osa 6c: „Muuda aega“
+
+**Standard (6c).** Tänu sellele ei pea pere enam brauserit avama, et küsida tulevale visiidile uut aega. Koduhoidja kinnitab uue aja oma töölaual (lõik 3). Seni näitab Kodu kaarti „Uus aeg on kinnitamisel“ (6a).
+
+**Mis veebist tuleb.** `minu.html changeTime(booking)` (`1559–1562`) avab ühe kahest dialoogist:
+- `openPropose` (`1520–1557`, dialoog `2572–2610`): uue aja soov koduhoidjale, `POST /api/me/requests/reschedule`. Seda teed kasutab iga päris kodu;
+- `openReschedule` (`1690–1840`): cal.com-i vaba aja kalender ja otse ümberpanek (`GET /api/slots`, `POST /api/me/reschedule`). See avaneb ainult siis, kui on `booking.hasCal` või tellimus algab `demo-`-ga. Päris kodudes cal.com-i visiite ei ole. Marko otsustas 30.11.2026 otse ümberpaneku eemaldada (`docs/plaanid/2026-11-30-vana-tellimisvoog-arhiivi.md`, lõik 4). **Rakendus seda teed ei ehita:** „Muuda aega“ avab alati uue aja soovi, ka cal.com-i visiidil, ja server vabastab ka cal.com-i aja (`haldus.js:2029`). Demokodu saab arhiivi plaani järgi koduhoidja. Seni vastab server demokodu soovile 400 „Sellel visiidil ei ole veel koduhoidjat…“ (`haldus.js:6668`) ja rakendus näitab seda lauset.
+
+**Kust avaneb.** Kahest kohast nagu veebis, lisaks Kodu kaardi teest:
+- visiidikaardi alumine nupp „Muuda aega“, `PGo2` täies laiuses (`minu.html:2211`, `p-go-2 is-wide mt-5`), väikese nupu vahe ja reavahega, nii et suure kirjaga kahele reale murdunud silt ei puuduta nupu serva. 6a-s on see peidus. Kaardi tekst on `MergeSemantics`-is, nupp on selle kõrval samal lehel, nii et ekraanilugeja kuuleb eraldi nuppu. Nupp kustutab „Sobib“-i vea rea nagu veebi `runNext` (`minu.html:80`);
+- Kodu kaart `kind: 'visit'` ilma `pending`-ita: `_action` saab sama tee. Rakendus seda kaarti ei näita, sest selle asemel on visiidikaart (`nextShown`);
+- Ajad: iga tuleva visiidi rea paremas servas link „Muuda aega“ (`minu.html:2288`, `p-link shrink-0`). Rida on `Row`, kus tekstid on `Expanded` ja link oma laiusega ning esimesed read on ühel alusjoonel. Kui hind („Koristus · 60 €“) lingi kõrvale tervena ei mahu või päev vajaks seal üle kahe rea (vene ja hispaania keel 320 px juures, pikk teenus, suur või paks kiri), on link sõnade all. Siis hind ei katke ja ükski sõna ei murdu. Sõnade all on hinnareal kogu rea laius ja see lõpeb nagu veebi `truncate`, kui ka sellest ei piisa;
+- vestluse „Muuda aega“ (`minu.html:2537`) jääb ära, sest veebis see ei ilmu kunagi: `/api/me` broneeringutel pole `requestId`-d (lõigud 5–9, „Veebi vead“).
+
+**Ekraan** (`mobile/lib/home/new_time_screen.dart`, uus) on alamekraan nagu Ajad ja vestlus (`portal-html.mdc` reegel 5: rohkem kui üks väli):
+- üleval on „‹ Kodu“ või „‹ Ajad“, sõltuvalt sellest, kust ekraan avati;
+- pealkiri on `proposeTitle` (`Txt.subTitle`);
+- selle all on rida: `whenLine(scheduledAt)` mustas, `dropsAway` hallis, esimene täht suur.
+- Visiit loetakse iga kord id järgi `home.view.bookings`-ist ja selle puudumisel ekraani koopiast (6b `_last`). Kui koduhoidja vahepeal aega muutis, näitab rida uut aega.
+- Väljad:
+  - `newDay`: `PSelect`. Väärtus on valitud kalendripäev, vormindatud nagu töölaual `formatRecord`-iga keskpäeval UTC järgi, mitte kodu vööndis keskööl. Kodu vööndis näitaks Aucklandi (UTC+13) kodu järgmist päeva. „See aasta“ on kodu aasta, ka New Yorgi vana-aasta õhtul. Puudutus avab `showDatePicker`-i. `firstDate` on `minRequestDate`, kodu tänane päev + 1. `lastDate` on `shiftDateString(min, 730)`: see on rakenduse kalendri piir nagu töölaual, serveris piiri pole;
+  - `orderTime`: `PSelect`, väärtus `HH:MM`. Puudutus avab `showTimePicker`-i 24 tunni kellaga igas keeles (`portal-html.mdc` „Times HH:MM … in every language“). Builder seab `MediaQuery.copyWith(alwaysUse24HourFormat: true)`, sest inglise `Locale('en')` annaks AM/PM (`main.dart:91`);
+  - mõlemal dialoogil on rakenduse sõnad: pealkiri `newDay` või `orderTime`, „Loobu“ (`docCancel`) ja „Valmis“ (`desk.doneClose`). Materiali „Tühista“ loeks nagu visiidi tühistamine (sõnade reegel 2) ja „Valige“ pole sina-vorm. Inglise keeles on dialoogi keel `en_GB`, nii et päev on „15 December“ ja nädal algab esmaspäevast. Värvid tulevad `sukodaTheme`-st (valge, must, kreem). See muudab ka töölaua kuupäevadialoogi lillast valgeks;
+  - `noteLabel`: `PField`, `maxLength` 300, vihje `proposeNotePh`, `scrollPadding` nii, et „Saada“ jääb klaviatuuri kohale (6b reegel).
+- Väljad on alguses täidetud nagu `openPropose`-is (`minu.html:1528–1529`):
+  - päev on visiidi päev, kui see on `minRequestDate` või hiljem, muidu `minRequestDate`;
+  - kellaaeg on visiidi kellaaeg kodu vööndis.
+- Nupud on nagu veebis (`minu.html:2603–2604`): `PGo` „Saada“ `Expanded` (`p-go is-sm flex-1`) ja `PGo2` „Loobu“ oma sildi laiusega.
+  - Saatmise ajal ütleb „Saada“ „Saadan…“ ja nupp on mõlema sildi laiema laiune, nii et selle laius ei muutu (sõnade reegel 3).
+  - Kui nupud ühte ritta ei mahu, on nad üksteise all täies laiuses (6b `_ThreadButtons` reegel).
+- Saatmise ajal on lukus „Loobu“, tagasi-link, süsteemi tagasi (`PopScope`) ja väljad (`onTap: null`). Veeb neid ei lukusta. Kui kinnitus on ees, on tagasi kohe vaba, ka siis, kui laadimine pärast seda venib.
+
+**Saatmine** (`HomeState.askNewTime(b, date, time, note)`):
+- `POST /api/me/requests/reschedule {bookingId, preferredDate, preferredTime, note}`. Märkus läheb trimmituna, lõigatud 500 UTF-16 ühiku juurest ja ilma poole emojita (6b `_whole`).
+- Server (`haldus.js:6654–6724`) teeb järjest kolm asja:
+  1. kirjutab soovi;
+  2. tühistab kohe senise visiidi (`releaseVisitForNewTime`);
+  3. saadab kirjad pere iga saajale ja saatjale (`resolveRequestRecipients`) ja pere veebi push-teate (`notifyRequest` → `deliverMailPush`), koduhoidjale kirja ja push-teate.
+  Teist avatud soovi samale visiidile järjestikune kordus ei tee, sellele tuleb vastus 409 „Sa oled sellele visiidile juba uut aega küsinud…“.
+- **200:** vastuse `request` (`type: 'reschedule'`, `targetBookingId`) läheb lisaandmete algusse (`HomeState.addRequest`, loeb `_merges`-i nagu `mergeRequest`). Siis tuleb `reload()`. Nii peidab Kodu visiidi (`pendingRescheduleIds`) ja näitab kaarti „Uus aeg on kinnitamisel“ ka siis, kui laadimine ebaõnnestub.
+  - Ekraan näitab kohe kinnitust nagu veeb: aktsendivärvi ring 64 px valge linnukesega (`minu.html:2575`), `doneRequest` ja `proposeQuiet`. `DoneMark` saab värvi ja suuruse parameetri.
+  - 2,5 sekundi taimer algab pärast laadimist nagu veebis (`minu.html:1550–1552`) ja sulgeb ekraani ainult siis, kui see on veel pealmine (`ModalRoute.isCurrent`). Taimer tühistatakse `dispose`-is. Tagasi sulgeb ekraani kohe.
+- **Kadunud vastus** (võrguta või 5xx): lisaandmed laetakse värskelt (`_extrasFresh`, 6b muster: taustalt naasmise laadimine ei jäta vanu andmeid).
+  - Kui pärast vastust loetud lisaandmetes on `reschedule` soov selle visiidi `targetBookingId`-ga, saadetud `preferredDate` ja `preferredTime`-ga ning olekuga `requested`, tuleb sama kinnitus. Siis laetakse ka `/api/me`. Varasem soov, mis viidi täide samale ajale (`completed`), ei loe: visiit on jälle sellel ajal ja uus soov jõudmata. Enne vajutust loetud lisaandmed ei loe.
+  - Kui kontroll ei saanud serverit lugeda, on rida `netFail`.
+  - Muidu on rida võrguta korral `netFail` ja 5xx korral `telliFailed`.
+- **400** (päev möödas, visiit tehtud või tühistatud, koduhoidjat pole), **404**, **409**: serveri lause (`homeErrText`) ja `reload()`, et Kodu ja Ajad näitaksid seisu. 404 „Booking not found“ on tehniline, nii et selle asemel on `telliFailed`; `reload()` näitab, et visiiti enam pole.
+- **429:** `errMany`. **401:** logib välja (`Api.onUnauthorized`), rida ei tule.
+- Väljadele kirjutatu jääb alles. Uus vajutus kustutab rea.
+
+**Puhas loogika** (`mobile/lib/home/kodu.dart`, `HomeView`): `minRequestDate`, `newTimeStart(b)` → `(date, time)` ja `newTimeLine(b)` (`whenLine` + `dropsAway`).
+- Ühised juhtumid kirjutab veebi enda `openPropose` ja `minRequestDate`. `kodu-kopia.test.js` lisab igale tulevale visiidile `newTime: {date, time, line}` ja vaatele `newTimeMin`.
+- Põrandad:
+  - visiit, mis on varem kui `minRequestDate`, nii et päev on `minRequestDate`;
+  - visiit New Yorgi kodus;
+  - visiit kesköö lähedal;
+  - suveaja visiit, mida vaadatakse talvel.
+
+**Tekstid:** `home.proposeTitle`, `home.dropsAway`, `home.newDay`, `home.orderTime`, `home.noteLabel`, `home.proposeNotePh`, `home.doneRequest` ja `home.proposeQuiet` tulevad veebi sõnastikest sõna-sõnalt (`keeled.test.js`). Uusi `app.*` tekste pole, seega `/keelekontroll` jääb vahele.
+
+**Veebist erineb (6c):**
+- cal.com-i kalendrit ega demokodu otse ümberpanekut pole (vt üleval);
+- kadunud vastuse järel kontrollib rakendus, kas just see soov jõudis kohale. Veeb näitab „Saatmine ei õnnestunud“ ka siis, kui soov jõudis, ja kordusele tuleb 409;
+- 200 järel lisab rakendus soovi kohe lisaandmetesse ja laeb ka `/api/me`. Veeb laeb ainult lisaandmed;
+- saatmise ajal on väljad, „Loobu“ ja tagasi lukus. Veebis on X ja Escape vabad;
+- kellaaja valik on telefoni kell, 24 tunni kellaga ka inglise keeles. Veebi `<input type="time">` näitab inglise brauseris AM/PM-i;
+- päeva valikul on piir 730 päeva.
+- kui veateade on ees, mahub 320×568 ekraanil vene keeles klaviatuuri kohale „Saada“, aga mitte „Loobu“: väli, neljarealine lause ja kaks üksteise all olevat nuppu on kõrgemad kui 308 px;
+- suure kirjaga (160 % ja üle) murdub alamekraanide pealkiri 320 px juures sõna sees („Предложи-ть“). See on kogu rakenduse muster (`Txt.subTitle`), mitte 6c oma;
+- Materiali 24 tunni kell joonistab valitud tunni keskele väikese täpi, kui osuti nurk jääb tema arvates kahe numbri vahele („1•7“). See on Flutteri oma ja on ka vaikimisi teemaga;
+- töölaua kuupäevadialoogides (`visit_form_screen.dart`, `confirm_screen.dart`) on endiselt Materiali „Tühista“ ja „Valige kuupäev“. See oli nii ka enne 6c-d; 6c muudab seal ainult värvid.
+
+**Veebi ja serveri vead, mida rakendus kaasa ei võta**, vaid näitab Markole (küsimused 1–2):
+- visiidile, mis on juba alanud, saab uut aega küsida, kui ekraan jäi lahti üle algusaja. `visitCanMove` vaatab ainult staatust (`haldus-core.js:543–547`);
+- „üks avatud soov visiidi kohta“ on päring ja siis `add` (`haldus.js:6679–6714`), mitte tehing. Kaks üheaegset saatmist võivad teha kaks soovi ja kaks kirja. Kui 5xx tuleb pärast vabastamist ja enne kirju, ei saa koduhoidja kirja ega teadet, kuigi soov on olemas. Teistpidi: kui lisaandmete päring jõuab serverisse soovi kirjutamise ja vabastamise vahele, vabastab `releaseOpenReschedules` visiidi ja saadab koduhoidjale kirja, ja käsitleja saadab teise kirja ja teate, sest ta ei vaata `releaseVisitForNewTime` vastust (aken on üks Firestore'i kirjutus, sama on veebis).
+
+**Testid:**
+- Dart, olek: `askNewTime`.
+  - Iga vastus: 200 (ka siis, kui laadimine ebaõnnestub), 400, 404, 409, 429 ja 401.
+  - Kadunud vastus: 500 leitud ja leidmata, võrguta leitud ja leidmata, kontroll ebaõnnestub, taustalaadimine võtab üle, teise pereliikme sama visiidi soov teise päevaga.
+  - Saadetud keha on täpselt veebi oma, märkus on lõigatud 500 ühiku juurest.
+- Dart, ekraan:
+  - väljad on täidetud nagu veebis;
+  - varaseim päev on homme;
+  - valitud päev on sama kalendripäev New Yorgi ja Aucklandi kodus ning aasta on kodu aasta ka aastavahetusel;
+  - kuupäeva ja kella dialoogil on oma sõnad („Uus päev“, „Kellaaeg“, „Loobu“, „Valmis“; mitte „Tühista“ ega „Valige“), inglise keeles „15 December“ ja nädal esmaspäevast, ja värvid on SUKODA toonid;
+  - inglise kellas pole AM/PM-i;
+  - „Saadan…“ lukustab „Loobu“, tagasi ja väljad;
+  - kinnitus sulgub 2,5 s pärast, aga tagasi 1 s juures jätab Ajad alles;
+  - viga hoiab kirjutatu;
+  - visiidikaardi nupp on ekraanilugejale eraldi nupp;
+  - Aegade link ja tagasi-lingi nimi;
+  - klaviatuur 320×568 vene keeles.
+- Päris fondiga (`row_words_test.dart`): pealkiri, nupud ja Aegade rea link mahuvad 320 ja 390 px juures nelja keelega tervete sõnadena.
+- node: `kodu-kopia.test.js` põrandad uutele juhtumitele.
+
+**Kontroll emulaatoris:**
+- „Muuda aega“ visiidikaardilt:
+  - Firestore'is on soov ja tühistatud visiit;
+  - kirju on üks igale pere saajale, üks koduhoidjale;
+  - Kodu näitab „Uus aeg on kinnitamisel“.
+- Proksi lõikab vastuse: kinnitus tuleb ikkagi ja teist soovi ei teki.
+- 320 px laiusel et, en (24 tunni kell), ru ja es.
+
+**Failid:**
+- `mobile/lib/home/{home_state,kodu,kodu_screen,new_time_screen}.dart`, `mobile/lib/widgets.dart` (`DoneMark`);
+- `mobile/assets/texts.json`;
+- `mobile/test/{home_state,kodu,screens,row_words}_test.dart`;
+- `functions/test/kodu-kopia.test.js`, `functions/test/fixtures/kodu-next.json`;
+- see plaan, kus rida 1602 muutub: cal.com-i ümberpanek jääb välja.
+
+**Küsimused Markole (6c):**
+1. Kas server peaks keelduma uue aja soovist visiidile, mis on juba alanud (`scheduledAt <= now`), olemasoleva lausega „Seda visiiti ei saa enam muuta…“? Soovitus: jah, eraldi serverimuudatusena koos 6b küsimusega 5.
+2. Kas „üks avatud soov visiidi kohta“ peaks olema tehing, kas koduhoidja peaks saama kirja ka siis, kui server kukkus pärast vabastamist, ja kas käsitleja peaks jätma oma kirja ja teate saatmata, kui `releaseVisitForNewTime` ütleb, et visiit oli juba vabastatud? Soovitus: jah, sama serverimuudatusena. Praegu juhtub see ainult üheaegsete saatmiste või serveri vea korral.
 
 ### Lõigud 5–9
 

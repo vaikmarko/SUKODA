@@ -3070,5 +3070,53 @@
     "en": "Withdrawing…",
     "ru": "Отзываю…",
     "es": "Retirando…"
+  },
+  "home.proposeTitle": {
+    "et": "Paku teist aega",
+    "en": "Suggest another time",
+    "ru": "Предложить другое время",
+    "es": "Proponer otra hora"
+  },
+  "home.dropsAway": {
+    "et": " jääb ära.",
+    "en": " is cancelled.",
+    "ru": " отменяется.",
+    "es": " se cancela."
+  },
+  "home.newDay": {
+    "et": "Uus päev",
+    "en": "New day",
+    "ru": "Новый день",
+    "es": "Nuevo día"
+  },
+  "home.orderTime": {
+    "et": "Kellaaeg",
+    "en": "Time of day",
+    "ru": "Время дня",
+    "es": "Hora"
+  },
+  "home.noteLabel": {
+    "et": "Märkus",
+    "en": "Note",
+    "ru": "Заметка",
+    "es": "Nota"
+  },
+  "home.proposeNotePh": {
+    "et": "nt enne kella 10 ei sobi",
+    "en": "e.g. before 10:00 does not suit",
+    "ru": "напр. до 10:00 не подходит",
+    "es": "p. ej., antes de las 10:00 no me viene bien"
+  },
+  "home.doneRequest": {
+    "et": "Soov on saadetud",
+    "en": "The request is sent",
+    "ru": "Заявка отправлена",
+    "es": "Solicitud enviada"
+  },
+  "home.proposeQuiet": {
+    "et": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
+    "en": "The new time is waiting for confirmation. The previous time is cancelled.",
+    "ru": "Новое время ждёт подтверждения. Прежнее время отменяется.",
+    "es": "La nueva hora está pendiente de confirmación. La hora anterior se cancela."
   }
 }

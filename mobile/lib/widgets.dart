@@ -274,13 +274,18 @@ double longestWord(String name, TextStyle style, TextScaler scaler) {
 /// [longestWord] as a Text here draws it: the default style merged, the scale, and bold when the phone asks for it.
 /// `whole`: the text as one line, for a sum that should not break („123,50 €“)
 double drawnWord(BuildContext context, String text, TextStyle own, {bool whole = false}) {
-  var style = DefaultTextStyle.of(context).style.merge(own);
-  if (MediaQuery.boldTextOf(context)) style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
+  final style = drawnStyle(context, own);
   if (!whole) return longestWord(text, style, MediaQuery.textScalerOf(context));
   final p = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, textScaler: MediaQuery.textScalerOf(context))..layout();
   final width = p.width;
   p.dispose();
   return width;
+}
+
+/// The style a Text with `own` is drawn in here: the default style merged, and bold where the phone asks for bold text
+TextStyle drawnStyle(BuildContext context, TextStyle own) {
+  final style = DefaultTextStyle.of(context).style.merge(own);
+  return MediaQuery.boldTextOf(context) ? style.merge(const TextStyle(fontWeight: FontWeight.bold)) : style;
 }
 
 /// .p-stepper-btn: a month back or forward, 48 px. With no onTap it rests at 0.35, as the web's :disabled
@@ -566,19 +571,25 @@ class PArea extends StatelessWidget {
 
 /// .h-done-mark: the black circle with a tick on the Tehtud screen
 class DoneMark extends StatelessWidget {
-  const DoneMark({super.key});
+  const DoneMark({super.key, this.color = C.black, this.size = 72, this.tick = 28});
+
+  /// The family's check is the web's accent circle of 64 px with a 32 px tick (minu.html:2575)
+  const DoneMark.home({super.key}) : color = C.accent, size = 64, tick = 32;
+  final Color color;
+  final double size, tick;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
         child: Container(
-          width: 72,
-          height: 72,
-          decoration: const BoxDecoration(color: C.black, shape: BoxShape.circle),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
           alignment: Alignment.center,
           child: SvgPicture.string(
             Icons24.tick.replaceFirst('stroke-width="1.8"', 'stroke-width="2"'),
-            width: 28,
-            height: 28,
-            theme: const SvgTheme(currentColor: C.paper),
+            width: tick,
+            height: tick,
+            theme: SvgTheme(currentColor: color == C.black ? C.paper : C.white),
           ),
         ),
       );

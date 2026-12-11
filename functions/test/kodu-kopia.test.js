@@ -46,7 +46,8 @@ function pageExpr(re, what) {
 const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingReschedules', 'hasCleaner', 'showProvider', 'homeInEstonia',
   'isNotCovered', 'upcomingBookings', 'pastBookings', 'lastVisit', 'homeTitle', 'homeVisit', 'homeWeekdayDate', 'homeDay',
   'brand', 'cleanerFirst', 'visitLabel', 'formatDate', 'formatTime', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel',
-  'threadMessages', 'canReplyTo', 'formatMsgTime', 'requestStatusLabel', 'shortName', 'partnerDot', 'errText', 'failText'];
+  'threadMessages', 'canReplyTo', 'formatMsgTime', 'requestStatusLabel', 'shortName', 'partnerDot', 'errText', 'failText',
+  'openPropose', 'minRequestDate'];
 
 const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
@@ -95,6 +96,13 @@ const THREAD = {
   placeholder: threadExpr(/<textarea id="thread-text"[^>]*:placeholder="([^"]*)"/, 'the placeholder'),
   withdraw: threadExpr(/<button type="button" x-show="([^"]*)" @click="cancelRequest/, 'Võta tagasi'),
 };
+
+/** „Muuda aega“'s dialog (osa 6c): the visit's line over the fields */
+const proposeHtml = html.slice(html.indexOf('aria-labelledby="propose-modal-title"'), html.indexOf('<!-- Reschedule modal'));
+const PROPOSE = {
+  when: (proposeHtml.match(/<span class="text-black" x-text="([^"]*)"><\/span><span x-text="([^"]*)"><\/span>/) || []).slice(1),
+};
+assert.equal(PROPOSE.when.length, 2, 'the visit line of the propose dialog is not found in minu.html');
 
 /** Run a template expression on the page as Alpine does: names resolve on the page, `this` is the page */
 function run(page, expr, scope = {}) {
@@ -167,11 +175,19 @@ function viewAnswers(home, view, setNow) {
       pending: p.pendingReschedules.map((r) => run(p, EXPR.pendingAsked, { request: r })),
       pendingLine: run(p, EXPR.pendingLine),
       empty: run(p, EXPR.timesEmpty),
-      upcoming: p.upcomingBookings.map((b) => ({ id: b.id, line: run(p, EXPR.upcomingLine, { booking: b }), meta: run(p, EXPR.upcomingMeta, { booking: b }) })),
+      upcoming: p.upcomingBookings.map((b) => ({ id: b.id, line: run(p, EXPR.upcomingLine, { booking: b }), meta: run(p, EXPR.upcomingMeta, { booking: b }), newTime: newTimeAnswer(p, b) })),
+      newTimeMin: p.minRequestDate,
       past: p.pastBookings.map((b) => ({ id: b.id, date: run(p, EXPR.pastDate, { booking: b }), meta: run(p, EXPR.pastMeta, { booking: b }), note: b.completedNote || '' })),
     },
     threads: (p.extras.requests || []).map((r) => threadAnswer(p, r)),
   };
+}
+
+/** „Muuda aega“ opened on a visit (osa 6c): the day and the time it starts with, and the line over the fields */
+function newTimeAnswer(p, b) {
+  p.dialogOpened = () => {};
+  p.openPropose(b);
+  return { date: p.proposeDate, time: p.proposeTime, line: PROPOSE.when.map((e) => run(p, e)).join('') };
 }
 
 /** A request's thread as the dialog shows it (osa 6b): `threadDeclinesOffer` only changes the placeholder */
@@ -266,5 +282,14 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.ok(FIXTURE.errors.some((c) => typeof c.data?.error === 'string' && c.data.error.length === 199) && FIXTURE.errors.some((c) => typeof c.data?.error === 'string' && c.data.error.length === 200), 'the 200-character edge');
   assert.ok(FIXTURE.errors.some((c) => c.data?.error && typeof c.data.error === 'object' && !c.data.error[c.lang] && c.data.error.et), 'a map without the page language falls back to et');
   assert.ok(FIXTURE.errors.length >= 38);
+  // Osa 6c: „Muuda aega“ starts on the visit's day, or on tomorrow for a visit before it; in a zone, near midnight, in summer
+  const starts = views.flatMap((v) => v.want.times.upcoming.map((u) => ({ ...u, min: v.want.times.newTimeMin, now: v.now, zone: v.zone })));
+  assert.ok(starts.length >= 40 && starts.every((u) => u.newTime.date >= u.min), 'never before tomorrow');
+  assert.ok(starts.some((u) => u.newTime.date === u.min) && starts.some((u) => u.newTime.date > u.min));
+  assert.ok(starts.some((u) => u.newTime.time >= '23:00' || u.newTime.time <= '01:00'), 'a start near midnight');
+  const newTimeOf = (name, id) => FIXTURE.homes.find((h) => h.name === name).views[0].want.times.upcoming.find((u) => u.id === id).newTime;
+  assert.equal(newTimeOf('a summer visit seen in winter', 'b-summer').time, '09:00', 'summer time in Tallinn, seen in winter');
+  assert.equal(newTimeOf('a summer visit in New York', 'b-summer-ny').date, '2027-06-30', 'the home\'s day, not the UTC day');
+  assert.equal(newTimeOf('a summer visit seen in winter', 'b-today').date, '2026-12-12', 'a visit today starts on tomorrow');
   for (const c of FIXTURE.errors) assert.equal(errAnswer(c), c.want, JSON.stringify(c.data));
 });

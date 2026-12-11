@@ -162,10 +162,26 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
               "upcoming": [
-                {"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"},
-                {"id":"b-extra","line":"R 18. detsember 14:00","meta":"Akende pesu · 45 €"},
-                {"id":"b-jan","line":"T 5. jaanuar 2027 10:00","meta":"Koristus"}
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                },
+                {
+                  "id": "b-extra",
+                  "line": "R 18. detsember 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"R 18. detsember 14:00 jääb ära."}
+                },
+                {
+                  "id": "b-jan",
+                  "line": "T 5. jaanuar 2027 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2027-01-05","time":"10:00","line":"T 5. jaanuar 2027 10:00 jääb ära."}
+                }
               ],
+              "newTimeMin": "2026-12-12",
               "past": [
                 {"id":"b-unmarked","date":"9. detsember","meta":"Koristus","note":""},
                 {"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."},
@@ -201,10 +217,26 @@
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
               "upcoming": [
-                {"id":"b-next","line":"Tue 15 December 10:00","meta":"Cleaning"},
-                {"id":"b-extra","line":"Fri 18 December 14:00","meta":"Akende pesu · 45 €"},
-                {"id":"b-jan","line":"Tue 5 January 2027 10:00","meta":"Cleaning"}
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Tue 15 December 10:00 is cancelled."}
+                },
+                {
+                  "id": "b-extra",
+                  "line": "Fri 18 December 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"Fri 18 December 14:00 is cancelled."}
+                },
+                {
+                  "id": "b-jan",
+                  "line": "Tue 5 January 2027 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2027-01-05","time":"10:00","line":"Tue 5 January 2027 10:00 is cancelled."}
+                }
               ],
+              "newTimeMin": "2026-12-12",
               "past": [
                 {"id":"b-unmarked","date":"9 December","meta":"Cleaning","note":""},
                 {"id":"b-done","date":"2 December","meta":"Cleaning","note":"Vannituba sai põhjalikult puhtaks."},
@@ -240,10 +272,26 @@
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
               "upcoming": [
-                {"id":"b-next","line":"Вт 15 декабря 10:00","meta":"Уборка"},
-                {"id":"b-extra","line":"Пт 18 декабря 14:00","meta":"Akende pesu · 45 €"},
-                {"id":"b-jan","line":"Вт 5 января 2027 10:00","meta":"Уборка"}
+                {
+                  "id": "b-next",
+                  "line": "Вт 15 декабря 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Вт 15 декабря 10:00 отменяется."}
+                },
+                {
+                  "id": "b-extra",
+                  "line": "Пт 18 декабря 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"Пт 18 декабря 14:00 отменяется."}
+                },
+                {
+                  "id": "b-jan",
+                  "line": "Вт 5 января 2027 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2027-01-05","time":"10:00","line":"Вт 5 января 2027 10:00 отменяется."}
+                }
               ],
+              "newTimeMin": "2026-12-12",
               "past": [
                 {"id":"b-unmarked","date":"9 декабря","meta":"Уборка","note":""},
                 {"id":"b-done","date":"2 декабря","meta":"Уборка","note":"Vannituba sai põhjalikult puhtaks."},
@@ -279,10 +327,26 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": false,
               "upcoming": [
-                {"id":"b-next","line":"Mar, 15 de diciembre 10:00","meta":"Limpieza"},
-                {"id":"b-extra","line":"Vie, 18 de diciembre 14:00","meta":"Akende pesu · 45 €"},
-                {"id":"b-jan","line":"Mar, 5 de enero de 2027 10:00","meta":"Limpieza"}
+                {
+                  "id": "b-next",
+                  "line": "Mar, 15 de diciembre 10:00",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Mar, 15 de diciembre 10:00 se cancela."}
+                },
+                {
+                  "id": "b-extra",
+                  "line": "Vie, 18 de diciembre 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"Vie, 18 de diciembre 14:00 se cancela."}
+                },
+                {
+                  "id": "b-jan",
+                  "line": "Mar, 5 de enero de 2027 10:00",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2027-01-05","time":"10:00","line":"Mar, 5 de enero de 2027 10:00 se cancela."}
+                }
               ],
+              "newTimeMin": "2026-12-12",
               "past": [
                 {"id":"b-unmarked","date":"9 de diciembre","meta":"Limpieza","note":""},
                 {"id":"b-done","date":"2 de diciembre","meta":"Limpieza","note":"Vannituba sai põhjalikult puhtaks."},
@@ -318,10 +382,26 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
               "upcoming": [
-                {"id":"b-next","line":"Täna 10:00","meta":"Koristus"},
-                {"id":"b-extra","line":"R 18. detsember 14:00","meta":"Akende pesu · 45 €"},
-                {"id":"b-jan","line":"T 5. jaanuar 2027 10:00","meta":"Koristus"}
+                {
+                  "id": "b-next",
+                  "line": "Täna 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-16","time":"10:00","line":"Täna 10:00 jääb ära."}
+                },
+                {
+                  "id": "b-extra",
+                  "line": "R 18. detsember 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"R 18. detsember 14:00 jääb ära."}
+                },
+                {
+                  "id": "b-jan",
+                  "line": "T 5. jaanuar 2027 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2027-01-05","time":"10:00","line":"T 5. jaanuar 2027 10:00 jääb ära."}
+                }
               ],
+              "newTimeMin": "2026-12-16",
               "past": [
                 {"id":"b-unmarked","date":"9. detsember","meta":"Koristus","note":""},
                 {"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."},
@@ -357,10 +437,26 @@
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
               "upcoming": [
-                {"id":"b-next","line":"Today 10:00","meta":"Cleaning"},
-                {"id":"b-extra","line":"Fri 18 December 14:00","meta":"Akende pesu · 45 €"},
-                {"id":"b-jan","line":"Tue 5 January 2027 10:00","meta":"Cleaning"}
+                {
+                  "id": "b-next",
+                  "line": "Today 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-16","time":"10:00","line":"Today 10:00 is cancelled."}
+                },
+                {
+                  "id": "b-extra",
+                  "line": "Fri 18 December 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"Fri 18 December 14:00 is cancelled."}
+                },
+                {
+                  "id": "b-jan",
+                  "line": "Tue 5 January 2027 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2027-01-05","time":"10:00","line":"Tue 5 January 2027 10:00 is cancelled."}
+                }
               ],
+              "newTimeMin": "2026-12-16",
               "past": [
                 {"id":"b-unmarked","date":"9 December","meta":"Cleaning","note":""},
                 {"id":"b-done","date":"2 December","meta":"Cleaning","note":"Vannituba sai põhjalikult puhtaks."},
@@ -395,7 +491,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-jan","line":"T 5. jaanuar 2027 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-jan",
+                  "line": "T 5. jaanuar 2027 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2027-01-05","time":"10:00","line":"T 5. jaanuar 2027 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-29",
               "past": [
                 {"id":"b-cx","date":"22. detsember","meta":"Koristus","note":""},
                 {"id":"b-extra","date":"18. detsember","meta":"Akende pesu · 45 €","note":""},
@@ -433,7 +537,15 @@
               "pending": [],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-jan","line":"Вт 5 января 2027 10:00","meta":"Уборка"}],
+              "upcoming": [
+                {
+                  "id": "b-jan",
+                  "line": "Вт 5 января 2027 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2027-01-05","time":"10:00","line":"Вт 5 января 2027 10:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-29",
               "past": [
                 {"id":"b-cx","date":"22 декабря","meta":"Уборка","note":""},
                 {"id":"b-extra","date":"18 декабря","meta":"Akende pesu · 45 €","note":""},
@@ -471,6 +583,7 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2027-01-07",
               "past": [
                 {"id":"b-jan","date":"5 de enero","meta":"Limpieza","note":""},
                 {"id":"b-cx","date":"22 de diciembre de 2026","meta":"Limpieza","note":""},
@@ -568,7 +681,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-sched","line":"E 14. detsember 11:30","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-sched",
+                  "line": "E 14. detsember 11:30",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-14","time":"11:30","line":"E 14. detsember 11:30 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -598,7 +719,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-sched","line":"Mon 14 December 11:30","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-sched",
+                  "line": "Mon 14 December 11:30",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-14","time":"11:30","line":"Mon 14 December 11:30 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 December","meta":"Cleaning","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -683,9 +812,20 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
               "upcoming": [
-                {"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"},
-                {"id":"b-extra","line":"R 18. detsember 14:00","meta":"Akende pesu · 45 €"}
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                },
+                {
+                  "id": "b-extra",
+                  "line": "R 18. detsember 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"R 18. detsember 14:00 jääb ära."}
+                }
               ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -716,9 +856,20 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": false,
               "upcoming": [
-                {"id":"b-next","line":"Mar, 15 de diciembre 10:00","meta":"Limpieza"},
-                {"id":"b-extra","line":"Vie, 18 de diciembre 14:00","meta":"Akende pesu · 45 €"}
+                {
+                  "id": "b-next",
+                  "line": "Mar, 15 de diciembre 10:00",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Mar, 15 de diciembre 10:00 se cancela."}
+                },
+                {
+                  "id": "b-extra",
+                  "line": "Vie, 18 de diciembre 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"Vie, 18 de diciembre 14:00 se cancela."}
+                }
               ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -788,7 +939,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-extra","line":"R 18. detsember 14:00","meta":"Akende pesu · 45 €"}],
+              "upcoming": [
+                {
+                  "id": "b-extra",
+                  "line": "R 18. detsember 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"R 18. detsember 14:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -818,7 +977,15 @@
               "pending": [],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-extra","line":"Пт 18 декабря 14:00","meta":"Akende pesu · 45 €"}],
+              "upcoming": [
+                {
+                  "id": "b-extra",
+                  "line": "Пт 18 декабря 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"Пт 18 декабря 14:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -902,7 +1069,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -932,7 +1107,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 10:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Tue 15 December 10:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 December","meta":"Cleaning","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -1002,6 +1185,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -1031,6 +1215,7 @@
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 декабря","meta":"Уборка","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -1100,7 +1285,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -1130,7 +1323,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 10:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Tue 15 December 10:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -1160,7 +1361,15 @@
               "pending": [],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Вт 15 декабря 10:00","meta":"Уборка"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Вт 15 декабря 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Вт 15 декабря 10:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -1190,7 +1399,15 @@
               "pending": [],
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Mar, 15 de diciembre 10:00","meta":"Limpieza"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Mar, 15 de diciembre 10:00",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Mar, 15 de diciembre 10:00 se cancela."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -1261,6 +1478,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -1291,6 +1509,7 @@
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 декабря","meta":"Уборка","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -1346,6 +1565,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -1439,7 +1659,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -1486,7 +1714,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 10:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Tue 15 December 10:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -1533,7 +1769,15 @@
               "pending": [],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Вт 15 декабря 10:00","meta":"Уборка"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Вт 15 декабря 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Вт 15 декабря 10:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -1580,7 +1824,15 @@
               "pending": [],
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Mar, 15 de diciembre 10:00","meta":"Limpieza"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Mar, 15 de diciembre 10:00",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Mar, 15 de diciembre 10:00 se cancela."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -1626,6 +1878,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-17",
               "past": [{"id":"b-next","date":"15. detsember","meta":"Koristus","note":""}]
             },
             "threads": [
@@ -1721,6 +1974,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -1768,6 +2022,7 @@
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -1879,6 +2134,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2014,7 +2270,15 @@
               "pending": ["neljapäev, 17. detsember 12:00"],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-extra","line":"R 18. detsember 14:00","meta":"Akende pesu · 45 €"}],
+              "upcoming": [
+                {
+                  "id": "b-extra",
+                  "line": "R 18. detsember 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"R 18. detsember 14:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": [
@@ -2059,7 +2323,15 @@
               "pending": ["Thursday 17 December 12:00"],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-extra","line":"Fri 18 December 14:00","meta":"Akende pesu · 45 €"}],
+              "upcoming": [
+                {
+                  "id": "b-extra",
+                  "line": "Fri 18 December 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"Fri 18 December 14:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 December","meta":"Cleaning","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": [
@@ -2104,7 +2376,15 @@
               "pending": ["четверг, 17 декабря 12:00"],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-extra","line":"Пт 18 декабря 14:00","meta":"Akende pesu · 45 €"}],
+              "upcoming": [
+                {
+                  "id": "b-extra",
+                  "line": "Пт 18 декабря 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"Пт 18 декабря 14:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 декабря","meta":"Уборка","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": [
@@ -2149,7 +2429,15 @@
               "pending": ["jueves, 17 de diciembre 12:00"],
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": false,
-              "upcoming": [{"id":"b-extra","line":"Vie, 18 de diciembre 14:00","meta":"Akende pesu · 45 €"}],
+              "upcoming": [
+                {
+                  "id": "b-extra",
+                  "line": "Vie, 18 de diciembre 14:00",
+                  "meta": "Akende pesu · 45 €",
+                  "newTime": {"date":"2026-12-18","time":"14:00","line":"Vie, 18 de diciembre 14:00 se cancela."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 de diciembre","meta":"Limpieza","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": [
@@ -2195,6 +2483,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
               "upcoming": [],
+              "newTimeMin": "2026-12-30",
               "past": [
                 {"id":"b-extra","date":"18. detsember","meta":"Akende pesu · 45 €","note":""},
                 {"id":"b-next","date":"15. detsember","meta":"Koristus","note":""},
@@ -2307,6 +2596,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2352,6 +2642,7 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": false,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2460,6 +2751,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2505,6 +2797,7 @@
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2611,7 +2904,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2656,7 +2957,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 10:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Tue 15 December 10:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2750,6 +3059,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2795,6 +3105,7 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2887,6 +3198,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -2994,6 +3306,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": [
@@ -3039,6 +3352,7 @@
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 декабря","meta":"Уборка","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": [
@@ -3131,6 +3445,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -3176,6 +3491,7 @@
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -3283,7 +3599,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -3329,7 +3653,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 10:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Tue 15 December 10:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -3422,7 +3754,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3452,7 +3792,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 10:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Tue 15 December 10:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3482,7 +3830,15 @@
               "pending": [],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Вт 15 декабря 10:00","meta":"Уборка"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Вт 15 декабря 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Вт 15 декабря 10:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3512,7 +3868,15 @@
               "pending": [],
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Mar, 15 de diciembre 10:00","meta":"Limpieza"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Mar, 15 de diciembre 10:00",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Mar, 15 de diciembre 10:00 se cancela."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3589,6 +3953,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -3618,6 +3983,7 @@
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 December","meta":"Cleaning","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -3647,6 +4013,7 @@
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 декабря","meta":"Уборка","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -3676,6 +4043,7 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 de diciembre","meta":"Limpieza","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -3730,6 +4098,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3759,6 +4128,7 @@
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3788,6 +4158,7 @@
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3817,6 +4188,7 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3871,6 +4243,7 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3900,6 +4273,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -3954,6 +4328,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4008,6 +4383,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4062,6 +4438,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4091,6 +4468,7 @@
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4174,6 +4552,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [
                 {"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."},
                 {"id":"b-cxp","date":"25. november","meta":"Koristus","note":""}
@@ -4206,6 +4585,7 @@
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [
                 {"id":"b-done","date":"2 December","meta":"Cleaning","note":"Vannituba sai põhjalikult puhtaks."},
                 {"id":"b-cxp","date":"25 November","meta":"Cleaning","note":""}
@@ -4238,6 +4618,7 @@
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [
                 {"id":"b-done","date":"2 декабря","meta":"Уборка","note":"Vannituba sai põhjalikult puhtaks."},
                 {"id":"b-cxp","date":"25 ноября","meta":"Уборка","note":""}
@@ -4270,6 +4651,7 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [
                 {"id":"b-done","date":"2 de diciembre","meta":"Limpieza","note":"Vannituba sai põhjalikult puhtaks."},
                 {"id":"b-cxp","date":"25 de noviembre","meta":"Limpieza","note":""}
@@ -4349,7 +4731,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4379,7 +4769,15 @@
               "pending": [],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Вт 15 декабря 10:00","meta":"Уборка"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Вт 15 декабря 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Вт 15 декабря 10:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4434,6 +4832,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4503,7 +4902,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4533,7 +4940,15 @@
               "pending": [],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Вт 15 декабря 10:00","meta":"Уборка"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Вт 15 декабря 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Вт 15 декабря 10:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4588,6 +5003,7 @@
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4642,6 +5058,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4671,6 +5088,7 @@
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -4754,7 +5172,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-ny","line":"Tomorrow 22:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-ny",
+                  "line": "Tomorrow 22:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-14","time":"22:00","line":"Tomorrow 22:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-14",
               "past": [{"id":"b-ny-done","date":"30 November","meta":"Cleaning","note":""}]
             },
             "threads": []
@@ -4784,7 +5210,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-ny","line":"Homme 22:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-ny",
+                  "line": "Homme 22:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-14","time":"22:00","line":"Homme 22:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-14",
               "past": [{"id":"b-ny-done","date":"30. november","meta":"Koristus","note":""}]
             },
             "threads": []
@@ -4910,7 +5344,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-jan","line":"T 5. jaanuar 2027 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-jan",
+                  "line": "T 5. jaanuar 2027 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2027-01-05","time":"10:00","line":"T 5. jaanuar 2027 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [
                 {"id":"b-tie-c","date":"2. detsember","meta":"Akende pesu · 45 €","note":""},
                 {"id":"b-tie-b","date":"2. detsember","meta":"Koristus","note":"Tehtud."},
@@ -4999,7 +5441,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 09:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 09:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"09:00","line":"Tue 15 December 09:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-done","date":"2 December","meta":"Cleaning","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -5029,7 +5479,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Täna 09:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Täna 09:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-16","time":"09:00","line":"Täna 09:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-16",
               "past": [{"id":"b-done","date":"2. detsember","meta":"Koristus","note":"Vannituba sai põhjalikult puhtaks."}]
             },
             "threads": []
@@ -5106,7 +5564,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"K 16. detsember 00:30","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "K 16. detsember 00:30",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-16","time":"00:30","line":"K 16. detsember 00:30 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -5183,7 +5649,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 22:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 22:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"22:00","line":"Tue 15 December 22:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -5269,6 +5743,7 @@
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -5314,6 +5789,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -5399,6 +5875,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-next","date":"11. detsember","meta":"Koristus","note":""}]
             },
             "threads": []
@@ -5468,7 +5945,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -5524,6 +6009,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -5577,6 +6063,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -5630,6 +6117,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -5699,7 +6187,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus · 40 €"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus · 40 €",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -5754,6 +6250,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -5811,7 +6308,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": [{"id":"b-old","date":"2. november","meta":"Koristus","note":""}]
             },
             "threads": []
@@ -5883,6 +6388,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -5953,6 +6459,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -6021,7 +6528,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -6092,7 +6607,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -6177,9 +6700,20 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
               "upcoming": [
-                {"id":"b-a","line":"T 15. detsember 10:00","meta":"Akende pesu · 40 €"},
-                {"id":"b-b","line":"T 15. detsember 10:00","meta":"Koristus"}
+                {
+                  "id": "b-a",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Akende pesu · 40 €",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                },
+                {
+                  "id": "b-b",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
               ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -6249,7 +6783,323 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Täna 11:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Täna 11:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-12","time":"11:00","line":"Täna 11:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
+              "past": []
+            },
+            "threads": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "a summer visit seen in winter",
+      "me": {
+        "viewer": {"name":"Mari Maasikas","role":"owner"},
+        "order": {
+          "id": "o1",
+          "package": "kodu",
+          "status": "active",
+          "subscriptionStatus": "active",
+          "source": "provider",
+          "customerName": "Mari Maasikas",
+          "customerAddress": "Pärnu mnt 22-5, 10141 Tallinn",
+          "homeProfile": {"access":"Võti postkastis","linens":"Kapis","flowerPreference":"Tulbid"},
+          "schedule": {"frequency":"biweekly","active":true},
+          "provider": {"name":"Kristi Kask","businessName":"","phone":"","email":"k@example.com"},
+          "timeZone": "Europe/Tallinn",
+          "country": "EE",
+          "brand": null
+        },
+        "bookings": [
+          {
+            "id": "b-summer",
+            "status": "confirmed",
+            "scheduledAt": "2027-07-01T06:00:00.000Z",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "price": null,
+            "customerNote": "",
+            "completedNote": "",
+            "providerName": "Kristi Kask",
+            "hasCal": false,
+            "canReschedule": true
+          },
+          {
+            "id": "b-today",
+            "status": "confirmed",
+            "scheduledAt": "2026-12-11T14:00:00.000Z",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "price": null,
+            "customerNote": "",
+            "completedNote": "",
+            "providerName": "Kristi Kask",
+            "hasCal": false,
+            "canReschedule": true
+          }
+        ]
+      },
+      "extras": {"requests":[],"away":[],"showProvider":true,"provider":{"name":"Kristi Kask"},"brand":null,"catalogue":[]},
+      "views": [
+        {
+          "lang": "et",
+          "now": "2026-12-11T08:00:00Z",
+          "want": {
+            "title": "Pärnu mnt 22-5",
+            "shown": {"title":true,"visit":true,"next":false,"calendar":true},
+            "emergency": null,
+            "next": {
+              "kind": "visit",
+              "refId": "b-today",
+              "pending": false,
+              "eyebrow": "Järgmine",
+              "title": "Reede, 11. detsember",
+              "body": "16:00 · Koristus · Kristi Kask. Kui aeg ei sobi, muuda aega.",
+              "away": false,
+              "action": "Muuda aega",
+              "thenLine": ""
+            },
+            "visit": {"id":"b-today","clock":"16:00","day":"Reede, 11. detsember","cleaner":"Kristi","label":"Koristus"},
+            "last": null,
+            "times": {
+              "pending": [],
+              "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
+              "empty": false,
+              "upcoming": [
+                {
+                  "id": "b-today",
+                  "line": "Täna 16:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-12","time":"16:00","line":"Täna 16:00 jääb ära."}
+                },
+                {
+                  "id": "b-summer",
+                  "line": "N 1. juuli 2027 09:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2027-07-01","time":"09:00","line":"N 1. juuli 2027 09:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
+              "past": []
+            },
+            "threads": []
+          }
+        },
+        {
+          "lang": "en",
+          "now": "2026-12-11T08:00:00Z",
+          "want": {
+            "title": "Pärnu mnt 22-5",
+            "shown": {"title":true,"visit":true,"next":false,"calendar":true},
+            "emergency": null,
+            "next": {
+              "kind": "visit",
+              "refId": "b-today",
+              "pending": false,
+              "eyebrow": "Next",
+              "title": "Friday 11 December",
+              "body": "16:00 · Cleaning · Kristi Kask. If the time does not suit, change the time.",
+              "away": false,
+              "action": "Change the time",
+              "thenLine": ""
+            },
+            "visit": {"id":"b-today","clock":"16:00","day":"Friday 11 December","cleaner":"Kristi","label":"Cleaning"},
+            "last": null,
+            "times": {
+              "pending": [],
+              "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
+              "empty": false,
+              "upcoming": [
+                {
+                  "id": "b-today",
+                  "line": "Today 16:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-12","time":"16:00","line":"Today 16:00 is cancelled."}
+                },
+                {
+                  "id": "b-summer",
+                  "line": "Thu 1 July 2027 09:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2027-07-01","time":"09:00","line":"Thu 1 July 2027 09:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
+              "past": []
+            },
+            "threads": []
+          }
+        },
+        {
+          "lang": "ru",
+          "now": "2026-12-11T08:00:00Z",
+          "want": {
+            "title": "Pärnu mnt 22-5",
+            "shown": {"title":true,"visit":true,"next":false,"calendar":true},
+            "emergency": null,
+            "next": {
+              "kind": "visit",
+              "refId": "b-today",
+              "pending": false,
+              "eyebrow": "Дальше",
+              "title": "Пятница, 11 декабря",
+              "body": "16:00 · Уборка · Kristi Kask. Если время не подходит, измените его.",
+              "away": false,
+              "action": "Изменить время",
+              "thenLine": ""
+            },
+            "visit": {"id":"b-today","clock":"16:00","day":"Пятница, 11 декабря","cleaner":"Kristi","label":"Уборка"},
+            "last": null,
+            "times": {
+              "pending": [],
+              "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
+              "empty": false,
+              "upcoming": [
+                {
+                  "id": "b-today",
+                  "line": "Сегодня 16:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2026-12-12","time":"16:00","line":"Сегодня 16:00 отменяется."}
+                },
+                {
+                  "id": "b-summer",
+                  "line": "Чт 1 июля 2027 09:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2027-07-01","time":"09:00","line":"Чт 1 июля 2027 09:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
+              "past": []
+            },
+            "threads": []
+          }
+        },
+        {
+          "lang": "es",
+          "now": "2026-12-11T08:00:00Z",
+          "want": {
+            "title": "Pärnu mnt 22-5",
+            "shown": {"title":true,"visit":true,"next":false,"calendar":true},
+            "emergency": null,
+            "next": {
+              "kind": "visit",
+              "refId": "b-today",
+              "pending": false,
+              "eyebrow": "Lo siguiente",
+              "title": "Viernes, 11 de diciembre",
+              "body": "16:00 · Limpieza · Kristi Kask. Si la hora no te viene bien, cámbiala.",
+              "away": false,
+              "action": "Cambiar hora",
+              "thenLine": ""
+            },
+            "visit": {"id":"b-today","clock":"16:00","day":"Viernes, 11 de diciembre","cleaner":"Kristi","label":"Limpieza"},
+            "last": null,
+            "times": {
+              "pending": [],
+              "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
+              "empty": false,
+              "upcoming": [
+                {
+                  "id": "b-today",
+                  "line": "Hoy 16:00",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2026-12-12","time":"16:00","line":"Hoy 16:00 se cancela."}
+                },
+                {
+                  "id": "b-summer",
+                  "line": "Jue, 1 de julio de 2027 09:00",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2027-07-01","time":"09:00","line":"Jue, 1 de julio de 2027 09:00 se cancela."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
+              "past": []
+            },
+            "threads": []
+          }
+        }
+      ]
+    },
+    {
+      "name": "a summer visit in New York",
+      "me": {
+        "viewer": {"name":"Mari Maasikas","role":"owner"},
+        "order": {
+          "id": "o1",
+          "package": "kodu",
+          "status": "active",
+          "subscriptionStatus": "active",
+          "source": "provider",
+          "customerName": "Mari Maasikas",
+          "customerAddress": "Pärnu mnt 22-5, 10141 Tallinn",
+          "homeProfile": {"access":"Võti postkastis","linens":"Kapis","flowerPreference":"Tulbid"},
+          "schedule": {"frequency":"biweekly","active":true},
+          "provider": {"name":"Kristi Kask","businessName":"","phone":"","email":"k@example.com"},
+          "timeZone": "America/New_York",
+          "country": "EE",
+          "brand": null
+        },
+        "bookings": [
+          {
+            "id": "b-summer-ny",
+            "status": "confirmed",
+            "scheduledAt": "2027-07-01T03:30:00.000Z",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "price": null,
+            "customerNote": "",
+            "completedNote": "",
+            "providerName": "Kristi Kask",
+            "hasCal": false,
+            "canReschedule": true
+          }
+        ]
+      },
+      "extras": {"requests":[],"away":[],"showProvider":true,"provider":{"name":"Kristi Kask"},"brand":null,"catalogue":[]},
+      "views": [
+        {
+          "lang": "en",
+          "now": "2026-12-11T08:00:00Z",
+          "want": {
+            "title": "Pärnu mnt 22-5",
+            "shown": {"title":true,"visit":true,"next":false,"calendar":true},
+            "emergency": null,
+            "next": {
+              "kind": "visit",
+              "refId": "b-summer-ny",
+              "pending": false,
+              "eyebrow": "Next",
+              "title": "Wednesday, 30 June 2027",
+              "body": "23:30 · Cleaning · Kristi Kask. If the time does not suit, change the time.",
+              "away": false,
+              "action": "Change the time",
+              "thenLine": ""
+            },
+            "visit": {"id":"b-summer-ny","clock":"23:30","day":"Wednesday 30 June","cleaner":"Kristi","label":"Cleaning"},
+            "last": null,
+            "times": {
+              "pending": [],
+              "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
+              "empty": false,
+              "upcoming": [
+                {
+                  "id": "b-summer-ny",
+                  "line": "Wed 30 June 2027 23:30",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2027-06-30","time":"23:30","line":"Wed 30 June 2027 23:30 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": []
@@ -6644,7 +7494,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -6961,7 +7819,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 10:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 10:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Tue 15 December 10:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -7278,7 +8144,15 @@
               "pending": [],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Вт 15 декабря 10:00","meta":"Уборка"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Вт 15 декабря 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Вт 15 декабря 10:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -7595,7 +8469,15 @@
               "pending": [],
               "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Mar, 15 de diciembre 10:00","meta":"Limpieza"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Mar, 15 de diciembre 10:00",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Mar, 15 de diciembre 10:00 se cancela."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -7920,6 +8802,7 @@
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": true,
               "upcoming": [],
+              "newTimeMin": "2027-01-11",
               "past": [{"id":"b-next","date":"15. detsember 2026","meta":"Koristus","note":""}]
             },
             "threads": [
@@ -8624,7 +9507,15 @@
               "pending": [],
               "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Tue 15 December 03:00","meta":"Cleaning"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Tue 15 December 03:00",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"03:00","line":"Tue 15 December 03:00 is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -8941,7 +9832,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 03:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 03:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"03:00","line":"T 15. detsember 03:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -9622,7 +10521,15 @@
               "pending": [],
               "pendingLine": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"T 15. detsember 10:00","meta":"Koristus"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "T 15. detsember 10:00",
+                  "meta": "Koristus",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"T 15. detsember 10:00 jääb ära."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
@@ -9925,7 +10832,15 @@
               "pending": [],
               "pendingLine": "Новое время ждёт подтверждения. Прежнее время отменяется.",
               "empty": false,
-              "upcoming": [{"id":"b-next","line":"Вт 15 декабря 10:00","meta":"Уборка"}],
+              "upcoming": [
+                {
+                  "id": "b-next",
+                  "line": "Вт 15 декабря 10:00",
+                  "meta": "Уборка",
+                  "newTime": {"date":"2026-12-15","time":"10:00","line":"Вт 15 декабря 10:00 отменяется."}
+                }
+              ],
+              "newTimeMin": "2026-12-12",
               "past": []
             },
             "threads": [
