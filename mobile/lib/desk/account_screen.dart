@@ -9,6 +9,7 @@ import '../widgets.dart';
 import 'account.dart';
 import 'calendar.dart' show Calendar;
 import 'confirm_screen.dart' show FieldPair, Labelled;
+import 'delete_screen.dart';
 import 'desk_state.dart';
 import 'home_parts.dart' show AwayForm;
 import 'money_screen.dart';
@@ -16,8 +17,9 @@ import 'visit_form_screen.dart' show pickVisitDate;
 
 /// Konto's screens (haldus.html 597–648, 709–790): Teenused ja hinnad, Tööaeg, Puhkus või eemalolek and Minu andmed.
 /// Each form is filled from what is saved when it opens, and a load does not touch it; leaving it drops the draft, as
-/// the web's decision 8 (3443). Kuu kokkuvõte, Pakett and Kutsu kolleeg are in money_screen.dart (osa 5c).
-enum AccountPart { services, work, away, profile, month, plan, colleague }
+/// the web's decision 8 (3443). Kuu kokkuvõte, Pakett and Kutsu kolleeg are in money_screen.dart (osa 5c), Kustuta
+/// konto in delete_screen.dart (5d).
+enum AccountPart { services, work, away, profile, month, plan, colleague, delete }
 
 void openAccountPart(BuildContext context, AppState state, DeskState desk, AccountPart part) {
   Navigator.of(context).push(
@@ -30,6 +32,7 @@ void openAccountPart(BuildContext context, AppState state, DeskState desk, Accou
         AccountPart.month => MonthScreen(state: state, desk: desk),
         AccountPart.plan => PlanScreen(state: state, desk: desk),
         AccountPart.colleague => ColleagueScreen(state: state, desk: desk),
+        AccountPart.delete => DeleteScreen(state: state, desk: desk),
       },
     ),
   );

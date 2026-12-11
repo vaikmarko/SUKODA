@@ -174,6 +174,58 @@ void main() {
     }
   });
 
+  // Konto → Kustuta konto (plan osa 5d): only postCode reads a 401 with a sentence as the code's answer
+  test('postCode keeps the session on a 401 with a sentence; a bare 401, or post with a sentence, ends it', () async {
+    const sentence = {'error': {'et': 'Kood ei kehti.', 'en': 'The code is not valid.'}};
+    for (final (code, body, ends) in [(true, sentence, false), (true, {'error': 'Unauthorized'}, true), (false, sentence, true), (true, null, true)]) {
+      final rig = Rig(
+        session: Session(session, desk: true),
+        // null: a 401 with no JSON, as a proxy in between can give
+        answer: (req) async => req.url.path == '/api/haldus/account/delete' ? (body == null ? http.Response('<html>401</html>', 401) : json(401, body)) : json(200, deskMe),
+      );
+      await rig.state.start();
+      expect(rig.state.phase, Phase.desk);
+      code ? await rig.api.postCode('/api/haldus/account/delete', {'code': '111111'}) : await rig.api.post('/api/haldus/account/delete', {'code': '111111'});
+      expect(rig.state.phase == Phase.signedOut, ends, reason: '$code $body');
+      expect(rig.store.session == null, ends, reason: '$code $body');
+    }
+  });
+
+  test('after a lost deletion a good load keeps the doubt, and a 401 is the deleted account: the line, no address, no logout', () async {
+    var gone = false;
+    final rig = Rig(
+      session: Session(session, desk: true),
+      prefs: {AppState.pendingKey: 'mari@example.com'},
+      answer: (req) async => gone ? json(401, {'error': 'Unauthorized'}) : json(200, deskMe),
+    );
+    await rig.state.start();
+    final desk = rig.state.desk!..deleteUnsure = true;
+    // The server ends the sessions last: a load can find the account while it is being deleted
+    await desk.load();
+    expect(desk.deleteUnsure, isTrue);
+    gone = true;
+    await desk.load();
+    await settle();
+    expect(rig.state.phase, Phase.signedOut);
+    expect(rig.state.signNote, 'desk.deleteDone');
+    expect([rig.state.email, rig.state.step], ['', SignStep.email]);
+    expect(rig.prefs.values[AppState.pendingKey], isNull);
+    expect(rig.store.session, isNull);
+    expect(rig.paths, isNot(contains('POST /api/haldus/logout')));
+    // Without the doubt a 401 is the plain sign-out it always was
+    gone = false;
+    final plain = Rig(session: Session(session, desk: true), answer: (req) async => req.url.path == '/api/haldus/me' && gone ? json(401, {'error': 'Unauthorized'}) : json(200, deskMe));
+    await plain.state.start();
+    gone = true;
+    await plain.state.desk!.load();
+    expect([plain.state.phase, plain.state.signNote], [Phase.signedOut, '']);
+    // Signed out by a 401 elsewhere first, then the deletion's 200: the line still reaches the screen
+    var told = 0;
+    plain.state.addListener(() => told++);
+    await plain.state.accountDeleted();
+    expect([plain.state.signNote, plain.state.email, told > 0], ['desk.deleteDone', '', true]);
+  });
+
   test('a timeout, 429 or 5xx on start keeps the token and offers retry', () async {
     final answers = <Future<http.Response> Function()>[
       () => Future.error(TimeoutException('45 s')),

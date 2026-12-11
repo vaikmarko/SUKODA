@@ -104,7 +104,9 @@ class _SukodaAppState extends State<SukodaApp> {
 
 Widget _phaseScreen(AppState s) => switch (s.phase) {
       Phase.loading => const Scaffold(body: Center(child: WLogo())),
-      Phase.signedOut => SignInScreen(state: s),
+      // A new note builds the screen anew: it reads the address only when built, and the account deleted after a
+      // sign-out elsewhere leaves no address to show (plan osa 5d)
+      Phase.signedOut => SignInScreen(key: ValueKey(s.signNote), state: s),
       Phase.desk => DeskShell(state: s),
       Phase.home => HomeShell(state: s),
       Phase.failed => FailedScreen(state: s),

@@ -75,6 +75,10 @@ class _SignInScreenState extends State<SignInScreen> {
                       : (s.email.isEmpty ? t('shell.signLead') : t('shell.signReady', {'email': s.email})),
                   style: Txt.lead,
                 ),
+                if (!code && s.signNote.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  Semantics(liveRegion: true, child: Text(t(s.signNote), style: Txt.small.copyWith(color: C.muted))),
+                ],
                 const SizedBox(height: 18),
                 Eyebrow(t(code ? 'shell.codeLabel' : 'shell.emailLabel')),
                 // .field-wrap 8 px, and the cells 16 px more (app-shell.css)

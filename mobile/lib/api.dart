@@ -51,7 +51,12 @@ class Api {
 
   Future<ApiResult> post(String path, [Map<String, Object?>? body]) => _send('POST', path, body ?? const {});
 
-  Future<ApiResult> _send(String method, String path, Map<String, Object?>? body) async {
+  /// A code check (Konto → Kustuta konto, plan osa 5d): a 401 whose error is a sentence in the languages is the
+  /// code's answer („Kood ei kehti…“) and keeps the session, as the web's own fetch there. A bare 401 ends it as
+  /// everywhere. Only this route: elsewhere a sentence can mean the session is gone (functions/haldus.js „Sisene uuesti.“)
+  Future<ApiResult> postCode(String path, Map<String, Object?> body) => _send('POST', path, body, codeCheck: true);
+
+  Future<ApiResult> _send(String method, String path, Map<String, Object?>? body, {bool codeCheck = false}) async {
     // Read before the first await: a logout that clears the token right after still sends this device's session
     final bearer = token;
     final headers = {
@@ -73,7 +78,7 @@ class Api {
       } on FormatException {
         // An HTML error page or an empty body: the status alone decides
       }
-      if (res.statusCode == 401 && bearer != null) onUnauthorized?.call(bearer);
+      if (res.statusCode == 401 && bearer != null && !(codeCheck && data['error'] is Map)) onUnauthorized?.call(bearer);
       return ApiResult(res.statusCode, data);
     } on Exception {
       // The 45 s limit, a dropped connection, and the errors package:http passes through unwrapped: a failed TLS

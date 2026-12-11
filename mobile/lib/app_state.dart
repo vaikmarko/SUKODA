@@ -27,7 +27,14 @@ class AppState extends ChangeNotifier {
     step = email.isEmpty ? SignStep.email : SignStep.code;
     // Only the session in use: a late 401 for an earlier token (the logout's own) leaves a new sign-in alone
     api.onUnauthorized = (bearer) {
-      if (bearer == api.token) _signedOut();
+      if (bearer != api.token) return;
+      // After a deletion whose answer was lost, the session the server ended is the account it deleted (plan osa 5d),
+      // whichever call heard it: the load after it, the next press, a return from the background
+      if (desk?.deleteUnsure ?? false) {
+        accountDeleted();
+      } else {
+        _signedOut();
+      }
     };
   }
 
@@ -56,6 +63,10 @@ class AppState extends ChangeNotifier {
   SignStep step = SignStep.email;
   String email = '';
   String signError = '';
+
+  /// A text key for a grey line over the sign-in field („Konto on kustutatud.“), until the next code is sent. A key,
+  /// so a language chosen there turns it too
+  String signNote = '';
   bool busy = false;
 
   String t(String key, [Map<String, String> vars = const {}]) => texts.get(key, lang, vars);
@@ -145,7 +156,9 @@ class AppState extends ChangeNotifier {
     final d = desk;
     if (phase != Phase.desk || d == null) return;
     final at = _validatedAt;
-    if (at == null || clock().difference(at) >= const Duration(days: 1)) {
+    // During a deletion the server ends the sessions before it answers: the check is left to the next return, so
+    // their 401 is heard only as the deletion (plan osa 5d)
+    if ((at == null || clock().difference(at) >= const Duration(days: 1)) && d.busyId != 'delete') {
       final v = await api.post('/api/haldus/auth/validate', {'token': api.token});
       // A 401 has already signed out through Api.onUnauthorized
       if (v.status == 400) return _signedOut();
@@ -165,6 +178,7 @@ class AppState extends ChangeNotifier {
     if (busy) return;
     final address = value.trim();
     signError = '';
+    signNote = '';
     if (address.indexOf('@') < 1) {
       signError = t('shell.emailFail');
       notifyListeners();
@@ -257,6 +271,18 @@ class AppState extends ChangeNotifier {
     lang = code;
     notifyListeners();
     await prefs.setString(langKey, code);
+  }
+
+  /// Konto → Kustuta konto has deleted the account (plan osa 5d): the sign-in screen at once, with an empty address and
+  /// „Konto on kustutatud.“ over the field. The server has ended every session, so no logout is sent (the web's
+  /// logout(false)). The address goes before the screen changes: the sign-in screen reads it only when it opens.
+  Future<void> accountDeleted() async {
+    email = '';
+    signNote = 'desk.deleteDone';
+    final out = _signedOut();
+    // Also when a 401 elsewhere signed out first
+    notifyListeners();
+    await Future.wait([out, prefs.remove(pendingKey)]);
   }
 
   /// „Logi välja“ ends this device's session on the server, desk or home (plan lõik 2); the other devices stay

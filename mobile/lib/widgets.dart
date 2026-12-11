@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -608,9 +609,22 @@ class PField extends StatelessWidget {
     this.keyboardType,
     this.autofillHints,
     this.textCapitalization = TextCapitalization.none,
+    this.inputFormatters,
+    this.spacing,
+    this.scrollPadding = const EdgeInsets.all(20),
   });
   final TextEditingController controller;
   final String? hint;
+
+  /// Digits only for a code, so a pasted „123 456“ keeps its six
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// The letter spacing of a code field (.tracking-[0.3em])
+  final double? spacing;
+
+  /// Room kept above the keyboard under the field: the number pad has no key that closes it, so a field whose button
+  /// is below it keeps the button in sight
+  final EdgeInsets scrollPadding;
 
   /// The web's input type (tel, email) and autocomplete: the phone's keyboard and its saved contacts
   final TextInputType? keyboardType;
@@ -636,7 +650,9 @@ class PField extends StatelessWidget {
           keyboardType: keyboardType,
           autofillHints: autofillHints,
           textCapitalization: textCapitalization,
-          style: sans(16),
+          inputFormatters: inputFormatters,
+          scrollPadding: scrollPadding,
+          style: sans(16, spacing: spacing),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: sans(16, color: C.muted),

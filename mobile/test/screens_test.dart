@@ -15,6 +15,7 @@ import 'package:sukoda/desk/add_client_screen.dart';
 import 'package:sukoda/desk/calendar.dart';
 import 'package:sukoda/desk/calendar_screen.dart';
 import 'package:sukoda/desk/confirm_screen.dart';
+import 'package:sukoda/desk/delete_screen.dart';
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/done_screen.dart';
 import 'package:sukoda/desk/home_parts_screen.dart';
@@ -103,6 +104,15 @@ final screens = <String, Widget Function(AppState s)>{
   'teenused, the choice and the error': (s) => _desk(s, deskServices()),
   'oma eemalolek and the error': (s) => _desk(s, deskKonto()),
   'minu andmed and the error': (s) => _desk(s, deskKonto()),
+  'kustuta konto, the first step': (s) => _desk(s, deskKonto()),
+  'kustuta konto, the code and the error': (s) => _desk(s, deskKonto()),
+  // After a deletion (osa 5d): the line over the field, and an error under it
+  'sign-in, the account deleted': (s) {
+    s.phase = Phase.signedOut;
+    s.signNote = 'desk.deleteDone';
+    s.signError = s.t('shell.emailFail');
+    return SukodaApp(state: s);
+  },
   'lisa klient, every field and the warning': (s) => _desk(s, deskHomes()),
   'lisa klient, added': (s) => _desk(s, deskHomes()),
   'sign-in code, languages open': (s) {
@@ -269,6 +279,17 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await _push(tester, ProfileScreen(state: s, desk: s.desk!));
     await _saveAndErr(tester, s);
   },
+  'kustuta konto, the first step': (tester, s) => _push(tester, DeleteScreen(state: s, desk: s.desk!)),
+  // The code to a 43-letter address, the six digits, and the server's sentence for a wrong code
+  'kustuta konto, the code and the error': (tester, s) async {
+    await _push(tester, DeleteScreen(state: s, desk: s.desk!));
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.pumpAndSettle();
+    await _tapText(tester, s.t('desk.deleteGo'));
+    expect(find.text(wrongDeleteCode['error']![s.lang]!), findsOneWidget);
+  },
   'lisa klient, every field and the warning': (tester, s) async {
     await _push(tester, AddClientScreen(state: s, desk: s.desk!, from: 'homes'));
     await _fillClient(tester);
@@ -310,6 +331,11 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'teenused, the choice and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'oma eemalolek and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'minu andmed and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'kustuta konto, the code and the error': (req) => switch (req.url.path) {
+        '/api/haldus/account/delete-code' => json(200, {'sent': true, 'email': 'aleksandra.konstantinopolskaja@example.test'}),
+        '/api/haldus/account/delete' => json(401, wrongDeleteCode),
+        _ => null,
+      },
   'lisa klient, every field and the warning': (req) => req.url.path == '/api/haldus/customers' ? json(409, _elsewhere) : null,
   'lisa klient, added': (req) {
     if (req.url.path == '/api/haldus/me') return json(200, deskHomes());
@@ -344,6 +370,19 @@ const _spanish = {
   'teenused, the choice and the error',
   'oma eemalolek and the error',
   'minu andmed and the error',
+  'kustuta konto, the first step',
+  'kustuta konto, the code and the error',
+  'sign-in, the account deleted',
+};
+
+/// account/delete's answer to a wrong code (functions/haldus.js:4356): a 401 with the server's sentence
+const wrongDeleteCode = {
+  'error': {
+    'et': 'Kood ei kehti. Kontrolli numbreid või küsi uus kood.',
+    'en': 'The code is not valid. Check the digits or ask for a new code.',
+    'ru': 'Код не подходит. Проверьте цифры или запросите новый код.',
+    'es': 'El código no es válido. Revisa los dígitos o pide un código nuevo.',
+  },
 };
 
 /// Taps a Konto screen's button and waits for the server's „too many“: the error line is the longest the screen gets

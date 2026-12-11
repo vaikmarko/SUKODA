@@ -1784,3 +1784,31 @@ test('invoices/mark with invoiced: true twice keeps the mark, as the app sends i
   assert.equal((await b.call('/api/haldus/invoices/mark', { month: '2026-11', orderId: 'o1' })).body.invoiced, false);
   assert.deepEqual(b.db._cols.providers.get('p1').invoicedMonths, {});
 });
+
+test('account/delete answers as the app reads it: a wrong code is 401 with a sentence and the session stays, no session is 401 Unauthorized, and the family gets one mail (mobile plan osa 5d)', async () => {
+  const home = { status: 'paid', type: 'subscription', source: 'manual', providerId: 'p1', createdBy: 'provider:p1', lang: 'et',
+    customer: { email: 'pere@example.com', name: 'Pere', address: 'Tee 1', phone: '+372 5555 0001' }, contacts: [], contactEmails: [] };
+  const b = boot({ services: ['cleaning'] }, { orders: { h1: home } });
+  const tok = await codeSignIn(b);
+  const id = sha256('delete:mari@example.com');
+  await b.db.collection('loginCodes').doc(id).set({ codeHash: core.hashLoginCode('mari@example.com', '654321'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience: 'delete' });
+  const left = () => b.mails.filter((m) => m.subject.includes('ei käi enam')).length;
+
+  const wrong = await b.call('/api/haldus/account/delete', { code: '111111' }, bearer(tok));
+  assert.equal(wrong.status, 401);
+  assert.deepEqual(Object.keys(wrong.body.error), core.LANGS, 'a sentence in every language: the app keeps the session');
+  // One more try counted, the code row kept: with functions/node_modules the fake keeps FieldValue.increment as it is,
+  // without them (CI installs only the root) the stub stores the number
+  const { attempts } = reviewCodeRow(b, id);
+  assert.equal(attempts?.operand ?? attempts, 1);
+  assert.equal(await signedIn(b, tok), true);
+  const none = await b.call('/api/haldus/account/delete', { code: '654321' }, { authorization: '' });
+  assert.deepEqual([none.status, none.body.error], [401, 'Unauthorized']);
+
+  assert.equal((await b.call('/api/haldus/account/delete', { code: '654321' }, bearer(tok))).status, 200);
+  assert.deepEqual(b.mails.filter((m) => m.subject.includes('ei käi enam')).map((m) => String(m.to)), ['pere@example.com']);
+  // The app's press after a lost answer: the session is gone, the plain 401 the app reads as the deletion, no second mail
+  const again = await b.call('/api/haldus/account/delete', { code: '654321' }, bearer(tok));
+  assert.deepEqual([again.status, again.body.error], [401, 'Unauthorized']);
+  assert.equal(left(), 1);
+});

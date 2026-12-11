@@ -232,6 +232,9 @@ class DeskState extends ChangeNotifier {
   String _errOf(ApiResult r, String fallbackKey) =>
       r.offline ? t('desk.netFail') : deskErrText(r.data, r.status, lang(), t, t(fallbackKey));
 
+  /// A screen's error line for an answer it holds (the web's failText)
+  String errOf(ApiResult r, String fallbackKey) => _errOf(r, fallbackKey);
+
   bool _begin(String id) {
     if (busyId.isNotEmpty) return false;
     busyId = id;
@@ -1430,6 +1433,46 @@ class DeskState extends ChangeNotifier {
         return;
       }
       if (r.data['invoicedMonths'] is Map<String, dynamic>) _patchProvider({'invoicedMonths': r.data['invoicedMonths']});
+    } finally {
+      _end();
+    }
+  }
+
+  /// Konto → Kustuta konto (plan osa 5d). A deletion whose answer was lost: the next 401, from any call, is the
+  /// session the server ended with the account (AppState). A good load does not end it: the server spends the code
+  /// first and ends the sessions only after Stripe, the homes and the visits. Leaving the screen ends it.
+  bool deleteUnsure = false;
+
+  /// „Saada kinnituskood“ (haldus.html askDeleteCode). Within a minute of the last code the server answers the same
+  /// and sends nothing, so a second press after a lost answer mails no one.
+  Future<ApiResult?> askDeleteCode() async {
+    if (!_begin('delete code')) return null;
+    try {
+      return await api.post('/api/haldus/account/delete-code');
+    } finally {
+      _end();
+    }
+  }
+
+  /// „Kustuta lõplikult“ (haldus.html deleteAccount). A wrong code's 401 keeps the session (Api.postCode). After 200
+  /// nothing loads: the server has ended the session, and a load's 401 would come before the sign-in screen's line.
+  /// A lost answer (no network, the time limit, a 5xx with no sentence of the server's) may have deleted: the flag
+  /// goes up before the load, so that load's 401 is read as the deletion; its 200 leaves the error line and the flag
+  /// (DeleteScreen.dispose ends it). The load answers inside the lock: back waits for it, so leaving the screen
+  /// cannot end the doubt first. The code is gone on the server after one deletion, so a second press deletes
+  /// nothing twice.
+  Future<ApiResult?> deleteAccount(String code) async {
+    if (!_begin('delete')) return null;
+    try {
+      final r = await api.postCode('/api/haldus/account/delete', {'code': code.trim()});
+      if (r.ok) {
+        _reloadAfter = false;
+      } else if (r.offline || (r.status >= 500 && r.data['error'] is! Map)) {
+        deleteUnsure = true;
+        _reloadAfter = false;
+        await load(keepError: true);
+      }
+      return r;
     } finally {
       _end();
     }

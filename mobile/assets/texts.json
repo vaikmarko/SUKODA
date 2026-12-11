@@ -2435,6 +2435,66 @@
     "ru": "Уже с нами · месяц получен",
     "es": "Se unió · mes ganado"
   },
+  "desk.deleteTitle": {
+    "et": "Kustuta konto",
+    "en": "Delete the account",
+    "ru": "Удалить аккаунт",
+    "es": "Eliminar la cuenta"
+  },
+  "desk.deleteDeskBody": {
+    "et": "Kustutame sinu konto, kliendinimekirja ja kalendri. Kodud jäävad peredele: tulevased visiidid tühistatakse ja iga pere saab ühe e-kirja. Pakett lõpeb kohe. Seda ei saa tagasi võtta.",
+    "en": "We delete your account, client list and calendar. The homes stay with the families: upcoming visits are cancelled and each family gets one e-mail. The plan ends now. This cannot be undone.",
+    "ru": "Мы удалим ваш аккаунт, список клиентов и календарь. Дома останутся у семей: предстоящие визиты будут отменены, и каждая семья получит одно письмо. Тариф закончится сразу. Отменить это нельзя.",
+    "es": "Eliminamos tu cuenta, tu lista de clientes y tu calendario. Las casas siguen con sus familias: las próximas visitas se cancelan y cada familia recibe un correo. El plan termina ahora. Esto no se puede deshacer."
+  },
+  "desk.deleteSendCode": {
+    "et": "Saada kinnituskood",
+    "en": "Send a confirmation code",
+    "ru": "Отправить код подтверждения",
+    "es": "Enviar código de confirmación"
+  },
+  "desk.deleteCodeSent": {
+    "et": "Saatsime koodi aadressile {email}.",
+    "en": "We sent a code to {email}.",
+    "ru": "Мы отправили код на {email}.",
+    "es": "Te hemos enviado un código a {email}."
+  },
+  "desk.deleteCodeLabel": {
+    "et": "Kood",
+    "en": "Code",
+    "ru": "Код",
+    "es": "Código"
+  },
+  "desk.deleteGo": {
+    "et": "Kustuta lõplikult",
+    "en": "Delete for good",
+    "ru": "Удалить окончательно",
+    "es": "Eliminar definitivamente"
+  },
+  "desk.deleting": {
+    "et": "Kustutan…",
+    "en": "Deleting…",
+    "ru": "Удаление…",
+    "es": "Eliminando…"
+  },
+  "desk.resendCode": {
+    "et": "Saada uus kood",
+    "en": "Send a new code",
+    "ru": "Отправить новый код",
+    "es": "Enviar un código nuevo"
+  },
+  "desk.deleteDone": {
+    "et": "Konto on kustutatud.",
+    "en": "The account is deleted.",
+    "ru": "Аккаунт удалён.",
+    "es": "Cuenta eliminada."
+  },
+  "desk.deleteFail": {
+    "et": "Kustutamine ei õnnestunud. Proovi uuesti.",
+    "en": "Deleting did not work. Try again.",
+    "ru": "Удалить не удалось. Попробуйте снова.",
+    "es": "No se ha podido eliminar. Inténtalo de nuevo."
+  },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
     "en": "The new time is tomorrow at the same hour. The client got no notice.",

@@ -34,7 +34,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 2 | **Server poodide jaoks** ✅ 10.12.2026 | – | Pere omaniku sessioon seadme kohta ja pere väljalogimine, ülevaatuskonto kood, kiri paketi piiril |
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
-| 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel |
+| 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel. 5d ✅ 11.12.2026: konto kustutamine koodiga; kuues number ei saada midagi, pärast kustutamist on kohe sisenemise ekraan tühja e-posti ja reaga „Konto on kustutatud.“ ning kadunud vastuse järel kontrollib rakendus enne tagasi lubamist, kas konto on alles |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
@@ -1376,6 +1376,146 @@ Veeb ja server ei muutu.
 5. Ebaõnnestunud makse korral ütleb rakendus „Makse ei õnnestunud, proovime uuesti“ ega paku parandamise teed, sest reegli 3.1.3(f) järgi ei tohi see suunata veebi. Soovitus: nii jääb; `/ops-review` kontrollib, et Stripe'i kirjad ebaõnnestunud makse kohta on sees.
 6. Pikk kuu pealkiri ja summa kahanevad rakenduses, veebis voolavad üle. Soovitus: parandame veebi samamoodi järgmises `/design-review` ringis.
 7. Serveri ja veebi parandused oma väikese lõiguna pärast 5. lõiku ja enne poeversiooni: `invoices/mark` tehingus ja `orderId` omaniku kontrolliga, „Kustutatud kodu“ tõlge, väljavõtte päis töölaua keeles ja valemimärgiga lahtrite kaitse ning kustutatud kodude arvestamine Konto kuurea jaoks. Soovitus: jah, deploy `functions:haldusApi` ja hosting sinu loal.
+
+### Osa 5d: konto kustutamine
+
+Selle pärast ei pea koduhoidja enam brauserit avama, et oma konto kustutada. Apple (5.1.1(v)) ja Google Play nõuavad, et konto saaks kustutada rakenduses endas.
+
+**Andmed.** Server ei muutu. Rakendus kutsub samu teekondi nagu veebi `askDeleteCode` ja `deleteAccount` (haldus.html 2199–2224):
+- `POST /api/haldus/account/delete-code` ilma kehata annab `{sent: true, email}` ja saadab koodi e-postile. Kui eelmine kood on alla minuti vana, on vastus sama, aga uut koodi ega kirja ei tule (functions/haldus.js:4324). Ülevaatuskonto saab püsikoodi ilma kirjata. Vead: 401 `'Unauthorized'` (sessiooni pole), 429 `{error: 'Too many requests…'}` sõnena (rakendus näitab `errMany`), 500 keeleobjektiga (koodi ei saanud teha või kiri ei läinud) või `'Server error'` sõnena;
+- `POST /api/haldus/account/delete` kehaga `{code}` annab `{deleted: true}`. Server tühistab Stripe'i tellimuse, eemaldab koduhoidja kodudelt, tühistab tulevased visiidid ja suunab soovid ümber. Siis lõpetab see kõik koduhoidja sessioonid, kustutab `providers/{id}` ja saadab igale makstud kodu perele ühe kirja (`deleteDeskAccount`, functions/haldus.js:4027). Kirjad lähevad päringu sees ükshaaval, nii et suure kodude arvuga koduhoidjal võib vastus kesta üle rakenduse 45-sekundilise piiri. Vale, aegunud või liiga mitu korda proovitud kood annab **401 `{error: {et, en, ru, es}}`** („Kood ei kehti…“). Sessioonita on vastus 401 `'Unauthorized'`. Pooleli jäänud kustutamine annab 500 keeleobjektiga („Kustutamine jäi pooleli…“) ja kood on siis juba ära kasutatud. Kordus ei tee midagi kaks korda: kood kustub tehingus ja juba muudetud kodud jäävad vahele.
+
+**401 rakenduses.** `Api` lõpetab sessiooni iga 401 peale enne, kui kutsuja vastuse saab (`api.dart:76` → `_signedOut` → `main.dart` sulgeb kõik ekraanid). Ilma muudatuseta viskaks üks valesti trükitud number koduhoidja rakendusest välja. Veebi `deleteAccount` kutsub `fetch`-i otse ja jääb sisse. Kaks muudatust:
+- **`Api.postCode(path, body)`.** See on uus meetod, sest `post`-i valikulise keha kõrvale ei saa Dartis nimega parameetrit panna. Kui 401 `error` on keeleobjekt, jätab see sessiooni alles, sest see on koodi vastus. 401 `'Unauthorized'` ja JSON-ita keha lõpetavad sessiooni nagu mujal. Seda kasutab ainult `account/delete`. Üldreeglina oleks see vale, sest mõni teine teekond vastab sessioonita keeleobjektiga („Sisene uuesti.“, functions/haldus.js:5145–5169);
+- **`AppState` otsustab iga 401 järel ühes kohas.** Kui `desk.deleteUnsure` on tõene, on konto kustutatud ja otsus läheb `accountDeleted()`-i. Muidu läheb see `_signedOut()`-i nagu praegu. Nii viib iga 401 pärast kadunud vastust samasse lõppu, ükskõik kust see tuli: uus vajutus, laadimine, tagasitulek taustalt või sessiooni kontroll. Kustutamise ajal (lukk `delete`) taustalt tulles jääb päeva sessiooni kontroll selleks korraks vahele ja tehakse järgmisel tagasitulekul. Server lõpetab sessioonid enne vastust ja nende 401 peab kõlama kustutamisena, mitte tavalise väljalogimisena.
+
+**Konto rida.** „Kustuta konto“ (`desk.deleteTitle`) on teise rühma viimane rida pärast „Minu andmed“ (haldus.html:700), noolega ja ilma küljeta. `AccountPart.delete` avab `DeleteScreen`-i.
+
+**Ekraan** (`mobile/lib/desk/delete_screen.dart`, haldus.html 864–883), `AccountPage` pealkirjaga `deleteTitle`:
+- hall `deleteDeskBody`, nagu `colleagueLead`;
+- enne koodi must „Saada kinnituskood“ (`deleteSendCode`, saatmise ajal „Saadan…“) 24 px all;
+- kui kood on teel:
+  - `deleteCodeSent` e-postiga (20 px all). Ekraanilugeja loeb selle ette, sest vajutatud nupp kaob;
+  - silt „Kood“ (`Eyebrow`, 20 px all);
+  - väli (`PField`): numbriklaviatuur, `AutofillHints.oneTimeCode`, ainult numbrid ja kuni kuus, tähevahe 0,3 em nagu `tracking-[0.3em]`. Numbriklaviatuuril pole sulgemise klahvi, nii et väli hoiab enda all ruumi nupu jaoks (`scrollPadding`) ja „Kustuta lõplikult“ jääb väikesel telefonil klaviatuuri kohale;
+  - must „Kustuta lõplikult“ (`deleteGo`, kustutamise ajal „Kustutan…“), mis töötab kuue numbriga;
+  - selle all link „Saada uus kood“ (`resendCode`, saatmise ajal „Saadan…“). Link puhkab saatmise ajal ja minut pärast eelmist koodi nagu veebi `del.wait`. Taimer peatub, kui ekraan suletakse;
+- **väli ei saada kuuenda numbriga midagi**, ka mitte siis, kui telefon täidab koodi kirjast. Sisenemisel saadab kuues number koodi kohe, aga pöördumatu kustutamine vajab vajutust „Kustuta lõplikult“;
+- vea rida (`ErrLine`, 12 px all) on kõige all.
+
+Olek (samm, e-post, kood, ooteaeg ja viga) on ekraani enda oma nagu veebi `del`. Ekraanilt lahkumine ja tagasi tulek algab „Saada kinnituskood“ juurest. Kood jääb serverisse kehtima, nii et uus vajutus minuti jooksul ei saada uut kirja ja vana kood kehtib edasi. Kutsed teeb `DeskState` (`askDeleteCode`, `deleteAccount`) lukkudega `delete code` ja `delete`, nii et päringu ajal ei saa tagasi minna (`AccountPage`, ka Androidi tagasinupp ja iOS-i libistus) ega teist päringut saata.
+
+**Vead ja kadunud vastus:**
+- `delete-code` ebaõnnestumine: serveri lause, 429 korral `errMany`, võrguta `netFail`, muidu `deleteFail` (veebi `failText`). Uus vajutus saadab uuesti ja minuti jooksul uut kirja ei tule;
+- vale kood: serveri lause, koduhoidja jääb rakendusse ja väli jääb, nagu ta trükkis;
+- 500 serveri lausega: lause, kood on ära kasutatud ja koduhoidja küsib uue (lause ütleb seda);
+- **kadunud vastus** (võrguta, 45 s piir või 5xx ilma serveri lauseta): ekraanile tuleb `netFail` või `deleteFail`. `deleteAccount` paneb püsti `deleteUnsure = true` ja laadib kohe, veel luku all. See laadimine on ühtlasi kontroll ja tagasi saab minna alles siis, kui see on vastanud:
+  - kui kustutamine jõudis läbi, on sessioonid lõpetatud, laadimine saab 401 ja `AppState` viib allpool kirjeldatud lõppu;
+  - kui laadimine õnnestub, jääb ekraanile vea rida ja sama nupp saadab uuesti. `deleteUnsure` jääb siiski püsti, kuni ekraan on lahti. Server kasutab koodi kohe ära, aga lõpetab sessioonid alles pärast Stripe'i, kodusid ja visiite, nii et kohe tulev laadimine võib konto veel leida. Iga järgmine 401 sellel ekraanil on siis kustutamine. Ekraanilt lahkumine lõpetab lipu.
+
+  Järjekord loeb: kui lipp tõuseks pärast laadimist või ekraanilt saaks enne vastust lahkuda, lõpetaks laadimise 401 sessiooni ilma lauseta. Suure kodude arvuga koduhoidjal on see tavaline tee. Ka taustale minek kustutamise ajal viib siia, sest iOS katkestab päringu, aga server lõpetab ikkagi;
+- **`200` järel laadimist pole** (`_reloadAfter = false`), ka siis, kui päringu ajal tuldi taustalt tagasi. Sessiooni enam pole ja laadimise 401 jõuaks enne;
+- keeleobjektiga 401 tuleb ka siis, kui eelmine päring kasutas koodi juba ära ja kustutab alles. Ekraan näitab siis serveri lauset. See on harv ja jääb nii.
+
+**Pärast kustutamist** käib kõik läbi ühe koha, `AppState.accountDeleted()`, nii `200` kui ka kadunud vastuse järgse 401 korral:
+1. `email = ''` ja `pendingKey` kustutatakse. See peab juhtuma enne, kui ekraan vahetub, sest `SignInScreen` võtab e-posti ainult loomisel.
+2. Sisenemise ekraani reaks pannakse võti `desk.deleteDone`, mitte valmis tekst, nii et keele vahetus tõlgib selle.
+3. Siis `_signedOut()`: token kaob rakendusest ja hoidlast kohe nagu veebis (haldus.html:2221). `/api/haldus/logout`-i ei saadeta, sest sessiooni enam pole.
+
+Sisenemise ekraanil on rea järgi võti (`ValueKey(signNote)`). Kui teine päring logis välja enne kustutamise `200`-t, ehitatakse ekraan rea tulekul uuesti ja e-posti väli on tühi.
+
+Sisenemise ekraanil on e-posti välja kohal hall rida „Konto on kustutatud.“ seni, kuni inimene saadab koodi. Kustutamise ekraanil pole „tehtud“ sammu ega taimerit, nii et tagasi-lukku pärast kustutamist pole vaja ja ükski hiline päring ei saa lõppu segi ajada (küsimus 1).
+
+**Stopp-tingimused (`sukoda.mdc` §4).** Kustutamine ja kirjad on serveri omad ega muutu. Rakendus avab veebi kustutamisele teise ukse, nagu lõik 5 ütleb. Sessioon jääb vale koodi järel alles nagu veebis (haldus.html:2216 kutsub `fetch`-i, mitte `okJson`-i). Kadunud vastuse järgne 401 loetakse kustutatud kontoks (küsimus 2).
+
+**Lõigule 9 (`scripts/seed-review.js`).** Ülevaataja kustutamine on päris (functions/haldus.js:4327): ülevaatuskonto kaob ja selle makstud kodude pered saavad kirja. Seetõttu:
+- seemne pered on Marko aadressid (küsimus 3);
+- skript loob konto uuesti enne iga esitamist;
+- ülevaatuse märkustes on kirjas, et kustutamise kood on sama mis sisenemise kood;
+- igal poel on oma ülevaatuse aadress (`APP_REVIEW_EMAILS` võtab mitu). Pärast kustutamist ei saa sama aadress enne uut seemet sisse, nii et ühe poe kustutamine lõhuks teise poe ülevaatuse.
+
+Viis valet katset lukustavad koodi kümneks minutiks.
+
+**Välja jääb:**
+- pere konto kustutamine (lõik 7, sama teekond);
+- server ei muutu. Kaks serveri viga on ka veebis ja jäävad oma lõiguks:
+  - suure kodude arvuga koduhoidja kustutamine võib ületada funktsiooni ja Hostingu 60-sekundilise piiri, nii et osa peresid jääb kirjata;
+  - makstud paketi tühistamine enne kustutamist võib saata lahkujale paketi lõpu kirja;
+  - kui kustutamise koodi kiri ebaõnnestub, jääb kood serverisse. Uus vajutus minuti jooksul vastab „saatsime“, aga kirja ei lähe;
+  - kui kustutamine jääb pooleli ja koduhoidja proovib uuesti, ei saa kirja nende kodude pered, mis esimesel korral juba muudeti.
+
+**Veebist erineb:**
+- väli võtab ainult numbreid ja kleebitud „123 456“ jääb kuueks numbriks. Veebi väli võtab kuus suvalist märki;
+- pärast kustutamist tuleb kohe sisenemise ekraan reaga „Konto on kustutatud.“ Veebis on see rida 2,5 sekundit Konto lehel ja siis avaleht `/`;
+- kadunud vastuse järel ütleb rakendus „Konto on kustutatud.“, kui server ütleb, et sessiooni pole. Veeb näitab vastuse teksti;
+- ekraanilt lahkumine alustab sammu otsast. Veebi `del` jääb lehe ajaks alles.
+
+**Tekstid.** Kümme `desk.*` võtit kopeeritakse veebist sõna-sõnalt (et, en, ru, es): `deleteTitle`, `deleteDeskBody`, `deleteSendCode`, `deleteCodeSent`, `deleteCodeLabel`, `deleteGo`, `deleting`, `resendCode`, `deleteDone` ja `deleteFail`. `desk.sending`, `desk.netFail` ja `desk.errMany` on olemas. Uusi `app.*` tekste pole, nii et `/keelekontroll` jääb vahele ja `keeled.test.js` hoiab tekstid veebiga samad.
+
+**Testid:**
+- `app_state_test.dart`:
+  - `postCode` ja keeleobjektiga 401 jätab sessiooni;
+  - `postCode` ja `'Unauthorized'` lõpetab sessiooni;
+  - `post` ja keeleobjektiga 401 lõpetab sessiooni;
+  - 401 ajal, kui `deleteUnsure` on tõene: sisenemise ekraan reaga ja tühja e-postiga, hoidla on tühi ja `logout`-i ei saadetud;
+  - hea laadimine jätab `deleteUnsure`-i alles;
+  - koodi saatmine sisenemisel võtab rea ära ja keele vahetus tõlgib selle;
+- `delete_test.dart` (uus) võltsserveriga:
+  - Konto rida avab ekraani;
+  - e-post on lauses;
+  - nupp töötab alles kuue numbriga. Kuue numbri sisestus ja kleebitud „123 456“ ei saada midagi;
+  - „Saada uus kood“ puhkab 60 sekundit, ja kui ekraan suletakse, peatub taimer;
+  - vale kood: lause, väli ja sessioon jäävad alles;
+  - `200`: sisenemise ekraan reaga, `/me`-d ega `logout`-i ei saadeta, ka siis, kui päringu ajal tuldi taustalt tagasi;
+  - kadunud vastus, siis laadimine 401: sisenemise ekraan reaga;
+  - kadunud vastus, siis laadimine 200: `netFail`, ekraan jääb ja järgmine vajutus kustutab;
+  - kadunud vastus, laadimine 200 ja server lõpetab sessioonid alles pärast seda: järgmise vajutuse 401 annab rea;
+  - ekraanilt lahkumine lõpetab kahtluse ja hilisem 401 on tavaline väljalogimine;
+  - kadunud vastuse järel ootab tagasi kontroll-laadimise ära ja selle 401 annab rea;
+  - teine päring logib välja enne `200`-t: rida ja tühi väli;
+  - aeglane hoidla: väli on tühi, kui hoidla alles tühjeneb;
+  - taustalt tagasi kustutamise ajal: sessiooni ei kontrollita ja lõpus on rida, nii `200` kui ka kadunud vastusega;
+  - klaviatuur lahti 360 × 740 juures (et ja ru): „Kustuta lõplikult“ on klaviatuuri kohal;
+  - „Saatsime koodi…“ rida loetakse ette;
+  - `'Unauthorized'` ilma kadunud vastuseta: sisenemise ekraan ilma reata;
+  - 429 annab `errMany`, 500 lausega annab lause, 500 ilma lauseta annab `deleteFail`;
+  - „Saadan…“ ja „Kustutan…“; tagasi ei saa päringu ajal ja topeltvajutus saadab ühe päringu;
+- `billing-handlers.test.js`, leping, millele rakendus toetub:
+  - vale kood annab 401 `error.et`, `attempts` kasvab ja sama token töötab edasi;
+  - sessioonita annab 401 `'Unauthorized'`;
+  - pärast kustutamist annab sama token `account/delete`-il 401 `'Unauthorized'`, kordus ei saada perele teist kirja ja makstud kodu pere saab täpselt ühe kirja;
+- ülevoolu maatriks (`screens_test.dart`): ekraani kaks sammu ja sisenemise ekraan reaga 320 ja 390 px juures neljas keeles, `deleteCodeSent` 40-märgilise e-postiga. `row_words_test.dart` ei muutu: selle Konto silmus mõõdab ka uut rida „Удалить аккаунт“ ja „Eliminar la cuenta“.
+
+**Kontroll (`/verify`, 5d)** ainult emulaatoris, mitte kunagi sukoda.ee demokontoga. Kasutame eraldi koduhoidjat `emu-del` (`$S/emu/seed5d.js`: üks makstud kodu, kaks tulevast ja üks möödunud visiit, üks avatud soov, paketti pole), nii et teiste osade koduhoidja jääb puutumata:
+- Firestore enne: koduhoidja, `providerSessions`, kodu `providerId` ja `schedule.active`, visiitide ja soovi olek;
+- kood. Emulaatoris kiri ei lähe (`sendEmail` viskab), nii et `seed5d.js` kirjutab enne vajutust `loginCodes/sha256('delete:'+email)` teadaoleva koodi räsiga ning `createdAt` ja `expiresAt` tund ette. Server vastab siis `200 {sent, email}` ilma uue koodi ja kirjata;
+- vale kood: serveri lause, rakendus jääb sisse ja `attempts` on 1;
+- õige kood: sisenemise ekraan reaga. Firestore pärast:
+  - koduhoidjat ja tema sessioone pole;
+  - kodu `providerId` on tühi ja graafik peatatud;
+  - tulevased visiidid on tühistatud ja möödunud visiit on alles;
+  - avatud soov on tühistatud;
+  - logis on `account deleted desk` ja üks kodu;
+- kadunud vastus päriselt: `seed5d.js` uuesti ja proksi režiim, mis edastab `account/delete`-i, aga katkestab vastuse. Oodatud tulemus: laadimine saab 401 ja tuleb sisenemise ekraan reaga;
+- ekraanipildid et, en, ru ja es: kaks sammu, vea rida ja sisenemise ekraan reaga.
+
+**Failid (5d):**
+- `mobile/lib/api.dart`: `postCode`;
+- `mobile/lib/app_state.dart`: `accountDeleted()`, sisenemise rida ja 401 otsus;
+- `mobile/lib/sign_in.dart`: hall rida;
+- `mobile/lib/main.dart`: sisenemise ekraani võti;
+- `mobile/lib/desk/desk_state.dart`: `askDeleteCode`, `deleteAccount`, `deleteUnsure`;
+- `mobile/lib/desk/delete_screen.dart` (uus);
+- `mobile/lib/desk/account_screen.dart`: `AccountPart.delete`;
+- `mobile/lib/shells.dart`: Konto rida;
+- `mobile/lib/widgets.dart`: `PField` saab `inputFormatters`, `spacing` ja `scrollPadding`;
+- `mobile/assets/texts.json`;
+- testid: `mobile/test/app_state_test.dart`, `mobile/test/delete_test.dart` (uus), `mobile/test/screens_test.dart` ja `functions/test/billing-handlers.test.js`.
+
+**Küsimused Markole (5d):**
+1. Mis juhtub pärast kustutamist? Soovitus (ehitatud): kohe sisenemise ekraan ja sellel hall rida „Konto on kustutatud.“ kuni järgmise vajutuseni. Taimerit ja tagasi-lukku pole vaja. Teine võimalus on teha nagu veebis: rida 2,5 sekundit Konto lehel, siis sisenemise ekraan ilma reata.
+2. Kas rakendus võib öelda „Konto on kustutatud.“, kui kustutamise vastus kadus ja server ütleb siis, et sessiooni pole? Soovitus (ehitatud): jah. See on vale ainult siis, kui sessioon lõppes muul põhjusel ajal, mil kustutamise ekraan on pärast kadunud vastust lahti (näiteks operaator peatas konto). Teine võimalus on näidata sisenemise ekraani ilma reata.
+3. Kas ülevaatuskonto kodud kasutavad Marko enda aadresse? Lõik 9 ehitab selle, aga 5d teeb kustutamise rakenduses kättesaadavaks. Soovitus: jah, nii et ülevaataja kustutamise kiri läheb ainult Markole.
 
 ### Lõigud 5–9
 

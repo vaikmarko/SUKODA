@@ -175,6 +175,8 @@ class DeskAccount extends StatelessWidget {
             if (v != null) ...[
               PRow(name: s.t('desk.awayTitle'), side: v.awaySide.isEmpty ? null : v.awaySide, trailing: chev, onTap: () => open(AccountPart.away)),
               PRow(name: s.t('desk.myDetails'), trailing: chev, onTap: () => open(AccountPart.profile)),
+              // Last, as on the web (haldus.html:700, osa 5d)
+              PRow(name: s.t('desk.deleteTitle'), trailing: chev, onTap: () => open(AccountPart.delete)),
             ],
           ]),
           const SizedBox(height: 12),
