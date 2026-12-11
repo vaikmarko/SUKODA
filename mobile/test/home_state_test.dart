@@ -3145,8 +3145,6 @@ void main() {
       expect(h.home.telliWhen.addons, isEmpty);
     });
 
-    // ---- proposed (lens4): insert at the end of group('osa 7f2') in mobile/test/home_state_test.dart ----
-
     test('a lost clean not found: the same clean with other add-ons is another wish and sends at once, so a lost one found later cannot stand for it', () async {
       final h = await withHome(ownHome);
       h.home.telliWhen.addons.add('windows');

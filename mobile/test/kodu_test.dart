@@ -641,9 +641,6 @@ void main() {
     expect(withoutCode, greaterThanOrEqualTo(4));
   });
 
-
-  // ---- proposed (lens4): insert in main() of mobile/test/kodu_test.dart after telliView, before „Telli's button waits for five letters of „Muu soov“ …“ ----
-
   test('the bouquet starts at the flowers\' own price, its first number from 5 to 500, else 35 (osa 7f2)', () {
     for (final (price, want) in [('50 €', 50), ('alates 45 €', 45), ('35–60 €', 35), ('Hinnas sees', 35), ('3 €', 35), ('5 €', 5), ('500 €', 500), ('600 €', 35)]) {
       final v = telliView('telli: every kind of offer, wish and day', change: (e) {

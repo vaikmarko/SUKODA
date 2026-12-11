@@ -7454,8 +7454,6 @@ void main() {
       expect(tester.testTextInput.isVisible, isTrue, reason: 'the field keeps its keyboard');
     });
 
-    // ---- proposed (lens4): insert at the end of group('Telli') in mobile/test/screens_test.dart, after the keyboard test ----
-
     testWidgets('Telli: a switch turns an add-on off again and asks the price without it; a switch after a sent clean clears the sent line (osa 7f2)', (tester) async {
       final rig = await open(tester, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'extra-clean', 'status': 'requested'}, 'providerName': 'Kristi Kask'}));
       final v = rig.state.home!.view;
