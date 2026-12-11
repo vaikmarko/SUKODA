@@ -164,6 +164,7 @@ class AppState extends ChangeNotifier {
     desk?.pause();
     desk = null;
     _validatedAt = null;
+    home?.pause();
     home = null;
     // verify removed the pending code, so a code step here would wait for a code that was never sent
     step = SignStep.email;
@@ -194,7 +195,10 @@ class AppState extends ChangeNotifier {
     await d.resumed();
   }
 
-  void paused() => desk?.pause();
+  void paused() {
+    desk?.pause();
+    home?.pause();
+  }
 
   Future<void> retry() => start();
 

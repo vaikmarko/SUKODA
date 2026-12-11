@@ -7002,6 +7002,100 @@ void main() {
       expect(when.addons, {'linens'});
     });
 
+    testWidgets('Telli: back from the card payment, the paid wish\'s line waits for Telli, stands under the list and goes with a form or another tab (osa 7g)', (tester) async {
+      final was = UrlLauncherPlatform.instance;
+      UrlLauncherPlatform.instance = _Launcher();
+      addTearDown(() => UrlLauncherPlatform.instance = was);
+      Map<String, dynamic>? paid;
+      late Rig rig;
+      rig = await open(
+        tester,
+        name: member,
+        post: (req) async => json(200, {'checkoutUrl': 'https://checkout.stripe.test/c/1'}),
+        extras: (req) async {
+          final e = jsonDecode(jsonEncode(telliHome(member)['extras'])) as Map<String, dynamic>;
+          if (paid != null) e['requests'] = [paid, ...e['requests'] as List];
+          return json(200, e);
+        },
+      );
+      final t = rig.state.t;
+      final home = rig.state.home!;
+      Future<Map<String, dynamic>> pay() async {
+        await tapText(tester, 'Aknad ja rõdu');
+        await tester.tap(find.byType(PChoice).first);
+        await tester.pump();
+        await tapText(tester, go(tester).label);
+        expect(find.byType(TelliForm), findsNothing);
+        final b = sent(rig);
+        // What the webhook brings into the extras (haldus.js completeHomePayment, serializeRequest)
+        return {
+          'id': 'paid-${rig.calls.length}',
+          'serviceId': b['serviceId'],
+          'serviceName': 'Aknad ja rõdu',
+          'preferredDate': b['preferredDate'],
+          'timeWindow': b['timeWindow'],
+          'note': b['note'],
+          'addons': b['addonIds'],
+          'submittedBy': {'name': '', 'email': '${home.view.viewer['email'] ?? ''}'},
+          'status': 'confirmed',
+          'bookingId': 'bk1',
+          'messages': <Object>[],
+        };
+      }
+
+      // Paid, then on Kodu when the app comes back: the line waits for Telli
+      final first = await pay();
+      await tester.tap(find.text(t('home.tabKodu')));
+      await tester.pumpAndSettle();
+      paid = first;
+      await rig.state.resumed();
+      await tester.pumpAndSettle();
+      expect(find.text(t('home.paidBack')), findsNothing);
+      await tester.tap(find.text(t('home.tabServices')).last);
+      await tester.pumpAndSettle();
+      expect(find.text(t('home.paidBack')), findsOneWidget);
+      expect(tester.getRect(find.text(t('home.paidBack'))).bottom, lessThanOrEqualTo(tester.getRect(find.byType(PDock)).top),
+          reason: 'under the list, above the dock');
+      expect(tester.getSemantics(find.text(t('home.paidBack'))).getSemanticsData().flagsCollection.isLiveRegion, isTrue,
+          reason: 'a screen reader hears it, as the web\'s role="status"');
+      // Another tab: the tab's line goes (the web keeps telliDone across its tabs)
+      await tester.tap(find.text(t('home.tabKodu')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t('home.tabServices')).last);
+      await tester.pumpAndSettle();
+      expect(find.text(t('home.paidBack')), findsNothing);
+
+      // Paid again and back while Telli is on the screen: the line comes there, and a form opened takes it away
+      final second = await pay();
+      paid = second;
+      await rig.state.resumed();
+      await tester.pumpAndSettle();
+      expect(find.text(t('home.paidBack')), findsOneWidget);
+      expect(tester.getRect(find.text(t('home.paidBack'))).bottom, lessThanOrEqualTo(tester.getRect(find.byType(PDock)).top),
+          reason: 'a line that comes while Telli is on the screen scrolls above the dock too');
+      await tapText(tester, 'Aknad ja rõdu');
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(TelliForm), findsNothing);
+      expect(find.text(t('home.paidBack')), findsNothing);
+
+      // A form opened from another screen (Ajad, Kokkulepe, Hooldus) keeps a line Telli has not shown yet: the person
+      // who came back there has not read it
+      final third = await pay();
+      await tester.tap(find.text(t('home.tabKodu')));
+      await tester.pumpAndSettle();
+      paid = third;
+      await rig.state.resumed();
+      await tester.pumpAndSettle();
+      unawaited(openTelli(tester.element(find.byType(KoduTab)), rig.state, home, 'windows', back: 'home.tabKodu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t('home.tabServices')).last);
+      await tester.pumpAndSettle();
+      expect(find.text(t('home.paidBack')), findsOneWidget);
+    });
+
     testWidgets('Telli: while a wish goes, its button says so and the way back, the field, the days and the time rest', (tester) async {
       final hold = Completer<http.Response>();
       final rig = await open(tester, handyman: true, post: (_) => hold.future);

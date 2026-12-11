@@ -32,8 +32,20 @@ class _Home {
       base: 'https://sukoda.test',
       platform: 'ios',
     );
-    home = HomeState(api: api, lang: () => _lang, t: t ?? (key, [vars = const {}]) => key, me: {'order': {'id': 'o1'}}, clock: () => clock.at);
+    home = HomeState(
+      api: api,
+      lang: () => _lang,
+      t: t ?? (key, [vars = const {}]) => key,
+      me: {'order': {'id': 'o1'}},
+      clock: () => clock.at,
+      after: (wait, run) => (timers..add(_FakeTimer(wait, run))).last,
+    );
   }
+
+  /// The timers HomeState set, in order (osa 7g): the test fires them itself
+  final timers = <_FakeTimer>[];
+
+  Iterable<_FakeTimer> get activeTimers => timers.where((x) => x.isActive);
 
   String _lang = 'et';
   set lang(String l) => _lang = l;
@@ -61,6 +73,30 @@ class _Home {
   }
 
   List<String> get paths => [for (final c in calls) '${c.method} ${c.url.path}${c.url.hasQuery ? '?${c.url.query}' : ''}'];
+}
+
+/// A timer the test fires itself (osa 7g)
+class _FakeTimer implements Timer {
+  _FakeTimer(this.wait, this._run);
+  final Duration wait;
+  final void Function() _run;
+  bool _active = true;
+
+  @override
+  bool get isActive => _active;
+
+  @override
+  int get tick => 0;
+
+  @override
+  void cancel() => _active = false;
+
+  Future<void> fire() async {
+    expect(_active, isTrue, reason: 'a cancelled timer does not run');
+    _active = false;
+    _run();
+    await settle();
+  }
 }
 
 void main() {
@@ -2961,6 +2997,294 @@ void main() {
       await h.drop();
       expect(h.paths, ['GET /api/me/extras?lang=et']);
       expect(await sent, (done: '', error: 'home.netFail', checkoutUrl: ''));
+    });
+
+    group('osa 7g: back from the card payment', () {
+      const stripe = 'https://checkout.stripe.test/c/1';
+
+      /// A card answer for this wish: the mark the returns look for
+      Future<void> pay(_Home h, Map<String, dynamic> b, [String url = stripe]) async {
+        final sent = h.home.sendTelli('windows', b);
+        await settle();
+        await h.answer(200, {'checkoutUrl': url});
+        expect((await sent)?.checkoutUrl, url);
+        h.calls.clear();
+      }
+
+      /// GET /api/me with the visits of the placed wishes: Kodu has them
+      Map<String, dynamic> meWith(List<Map<String, dynamic>> wishes) => {
+            ...me(),
+            'bookings': [
+              for (final w in wishes)
+                if (w['bookingId'] != null) {'id': w['bookingId'], 'status': 'scheduled', 'scheduledAt': '2026-12-20T08:00:00.000Z'},
+            ],
+          };
+
+      /// A return from the browser whose GET /api/me and extras answer, the extras with these wishes
+      Future<void> back(_Home h, List<Map<String, dynamic>> more) async {
+        final r = h.home.resumed();
+        await settle();
+        expect(h.paths.take(1), ['GET /api/me'], reason: 'the return loads at once');
+        await h.answer(200, meWith(more));
+        await h.answer(200, extrasWith(more: more));
+        await r;
+      }
+
+      Map<String, dynamic> placed(String id, Map<String, dynamic> b) => {...wish(id, b, status: 'confirmed'), 'bookingId': 'bk-$id'};
+
+      test('the paid wish placed with its visit says paidBack once, the mark goes, and the next return keeps the minute', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        await back(h, [placed('n1', b)]);
+        expect(h.paths, ['GET /api/me', 'GET /api/me/extras?lang=et']);
+        expect(h.home.takePaidLine(), 'home.paidBack');
+        expect(h.home.takePaidLine(), '', reason: 'taken once');
+        expect(h.activeTimers, isEmpty, reason: 'found: no retry');
+        h.calls.clear();
+        await h.home.resumed();
+        await settle();
+        expect(h.paths, isEmpty, reason: 'nothing looked for: the minute again');
+      });
+
+      test('a paid wish that waits for the housekeeper says it was sent, not that the time is on Kodu', () async {
+        for (final (why, w) in [
+          ('requested', (Map<String, dynamic> b) => wish('n1', b)),
+          ('confirmed without its visit', (Map<String, dynamic> b) => wish('n1', b, status: 'confirmed')),
+          ('answered by her', (Map<String, dynamic> b) => wish('n1', b, status: 'answered')),
+        ]) {
+          final h = await withTelli();
+          final b = body(h, 'windows');
+          await pay(h, b);
+          await back(h, [w(b)]);
+          expect(h.home.takePaidLine(), 'home.telliSent', reason: why);
+        }
+      });
+
+      test('another member\'s wish, another day or a wish there before is not the paid one, and every return looks again at once', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        h.home.addRequest(wish('n0', b));
+        await pay(h, b);
+        for (final (why, w) in [
+          ('another member', wish('n1', b, email: 'jaan@example.test')),
+          ('another day', wish('n2', {...b, 'preferredDate': '2026-12-21'})),
+          ('there before', wish('n0', b)),
+        ]) {
+          await back(h, [w]);
+          expect(h.home.takePaidLine(), '', reason: why);
+          expect(h.paths, ['GET /api/me', 'GET /api/me/extras?lang=et'], reason: 'seconds after the last load: $why');
+          h.calls.clear();
+        }
+        await back(h, [placed('n3', b)]);
+        expect(h.home.takePaidLine(), 'home.paidBack');
+      });
+
+      test('not in yet: again 3 s and 7 s more after each load ends, the third finds it; two empty retries end there', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        await back(h, []);
+        expect(h.home.takePaidLine(), '');
+        expect([for (final x in h.activeTimers) x.wait], [const Duration(seconds: 3)]);
+        h.calls.clear();
+        await h.activeTimers.single.fire();
+        expect(h.paths, ['GET /api/me']);
+        expect(h.activeTimers, isEmpty, reason: 'the next counts from the end of this load');
+        await h.answer(200, me());
+        await h.answer(200, extrasWith());
+        expect([for (final x in h.activeTimers) x.wait], [const Duration(seconds: 7)]);
+        await h.activeTimers.single.fire();
+        await h.answer(200, me());
+        await h.answer(200, extrasWith(more: [placed('n1', b)]));
+        expect(h.home.takePaidLine(), 'home.paidBack');
+        expect(h.activeTimers, isEmpty);
+
+        final e = await withTelli();
+        final eb = body(e, 'windows');
+        await pay(e, eb);
+        await back(e, []);
+        for (var i = 0; i < 2; i++) {
+          await e.activeTimers.single.fire();
+          await e.answer(200, me());
+          await e.answer(200, extrasWith());
+        }
+        expect(e.activeTimers, isEmpty, reason: 'the wish waits for the next return');
+        expect(e.pending, isEmpty);
+        e.calls.clear();
+        await back(e, [placed('n1', eb)]);
+        expect(e.home.takePaidLine(), 'home.paidBack', reason: 'the next return, within the minute, still looks');
+      });
+
+      test('a pause ends the retries, also one paused while its load runs; a newer return starts them anew', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        await back(h, []);
+        final first = h.activeTimers.single;
+        h.home.pause();
+        expect(first.isActive, isFalse);
+        await back(h, []);
+        await h.activeTimers.single.fire();
+        h.home.pause();
+        await h.answer(200, me());
+        await h.answer(200, extrasWith());
+        expect(h.activeTimers, isEmpty, reason: 'paused during the load: no next retry');
+        // A return during the retry's wait: the old chain goes, the new one starts at 3 s
+        await back(h, []);
+        final old = h.activeTimers.single;
+        await back(h, []);
+        expect(old.isActive, isFalse);
+        expect([for (final x in h.activeTimers) x.wait], [const Duration(seconds: 3)]);
+      });
+
+      test('another session or an hour on: the mark ends, a return keeps the minute and no line comes', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        h.api.token = 'another-session';
+        await h.home.resumed();
+        await settle();
+        expect(h.paths, isEmpty, reason: 'signed in again elsewhere: no load for the old payment');
+
+        final o = await withTelli();
+        final ob = body(o, 'windows');
+        await pay(o, ob);
+        await back(o, []);
+        final retry = o.activeTimers.single;
+        o.clock.at = o.clock.at.add(const Duration(minutes: 61));
+        o.calls.clear();
+        await retry.fire();
+        expect(o.paths, isEmpty, reason: 'an hour on the retry loads nothing');
+        await back(o, [placed('n1', ob)]);
+        expect(o.home.takePaidLine(), '', reason: 'the wish comes with the load, without a line');
+        expect(o.activeTimers, isEmpty);
+      });
+
+      test('a newer load that takes over still finds it, and any extras answer does: a load asked by a press', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        final r = h.home.resumed();
+        await settle();
+        final pressed = h.home.reload(asked: true);
+        await settle();
+        expect(h.paths, ['GET /api/me', 'GET /api/me']);
+        await h.answer(200, me());
+        await h.answer(200, me());
+        await h.answer(200, extrasWith(more: [placed('n1', b)]));
+        await r;
+        await pressed;
+        expect(h.home.takePaidLine(), 'home.paidBack');
+        expect(h.activeTimers, isEmpty, reason: 'the retry the first return set goes with the find');
+      });
+
+      test('a placed wish whose visit GET /api/me did not have yet loads Kodu once more; an extras load alone does too', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        final r = h.home.resumed();
+        await settle();
+        // The webhook books the visit and then confirms the wish: it came between the two answers
+        await h.answer(200, me());
+        await h.answer(200, extrasWith(more: [placed('n1', b)]));
+        await r;
+        expect(h.home.takePaidLine(), 'home.paidBack');
+        expect(h.paths.last, 'GET /api/me', reason: 'Kodu loads the visit the line points at');
+        await h.answer(200, meWith([placed('n1', b)]));
+        await h.answer(200, extrasWith(more: [placed('n1', b)]));
+        expect(h.home.view.bookings.map((x) => x['id']), contains('bk-n1'));
+        expect(h.pending, isEmpty, reason: 'once: the mark is gone');
+
+        final e = await withTelli();
+        final eb = body(e, 'windows');
+        await pay(e, eb);
+        final load = e.home.loadExtras();
+        await settle();
+        await e.answer(200, extrasWith(more: [placed('n1', eb)]));
+        await load;
+        expect(e.home.takePaidLine(), 'home.paidBack');
+        expect(e.paths, ['GET /api/me/extras?lang=et', 'GET /api/me']);
+      });
+
+      test('a wish cancelled before the app found it, unpaid or not, says nothing and is no longer looked for', () async {
+        for (final status in ['cancelled', 'declined']) {
+          final h = await withTelli();
+          final b = body(h, 'windows');
+          await pay(h, b);
+          await back(h, [wish('n1', b, status: status)]);
+          expect(h.home.takePaidLine(), '', reason: status);
+          expect(h.activeTimers, isEmpty, reason: '$status: found, no retry');
+          h.calls.clear();
+          await h.home.resumed();
+          await settle();
+          expect(h.paths, isEmpty, reason: '$status: the minute again');
+        }
+      });
+
+      test('a return with no pause before it, while a retry\'s load runs, ends that chain: one retry at a time', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        await back(h, []);
+        await h.activeTimers.single.fire();
+        // inactive → resumed (Control Center, a system sheet) calls onResume without onHide (main.dart)
+        final r = h.home.resumed();
+        await settle();
+        await h.answer(200, me());
+        await h.answer(200, me());
+        await h.answer(200, extrasWith());
+        await r;
+        expect([for (final x in h.activeTimers) x.wait], [const Duration(seconds: 3)], reason: 'the older chain ends with the newer return');
+      });
+
+      test('a visit id on a cancelled wish does not say the time is on Kodu', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        await back(h, [{...wish('n1', b, status: 'cancelled'), 'bookingId': 'bk-n1'}]);
+        expect(h.home.takePaidLine(), '', reason: 'cancelled, though the visit id stayed (haldus.js:2105)');
+      });
+
+      test('the mark is the session\'s it was paid in: signed in with a token, the return finds the wish', () async {
+        final h = await withTelli();
+        h.api.token = 'session-a';
+        final b = body(h, 'windows');
+        await pay(h, b);
+        await back(h, [placed('n1', b)]);
+        expect(h.home.takePaidLine(), 'home.paidBack');
+      });
+
+      test('within the hour the mark holds: 59 minutes on, the return still finds the wish and says so', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        h.clock.at = h.clock.at.add(const Duration(minutes: 59));
+        await back(h, [placed('n1', b)]);
+        expect(h.home.takePaidLine(), 'home.paidBack');
+      });
+
+      test('a new card payment drops the earlier payment\'s line that Telli has not shown', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        await back(h, [placed('n1', b)]);
+        await pay(h, body(h, 'windows', date: '2026-12-22'), 'https://checkout.stripe.test/c/2');
+        expect(h.home.takePaidLine(), '');
+      });
+
+
+      test('a new card payment takes the place of the one before', () async {
+        final h = await withTelli();
+        final b = body(h, 'windows');
+        await pay(h, b);
+        final b2 = body(h, 'windows', date: '2026-12-22');
+        await pay(h, b2, 'https://checkout.stripe.test/c/2');
+        await back(h, [placed('n1', b)]);
+        expect(h.home.takePaidLine(), '', reason: 'the first payment is no longer looked for');
+        await back(h, [placed('n1', b), placed('n2', b2)]);
+        expect(h.home.takePaidLine(), 'home.paidBack');
+      });
     });
   });
 

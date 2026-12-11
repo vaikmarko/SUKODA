@@ -4259,6 +4259,12 @@
     "ru": "Я буду дома.",
     "es": "Estaré en casa."
   },
+  "home.paidBack": {
+    "et": "Makse õnnestus. Aeg on näha Kodu vaates.",
+    "en": "Payment done. The time is shown on the Home tab.",
+    "ru": "Оплата прошла. Время видно на вкладке «Главная».",
+    "es": "El pago se ha completado. Verás la hora en la pestaña Casa."
+  },
   "home.telliSent": {
     "et": "Soov on saadetud. Kui aeg on kinnitatud, näed aega Sinu teenuste all.",
     "en": "Your request is sent. Once the time is confirmed, you will see it under Your services.",

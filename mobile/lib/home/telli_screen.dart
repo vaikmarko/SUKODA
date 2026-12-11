@@ -2,7 +2,7 @@ part of 'konto_screen.dart';
 
 /// Telli of the home (telli.js `telliHtml`; plan osa 7f, 7f2): the wishes and visits in play, the housekeeper's offers
 /// with their prices, „Rohkem lisateenuseid“ and „Varasemad“. A row opens its form over the tab; „Muu soov“ sent closes
-/// its form, and the line under the list says it went.
+/// its form, and the line under the list says it went. So does a card payment's wish found after the browser (osa 7g).
 class TelliTab extends StatefulWidget {
   const TelliTab({super.key, required this.state, required this.home});
   final AppState state;
@@ -15,7 +15,8 @@ class TelliTab extends StatefulWidget {
 class _TelliTabState extends State<TelliTab> {
   bool _more = false, _past = false;
 
-  /// The line under the list after „Muu soov“ went (the web's telliDone with the form closed)
+  /// The line under the list after „Muu soov“ went or a paid wish came in (the web's telliDone with the form closed).
+  /// The tab's own: it goes with a form, as the web's, and also when the person leaves Telli, which the web keeps
   String _done = '';
 
   final _doneLine = GlobalKey();
@@ -26,6 +27,13 @@ class _TelliTabState extends State<TelliTab> {
   void initState() {
     super.initState();
     final home = widget.home;
+    // A paid wish found while Telli was away waits for it
+    final paid = home.takePaidLine();
+    if (paid.isNotEmpty) {
+      _done = widget.state.t(paid);
+      _reveal();
+    }
+    home.addListener(_takePaid);
     if (home.typeChanged && !home.extrasLoading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (home.typeChanged && !home.extrasLoading) home.loadExtras();
@@ -33,6 +41,19 @@ class _TelliTabState extends State<TelliTab> {
     } else {
       _loadExtras(home);
     }
+  }
+
+  @override
+  void dispose() {
+    widget.home.removeListener(_takePaid);
+    super.dispose();
+  }
+
+  void _takePaid() {
+    final paid = widget.home.takePaidLine();
+    if (paid.isEmpty || !mounted) return;
+    setState(() => _done = widget.state.t(paid));
+    _reveal();
   }
 
   Future<void> _open(String id) async {
@@ -423,7 +444,7 @@ class _TelliFormState extends State<TelliForm> {
     if (!mounted || r == null) return;
     if (r.checkoutUrl.isNotEmpty) {
       // The card payment opens in the browser as the web's location.assign, and the form goes: its „Maksa“ pressed
-      // again on the way back would make a second wish and a second payment. The way back comes with osa 7g
+      // again on the way back would make a second wish and a second payment. The return looks for the wish (osa 7g)
       setState(() => _paying = true);
       var opened = false;
       try {

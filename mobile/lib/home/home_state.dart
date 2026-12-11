@@ -10,8 +10,15 @@ import 'kodu.dart';
 /// The home's data (plan osa 6a): GET /api/me and GET /api/me/extras only in memory, as minu.html's loadProfile and
 /// loadExtras. AppState keeps the sign-in and the language.
 class HomeState extends ChangeNotifier {
-  HomeState({required this.api, required this.lang, required this.t, required this.me, DateTime Function()? clock})
-    : clock = clock ?? DateTime.now {
+  HomeState({
+    required this.api,
+    required this.lang,
+    required this.t,
+    required this.me,
+    DateTime Function()? clock,
+    Timer Function(Duration, void Function())? after,
+  }) : clock = clock ?? DateTime.now,
+       after = after ?? Timer.new {
     _loadedAt = this.clock();
   }
 
@@ -19,6 +26,9 @@ class HomeState extends ChangeNotifier {
   final String Function() lang;
   final Tr t;
   final DateTime Function() clock;
+
+  /// A timer: the tests run the retries of a payment's return (osa 7g) themselves
+  final Timer Function(Duration, void Function()) after;
 
   /// GET /api/me, which AppState loaded before the home was drawn
   Map<String, dynamic> me;
@@ -95,6 +105,7 @@ class HomeState extends ChangeNotifier {
           extrasError = '';
           _extrasRead = asked;
           typeChanged = false;
+          _paidCheck();
         } else if (r.status != 401 && (extras == null || typeChanged)) {
           // A 401 has already signed out through Api.onUnauthorized. After a change of the home's type the works held
           // are the old type's, so a failed load is said as when nothing loaded (osa 7d)
@@ -169,11 +180,82 @@ class HomeState extends ChangeNotifier {
   /// „Kontrolli uuesti“ did not reach the server: the text key of the line under it
   String checkError = '';
 
-  /// Back from the background: the clock at once, the data at most once a minute, as the desk
+  /// Back from the background: the clock at once, the data at most once a minute, as the desk. While a card payment
+  /// is looked for, every return loads at once and, the paid wish not yet in, again 3 s and 7 s more after (osa 7g)
   Future<void> resumed() async {
     _changed();
+    final gen = ++_payGen;
+    _payRetry?.cancel();
     final at = _loadedAt;
-    if (at == null || clock().difference(at) >= const Duration(minutes: 1)) await reload();
+    final paying = _paying;
+    if (paying || at == null || clock().difference(at) >= const Duration(minutes: 1)) await reload();
+    if (paying) _payAgain(const [Duration(seconds: 3), Duration(seconds: 7)], gen);
+  }
+
+  /// To the background or signed out (AppState): no retry runs behind it
+  void pause() {
+    _payGen++;
+    _payRetry?.cancel();
+  }
+
+  // ---- osa 7g: back from the card payment ----
+
+  /// The wish whose card payment opened, until when it is looked for, and the session it was sent in. The webhook
+  /// (haldus.js completeHomePayment) is the only writer that brings it out of awaiting_payment into the extras, with an
+  /// id new since the press: the browser's link does not reach the app before slice 8, so only that makes the line
+  ({_TelliWish wish, DateTime until, String? token})? _payWait;
+  Timer? _payRetry;
+  int _payGen = 0;
+
+  /// The text key of the line Telli shows once the paid wish is in (the web's telliDone after makstud=1)
+  String _paidLine = '';
+
+  /// The line for Telli, taken once: it waits while Telli is away, and a new card payment drops it
+  String takePaidLine() {
+    final key = _paidLine;
+    _paidLine = '';
+    return key;
+  }
+
+  /// Looked for an hour, longer than a payment takes and shorter than Stripe's 24 h session, and only in the session
+  /// it was sent in: a sign-out or another home ends it, and a later payment's wish comes with a load, without a line
+  bool get _paying {
+    final w = _payWait;
+    return w != null && !clock().isAfter(w.until) && w.token == api.token;
+  }
+
+  /// After every extras answer: the paid wish found by what the server keeps (_telliIn, as a lost answer's check).
+  /// „Aeg on näha Kodu vaates“ only when the housekeeper's calendar placed it; a wish that waits for her says it was sent.
+  /// telliSentNamed says the invoice comes from her, which a card payment is not. A wish cancelled meanwhile says
+  /// nothing: a housekeeper who deletes her account or a desk that ends the home cancels it unpaid too (haldus.js:4044,
+  /// :6907)
+  void _paidCheck() {
+    final w = _payWait;
+    if (w == null) return;
+    final r = _paying ? _telliIn(w.wish) : null;
+    if (_paying && r == null) return;
+    _payWait = null;
+    _payRetry?.cancel();
+    if (r == null) return;
+    final booking = '${r['bookingId'] ?? ''}';
+    if (r['status'] == 'confirmed' && booking.isNotEmpty) {
+      _paidLine = 'home.paidBack';
+      // The webhook books the visit before it confirms the wish (haldus.js finishRequest), and GET /api/me went before
+      // the extras: a webhook between the two leaves Kodu without the visit the line points at, so Kodu loads once more
+      if (!view.bookings.any((b) => b['id'] == booking)) unawaited(reload());
+    } else if (const {'requested', 'confirmed', 'answered'}.contains(r['status'])) {
+      _paidLine = 'home.telliSent';
+    }
+  }
+
+  /// One retry at a time, the next counted from the end of the load before; a newer return or a pause ends the chain
+  void _payAgain(List<Duration> waits, int gen) {
+    if (waits.isEmpty || gen != _payGen || !_paying) return;
+    _payRetry = after(waits.first, () async {
+      if (gen != _payGen || !_paying) return;
+      await reload();
+      _payAgain(waits.sublist(1), gen);
+    });
   }
 
   // ---- osa 6b: the offer, the thread and withdrawing ----
@@ -1059,8 +1141,10 @@ class HomeState extends ChangeNotifier {
         if (left != null && _sameWish(left, mark)) _telliDoubt = null;
         final url = res.data['checkoutUrl'];
         if (url is String && url.isNotEmpty) {
-          // The paid wish comes with the webhook: the return from the browser loads the home at once
-          _loadedAt = null;
+          // The paid wish comes with the webhook: every return from the browser loads the home at once and looks for it
+          // (osa 7g). A page that did not open leaves a wish nobody can pay, which is never found
+          _payWait = (wish: mark, until: clock().add(const Duration(hours: 1)), token: api.token);
+          _paidLine = '';
           return (done: '', error: '', checkoutUrl: url);
         }
         // The add-ons go once a wish or an interest is in (minu.html:1169)
