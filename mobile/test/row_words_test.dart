@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -765,7 +766,7 @@ void main() {
     }
   });
 
-  testWidgets('Konto of the home, Kokkulepe, Soovita, Teavitused, Juhised and Olen eemal at larger sizes and bold: no word cut, the error line too', (tester) async {
+  testWidgets('Konto of the home, Kokkulepe, Soovita, Teavitused, Juhised, Olen eemal, Pere and Inimesed at larger sizes and bold: no word cut, the error line too', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     // 320 px at the phone's text size and bold; 390 also at 130 % and 150 %. On 320 at 130 % „Порекомендовать“ alone is
@@ -784,6 +785,10 @@ void main() {
             'juhised, the form and the error',
             'olen eemal, the periods, the dates and the error',
             'olen eemal, saved with kept visits',
+            'pere, the form and the error',
+            'pere, a member reads it',
+            'inimesed, the link',
+            'inimesed, a refusal',
           ]) {
             final why = '$key $lang $width ×$scale bold:$bold';
             final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
@@ -1117,6 +1122,81 @@ void main() {
             if (tester.getTopLeft(link).dy < tester.getBottomLeft(first).dy - 0.01) wrong.add('$why: „Удалить“ is not under the days');
           }
           await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
+
+  // Osa 7d: Pere's form and Inimesed' rows on the smallest phone at the largest text: the role links and „Eemalda“ wrap,
+  // a specialist's lines stand over „Eemalda“ where both do not fit, and no word is cut
+  testWidgets('Pere\'s form and Inimesed\' rows keep every word whole from 320 to 430 px up to ×1.94 and bold; „Eemalda“ beside a specialist where it fits, else under', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final wrong = <String>[];
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.3, false), (1.65, false), (1.94, false), (1.94, true)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 375.0, 430.0]) {
+          for (final key in ['pere, the form and the error', 'pere, a member reads it', 'inimesed, the link']) {
+            final why = '$key $lang $width ×$scale bold:$bold';
+            final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
+            await show(tester, screens[key]!(rig.state), width, height: 2400);
+            await actions[key]!(tester, rig.state);
+            if (tester.takeException() case final e?) wrong.add('$why: $e');
+            for (final e in find.byType(RichText).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              if (p.maxLines == 1) continue;
+              if (p.constraints.maxWidth < wordOf(p) - 0.01) wrong.add('$why „${p.text.toPlainText()}“ ${p.constraints.maxWidth.toStringAsFixed(0)} < ${wordOf(p).toStringAsFixed(0)}');
+            }
+            // A name keeps its longest word: the badge goes under the lines where both do not fit. A word wider than the
+            // lines' whole width (a double surname at ×1.94 on 320 px) is cut at its end, as the web's truncate
+            for (final name in ['Kristiina Tammekivi-Lepasaar', 'Jaan Maasikas', 'Liisa-Marie Tammekivi-Lepasaar']) {
+              for (final e in find.text(name).evaluate()) {
+                final p = e.renderObject is RenderParagraph ? e.renderObject! as RenderParagraph : null;
+                if (p == null) continue;
+                final person = find.ancestor(of: find.byWidget(e.widget), matching: find.byWidgetPredicate((w) => '${w.runtimeType}' == '_Person'));
+                if (person.evaluate().isEmpty) continue;
+                final dot = tester.getSize(find.descendant(of: person, matching: find.byType(Container)).first).width;
+                final whole = tester.getSize(person).width - dot - 12;
+                final need = math.min(wordOf(p), whole);
+                if (p.constraints.maxWidth < need - 0.01) wrong.add('$why: „$name“ ${p.constraints.maxWidth.toStringAsFixed(0)} < ${need.toStringAsFixed(0)}');
+              }
+            }
+            // The initial's line fits its circle
+            if (key.startsWith('pere')) {
+              for (final letter in ['K', 'J', 'L']) {
+                for (final e in find.text(letter).evaluate()) {
+                  final p = e.renderObject! as RenderParagraph;
+                  final circle = tester.getSize(find.ancestor(of: find.byWidget(e.widget), matching: find.byType(Container)).first);
+                  // The letter's own height, not its box's, which the circle would clamp
+                  final tall = p.getMaxIntrinsicHeight(double.infinity);
+                  if (tall > circle.height + 0.01) wrong.add('$why: „$letter“ ${tall.toStringAsFixed(0)} in ${circle.height.toStringAsFixed(0)}');
+                }
+              }
+            }
+            if (key == 'inimesed, the link') {
+              final t = rig.state.t;
+              // The phone shows whole: „Eemalda“ goes under rather than cut it, and wider than the whole row it breaks at
+              // its spaces
+              final phone = tester.renderObject<RenderParagraph>(find.descendant(of: find.text('+372 5000 0001'), matching: find.byType(RichText)));
+              if (phone.didExceedMaxLines) wrong.add('$why: the phone is cut');
+              // With an address the line is „phone · address“ while it fits, else the phone has its own line
+              final withMail = find.textContaining('+372 5000 0002');
+              expect(withMail, findsOneWidget, reason: why);
+              if (tester.renderObject<RenderParagraph>(find.descendant(of: withMail, matching: find.byType(RichText))).didExceedMaxLines) {
+                wrong.add('$why: the phone with an address is cut');
+              }
+              final name = find.text('Toomas Tamm · Tamm OÜ');
+              final link = find.text(t('home.docRemove')).last;
+              if ((lang, width, scale, bold) == ('et', 375.0, 1.0, false) && tester.getTopLeft(link).dx < tester.getTopRight(name).dx) {
+                wrong.add('$why: „Eemalda“ is not beside the specialist');
+              }
+              if (tester.getRect(link).right > width + 0.01) wrong.add('$why: „${t('home.docRemove')}“ past the edge');
+            }
+            await tester.pumpWidget(const SizedBox());
+          }
         }
       }
     }

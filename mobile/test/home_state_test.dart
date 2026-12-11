@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -9,6 +10,7 @@ import 'package:sukoda/app_state.dart';
 import 'package:sukoda/home/home_state.dart';
 import 'package:sukoda/home/kodu.dart';
 import 'package:sukoda/session.dart';
+import 'package:sukoda/texts.dart';
 
 import 'fakes.dart';
 
@@ -18,7 +20,8 @@ http.Response _json(int status, Object body) =>
     http.Response(jsonEncode(body), status, headers: {'content-type': 'application/json; charset=utf-8'});
 
 class _Home {
-  _Home() {
+  /// [t] is the key itself unless a test reads the lines in a language
+  _Home({String Function(String key, [Map<String, String> vars])? t}) {
     api = Api(
       client: MockClient((req) {
         calls.add(req);
@@ -29,7 +32,7 @@ class _Home {
       base: 'https://sukoda.test',
       platform: 'ios',
     );
-    home = HomeState(api: api, lang: () => _lang, t: (key, [vars = const {}]) => key, me: {'order': {'id': 'o1'}}, clock: () => clock.at);
+    home = HomeState(api: api, lang: () => _lang, t: t ?? (key, [vars = const {}]) => key, me: {'order': {'id': 'o1'}}, clock: () => clock.at);
   }
 
   String _lang = 'et';
@@ -1882,6 +1885,305 @@ void main() {
       await h.answer(401, {'error': 'Unauthorized'});
       expect(await done, isNull);
       expect(h.paths.where((p) => p.startsWith('GET')), isEmpty);
+    });
+  });
+
+  group('osa 7d', () {
+    final jaan = {'id': 'k1', 'name': 'Jaan', 'email': 'jaan@example.com', 'phone': '', 'notify': true, 'role': 'household'};
+    final handyman = {'category': 'handyman', 'label': 'Meister', 'name': 'Toomas Tamm', 'canDisconnect': true};
+    final cleaner = {'category': 'cleaning', 'label': 'Koristus', 'name': 'Kristi Kask', 'canDisconnect': true};
+    Future<_Home> withHome({List<Map<String, dynamic>>? partners, bool extras = true, String Function(String key, [Map<String, String> vars])? t}) async {
+      final h = _Home(t: t);
+      h.home.me = {
+        'viewer': {'email': 'mari@example.com', 'primary': true, 'role': 'owner'},
+        'order': {'id': 'o1', 'status': 'paid', 'provider': {'name': 'Kristi Kask'}, 'contacts': [jaan]},
+        'bookings': <Object>[],
+      };
+      if (extras) {
+        unawaited(h.home.loadExtras());
+        await settle();
+        await h.answer(200, {'requests': <Object>[], 'partners': partners ?? [cleaner, handyman]});
+      }
+      h.calls.clear();
+      return h;
+    }
+
+    int posts(_Home h, String path) => h.paths.where((p) => p == 'POST $path').length;
+    List<Object?> names(_Home h) => [for (final c in h.home.view.contacts) c['name']];
+    List<Object?> partners(_Home h) => [for (final p in h.home.view.partners) p['category']];
+
+    test('„Salvesta“ sends the cards with a name or an address, a new one without an id; the 200 is the list at once', () async {
+      final h = await withHome();
+      final done = h.home.saveContacts([
+        jaan,
+        {'name': 'Liis', 'email': 'liis@example.com', 'phone': '', 'notify': true, 'role': 'tenant'},
+        {'name': '', 'email': '', 'phone': '5555', 'notify': true, 'role': 'household'},
+      ]);
+      await settle();
+      expect(h.paths, ['POST /api/me/contacts']);
+      expect(jsonDecode(h.calls.single.body), {
+        'contacts': [jaan, {'name': 'Liis', 'email': 'liis@example.com', 'phone': '', 'notify': true, 'role': 'tenant'}],
+      });
+      expect(h.home.kontoBusy, 'contacts');
+      await h.answer(200, {'success': true, 'contacts': [jaan, {...jaan, 'id': 'r1', 'name': 'Liis', 'email': 'liis@example.com', 'role': 'tenant'}]});
+      expect(await done, '');
+      expect(h.home.kontoBusy, '');
+      expect(names(h), ['Jaan', 'Liis']);
+      expect(h.home.view.peopleRowValue, 'Jaan, Liis');
+    });
+
+    test('a GET /api/me asked before the 200 does not bring the old list back; the first one after it has the server\'s', () async {
+      final h = await withHome();
+      unawaited(h.home.reload());
+      await settle();
+      final done = h.home.saveContacts([{'name': 'Liis', 'email': '', 'phone': '', 'notify': true, 'role': 'household'}]);
+      await settle();
+      expect(h.paths, ['GET /api/me', 'POST /api/me/contacts']);
+      await h.answerNewest(200, {'success': true, 'contacts': [{'id': 'r1', 'name': 'Liis'}]});
+      expect(await done, '');
+      await h.answer(200, {'order': {'id': 'o1', 'contacts': [jaan]}, 'bookings': <Object>[]});
+      expect(names(h), ['Liis']);
+      unawaited(h.home.reload());
+      await settle();
+      await h.answerNewest(200, {'order': {'id': 'o1', 'contacts': [jaan]}, 'bookings': <Object>[]});
+      expect(names(h), ['Jaan'], reason: 'a load asked after the 200 is the server\'s');
+    });
+
+    test('a lost answer loads the home and says so; the same press sends again; a wrong address is the server\'s sentence', () async {
+      for (final lose in ['offline', '503']) {
+        final h = await withHome();
+        final done = h.home.saveContacts([jaan]);
+        await settle();
+        lose == 'offline' ? await h.drop() : await h.answer(503, {});
+        expect(await done, lose == 'offline' ? 'home.netFail' : 'home.contactsSaveFailed');
+        expect(h.paths.last, 'GET /api/me', reason: lose);
+      }
+      final h = await withHome();
+      var done = h.home.saveContacts([jaan]);
+      await settle();
+      await h.answer(400, {'error': {'et': 'E-posti aadress ei ole õige: liis@', 'en': 'The e-mail address is not valid: liis@'}});
+      expect(await done, 'E-posti aadress ei ole õige: liis@');
+      for (final (status, body, want) in [
+        (400, {'error': 'Kontaktide nimekiri'}, 'home.contactsSaveFailed'),
+        (403, {'error': 'Forbidden'}, 'home.contactsSaveFailed'),
+        (429, {'error': 'Too many requests'}, 'home.errMany'),
+      ]) {
+        done = h.home.saveContacts([jaan]);
+        await settle();
+        await h.answer(status, body);
+        expect(await done, want, reason: '$status');
+      }
+      done = h.home.saveContacts([jaan]);
+      await settle();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await done, isNull);
+      expect(posts(h, '/api/me/contacts'), 5);
+    });
+
+    test('„Eemalda“ on a specialist: the 200 takes him off at once and loads the home; the housekeeper also leaves the order', () async {
+      var h = await withHome();
+      var done = h.home.disconnectPartner(handyman);
+      await settle();
+      expect(jsonDecode(h.calls.single.body), {'category': 'handyman'});
+      expect(h.home.kontoBusy, 'partner:handyman');
+      await h.answer(200, {'success': true});
+      expect(await done, '');
+      expect(partners(h), ['cleaning']);
+      expect(h.paths.last, 'GET /api/me', reason: 'the cancelled visits leave Kodu');
+      h = await withHome(partners: [cleaner]);
+      done = h.home.disconnectPartner(cleaner);
+      await settle();
+      await h.answer(200, {'success': true});
+      expect(await done, '');
+      expect(partners(h), isEmpty, reason: 'the order\'s housekeeper would come back as the fallback');
+    });
+
+    test('a lost removal reads the extras: gone is done, there says so; a refusal never shows the server\'s English', () async {
+      for (final (lose, still, want) in [('offline', false, ''), ('503', false, ''), ('offline', true, 'home.netFail'), ('503', true, 'home.maintFailed')]) {
+        final h = await withHome();
+        final done = h.home.disconnectPartner(handyman);
+        await settle();
+        lose == 'offline' ? await h.drop() : await h.answer(503, {});
+        expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: '$lose $still');
+        await h.answer(200, {'requests': <Object>[], 'partners': [cleaner, if (still) handyman]});
+        expect(await done, want, reason: '$lose $still');
+        expect(posts(h, '/api/me/providers/disconnect'), 1);
+      }
+      final h = await withHome();
+      var done = h.home.disconnectPartner(handyman);
+      await settle();
+      await h.answer(503, {});
+      await h.drop();
+      expect(await done, 'home.netFail', reason: 'the extras could not be read');
+      for (final (status, body, want) in [(400, {'error': 'Active subscription'}, 'home.maintFailed'), (429, {'error': 'Too many requests'}, 'home.errMany')]) {
+        done = h.home.disconnectPartner(handyman);
+        await settle();
+        await h.answer(status, body);
+        expect(await done, want, reason: '$status');
+      }
+      expect(partners(h), ['cleaning', 'handyman']);
+    });
+
+    test('an invite link is asked once a role and kept; a refusal says the server\'s sentence; a lost answer asks again', () async {
+      final h = await withHome();
+      var done = h.home.sendHomeInvite('pets');
+      await settle();
+      expect(jsonDecode(h.calls.single.body), {'role': 'pets', 'lang': 'et'});
+      expect(h.home.kontoBusy, 'invite:pets');
+      await h.answer(200, {'url': 'https://sukoda.ee/haldus?alusta&kutse=x&role=pets&lang=et'});
+      expect(await done, (url: 'https://sukoda.ee/haldus?alusta&kutse=x&role=pets&lang=et', error: ''));
+      h.calls.clear();
+      expect(await h.home.sendHomeInvite('pets'), (url: 'https://sukoda.ee/haldus?alusta&kutse=x&role=pets&lang=et', error: ''));
+      expect(h.calls, isEmpty);
+      done = h.home.sendHomeInvite('garden');
+      await settle();
+      await h.answer(403, {'error': {'et': 'Kutset saab saata kodu omanik.'}});
+      expect(await done, (url: '', error: 'Kutset saab saata kodu omanik.'));
+      done = h.home.sendHomeInvite('garden');
+      await settle();
+      await h.drop();
+      expect(await done, (url: '', error: 'home.netFail'));
+      done = h.home.sendHomeInvite('garden');
+      await settle();
+      await h.answer(500, {});
+      expect(await done, (url: '', error: 'home.telliFailed'));
+      expect(posts(h, '/api/haldus/invite-partner'), 3);
+    });
+
+    test('the housekeeper\'s removal takes him off the order and the extras at once: Kokkulepe and Soovita go before the load', () async {
+      final h = await withHome();
+      h.home.extras = {...h.home.extras!, 'provider': {'name': 'Kristi Kask'}};
+      expect(h.home.view.hasCleaner, isTrue);
+      final done = h.home.disconnectPartner(cleaner);
+      await settle();
+      await h.answer(200, {'success': true});
+      expect(await done, '');
+      expect(h.home.view.hasCleaner, isFalse, reason: 'before the load answers');
+      expect(partners(h), ['handyman']);
+      await h.drop();
+      expect(h.home.view.hasCleaner, isFalse, reason: 'also when the load fails');
+    });
+
+    test('a lost removal of the only housekeeper reads the server\'s list, not the order\'s fallback: an empty list is done', () async {
+      final h = await withHome(partners: [cleaner]);
+      final done = h.home.disconnectPartner(cleaner);
+      await settle();
+      await h.drop();
+      await h.answer(200, {'requests': <Object>[], 'partners': <Object>[]});
+      expect(await done, '');
+      expect(partners(h), isEmpty, reason: 'the order\'s housekeeper goes too, so the fallback does not bring him back');
+    });
+
+    test('a removal drops the work\'s invite link: the next press asks the server for a fresh one', () async {
+      final h = await withHome();
+      var link = h.home.sendHomeInvite('handyman');
+      await settle();
+      await h.answer(200, {'url': 'https://sukoda.ee/haldus?kutse=old'});
+      await link;
+      final done = h.home.disconnectPartner(handyman);
+      await settle();
+      await h.answer(200, {'success': true});
+      await done;
+      expect(h.home.inviteUrls.containsKey('handyman'), isFalse);
+      h.calls.clear();
+      link = h.home.sendHomeInvite('handyman');
+      await settle();
+      expect(h.paths.first, 'POST /api/haldus/invite-partner');
+    });
+
+    test('a type\'s 200 marks the extras old until their next answer, so Inimesed reads the works again', () async {
+      final h = await withHome();
+      h.home.extras = {...h.home.extras!, 'maintenance': {'homeType': 'apartment'}};
+      final done = h.home.setHomeType('house');
+      await settle();
+      await h.answer(200, {'maintenance': {'homeType': 'house'}});
+      expect(await done, '');
+      expect(h.home.typeChanged, isTrue);
+      unawaited(h.home.loadExtras());
+      await settle();
+      await h.answer(200, {'requests': <Object>[], 'partners': [cleaner]});
+      expect(h.home.typeChanged, isFalse);
+    });
+
+    test('„Salvesta“ sends back what the desk set: a quieted person stays quiet, an id stays the id', () async {
+      final h = await withHome();
+      final quiet = {...jaan, 'id': 'k6', 'notify': false};
+      unawaited(h.home.saveContacts([quiet]));
+      await settle();
+      expect(jsonDecode(h.calls.single.body), {'contacts': [quiet]});
+    });
+
+    test('„Salvesta“, „Eemalda“ and a work send what minu.html sends in every case of kodu-next.json, and say what it says', () async {
+      final texts = Texts.parse(File('assets/texts.json').readAsStringSync());
+      final fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
+      final cases = (fixture['people'] as List).cast<Map<String, dynamic>>();
+      expect(cases.length, greaterThanOrEqualTo(16));
+      // The web case's form: a saved person, a new one (the web's „new-“ id, none in the app), a phone alone
+      final form = [
+        {'id': 'k1', 'name': 'Jaan Maasikas', 'email': 'jaan@example.com', 'phone': '', 'notify': true, 'role': 'household'},
+        {'name': 'Liis Lepp', 'email': 'liis@example.com', 'phone': '+372 5555 1234', 'notify': true, 'role': 'tenant'},
+        {'name': '', 'email': '', 'phone': '5555 4321', 'notify': true, 'role': 'household'},
+      ];
+      for (final c in cases) {
+        final lang = c['lang'] as String, kind = c['kind'] as String, status = c['status'] as int;
+        final data = c['data'] as Map<String, dynamic>?;
+        final why = '$kind $lang $status';
+        final h = await withHome(t: (key, [vars = const {}]) => texts.get(key, lang, vars));
+        h.lang = lang;
+        final want = {...(c['want'] as Map<String, dynamic>)['request'] as Map<String, dynamic>};
+        final url = want.remove('url');
+        final Future<Object?> done;
+        switch (kind) {
+          case 'save':
+            done = h.home.saveContacts(form);
+            want['contacts'] = [
+              for (final x in (want['contacts'] as List).cast<Map<String, dynamic>>())
+                {for (final e in x.entries) if (!(e.key == 'id' && '${e.value}'.startsWith('new-'))) e.key: e.value},
+            ];
+          case 'disconnect':
+            done = h.home.disconnectPartner(handyman);
+          default:
+            done = h.home.sendHomeInvite('handyman');
+        }
+        await settle();
+        expect(h.paths, ['POST $url'], reason: why);
+        expect(jsonDecode(h.calls.single.body), want, reason: why);
+        // The web says nothing on a removal; the app's lines for it are the tests above
+        if (kind == 'disconnect') continue;
+        status == 0 ? await h.drop() : await h.answer(status, data ?? const {});
+        final said = await done;
+        final line = said is String ? said : (said as ({String url, String error})?)?.error;
+        var wantLine = (c['want'] as Map<String, dynamic>)['error'];
+        // Differs on purpose (Veebist erineb): a wrong address is said in the server's words, which name it
+        if (kind == 'save' && status == 400 && data?['error'] is Map) wantLine = (data!['error'] as Map)[lang];
+        expect(line, wantLine, reason: why);
+        if (kind == 'invite' && status == 200) expect((said as ({String url, String error})).url, (c['want'] as Map)['url'], reason: why);
+      }
+    });
+
+    test('an extras load asked before a removal\'s 200 does not bring the specialist back', () async {
+      final h = await withHome();
+      unawaited(h.home.loadExtras());
+      await settle();
+      final done = h.home.disconnectPartner(handyman);
+      await settle();
+      await h.answerNewest(200, {'success': true});
+      expect(await done, '');
+      expect(partners(h), ['cleaning']);
+      await h.answer(200, {'requests': <Object>[], 'partners': [cleaner, handyman]});
+      expect(partners(h), ['cleaning'], reason: 'asked before the removal: asked again');
+    });
+
+    test('one Konto request at a time: a press while one runs sends nothing', () async {
+      final h = await withHome();
+      final first = h.home.saveContacts([jaan]);
+      await settle();
+      expect(await h.home.disconnectPartner(handyman), isNull);
+      expect(await h.home.sendHomeInvite('pets'), isNull);
+      expect(await h.home.saveContacts([jaan]), isNull);
+      expect(h.paths, ['POST /api/me/contacts']);
+      await h.answer(200, {'success': true, 'contacts': [jaan]});
+      expect(await first, '');
     });
   });
 }

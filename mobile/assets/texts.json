@@ -3700,5 +3700,131 @@
     "en": "Remove",
     "ru": "Удалить",
     "es": "Quitar"
+  },
+  "home.whoNotified": {
+    "et": "Pere",
+    "en": "Household",
+    "ru": "Семья",
+    "es": "Familia"
+  },
+  "home.whoElse": {
+    "et": "Saavad samad kalendrikutsed ja pääsevad oma e-postiga rakendusse.",
+    "en": "Receive the same calendar invites and sign in with their own e-mail.",
+    "ru": "Получают те же приглашения в календарь и входят по своей эл. почте.",
+    "es": "Reciben las mismas invitaciones de calendario y entran en la app con su propio correo."
+  },
+  "home.ownerBadge": {
+    "et": "Omanik",
+    "en": "Owner",
+    "ru": "Владелец",
+    "es": "Propietario"
+  },
+  "home.newPerson": {
+    "et": "Uus inimene",
+    "en": "New person",
+    "ru": "Новый человек",
+    "es": "Persona nueva"
+  },
+  "home.sameTimes": {
+    "et": "Saab samad teated",
+    "en": "Gets the same notices",
+    "ru": "Получает те же уведомления",
+    "es": "Recibe los mismos avisos"
+  },
+  "home.household": {
+    "et": "Pere",
+    "en": "Household",
+    "ru": "Семья",
+    "es": "Familia"
+  },
+  "home.tenantOn": {
+    "et": "Üürnik",
+    "en": "Tenant",
+    "ru": "Арендатор",
+    "es": "Inquilino"
+  },
+  "home.nameLabel": {
+    "et": "Nimi",
+    "en": "Name",
+    "ru": "Имя",
+    "es": "Nombre"
+  },
+  "home.namePh": {
+    "et": "nt Kristi",
+    "en": "e.g. Anna",
+    "ru": "напр. Анна",
+    "es": "p. ej., Lucía"
+  },
+  "home.phoneLabel": {
+    "et": "Telefon",
+    "en": "Phone",
+    "ru": "Телефон",
+    "es": "Teléfono"
+  },
+  "home.phonePh": {
+    "et": "+372 …",
+    "en": "Phone number",
+    "ru": "Номер телефона",
+    "es": "+34 600 000 000"
+  },
+  "home.emailLabel": {
+    "et": "E-post",
+    "en": "E-mail",
+    "ru": "Эл. почта",
+    "es": "Correo electrónico"
+  },
+  "home.tenantHint": {
+    "et": "Üürnik näeb aegu ja saab tellida. Omaniku dokumente ja kodu üleandmist üürnik ei näe.",
+    "en": "The tenant sees the times and can order. The tenant does not see the owner’s documents or the handover.",
+    "ru": "Арендатор видит время и может заказывать. Документы владельца и передачу дома арендатор не видит.",
+    "es": "El inquilino ve las horas y puede hacer solicitudes. No ve los documentos del propietario ni el traspaso de la casa."
+  },
+  "home.makeTenant": {
+    "et": "Märgi üürnikuks",
+    "en": "Mark as tenant",
+    "ru": "Отметить как арендатора",
+    "es": "Marcar como inquilino"
+  },
+  "home.addPerson": {
+    "et": "Lisa inimene",
+    "en": "Add a person",
+    "ru": "Добавить человека",
+    "es": "Añadir persona"
+  },
+  "home.contactsSaveFailed": {
+    "et": "Salvestamine ei õnnestunud. Kontrolli e-posti aadresse ja proovi uuesti.",
+    "en": "Saving did not work. Check the e-mail addresses and try again.",
+    "ru": "Сохранить не удалось. Проверьте адреса электронной почты и попробуйте снова.",
+    "es": "No se ha podido guardar. Revisa las direcciones de correo e inténtalo de nuevo."
+  },
+  "home.homePeopleTitle": {
+    "et": "Inimesed sinu kodu juures",
+    "en": "People caring for your home",
+    "ru": "Кто заботится о вашем доме",
+    "es": "Quién cuida tu casa"
+  },
+  "home.whoElseComes": {
+    "et": "Kes sinu kodus veel käib?",
+    "en": "Who else comes to your home?",
+    "ru": "Кто ещё приходит к вам домой?",
+    "es": "¿Quién más viene a tu casa?"
+  },
+  "home.invitePeopleLead": {
+    "et": "Vali töö ja saada kutse inimesele, kes seda sinu kodus teeb.",
+    "en": "Choose the work and send an invite to the person who does it in your home.",
+    "ru": "Выберите вид работы и отправьте приглашение человеку, который делает её у вас дома.",
+    "es": "Elige el trabajo y envía una invitación a la persona que lo hace en tu casa."
+  },
+  "home.disconnectAsk": {
+    "et": "Eemaldad selle spetsialisti oma kodu juurest?",
+    "en": "Remove this specialist from your home?",
+    "ru": "Отключить этого специалиста от вашего дома?",
+    "es": "¿Desvincular a este profesional de tu casa?"
+  },
+  "home.inviteShareText": {
+    "et": "Meie kodu on nüüd SUKODA-s. Seal on meie ajad ja soovid ühes kohas. Sulle on alustamine tasuta:",
+    "en": "Our home is on SUKODA now. Our times and requests are in one place there. Starting is free for you:",
+    "ru": "Наш дом теперь в SUKODA. Там все наши визиты и просьбы в одном месте. Начать можно бесплатно:",
+    "es": "Nuestra casa ya está en SUKODA. Allí tenemos las horas y las solicitudes en un solo lugar. Para ti, empezar es gratis:"
   }
 }

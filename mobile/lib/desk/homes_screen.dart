@@ -428,11 +428,18 @@ Future<void> copyLink(DeskState desk, String url, {String key = 'desk.copied'}) 
   }
 }
 
+/// What the share sheet gets: a bare link as a link (iOS shows its preview), words with a link as text (Inimesed' invite,
+/// osa 7d), since ShareParams takes one or the other
+ShareParams shareParams(String text, Rect? origin) {
+  final bare = !text.contains(RegExp(r'\s'));
+  return ShareParams(uri: bare ? Uri.parse(text) : null, text: bare ? null : text, title: 'SUKODA', sharePositionOrigin: origin);
+}
+
 /// The phone's share sheet; false when it could not open. Shared, dismissed or not known, the sheet did its part, as
 /// the web's navigator.share and its AbortError. Tests replace it.
-Future<bool> Function(String url, Rect? origin) shareSheet = (url, origin) async {
+Future<bool> Function(String text, Rect? origin) shareSheet = (text, origin) async {
   try {
-    await SharePlus.instance.share(ShareParams(uri: Uri.parse(url), title: 'SUKODA', sharePositionOrigin: origin));
+    await SharePlus.instance.share(shareParams(text, origin));
     return true;
   } catch (_) {
     return false;

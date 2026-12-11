@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sukoda/dates.dart';
 import 'package:sukoda/desk/today.dart' show Tr;
+import 'package:sukoda/desk/homes_screen.dart' show shareParams;
 import 'package:sukoda/home/kodu.dart';
 import 'package:sukoda/languages.dart';
 import 'package:sukoda/texts.dart';
@@ -25,6 +26,32 @@ HomeView _home(Map<String, dynamic> home, String lang, String now) => HomeView(
 );
 
 /// Everything the page answered, in the fixture's shape
+/// Where the app differs from minu.html on purpose: a card the web saved keeps its „new-“ id, and the web leaves its
+/// fields open for good (minu.js:482); the app opens them with „Muuda“ (plan osa 7d, Veebist erineb). Only those cards'
+/// closed fields are turned; [turned] counts them, so the case cannot fall out of the fixture unseen
+var _turned = 0;
+Map<String, dynamic> _onPurpose(Map<String, dynamic> home, Map<String, dynamic> want) {
+  final people = (want['mine'] as Map<String, dynamic>?)?['people'] as Map<String, dynamic>?;
+  final closed = people?['closed'] as Map<String, dynamic>?;
+  if (closed == null) return want;
+  final order = (home['me'] as Map<String, dynamic>)['order'] as Map<String, dynamic>?;
+  final ids = [for (final c in (order?['contacts'] as List?) ?? const []) '${(c as Map)['id'] ?? ''}'];
+  final fields = [...closed['fields'] as List];
+  for (var i = 0; i < fields.length && i < ids.length; i++) {
+    if (ids[i].startsWith('new-') && fields[i] == true) {
+      fields[i] = false;
+      _turned++;
+    }
+  }
+  return {
+    ...want,
+    'mine': {
+      ...want['mine'] as Map<String, dynamic>,
+      'people': {...people!, 'closed': {...closed, 'fields': fields}},
+    },
+  };
+}
+
 Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view) {
   final v = _home(home, view['lang'] as String, view['now'] as String);
   final visit = v.homeVisit();
@@ -114,8 +141,14 @@ Map<String, dynamic> _mine(HomeView v) => {
     'notifySide': v.notifyState,
     'lang': v.t('home.langLabel'),
     'langSide': languageName(v.lang),
+    'people': v.minePaneTitle('people'),
+    'peopleSide': v.peopleRowValue.isEmpty ? null : v.peopleRowValue,
+    'partners': v.minePaneTitle('partners'),
   },
-  'titles': {for (final p in ['deal', 'away', 'notes', 'share', 'notify', 'lang']) p: v.minePaneTitle(p), 'none': v.minePaneTitle('')},
+  'titles': {
+    for (final p in ['deal', 'away', 'notes', 'share', 'notify', 'lang', 'people', 'partners']) p: v.minePaneTitle(p),
+    'none': v.minePaneTitle(''),
+  },
   'deal': {'rhythm': v.dealRhythm, 'price': v.dealPrice, 'includes': v.dealIncludes.isEmpty ? null : v.dealIncludes, 'write': v.dealWrite},
   'share': {
     'lead': v.shareLead,
@@ -132,6 +165,38 @@ Map<String, dynamic> _mine(HomeView v) => {
     'filled': [for (final f in v.profileFilled) {'label': f.label, 'text': v.profileText(f.key)}],
     'fields': [for (final f in v.profileFields) {'key': f.key, 'label': f.label, 'hint': f.hint, 'long': f.long}],
     'segments': v.homeTypeShown ? [for (final k in homeTypes) {'label': v.homeTypeLabel(k), 'on': v.maintenance['homeType'] == k}] : null,
+  },
+  // Pere (osa 7d): the cards, and the form as „Muuda“ opens it. The app draws the fields for the owner while the form is
+  // open; the web also for a card whose id starts with „new-“ (its own id for a new card, which the server keeps)
+  'people': {
+    'lead': v.t('home.whoElse'),
+    'owner': {'initial': v.accountInitial, 'name': v.accountName, 'email': v.ownerEmail, 'badge': v.ownerBadge},
+    'contacts': [
+      for (final c in v.contacts) {'initial': v.contactInitial(c), 'name': v.contactName(c), 'line': v.contactLine(c), 'badge': v.contactBadge(c)},
+    ],
+    'buttons': v.peopleButtons,
+    'addRests': v.contacts.length >= v.maxContacts,
+    for (final open in [false, true])
+      open ? 'open' : 'closed': {
+        'fields': [for (final _ in v.contacts) v.peopleButtons && open],
+        'hints': [for (final c in v.contacts) c['role'] == 'tenant'],
+        'roles': [for (final c in v.contacts) v.roleLink('${c['role']}')],
+        'edit': v.peopleButtons && v.contacts.isNotEmpty && !open,
+        'save': v.peopleButtons && open,
+      },
+  },
+  // Inimesed sinu kodu juures (osa 7d): 32 px over the invite after the list, 20 px without it
+  'partners': {
+    'list': [
+      for (final p in v.partners)
+        {'label': p['label'], 'name': v.partnerLine(p), 'contact': v.partnerContact(p), 'remove': v.canDisconnect(p)},
+    ],
+    'invite': v.inviteShown
+        ? {
+            'space': v.partners.isNotEmpty ? 'mt-8' : 'mt-5',
+            'roles': [for (final c in v.invitableRoles) {'id': c['id'], 'label': c['label']}],
+          }
+        : null,
   },
   // Olen eemal (osa 7c): the lead, the periods, „Järgmine kuu“ and „See kuu“
   'away': {
@@ -174,14 +239,16 @@ void main() {
     var n = 0;
     for (final home in homes) {
       for (final view in (home['views'] as List).cast<Map<String, dynamic>>()) {
-        expect(_view(home, view), view['want'], reason: '${home['name']}, ${view['lang']} ${view['now']}');
+        final want = _onPurpose(home, view['want'] as Map<String, dynamic>);
+        expect(_view(home, view), want, reason: '${home['name']}, ${view['lang']} ${view['now']}');
         // The phone's clock gives local time: the same moment must answer the same
         final local = DateTime.parse(view['now'] as String).toLocal().toIso8601String();
-        expect(_view(home, {...view, 'now': local}), view['want'], reason: 'local now: ${home['name']}');
+        expect(_view(home, {...view, 'now': local}), want, reason: 'local now: ${home['name']}');
         n++;
       }
     }
     expect(n, greaterThanOrEqualTo(40));
+    expect(_turned, greaterThanOrEqualTo(2), reason: 'the web\'s „new-“ card is in the fixture');
   });
 
   test('a server\'s answer reads as minu.html\'s failText says it', () {
@@ -214,6 +281,55 @@ void main() {
         'request': add ? {'url': '/api/me/away', ...HomeView.awayBody('2026-12-20', '', 'Oleme maal')} : {'url': '/api/me/away/remove', 'periodId': 'p1'},
       };
       expect(said, c['want'], reason: '${c['kind']} $lang $status');
+    }
+  });
+
+  test('Pere\'s „Salvesta“ and an invite link build what minu.html sends and shares (osa 7d); the lines are HomeState\'s, held against the same cases in home_state_test', () {
+    final cases = [for (final c in _fixture['people'] as List) c as Map<String, dynamic>];
+    expect(cases.length, greaterThanOrEqualTo(16));
+    // The form as the web's case holds it: a saved person, a new one from „Lisa inimene“ (no id in the app), a phone alone
+    final form = [
+      {'id': 'k1', 'name': 'Jaan Maasikas', 'email': 'jaan@example.com', 'phone': '', 'notify': true, 'role': 'household'},
+      {'name': 'Liis Lepp', 'email': 'liis@example.com', 'phone': '+372 5555 1234', 'notify': true, 'role': 'tenant'},
+      {'name': '', 'email': '', 'phone': '5555 4321', 'notify': true, 'role': 'household'},
+    ];
+    var shared = 0;
+    for (final c in cases) {
+      final lang = c['lang'] as String, kind = c['kind'] as String, status = c['status'] as int;
+      final t = _tr(lang);
+      final v = HomeView(me: const {'order': <String, dynamic>{}}, extras: null, lang: lang, now: DateTime.utc(2026, 12, 11), t: t);
+      final want = c['want'] as Map<String, dynamic>;
+      if (kind == 'save') {
+        // Differs from the web on purpose: a new card has no id
+        final request = {...want['request'] as Map<String, dynamic>}..remove('url');
+        request['contacts'] = [
+          for (final x in (request['contacts'] as List).cast<Map<String, dynamic>>())
+            {for (final e in x.entries) if (!(e.key == 'id' && '${e.value}'.startsWith('new-'))) e.key: e.value},
+        ];
+        expect(HomeView.contactsBody(form), request, reason: '$kind $lang $status');
+      } else if (kind == 'invite' && want['url'] != null) {
+        final url = want['url'] as String;
+        // The app shares one text, the web the words and the link apart (Veebist erineb); both are the words and the link
+        expect(v.inviteText(url), '${(want['shared'] as Map)['text']} ${(want['shared'] as Map)['url']}', reason: '$kind $lang');
+        expect(v.inviteText(url), want['copied'], reason: '$kind $lang');
+        shared++;
+      }
+    }
+    expect(shared, greaterThanOrEqualTo(2));
+  });
+
+  test('Pere holds six people where the extras do not say, as minu.html (osa 7d)', () {
+    HomeView v(Map<String, dynamic>? extras) => HomeView(me: const {'order': <String, dynamic>{}}, extras: extras, lang: 'et', now: DateTime.utc(2026, 12, 11), t: _tr('et'));
+    expect((v(null).maxContacts, v(const {}).maxContacts, v(const {'maxContacts': 3}).maxContacts), (6, 6, 3));
+  });
+
+  test('the share sheet gets a bare link as a link and words with a link as text, since ShareParams takes one (osa 7d)', () {
+    const url = 'https://sukoda.ee/haldus?alusta&kutse=AB12&role=pets&lang=et';
+    final bare = shareParams(url, null);
+    expect((bare.uri, bare.text), (Uri.parse(url), null));
+    for (final words in ['Meie kodu on nüüd SUKODA-s. $url', 'Наш дом\n$url']) {
+      final p = shareParams(words, null);
+      expect((p.uri, p.text), (null, words));
     }
   });
 

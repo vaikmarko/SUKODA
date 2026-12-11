@@ -10,14 +10,15 @@ import '../desk/homes_screen.dart' show adaptiveAction, shareSheet;
 import '../theme.dart';
 import '../widgets.dart';
 import '../desk/confirm_screen.dart' show Labelled;
+import '../desk/today.dart' show Tr;
 import 'home_state.dart';
 import 'kodu.dart';
 import 'note_screen.dart';
 
 const _chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
 
-/// Konto of the home (minu.js:137–212; plan osa 7a–7c): the family's card, the rows whose screen the app has, in the
-/// web's order, and Logi välja. Pere, the third group and the homes card come with their screens.
+/// Konto of the home (minu.js:137–212; plan osa 7a–7d): the family's card, the rows whose screen the app has, in the
+/// web's order, and Logi välja. Hooldus, Anna kodu üle, Kustuta konto and the homes card come with their screens.
 class KontoTab extends StatelessWidget {
   const KontoTab({super.key, required this.state, required this.home, required this.langRow});
   final AppState state;
@@ -36,6 +37,8 @@ class KontoTab extends StatelessWidget {
       void open(String pane) => openKonto(context, state, home, pane);
       final first = [
         if (rows['deal']!) PRow(name: v.minePaneTitle('deal'), trailing: _chev, onTap: () => open('deal')),
+        if (rows['people']!)
+          PRow(name: v.minePaneTitle('people'), side: v.peopleRowValue.isEmpty ? null : v.peopleRowValue, trailing: _chev, onTap: () => open('people')),
         if (rows['away']!) PRow(name: v.minePaneTitle('away'), side: v.awayRowValue, trailing: _chev, onTap: () => open('away')),
         if (rows['notes']!) PRow(name: v.minePaneTitle('notes'), trailing: _chev, onTap: () => open('notes')),
         if (rows['share']!) PRow(name: v.minePaneTitle('share'), trailing: _chev, onTap: () => open('share')),
@@ -73,6 +76,11 @@ class KontoTab extends StatelessWidget {
               langRow,
             ],
           ),
+          // The third group: Inimesed for now, Hooldus and the rest come with their screens
+          if (rows['partners']!) ...[
+            const SizedBox(height: 14),
+            PRows(children: [PRow(name: v.minePaneTitle('partners'), trailing: _chev, onTap: () => open('partners'))]),
+          ],
           const SizedBox(height: 12),
           PLink(label: t('home.logOut'), onPressed: state.signOut),
         ],
@@ -93,6 +101,8 @@ void openKonto(BuildContext context, AppState state, HomeState home, String pane
         'away' => HomeAwayScreen(state: state, home: home, back: back),
         'notes' => HomeNotesScreen(state: state, home: home, edit: edit, back: back),
         'share' => ShareScreen(state: state, home: home),
+        'people' => HomePeopleScreen(state: state, home: home),
+        'partners' => HomePartnersScreen(state: state, home: home),
         _ => NotifyScreen(state: state, home: home),
       },
     ),
@@ -274,25 +284,7 @@ class _ShareScreenState extends State<ShareScreen> {
           ),
           if (url.isNotEmpty) ...[
             const SizedBox(height: 14),
-            PSheet(
-              padding: const EdgeInsets.fromLTRB(20, 6, 6, 6),
-              // The button keeps its whole word, as the web's shrink-0; the link takes what is left. Where that would
-              // leave the link under 72 px (the phone's larger text), the link stands over a button as wide as the
-              // card, so it stays readable and nothing is pushed past the edge. The wider of its two words decides, so
-              // the row does not jump when „Kopeeri“ becomes „Kopeeritud“.
-              child: LayoutBuilder(builder: (context, box) {
-                final link = Text(url, style: sans(16), maxLines: 1, overflow: TextOverflow.ellipsis);
-                final copy = PGo2(label: t(_copied ? 'home.copiedWord' : 'home.copyWord'), onPressed: () => _copy(url));
-                final button = 40 + math.max(drawnWord(context, t('home.copyWord'), Txt.go2, whole: true), drawnWord(context, t('home.copiedWord'), Txt.go2, whole: true));
-                if (box.maxWidth - button - 12 < 72) {
-                  return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Padding(padding: const EdgeInsets.fromLTRB(0, 8, 14, 8), child: link),
-                    copy,
-                  ]);
-                }
-                return Row(children: [Expanded(child: link), const SizedBox(width: 12), copy]);
-              }),
-            ),
+            _LinkBox(t: t, url: url, copied: _copied, onCopy: () => _copy(url)),
           ] else if (v.extrasLoaded) ...[
             const SizedBox(height: 16),
             Text(t('home.noInviteYet'), style: _muted14),
@@ -303,6 +295,37 @@ class _ShareScreenState extends State<ShareScreen> {
         ],
       );
     },
+  );
+}
+
+/// The link in a sheet with „Kopeeri“ / „Kopeeritud“ (the web's .p-sheet with .p-go-2): Soovita's link and Inimesed's
+/// invite link
+class _LinkBox extends StatelessWidget {
+  const _LinkBox({required this.t, required this.url, required this.copied, required this.onCopy});
+  final Tr t;
+  final String url;
+  final bool copied;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) => PSheet(
+    padding: const EdgeInsets.fromLTRB(20, 6, 6, 6),
+    // The button keeps its whole word, as the web's shrink-0; the link takes what is left. Where that would leave the
+    // link under 72 px (the phone's larger text), the link stands over a button as wide as the card, so it stays
+    // readable and nothing is pushed past the edge. The wider of its two words decides, so the row does not jump when
+    // „Kopeeri“ becomes „Kopeeritud“.
+    child: LayoutBuilder(builder: (context, box) {
+      final link = Text(url, style: sans(16), maxLines: 1, overflow: TextOverflow.ellipsis);
+      final copy = PGo2(label: t(copied ? 'home.copiedWord' : 'home.copyWord'), onPressed: onCopy);
+      final button = 40 + math.max(drawnWord(context, t('home.copyWord'), Txt.go2, whole: true), drawnWord(context, t('home.copiedWord'), Txt.go2, whole: true));
+      if (box.maxWidth - button - 12 < 72) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(padding: const EdgeInsets.fromLTRB(0, 8, 14, 8), child: link),
+          copy,
+        ]);
+      }
+      return Row(children: [Expanded(child: link), const SizedBox(width: 12), copy]);
+    }),
   );
 }
 
@@ -877,3 +900,475 @@ class _HomeNotesScreenState extends State<HomeNotesScreen> {
 
 /// The read view's text: text-sm leading-relaxed
 final _noteText = sans(14, height: 1.625);
+
+/// A card of Pere's form: the contact's id (none for a new one, so the server gives it one), its role and notify as the
+/// server holds them, and its three fields
+class _Card {
+  _Card(Map<String, dynamic> c)
+    : id = c['id'] == null ? '' : '${c['id']}',
+      notify = c['notify'] != false,
+      role = c['role'] == 'tenant' ? 'tenant' : 'household',
+      name = TextEditingController(text: c['name'] is String ? c['name'] as String : ''),
+      phone = TextEditingController(text: c['phone'] is String ? c['phone'] as String : ''),
+      email = TextEditingController(text: c['email'] is String ? c['email'] as String : '');
+  final String id;
+  final bool notify;
+  String role;
+  final TextEditingController name, phone, email;
+
+  Map<String, dynamic> get value =>
+      {if (id.isNotEmpty) 'id': id, 'name': name.text, 'email': email.text, 'phone': phone.text, 'notify': notify, 'role': role};
+
+  void dispose() {
+    name.dispose();
+    phone.dispose();
+    email.dispose();
+  }
+}
+
+/// A person's line on Pere (minu.js:465–479): the round initial, the name and its line, the badge on the right
+class _Person extends StatelessWidget {
+  const _Person({required this.initial, required this.name, required this.line, required this.badge, this.dark = false});
+  final String initial, name, line, badge;
+
+  /// The owner's dot is black (bg-black text-paper), a contact's cream
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    // The web's w-8 h-8 is in rem, so the circle grows with the text and the letter stays inside
+    final d = math.max(32.0, MediaQuery.textScalerOf(context).scale(12) * 2.5);
+    final dot = ExcludeSemantics(
+      child: Container(
+        width: d,
+        height: d,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: dark ? C.black : C.cream, shape: BoxShape.circle),
+        child: Text(initial, style: sans(12, color: dark ? C.paper : C.black), maxLines: 1),
+      ),
+    );
+    // truncate: one line each, as the web's card
+    final lines = [
+      if (name.isNotEmpty) Text(name, style: sans(16), maxLines: 1, overflow: TextOverflow.ellipsis),
+      if (line.isNotEmpty) Text(line, style: _muted14, maxLines: 1, overflow: TextOverflow.ellipsis),
+    ];
+    return LayoutBuilder(builder: (context, box) {
+      // The badge beside the lines, as the web's flex row. Where the name's longest word would then not fit (the phone's
+      // larger text, a long badge such as „PROPIETARIO“), the badge stands under the lines and the name keeps the row
+      final word = drawnWord(context, badge.toUpperCase(), Txt.eyebrow, whole: true);
+      if (drawnWord(context, name, sans(16)) > box.maxWidth - d - 24 - word) {
+        // Under the lines, or from the card's edge where even the lines' width would cut it („PROPIETARIO“ at ×1.94)
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                dot,
+                const SizedBox(width: 12),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines)),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Padding(padding: EdgeInsets.only(left: word > box.maxWidth - d - 12 ? 0 : d + 12), child: Eyebrow(badge)),
+          ],
+        );
+      }
+      return Row(
+        children: [
+          dot,
+          const SizedBox(width: 12),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: lines)),
+          const SizedBox(width: 12),
+          Eyebrow(badge),
+        ],
+      );
+    });
+  }
+}
+
+/// Pere (minu.js:461–510; plan osa 7d): the owner's card and a card per person. The owner adds, changes, marks a tenant
+/// and removes on a form saved in one press: „Muuda“ and „Lisa inimene“ copy the list. Leaving with an open form keeps
+/// it for the next opening (HomeState.peopleDraft), as the web's x-model keeps it on the page; „Loobu“ drops it, as
+/// Juhised' (osa 7b). A member or a tenant reads the list.
+class HomePeopleScreen extends StatefulWidget {
+  const HomePeopleScreen({super.key, required this.state, required this.home});
+  final AppState state;
+  final HomeState home;
+
+  @override
+  State<HomePeopleScreen> createState() => _HomePeopleScreenState();
+}
+
+class _HomePeopleScreenState extends State<HomePeopleScreen> {
+  /// The open form; null while the list is read
+  List<_Card>? _form;
+  bool _saved = false;
+  Timer? _savedTimer;
+  String _error = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final draft = widget.home.peopleDraft;
+    if (draft != null && widget.home.view.peopleButtons) _form = [for (final c in draft) _Card(c)];
+  }
+
+  @override
+  void dispose() {
+    _savedTimer?.cancel();
+    final form = _form;
+    widget.home.peopleDraft = form == null ? null : [for (final c in form) c.value];
+    for (final c in form ?? const <_Card>[]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  /// „Loobu“: the list as the last load has it
+  void _cancel() {
+    final form = _form!;
+    setState(() {
+      _form = null;
+      _error = '';
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final c in form) {
+        c.dispose();
+      }
+    });
+  }
+
+  /// addContact and „Muuda“ (minu.html:412): the form from the list, a new empty card at its end for „Lisa inimene“
+  void _open({bool add = false}) => setState(() {
+    _form ??= [for (final c in widget.home.view.contacts) _Card(c)];
+    if (add) _form!.add(_Card(const {}));
+  });
+
+  /// removeContact: the card leaves the form; its fields go after the frame that drops them
+  void _drop(_Card card) {
+    setState(() => _form!.remove(card));
+    WidgetsBinding.instance.addPostFrameCallback((_) => card.dispose());
+  }
+
+  Future<void> _save() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    _savedTimer?.cancel();
+    setState(() {
+      _error = '';
+      _saved = false;
+    });
+    final res = await widget.home.saveContacts([for (final c in _form!) c.value]);
+    // null: signed out
+    if (!mounted || res == null) return;
+    if (res.isNotEmpty) {
+      setState(() => _error = res);
+      return;
+    }
+    final form = _form!;
+    setState(() {
+      _form = null;
+      _saved = true;
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      for (final c in form) {
+        c.dispose();
+      }
+    });
+    _savedTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _saved = false);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.home,
+    builder: (context, _) {
+      final home = widget.home;
+      final t = widget.state.t;
+      final v = home.view;
+      final free = home.kontoBusy.isEmpty;
+      final form = v.peopleButtons ? _form : null;
+      final cards = form == null ? v.contacts : [for (final c in form) c.value];
+      // Neither a tap nor a hardware keyboard's Tab reaches a field while it saves, as Juhised' fields
+      Widget field(String label, Widget child) =>
+          Labelled(label: label, child: ExcludeFocus(excluding: !free, child: IgnorePointer(ignoring: !free, child: child)));
+      void typed(String _) => setState(() {});
+      return _KontoFrame(
+        state: widget.state,
+        home: home,
+        title: v.minePaneTitle('people'),
+        children: [
+          const SizedBox(height: 12),
+          Text(t('home.whoElse'), style: _muted14),
+          const SizedBox(height: 20),
+          PSheet(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            child: _Person(initial: v.accountInitial, name: v.accountName, line: v.ownerEmail, badge: v.ownerBadge, dark: true),
+          ),
+          for (var i = 0; i < cards.length; i++) ...[
+            const SizedBox(height: 12),
+            PSheet(
+              key: form == null ? ValueKey(cards[i]['id']) : ObjectKey(form[i]),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Person(initial: v.contactInitial(cards[i]), name: v.contactName(cards[i]), line: v.contactLine(cards[i]), badge: v.contactBadge(cards[i])),
+                  if (form != null) ...[
+                    const SizedBox(height: 16),
+                    Container(height: 1, color: C.line),
+                    const SizedBox(height: 16),
+                    field(
+                      t('home.nameLabel'),
+                      PField(controller: form[i].name, label: t('home.nameLabel'), hint: t('home.namePh'), maxLength: 120,
+                          textCapitalization: TextCapitalization.words, onChanged: typed),
+                    ),
+                    const SizedBox(height: 16),
+                    field(
+                      t('home.phoneLabel'),
+                      PField(controller: form[i].phone, label: t('home.phoneLabel'), hint: t('home.phonePh'), maxLength: 40,
+                          keyboardType: TextInputType.phone, onChanged: typed),
+                    ),
+                    const SizedBox(height: 16),
+                    // The server keeps 320 characters of an address (haldus-core.js sanitizeContacts)
+                    field(
+                      t('home.emailLabel'),
+                      PField(controller: form[i].email, label: t('home.emailLabel'), maxLength: 320, keyboardType: TextInputType.emailAddress,
+                          onChanged: typed),
+                    ),
+                    if (form[i].role == 'tenant') ...[const SizedBox(height: 12), Text(t('home.tenantHint'), style: _muted14)],
+                    const SizedBox(height: 4),
+                    // The web's flex justify-between: the two links at the card's edges, one under the other where they do not fit
+                    SizedBox(
+                      width: double.infinity,
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: 16,
+                        children: [
+                          PLink(
+                            label: v.roleLink(form[i].role),
+                            onPressed: free ? () => setState(() => form[i].role = form[i].role == 'tenant' ? 'household' : 'tenant') : null,
+                          ),
+                          PLink(label: t('home.docRemove'), onPressed: free ? () => _drop(form[i]) : null),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+          if (v.peopleButtons) ...[
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: 16,
+                children: [
+                  PLink(label: t('home.addPerson'), onPressed: free && cards.length < v.maxContacts ? () => _open(add: true) : null),
+                  if (cards.isNotEmpty && form == null) PLink(label: t('home.edit'), onPressed: free ? _open : null),
+                ],
+              ),
+            ),
+          ],
+          if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
+          if (_saved) ...[const SizedBox(height: 12), Semantics(liveRegion: true, child: Text(t('home.saved'), style: sans(14)))],
+          if (form != null) ...[
+            const SizedBox(height: 16),
+            PGo(label: home.kontoBusy == 'contacts' ? t('home.docSaving') : t('home.save'), onPressed: free ? _save : null),
+            const SizedBox(height: 4),
+            Center(child: PLink(label: t('home.docCancel'), onPressed: free ? _cancel : null)),
+          ],
+        ],
+      );
+    },
+  );
+}
+
+/// Inimesed sinu kodu juures (minu.js:434–458; plan osa 7d): the specialists who come to the home, „Eemalda“ for the
+/// owner where the server allows it, and the invite link for work nobody holds yet, sent through the phone's share sheet
+class HomePartnersScreen extends StatefulWidget {
+  const HomePartnersScreen({super.key, required this.state, required this.home});
+  final AppState state;
+  final HomeState home;
+
+  @override
+  State<HomePartnersScreen> createState() => _HomePartnersScreenState();
+}
+
+class _HomePartnersScreenState extends State<HomePartnersScreen> {
+  /// The role last pressed, whose link the box shows (the web's inviteRole), and its „Kopeeritud“ (inviteDidCopy)
+  String _role = '';
+  bool _copied = false;
+  String _error = '', _inviteError = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final home = widget.home;
+    if (home.typeChanged && !home.extrasLoading) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (home.typeChanged && !home.extrasLoading) home.loadExtras();
+      });
+    } else {
+      _loadExtras(home);
+    }
+  }
+
+  Future<void> _remove(Map<String, dynamic> p) async {
+    final t = widget.state.t;
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog.adaptive(
+        backgroundColor: C.paper,
+        content: Text(t('home.disconnectAsk')),
+        actions: [
+          adaptiveAction(context, label: t('home.docCancel'), onPressed: () => Navigator.of(context).pop(false)),
+          adaptiveAction(context, label: t('home.docRemove'), destructive: true, onPressed: () => Navigator.of(context).pop(true)),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    setState(() => _error = '');
+    final r = await widget.home.disconnectPartner(p);
+    if (!mounted || r == null) return;
+    setState(() => _error = r);
+  }
+
+  /// sendHomeInvite: the link in the box, then the phone's share sheet with the words „Kopeeri“ copies. A sheet that does
+  /// not open leaves the link in the box, as the web
+  Future<void> _invite(BuildContext context, String role) async {
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    setState(() {
+      _role = role;
+      _inviteError = '';
+      _copied = false;
+    });
+    final r = await widget.home.sendHomeInvite(role);
+    if (!mounted || r == null) return;
+    if (r.error.isNotEmpty) {
+      setState(() => _inviteError = r.error);
+      return;
+    }
+    await shareSheet(widget.home.view.inviteText(r.url), origin);
+  }
+
+  /// copyHomeInvite: a failed copy leaves the link on the screen and says nothing, as the web
+  Future<void> _copy(String text) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (mounted) setState(() => _copied = true);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.home,
+    builder: (context, _) {
+      final home = widget.home;
+      final t = widget.state.t;
+      final v = home.view;
+      final free = home.kontoBusy.isEmpty;
+      final url = home.inviteUrls[_role] ?? '';
+      return _KontoFrame(
+        state: widget.state,
+        home: home,
+        title: v.minePaneTitle('partners'),
+        children: [
+          if ((!v.extrasLoaded || home.typeChanged) && home.extrasError.isNotEmpty && !home.extrasLoading) ...[
+            const SizedBox(height: 16),
+            ..._failed(widget.state, home),
+          ],
+          if (v.partners.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            PRows(
+              children: [
+                for (final p in v.partners)
+                  Padding(
+                    key: ValueKey(p['category']),
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+                    child: LayoutBuilder(builder: (context, box) {
+                      final label = '${p['label'] ?? ''}';
+                      final contact = v.partnerContact(p);
+                      final phone = '${p['phone'] ?? ''}', email = '${p['email'] ?? ''}';
+                      // „phone · e-mail“ on one line as the web's truncate. Where it does not fit, the phone, which the
+                      // owner calls, has its own line and breaks at its spaces rather than lose a digit
+                      Widget who(double width) => Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (label.isNotEmpty) ...[Eyebrow(label), const SizedBox(height: 4)],
+                          Text(v.partnerLine(p), style: sans(16), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          if (contact.isNotEmpty) const SizedBox(height: 2),
+                          if (contact.isNotEmpty && (phone.isEmpty || drawnWord(context, contact, _muted14, whole: true) <= width))
+                            Text(contact, style: _muted14, maxLines: 1, overflow: TextOverflow.ellipsis)
+                          else if (contact.isNotEmpty) ...[
+                            Text(phone, style: _muted14),
+                            if (email.isNotEmpty) Text(email, style: _muted14, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ],
+                        ],
+                      );
+                      if (!v.canDisconnect(p)) return who(box.maxWidth);
+                      // „Eemalda“ beside the lines as the web's flex line, keeping the width of „Eemaldan…“ so the lines
+                      // do not move while it runs. Where the work's longest word would then break, the link stands under
+                      PLink link({bool end = false}) => PLink(
+                        label: home.kontoBusy == 'partner:${p['category']}' ? t('home.removing') : t('home.docRemove'),
+                        onPressed: free ? () => _remove(p) : null,
+                        end: end,
+                      );
+                      final linkWidth = math.max(
+                        drawnWord(context, t('home.docRemove'), Txt.link, whole: true),
+                        drawnWord(context, t('home.removing'), Txt.link, whole: true),
+                      ).ceilToDouble() + 1;
+                      // The phone is what the owner calls: where it would break beside the link, the link goes under
+                      final room = box.maxWidth - 12 - linkWidth;
+                      if (drawnWord(context, label.toUpperCase(), Txt.eyebrow) > room || drawnWord(context, phone, _muted14, whole: true) > room) {
+                        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [who(box.maxWidth), link()]);
+                      }
+                      return Row(children: [Expanded(child: who(room)), const SizedBox(width: 12), SizedBox(width: linkWidth, child: link(end: true))]);
+                    }),
+                  ),
+              ],
+            ),
+          ],
+          if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
+          if (v.inviteShown) ...[
+            SizedBox(height: v.partners.isNotEmpty ? 32 : 20),
+            Eyebrow(t('home.whoElseComes')),
+            const SizedBox(height: 8),
+            Text(t('home.invitePeopleLead'), style: _muted14),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 20,
+              children: [
+                for (final c in v.invitableRoles)
+                  // The wider of the work and „Saadan…“, measured where the link is drawn, so the next work does not
+                  // move while it sends
+                  Builder(
+                    builder: (context) => SizedBox(
+                      width: math.max(
+                        drawnWord(context, '${c['label'] ?? ''}', Txt.link, whole: true),
+                        drawnWord(context, t('home.telliSending'), Txt.link, whole: true),
+                      ).ceilToDouble() + 1,
+                      child: PLink(
+                        label: home.kontoBusy == 'invite:${c['id']}' ? t('home.telliSending') : '${c['label'] ?? ''}',
+                        // The works of the old type rest until the new type's have loaded
+                        onPressed: free && !home.typeChanged ? () => _invite(context, '${c['id']}') : null,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (url.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              _LinkBox(t: t, url: url, copied: _copied, onCopy: () => _copy(v.inviteText(url))),
+            ],
+            if (_inviteError.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_inviteError)],
+          ],
+        ],
+      );
+    },
+  );
+}

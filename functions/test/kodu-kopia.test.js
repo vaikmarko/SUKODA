@@ -54,7 +54,8 @@ const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingRes
   'recordDate', 'cleanerTo', 'submitRequest',
   'nameIn', 'providerFirstName', 'maintenance', 'minePaneTitle', 'getPackageName', 'dealRhythm', 'dealPrice', 'dealIncludes', 'notifyState',
   'partners', 'invitableRoles', 'langName', 'profileFields', 'profileFilled', 'homeTypeLabel',
-  'todayStr', 'presetAwayMonth', 'awayRowValue', 'addAway', 'removeAway'];
+  'todayStr', 'presetAwayMonth', 'awayRowValue', 'addAway', 'removeAway',
+  'peopleRowValue', 'addContact', 'removeContact', 'saveContacts', 'caughtText', 'disconnectPartner', 'sendHomeInvite', 'copyHomeInvite'];
 
 const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
@@ -148,6 +149,10 @@ const mineShare = minePart('<div x-show="minePane === \'share\'">', '<div x-show
 const mineAway = minePart('<div x-show="minePane === \'away\'">', '<div x-show="minePane === \'share\'">');
 const mineNotify = minePart('<div x-show="minePane === \'notify\'">', '<div x-show="minePane === \'lang\'"');
 const mineNotes = minePart('<div x-show="minePane === \'notes\'">', '<div id="hooldus"');
+// Pere and Inimesed sinu kodu juures (osa 7d); the invite box is a constant the pane puts in with ${inviteBox}
+const minePartners = minePart('<div x-show="minePane === \'partners\'" x-cloak>', '<!-- Pere: the household');
+const minePeople = minePart('<div x-show="minePane === \'people\'">', '<!-- Anna kodu üle');
+const mineInvite = minePart('const inviteBox = `', 'export const minuHtml');
 function mineExpr(part, re, what) {
   const m = part.match(re);
   assert.ok(m, what + ' is not found in assets/js/minu/minu.js');
@@ -202,6 +207,39 @@ const MINE = {
   awayList: mineExpr(mineAway, /<template x-for="p in ([^"]*)" :key="p\.id">/, 'the away periods'),
   awayLine: mineExpr(mineAway, /<div class="p-line h-pad is-static">\s*<span x-text="([^"]*)"/, 'an away period\'s line'),
   awayLineWhole: mineExpr(mineAway, /<div class="p-line h-pad is-static">([\s\S]*?)<\/div>/, 'an away period\'s line'),
+  // Pere (osa 7d): the owner's card, then a card per contact with its fields while the form is open
+  peopleLead: mineExpr(minePeople, /<p class="text-sm text-muted mt-3" x-text="([^"]*)"/, 'the Pere lead'),
+  ownerInitial: mineExpr(minePeople, /bg-black text-paper[^"]*" x-text="([^"]*)"/, 'the owner\'s initial'),
+  ownerName: mineExpr(minePeople, /<div class="min-w-0 flex-1">\s*<p class="truncate" x-text="([^"]*)"/, 'the owner\'s name'),
+  ownerEmail: mineExpr(minePeople, /<p class="truncate" x-text="[^"]*"><\/p>\s*<p class="text-sm text-muted truncate" x-text="([^"]*)"/, 'the owner\'s e-mail'),
+  ownerBadge: mineExpr(minePeople, /<span class="eyebrow shrink-0" x-text="([^"]*)"/, 'the owner\'s badge'),
+  contacts: mineExpr(minePeople, /<template x-for="\(c, i\) in ([^"]*)" :key=/, 'the contacts'),
+  cInitial: mineExpr(minePeople, /bg-cream text-black[^"]*" x-text="([^"]*)"/, 'a contact\'s initial'),
+  cName: mineExpr(minePeople, /bg-cream[\s\S]*?<p class="truncate" x-text="([^"]*)"/, 'a contact\'s name'),
+  cLine: mineExpr(minePeople, /bg-cream[\s\S]*?<p class="text-sm text-muted truncate" x-text="([^"]*)"/, 'a contact\'s line'),
+  cBadge: mineExpr(minePeople, /bg-cream[\s\S]*?<span class="eyebrow shrink-0" x-text="([^"]*)"/, 'a contact\'s badge'),
+  cFields: mineExpr(minePeople, /<div class="grid sm:grid-cols-2[^"]*" x-show="([^"]*)"/, 'a contact\'s fields'),
+  cHint: mineExpr(minePeople, /x-show="([^"]*)" x-text="t\('tenantHint'\)"/, 'the tenant hint'),
+  cRole: mineExpr(minePeople, /@click="c\.role = [^"]*" x-text="([^"]*)"/, 'the role link'),
+  peopleButtons: mineExpr(minePeople, /<div class="flex flex-wrap items-center justify-between gap-x-4 mt-2" x-show="([^"]*)"/, 'Lisa inimene and Muuda'),
+  addRests: mineExpr(minePeople, /@click="addContact\(\)" :disabled="([^"]*)"/, 'Lisa inimene resting'),
+  editShown: mineExpr(minePeople, /<button type="button" class="p-link" x-show="([^"]*)" @click="contactsEditing = true"/, 'Muuda'),
+  saveShown: mineExpr(minePeople, /<button type="button" class="p-go is-wide mt-4" x-show="([^"]*)" @click="saveContacts\(\)"/, 'Salvesta'),
+  // Inimesed sinu kodu juures (osa 7d)
+  partnersShown: mineExpr(minePartners, /<div x-show="([^"]*)" class="p-rows mt-5">/, 'the partners'),
+  partners: mineExpr(minePartners, /<template x-for="p in ([^"]*)" :key="p\.category">/, 'the partners'),
+  pLabel: mineExpr(minePartners, /<p class="eyebrow" x-text="([^"]*)"/, 'a partner\'s work'),
+  pName: mineExpr(minePartners, /<p class="mt-1 truncate" x-text="([^"]*)"/, 'a partner\'s name'),
+  pContact: mineExpr(minePartners, /<p class="text-sm text-muted mt-0\.5 truncate" x-text="([^"]*)"/, 'a partner\'s phone and e-mail'),
+  pRemove: mineExpr(minePartners, /<button type="button" class="p-link shrink-0" x-show="([^"]*)" @click="disconnectPartner\(p\)"/, 'a partner\'s Eemalda'),
+  inviteSpace: mineExpr(minePartners, /<div :class="([^"]*)" x-show="[^"]*" x-cloak>/, 'the invite\'s room'),
+  inviteShown: mineExpr(minePartners, /<div :class="[^"]*" x-show="([^"]*)" x-cloak>/, 'the invite'),
+  roles: mineExpr(minePartners, /<template x-for="c in ([^"]*)" :key="c\.id">/, 'the roles to invite'),
+  roleLabel: mineExpr(minePartners, /@click="sendHomeInvite\(c\.id\)" x-text="([^"]*)"/, 'a role\'s link'),
+  roleRests: mineExpr(minePartners, /:disabled="([^"]*)" @click="sendHomeInvite/, 'a role\'s link resting'),
+  boxShown: mineExpr(mineInvite, /x-show="([^"]*)" x-cloak>\s*<span class="min-w-0 truncate"/, 'the invite box'),
+  boxLink: mineExpr(mineInvite, /<span class="min-w-0 truncate" x-text="([^"]*)"/, 'the invite link'),
+  boxCopy: mineExpr(mineInvite, /@click="copyHomeInvite\(inviteRole\)" x-text="([^"]*)"/, 'the invite\'s copy'),
 };
 // An away period's line is its days and „Eemalda“, nothing else: a note under the days (as the Ajad card's) would have to
 // come to the app's HomeAwayScreen too
@@ -218,6 +256,18 @@ for (const bit of ['x-model="awayFrom" :min="todayStr()"', 'x-model="awayTo" :mi
 }
 assert.ok(mineAway.indexOf('presetAwayMonth(1)') < mineAway.indexOf('presetAwayMonth(0)'), '„Järgmine kuu“ before „See kuu“');
 assert.ok(MINE.rows.length >= 11, 'the Konto rows');
+// Pere and Inimesed: the words in their order and the bits HomePeopleScreen and HomePartnersScreen copy (osa 7d)
+assert.deepEqual([...minePeople.matchAll(/t\('(\w+)'\)/g)].map((m) => m[1]),
+  ['whoElse', 'ownerBadge', 'youShort', 'newPerson', 'sameTimes', 'youShort', 'tenantOn', 'household', 'nameLabel', 'namePh', 'phoneLabel', 'phonePh',
+    'emailLabel', 'tenantHint', 'household', 'makeTenant', 'docRemove', 'addPerson', 'edit', 'saved', 'docSaving', 'save'],
+  'the Pere pane\'s words changed: HomePeopleScreen copies them');
+assert.deepEqual([...(minePartners + mineInvite).matchAll(/t\('(\w+)'\)/g)].map((m) => m[1]),
+  ['docRemove', 'whoElseComes', 'invitePeopleLead', 'telliSending', 'copiedWord', 'copyWord'],
+  'the Inimesed pane\'s words changed: HomePartnersScreen copies them');
+for (const bit of ['<input type="text" x-model="c.name" :placeholder="t(\'namePh\')" class="p-field">', '<input type="tel" x-model="c.phone" :placeholder="t(\'phonePh\')" class="p-field">',
+  '<input type="email" x-model="c.email" class="p-field">', '@click="removeContact(i)"', ':disabled="contactsSaving"', 'x-text="contactsSaving ? t(\'docSaving\') : t(\'save\')"']) {
+  assert.ok(minePeople.includes(bit), 'the Pere pane changed (' + bit + '): HomePeopleScreen copies it');
+}
 
 /** Konto and its screens of osa 7a, as minu.js draws them */
 function mineAnswer(p) {
@@ -234,8 +284,11 @@ function mineAnswer(p) {
     third: Boolean(run(p, MINE.third)),
     names: { deal: run(p, MINE.rowName('deal')), away: run(p, MINE.rowName('away')), awaySide: run(p, MINE.rowSideShown('away')) ? run(p, MINE.rowSide('away')) : null,
       notes: run(p, MINE.rowName('notes')), share: run(p, MINE.rowName('share')), notify: run(p, MINE.rowName('notify')),
-      notifySide: run(p, MINE.rowSide('notify')), lang: run(p, MINE.rowName('lang')), langSide: run(p, MINE.rowSide('lang')) },
-    titles: { deal: title('deal'), away: title('away'), notes: title('notes'), share: title('share'), notify: title('notify'), lang: title('lang'), none: title('') },
+      notifySide: run(p, MINE.rowSide('notify')), lang: run(p, MINE.rowName('lang')), langSide: run(p, MINE.rowSide('lang')),
+      people: run(p, MINE.rowName('people')), peopleSide: run(p, MINE.rowSideShown('people')) ? run(p, MINE.rowSide('people')) : null,
+      partners: run(p, MINE.rowName('partners')) },
+    titles: { deal: title('deal'), away: title('away'), notes: title('notes'), share: title('share'), notify: title('notify'), lang: title('lang'),
+      people: title('people'), partners: title('partners'), none: title('') },
     deal: { rhythm: run(p, MINE.rhythm), price: run(p, MINE.price), includes: run(p, MINE.includesShown) ? run(p, MINE.includes) : null, write: run(p, MINE.write) },
     share: { lead: run(p, MINE.lead), initial: run(p, MINE.shareInitial), name: run(p, MINE.shareName) || '',
       recommends: run(p, MINE.recommendsShown) ? run(p, MINE.recommends) : null, link: run(p, MINE.linkShown) ? run(p, MINE.link) : null,
@@ -249,6 +302,8 @@ function mineAnswer(p) {
         ? run(p, MINE.segKinds).map((kind) => ({ label: run(p, MINE.segLabel, { kind }), on: run(p, MINE.segOn, { kind }) === 'is-on' }))
         : null,
     },
+    people: peopleView(p),
+    partners: partnersView(p),
     away: {
       lead: run(p, MINE.awayLead),
       list: run(p, MINE.awayListShown) ? run(p, MINE.awayList).map((x) => run(p, MINE.awayLine, { p: x })) : [],
@@ -261,6 +316,90 @@ function mineAnswer(p) {
       }),
     },
   };
+}
+
+/** Pere (osa 7d) as minu.js draws it, and with the form open as „Muuda“ leaves it */
+function peopleView(p) {
+  const list = run(p, MINE.contacts);
+  const card = (c, i) => ({ initial: run(p, MINE.cInitial, { c, i }), name: run(p, MINE.cName, { c, i }), line: run(p, MINE.cLine, { c, i }), badge: run(p, MINE.cBadge, { c, i }) });
+  const open = (on) => {
+    p.contactsEditing = on;
+    const r = {
+      fields: list.map((c, i) => Boolean(run(p, MINE.cFields, { c, i }))),
+      hints: list.map((c, i) => Boolean(run(p, MINE.cHint, { c, i }))),
+      roles: list.map((c, i) => run(p, MINE.cRole, { c, i })),
+      // „Muuda“ stands in the owner's row with „Lisa inimene“
+      edit: Boolean(run(p, MINE.peopleButtons) && run(p, MINE.editShown)),
+      save: Boolean(run(p, MINE.saveShown)),
+    };
+    p.contactsEditing = false;
+    return r;
+  };
+  return {
+    lead: run(p, MINE.peopleLead),
+    owner: { initial: run(p, MINE.ownerInitial), name: run(p, MINE.ownerName) || '', email: run(p, MINE.ownerEmail) || '', badge: run(p, MINE.ownerBadge) },
+    contacts: list.map(card),
+    buttons: Boolean(run(p, MINE.peopleButtons)),
+    addRests: Boolean(run(p, MINE.addRests)),
+    closed: open(false),
+    open: open(true),
+  };
+}
+
+/** Inimesed sinu kodu juures (osa 7d): the specialists, and the roles to invite with the room above them */
+function partnersView(p) {
+  return {
+    list: run(p, MINE.partnersShown)
+      ? run(p, MINE.partners).map((x) => ({ label: run(p, MINE.pLabel, { p: x }), name: run(p, MINE.pName, { p: x }), contact: run(p, MINE.pContact, { p: x }),
+        remove: Boolean(run(p, MINE.pRemove, { p: x })) }))
+      : [],
+    invite: run(p, MINE.inviteShown) ? { space: run(p, MINE.inviteSpace), roles: run(p, MINE.roles).map((c) => ({ id: c.id, label: run(p, MINE.roleLabel, { c }) ?? null })) } : null,
+  };
+}
+
+/** „Salvesta“ on Pere, „Eemalda“ on a specialist and a role's invite link with its copy, after an answer (osa 7d). The
+ * form holds a saved person, a new one from „Lisa inimene“ and a new one with a phone alone */
+async function peopleAnswer(c) {
+  const p = homeFor({ me: { order: { timeZone: 'Europe/Tallinn' }, viewer: { primary: true } }, extras: { maxContacts: 6 } }, c.lang);
+  Object.assign(p, { token: '', contactsEditing: true, contactsSaved: false, contactsError: '', inviteError: '', inviteDidCopy: false, contacts: [
+    { id: 'k1', name: 'Jaan Maasikas', email: 'jaan@example.com', phone: '', notify: true, role: 'household' },
+    { id: 'new-ab12cd', name: 'Liis Lepp', email: 'liis@example.com', phone: '+372 5555 1234', notify: true, role: 'tenant' },
+    { id: 'new-ef34gh', name: '', email: '', phone: '5555 4321', notify: true },
+  ] });
+  let request = null;
+  let reloaded = false;
+  let shared = null;
+  let copied = null;
+  p.loadExtras = async () => { reloaded = true; };
+  const keep = { fetch: globalThis.fetch, confirm: globalThis.confirm, setTimeout: globalThis.setTimeout, navigator: Object.getOwnPropertyDescriptor(globalThis, 'navigator'),
+    error: console.error };
+  // disconnectPartner logs a lost answer and says nothing
+  console.error = () => {};
+  globalThis.fetch = async (url, init) => {
+    request = { url, ...JSON.parse(init.body) };
+    if (c.status === 0) throw new TypeError('Failed to fetch');
+    return { ok: c.status >= 200 && c.status < 300, status: c.status, json: async () => c.data };
+  };
+  globalThis.confirm = () => true;
+  // „Salvestatud“ goes after three seconds; the answer is read before
+  globalThis.setTimeout = () => 0;
+  Object.defineProperty(globalThis, 'navigator', { configurable: true, writable: true,
+    value: { share: async (x) => { shared = x; }, clipboard: { writeText: async (x) => { copied = x; } } } });
+  try {
+    if (c.kind === 'save') await p.saveContacts();
+    else if (c.kind === 'disconnect') await p.disconnectPartner({ category: 'handyman' });
+    else {
+      await p.sendHomeInvite('handyman');
+      await p.copyHomeInvite('handyman');
+    }
+  } finally {
+    Object.assign(globalThis, { fetch: keep.fetch, confirm: keep.confirm, setTimeout: keep.setTimeout });
+    console.error = keep.error;
+    Object.defineProperty(globalThis, 'navigator', keep.navigator);
+  }
+  if (c.kind === 'save') return { request, error: p.contactsError, saved: p.contactsSaved, editing: p.contactsEditing, contacts: p.contacts };
+  if (c.kind === 'disconnect') return { request, reloaded };
+  return { request, error: p.inviteError, url: p.inviteUrls.handyman || null, shared, copied, copiedWord: p.inviteDidCopy };
 }
 
 /** Run a template expression on the page as Alpine does: names resolve on the page, `this` is the page */
@@ -307,6 +446,8 @@ function homeFor(home, lang) {
     homeProfile: me.order.homeProfile ? { ...pageValue('homeProfile'), ...me.order.homeProfile } : pageValue('homeProfile'),
     extras: { ...pageValue('extras'), ...(extras || {}) },
     extrasLoaded: Boolean(extras),
+    contacts: JSON.parse(JSON.stringify(me.order.contacts || [])), contactsEditing: false, contactsSaving: false,
+    inviteBusy: '', inviteUrls: {}, inviteRole: '',
   };
   for (const name of METHODS) {
     const m = pageMethod(name);
@@ -592,4 +733,27 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.ok([0, 1, 3].every((n) => aways.some((c) => c.kind === 'add' && c.status === 200 && (c.data.cancelled || []).length === n)), 'none, one and many cancelled');
   assert.ok(aways.some((c) => c.kind === 'remove' && c.data.restored > 0) && aways.some((c) => c.kind === 'remove' && c.data.restored === 0), 'restored and not');
   for (const c of aways) assert.deepEqual(await awayAnswer(c, setNow), c.want, `${c.kind} ${c.lang} ${c.status}`);
+  // Osa 7d: the owner, a member whose address is in capitals and the tenant see their own badges; six people rest
+  // „Lisa inimene“; a phone alone has no badge of its own; specialists with and without „Eemalda“, a company, no line;
+  // the housekeeper before the extras; two roles to invite after the list and none for a member
+  const owner = homeMine('pere: an owner with three people')[0];
+  assert.deepEqual(owner.people.contacts.map((c) => c.badge), ['Pere', 'Üürnik', 'Pere']);
+  assert.ok(owner.people.owner.badge === 'Sina' && owner.people.open.save && owner.people.open.fields.every(Boolean) && !owner.people.closed.save);
+  assert.ok(owner.partners.list.some((x) => x.remove) && owner.partners.list.some((x) => !x.remove) && owner.partners.list.some((x) => x.contact === ''));
+  assert.equal(owner.partners.invite.space, 'mt-8');
+  assert.equal(owner.names.peopleSide, 'Jaan Maasikas, Liis Lepp, Vanaema');
+  const member = homeMine('pere: a member sees the list')[0];
+  assert.ok(member.people.owner.badge === 'Omanik' && member.people.contacts[0].badge === 'Sina' && !member.people.buttons && !member.people.open.save);
+  assert.ok(member.partners.list.every((x) => !x.remove) && member.partners.invite === null);
+  assert.equal(homeMine('pere: the tenant sees the list')[0].people.contacts[1].badge, 'Sina');
+  assert.ok(homeMine('pere: six people')[0].people.addRests && !owner.people.addRests, 'six people rest „Lisa inimene“');
+  const nobody = homeMine('pere: nobody yet, the housekeeper before the extras')[0];
+  assert.ok(nobody.names.peopleSide === null && !nobody.people.closed.edit && nobody.partners.list.length === 1 && nobody.partners.invite === null);
+  const people = FIXTURE.people;
+  for (const kind of ['save', 'disconnect', 'invite']) {
+    for (const status of [200, 500, 0]) assert.ok(people.some((c) => c.kind === kind && c.status === status), `${kind} ${status}`);
+  }
+  assert.ok(people.some((c) => c.kind === 'save' && c.status === 400 && typeof c.data.error === 'object'), 'a wrong address');
+  assert.ok(people.some((c) => c.kind === 'invite' && c.status === 403) && people.filter((c) => c.kind === 'invite' && c.status === 200).length >= 2);
+  for (const c of people) assert.deepEqual(await peopleAnswer(c), c.want, `${c.kind} ${c.lang} ${c.status}`);
 });

@@ -711,6 +711,10 @@ class HomeView {
         return t('home.notifyRow');
       case 'lang':
         return t('home.langLabel');
+      case 'people':
+        return t('home.whoNotified');
+      case 'partners':
+        return t('home.homePeopleTitle');
     }
     return t('home.tabMine');
   }
@@ -882,6 +886,71 @@ class HomeView {
   }
 
   static String _cut(String text, int max) => text.length > max ? wholeText(text.substring(0, max)) : text;
+
+  // ---- osa 7d: Pere (minu.js:461–510) and Inimesed sinu kodu juures (:434–458) ----
+
+  /// The household's contacts as GET /api/me gives them (minu.html:339)
+  List<Map<String, dynamic>> get contacts => _maps(order['contacts']);
+
+  /// The Pere row's side (minu.html:1973): the names, none when there are none
+  String get peopleRowValue => contacts.map((c) => _str(c['name'])).where((n) => n.isNotEmpty).join(', ');
+
+  /// The owner's card: „Omanik“ for a member or a tenant, „Sina“ for the owner (minu.js:469)
+  String get ownerBadge => t(viewer['primary'] == false ? 'home.ownerBadge' : 'home.youShort');
+  String get ownerEmail => _str(order['customerEmail']);
+
+  /// A contact's card (minu.js:472–478): „Sina“ on a member's own card, the address in any case
+  String contactName(Map<String, dynamic> c) => _truthy(c['name']) ? '${c['name']}' : t('home.newPerson');
+  String contactInitial(Map<String, dynamic> c) => (_truthy(c['name']) ? '${c['name']}' : '?').characters.first;
+  String contactLine(Map<String, dynamic> c) {
+    final line = [_str(c['email']), _str(c['phone'])].where((x) => x.isNotEmpty).join(' · ');
+    return line.isEmpty ? t('home.sameTimes') : line;
+  }
+
+  String contactBadge(Map<String, dynamic> c) {
+    final mine = _str(viewer['email']).toLowerCase();
+    if (_hasViewer && !_primary && mine.isNotEmpty && _str(c['email']).toLowerCase() == mine) return t('home.youShort');
+    return t(c['role'] == 'tenant' ? 'home.tenantOn' : 'home.household');
+  }
+
+  /// „Märgi üürnikuks“ on a household card, „Pere“ on a tenant's (minu.js:494)
+  String roleLink(String role) => t(role == 'tenant' ? 'home.household' : 'home.makeTenant');
+
+  /// Only the owner adds, changes and saves (minu.js:503, haldus.js:6427)
+  bool get peopleButtons => _primary;
+
+  /// „Lisa inimene“ rests at the server's six (minu.js:504)
+  int get maxContacts => extras?['maxContacts'] is int ? extras!['maxContacts'] as int : 6;
+
+  /// POST /api/me/contacts's body (minu.html:530): a card with a name or an address, as typed (the server trims). A new
+  /// card goes without an id, so the server gives it one: the web sends its own „new-…“ and the server keeps that
+  static Map<String, dynamic> contactsBody(List<Map<String, dynamic>> cards) => {
+    'contacts': [
+      for (final c in cards)
+        if (_str(c['name']).isNotEmpty || _str(c['email']).isNotEmpty)
+          {
+            if (_str(c['id']).isNotEmpty) 'id': c['id'],
+            'name': _str(c['name']),
+            'email': _str(c['email']),
+            'phone': _str(c['phone']),
+            'notify': c['notify'] != false,
+            'role': c['role'] == 'tenant' ? 'tenant' : 'household',
+          },
+    ],
+  };
+
+  /// A specialist's line (minu.js:441–442): the name with the company, and the phone and address
+  String partnerLine(Map<String, dynamic> p) => _str(p['name']) + (_truthy(p['businessName']) ? ' · ${p['businessName']}' : '');
+  String partnerContact(Map<String, dynamic> p) => [_str(p['phone']), _str(p['email'])].where((x) => x.isNotEmpty).join(' · ');
+
+  /// „Eemalda“ for the owner, where the server allows it (haldus.js:6048)
+  bool canDisconnect(Map<String, dynamic> p) => _primary && p['canDisconnect'] == true;
+
+  /// „Kes sinu kodus veel käib?“ for the owner with work nobody holds (minu.js:449)
+  bool get inviteShown => _primary && invitableRoles.isNotEmpty;
+
+  /// What the share sheet sends and „Kopeeri“ copies (minu.html:857, :865)
+  String inviteText(String url) => '${t('home.inviteShareText')} $url';
 }
 
 /// The seven fields of the home's profile, in the server's order (index.js:1290)

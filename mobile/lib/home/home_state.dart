@@ -92,8 +92,10 @@ class HomeState extends ChangeNotifier {
           extras = r.data;
           extrasError = '';
           _extrasRead = asked;
-        } else if (r.status != 401 && extras == null) {
-          // A 401 has already signed out through Api.onUnauthorized
+          typeChanged = false;
+        } else if (r.status != 401 && (extras == null || typeChanged)) {
+          // A 401 has already signed out through Api.onUnauthorized. After a change of the home's type the works held
+          // are the old type's, so a failed load is said as when nothing loaded (osa 7d)
           extrasError = r.offline ? t('shell.netFail') : t('app.loadFail');
         }
         _changed();
@@ -130,6 +132,15 @@ class HomeState extends ChangeNotifier {
             me = _withProfile(me, saved);
           } else {
             _savedProfile = null;
+          }
+        }
+        // The same for Pere's list (osa 7d)
+        final people = _savedContacts;
+        if (people != null) {
+          if (seq <= _contactsSeq) {
+            me = _withContacts(me, people);
+          } else {
+            _savedContacts = null;
           }
         }
         _loadedAt = clock();
@@ -564,6 +575,10 @@ class HomeState extends ChangeNotifier {
     }
   }
 
+  /// The home's type changed since the extras were read: their categories follow it (no garden for an apartment,
+  /// haldus.js:6083) and the type's 200 brings only the upkeep, so Inimesed reads them again on open (plan osa 7b, 7d)
+  bool typeChanged = false;
+
   /// setHomeType (minu.html:1383): the segment shows the pressed type while it runs (kontoWant). A lost answer reads the
   /// extras: the server's type is what the segments show, and a line only when it is not the pressed one.
   Future<String?> setHomeType(String kind) async {
@@ -577,6 +592,7 @@ class HomeState extends ChangeNotifier {
       if (res.ok) {
         _mergeMaintenance(res.data['maintenance']);
         _keepType(kind);
+        typeChanged = true;
         return '';
       }
       if (res.offline || res.status >= 500) {
@@ -729,5 +745,132 @@ class HomeState extends ChangeNotifier {
       ...me,
       'bookings': [for (final b in list) b is Map<String, dynamic> && gone.contains(b['id']) ? {...b, 'status': 'cancelled'} : b],
     };
+  }
+
+  // ---- osa 7d: Pere and Inimesed sinu kodu juures ----
+
+  /// The list of the last 200 and the GET /api/me asked before it: an answer to that one gets it (7b's _savedProfile)
+  List<Object?>? _savedContacts;
+  int _contactsSeq = 0;
+
+  static Map<String, dynamic> _withContacts(Map<String, dynamic> me, List<Object?> contacts) {
+    final order = me['order'];
+    return {...me, 'order': {if (order is Map<String, dynamic>) ...order, 'contacts': contacts}};
+  }
+
+  /// saveContacts (minu.html:524): '' saved, the line to show, null signed out or one already running. The server writes
+  /// the whole list again (haldus.js:6432), so the same press sends again after a lost answer, and the load shows what
+  /// landed. A wrong address is the server's sentence, which names it; the web says contactsSaveFailed on every refusal.
+  Future<String?> saveContacts(List<Map<String, dynamic>> cards) async {
+    if (kontoBusy.isNotEmpty) return null;
+    kontoBusy = 'contacts';
+    notifyListeners();
+    try {
+      final res = await api.post('/api/me/contacts', HomeView.contactsBody(cards));
+      if (res.status == 401) return null;
+      if (res.ok) {
+        final list = res.data['contacts'];
+        final saved = <Object?>[...list is List ? list : const []];
+        _savedContacts = saved;
+        _contactsSeq = _meSeq;
+        me = _withContacts(me, saved);
+        return '';
+      }
+      if (res.offline || res.status >= 500) unawaited(reload());
+      if (res.offline) return t('home.netFail');
+      if (res.status == 400 && res.data['error'] is Map) return homeErrText(res.data, 400, lang(), t, t('home.contactsSaveFailed'));
+      return t(res.status == 429 ? 'home.errMany' : 'home.contactsSaveFailed');
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  bool _hasPartner(String category) {
+    final list = extras?['partners'];
+    return list is List && list.any((x) => x is Map && x['category'] == category);
+  }
+
+  /// disconnectPartner (minu.html:755) after the screen's question: '' removed, the line to show, null signed out or one
+  /// running. The server cancels that specialist's visits to come and answers 200 for a home without them, so a repeat is
+  /// harmless; a lost answer reads the extras. The web says nothing on a failure and keeps the cancelled visits on Kodu
+  /// until the page loads.
+  Future<String?> disconnectPartner(Map<String, dynamic> p) async {
+    if (kontoBusy.isNotEmpty) return null;
+    final category = '${p['category']}';
+    kontoBusy = 'partner:$category';
+    notifyListeners();
+    try {
+      final res = await api.post('/api/me/providers/disconnect', {'category': category});
+      if (res.status == 401) return null;
+      if (res.ok) {
+        _dropPartner(category);
+        return '';
+      }
+      if (res.offline || res.status >= 500) {
+        final read = await _extrasFresh();
+        if (read && !_hasPartner(category)) {
+          _dropPartner(category);
+          return '';
+        }
+        return res.offline || !read ? t('home.netFail') : t('home.maintFailed');
+      }
+      // 400 „Active subscription“ and „Invalid category“ are the server's English words
+      return t(res.status == 429 ? 'home.errMany' : 'home.maintFailed');
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  /// The specialist leaves the list at once, and the work's invite link with him: it may be the one he claimed, which ties
+  /// nobody any more (haldus-core.js:1636). The housekeeper also leaves the order and the extras, which `partners` falls
+  /// back to and hasCleaner reads, so Kokkulepe, Soovita and Kodu's cards go at once. The answer has no cancelled ids and
+  /// /api/me's visits no specialist, so the load takes his visits off Kodu and Ajad.
+  void _dropPartner(String category) {
+    inviteUrls.remove(category);
+    final ex = extras;
+    if (ex != null) {
+      _merges++;
+      final list = ex['partners'];
+      extras = {
+        ...ex,
+        'partners': [for (final x in list is List ? list : const []) if (!(x is Map && x['category'] == category)) x],
+        if (category == 'cleaning') 'provider': null,
+      };
+    }
+    final order = me['order'];
+    if (category == 'cleaning' && order is Map<String, dynamic>) me = {...me, 'order': {...order, 'provider': null}};
+    unawaited(reload());
+  }
+
+  /// Pere's form as it was left, not saved: the next opening shows it (osa 7d)
+  List<Map<String, dynamic>>? peopleDraft;
+
+  /// The invite links of this sign-in by role, as the web's inviteUrls: the same role's press shows its link again
+  final inviteUrls = <String, String>{};
+
+  /// sendHomeInvite (minu.html:830): the link, or the line to show; null signed out or one running. The server keeps one
+  /// open link per home and role (haldus.js:4536), so a press after a lost answer gets the same link.
+  Future<({String url, String error})?> sendHomeInvite(String role) async {
+    final known = inviteUrls[role];
+    if (known != null) return (url: known, error: '');
+    if (kontoBusy.isNotEmpty) return null;
+    kontoBusy = 'invite:$role';
+    notifyListeners();
+    try {
+      final res = await api.post('/api/haldus/invite-partner', {'role': role, 'lang': lang()});
+      if (res.status == 401) return null;
+      final url = res.ok ? res.data['url'] : null;
+      if (url is String && url.isNotEmpty) {
+        inviteUrls[role] = url;
+        return (url: url, error: '');
+      }
+      if (res.offline) return (url: '', error: t('home.netFail'));
+      return (url: '', error: homeErrText(res.data, res.status, lang(), t, t('home.telliFailed')));
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
   }
 }
