@@ -19,6 +19,8 @@ abstract final class Icons24 {
   static const chevLeft = '$_open<path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg>';
   static const chevDown = '$_open<path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>';
   static const cross = '$_open<path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+  static const minus = '$_open<path stroke-linecap="round" d="M6 12h12"/></svg>';
+  static const plus = '$_open<path stroke-linecap="round" d="M6 12h12M12 6v12"/></svg>';
   static const tick =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 }
@@ -58,11 +60,18 @@ TextScaler pxScaler(BuildContext context) {
   return s is PortalScale ? s.inner : s;
 }
 
+/// A button's label as drawn: the sum keeps its „€“, which the web's strings put after a plain space („Maksa 229,50 €“)
+String goLabel(String label) => label.replaceAll(' €', '\u00a0€');
+
 /// .p-go: the one black button of a screen
 class PGo extends StatelessWidget {
-  const PGo({super.key, required this.label, this.onPressed, this.small = false});
+  const PGo({super.key, required this.label, this.onPressed, this.small = false, this.wide = true});
   final String label;
   final VoidCallback? onPressed;
+
+  /// .p-go.is-wide, the screen's width; false is the plain .p-go, as wide as its label (Ajad's „Telli koristus“, the
+  /// order bar's button beside the price)
+  final bool wide;
 
   /// .p-go.is-sm: beside a .p-go-2.is-sm in a dialog, 48 px, a long Russian label wraps inside
   final bool small;
@@ -86,16 +95,17 @@ class PGo extends StatelessWidget {
                     constraints: const BoxConstraints(minHeight: 48, minWidth: double.infinity),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      child: Center(child: Text(label, style: Txt.go.copyWith(fontSize: 15, height: 1.2), textAlign: TextAlign.center)),
+                      child: Center(child: Text(goLabel(label), style: Txt.go.copyWith(fontSize: 15, height: 1.2), textAlign: TextAlign.center)),
                     ),
                   )
                 // 56 px as .p-go; a label the phone's larger text wraps makes it taller rather than cut its second line
                 : ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 56, minWidth: double.infinity),
+                    constraints: BoxConstraints(minHeight: 56, minWidth: wide ? double.infinity : 0),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 8),
-                      // heightFactor 1: a loose parent with a height limit cannot stretch the button to fill it
-                      child: Center(heightFactor: 1, child: Text(label, style: Txt.go, textAlign: TextAlign.center)),
+                      // heightFactor 1: a loose parent with a height limit cannot stretch the button to fill it; widthFactor
+                      // 1 for the narrow one, as wide as its label like the web's inline-flex .p-go
+                      child: Center(widthFactor: wide ? null : 1, heightFactor: 1, child: Text(goLabel(label), style: Txt.go, textAlign: TextAlign.center)),
                     ),
                   ),
           ),
@@ -156,8 +166,13 @@ class PBack extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon24(Icons24.chevLeft, size: 18, color: C.muted),
                 const SizedBox(width: 6),
-                // A home's name on the visit form's back link can be long: one line, cut at its end
-                Flexible(child: Text(label, style: sans(15), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                // A home's name on the visit form's back link can be long: one line, cut at its end. One word is drawn
+                // smaller instead, whole („‹ Договорённость“ at 320 px ×1.94)
+                Flexible(
+                  child: label.trim().contains(' ')
+                      ? Text(label, style: sans(15), maxLines: 1, overflow: TextOverflow.ellipsis)
+                      : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(label, style: sans(15), maxLines: 1)),
+                ),
               ]),
             ),
           ),
@@ -279,10 +294,10 @@ class PRow extends StatelessWidget {
 }
 
 /// The widest word of `name` as drawn: a flex item's min-content, which the web never breaks. A hyphen ends a word,
-/// as both break after it („Tammekivi-“)
+/// as both break after it („Tammekivi-“); a no-break space does not ([goLabel])
 double longestWord(String name, TextStyle style, TextScaler scaler) {
   var most = 0.0;
-  for (final w in name.split(RegExp(r'\s+|(?<=-)'))) {
+  for (final w in name.split(RegExp(r'[ \t\n]+|(?<=-)'))) {
     final p = TextPainter(text: TextSpan(text: w, style: style), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
     most = math.max(most, p.width);
     p.dispose();
@@ -331,6 +346,26 @@ class PStepper extends StatelessWidget {
             ),
           ),
         ),
+      );
+}
+
+/// .p-switch: 48 × 28, the ring 20; black when on. Only drawn: the line it sits in is the button (PSwitch's row)
+class PSwitch extends StatelessWidget {
+  const PSwitch({super.key, required this.on});
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 48,
+        height: 28,
+        padding: const EdgeInsets.all(3),
+        alignment: on ? Alignment.centerRight : Alignment.centerLeft,
+        decoration: BoxDecoration(
+          color: on ? C.black : C.white,
+          border: Border.all(color: on ? C.black : C.lineStrong),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Container(width: 20, height: 20, decoration: BoxDecoration(color: on ? C.paper : C.mutedLight, shape: BoxShape.circle)),
       );
 }
 

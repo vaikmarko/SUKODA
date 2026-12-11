@@ -377,7 +377,19 @@ class TimesScreen extends StatelessWidget {
                     if (v.timesEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-                        child: Text(t('home.upcomingEmpty'), style: Txt.quiet),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(t('home.upcomingEmpty'), style: Txt.quiet),
+                          // The web shows it to every home; here where the housekeeper takes a clean, as Telli's row. The form
+                          // opens over Ajad (osa 7f2)
+                          if (v.canOrderCleanRow) ...[
+                            const SizedBox(height: 20),
+                            PGo(
+                              label: t('home.orderCleanBtn'),
+                              wide: false,
+                              onPressed: () => openTelli(context, state, home, 'clean', back: 'home.tabCalendar'),
+                            ),
+                          ],
+                        ]),
                       ),
                     for (final b in v.upcomingBookings)
                       Padding(padding: pad, child: _UpcomingRow(state: state, home: home, booking: b)),

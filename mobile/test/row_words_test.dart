@@ -139,6 +139,30 @@ void main() {
       }
     }
   }
+  // A button's sum is one word, as it is drawn (osa 7f2): „Maksa 229,50 / €“ would leave the sign alone
+  test('the longest word of a button\'s label keeps the sum and its „€“ together, as the no-break space draws it', () {
+    final label = goLabel('Maksa 229,50 €');
+    final whole = TextPainter(text: TextSpan(text: '229,50\u00a0€', style: Txt.go), textDirection: TextDirection.ltr)..layout();
+    expect(longestWord(label, Txt.go, TextScaler.noScaling), closeTo(whole.width, 0.01));
+    whole.dispose();
+  });
+
+  // Kokkulepe's way back from the flowers (osa 7f2): one word wider than the line is drawn smaller, not cut
+  testWidgets('a one-word way back wider than its line is drawn whole and smaller at ×1.94, a long name is still cut at its end', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.94;
+    await show(tester, MaterialApp(home: Scaffold(body: Padding(padding: const EdgeInsets.symmetric(horizontal: 24), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      const PBack(label: 'Договорённость'),
+      const PBack(label: 'Kuuse 41 korter Tallinna vanalinnas mere ääres'),
+    // 290 px: the word (242 px) is wider than its line (222 px), as Kokkulepe's frame and bold text make it at 320
+    ])))), 290);
+    final word = tester.renderObject<RenderParagraph>(find.descendant(of: find.text('Договорённость'), matching: find.byType(RichText)));
+    expect(word.didExceedMaxLines, isFalse);
+    expect(tester.getRect(find.text('Договорённость')).right, lessThanOrEqualTo(290 - 24 + 4 + 0.01));
+    final long = tester.renderObject<RenderParagraph>(find.descendant(of: find.text('Kuuse 41 korter Tallinna vanalinnas mere ääres'), matching: find.byType(RichText)));
+    expect(long.didExceedMaxLines, isTrue, reason: 'a home\'s name keeps its size and is cut at its end');
+  });
+
   // Pakett's „PDF“ in the app's own letters is narrower than a finger: its link keeps 44 px (osa 5c)
   testWidgets('Pakett\'s PDF link is 44 px wide in the app\'s letters', (tester) async {
     final rig = Rig(answer: (_) async => json(200, {}));
@@ -930,6 +954,68 @@ void main() {
     }
     // Beside the name where it fits: under it only on the narrow and the large
     expect(under, inExclusiveRange(0, 40));
+  });
+
+  testWidgets('Telli\'s clean and flowers keep every word whole from 320 to 390 px up to ×1.94 and bold in four languages: the bar\'s button beside the sum or under it, „500 €“ whole, the bouquet\'s choices and the longest add-on (osa 7f2)', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    // The server's longest add-on name (es)
+    const long = 'Mantenimiento de electrodomésticos';
+    var beside = 0, under = 0, limits = 0;
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.3, false), (1.5, false), (1.94, false), (1.94, true)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 360.0, 390.0]) {
+          for (final key in ['telli, the clean with everything and the error', 'telli, the flowers on a day and the error']) {
+            final why = '$key $lang $width ×$scale bold:$bold';
+            final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
+            final app = screens[key]!(rig.state);
+            for (final c in (rig.state.home!.extras!['catalogue'] as List).cast<Map<String, dynamic>>()) {
+              if (c['id'] == 'appliance-care') c['name'] = long;
+            }
+            await show(tester, app, width, height: 2400);
+            await actions[key]!(tester, rig.state);
+            await tester.pump();
+            expect(tester.takeException(), isNull, reason: why);
+            final goText = find.descendant(of: find.byType(PGo).last, matching: find.byType(RichText)).evaluate().single.renderObject;
+            for (final e in find.byType(RichText).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              if (p.maxLines == 1) continue;
+              // „Подтвердить“ at 320 px ×1.94 is wider than the whole width's button: a limit, as 7f1's „приглашение“
+              if (p == goText && wordOf(p) > width - 48 - 56) {
+                expect(tester.getSize(find.byType(PGo).last).width, closeTo(width - 48, 0.5), reason: why);
+                limits++;
+                continue;
+              }
+              expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
+            }
+            // The sum on one line, drawn whole between − and +
+            final sum = tester.renderObject<RenderParagraph>(find.descendant(of: find.text('500 €'), matching: find.byType(RichText)).first);
+            expect(sum.didExceedMaxLines, isFalse, reason: why);
+            expect(sum.size.width, greaterThanOrEqualTo(sum.getMaxIntrinsicWidth(double.infinity) - 0.01), reason: why);
+            // The bar's button inside the screen; the clean's beside its sum, or under it the whole width
+            final go = tester.getRect(find.byType(PGo).last);
+            expect((go.left >= 0, go.right <= width + 0.01), (true, true), reason: why);
+            if (key.contains('clean')) {
+              final price = tester.getRect(find.text('60 €').last);
+              if (go.top >= price.bottom) {
+                under++;
+                expect(go.width, closeTo(width - 48, 0.5), reason: why);
+              } else {
+                beside++;
+                expect(go.left, greaterThan(price.right), reason: why);
+              }
+            }
+            if (key.contains('clean') && lang == 'es') expect(find.text(long), findsOneWidget, reason: why);
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      }
+    }
+    // Beside the sum where it fits: under it only on the narrow and the large
+    expect((beside > 0, under > 0), (true, true));
+    expect(limits, inInclusiveRange(1, 4), reason: 'only ru at 320 px ×1.94');
   });
 
   testWidgets('Telli\'s times of day stand side by side at one height where one label takes two lines, as the web\'s grid (osa 7f)', (tester) async {

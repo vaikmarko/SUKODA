@@ -1,8 +1,8 @@
 part of 'konto_screen.dart';
 
-/// Telli of the home (telli.js `telliHtml`; plan osa 7f): the wishes and visits in play, the housekeeper's offers with
-/// their prices, „Rohkem lisateenuseid“ and „Varasemad“. A row opens its form over the tab; „Muu soov“ sent closes its
-/// form, and the line under the list says it went. The clean and the flowers come with osa 7f2.
+/// Telli of the home (telli.js `telliHtml`; plan osa 7f, 7f2): the wishes and visits in play, the housekeeper's offers
+/// with their prices, „Rohkem lisateenuseid“ and „Varasemad“. A row opens its form over the tab; „Muu soov“ sent closes
+/// its form, and the line under the list says it went.
 class TelliTab extends StatefulWidget {
   const TelliTab({super.key, required this.state, required this.home});
   final AppState state;
@@ -37,9 +37,7 @@ class _TelliTabState extends State<TelliTab> {
 
   Future<void> _open(String id) async {
     setState(() => _done = '');
-    final done = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => TelliForm(state: widget.state, home: widget.home, open: id, when: widget.home.telliWhen)),
-    );
+    final done = await openTelli(context, widget.state, widget.home, id);
     if (mounted && done != null && done.isNotEmpty) {
       setState(() => _done = done);
       _reveal();
@@ -71,9 +69,10 @@ class _TelliTabState extends State<TelliTab> {
       }
 
       final offers = [
-        // The clean and the flowers come with osa 7f2
-        for (final s in v.telliPrimaryExtras)
-          if (s['id'] != 'flowers') offer(s),
+        if (v.canOrderCleanRow)
+          _TelliRow(name: v.telliScreenTitle('clean'), meta: v.offerBlurb('extra-clean'), side: v.cleanShelfPrice, chevron: true,
+              onTap: () => _open('clean')),
+        for (final s in v.telliPrimaryExtras) offer(s),
         for (final s in v.telliConnectedPartnerServices) offer(s),
         if (v.telliFixRow)
           _TelliRow(name: t('home.orderFix'), meta: v.offerBlurb('small-repairs'), side: v.addonPrice('small-repairs'), chevron: true,
@@ -246,15 +245,37 @@ class _StatusPill extends StatelessWidget {
   );
 }
 
-/// A Telli form over the tab (telli.js `telliOpen`): „Muu soov“, Remondimees or an extra, „‹ Telli“ back. A service with
-/// no one for it gathers interest, or lets the owner send their own person a link. It pops with the line Telli shows
-/// when „Muu soov“ went.
+/// Opens a Telli form over the screen it is pressed on: Telli's rows, and from osa 7f2 Ajad's „Telli koristus“,
+/// Kokkulepe's flowers and Hooldus' „Telli“, each with its own way back. It returns the line Telli shows when „Muu soov“
+/// went
+Future<String?> openTelli(BuildContext context, AppState state, HomeState home, String open, {String back = 'home.tabServices', String note = ''}) =>
+    Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => TelliForm(state: state, home: home, open: open, when: home.telliWhen, back: back, note: note)),
+    );
+
+/// A Telli form (telli.js `telliOpen`): „Muu soov“, Remondimees, an extra, the clean or the flowers. A service with no
+/// one for it gathers interest, or lets the owner send their own person a link. It pops with the line Telli shows when
+/// „Muu soov“ went.
 class TelliForm extends StatefulWidget {
-  const TelliForm({super.key, required this.state, required this.home, required this.open, required this.when});
+  const TelliForm({
+    super.key,
+    required this.state,
+    required this.home,
+    required this.open,
+    required this.when,
+    this.back = 'home.tabServices',
+    this.note = '',
+  });
   final AppState state;
   final HomeState home;
   final String open;
   final TelliWhen when;
+
+  /// The text key of the way back: „‹ Telli“, or the screen whose button opened the form (Ajad, Kokkulepe, Hooldus)
+  final String back;
+
+  /// The note the form starts with: Hooldus' item name (orderMaintenance, minu.html:1400)
+  final String note;
 
   @override
   State<TelliForm> createState() => _TelliFormState();
@@ -264,6 +285,9 @@ class _TelliFormState extends State<TelliForm> {
   HomeState get home => widget.home;
   String get open => widget.open;
   final _note = TextEditingController();
+
+  /// „Oma valik“ of the bouquet, kept with the home as the web's flowerTone
+  final _tone = TextEditingController();
   String _error = '', _done = '', _inviteError = '';
   bool _copied = false;
 
@@ -298,10 +322,25 @@ class _TelliFormState extends State<TelliForm> {
   late String _timing = home.view.nextCleanDay.isNotEmpty ? 'next' : 'pick';
   Map<String, dynamic>? _quote;
 
+  /// The add-ons the last quote was asked for: an answer for another set comes late and is left, so the bar never shows
+  /// the sum of add-ons no longer chosen (osa 7f2)
+  String _quoteFor = '';
+
+  List<String> get _addonIds => open == 'clean' ? HomeView.telliAddonIds(widget.when.addons) : const [];
+
+  /// flowerSum (minu.html:909): turned, or the flowers' own price
+  int get _sum => widget.when.flowerAmount ?? home.view.flowerSumStart;
+
   @override
   void initState() {
     super.initState();
+    _note.text = widget.note;
     _note.addListener(() => setState(() {}));
+    // Juhised' flowers start „Oma valik“ where none is written (minu.html:949)
+    final tone = widget.when;
+    if (tone.flowerTone.isEmpty) tone.flowerTone = '${home.view.homeProfile['flowerPreference'] ?? ''}';
+    _tone.text = tone.flowerTone;
+    _tone.addListener(() => setState(() => tone.flowerTone = _tone.text));
     // The day carries from form to form as the web's telliDate, where this form takes it: tomorrow, picked for
     // Remondimees, is before a clean's lead, and the server would refuse it („Esimene vaba päev …“)
     final when = widget.when;
@@ -312,18 +351,47 @@ class _TelliFormState extends State<TelliForm> {
   @override
   void dispose() {
     _note.dispose();
+    _tone.dispose();
     super.dispose();
   }
 
   Future<void> _loadQuote() async {
-    final q = await home.telliQuote(HomeView.telliServiceId(open));
-    if (mounted && q != null) setState(() => _quote = q);
+    final ids = _addonIds;
+    final key = ids.join(',');
+    _quoteFor = key;
+    final q = await home.telliQuote(HomeView.telliServiceId(open), addonIds: ids, pay: open == 'clean');
+    if (mounted && q != null && key == _quoteFor) setState(() => _quote = q);
   }
+
+  /// toggleTelliAddon (minu.html:682): the price is asked again, and until it comes the bar shows the row's price
+  void _toggle(String id) {
+    final on = widget.when.addons;
+    setState(() {
+      if (!on.remove(id)) on.add(id);
+      _quote = null;
+      _done = '';
+    });
+    _loadQuote();
+  }
+
+  /// flowerStep (minu.html:920)
+  void _step(int delta) => setState(() => widget.when.flowerAmount = HomeView.flowerStep(_sum, delta));
 
   Future<void> _send() async {
     final v = home.view;
     final when = widget.when;
-    if (!v.telliCanSend(open: open, note: _note.text, date: when.date, timing: _timing, quote: _quote)) return;
+    if (!v.telliCanSend(
+      open: open,
+      note: _note.text,
+      date: when.date,
+      timing: _timing,
+      quote: _quote,
+      addons: when.addons,
+      flowerMode: when.flowerMode,
+      flowerTone: when.flowerTone,
+    )) {
+      return;
+    }
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       _error = '';
@@ -340,7 +408,17 @@ class _TelliFormState extends State<TelliForm> {
       }
       return;
     }
-    final body = v.telliBody(open: open, note: _note.text, date: when.date, window: when.window, timing: _timing);
+    final body = v.telliBody(
+      open: open,
+      note: _note.text,
+      date: when.date,
+      window: when.window,
+      timing: _timing,
+      addons: when.addons,
+      flowerMode: when.flowerMode,
+      flowerTone: when.flowerTone,
+      flowerAmount: _sum,
+    );
     final r = await home.sendTelli(open, body);
     if (!mounted || r == null) return;
     if (r.checkoutUrl.isNotEmpty) {
@@ -353,6 +431,7 @@ class _TelliFormState extends State<TelliForm> {
       } catch (_) {}
       if (!mounted) return;
       if (opened) {
+        widget.when.reset();
         Navigator.of(context).pop();
       } else {
         setState(() {
@@ -372,6 +451,11 @@ class _TelliFormState extends State<TelliForm> {
       _done = r.done;
       _note.clear();
     });
+    // The add-ons went with the wish (HomeState.sendTelli): the bar's sum is asked for the clean alone
+    if (_quoteFor != _addonIds.join(',')) {
+      setState(() => _quote = null);
+      _loadQuote();
+    }
     _reveal();
   }
 
@@ -438,19 +522,38 @@ class _TelliFormState extends State<TelliForm> {
       final url = home.inviteUrls[role] ?? '';
       final service = v.serviceById(open);
       final description = '${service?['description'] ?? ''}';
-      final can = !busy && v.telliCanSend(open: open, note: _note.text, date: widget.when.date, timing: _timing, quote: _quote);
+      final when = widget.when;
+      final can = !busy &&
+          v.telliCanSend(
+            open: open,
+            note: _note.text,
+            date: when.date,
+            timing: _timing,
+            quote: _quote,
+            addons: when.addons,
+            flowerMode: when.flowerMode,
+            flowerTone: when.flowerTone,
+          );
       final label = home.telliBusy || _paying
           ? t('home.telliSending')
           : open == 'note'
           ? t('home.sendWord')
+          : open == 'clean'
+          ? v.cleanButtonText(_quote)
+          : open == 'flowers'
+          ? v.flowerButtonText(_sum)
           : gathering
           ? t('home.wantIt')
           : v.telliButtonLabel(open, _quote);
+      // The clean and the flowers end in .p-order-bar.is-flow, the others in their button
+      final form = !noted && !(gathering && invitable);
+      final barred = form && (open == 'clean' || open == 'flowers');
       return _KontoFrame(
         state: widget.state,
         home: home,
-        back: 'home.tabServices',
+        back: widget.back,
         title: v.telliScreenTitle(open),
+        flowBar: !barred ? null : open == 'clean' ? _cleanBar(v, label, can) : _flowersBar(v, label, can, gathering),
         children: [
           // Both lines under one key: the press's line, whichever it is
           Column(key: _line, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -495,7 +598,11 @@ class _TelliFormState extends State<TelliForm> {
               if (_inviteError.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_inviteError)],
             ],
             if (gathering && !invitable && !noted) ...[const SizedBox(height: 16), Text(t('home.gatherLead'), style: _muted14)],
-            if (!noted && !(gathering && invitable)) ...[
+            if (form && open == 'clean')
+              ..._cleanFields(context, v, busy, gathering)
+            else if (form && open == 'flowers')
+              ..._flowersFields(context, v, busy, gathering)
+            else if (form) ...[
               if (open != 'fix' && description.isNotEmpty) ...[const SizedBox(height: 16), Text(description, style: _muted14)],
               const SizedBox(height: 20),
               Labelled(
@@ -524,6 +631,137 @@ class _TelliFormState extends State<TelliForm> {
     },
   );
 
+  /// .p-seg side by side as the web; under each other where a label's longest word would not fit its part
+  /// („Pärastlõuna“ at 320 px, „Сезонный букет“ ×1.94), as Juhised' types (osa 7b). One height for the parts, as the
+  /// web's grid
+  Widget _segs(List<(String, bool, VoidCallback)> items, bool busy) => LayoutBuilder(builder: (context, box) {
+    final style = sans(15);
+    final part = (box.maxWidth - 8 * (items.length - 1)) / items.length;
+    // PChoice keeps 4 px and its 1 px border inside on each side
+    final stack = items.any((x) => drawnWord(context, x.$1, style) > part - 10);
+    Widget seg((String, bool, VoidCallback) x) => PChoice(
+      on: x.$2,
+      label: x.$1,
+      onTap: busy ? null : x.$3,
+      builder: (fg) => Text(x.$1, style: style.copyWith(color: fg), textAlign: TextAlign.center),
+    );
+    if (stack) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (i, x) in items.indexed) ...[if (i > 0) const SizedBox(height: 8), seg(x)],
+      ]);
+    }
+    return IntrinsicHeight(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        for (final (i, x) in items.indexed) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: seg(x))],
+      ]),
+    );
+  });
+
+  /// The clean (telli.js:263–309, openPaidClean): „Kui tihti · Üks kord“, the day and the time, the add-ons and the
+  /// bouquet. Gathering it keeps only gatherLead and the bar
+  List<Widget> _cleanFields(BuildContext context, HomeView v, bool busy, bool gathering) {
+    final t = widget.state.t;
+    final on = widget.when.addons;
+    if (gathering) return const [];
+    return [
+      if (v.includedCleanLine.isEmpty) ...[
+        const SizedBox(height: 20),
+        Eyebrow(t('home.rhythmLabel')),
+        const SizedBox(height: 10),
+        // The web's <p class="p-seg is-on">: the one rhythm the form takes, read as text; half the width, as its grid
+        Row(children: [Expanded(child: _OnSeg(t('home.rhythmOnce'))), const SizedBox(width: 8), const Spacer()]),
+      ],
+      // Once, where the web says it twice (telli.js:279, :301)
+      if (HomeView.telliGift(_quote)) ...[const SizedBox(height: 12), Text(t('home.giftCovers'), style: _muted14)],
+      ..._whenFields(context, v, busy),
+      if (v.telliAddonRows.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        Eyebrow(t('home.addonsLabel')),
+        for (final id in v.telliAddonRows)
+          _AddonLine(key: ValueKey(id), name: v.addonName(id), on: on.contains(id), onTap: busy ? null : () => _toggle(id)),
+      ],
+      if (on.contains('flowers')) ...[const SizedBox(height: 16), ..._bouquetFields(busy)],
+    ];
+  }
+
+  /// Lilled (telli.js:334–362): the bouquet, the sum and when. Gathering, the bouquet goes with the interest and there
+  /// is no day (the web shows an empty „Millal“)
+  List<Widget> _flowersFields(BuildContext context, HomeView v, bool busy, bool gathering) => [
+    const SizedBox(height: 20),
+    ..._bouquetFields(busy),
+    if (!gathering) ...[const SizedBox(height: 20), Eyebrow(widget.state.t('home.whenWord')), ..._whenFields(context, v, busy)],
+  ];
+
+  /// Kimp and Summa (choiceButtons, .p-stepper): the seasonal bouquet or the resident's own words, and the sum
+  List<Widget> _bouquetFields(bool busy) {
+    final t = widget.state.t;
+    final when = widget.when;
+    void mode(String m) => setState(() => when.flowerMode = m);
+    return [
+      Eyebrow(t('home.bouquet')),
+      const SizedBox(height: 10),
+      _segs([
+        (t('home.addonSeason'), when.flowerMode == 'season', () => mode('season')),
+        (t('home.addonTone'), when.flowerMode == 'tone', () => mode('tone')),
+      ], busy),
+      if (when.flowerMode == 'tone') ...[
+        // .p-field's mt-2
+        const SizedBox(height: 8),
+        ExcludeFocus(
+          excluding: busy,
+          child: IgnorePointer(
+            ignoring: busy,
+            child: PField(controller: _tone, maxLength: 200, hint: t('home.flowerTonePh'), label: t('home.addonTone')),
+          ),
+        ),
+      ],
+      const SizedBox(height: 20),
+      Eyebrow(t('home.amountWord')),
+      const SizedBox(height: 10),
+      _Amount(t: t, sum: _sum, onStep: busy ? null : _step),
+    ];
+  }
+
+  /// The clean's bar: the sum with „{nimi} kinnitab aja“ under it, the button beside it. Where the button's longest
+  /// word would not fit beside the sum (×1.94 at 320 px), the button goes under it the whole width
+  Widget _cleanBar(HomeView v, String label, bool can) {
+    final price = v.cleanShownPrice(_quote);
+    final confirms = v.telliConfirms('clean');
+    final priceStyle = serif(34, height: 1);
+    return LayoutBuilder(builder: (context, box) {
+      final left = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        if (price.isNotEmpty) Text(price, style: priceStyle),
+        if (confirms.isNotEmpty) ...[const SizedBox(height: 4), Text(confirms, style: _muted14)],
+      ]);
+      final button = PGo(label: label, onPressed: can ? _send : null);
+      final leftWord = math.max(
+        price.isEmpty ? 0.0 : drawnWord(context, price, priceStyle, whole: true),
+        confirms.isEmpty ? 0.0 : drawnWord(context, confirms, _muted14),
+      );
+      // PGo's 28 px on each side
+      final room = box.maxWidth - leftWord - 16;
+      final drawn = goLabel(label);
+      if (drawnWord(context, drawn, Txt.go) + 57 > room) {
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [left, const SizedBox(height: 16), button]);
+      }
+      return Row(children: [
+        Expanded(child: left),
+        const SizedBox(width: 16),
+        SizedBox(width: math.min(drawnWord(context, drawn, Txt.go, whole: true) + 57, room), child: button),
+      ]);
+    });
+  }
+
+  /// The flowers' bar (.is-stack): the button the whole width, „{nimi} toob kimbu …“ under it
+  Widget _flowersBar(HomeView v, String label, bool can, bool gathering) {
+    // Gathering, no one brings a bouquet yet (the web says it all the same)
+    final confirms = gathering ? '' : v.telliConfirms('flowers');
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      PGo(label: label, onPressed: can ? _send : null),
+      if (confirms.isNotEmpty) ...[const SizedBox(height: 10), Text(confirms, style: _muted14, textAlign: TextAlign.center)],
+    ]);
+  }
+
   /// extraWhenFields and dayFields (telli.js): with the next clean or a day of its own, then the day and the time of day
   List<Widget> _whenFields(BuildContext context, HomeView v, bool busy) {
     final t = widget.state.t;
@@ -531,30 +769,7 @@ class _TelliFormState extends State<TelliForm> {
     final attach = open != 'fix' && v.canAttachToNextClean(open);
     final soon = v.telliSoonDays(open);
     void set(VoidCallback f) => busy ? null : setState(f);
-    final style = sans(15);
-    // .p-seg side by side as the web; under each other where a label's longest word would not fit its part
-    // („Pärastlõuna“ at 320 px), as Juhised' types (osa 7b). One height for the parts, as the web's grid
-    Widget segs(List<(String, bool, VoidCallback)> items) => LayoutBuilder(builder: (context, box) {
-      final part = (box.maxWidth - 8 * (items.length - 1)) / items.length;
-      // PChoice keeps 4 px and its 1 px border inside on each side
-      final stack = items.any((x) => drawnWord(context, x.$1, style) > part - 10);
-      Widget seg((String, bool, VoidCallback) x) => PChoice(
-        on: x.$2,
-        label: x.$1,
-        onTap: busy ? null : x.$3,
-        builder: (fg) => Text(x.$1, style: style.copyWith(color: fg), textAlign: TextAlign.center),
-      );
-      if (stack) {
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (final (i, x) in items.indexed) ...[if (i > 0) const SizedBox(height: 8), seg(x)],
-        ]);
-      }
-      return IntrinsicHeight(
-        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (final (i, x) in items.indexed) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: seg(x))],
-        ]),
-      );
-    });
+    Widget segs(List<(String, bool, VoidCallback)> items) => _segs(items, busy);
     return [
       if (attach) ...[
         const SizedBox(height: 10),
@@ -612,5 +827,97 @@ class _TelliFormState extends State<TelliForm> {
         ]),
       ],
     ];
+  }
+}
+
+/// .p-seg.is-on as the web's <p>: the one choice there is, drawn as chosen and read as text
+class _OnSeg extends StatelessWidget {
+  const _OnSeg(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minHeight: 48),
+    alignment: Alignment.center,
+    padding: const EdgeInsets.all(4),
+    decoration: BoxDecoration(color: C.black, border: Border.all(color: C.black), borderRadius: BorderRadius.circular(14)),
+    child: Text(text, style: sans(15, color: C.paper), textAlign: TextAlign.center),
+  );
+}
+
+/// .p-line with a .p-switch (telli.js:286–291): an add-on's name and its switch, the whole line one button. A long name
+/// wraps and the switch keeps its place
+class _AddonLine extends StatelessWidget {
+  const _AddonLine({super.key, required this.name, required this.on, required this.onTap});
+  final String name;
+  final bool on;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    toggled: on,
+    enabled: onTap != null,
+    label: name,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))),
+        child: Row(children: [
+          // A word wider than the line („electrodomésticos“ ×1.5) is drawn a size smaller until it fits, as Telli's rows;
+          // down to 10, since the switch beside it leaves 212 px at 320 px ×1.94
+          Expanded(
+            child: LayoutBuilder(builder: (context, box) {
+              var style = sans(16);
+              while (style.fontSize! > 10 && drawnWord(context, name, style) > box.maxWidth) {
+                style = style.copyWith(fontSize: style.fontSize! - 1);
+              }
+              return Text(name, style: style);
+            }),
+          ),
+          const SizedBox(width: 12),
+          PSwitch(on: on),
+        ]),
+      ),
+    ),
+  );
+}
+
+/// .p-stepper (telli.js:294–298): the bouquet's sum between − and +, 5 € a step from 5 to 500. The sum is drawn smaller
+/// where „500 €“ would not fit between the buttons, so no sum wraps
+class _Amount extends StatelessWidget {
+  const _Amount({required this.t, required this.sum, required this.onStep});
+  final Tr t;
+  final int sum;
+
+  /// Null while the form sends
+  final void Function(int)? onStep;
+
+  @override
+  Widget build(BuildContext context) {
+    final step = onStep;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: C.white, border: Border.all(color: C.line), borderRadius: BorderRadius.circular(20)),
+      child: LayoutBuilder(builder: (context, box) {
+        var style = serif(40, height: 1);
+        final room = box.maxWidth - 2 * 48 - 2 * 12;
+        while (style.fontSize! > 12 && drawnWord(context, '500 €', style, whole: true) > room) {
+          style = style.copyWith(fontSize: style.fontSize! - 1);
+        }
+        return Row(children: [
+          PStepper(svg: Icons24.minus, label: t('home.amountLess'), onTap: step != null && sum > 5 ? () => step(-5) : null),
+          const SizedBox(width: 12),
+          Expanded(child: Semantics(liveRegion: true, child: Text('$sum €', style: style, textAlign: TextAlign.center, maxLines: 1, softWrap: false))),
+          const SizedBox(width: 12),
+          PStepper(svg: Icons24.plus, label: t('home.amountMore'), onTap: step != null && sum < 500 ? () => step(5) : null),
+        ]);
+      }),
+    );
   }
 }

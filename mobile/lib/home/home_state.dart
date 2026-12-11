@@ -952,10 +952,10 @@ class HomeState extends ChangeNotifier {
   /// A Telli form's send runs: its button, the invite and the way back rest until it answers (kontoBusy)
   bool get telliBusy => kontoBusy == 'telli';
 
-  /// refreshTelliQuote (minu.html:1102) for a form other than „Muu soov“: the quote, or null where it failed. It writes
-  /// nothing (haldus.js:6436)
-  Future<Map<String, dynamic>?> telliQuote(String serviceId) async {
-    final res = await api.post('/api/me/requests/quote', {'serviceId': serviceId, 'addonIds': <String>[], 'pay': false});
+  /// refreshTelliQuote (minu.html:1102) for a form other than „Muu soov“: the quote, or null where it failed. The clean
+  /// asks with its add-ons and the card (openPaidClean). It writes nothing (haldus.js:6436)
+  Future<Map<String, dynamic>?> telliQuote(String serviceId, {List<String> addonIds = const [], bool pay = false}) async {
+    final res = await api.post('/api/me/requests/quote', {'serviceId': serviceId, 'addonIds': addonIds, 'pay': pay});
     return res.ok ? res.data : null;
   }
 
@@ -964,8 +964,8 @@ class HomeState extends ChangeNotifier {
   /// still shows the failed line and its press is the same wish (unlike 7e, where the list stands on the screen)
   _TelliWish? _telliDoubt;
 
-  /// The day and the time of day a Telli form starts with. The web keeps them on the page from form to form, so they
-  /// live with the home, not with the tab, which a switch to Kodu builds anew
+  /// What a Telli form starts with: the day, the time of day, the clean's add-ons and the bouquet. The web keeps them
+  /// on the page from form to form, so they live with the home, not with the tab, which a switch to Kodu builds anew
   final telliWhen = TelliWhen();
 
   _TelliWish _telliMark(String open, Map<String, dynamic> body) => (
@@ -975,8 +975,15 @@ class HomeState extends ChangeNotifier {
     window: '${body['timeWindow']}',
     note: view.telliNoteKept(open, '${body['note']}'),
     email: '${view.viewer['email'] ?? ''}'.trim().toLowerCase(),
+    addons: _addonKey(body['addonIds']),
+    // The bouquet's sum as the server keeps it (haldus.js:6583–6584, core.flowerPrice): the flowers' price, or the
+    // clean's flowerPrice
+    flower: body['flowerAmount'] == null ? '' : '${body['flowerAmount']} €',
     ids: {for (final r in view.requests) r['id']},
   );
+
+  /// Add-ons as a set: the server keeps them in the order sent, without repeats (core.telliAddons)
+  static String _addonKey(Object? ids) => ((ids is List ? ids.map((x) => '$x').toSet().toList() : <String>[])..sort()).join(',');
 
   /// The wish of the mark among the extras: new since the press, of the same service, own service, day, time and note,
   /// and sent by this person where the app knows their e-mail. Its status says nothing: the server may confirm it at
@@ -991,11 +998,15 @@ class HomeState extends ChangeNotifier {
             r['preferredDate'] == m.date &&
             r['timeWindow'] == m.window &&
             r['note'] == m.note &&
+            _addonKey(r['addons']) == m.addons &&
+            // Another wish's price is not compared: the server sets an own service's (haldus.js:6585)
+            '${(r['serviceId'] == 'flowers' ? r['price'] : r['flowerPrice']) ?? ''}' == m.flower &&
             (m.email.isEmpty || (by is Map && '${by['email'] ?? ''}'.toLowerCase() == m.email));
       }).firstOrNull;
 
   static bool _sameWish(_TelliWish a, _TelliWish b) =>
-      (a.serviceId, a.own, a.date, a.window, a.note, a.email) == (b.serviceId, b.own, b.date, b.window, b.note, b.email);
+      (a.serviceId, a.own, a.date, a.window, a.note, a.email, a.addons, a.flower) ==
+      (b.serviceId, b.own, b.date, b.window, b.note, b.email, b.addons, b.flower);
 
   /// „Muu soov“ is the note of osa 6d (sendNote): Kodu's „Kirjuta …“ and this share its lost-answer check, so the same
   /// text is not sent twice from either. '' when it is in, a line when not, null when one runs or signed out
@@ -1033,6 +1044,7 @@ class HomeState extends ChangeNotifier {
         if (!await _extrasFresh()) return (done: '', error: t('home.netFail'), checkoutUrl: '');
         if (_telliIn(doubt) != null) {
           _telliDoubt = null;
+          telliWhen.addons.clear();
           // As the 200: the server may have placed the visit at once (haldus.js:5918)
           unawaited(reload());
           return (done: view.telliDoneText(open, const {}), error: '', checkoutUrl: '');
@@ -1051,6 +1063,8 @@ class HomeState extends ChangeNotifier {
           _loadedAt = null;
           return (done: '', error: '', checkoutUrl: url);
         }
+        // The add-ons go once a wish or an interest is in (minu.html:1169)
+        telliWhen.addons.clear();
         final fresh = res.data['request'];
         if (fresh is Map<String, dynamic>) addRequest(fresh);
         final done = view.telliDoneText(open, res.data);
@@ -1069,10 +1083,11 @@ class HomeState extends ChangeNotifier {
           if (read && list is List && list.contains(mark.serviceId)) return (done: t('home.noted'), error: '', checkoutUrl: '');
         } else {
           if (read && _telliIn(mark) != null) {
+            telliWhen.addons.clear();
             unawaited(reload());
             return (done: view.telliDoneText(open, const {}), error: '', checkoutUrl: '');
           }
-          // Kept until a load shows it: the wish may still reach the server after the load that missed it
+          // Kept until its own press finds it or sends it: the wish may still reach the server after the read that missed it
           _telliDoubt = mark;
         }
         return (done: '', error: res.offline || !read ? t('home.netFail') : t('home.telliFailed'), checkoutUrl: '');
@@ -1086,10 +1101,36 @@ class HomeState extends ChangeNotifier {
 }
 
 /// A Telli wish as the server keeps it, and the wishes there before its press (HomeState._telliMark)
-typedef _TelliWish = ({String serviceId, String own, Object? date, String window, String note, String email, Set<Object?> ids});
+typedef _TelliWish = ({
+  String serviceId,
+  String own,
+  Object? date,
+  String window,
+  String note,
+  String email,
+  String addons,
+  String flower,
+  Set<Object?> ids,
+});
 
-/// The day and the time of day of the Telli forms, as the web's telliDate and telliWindow
+/// What the Telli forms carry from form to form, as the web's page: telliDate, telliWindow, telliAddons (gone once a
+/// wish is in), and the bouquet (flowerMode, flowerTone, flowerAmount; null until turned)
 class TelliWhen {
   String date = '';
   String window = 'morning';
+  final addons = <String>{};
+  String flowerMode = 'season';
+  String flowerTone = '';
+  int? flowerAmount;
+
+  /// The web's page leaves for the payment and comes back anew (minu.html:1161, haldus.js:6625): the next form starts
+  /// from nothing, not with the add-ons just paid for
+  void reset() {
+    date = '';
+    window = 'morning';
+    addons.clear();
+    flowerMode = 'season';
+    flowerTone = '';
+    flowerAmount = null;
+  }
 }

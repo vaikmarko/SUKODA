@@ -337,11 +337,12 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
   );
 
   /// A household row opened: the hint and the note, the rhythm, when it was last done, the day row of „Muu kuupäev“,
-  /// then „Tehtud“, „Muu kuupäev“, „Teeb …“ and „Eemalda“. Ordering a doer comes with Telli (osa 7f)
+  /// then „Tehtud“, „Muu kuupäev“, „Telli“ (osa 7f2), „Teeb …“ and „Eemalda“
   Widget _homePanel(HomeView v, Map<String, dynamic> item, bool free) {
     final t = widget.state.t;
     final id = '${item['id']}';
     final give = v.giveToProvider(item);
+    final order = v.upkeepOrderLabel(item);
     return _Panel(key: _panel, children: [
       if (_truthy(item['hint'])) Text('${item['hint']}', style: _muted14.copyWith(height: 1.625)),
       if (_truthy(item['note'])) ...[if (_truthy(item['hint'])) const SizedBox(height: 4), Text('${item['note']}', style: sans(14, height: 1.625))],
@@ -392,6 +393,14 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
                 : null,
           ),
         ),
+        // The form opens over Hooldus with the row's name as its note, as the web's request dialog
+        if (order != null)
+          PLink(
+            label: order,
+            onPressed: free
+                ? () => openTelli(context, widget.state, widget.home, HomeView.upkeepOpen(item), back: 'home.upkeep', note: '${item['name'] ?? ''}')
+                : null,
+          ),
         if (give != null) PLink(label: give, onPressed: free ? () => _sendOpen(HomeView.maintAssign(id, 'provider')) : null),
         PLink(label: t('home.docRemove'), onPressed: free ? () => _remove(item) : null),
       ]),

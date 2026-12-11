@@ -32,7 +32,7 @@ function pageMethod(name) {
 
 /** A data field's starting value as the page writes it (homeProfile, extras) */
 function pageValue(name) {
-  const m = html.match(new RegExp('^ {4}' + name + ': (\\{[^\\n]*\\}|\\{\\n[\\s\\S]*?\\n {4}\\}),$', 'm'));
+  const m = html.match(new RegExp('^ {4}' + name + ': (\\{[^\\n]*\\}|\\{\\n[\\s\\S]*?\\n {4}\\}|\\[\\n[\\s\\S]*?\\n {4}\\]),$', 'm'));
   assert.ok(m, name + ' not found in minu.html');
   return new Function('return ' + m[1])();
 }
@@ -61,7 +61,9 @@ const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingRes
   'pastRequests', 'ownServiceRows', 'telliDateMin', 'euro', 'telliSumAmount', 'isFloorPrice', 'quoteHasFloor', 'telliPrimaryExtras', 'telliMoreExtras',
   'telliConnectedPartnerServices', 'canOrderCleanRow', 'canAttachToNextClean', 'nextCleanShort', 'telliEffectiveDate', 'telliExtraPlaceholder',
   'telliServiceId', 'telliGathering', 'telliInvitable', 'telliInviteRole', 'telliNoted', 'telliButtonLabel', 'telliScreenTitle', 'plainMoney',
-  'addonPrice', 'offerBlurb', 'nextCleanDay', 'telliSoonDays', 'serviceRows', 'nextCleanVisit', 'submitTelli'];
+  'addonPrice', 'offerBlurb', 'nextCleanDay', 'telliSoonDays', 'serviceRows', 'nextCleanVisit', 'submitTelli',
+  'cleanShelfPrice', 'cleanRowPrice', 'cleanShownPrice', 'flowerShownPrice', 'cleanButtonText', 'flowerButtonText', 'flowerSum', 'flowerSumText',
+  'flowerStep', 'includedCleanLine', 'visibleTelliAddonRows', 'addonName', 'telliAddonIds', 'flowerChoice'];
 
 const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
@@ -337,6 +339,8 @@ function upkeepView(p) {
       interval: r('intervalLabel(m)', { m: item.intervalMonths }),
       lastDone: r('item.lastDoneAt', { item }) ? cap(r('lastDoneLabel(item)', { item })) : null,
       give: r("showProvider && maintenance.provider && item.doer !== 'partner'", { item }) ? r("(t('doneByPrefix')) + providerFirstName", { item }) : null,
+      order: r('item.serviceId', { item })
+        ? r("!item.orderable ? (t('wantDoer')) : item.doerCategory === 'warranty' ? (t('agreeTime')) : (t('orderVerb'))", { item }) : null,
     })) : [],
     theirs: r('maintProviderItems.length') ? {
       title: r("(showProvider && providerFirstName) || (t('housekeeper'))"),
@@ -420,6 +424,48 @@ assert.deepEqual(telliAttrs(telliPart('<form x-show="telliOpen === \'fix\'"', '<
 // The fields keep 500 characters, as the server's note
 assert.equal((telliSrc.match(/x-model="telliNote" (?::rows="[^"]*" )?(?:rows="\d" )?maxlength="500"/g) || []).length, 3, 'the three note fields keep 500');
 
+// Osa 7f2: the clean form (openPaidClean: its four rhythms and rhythmHint never show), the bouquet, Kokkulepe's flowers,
+// Ajad's „Telli koristus“ and Hooldus' „Telli“. TelliForm, DealScreen, TimesScreen and UpkeepScreen copy them, and
+// telliView and upkeepView run these expressions
+const minuSrc = read('assets/js/minu/minu.js');
+const pageSrc = read('minu.html');
+const after = (src, from, to) => src.slice(src.indexOf(from), src.indexOf(to, src.indexOf(from)));
+assert.deepEqual(telliAttrs(telliPart('<form x-show="telliOpen === \'clean\'"', '<form x-show="telliOpen === \'fix\'"')), [
+  "x-show telliOpen === 'clean'", 'x-show !telliNoted && !(telliGathering && telliInvitable)',
+  'x-show !telliGathering && telliPay && !includedCleanLine', "x-text t('rhythmLabel')", "x-text t('rhythmOnce')",
+  'x-show !telliGathering && !includedCleanLine && !telliPay', "x-text t('rhythmLabel')", 'x-show !telliGathering && !includedCleanLine && !telliPay',
+  "@click telliRhythm = 'once'", ":class telliRhythm === 'once' ? 'is-on' : ''", ":aria-pressed telliRhythm === 'once'", "x-text t('rhythmOnce')",
+  "@click telliRhythm = 'weekly'", ":class telliRhythm === 'weekly' ? 'is-on' : ''", ":aria-pressed telliRhythm === 'weekly'",
+  "x-text t('rhythmWeek')", "@click telliRhythm = 'biweekly'", ":class telliRhythm === 'biweekly' ? 'is-on' : ''",
+  ":aria-pressed telliRhythm === 'biweekly'", "x-text t('rhythmTwo')", "@click telliRhythm = 'monthly'",
+  ":class telliRhythm === 'monthly' ? 'is-on' : ''", ":aria-pressed telliRhythm === 'monthly'", "x-text t('rhythmMonth')",
+  "x-show !telliGathering && telliQuote && !telliQuote.unpriced && !telliQuote.cardRequired && telliRhythm === 'once'", "x-text t('giftCovers')",
+  "x-show !telliGathering && telliRhythm !== 'once' && !telliPay && !includedCleanLine", "x-text t('rhythmHint')",
+  'x-show !telliGathering && visibleTelliAddonRows.length', "x-text t('addonsLabel')", 'x-for row in visibleTelliAddonRows',
+  '@click toggleTelliAddon(row.id)', ':aria-pressed !!telliAddons[row.id]', 'x-text addonName(row.serviceId)',
+  ":class telliAddons[row.id] ? 'is-on' : ''", 'x-show telliAddons.flowers', "x-text t('bouquet')", "x-text t('amountWord')", '@click flowerStep(-5)',
+  ':disabled flowerSum <= 5', 'x-text flowerSumText', '@click flowerStep(5)', ':disabled flowerSum >= 500',
+  'x-show !telliGathering && telliQuote && !telliQuote.unpriced && !telliQuote.cardRequired', "x-text t('giftCovers')", 'x-show cleanShownPrice',
+  'x-text cleanShownPrice', 'x-show showProvider && providerFirstName', "x-text t('confirmsTime', { name: providerFirstName })",
+  ":disabled telliBusy || (!telliGathering && (!telliDate || (telliQuote && telliQuote.unpriced && !showProvider) || (telliAddons.flowers && flowerMode === 'tone' && (flowerTone || '').trim().length < 2)))",
+  'x-text cleanButtonText'
+], 'the clean form changed: TelliForm copies it');
+assert.deepEqual(telliAttrs(telliPart('const choiceButtons', 'function dayFields()')), [
+  "@click flowerMode = 'season'", ":class flowerMode === 'season' ? 'is-on' : ''", ":aria-pressed flowerMode === 'season'", "x-text t('addonSeason')",
+  "@click flowerMode = 'tone'", ":class flowerMode === 'tone' ? 'is-on' : ''", ":aria-pressed flowerMode === 'tone'", "x-text t('addonTone')",
+  "x-show flowerMode === 'tone'", 'x-model flowerTone', ":placeholder t('flowerTonePh')"
+], 'the bouquet changed: TelliForm copies it');
+assert.deepEqual(telliAttrs(after(minuSrc, '<p class="eyebrow mt-5" x-show="serviceById(\'flowers\')"', 'openVisitFeedback')), [
+  "x-show serviceById('flowers')", "x-text t('alsoEach')", "x-show serviceById('flowers')", "@click activeTab = 'extras'; openTelli('flowers')",
+  "x-text t('addonFlowers')", "x-text t('addShort')"
+], 'Kokkulepe\'s flowers changed: DealScreen copies them');
+assert.deepEqual(telliAttrs(after(pageSrc, 'x-show="upcomingBookings.length === 0 && pendingReschedules.length === 0"', '</div>')), [
+  'x-show upcomingBookings.length === 0 && pendingReschedules.length === 0', "x-text t('upcomingEmpty')", "@click activeTab = 'extras'; openPaidClean()", "x-text t('orderCleanBtn')"
+], 'Ajad\'s empty list changed: TimesScreen copies it');
+assert.deepEqual(telliAttrs(after(minuSrc, 'x-show="item.serviceId"', '</button>')), [
+  'x-show item.serviceId', '@click orderMaintenance(item)', "x-text !item.orderable ? (t('wantDoer')) : item.doerCategory === 'warranty' ? (t('agreeTime')) : (t('orderVerb'))"
+], 'Hooldus\' „Telli“ changed: UpkeepScreen copies it');
+
 /** Telli (osa 7f) as telli.js draws it: the list, the offers with their lines and prices, „Rohkem lisateenuseid“ open and
  * closed, „Varasemad“, and, where the home has a catalogue, each form as it opens: its title, the service it sends, the
  * gathering and the invite, the next clean, the five days and the button with no price, a card price and a floor */
@@ -455,6 +501,54 @@ function telliView(p) {
     p.telliOpen = '';
     return out;
   };
+  // The clean as openPaidClean opens it (osa 7f2): its row with the form closed, then the form at each kind of quote
+  const quotes = {
+    none: null,
+    card: { residentCents: 14000, cardRequired: true, unpriced: false, lines: [{ covered: false, hint: '60 €' }] },
+    gift: { residentCents: 6000, cardRequired: false, unpriced: false, lines: [{ covered: true, hint: '60 €' }] },
+    floor: { residentCents: 18500, cardRequired: true, unpriced: false, lines: [{ covered: false, hint: '60 €' }, { covered: false, hint: 'alates 120 €' }] },
+    unpriced: { unpriced: true, lines: [] },
+  };
+  const clean = () => {
+    const row = { name: r("nextCleanVisit ? t('extraCleanRow') : t('cleanOnce')"), meta: r("offerBlurb('extra-clean')"), side: r('cleanRowPrice') };
+    Object.assign(p, { telliOpen: 'clean', telliPay: true, telliRhythm: 'once', telliQuote: null, flowerAmount: null });
+    const at = (q) => {
+      p.telliQuote = q;
+      return { shown: r('cleanShownPrice'), button: r('cleanButtonText'),
+        gift: Boolean(r("!telliGathering && telliQuote && !telliQuote.unpriced && !telliQuote.cardRequired && telliRhythm === 'once'")) };
+    };
+    const out = {
+      row, title: r('telliScreenTitle'), gathering: r('telliGathering'), invitable: r('telliInvitable'),
+      rhythm: Boolean(r('!telliGathering && telliPay && !includedCleanLine')), min: r('telliDateMin'),
+      addons: r('!telliGathering && visibleTelliAddonRows.length') ? r('visibleTelliAddonRows').map((x) => [x.id, r('addonName(x.serviceId)', { x })]) : [],
+      confirms: r('showProvider && providerFirstName') ? r("t('confirmsTime', { name: providerFirstName })") : null,
+      quotes: Object.fromEntries(Object.entries(quotes).map(([k, q]) => [k, at(q)])),
+      sum: (p.telliQuote = null, r('flowerSum')),
+      // The web's bouquet on the clean starts from the clean's sum (flowerShownPrice): kodu_test names the difference
+      sumCard: (p.telliQuote = quotes.card, r('flowerSum')),
+    };
+    Object.assign(p, { telliOpen: '', telliPay: false, telliQuote: null });
+    return out;
+  };
+  // Lilled as its row and Kokkulepe's open it: the sum, the button, the steps at the ends, who brings it
+  const flowers = () => {
+    Object.assign(p, { telliOpen: 'flowers', telliQuote: null, flowerAmount: null, telliTiming: r('nextCleanDay') ? 'next' : 'pick' });
+    const step = (from, delta) => {
+      p.flowerAmount = from;
+      p.flowerStep(delta);
+      const to = p.flowerAmount;
+      p.flowerAmount = null;
+      return to;
+    };
+    const out = {
+      title: r('telliScreenTitle'), gathering: r('telliGathering'), attach: r('canAttachToNextClean'), sum: r('flowerSum'), button: r('flowerButtonText'),
+      steps: [step(500, 5), step(5, -5), step(null, 5), step(null, -5)],
+      confirms: r("telliOpen === 'flowers' && showProvider && providerFirstName") ? r("t('confirmsFlowers', { name: providerFirstName })") : null,
+      deal: [r("t('alsoEach')"), r("t('addonFlowers')"), r("t('addShort')")],
+    };
+    p.telliOpen = '';
+    return out;
+  };
   const toggle = (open) => {
     p.showMoreExtras = open;
     const text = r("showMoreExtras ? t('moreExtrasHide') : t('moreExtrasShow')");
@@ -471,6 +565,8 @@ function telliView(p) {
     more: more.length ? { closed: toggle(false), open: toggle(true), rows: more } : null,
     past: r('pastRequests').map((x) => ({ name: r('x.serviceName', { x }), pill: r('requestStatusLabel(x.status, x)', { x }) })),
     forms: p.extras.catalogue.length ? [...offers, ...more].map((o) => form(o.id)) : null,
+    clean: r('canOrderCleanRow') ? clean() : null,
+    flowers: r("serviceById('flowers')") ? flowers() : null,
   };
 }
 
@@ -648,6 +744,10 @@ async function telliAnswer(c, setNow) {
   setNow(at(c.now));
   const p = homeFor(c.home, c.lang);
   Object.assign(p, { token: 't', telliOpen: c.open, telliPanel: c.open, telliTiming: c.timing, telliDate: c.date, telliWindow: c.window, telliNote: c.note });
+  // The clean opens as openPaidClean leaves it; its add-ons and the bouquet as the case turns them (osa 7f2)
+  if (c.open === 'clean') Object.assign(p, { telliPay: true, telliRhythm: 'once' });
+  for (const id of c.addons || []) p.telliAddons[id] = true;
+  Object.assign(p, { flowerMode: c.flowerMode || 'season', flowerTone: c.flowerTone || '', flowerAmount: c.flowerAmount ?? null });
   let request = null, loads = 0, paid = null;
   p.loadExtras = async () => { loads++; };
   const keep = { fetch: globalThis.fetch, location: globalThis.window.location };
@@ -663,7 +763,8 @@ async function telliAnswer(c, setNow) {
     globalThis.fetch = keep.fetch;
     globalThis.window.location = keep.location;
   }
-  return { request, done: p.telliDone, error: p.telliError, open: p.telliOpen, note: p.telliNote, loads, paid };
+  return { request, done: p.telliDone, error: p.telliError, open: p.telliOpen, note: p.telliNote, loads, paid,
+    addons: Object.keys(p.telliAddons).filter((id) => p.telliAddons[id]) };
 }
 
 /** Run a template expression on the page as Alpine does: names resolve on the page, `this` is the page */
@@ -716,6 +817,7 @@ function homeFor(home, lang) {
     maintShowSuggestions: false, maintOpen: null, upkeepOpen: true,
     telliOpen: '', telliPanel: 'clean', telliWindow: 'morning', telliTiming: 'next', telliNote: '', telliDate: '', telliQuote: null,
     telliDone: '', telliError: '', telliBusy: false, telliPay: false, telliRhythm: 'once', telliAddons: { flowers: false, windows: false, linens: false, 'appliance-care': false },
+    telliAddonRows: pageValue('telliAddonRows'),
     flowerMode: 'season', flowerTone: '', flowerAmount: null, showMoreExtras: false, showPastOrders: false, inviteDidCopy: false, inviteError: '',
   };
   for (const name of METHODS) {
@@ -1070,4 +1172,17 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   for (const status of [400, 429, 500, 0]) assert.ok(buttons.some((c) => c.status === status), `a button with ${status}`);
   assert.ok(buttons.some((c) => c.data && c.data.checkoutUrl) && buttons.some((c) => c.data && c.data.interest), 'a card payment and an interest');
   for (const c of buttons) assert.deepEqual(await telliAnswer(c, setNow), c.want, `${c.open} ${c.lang} ${c.status}`);
+
+  // Osa 7f2: the clean and the flowers on every kind of home, and their presses
+  assert.ok(full.clean.rhythm && full.clean.addons.length === 4 && full.clean.confirms && full.flowers.attach && full.flowers.confirms, 'an own client');
+  const quota = telliOf('telli: a SUKODA home with a quota of cleans');
+  assert.ok(!quota.clean.rhythm && quota.clean.quotes.card.button.includes('140'), 'a quota home has no rhythm and pays by card');
+  assert.ok(quota.clean.sumCard === 140 && quota.clean.sum === 35, 'the web\'s bouquet on the clean starts from the clean\'s sum');
+  assert.equal(telliOf('telli: a home in Spain, no flowers').flowers, null);
+  assert.ok(telliOf('telli: the flowers with no one for them').flowers.gathering);
+  for (const open of ['clean', 'flowers']) assert.ok(buttons.some((c) => c.open === open && c.data && c.data.interest), `${open} gathers`);
+  for (const open of ['clean', 'flowers']) assert.ok(buttons.some((c) => c.open === open && c.status === 200 && c.data.request), `${open} 200`);
+  assert.ok(buttons.some((c) => c.open === 'flowers' && c.want.request === null), 'one letter of „Oma valik“ does not send');
+  const upkeep = FIXTURE.homes.find((h) => h.name === 'hooldus: a catalogue to order from').views[0].want.mine.upkeep;
+  assert.deepEqual(upkeep.mine.map((m) => m.order), ['Telli', 'Telli', 'Lepi aeg kokku', 'Lepi aeg kokku', 'Soovin tellida', 'Soovin tellida']);
 });

@@ -2963,4 +2963,227 @@ void main() {
       expect(await sent, (done: '', error: 'home.netFail', checkoutUrl: ''));
     });
   });
+
+  group('osa 7f2', () {
+    final fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
+    final tellis = (fixture['tellis'] as List).cast<Map<String, dynamic>>();
+    // The housekeeper's own client, and the SUKODA home where the card pays the clean
+    final ownHome = tellis.first['home'] as Map<String, dynamic>;
+    final cardHome = tellis.firstWhere((c) => c['open'] == 'clean' && (c['data'] as Map?)?['checkoutUrl'] != null)['home'] as Map<String, dynamic>;
+    Map<String, dynamic> copy(Object? x) => jsonDecode(jsonEncode(x)) as Map<String, dynamic>;
+    Map<String, dynamic> me(Map<String, dynamic> home) {
+      final m = copy(home['me']);
+      (m['viewer'] as Map<String, dynamic>)['email'] = 'mari@example.test';
+      return m;
+    }
+
+    Map<String, dynamic> extrasWith(Map<String, dynamic> home, [List<Map<String, dynamic>> more = const []]) {
+      final e = copy(home['extras']);
+      e['requests'] = [...more, ...e['requests'] as List];
+      return e;
+    }
+
+    Future<_Home> withHome(Map<String, dynamic> home) async {
+      final h = _Home();
+      unawaited(h.home.reload());
+      await settle();
+      await h.answer(200, me(home));
+      await h.answer(200, extrasWith(home));
+      h.calls.clear();
+      return h;
+    }
+
+    Map<String, dynamic> cleanBody(_Home h, {Set<String> addons = const {'windows', 'flowers'}, int amount = 40}) => h.home.view.telliBody(
+      open: 'clean',
+      note: '',
+      date: '2026-12-20',
+      window: 'morning',
+      timing: 'pick',
+      addons: addons,
+      flowerMode: 'tone',
+      flowerTone: 'Roosad tulbid',
+      flowerAmount: amount,
+    );
+    Map<String, dynamic> flowersBody(_Home h, {int amount = 35}) =>
+        h.home.view.telliBody(open: 'flowers', note: '', date: '2026-12-20', window: 'afternoon', timing: 'pick', flowerAmount: amount);
+
+    /// The wish as the server keeps it (haldus.js:6576–6585) and GET /api/me/extras gives it back (serializeRequest)
+    Map<String, dynamic> kept(String id, Map<String, dynamic> b, {List<String>? addons, String? price, String? flowerPrice}) => {
+      'id': id,
+      'serviceId': b['serviceId'],
+      'preferredDate': b['preferredDate'],
+      'timeWindow': b['timeWindow'],
+      'note': b['note'],
+      'addons': addons ?? b['addonIds'],
+      'price': price,
+      'flowerPrice': flowerPrice,
+      'ownService': null,
+      'submittedBy': {'name': 'Mari Maasikas', 'email': 'mari@example.test'},
+      'status': 'requested',
+      'messages': <Object>[],
+    };
+
+    test('the clean\'s price is asked with its add-ons and the card; another service\'s with neither', () async {
+      final h = await withHome(ownHome);
+      final q = h.home.telliQuote('extra-clean', addonIds: ['flowers', 'windows'], pay: true);
+      await settle();
+      expect(h.paths, ['POST /api/me/requests/quote']);
+      expect(jsonDecode(h.calls.single.body), {'serviceId': 'extra-clean', 'addonIds': ['flowers', 'windows'], 'pay': true});
+      await h.answer(200, {'residentCents': 14000});
+      expect(await q, {'residentCents': 14000});
+      h.calls.clear();
+      final w = h.home.telliQuote('windows');
+      await settle();
+      expect(jsonDecode(h.calls.single.body), {'serviceId': 'windows', 'addonIds': <String>[], 'pay': false});
+      await h.answer(500, {'error': 'Server error'});
+      expect(await w, isNull);
+    });
+
+    test('a lost clean is found by its add-ons and its bouquet\'s sum as the server keeps them, a lost bouquet by its price', () async {
+      final h0 = await withHome(ownHome);
+      final c = cleanBody(h0), plain = cleanBody(h0, addons: {'linens'}), f = flowersBody(h0);
+      expect(c['addonIds'], ['flowers', 'windows']);
+      expect((c['flowerAmount'], plain.containsKey('flowerAmount')), (40, false));
+      final cases = <(String, String, Map<String, dynamic>, Map<String, dynamic>, bool)>[
+        ('the clean as kept', 'clean', c, kept('n1', c, flowerPrice: '40 €'), true),
+        ('its add-ons in another order', 'clean', c, kept('n1', c, addons: ['windows', 'flowers'], flowerPrice: '40 €'), true),
+        ('another sum', 'clean', c, kept('n1', c, flowerPrice: '45 €'), false),
+        ('no bouquet kept', 'clean', c, kept('n1', c), false),
+        ('other add-ons', 'clean', c, kept('n1', c, addons: ['windows'], flowerPrice: '40 €'), false),
+        ('a clean without flowers, no sum on either', 'clean', plain, kept('n1', plain), true),
+        ('a clean without flowers, a sum kept', 'clean', plain, kept('n1', plain, flowerPrice: '35 €'), false),
+        ('the flowers by their price', 'flowers', f, kept('n1', f, price: '35 €'), true),
+        ('the flowers, another price', 'flowers', f, kept('n1', f, price: '40 €'), false),
+      ];
+      for (final (why, open, sentBody, there, found) in cases) {
+        final h = await withHome(ownHome);
+        h.home.telliWhen.addons.addAll({for (final id in sentBody['addonIds'] as List) '$id'});
+        final sent = h.home.sendTelli(open, sentBody);
+        await settle();
+        await h.drop();
+        expect(h.paths, ['POST /api/me/requests', 'GET /api/me/extras?lang=et'], reason: why);
+        await h.answer(200, extrasWith(ownHome, [there]));
+        final r = await sent;
+        expect(r, found ? (done: h.home.view.telliDoneText(open, const {}), error: '', checkoutUrl: '') : (done: '', error: 'home.netFail', checkoutUrl: ''),
+            reason: why);
+        // Found is as the 200: the add-ons go; not found, they stay for the same press
+        expect(h.home.telliWhen.addons.isEmpty, found || (sentBody['addonIds'] as List).isEmpty, reason: why);
+      }
+    });
+
+    test('a lost bouquet not found: the same press reads first, another sum sends at once', () async {
+      final h = await withHome(ownHome);
+      final f = flowersBody(h);
+      var sent = h.home.sendTelli('flowers', f);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith(ownHome));
+      expect((await sent)?.error, 'home.netFail');
+      h.calls.clear();
+      sent = h.home.sendTelli('flowers', f);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.answer(200, extrasWith(ownHome, [kept('n1', f, price: '35 €')]));
+      expect((await sent)?.done, isNotEmpty);
+      expect(h.paths.where((p) => p == 'POST /api/me/requests'), isEmpty);
+      await settle();
+      await h.answer(200, me(ownHome));
+      await h.answer(200, extrasWith(ownHome, [kept('n1', f, price: '35 €')]));
+      // Lost again, then 40 €: another bouquet, sent at once
+      h.calls.clear();
+      sent = h.home.sendTelli('flowers', f);
+      await settle();
+      expect(h.paths, ['POST /api/me/requests'], reason: 'the bouquet just found is not a lost one');
+      await h.drop();
+      await h.answer(200, extrasWith(ownHome, [kept('n1', f, price: '35 €')]));
+      expect((await sent)?.error, 'home.netFail');
+      h.calls.clear();
+      sent = h.home.sendTelli('flowers', flowersBody(h, amount: 40));
+      await settle();
+      expect(h.paths, ['POST /api/me/requests']);
+      expect(jsonDecode(h.calls.single.body)['flowerAmount'], 40);
+      await h.answer(200, {'request': kept('n2', flowersBody(h, amount: 40), price: '40 €')});
+      expect((await sent)?.done, isNotEmpty);
+    });
+
+    test('a card clean whose answer is lost waits for the card, not among the extras: the same press reads, then opens a new payment', () async {
+      final h = await withHome(cardHome);
+      h.home.telliWhen.addons.add('linens');
+      final c = cleanBody(h, addons: {'linens'});
+      expect(c['pay'], isTrue);
+      var sent = h.home.sendTelli('clean', c);
+      await settle();
+      await h.drop();
+      // haldus.js:6114: a wish that waits for the card is left out of the extras
+      await h.answer(200, extrasWith(cardHome));
+      expect((await sent)?.error, 'home.netFail');
+      expect(h.home.telliWhen.addons, {'linens'});
+      h.calls.clear();
+      sent = h.home.sendTelli('clean', c);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.answer(200, extrasWith(cardHome));
+      expect(h.paths, ['GET /api/me/extras?lang=et', 'POST /api/me/requests']);
+      await h.answer(200, {'checkoutUrl': 'https://checkout.stripe.test/c/2'});
+      expect(await sent, (done: '', error: '', checkoutUrl: 'https://checkout.stripe.test/c/2'));
+      // The payment page has the add-ons; they stay until a wish is in
+      expect(h.home.telliWhen.addons, {'linens'});
+    });
+
+    test('the add-ons go only once a wish or an interest is in: a refusal keeps them', () async {
+      final h = await withHome(ownHome);
+      h.home.telliWhen.addons.addAll({'windows', 'flowers'});
+      var sent = h.home.sendTelli('clean', cleanBody(h));
+      await settle();
+      await h.answer(400, {'error': 'Kuupäev peab olema järgmise 120 päeva sees'});
+      expect((await sent)?.error, 'Kuupäev peab olema järgmise 120 päeva sees');
+      expect(h.home.telliWhen.addons, {'windows', 'flowers'});
+      sent = h.home.sendTelli('clean', cleanBody(h));
+      await settle();
+      await h.answer(200, {'request': kept('n1', cleanBody(h), flowerPrice: '40 €'), 'providerName': 'Kristi Kask'});
+      expect((await sent)?.done, isNotEmpty);
+      expect(h.home.telliWhen.addons, isEmpty);
+    });
+
+    // ---- proposed (lens4): insert at the end of group('osa 7f2') in mobile/test/home_state_test.dart ----
+
+    test('a lost clean not found: the same clean with other add-ons is another wish and sends at once, so a lost one found later cannot stand for it', () async {
+      final h = await withHome(ownHome);
+      h.home.telliWhen.addons.add('windows');
+      final windows = cleanBody(h, addons: {'windows'});
+      var sent = h.home.sendTelli('clean', windows);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith(ownHome));
+      expect((await sent)?.error, 'home.netFail');
+      h.calls.clear();
+      final linens = cleanBody(h, addons: {'linens'});
+      sent = h.home.sendTelli('clean', linens);
+      await settle();
+      expect(h.paths, ['POST /api/me/requests'], reason: 'not the lost windows clean: it does not read first');
+      expect(jsonDecode(h.calls.single.body)['addonIds'], ['linens']);
+      await h.answer(200, {'request': kept('n2', linens), 'providerName': 'Kristi Kask'});
+      expect((await sent)?.done, isNotEmpty);
+    });
+
+    test('a lost clean not found: its same press reads first, finds it, sends nothing and lets its add-ons go as after a 200', () async {
+      final h = await withHome(ownHome);
+      h.home.telliWhen.addons.addAll({'windows', 'flowers'});
+      final c = cleanBody(h);
+      var sent = h.home.sendTelli('clean', c);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith(ownHome));
+      expect((await sent)?.error, 'home.netFail');
+      expect(h.home.telliWhen.addons, {'windows', 'flowers'});
+      h.calls.clear();
+      sent = h.home.sendTelli('clean', c);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.answer(200, extrasWith(ownHome, [kept('n1', c, flowerPrice: '40 €')]));
+      expect((await sent)?.done, isNotEmpty);
+      expect(h.paths.where((p) => p == 'POST /api/me/requests'), isEmpty);
+      expect(h.home.telliWhen.addons, isEmpty);
+    });
+  });
 }

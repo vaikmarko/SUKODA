@@ -4294,5 +4294,155 @@
     "en": "No time is confirmed yet. Choose a service below.",
     "ru": "Подтверждённого времени пока нет. Выберите услугу ниже.",
     "es": "Aún no hay ninguna hora confirmada. Elige un servicio abajo."
+  },
+  "home.addonFlowers": {
+    "et": "Lilled",
+    "en": "Flowers",
+    "ru": "Цветы",
+    "es": "Flores"
+  },
+  "home.addonSeason": {
+    "et": "Hooajaline kimp",
+    "en": "Seasonal bouquet",
+    "ru": "Сезонный букет",
+    "es": "Ramo de temporada"
+  },
+  "home.addonTone": {
+    "et": "Oma valik",
+    "en": "Your choice",
+    "ru": "Свой выбор",
+    "es": "A tu gusto"
+  },
+  "home.addonsLabel": {
+    "et": "Lisad",
+    "en": "Extras",
+    "ru": "Дополнительно",
+    "es": "Extras"
+  },
+  "home.agreeTime": {
+    "et": "Lepi aeg kokku",
+    "en": "Agree a time",
+    "ru": "Согласовать время",
+    "es": "Acordar una hora"
+  },
+  "home.alsoEach": {
+    "et": "Lisaks iga korraga",
+    "en": "With every visit",
+    "ru": "К каждому визиту",
+    "es": "Con cada visita"
+  },
+  "home.amountLess": {
+    "et": "Vähenda summat",
+    "en": "Lower the amount",
+    "ru": "Уменьшить сумму",
+    "es": "Bajar el importe"
+  },
+  "home.amountMore": {
+    "et": "Suurenda summat",
+    "en": "Raise the amount",
+    "ru": "Увеличить сумму",
+    "es": "Subir el importe"
+  },
+  "home.amountWord": {
+    "et": "Summa",
+    "en": "Amount",
+    "ru": "Сумма",
+    "es": "Importe"
+  },
+  "home.bouquet": {
+    "et": "Kimp",
+    "en": "Bouquet",
+    "ru": "Букет",
+    "es": "Ramo"
+  },
+  "home.confirmTime": {
+    "et": "Kinnita aeg",
+    "en": "Confirm the time",
+    "ru": "Подтвердить время",
+    "es": "Confirmar la hora"
+  },
+  "home.confirmsFlowers": {
+    "et": "{name} kinnitab ja toob kimbu kaasa.",
+    "en": "{name} confirms and brings the bouquet.",
+    "ru": "{name} подтвердит и принесёт букет.",
+    "es": "{name} lo confirmará y traerá el ramo."
+  },
+  "home.confirmsTime": {
+    "et": "{name} kinnitab aja",
+    "en": "{name} confirms the time",
+    "ru": "{name} подтвердит время",
+    "es": "{name} confirmará la hora"
+  },
+  "home.flowerLine": {
+    "et": "Lilled: {choice}.",
+    "en": "Flowers: {choice}.",
+    "ru": "Цветы: {choice}.",
+    "es": "Flores: {choice}."
+  },
+  "home.flowerTonePh": {
+    "et": "nt valged tulbid, mitte liiliaid",
+    "en": "e.g. white tulips, no lilies",
+    "ru": "напр. белые тюльпаны, без лилий",
+    "es": "p. ej., tulipanes blancos, sin lirios"
+  },
+  "home.giftCovers": {
+    "et": "Selle koristuse eest maksma ei pea.",
+    "en": "You do not pay for this clean.",
+    "ru": "За эту уборку платить не нужно.",
+    "es": "No tienes que pagar esta limpieza."
+  },
+  "home.orderCleanBtn": {
+    "et": "Telli koristus",
+    "en": "Order a clean",
+    "ru": "Заказать уборку",
+    "es": "Solicitar limpieza"
+  },
+  "home.orderFlowersPriced": {
+    "et": "Telli lilled · {amount}",
+    "en": "Order flowers · {amount}",
+    "ru": "Заказать цветы · {amount}",
+    "es": "Solicitar flores · {amount}"
+  },
+  "home.orderVerb": {
+    "et": "Telli",
+    "en": "Order",
+    "ru": "Заказать",
+    "es": "Solicitar"
+  },
+  "home.rhythmLabel": {
+    "et": "Kui tihti",
+    "en": "How often",
+    "ru": "Как часто",
+    "es": "Frecuencia"
+  },
+  "home.telliNoteExtras": {
+    "et": "Lisad: {list}.",
+    "en": "Extras: {list}.",
+    "ru": "Дополнительно: {list}.",
+    "es": "Extras: {list}."
+  },
+  "home.telliNoteOnce": {
+    "et": "Üks koristus.",
+    "en": "One clean.",
+    "ru": "Одна уборка.",
+    "es": "Una limpieza."
+  },
+  "home.wantDoer": {
+    "et": "Soovin tellida",
+    "en": "I want to order this",
+    "ru": "Хочу заказать",
+    "es": "Quiero solicitarlo"
+  },
+  "home.whenWord": {
+    "et": "Millal",
+    "en": "When",
+    "ru": "Когда",
+    "es": "Cuándo"
+  },
+  "home.addonWindows": {
+    "et": "Aknapesu",
+    "en": "Window washing",
+    "ru": "Мытьё окон",
+    "es": "Limpieza de ventanas"
   }
 }

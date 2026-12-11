@@ -1030,6 +1030,21 @@ class HomeView {
   String? giveToProvider(Map<String, dynamic> item) =>
       showProvider && _truthy(maintenance['provider']) && item['doer'] != 'partner' ? t('home.doneByPrefix') + providerFirstName : null;
 
+  /// The third link of a household upkeep row (minu.js:370), where the home's catalogue has its service: Telli's form
+  /// for it (osa 7f2). A warranty defect (kind issue) comes with the request dialog later
+  String? upkeepOrderLabel(Map<String, dynamic> item) {
+    final id = _str(item['serviceId']);
+    if (id.isEmpty || id == 'warranty-claim' || serviceById(id) == null) return null;
+    if (!_truthy(item['orderable'])) return t('home.wantDoer');
+    return t(item['doerCategory'] == 'warranty' ? 'home.agreeTime' : 'home.orderVerb');
+  }
+
+  /// The Telli form an upkeep row's service opens: Remondimees for small repairs, else the service's own
+  static String upkeepOpen(Map<String, dynamic> item) {
+    final id = _str(item['serviceId']);
+    return id == 'small-repairs' ? 'fix' : id;
+  }
+
   /// POST /api/me/maintenance's body for each press, as the web's methods send it
   static Map<String, dynamic> maintAddSuggestion(String catalogId) => {'action': 'add', 'catalogId': catalogId};
   static Map<String, dynamic> maintAddOwn(String name, int months, String lastDoneAt) =>
@@ -1156,6 +1171,77 @@ class HomeView {
     final s = serviceById('extra-clean');
     return s != null && (!showProvider || serviceOrderable(s));
   }
+
+  /// cleanShelfPrice (minu.html:693): the clean's hint as written, the price of its row
+  String get cleanShelfPrice => _str(serviceById('extra-clean')?['priceHint']).trim();
+
+  /// telliAddonRows (minu.html:216): the clean's add-ons in the web's order
+  static const telliAddonOrder = ['flowers', 'windows', 'linens', 'appliance-care'];
+
+  /// visibleTelliAddonRows (minu.html:738): those in the home's catalogue
+  List<String> get telliAddonRows => [for (final id in telliAddonOrder) if (serviceById(id) != null) id];
+
+  /// telliAddonIds (minu.html:679): the chosen ones in the web's order
+  static List<String> telliAddonIds(Set<String> on) => [for (final id in telliAddonOrder) if (on.contains(id)) id];
+
+  /// includedCleanLine (minu.html:1092): terms with a spoken quota of cleans order one at a time, no rhythm shown
+  String get includedCleanLine {
+    final quota = _map(_cleaningCategory?['terms'])['quota'];
+    return _truthy(quota) ? '$quota' : '';
+  }
+
+  /// The clean form's sum on its bar. A SUKODA home sees the quote's sum as the web's cleanShownPrice (minu.html:889);
+  /// the housekeeper's own client sees her row's price, as the list: the quote is SUKODA's guide price, which the
+  /// server keeps from such a home (showPrices, haldus.js:6025)
+  String cleanShownPrice(Map<String, dynamic>? quote) {
+    if (showProvider) return cleanShelfPrice;
+    final sum = telliSumAmount(quote);
+    return sum.isNotEmpty && !quoteHasFloor(quote) ? sum : cleanShelfPrice;
+  }
+
+  /// cleanButtonText (minu.html:897) once it is not sending
+  String cleanButtonText(Map<String, dynamic>? quote) {
+    if (telliGathering('clean')) return t('home.wantIt');
+    final sum = telliSumAmount(quote);
+    if (!showProvider && _truthy(quote?['cardRequired']) && sum.isNotEmpty) return t('home.confirmPay', {'amount': sum});
+    return t('home.confirmTime');
+  }
+
+  /// giftCovers (telli.js:279): a priced clean the card does not pay
+  static bool telliGift(Map<String, dynamic>? quote) => quote != null && !_truthy(quote['unpriced']) && !_truthy(quote['cardRequired']);
+
+  /// The bouquet's sum a form starts with: the first number of the flowers' price (5–500), else 35 (decided Nov 2026).
+  /// The web reads flowerShownPrice (minu.html:910), which on the clean form is the clean's sum: the flowers' own price
+  /// here, so a bouquet is not bought for the clean's 140 €
+  int get flowerSumStart {
+    final m = RegExp(r'\d+').firstMatch(addonPrice('flowers'));
+    final n = m == null ? 35 : int.parse(m.group(0)!);
+    return n >= 5 && n <= 500 ? n : 35;
+  }
+
+  /// addonName (minu.html:961): the catalogue's name of an add-on
+  String addonName(String id) {
+    final name = _str(serviceById(id)?['name']);
+    if (name.isNotEmpty) return name;
+    return t(id == 'flowers' ? 'home.addonFlowers' : id == 'windows' ? 'home.addonWindows' : 'home.orderClean');
+  }
+
+  /// flowerButtonText (minu.html:903) once it is not sending
+  String flowerButtonText(int sum) => telliGathering('flowers') ? t('home.wantIt') : t('home.orderFlowersPriced', {'amount': '$sum €'});
+
+  /// flowerStep (minu.html:920): 5 € a step, from 5 to 500
+  static int flowerStep(int sum, int delta) => (sum + delta).clamp(5, 500);
+
+  /// „{nimi} kinnitab aja“ under the clean's sum, „{nimi} toob kimbu …“ under the flowers' button (telli.js:303, :360):
+  /// the housekeeper's own client is told who answers; '' elsewhere
+  String telliConfirms(String open) {
+    final first = providerFirstName;
+    if (!showProvider || first.isEmpty) return '';
+    return t(open == 'clean' ? 'home.confirmsTime' : 'home.confirmsFlowers', {'name': first});
+  }
+
+  /// flowerChoice (minu.html:986): the words of „Oma valik“, else the seasonal bouquet
+  String flowerChoice(String mode, String tone) => mode == 'tone' ? tone.trim() : t('home.addonSeason');
 
   /// The next clean that is not an extra (minu.html:1097), and its day as the web slices it: the UTC date of the ISO
   /// string, not the home's
@@ -1321,25 +1407,57 @@ class HomeView {
   /// Juhised promise („remondimehelt ja garantiilt küsitakse eraldi“, minu.js:79); submitTelli sends it with every wish
   bool telliTakesAccess(String open) => const ['cleaning', 'flowers'].contains(serviceById(telliServiceId(open))?['category']);
 
-  /// The body of POST /api/me/requests as submitTelli sends it for Remondimees and an extra (minu.html:1115–1162);
-  /// „Muu soov“ goes as the note of osa 6d, the clean and the flowers come with osa 7f2
-  Map<String, dynamic> telliBody({required String open, required String note, required String date, required String window, required String timing}) {
+  /// The body of POST /api/me/requests as submitTelli sends it (minu.html:1115–1162); „Muu soov“ goes as the note of
+  /// osa 6d. The clean always goes as the web's openPaidClean leaves it: once, with `pay` (osa 7f2)
+  Map<String, dynamic> telliBody({
+    required String open,
+    required String note,
+    required String date,
+    required String window,
+    required String timing,
+    Set<String> addons = const {},
+    String flowerMode = 'season',
+    String flowerTone = '',
+    int flowerAmount = 0,
+  }) {
     final withNext = canAttachToNextClean(open) && timing == 'next';
     final access = telliTakesAccess(open) ? _str(_map(order['homeProfile'])['access']).trim() : '';
+    final ids = open == 'clean' ? telliAddonIds(addons) : <String>[];
+    final flowers = open == 'flowers' || ids.contains('flowers');
+    final flowerBit = flowers ? t('home.flowerLine', {'choice': flowerChoice(flowerMode, flowerTone)}) : '';
+    final names = [for (final id in ids) _str(serviceById(id)?['name'])].where((x) => x.isNotEmpty).toList();
+    final said = switch (open) {
+      'clean' => [t('home.telliNoteOnce'), if (names.isNotEmpty) t('home.telliNoteExtras', {'list': names.join(', ')}), flowerBit]
+          .where((x) => x.isNotEmpty)
+          .join(' '),
+      'flowers' => flowerBit,
+      _ => note,
+    };
     return {
       'serviceId': telliServiceId(open),
-      'preferredDate': telliGathering(open) ? null : (open == 'fix' ? date : telliEffectiveDate(open, timing, date)),
+      'preferredDate': telliGathering(open) ? null : (open == 'fix' || open == 'clean' ? date : telliEffectiveDate(open, timing, date)),
       'timeWindow': withNext ? 'with-visit' : (window.isEmpty ? 'any' : window),
-      'note': serverCut(note, 500),
+      'note': serverCut(said, 500),
       'access': access.isNotEmpty ? access : t('home.telliHome'),
       'urgent': false,
-      'addonIds': <String>[],
+      'addonIds': ids,
+      if (open == 'clean') 'pay': true,
+      if (flowers) 'flowerAmount': flowerAmount,
       if (open.startsWith('own-')) 'ownServiceId': open,
     };
   }
 
   /// What a form waits for before it sends (telli.js :disabled): its words, its day, a price where the card pays
-  bool telliCanSend({required String open, required String note, required String date, required String timing, Map<String, dynamic>? quote}) {
+  bool telliCanSend({
+    required String open,
+    required String note,
+    required String date,
+    required String timing,
+    Map<String, dynamic>? quote,
+    Set<String> addons = const {},
+    String flowerMode = 'season',
+    String flowerTone = '',
+  }) {
     final short = note.trim().length < 5;
     // The server asks five letters of „Muu soov“ before it takes an interest (haldus.js:6485); the web lets it go
     if (open == 'note' || open == 'other') {
@@ -1349,6 +1467,11 @@ class HomeView {
     final gathering = telliGathering(open);
     final unpriced = quote != null && _truthy(quote['unpriced']) && !showProvider;
     if (open == 'fix') return !short && (gathering || (date.isNotEmpty && !unpriced));
+    // „Oma valik“ takes two letters (telli.js:307, :357)
+    final toneShort = flowerMode == 'tone' && flowerTone.trim().length < 2;
+    if (open == 'clean') return gathering || (date.isNotEmpty && !unpriced && !(addons.contains('flowers') && toneShort));
+    // The bouquet is asked also when it gathers (minu.html:1122)
+    if (open == 'flowers') return !toneShort && (gathering || (telliEffectiveDate(open, timing, date).isNotEmpty && !unpriced));
     return gathering || (telliEffectiveDate(open, timing, date).isNotEmpty && !(open == 'other' && short) && !unpriced);
   }
 

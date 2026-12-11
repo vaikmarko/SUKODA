@@ -121,7 +121,15 @@ void openKonto(BuildContext context, AppState state, HomeState home, String pane
 /// The web's .p-sub on a Konto screen: „‹ Konto“, the title, the screen, and its .p-order-bar when it has one. The way
 /// back waits for a Konto request (HomeState.kontoBusy).
 class _KontoFrame extends StatelessWidget {
-  const _KontoFrame({required this.state, required this.home, required this.title, required this.children, this.bar, this.back = 'home.tabMine'});
+  const _KontoFrame({
+    required this.state,
+    required this.home,
+    required this.title,
+    required this.children,
+    this.bar,
+    this.flowBar,
+    this.back = 'home.tabMine',
+  });
   final AppState state;
   final HomeState home;
   final String title;
@@ -131,27 +139,47 @@ class _KontoFrame extends StatelessWidget {
   final List<Widget> children;
   final Widget? bar;
 
+  /// .p-order-bar.is-flow (Koristus, Lilled), sticky: right after a short form, at the bottom while the form is longer
+  /// than the screen (main.css:650). With the keyboard up it ends the scroll instead, as the web's under the iOS
+  /// keyboard: at 320 px ×1.94 the clean's bar is taller than the room above the keyboard
+  final Widget? flowBar;
+
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    final bar = this.bar;
+    // Read above the Scaffold: its body's MediaQuery has the keyboard taken out
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final bar = this.bar, flowBar = this.flowBar;
+    final column = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PBack(label: state.t(back)),
+        const SizedBox(height: 4),
+        Semantics(header: true, child: _Title(title)),
+        ...children,
+      ],
+    );
     return PopScope(
       canPop: home.kontoBusy.isEmpty,
       child: Scaffold(
         body: SafeArea(
           bottom: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(24, 16, 24, bar == null ? 40 + bottom : 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                PBack(label: state.t(back)),
-                const SizedBox(height: 4),
-                Semantics(header: true, child: _Title(title)),
-                ...children,
-              ],
-            ),
-          ),
+          child: flowBar == null
+              ? SingleChildScrollView(padding: EdgeInsets.fromLTRB(24, 16, 24, bar == null ? 40 + bottom : 24), child: column)
+              // The scroll stays the first child either way, so the field in it keeps its focus as the keyboard comes
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  Flexible(
+                    child: SingleChildScrollView(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 0), child: column),
+                        // .is-flow's mt-6
+                        const SizedBox(height: 24),
+                        if (keyboard) _flowBox(flowBar, 0),
+                      ]),
+                    ),
+                  ),
+                  if (!keyboard) _flowBox(flowBar, bottom),
+                ]),
         ),
         // .p-order-bar.is-stack: a screen without fields, so the button stays under the thumb
         bottomNavigationBar: bar == null
@@ -166,8 +194,14 @@ class _KontoFrame extends StatelessWidget {
   }
 }
 
-/// Kokkulepe (minu.js:219–242): the rhythm, the price and what is included, then „Kirjuta …, kui midagi muutub“. Its
-/// „Lisaks iga korraga · Lilled“ leads to Telli, which comes in osa 7f.
+Widget _flowBox(Widget bar, double bottom) => Container(
+      padding: EdgeInsets.fromLTRB(24, 16, 24, 20 + bottom),
+      decoration: const BoxDecoration(color: C.white, border: Border(top: BorderSide(color: C.line))),
+      child: bar,
+    );
+
+/// Kokkulepe (minu.js:219–242): the rhythm, the price and what is included, „Lisaks iga korraga · Lilled“, then „Kirjuta
+/// …, kui midagi muutub“. The flowers' row opens their Telli form over Kokkulepe (osa 7f2).
 class DealScreen extends StatelessWidget {
   const DealScreen({super.key, required this.state, required this.home});
   final AppState state;
@@ -203,6 +237,19 @@ class DealScreen extends StatelessWidget {
                 ),
             ],
           ),
+          if (v.serviceById('flowers') != null) ...[
+            const SizedBox(height: 20),
+            Eyebrow(t('home.alsoEach')),
+            const SizedBox(height: 10),
+            PRows(children: [
+              PRow(
+                name: t('home.addonFlowers'),
+                side: t('home.addShort'),
+                trailing: _chev,
+                onTap: () => openTelli(context, state, home, 'flowers', back: 'home.dealPlain'),
+              ),
+            ]),
+          ],
           const SizedBox(height: 20),
           // .p-go-2.is-wide: the note screen with no visit, back to Kokkulepe
           SizedBox(

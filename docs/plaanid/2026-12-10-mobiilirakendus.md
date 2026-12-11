@@ -36,7 +36,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel. 5d ✅ 11.12.2026: konto kustutamine koodiga; kuues number ei saada midagi, pärast kustutamist on kohe sisenemise ekraan tühja e-posti ja reaga „Konto on kustutatud.“ ning kadunud vastuse järel kontrollib rakendus enne tagasi lubamist, kas konto on alles. 5e ✅ 11.12.2026: uus koduhoidja liitub sisenemise ekraanilt („Uus spetsialist? Ava tasuta töölaud“) ilma hinna ja paketita, koristaja jõuab pärast koodi hinnasammule „Pane hinnad paika“; „Saada uus kood“ toob vormi väärtustega tagasi ja e-posti klaviatuuri „Edasi“ viib piirkonda |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella. 6b ✅ 11.12.2026: pakkumisele „Sobib“ ja „Paku teist aega“, soovi vestlus kirjutamise ja tagasivõtmisega, kadunud vastus ei tee teist sõnumit ega visiiti. 6c ✅ 11.12.2026: „Muuda aega“ visiidikaardil ja Aegade igal tuleval visiidil, uus päev homsest kuni kaks aastat kodu vööndis, 24 tunni kell, märkus; soov vabastab vana aja nagu veebis ja kadunud vastus ei tee teist soovi. 6d ✅ 11.12.2026: Kodu kaardid „Viimane visiit“ ja „Kirjuta {nimi}“ (nimi eesti keeles alaleütlevas käändes), Aegade „Tagasiside“ tehtud visiidil, sõnumi ekraan visiidi päevaga, kinnitus ja „Ava“, kadunud vastus ei tee teist sõnumit; suure kirjaga murduv nupusilt teeb nupu kõrgemaks |
-| 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine. Kaheksa osa 7a–7h (vt „Osa 7a ja 7b“). 7a ✅ 11.12.2026: Konto nimi, aadress ja read, Kokkulepe koos „Kirjuta …“-ga, Soovita („Kopeeri“, „Jaga linki“) ja Teavitused (meeldetuletuste kast, kadunud vastus ei tee teist muudatust); suure kirjaga läheb rea väärtus nime alla ja link nupu kohale, nii et sõna ei murdu. 7b ✅ 11.12.2026: Juhised koduhoidjale (lugemisvaade ilma uksekoodita, vorm seitsme väljaga, „Salvestatud“, salvestamata mustand jääb alles, kadunud vastuse järel laadimine) ja kodu tüüp (kohe nähtav, üks päring, enne lisaandmeid tuhm); Kodu „Täida“ avab vormi „‹ Kodu“-ga ja salvestus rahustab kaardi. 7c ✅ 11.12.2026: Olen eemal (makstud kodu Konto rida, kahe kuupäeva ja märkusega eemalolek, „Terve järgmine kuu“ ja „Selle kuu lõpuni“, „Eemalda“ küsib enne; vastus ütleb, mitu koristust jäi ära ja mis visiidid jäävad alles), Kodu „Muuda eemalolekut“ avab sama ekraani; kadunud vastuse järel leiab rakendus eemaloleku üles, nii et teist eemalolekut ega kirja ei tule; kitsal ekraanil suure kirjaga läheb „Eemalda“ kuupäevade alla. 7d ✅ 11.12.2026: Pere (omaniku ja pereliikmete kaardid siltidega; omanik lisab, märgib üürnikuks ja eemaldab ühe salvestusega, „Loobu“ ja salvestamata vorm jääb alles; vaigistatud inimene ja üürnik lähevad tagasi muutmata; pereliige loeb) ja Inimesed sinu kodu juures (spetsialisti eemaldamine küsib enne ja tühistab tema visiidid, koristaja Kokkulepe ja Soovita kaovad kohe; töö link saadab kutse telefoni jagamisse, kordus ei tee teist kutset); kadunud vastuse järel kontroll, nii et topelt inimest ega kutset ei tule; suure kirjaga silt nime all, ring kasvab, telefon oma real terve. 7e ✅ 11.12.2026: Hooldus (Konto rida ootel tööde arvuga; Sina ja koduhoidja read, rea avamisel vihje, „Kui tihti“, „Tehtud“, „Muu kuupäev“ ja „Märgi“, „Teeb …“ / „Teen ise“, „Eemalda“ küsib enne; soovitused, oma rida nime, rütmi ja kuupäevaga, meeldetuletuse kast); kadunud vastuse järel kontroll, nii et teist rida ega muudatust ei tule; avatud rida ja vea rida tulevad pärast vajutust nähtavale; suure kirjaga läheb „Märgi“ päeva alla ning „Lisa“ ja „Loobu“ üksteise alla. 7f1 ✅ 11.12.2026: Telli (pooleli soovid ja visiidid olekuga, pakkumised hindadega, „Rohkem lisateenuseid“, „Varasemad“; vormid „Muu soov“, „Remondimees“ ja lisateenus päeva, aja ja täpsustusega, lisateenus ka järgmise koristusega; tegijata teenus kogub soovi või omanik saadab kutse; SUKODA kodus kaardimakse brauseris), Kodu „Telli teenus“; kadunud vastuse järel kontroll, nii et teist soovi ega kirja ei tule; kitsal ekraanil suure kirjaga läheb hind nime alla, liiga pikk sõna väiksemaks ja „Saada“ jääb klaviatuuri kohale |
+| 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine. Kaheksa osa 7a–7h (vt „Osa 7a ja 7b“). 7a ✅ 11.12.2026: Konto nimi, aadress ja read, Kokkulepe koos „Kirjuta …“-ga, Soovita („Kopeeri“, „Jaga linki“) ja Teavitused (meeldetuletuste kast, kadunud vastus ei tee teist muudatust); suure kirjaga läheb rea väärtus nime alla ja link nupu kohale, nii et sõna ei murdu. 7b ✅ 11.12.2026: Juhised koduhoidjale (lugemisvaade ilma uksekoodita, vorm seitsme väljaga, „Salvestatud“, salvestamata mustand jääb alles, kadunud vastuse järel laadimine) ja kodu tüüp (kohe nähtav, üks päring, enne lisaandmeid tuhm); Kodu „Täida“ avab vormi „‹ Kodu“-ga ja salvestus rahustab kaardi. 7c ✅ 11.12.2026: Olen eemal (makstud kodu Konto rida, kahe kuupäeva ja märkusega eemalolek, „Terve järgmine kuu“ ja „Selle kuu lõpuni“, „Eemalda“ küsib enne; vastus ütleb, mitu koristust jäi ära ja mis visiidid jäävad alles), Kodu „Muuda eemalolekut“ avab sama ekraani; kadunud vastuse järel leiab rakendus eemaloleku üles, nii et teist eemalolekut ega kirja ei tule; kitsal ekraanil suure kirjaga läheb „Eemalda“ kuupäevade alla. 7d ✅ 11.12.2026: Pere (omaniku ja pereliikmete kaardid siltidega; omanik lisab, märgib üürnikuks ja eemaldab ühe salvestusega, „Loobu“ ja salvestamata vorm jääb alles; vaigistatud inimene ja üürnik lähevad tagasi muutmata; pereliige loeb) ja Inimesed sinu kodu juures (spetsialisti eemaldamine küsib enne ja tühistab tema visiidid, koristaja Kokkulepe ja Soovita kaovad kohe; töö link saadab kutse telefoni jagamisse, kordus ei tee teist kutset); kadunud vastuse järel kontroll, nii et topelt inimest ega kutset ei tule; suure kirjaga silt nime all, ring kasvab, telefon oma real terve. 7e ✅ 11.12.2026: Hooldus (Konto rida ootel tööde arvuga; Sina ja koduhoidja read, rea avamisel vihje, „Kui tihti“, „Tehtud“, „Muu kuupäev“ ja „Märgi“, „Teeb …“ / „Teen ise“, „Eemalda“ küsib enne; soovitused, oma rida nime, rütmi ja kuupäevaga, meeldetuletuse kast); kadunud vastuse järel kontroll, nii et teist rida ega muudatust ei tule; avatud rida ja vea rida tulevad pärast vajutust nähtavale; suure kirjaga läheb „Märgi“ päeva alla ning „Lisa“ ja „Loobu“ üksteise alla. 7f1 ✅ 11.12.2026: Telli (pooleli soovid ja visiidid olekuga, pakkumised hindadega, „Rohkem lisateenuseid“, „Varasemad“; vormid „Muu soov“, „Remondimees“ ja lisateenus päeva, aja ja täpsustusega, lisateenus ka järgmise koristusega; tegijata teenus kogub soovi või omanik saadab kutse; SUKODA kodus kaardimakse brauseris), Kodu „Telli teenus“; kadunud vastuse järel kontroll, nii et teist soovi ega kirja ei tule; kitsal ekraanil suure kirjaga läheb hind nime alla, liiga pikk sõna väiksemaks ja „Saada“ jääb klaviatuuri kohale. 7f2 ✅ 11.12.2026: koristuse vorm (päev, aeg ja lisad lilled, aknad, voodipesu, kodumasinad; iga lüliti küsib hinna uuesti; riba summa ning „Kinnita aeg“ või „Maksa …“) ja lilled (hooajaline kimp või oma valik, summa 5–500 €, järgmise koristusega või eraldi päeval); Kokkuleppe „Lilled“, Ajade „Telli koristus“ ja Hoolduse „Telli“ avavad vormi sama ekraani peale; koristajata kodus „Soovin“ või kutse; kadunud vastuse järel kontroll lisade ja kimbu summa järgi, nii et teist soovi ega kirja ei tule; makse avanemisel algab vorm tühjalt; riba püsib pika vormi all, klaviatuuri ajal vormi lõpus; kitsal ekraanil suure kirjaga läheb nupp summa alla, „€“ jääb summa reale ja pikk lisa nimi joonistatakse väiksemalt |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
 | 9 | **Poodi** | 8, Team ID, SHA-256 | Ülevaatuskonto andmed (`scripts/seed-review.js`), poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
 
@@ -2908,6 +2908,169 @@ Osas on kaks commitit:
 - „Muu soov“: nimekirja rida.
 - Kaardimakse: emulaatoris Stripe'i võtit ei ole, `⏭️` koos põhjusega; vormi sulgumine on `screens_test`-is.
 - ru 320 dp ×2.
+
+### Osa 7f2: Koristus ja lilled
+
+**Mida pere näeb.**
+- Telli pakkumiste esimene rida on „Lisakoristus“ või „Koristus“, kui koduhoidja koristust pakub. Rida avab koristuse vormi: „Kui tihti · Üks kord“, päev ja kellaaeg, lisad lülititega (lilled, aknad, voodipesu, kodumasinad), lilled sees kimp ja summa, all hind ja nupp.
+- Pakkumiste rida „Lilled“ avab lillede vormi: kimp (hooajaline või oma valik), summa nuppudega −/+ ja millal (järgmise koristusega või eraldi päeval).
+- Kokkuleppe „Lisaks iga korraga · Lilled · Lisa“ avab lillede vormi, Ajade tühja kasti „Telli koristus“ koristuse vormi ja Hoolduse töö „Telli“ selle teenuse vormi, märkuses töö nimi.
+
+Selle pärast ei pea pere enam veebi avama, et koristust või lilli tellida.
+
+**Standard (7f2).** Koristus ja lilled on rea ja ühe vajutusega teel. Kadunud vastus ei tee teist soovi ega kirja. Erand on SUKODA kaardikodu koristus, nagu 7f1 makstav soov: kaarti ootav soov lisaandmetes ei ole (`haldus.js:6114`), nii et kordus teeb uue soovi ja uue makse lingi. Kaks korda ei maksta, sest esimese lingi vastus kadus.
+
+**Allikas.**
+- Märgend: `assets/js/minu/telli.js:86–96` (`choiceButtons`), `:140–148` (`whenFields`, `extraWhenFields`), `:203–211` (koristuse rida), `:263–312` (koristuse vorm), `:334–362` (lillede vorm), `minu.js:234–241` (Kokkulepe), `minu.html:2262`, `:2279–2280` (Ajad), `minu.js:370` (Hoolduse link).
+- Loogika: `minu.html:207–224` (vaikeväärtused, `telliAddonRows`), `:680–707` (`telliAddonIds`, `toggleTelliAddon`, `cleanShelfPrice`, `cleanRowPrice`, `telliSumAmount`), `:738` (`visibleTelliAddonRows`), `:769` (`canOrderCleanRow`), `:889–935` (`cleanShownPrice`, `flowerShownPrice`, `cleanButtonText`, `flowerButtonText`, `flowerSum`, `flowerStep`, `openTelli`, `openPaidClean`), `:949–950`, `:986` (`flowerChoice`), `:1092` (`includedCleanLine`), `:1100–1114` (`refreshTelliQuote`), `:1115–1178` (`submitTelli`), `:1396` (`orderMaintenance`).
+- Server: `functions/haldus.js:6547–6585` (`addonIds` ainult koristuse kategoorias, `pay` koristusel, `flowerPrice` lilledel või lisana, soovil `addons`, `price` või `flowerPrice`), `:2758–2766` (`serializeRequest` annab need tagasi), `:5470–5486` (Hoolduse `orderable`, `doerCategory`), `functions/lib/haldus-core.js:2285` (`flowerPrice` 5–500 täisarv), `:2382` (`telliAddons`), `:2416` (lillede rida summasse ei lähe), `:1424–1439` (hoolduse tööde `serviceId`-d).
+
+**Veebi koristuse vorm avaneb alati makse moodis.** Koristuse vormi avab ainult `openPaidClean` (`telli.js:204`, `minu.html:2280`). `openTelli('clean')` ja `setTelliOpen('clean')` kutset pole. Seega on rütmi neli nuppu ja `rhythmHint` veebis surnud (`telli.js:272–280`) ja `rhythm` ei lähe kunagi teele (`minu.html:1151`). Vorm näitab alati „Kui tihti · Üks kord“ (`includedCleanLine` korral mitte midagi) ja saadab `pay: true`. Rakendus teeb sama ja surnud haru ei too.
+
+**Telli nimekiri.**
+- Koristuse rida (`canOrderCleanRow`) on pakkumiste esimene. Nimi on `extraCleanRow` (järgmine koristus olemas) või `cleanOnce`, all `blurbClean`, paremal `cleanShelfPrice` noolega. See on veebi `cleanRowPrice`, kui vorm on kinni.
+- „Lilled“ tuleb `telliPrimaryExtras`-i tagasi.
+
+**Koristuse vorm** (`TelliForm`, `open: 'clean'`, pealkiri `telliScreenTitle('clean')`).
+- `includedCleanLine` puudumisel 20 px `Eyebrow(rhythmLabel)`, 10 px ja pool laiust valitud `PChoice(rhythmOnce)`, mis ei ole nupp (veebi `<p class="p-seg is-on">`).
+- `giftCovers` 12 px tuhmilt, kui praeguse lisade hulga hind on olemas ja kaarti ei nõuta (`!unpriced && !cardRequired`). Veebis tuleb rida kaks korda (`telli.js:279`, `:301`), rakenduses üks kord.
+- Päev ja kellaaeg 7f1 `_whenFields` kaudu ilma „Järgmise koristusega“ valikuta (`whenFields`). Esimene päev on koduhoidja `leadDays` (`telliDateMin`).
+- **Lisad.** 20 px `Eyebrow(addonsLabel)` ja kohe all paljad read (`.p-line`), mitte `PRows` kaart:
+  - Rida on vähemalt 56 px, 8 px üles ja alla, külgvaheta, läbipaistev ja joon iga rea all.
+  - Terve rida on nupp: vasakul kataloogi nimi (`addonName`), paremal `PSwitch` (uus `.p-switch`: 48×28, ring 20; väljas valge, joonega ja hall ring, sees must ja kreemjas ring).
+  - Ekraanilugeja kuuleb nime ja olekut. Pikk nimi murdub, lüliti jääb.
+  - Read tulevad `visibleTelliAddonRows` järgi (lilled, aknad, voodipesu, kodumasinad, kui need on kodu kataloogis). Vajutus vahetab lisa ja küsib hinna uuesti (`toggleTelliAddon`).
+- **Lilled sees:** 16 px `Eyebrow(bouquet)`, `_FlowerFields`, 20 px `Eyebrow(amountWord)` ja `_Amount`.
+  - `_FlowerFields`: kaks `PChoice`-i, `addonSeason` ja `addonTone`. Valiku `tone` korral on all `PField` 200 märki, vihjega `flowerTonePh`.
+  - `_Amount` (`.p-stepper`): valge kaart, joon, raadius 20, 14/16 px, vasakul ja paremal `PStepper` (− ja +, `amountLess` / `amountMore`), keskel 40 px serif summa (`liveRegion`).
+- **Alumine riba** (`.p-order-bar.is-flow`, sticky): valge, ülal joon, 16/24/20 px ja turvaala. Lühikese vormi järel on riba kohe vormi all, pikema vormi puhul jääb see ekraani alla nagu veebis (`main.css:650`). Klaviatuuri ajal on riba kerimise lõpus, sest 320 px ja ×1,94 juures on koristuse riba kõrgem kui ruum klaviatuuri kohal. `_KontoFrame.bar` ei sobi.
+  - Vasakul on summa 34 px serif. SUKODA kodus on see `cleanShownPrice` nagu veebis, koduhoidja oma kliendi kodus (`showProvider`) `cleanShelfPrice` nagu nimekirja real. Summa all on 4 px vahega `confirmsTime {nimi}` tuhmilt, kui `showProvider && providerFirstName`.
+  - Paremal on `PGo` `cleanButtonText`.
+  - Kitsal telefonil, kus nupu pikim sõna summa kõrvale ei mahu, läheb nupp summa alla laiaks.
+  - Nupu summa ja „€“ on samal real (mittemurduv tühik, `goLabel`) ja pikim sõna mõõdab neid koos.
+- **Nupp** on ootel saatmise ajal. Kui kogumist pole, on nupp ootel ka siis, kui päev puudub, SUKODA kodus praeguse lisade hulga hind puudub (`unpriced`) või lilled on sees „Oma valikuga“ ja valiku tekst on alla kahe märgi.
+
+**Lillede vorm** (`open: 'flowers'`, pealkiri kataloogi nimi).
+- 20 px `Eyebrow(bouquet)`, `_FlowerFields`, 20 px `Eyebrow(amountWord)`, `_Amount`, 20 px `Eyebrow(whenWord)`, `_whenFields` koos „Järgmise koristusega“ valikuga (`extraWhenFields`; lillede kategooria lubab seda, `canAttachToNextClean`).
+- Riba: lai `PGo` ja all keskel 10 px `confirmsFlowers {nimi}` tuhmilt (`showProvider && providerFirstName`).
+- Nupp ütleb saatmise ajal `telliSending`, kogumisel `wantIt`, muidu `orderFlowersPriced {summa}`. Ootel on see saatmise ajal, kui „Oma valik“ on alla kahe märgi (ka kogumisel, `minu.html:1122`), ja kogumiseta siis, kui päev puudub või SUKODA kodus hind puudub.
+- Kirjeldust ega märkuse välja ei ole.
+
+**Summa.**
+- Algsumma on lillede hind: `addonPrice('flowers')` esimene arv (5–500), muidu 35. −/+ käib 5 euro kaupa. 5 ja 500 juures nupp puhkab.
+- Pere keeratud summa (`flowerAmount`) jääb vormist vormi nagu veebis (`HomeState.telliWhen` kõrval). Kimbu valik ja „Oma valik“ tekst kanduvad samuti (`flowerMode`, `flowerTone`). Tühi tekst võtab Juhiste `flowerPreference` (`minu.html:949`).
+- Veebist erineb: veebi `flowerSum` loeb `flowerShownPrice`-i. Koristuse vormis on see koristuse summa, kui ükski katmata rida pole „alates“-hind. Lillede rida summasse ei lähe (`haldus-core.js:2416`) ja `isFloorPrice` ei tunne „от“ ega „desde“ (`minu.html:709`). Venekeelses kodus läheb koristuse ja lilledega soovi `flowerPrice` siis „140 €“ ja koduhoidja ostab 140-eurose kimbu. Sama juhtub koduhoidja oma kliendi kodus, kus lilled on „Hinnas sees“. Veebi parandus on oma muudatus.
+
+**Kogumine** (`telliGathering`; koristusel `extra-clean`, lilledel `flowers` tegijata).
+- Koristusel saab omanik 7f1 kutse (`cleaning`). Teistel on `gatherLead` ja riba summa ning „Soovin“-iga. Rütm, `giftCovers`, päev, aeg ja lisad on peidus.
+- Lilledel kutset ei ole (`telliInviteRole` ei tunne lilli). Kimp ja Summa jäävad ning valik läheb huvi märkusesse. „Millal“ ja `confirmsFlowers` jäävad ära. Nupp on „Soovin“.
+- Veebist erineb: veebis on kogumisel tühi „Millal“ ja „{nimi} kinnitab ja toob kimbu kaasa“.
+
+**Ajad, Kokkulepe ja Hooldus.**
+- Need kolm on rakenduses lükatud ekraanid. Nende nupp avab vormi sama ekraani peale tagasiteega, nagu 7b „Täida“ ja 7c „Muuda eemalolekut“. Riba ei vahetu. `TelliForm` saab `back` parameetri; praegu on see kinnitatud `home.tabServices`.
+- Veebist erineb: veeb vahetab vahekaardi „Telli“ peale.
+- **Ajad** (`TimesScreen`): `timesEmpty` all on 20 px `PGo` `orderCleanBtn`, sildi laiune nagu veebi `inline-flex`, kui `canOrderCleanRow`. Vajutus avab koristuse vormi tagasiteega „‹ Ajad“ (`home.tabCalendar`). Veebis on nupp alati ja koduhoidja saaks koristuse, mida ta ei paku.
+- **Kokkulepe:** lilledega kodus (`serviceById('flowers')`) on „Kokkuleppesse kuulub“ kasti ja „Kirjuta …“ nupu vahel 20 px `Eyebrow(alsoEach)` ja 10 px `PRows` rida `addonFlowers`, paremal tuhmilt `addShort` noolega. Rida avab lillede vormi („‹ Kokkulepe“, `home.dealPlain`).
+- **Hooldus:** lingirea kolmas link tuleb pärast „Tehtud“ ja „Muu kuupäev“, kui töö `serviceId` on kodu kataloogis ja ei ole `warranty-claim`.
+  - Silt on `!orderable` → `wantDoer`, `doerCategory == 'warranty'` → `agreeTime`, muidu `orderVerb`. Link ootab nagu teised (`free`).
+  - Vajutus avab Telli vormi Hoolduse peale („‹ Hooldus“): `small-repairs` → „Remondimees“ (`fix`), muu → selle teenuse vorm. Märkus algab töö nimega ja on muudetav.
+  - Tegijata teenus on 7f1 kogumine: omanik saab kutse (koristus, remondimees, aed). Hinnata teenus SUKODA kodus (`other`, `seasonal-garden`, katmata `warranty-inspection`) näitab `noPrice` ja nupp ootab.
+  - Veebist erineb: veeb avab soovi dialoogi, mis saadab ka päevata, paneb igaühe huvi kirja ja laseb hinnata soovi saata, kuni server keeldub (`haldus.js:6551`). Veebis on link ka pakkumata teenusel ja ei tee midagi (`minu.html:1398`). `warranty-claim` (`kind: issue`) tuleb koos soovi dialoogiga hiljem.
+
+**Päring** (`HomeState`).
+- `telliQuote(serviceId, addonIds, pay)`: koristusel valitud lisad ja `pay: true` (`refreshTelliQuote`), muul `[]` ja `false`.
+- Iga lisa vajutus küsib uuesti. Vastus kehtib ainult oma lisade hulgale: hilinenud vanem vastus ei kirjuta uuemat üle. Kuni praeguse hulga vastuseni (ka ebaõnnestumisel) on vormi hind tühi: vasakul `cleanShelfPrice`, nupp „Kinnita aeg“, `giftCovers` puudub.
+- Veebist erineb: veeb jätab ebaõnnestumise järel eelmise hulga summa.
+- **Keha** (`HomeView.telliBody`):
+  - Koristusel on `note` järjekorras `telliNoteOnce`, `telliNoteExtras {list}` (valitud lisade kataloogi nimed komaga) ja `flowerLine {choice}` (lilled sees), tühikuga vahel. `addonIds` on valitud lisad veebi järjekorras (lilled, aknad, voodipesu, kodumasinad), `pay: true`, lilled sees `flowerAmount`, `timeWindow` valitud aeg, `preferredDate` päev (kogumisel `null`).
+  - Lilledel on `note` = `flowerLine {choice}`, `flowerAmount`, aeg ja päev nagu lisateenusel (järgmise koristusega `with-visit` ja selle päev) ning `access` Juhistest (lillede kategooria, 7f1).
+- **Kadunud vastus.**
+  - Võti on 7f1 oma (`serviceId`, oma teenus, päev, aeg, märkus serveri kujul, saatja e-post). Lisaks on võtmes `addons` hulgana ja lillede summa: lillede soovil `price`, koristusel lilledega `flowerPrice` (`{summa} €`, `haldus.js:6583–6584`). Lilledeta soovil peab väli puuduma.
+  - Muu soovi `price`-i ei võrrelda, sest oma teenusel paneb selle server (`haldus.js:6585`).
+  - Uued osad on nii `_sameWish`-is kui `_telliIn`-is. Muidu loeks 40-eurose kimbu vajutus 35-eurose kadunud soovi omaks ja jätaks uue saatmata.
+  - Lisad, kimbu valik, „Oma valik“ tekst ja summa jäävad vormist vormi. Kadunud vastuse järel uuesti avatud vorm on seega sama soov ja loeb enne.
+  - Lisad lähevad välja soovi 200 järel (`minu.html:1169`).
+- 200 `checkoutUrl` → brauser nagu 7f1. Kui brauser avaneb, algab järgmine vorm tühjalt (päev, aeg, lisad, kimp ja summa, `TelliWhen.reset`), nagu veebi leht, mis tuleb makse juurest tagasi uuesti laetuna (`minu.html:1161`, `haldus.js:6625`). Kui brauser ei avane, jääb kõik kordamiseks alles.
+- 200 `request` → `telliSent…`, lisad välja, `reload()`.
+
+**Kitsas telefon.**
+- Summa joonistatakse väiksemalt, kuni „500 €“ mahub nuppude vahele.
+- Kimbu kaks valikut lähevad üksteise alla, kui pikim sõna ei mahu, nagu 7f1 „Järgmise koristusega“ / „Eraldi päeval“.
+- Riba nupp läheb summa alla laiaks ja `confirmsTime` jääb summa alla.
+- Lisa nimi, mille pikim sõna lüliti kõrvale ei mahu („electrodomésticos“), joonistatakse väiksemaks, kuni 10 px.
+- Ühesõnaline tagasilink, mis reale ei mahu („‹ Договорённость“), joonistatakse väiksemalt, mitte ei lõigata. Kodu nimi lõigatakse endiselt lõpust.
+
+**Tekstid.** Veebist sõna-sõnalt (`home.*`): `rhythmLabel`, `giftCovers`, `addonsLabel`, `addonFlowers`, `addonSeason`, `addonTone`, `flowerTonePh`, `flowerLine`, `bouquet`, `amountWord`, `amountLess`, `amountMore`, `whenWord`, `confirmTime`, `confirmsTime`, `confirmsFlowers`, `orderFlowersPriced`, `telliNoteOnce`, `telliNoteExtras`, `orderCleanBtn`, `alsoEach`, `orderVerb`, `wantDoer`, `agreeTime`. Uusi `app.*` tekste ei ole.
+
+**Testid.**
+- `kodu-kopia.test.js` ja `kodu-next.json`:
+  - Atribuutide hetktõmmised: koristuse vorm (`telli.js:263–309`), `choiceButtons`, Kokkuleppe rida, Ajade nupp ja Hoolduse link.
+  - `telliView` juhtumid: hinnata, kaardisumma, „alates“-lisa, kingitus, koduhoidja oma klient, kvoot, venekeelne kodu lilledega (veebi 140 kirja), Eestist väljas kodu (lilli pole), lilled „alates 45 €“ ja „Hinnas sees“ (algsumma allikas), koristajata SUKODA kodu pereliikme ja omaniku vaates (koristus kogub).
+  - `telliAnswer` kehad: koristus iga lisaga, hooajaline ja oma valik, kogumine; lilled järgmise koristusega, eraldi päeval ja kogumisel.
+- `kodu_test`: samad vaated ja kehad. Teadlikud erinevused nimeliselt ja loetud (lillede algsumma, oma kliendi riba summa).
+- `home_state_test` („osa 7f2“):
+  - Hinna päringu keha; hiline vastus jääb kõrvale; ebaõnnestumisel on hind tühi.
+  - Kadunud koristus (oma kliendi kodu) leitakse märkuse, lisade ja `flowerPrice` järgi; teise summaga vajutus saadab.
+  - Kadunud lilled leitakse `price` järgi.
+  - 7f1 oma teenuse soov leitakse endiselt.
+  - Kadunud kaardikoristust ei leita ja kordus saadab.
+  - Lisad lähevad välja ainult 200 järel; summa kandub vormist vormi.
+- `screens_test`:
+  - Iga sissepääs ja tagasitee.
+  - Lüliti küsib hinna uuesti.
+  - −/+ puhkab 5 ja 500 juures; „Oma valik“ alla kahe märgi puhkab.
+  - Mõlemad kogumised.
+  - Riba püsib pika vormi all ja järgneb lühikesele; klaviatuuri ajal on see kerimise lõpus.
+  - „€“ jääb summa reale; makse avanemisel algab vorm tühjalt; Ajade nupp on sildi laiune.
+  - Hoolduse link puudub `warranty-claim`-il ja pakkumata teenusel; `small-repairs` avab Remondimehe.
+- `row_words_test`: riba 320/360/390 px ×1–×1,94 neljas keeles, „500 €“, kimbu valikud ja pikim hispaaniakeelne lisa nimi; pikim sõna hoiab summa ja „€“ koos; ühesõnaline tagasilink.
+- Mutatsioonid: iga uus võtme osa, hulga kontroll ja lillede algsumma allikas.
+
+**Veebist erineb (7f2).**
+- Rütmi valik ja `rhythmHint` jäävad ära (veebis surnud).
+- `giftCovers` on üks kord.
+- Lillede algsumma tuleb lillede hinnast.
+- Koduhoidja oma kliendi kodus on riba summa tema hind.
+- Kogumisel pole lilledel „Millal“ ega `confirmsFlowers`.
+- Ajad, Kokkulepe ja Hooldus avavad vormi enda peale; Ajade nupp ainult siis, kui `canOrderCleanRow`.
+- 200 järel küsib koristuse vorm hinna uuesti lisadeta. Veeb jätab vana summa ja „Maksa {summa}“ ka siis, kui lülitid on juba väljas.
+- Nupu summa ja „€“ ei lähe eri ridadele.
+- Hoolduse link avab Telli vormi, pakkumata teenusel ja garantii puudusel linki pole.
+
+**Piirid.**
+- Veebi viga, mida 7f2 kordab: SUKODA kodus „alates“-hinnaga lisaga (aknad, voodipesu, kodumasinad) on vasakul koristuse summa, nupp aga „Maksa {summa}“ (`cleanButtonText`, `minu.html:897`, ei vaata `quoteHasFloor`-it). Makse leht näitab õiget summat.
+- Kvoodiga kodus (`includedCleanLine`), mis ei ole koduhoidja oma klient, saadab vorm `pay: true`, server jätab kvoodi katte ära (`haldus.js:5903`) ja avaneb kaardimakse, kuigi `minu.html:1091` ütleb „ilma kaardita“.
+- „Подтвердить“ on 320 px ja ×1,94 juures laiem kui täislaiuses nupp ja murdub, nagu 7f1 „приглашение“.
+- Hispaania keeles on päeva nupp „Mañana“ (homme) ja aja nupp „Mañana“ (hommik) sama sõnaga. Tekst on veebist; parandus tuleb `/keelekontroll`-iga veebi ja rakendusega koos.
+- `blurbClean` „Üks kord või kindla rütmiga“ lubab rütmi, mida vorm ei paku, ja `alsoEach` „Lisaks iga korraga“ on ühekordse kimbu pealkiri.
+- Kus Ajades nuppu pole (lisaandmed laadimata, kataloogis pole `extra-clean`-i, oma kliendi koduhoidja ei paku lisakoristust), jääb `upcomingEmpty` lause „Telli koristus, kui soovid“ ilma nuputa. Tekst on veebist, kus nupp on alati.
+- „Oma valik“ välja vihje lõigatakse kitsal telefonil ja suure kirjaga „…“-ga, nagu veebi placeholder.
+- Lisade lülitid ja kimbu valikud on ekraanilugejale nupud, aga riistvaraklaviatuuri Tab neid ei leia (`PChoice` nagu 5. osast saati). Klaviatuuriga ligipääs on oma muudatus kõigile valikutele korraga.
+- Server, 7f2-st väljas: koristus lilledega, mille server paigutab kohe (SUKODA kaardikodu makse või täielik kate), ei saa lillede rida (`haldus.js:5916–5948`, rida tuleb ainult `placeRequest`-is, `:2718`). Koduhoidja ei saa siis kimbu meeldetuletust ja kuu summas kimpu pole. Veeb jõuab sinna samamoodi.
+
+**Otsused Markole** (küsitakse lõpus koos; ehitatud soovituse järgi):
+1. Kas Hoolduse link avab Telli vormi (päev nõutud; tegijata teenusel saab omanik kutse; pakkumata teenusel linki pole)? Soovitus: jah.
+2. Kas Ajade, Kokkuleppe ja Hoolduse nupp avab vormi sama ekraani peale tagasiteega, mitte ei vaheta riba „Telli“ peale? Soovitus: jah, nagu 7b ja 7c.
+3. Kas koristuse lillede algsumma tuleb alati lillede hinnast ja veebi viga parandatakse oma muudatusena? Soovitus: jah. See on raha, mille koduhoidja kulutab.
+4. Kas koduhoidja oma kliendi kodus näitab koristuse riba tema hinda, mitte SUKODA juhendhinda? Soovitus: jah, koos veebiga.
+5. Kas kvoodiga kodu lisakoristus on kaardiga makstav, nagu server praegu teeb? Soovitus: jah, 7f2 kordab; veebi kommentaar parandatakse.
+6. Kas Ajade „Telli koristus“ on ainult siis, kui koduhoidja koristust pakub? Soovitus: jah.
+7. Kas `blurbClean` ja `alsoEach` lubavad, mida vorm teeb? Soovitus: sisu otsustab Marko, sõnastuse parandab `/keelekontroll` hiljem veebi ja rakendusega koos.
+8. Kas SUKODA kodus võib koristuse nuppu vajutada ka siis, kui praeguse lisade hulga hind alles tuleb? Nupp ütleb siis „Kinnita aeg“ ja summa näitab kaardimakse leht. Hinnata teenusel (`unpriced`) jääb nupp ootele. Soovitus: jah, nagu veebis.
+9. Kas koristuse ja lillede riba püsib pika vormi puhul ekraani all nagu veebis, klaviatuuri ajal aga kerimise lõpus? Soovitus: jah, ehitatud nii.
+10. Kas kohe paigutatud koristus lilledega saab lillede rea nagu koduhoidja kinnitusel, et koduhoidja saaks kimbu meeldetuletuse ja kuu summa? See on serveri muudatus, mitte 7f2. Soovitus: jah, oma muudatusena.
+
+**Failid:** `mobile/lib/home/{telli_screen,konto_screen,kodu,home_state,kodu_screen,upkeep_screen}.dart`, `mobile/lib/widgets.dart` (`PSwitch`), `mobile/assets/texts.json`, `mobile/test/{kodu,home_state,screens,row_words}_test.dart`, `functions/test/kodu-kopia.test.js`, `functions/test/fixtures/kodu-next.json`, see plaan. Server ja veeb ei muutu.
+
+**Kontroll emulaatoris:**
+1. Oma kliendi kodu: koristus akende ja lilledega („Oma valik“) → üks dokument: `extra-clean`, `addons: ['flowers','windows']`, `flowerPrice`, märkus, `status: requested`, ilma `payment`-ita, `access` Juhistest; üks kirjade ring.
+2. Lilled „Järgmise koristusega“ → `price`, `with-visit`, järgmise koristuse päev. „Eraldi päeval“ → see päev ja aeg.
+3. SUKODA kaardikodu → 500 lause, soovi pole, rida näha. Kaart ise ⏭️ (Stripe'i võtit pole).
+4. Lõigatud vastus lilledel → üks dokument; sama vajutus ei saada; +5 saadab uue.
+5. Koduhoidjata kodu → pereliikmel üks `serviceInterests`, omanikul link.
+6. Hoolduse „Telli“ → soovi märkus on töö nimi.
+7. Kokkulepe ja Ajad avavad oma vormi.
+8. ru 320 dp ×2. Hispaania kodus lilli pole.
 
 ### Lõigud 5–9
 
