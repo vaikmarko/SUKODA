@@ -121,7 +121,10 @@ class _HomeShellState extends State<HomeShell> {
       active: _tab,
       onTap: (i) => setState(() => _tab = i),
       child: _tab == 0 && home != null
-          ? KoduTab(state: s, home: home)
+          // runNext's calm card: activeTab = 'extras'
+          ? KoduTab(state: s, home: home, onOrder: () => setState(() => _tab = 1))
+          : _tab == 1 && home != null
+          ? TelliTab(state: s, home: home)
           : _tab == 2 && home != null
           ? KontoTab(state: s, home: home, langRow: _langRow(context, s, 'home', 'home.tabMine'))
           : _tab < 2

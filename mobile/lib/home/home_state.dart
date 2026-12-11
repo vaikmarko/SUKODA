@@ -946,4 +946,150 @@ class HomeState extends ChangeNotifier {
     if (extras == null) return;
     _mergeMaintenance({...m, 'items': [for (final i in view.maintItems) if (i['id'] != id) i]});
   }
+
+  // ---- osa 7f: Telli ----
+
+  /// A Telli form's send runs: its button, the invite and the way back rest until it answers (kontoBusy)
+  bool get telliBusy => kontoBusy == 'telli';
+
+  /// refreshTelliQuote (minu.html:1102) for a form other than „Muu soov“: the quote, or null where it failed. It writes
+  /// nothing (haldus.js:6436)
+  Future<Map<String, dynamic>?> telliQuote(String serviceId) async {
+    final res = await api.post('/api/me/requests/quote', {'serviceId': serviceId, 'addonIds': <String>[], 'pay': false});
+    return res.ok ? res.data : null;
+  }
+
+  /// A wish whose answer was lost: what the server keeps of it (haldus.js:6537–6580), and the wishes there before it.
+  /// Only its own press, finding it or sending it, lets it go, as 6d's _noteDoubt: a load does not, since the form
+  /// still shows the failed line and its press is the same wish (unlike 7e, where the list stands on the screen)
+  _TelliWish? _telliDoubt;
+
+  /// The day and the time of day a Telli form starts with. The web keeps them on the page from form to form, so they
+  /// live with the home, not with the tab, which a switch to Kodu builds anew
+  final telliWhen = TelliWhen();
+
+  _TelliWish _telliMark(String open, Map<String, dynamic> body) => (
+    serviceId: '${body['serviceId']}',
+    own: '${body['ownServiceId'] ?? ''}',
+    date: body['preferredDate'],
+    window: '${body['timeWindow']}',
+    note: view.telliNoteKept(open, '${body['note']}'),
+    email: '${view.viewer['email'] ?? ''}'.trim().toLowerCase(),
+    ids: {for (final r in view.requests) r['id']},
+  );
+
+  /// The wish of the mark among the extras: new since the press, of the same service, own service, day, time and note,
+  /// and sent by this person where the app knows their e-mail. Its status says nothing: the server may confirm it at
+  /// once (haldus.js:5943)
+  Map<String, dynamic>? _telliIn(_TelliWish m) =>
+      view.requests.where((r) {
+        final own = r['ownService'];
+        final by = r['submittedBy'];
+        return !m.ids.contains(r['id']) &&
+            r['serviceId'] == m.serviceId &&
+            (own is Map ? '${own['id'] ?? ''}' : '') == m.own &&
+            r['preferredDate'] == m.date &&
+            r['timeWindow'] == m.window &&
+            r['note'] == m.note &&
+            (m.email.isEmpty || (by is Map && '${by['email'] ?? ''}'.toLowerCase() == m.email));
+      }).firstOrNull;
+
+  static bool _sameWish(_TelliWish a, _TelliWish b) =>
+      (a.serviceId, a.own, a.date, a.window, a.note, a.email) == (b.serviceId, b.own, b.date, b.window, b.note, b.email);
+
+  /// „Muu soov“ is the note of osa 6d (sendNote): Kodu's „Kirjuta …“ and this share its lost-answer check, so the same
+  /// text is not sent twice from either. '' when it is in, a line when not, null when one runs or signed out
+  Future<String?> sendTelliNote(String text) async {
+    if (kontoBusy.isNotEmpty) return null;
+    kontoBusy = 'telli';
+    notifyListeners();
+    try {
+      return await sendNote(null, text, sent: (_, _) {});
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  /// submitTelli (minu.html:1115–1175) for Remondimees and an extra: `done` the line after a wish that is in, `error`
+  /// the line when it is not, `checkoutUrl` the card payment to open; null when one runs or signed out. The server is
+  /// not idempotent: a repeat makes a second wish and mails again (haldus.js:6594, :5960). So a lost answer reads the
+  /// extras and looks for the wish (_telliIn); not found, the next press of the same wish reads them first, and a
+  /// press of another day, time or text sends. An interest needs no memory: the server keeps one per service and mails
+  /// only a new note (haldus.js:6499). A wish that waits for the card is not among the extras (haldus.js:6114): after
+  /// a lost answer it says so, and a repeat opens a new payment.
+  Future<({String done, String error, String checkoutUrl})?> sendTelli(String open, Map<String, dynamic> body) async {
+    if (kontoBusy.isNotEmpty) return null;
+    kontoBusy = 'telli';
+    notifyListeners();
+    try {
+      // Unread extras leave the wishes already there unknown: a lost answer could not be told apart
+      if (!view.extrasLoaded && !await _extrasFresh()) return (done: '', error: t('home.netFail'), checkoutUrl: '');
+      final interest = view.telliGathering(open);
+      var mark = _telliMark(open, body);
+      final doubt = _telliDoubt;
+      if (!interest && doubt != null && _sameWish(doubt, mark)) {
+        // The same wish after a lost answer that was not found: it may have reached the server after the check
+        if (!await _extrasFresh()) return (done: '', error: t('home.netFail'), checkoutUrl: '');
+        if (_telliIn(doubt) != null) {
+          _telliDoubt = null;
+          // As the 200: the server may have placed the visit at once (haldus.js:5918)
+          unawaited(reload());
+          return (done: view.telliDoneText(open, const {}), error: '', checkoutUrl: '');
+        }
+        mark = _telliMark(open, body);
+      }
+      final res = await api.post('/api/me/requests', body);
+      if (res.status == 401) return null;
+      if (res.ok) {
+        // Only its own doubt goes: an earlier lost wish, pressed again, is still checked first
+        final left = _telliDoubt;
+        if (left != null && _sameWish(left, mark)) _telliDoubt = null;
+        final url = res.data['checkoutUrl'];
+        if (url is String && url.isNotEmpty) {
+          // The paid wish comes with the webhook: the return from the browser loads the home at once
+          _loadedAt = null;
+          return (done: '', error: '', checkoutUrl: url);
+        }
+        final fresh = res.data['request'];
+        if (fresh is Map<String, dynamic>) addRequest(fresh);
+        final done = view.telliDoneText(open, res.data);
+        // The server may place the visit at once (haldus.js:5918): Kodu and Ajad have it with the load
+        unawaited(reload());
+        return (done: done, error: '', checkoutUrl: '');
+      }
+      // The card that did not open: the server took the wish back and says so in the asked language, a string
+      // (haldus.js:6634 core.pick). The router's own 500 is 'Server error', technical, so a lost answer
+      final said = res.offline ? '' : homeErrText(res.data, res.status, lang(), t, '');
+      if (res.status >= 500 && said.isNotEmpty) return (done: '', error: said, checkoutUrl: '');
+      if (res.offline || res.status >= 500) {
+        final read = await _extrasFresh();
+        if (interest) {
+          final list = extras?['interests'];
+          if (read && list is List && list.contains(mark.serviceId)) return (done: t('home.noted'), error: '', checkoutUrl: '');
+        } else {
+          if (read && _telliIn(mark) != null) {
+            unawaited(reload());
+            return (done: view.telliDoneText(open, const {}), error: '', checkoutUrl: '');
+          }
+          // Kept until a load shows it: the wish may still reach the server after the load that missed it
+          _telliDoubt = mark;
+        }
+        return (done: '', error: res.offline || !read ? t('home.netFail') : t('home.telliFailed'), checkoutUrl: '');
+      }
+      return (done: '', error: homeErrText(res.data, res.status, lang(), t, t('home.telliFailed')), checkoutUrl: '');
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+}
+
+/// A Telli wish as the server keeps it, and the wishes there before its press (HomeState._telliMark)
+typedef _TelliWish = ({String serviceId, String own, Object? date, String window, String note, String email, Set<Object?> ids});
+
+/// The day and the time of day of the Telli forms, as the web's telliDate and telliWindow
+class TelliWhen {
+  String date = '';
+  String window = 'morning';
 }

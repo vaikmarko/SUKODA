@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_state.dart';
 import '../dates.dart';
@@ -14,7 +15,9 @@ import '../desk/today.dart' show Tr;
 import 'home_state.dart';
 import 'kodu.dart';
 import 'note_screen.dart';
+import 'thread_screen.dart';
 
+part 'telli_screen.dart';
 part 'upkeep_screen.dart';
 
 const _chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
@@ -649,12 +652,15 @@ class _Initial extends StatelessWidget {
 /// .p-sub-title. Where its longest word is wider than the screen („Порекомендовать“ on a 320 px phone) the letters get
 /// smaller until it fits, so no word is cut in two; the web lets that word spill past the edge
 class _Title extends StatelessWidget {
-  const _Title(this.text);
+  const _Title(this.text, [this.own]);
   final String text;
+
+  /// The sub-title's by default; Telli's tab title is the home title
+  final TextStyle? own;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        var style = Txt.subTitle;
+        var style = own ?? Txt.subTitle;
         var size = style.fontSize!;
         // Never under the body's 16, so the title stays a title; past that a word that long breaks
         while (size > 16 && drawnWord(context, text, style) > box.maxWidth) {

@@ -116,6 +116,11 @@ final screens = <String, Widget Function(AppState s)>{
   // Hooldus (osa 7e): a row open with its day row and a refusal; the suggestions and the own row's form with one
   'hooldus, a row open and the error': (s) => _home(s, order: _kontoOrder, extras: _upkeepExtras()),
   'hooldus, the form and the error': (s) => _home(s, order: _kontoOrder, extras: _upkeepExtras()),
+  // Telli (osa 7f): the list with „Rohkem“ and „Varasemad“ open; an extra's form on a day of its own with a refusal;
+  // the owner's invite for a service with no one
+  'telli, the list open': (s) => _home(s, bookings: [_homeVisit, _homeExtra], extras: _telliExtras()),
+  'telli, a form and the error': (s) => _home(s, bookings: [_homeVisit, _homeExtra], extras: _telliExtras()),
+  'telli, the owner\'s invite': (s) => _home(s, viewer: _owner, bookings: [_homeVisit, _homeExtra], extras: _telliExtras(hidden: true)),
   'desk account': (s) {
     s.phase = Phase.desk;
     s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
@@ -256,6 +261,23 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   'inimesed, a refusal': (tester, s) => _invite(tester, s, find.text(s.t('home.errMany'))),
   'hooldus, a row open and the error': (tester, s) => _upkeepErr(tester, s),
   'hooldus, the form and the error': (tester, s) => _upkeepErr(tester, s, form: true),
+  'telli, the list open': (tester, s) => _telli(tester, s, [s.t('home.moreExtrasShow'), s.t('home.orderPast')]),
+  'telli, a form and the error': (tester, s) async {
+    await _telli(tester, s, ['Aknad ja rõdu', s.t('home.pickSeparateDay')]);
+    await tester.tap(find.byType(PChoice).at(2));
+    await tester.enterText(find.byType(TextField), 'Kuus akent teisel korrusel, rõduuks ja klaasid mõlemalt poolt');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pumpAndSettle();
+    await _telli(tester, s, [s.home!.view.telliButtonLabel('windows', null)], tab: false);
+    expect(find.text(s.t('home.errMany')), findsOneWidget);
+  },
+  'telli, the owner\'s invite': (tester, s) async {
+    final was = shareSheet;
+    shareSheet = (text, origin) async => true;
+    addTearDown(() => shareSheet = was);
+    await _telli(tester, s, [s.t('home.orderFix'), s.t('home.inviteSend')]);
+    expect(find.textContaining('kutse=AB12CD34EF56'), findsOneWidget);
+  },
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
   'tehtud': (tester, s) {
     final d = s.desk!;
@@ -475,6 +497,10 @@ final answers = <String, http.Response? Function(http.Request req)>{
   // Opening Hooldus reads the extras
   'hooldus, a row open and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : json(200, _upkeepExtras()),
   'hooldus, the form and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : json(200, _upkeepExtras()),
+  'telli, a form and the error': (req) =>
+      req.url.path == '/api/me/requests' ? json(429, {'error': 'Too many requests'}) : json(200, {'total': '45 €', 'unpriced': false}),
+  'telli, the owner\'s invite': (req) =>
+      req.method == 'POST' && req.url.path != '/api/me/requests/quote' ? json(200, {'url': 'https://sukoda.ee/haldus?alusta&kutse=AB12CD34EF56&role=handyman&lang=et'}) : null,
   'olen eemal, saved with kept visits': (req) => req.method == 'POST'
       ? json(200, {
           'success': true,
@@ -567,6 +593,9 @@ const _spanish = {
   'inimesed, a refusal',
   'hooldus, a row open and the error',
   'hooldus, the form and the error',
+  'telli, the list open',
+  'telli, a form and the error',
+  'telli, the owner\'s invite',
 };
 
 /// The server's 429 to a sixth open wish (functions/haldus.js:6522), in every language
@@ -1004,6 +1033,32 @@ Map<String, dynamic> _upkeepExtras([List<Map<String, dynamic>>? items, List<Map<
     {..._kontoExtras(), 'maintenance': _upkeep(items, suggestions)};
 
 /// Hooldus with a row open, its day row and the line of a press (osa 7e)
+/// Telli of a home with every kind of offer, wish and day (kodu-next.json, osa 7f), its housekeeper's and its first wish's
+/// name the longest a screen gets; `hidden`: the housekeeper out of sight, a handyman wanted
+Map<String, dynamic> _telliExtras({bool hidden = false}) {
+  final fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
+  final name = hidden ? 'telli: the housekeeper hidden, a lead in half days' : 'telli: every kind of offer, wish and day';
+  final e = (fixture['homes'] as List).cast<Map<String, dynamic>>().firstWhere((h) => h['name'] == name)['extras'] as Map<String, dynamic>;
+  e['provider'] = {...e['provider'] as Map<String, dynamic>, 'name': 'Kristiina Tammekivi-Lepasaar'};
+  final wishes = (e['requests'] as List).cast<Map<String, dynamic>>();
+  if (wishes.isNotEmpty) e['requests'] = [{...wishes.first, 'serviceName': 'Akende ja rõduklaaside põhjalik pesu'}, ...wishes.skip(1)];
+  return e;
+}
+
+/// Telli from Kodu's dock, then the rows or links named, in turn
+Future<void> _telli(WidgetTester tester, AppState s, List<String> taps, {bool tab = true}) async {
+  if (tab) {
+    await tester.tap(find.text(s.t('home.tabServices')).last);
+    await tester.pumpAndSettle();
+  }
+  for (final text in taps) {
+    await tester.ensureVisible(find.text(text).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+}
+
 Future<void> _upkeepErr(WidgetTester tester, AppState s, {bool form = false}) async {
   await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
   Future<void> tap(String text) async {
@@ -4501,19 +4556,39 @@ void main() {
       expect(find.text('Vaatan, mis sind ootab'), findsNothing);
     });
 
-    testWidgets('calm: the card without a button, „Ava kalender“ for the visits done and the emergency number', (tester) async {
+    testWidgets('calm: the card with „Telli teenus“, which opens Telli (minu.html:103); „Ava kalender“ for the visits done and the emergency number', (tester) async {
       await open(tester, screens['kodu, calm with the emergency line']!);
       expect(find.text('Järgmist visiiti ei ole plaanis'), findsOneWidget);
-      expect(find.text('Telli teenus'), findsNothing, reason: 'Telli comes in slice 7');
+      expect(find.text(_calmBody), findsOneWidget);
       expect(find.text('Avarii 24h: +372 5555 0101'), findsOneWidget);
-      // A card without a button ends at its padding and border, with no empty row
-      final body = tester.getBottomLeft(find.text(_calmBody)).dy;
-      expect(tester.getBottomLeft(find.byType(PSheet)).dy - body, 25);
       await press(tester, find.text('Ava kalender'));
       await tester.pumpAndSettle();
       expect(find.text('Tehtud visiidid'.toUpperCase()), findsOneWidget);
       expect(find.text('2. detsember'), findsOneWidget);
       expect(find.text('Vannituba ja köök said põhjalikult puhtaks, kraan tilgub endiselt ja vajab meistrit.'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(TelliTab), findsNothing);
+      await press(tester, find.text('Telli teenus'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TelliTab), findsOneWidget);
+      expect(find.text('Järgmist visiiti ei ole plaanis'), findsNothing);
+    });
+
+    testWidgets('calm: „Telli teenus“ clears the line of a failed „Sobib“, as the web\'s runNext', (tester) async {
+      late Rig rig;
+      rig = await open(tester, screens['kodu, calm with the emergency line']!, answer: (req) async => switch (req.url.path) {
+        '/api/me/requests/accept-proposal' => json(409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}}),
+        '/api/me' => json(200, rig.state.home!.me),
+        _ => json(200, rig.state.home!.extras!),
+      });
+      await rig.state.home!.acceptProposal(_offer);
+      await tester.pumpAndSettle();
+      expect(rig.state.home!.proposalError, isNotEmpty);
+      await press(tester, find.text('Telli teenus'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TelliTab), findsOneWidget);
+      expect(rig.state.home!.proposalError, '');
     });
 
     testWidgets('Ajad: the time waiting, the visits ahead with their price, then the visits done', (tester) async {
@@ -6562,11 +6637,493 @@ void main() {
       expect(find.text(t('app.retry')), findsOneWidget);
     });
   });
+
+  group('Telli', () {
+    final fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
+    Map<String, dynamic> telliHome(String name) =>
+        jsonDecode(jsonEncode((fixture['homes'] as List).cast<Map<String, dynamic>>().firstWhere((h) => h['name'] == name))) as Map<String, dynamic>;
+    const every = 'telli: every kind of offer, wish and day';
+    const member = 'telli: a SUKODA home that pays by card, a member';
+    const hidden = 'telli: the housekeeper hidden, a lead in half days';
+
+    /// The family on Telli: the home's me and extras from kodu-next.json, the server answering the extras and the quote
+    Future<Rig> open(
+      WidgetTester tester, {
+      String name = every,
+      bool noExtras = false,
+      Future<http.Response> Function(http.Request req)? post,
+      Future<http.Response> Function(http.Request req)? extras,
+      bool handyman = false,
+      double width = 390,
+      Map<String, dynamic> quote = const {'total': '45 €', 'unpriced': false},
+    }) async {
+      final home = telliHome(name);
+      // A handyman among the home's partners: Remondimees takes a day and a time
+      if (handyman) {
+        for (final c in (home['extras'] as Map<String, dynamic>)['categories'] as List) {
+          if (c['id'] == 'handyman') c['orderable'] = true;
+        }
+      }
+      final rig = Rig(
+        prefs: {AppState.langKey: 'et'},
+        answer: (req) async {
+          final path = req.url.path;
+          if (path == '/api/me/extras') return extras != null ? extras(req) : json(200, home['extras']);
+          if (path == '/api/me/requests/quote') return json(200, quote);
+          if (path == '/api/me/requests' && post != null) return post(req);
+          if (path == '/api/me') return json(200, home['me']);
+          return json(200, {});
+        },
+      );
+      final s = rig.state;
+      s.phase = Phase.home;
+      s.home = HomeState(api: s.api, lang: () => s.lang, t: s.t, me: home['me'] as Map<String, dynamic>, clock: () => homeNow)
+        ..extras = noExtras ? null : home['extras'] as Map<String, dynamic>;
+      await show(tester, SukodaApp(state: s), width, height: 844);
+      await tester.tap(find.text(s.t('home.tabServices')));
+      await tester.pumpAndSettle();
+      return rig;
+    }
+
+    Future<void> tapText(WidgetTester tester, String text) async {
+      await tester.ensureVisible(find.text(text).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text).last);
+      await tester.pumpAndSettle();
+    }
+
+    Finder eyebrow(String text) => find.text(text.toUpperCase());
+    PGo go(WidgetTester tester) => tester.widget<PGo>(find.byType(PGo).last);
+    List<String> chosen(WidgetTester tester) => [for (final c in tester.widgetList<PChoice>(find.byType(PChoice))) if (c.on) c.label ?? ''];
+    Map<String, dynamic> sent(Rig rig) => jsonDecode(rig.calls.lastWhere((c) => c.method == 'POST' && c.url.path == '/api/me/requests').body) as Map<String, dynamic>;
+
+    testWidgets('Telli: the wishes in play with their state, the offers by the housekeeper with prices, „Rohkem“ and „Varasemad“ fold, a wish opens its thread with „‹ Telli“', (tester) async {
+      final handle = tester.ensureSemantics();
+      final rig = await open(tester);
+      final t = rig.state.t;
+      expect(eyebrow(t('home.inProgress')), findsOneWidget);
+      expect(find.text('Akende pesu'), findsNWidgets(2), reason: 'the visit booked and the wish');
+      expect(find.text('Ootab vastust'), findsOneWidget);
+      expect(eyebrow(t('home.offersBy', {'name': 'Kristi'})), findsOneWidget);
+      expect(find.text('Hinnad sisaldavad tarvikuid.'), findsOneWidget);
+      for (final name in ['Aknad ja rõdu', 'Ahju puhastus', 'Riidekapp korda', t('home.otherWish')]) {
+        expect(find.text(name), findsOneWidget, reason: name);
+      }
+      expect(find.text('alates 25 €'), findsOneWidget);
+      expect(find.text('Värsked lilled'), findsNothing, reason: 'the flowers come with osa 7f2');
+      expect(find.text(t('home.orderFix')), findsNothing, reason: 'Kristi does no repairs and the handyman category has no one');
+      expect(find.text('Pesupesemine'), findsNothing);
+      await tapText(tester, t('home.moreExtrasShow'));
+      expect(find.text('Pesupesemine'), findsOneWidget);
+      expect(find.text(t('home.moreExtrasHide')), findsOneWidget);
+      expect(tester.getSemantics(find.text(t('home.moreExtrasHide'))).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isTrue);
+      expect(find.text('Voodipesu vahetus'), findsOneWidget, reason: 'the past is folded');
+      await tapText(tester, t('home.orderPast'));
+      expect(find.text('Voodipesu vahetus'), findsNWidgets(2));
+      await tapText(tester, 'Akende pesu');
+      expect(find.byType(ThreadScreen), findsOneWidget);
+      expect(find.widgetWithText(PBack, t('home.tabServices')), findsOneWidget);
+      handle.dispose();
+    });
+
+    testWidgets('Telli: no offers before the extras; the tab reads them, a failed read says so and „Proovi uuesti“ reads again', (tester) async {
+      var fail = true;
+      final home = telliHome(every);
+      final rig = await open(tester, noExtras: true, extras: (_) async => fail ? json(500, {'error': 'x'}) : json(200, home['extras']));
+      final t = rig.state.t;
+      expect(rig.paths.where((p) => p == 'GET /api/me/extras').length, 1);
+      expect(find.text(t('app.loadFail')), findsOneWidget);
+      expect(eyebrow(t('home.offersBy', {'name': 'Kristi'})), findsNothing);
+      expect(find.text(t('home.otherWish')), findsNothing, reason: 'before the extras the app does not know who does what');
+      fail = false;
+      await tapText(tester, t('app.retry'));
+      expect(find.text(t('app.loadFail')), findsNothing);
+      expect(find.text('Aknad ja rõdu'), findsOneWidget);
+    });
+
+    testWidgets('Telli: an extra goes with the next clean by default, the door code with it; the line says it went and the form stays', (tester) async {
+      final rig = await open(tester, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'windows', 'serviceName': 'Aknad ja rõdu', 'status': 'requested'}, 'providerName': 'Kristi Kask'}));
+      final s = rig.state, t = s.t;
+      await tapText(tester, 'Aknad ja rõdu');
+      expect(find.byType(TelliForm), findsOneWidget);
+      expect(find.widgetWithText(PBack, t('home.tabServices')), findsOneWidget);
+      expect(rig.calls.where((c) => c.url.path == '/api/me/requests/quote').map((c) => jsonDecode(c.body)), [
+        {'serviceId': 'windows', 'addonIds': <Object>[], 'pay': false},
+      ]);
+      final v = s.home!.view;
+      expect(chosen(tester), [t('home.withNextVisitBtn', {'date': v.nextCleanShort})]);
+      expect(eyebrow(t('home.orderDay')), findsNothing);
+      await tester.enterText(find.byType(TextField), '  Palun ka rõdu klaasid.  ');
+      await tester.pump();
+      await tapText(tester, go(tester).label);
+      expect(sent(rig), {
+        'serviceId': 'windows',
+        'preferredDate': '2026-12-15',
+        'timeWindow': 'with-visit',
+        'note': 'Palun ka rõdu klaasid.',
+        'access': 'Võti postkastis',
+        'urgent': false,
+        'addonIds': <Object>[],
+      });
+      expect(find.text(s.home!.view.telliDoneText('windows', {'providerName': 'Kristi Kask'})), findsOneWidget);
+      expect(find.byType(TelliForm), findsOneWidget, reason: 'as the web, the form stays');
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+    });
+
+    testWidgets('Telli: Remondimees needs five letters and a day; its wish says the family is home, not the door code', (tester) async {
+      final rig = await open(tester, handyman: true, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'small-repairs', 'status': 'requested'}}));
+      final t = rig.state.t;
+      await tapText(tester, t('home.orderFix'));
+      expect(rig.state.home!.view.telliGathering('fix'), isFalse);
+      expect(go(tester).onPressed, isNull);
+      await tester.enterText(find.byType(TextField), 'Kraan');
+      await tester.pump();
+      expect(go(tester).onPressed, isNull, reason: 'no day yet');
+      final v = rig.state.home!.view;
+      final days = v.telliSoonDays('fix');
+      expect(days.first.iso, '2026-12-12', reason: 'tomorrow');
+      await tester.tap(find.byWidgetPredicate((w) => w is PChoice && w.label == v.whenLine('2026-12-13', false)));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'Kraa');
+      await tester.pump();
+      expect(go(tester).onPressed, isNull, reason: 'four letters');
+      await tester.enterText(find.byType(TextField), 'Kraan tilgub');
+      await tester.pump();
+      await tapText(tester, go(tester).label);
+      final b = sent(rig);
+      expect((b['serviceId'], b['preferredDate'], b['timeWindow'], b['access']), ('small-repairs', '2026-12-13', 'morning', t('home.telliHome')));
+    });
+
+    testWidgets('Telli: a refused press at the bottom of a long form brings its line into view at the top', (tester) async {
+      final rig = await open(tester, handyman: true, post: (req) async => json(400, {'error': 'x'}));
+      final t = rig.state.t, v = rig.state.home!.view;
+      await tapText(tester, t('home.orderFix'));
+      await tester.enterText(find.byType(TextField), 'Kraan tilgub');
+      await tester.pump();
+      await tester.tap(find.byWidgetPredicate((w) => w is PChoice && w.label == v.whenLine('2026-12-13', false)));
+      await tester.pump();
+      // A short phone: the button is below the fold, so the press scrolls the top of the form away
+      tester.view.physicalSize = const Size(390 * 3, 480 * 3);
+      await tester.pumpAndSettle();
+      await tapText(tester, go(tester).label);
+      expect(find.byType(ErrLine), findsOneWidget);
+      expect(tester.getRect(find.byType(ErrLine)).top, inInclusiveRange(0, 240), reason: 'the line is brought into view, near the top');
+    });
+
+    testWidgets('Telli: a day the next form takes carries over; one before its lead starts empty', (tester) async {
+      final rig = await open(tester, handyman: true);
+      final t = rig.state.t, v = rig.state.home!.view;
+      await tapText(tester, t('home.orderFix'));
+      await tester.tap(find.byWidgetPredicate((w) => w is PChoice && w.label == v.whenLine('2026-12-12', false)));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Aknad ja rõdu');
+      await tapText(tester, t('home.pickSeparateDay'));
+      expect(v.telliDayAllowed('windows', '2026-12-12'), isFalse);
+      expect(chosen(tester), [t('home.pickSeparateDay'), t('home.orderMorning')], reason: 'tomorrow is before the clean\'s lead of three days');
+      expect(go(tester).onPressed, isNull);
+      await tester.tap(find.byWidgetPredicate((w) => w is PChoice && w.label == v.whenLine('2026-12-16', false)));
+      await tester.pump();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tapText(tester, t('home.orderFix'));
+      expect(chosen(tester), [v.whenLine('2026-12-16', false), t('home.orderMorning')]);
+    });
+
+    testWidgets('Telli: „Muu päev“ opens a calendar only, from the first day the form takes to 120 days ahead', (tester) async {
+      final rig = await open(tester, handyman: true);
+      final t = rig.state.t;
+      // The next clean, on the 15th, is after the clean's first day: the windows' calendar starts at the lead
+      for (final (row, first) in [('Aknad ja rõdu', DateTime(2026, 12, 14)), (t('home.orderFix'), DateTime(2026, 12, 12))]) {
+        await tapText(tester, row);
+        if (row == 'Aknad ja rõdu') await tapText(tester, t('home.pickSeparateDay'));
+        await tapText(tester, t('home.otherDay'));
+        final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+        expect((picker.firstDate, picker.lastDate, picker.initialEntryMode), (first, DateTime(2027, 4, 10), DatePickerEntryMode.calendarOnly), reason: row);
+        await tester.tap(find.text('20'));
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(find.text(rig.state.home!.view.whenLine('2026-12-20', false)), findsWidgets, reason: 'the day off the row stands under it');
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+      }
+    });
+
+    testWidgets('Telli: a member asks for a service with no one („Soovin“) with five letters and no day', (tester) async {
+      final rig = await open(tester, name: member, post: (req) async => json(200, {'success': true, 'interest': true, 'serviceId': 'small-repairs'}));
+      final t = rig.state.t;
+      await tapText(tester, t('home.orderFix'));
+      expect(rig.state.home!.view.telliGathering('fix'), isTrue);
+      expect(find.text(t('home.gatherLead')), findsOneWidget);
+      expect(find.text(t('home.inviteSend')), findsNothing, reason: 'a member does not invite');
+      expect(eyebrow(t('home.orderDay')), findsNothing);
+      expect(go(tester).label, t('home.wantIt'));
+      expect(go(tester).onPressed, isNull, reason: 'Remondimees needs five letters, as the web');
+      await tester.enterText(find.byType(TextField), 'Kraan tilgub');
+      await tester.pump();
+      await tapText(tester, t('home.wantIt'));
+      expect(sent(rig)['preferredDate'], isNull);
+      expect(find.text(t('home.noted')), findsOneWidget);
+      // The button goes and the line comes: a screen reader hears it
+      expect(tester.getSemantics(find.text(t('home.noted'))).getSemanticsData().flagsCollection.isLiveRegion, isTrue);
+      expect(find.byType(PGo), findsNothing);
+    });
+
+    testWidgets('Telli: the owner of a home with no one for the service sends their own person a link instead', (tester) async {
+      final owner = await open(tester, name: hidden);
+      expect(owner.state.home!.view.telliGathering('fix'), isTrue);
+      // A link kept from an earlier press shows after this opening's press, as the web's inviteRole
+      final was = shareSheet;
+      shareSheet = (text, origin) async => true;
+      addTearDown(() => shareSheet = was);
+      owner.state.home!.inviteUrls[owner.state.home!.view.telliInviteRole('fix')] = 'https://sukoda.test/k/1';
+      await tapText(tester, owner.state.t('home.orderFix'));
+      expect(find.text(owner.state.t('home.inviteLead')), findsOneWidget);
+      expect(go(tester).label, owner.state.t('home.inviteSend'));
+      expect(find.byType(TextField), findsNothing, reason: 'the owner brings their own person');
+      expect(find.text('https://sukoda.test/k/1'), findsNothing);
+      await tapText(tester, owner.state.t('home.inviteSend'));
+      expect(find.text('https://sukoda.test/k/1'), findsOneWidget);
+    });
+
+    testWidgets('Telli: „Muu soov“ waits for five letters, goes as Kodu\'s note and closes; the list says it went', (tester) async {
+      final rig = await open(tester, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'cleaning-note', 'status': 'requested'}}));
+      final t = rig.state.t;
+      await tapText(tester, t('home.otherWish'));
+      expect(rig.calls.where((c) => c.url.path == '/api/me/requests/quote'), isEmpty);
+      await tester.enterText(find.byType(TextField), 'Palu');
+      await tester.pump();
+      expect(go(tester).onPressed, isNull);
+      await tester.enterText(find.byType(TextField), 'Palun');
+      await tester.pump();
+      await tapText(tester, t('home.sendWord'));
+      expect(sent(rig), HomeView.noteBody(rig.state.home!.view.noteText(null, 'Palun')));
+      expect(find.byType(TelliForm), findsNothing);
+      expect(find.text(t('home.noteSentCleaner')), findsOneWidget);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(find.text(t('home.noteSentCleaner'))).bottom, lessThanOrEqualTo(tester.getRect(find.byType(PDock)).top),
+          reason: 'the line is brought into view above the dock, not left behind it');
+    });
+
+    testWidgets('Telli: the card payment opens the browser and the form closes; a browser that does not open says so', (tester) async {
+      final was = UrlLauncherPlatform.instance;
+      final opened = _Launcher();
+      UrlLauncherPlatform.instance = opened;
+      addTearDown(() => UrlLauncherPlatform.instance = was);
+      final rig = await open(tester, name: member, post: (req) async => json(200, {'checkoutUrl': 'https://checkout.stripe.test/c/1'}));
+      final t = rig.state.t;
+      final v = rig.state.home!.view;
+      Future<void> pay() async {
+        await tapText(tester, 'Aknad ja rõdu');
+        expect(go(tester).label, v.telliButtonLabel('windows', {'total': '45 €', 'unpriced': false}));
+        await tester.tap(find.byType(PChoice).first);
+        await tester.pump();
+        await tapText(tester, go(tester).label);
+      }
+
+      // While the browser opens, the wish is made: the button rests and says so
+      opened.hold = Completer<bool>();
+      await pay();
+      expect(opened.urls, ['https://checkout.stripe.test/c/1']);
+      expect(go(tester).onPressed, isNull, reason: 'a second press would make a second wish and a second payment');
+      expect(go(tester).label, t('home.telliSending'));
+      opened.hold!.complete(true);
+      await tester.pumpAndSettle();
+      opened.hold = null;
+      expect(find.byType(TelliForm), findsNothing, reason: 'its button pressed again on the way back would pay twice');
+      opened.refuse = true;
+      await pay();
+      expect(find.byType(TelliForm), findsOneWidget);
+      expect(find.text(t('home.telliFailed')), findsOneWidget);
+    });
+
+    testWidgets('Telli: while a wish goes, its button says so and the way back, the field, the days and the time rest', (tester) async {
+      final hold = Completer<http.Response>();
+      final rig = await open(tester, handyman: true, post: (_) => hold.future);
+      final t = rig.state.t;
+      await tapText(tester, t('home.orderFix'));
+      await tester.enterText(find.byType(TextField), 'Kraan tilgub');
+      await tester.tap(find.byType(PChoice).first);
+      await tester.pump();
+      await tapText(tester, go(tester).label);
+      await tester.pump();
+      expect(go(tester).label, t('home.telliSending'));
+      expect(go(tester).onPressed, isNull);
+      expect(tester.widgetList<PChoice>(find.byType(PChoice)).every((c) => c.onTap == null), isTrue);
+      expect(tester.widget<PLink>(find.widgetWithText(PLink, t('home.otherDay'))).onPressed, isNull);
+      expect(find.ancestor(of: find.byType(PArea), matching: find.byWidgetPredicate((w) => w is IgnorePointer && w.ignoring)), findsOneWidget);
+      // Nor a hardware keyboard's Tab reaches it, as Juhised' fields: a sent wish clears it
+      expect(find.ancestor(of: find.byType(PArea), matching: find.byWidgetPredicate((w) => w is ExcludeFocus && w.excluding)), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byType(TelliForm), findsOneWidget, reason: 'the way back waits');
+      hold.complete(json(200, {'request': {'id': 'n1', 'serviceId': 'small-repairs', 'status': 'requested'}}));
+      await tester.pumpAndSettle();
+      expect(go(tester).label, isNot(t('home.telliSending')));
+    });
+
+    // ---- lens 4 (mutation round): what the tab and the form do that the tests above leave open ----
+
+    testWidgets('Telli: after a change of the home\'s type the tab reads the extras again, and a failed read says so', (tester) async {
+      var fail = true;
+      final home = telliHome(every);
+      final rig = await open(tester, extras: (_) async => fail ? json(500, {'error': 'x'}) : json(200, home['extras']));
+      final s = rig.state, t = s.t;
+      int reads() => rig.paths.where((p) => p == 'GET /api/me/extras').length;
+      final before = reads();
+      await tester.tap(find.text(t('home.tabKodu')).last);
+      await tester.pumpAndSettle();
+      s.home!.typeChanged = true;
+      await tester.tap(find.text(t('home.tabServices')).last);
+      await tester.pumpAndSettle();
+      expect(reads(), before + 1);
+      expect(find.text(t('app.loadFail')), findsOneWidget);
+      fail = false;
+      await tapText(tester, t('app.retry'));
+      expect(find.text(t('app.loadFail')), findsNothing);
+      expect(s.home!.typeChanged, isFalse);
+    });
+
+    testWidgets('Telli: the line of an empty list (yoursEmpty) waits for the extras', (tester) async {
+      final rig = await open(tester, name: member, noExtras: true, extras: (_) async => json(500, {'error': 'x'}));
+      final t = rig.state.t;
+      expect(find.text(t('app.loadFail')), findsOneWidget);
+      expect(find.text(t('home.yoursEmpty')), findsNothing);
+    });
+
+    testWidgets('Telli: with nothing to offer there is no empty box', (tester) async {
+      const name = 'telli: a home without a housekeeper';
+      final home = telliHome(name);
+      for (final c in (home['extras'] as Map<String, dynamic>)['categories'] as List) {
+        if (c['id'] == 'handyman') c['orderable'] = false;
+      }
+      final rig = await open(tester, name: name, noExtras: true, extras: (_) async => json(200, home['extras']));
+      final t = rig.state.t;
+      expect(find.text(t('home.yoursEmpty')), findsOneWidget);
+      expect(eyebrow(t('home.offersPlain')), findsOneWidget);
+      expect(find.byType(PRows), findsNothing);
+    });
+
+    testWidgets('Telli: „Rohkem“ and „Varasemad“ fold back, and say whether they are open', (tester) async {
+      final handle = tester.ensureSemantics();
+      final rig = await open(tester);
+      final t = rig.state.t;
+      await tapText(tester, t('home.moreExtrasShow'));
+      await tapText(tester, t('home.moreExtrasHide'));
+      expect(find.text('Pesupesemine'), findsNothing);
+      expect(find.text('Voodipesu vahetus'), findsNothing, reason: 'the offers under „Rohkem“ and the past are folded');
+      await tapText(tester, t('home.orderPast'));
+      expect(find.text('Voodipesu vahetus'), findsOneWidget);
+      expect(tester.getSemantics(find.text(t('home.hideIt'))).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isTrue);
+      await tapText(tester, t('home.hideIt'));
+      expect(find.text('Voodipesu vahetus'), findsNothing);
+      expect(tester.getSemantics(find.text(t('home.orderPast'))).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull(), isFalse);
+      handle.dispose();
+    });
+
+    testWidgets('Telli: a visit\'s row is not a button, a wish\'s row is', (tester) async {
+      await open(tester);
+      InkWell row(String name) => tester.widget<InkWell>(find.ancestor(of: find.text(name).first, matching: find.byType(InkWell)).first);
+      expect(row('Koristus').onTap, isNull);
+      expect(row('Süvapuhastus').onTap, isNotNull);
+    });
+
+    testWidgets('Telli: the line that „Muu soov“ went goes when the next form opens', (tester) async {
+      final rig = await open(tester, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'cleaning-note', 'status': 'requested'}}));
+      final t = rig.state.t;
+      await tapText(tester, t('home.otherWish'));
+      await tester.enterText(find.byType(TextField), 'Palun');
+      await tester.pump();
+      await tapText(tester, t('home.sendWord'));
+      expect(find.text(t('home.noteSentCleaner')), findsOneWidget);
+      await tapText(tester, 'Aknad ja rõdu');
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text(t('home.noteSentCleaner')), findsNothing);
+    });
+
+    testWidgets('Telli: Remondimees asks the price of small-repairs', (tester) async {
+      final rig = await open(tester, handyman: true);
+      await tapText(tester, rig.state.t('home.orderFix'));
+      expect(rig.calls.where((c) => c.url.path == '/api/me/requests/quote').map((c) => jsonDecode(c.body)['serviceId']), ['small-repairs']);
+    });
+
+    testWidgets('Telli: a refused wish says why and keeps what was written', (tester) async {
+      final rig = await open(tester, post: (req) async => json(429, {'error': 'Too many requests'}));
+      final t = rig.state.t;
+      await tapText(tester, 'Aknad ja rõdu');
+      await tester.enterText(find.byType(TextField), 'Palun ka rõdu klaasid.');
+      await tester.pump();
+      await tapText(tester, go(tester).label);
+      expect(find.text(t('home.errMany')), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'Palun ka rõdu klaasid.');
+    });
+
+    testWidgets('Telli: where the next clean comes before the housekeeper\'s lead, the calendar starts at it and skips the days between', (tester) async {
+      final rig = await open(tester, name: hidden);
+      final t = rig.state.t;
+      await tapText(tester, 'Aknad ja rõdu');
+      await tapText(tester, t('home.pickSeparateDay'));
+      await tapText(tester, t('home.otherDay'));
+      final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      expect(picker.firstDate, DateTime(2026, 12, 15));
+      final allowed = picker.selectableDayPredicate!;
+      expect([allowed(DateTime(2026, 12, 15)), allowed(DateTime(2026, 12, 16)), allowed(DateTime(2026, 12, 25))], [true, false, true]);
+    });
+
+    testWidgets('Telli: a day picked on the row has no line under it', (tester) async {
+      final rig = await open(tester, handyman: true);
+      final v = rig.state.home!.view;
+      await tapText(tester, rig.state.t('home.orderFix'));
+      await tester.tap(find.byWidgetPredicate((w) => w is PChoice && w.label == v.whenLine('2026-12-13', false)));
+      await tester.pump();
+      expect(chosen(tester), [v.whenLine('2026-12-13', false), rig.state.t('home.orderMorning')]);
+      expect(find.text(v.whenLine('2026-12-13', false)), findsNothing);
+    });
+
+    testWidgets('Telli: while „Muu soov“ goes, its field and button rest', (tester) async {
+      final hold = Completer<http.Response>();
+      final rig = await open(tester, post: (_) => hold.future);
+      final t = rig.state.t;
+      await tapText(tester, t('home.otherWish'));
+      await tester.enterText(find.byType(TextField), 'Palun');
+      await tester.pump();
+      await tapText(tester, t('home.sendWord'));
+      expect(go(tester).label, t('home.telliSending'));
+      expect(go(tester).onPressed, isNull);
+      expect(find.ancestor(of: find.byType(PArea), matching: find.byWidgetPredicate((w) => w is IgnorePointer && w.ignoring)), findsOneWidget);
+      hold.complete(json(200, {'request': {'id': 'n1', 'serviceId': 'cleaning-note', 'status': 'requested'}}));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Telli: an unpriced service waits in a SUKODA home and says so', (tester) async {
+      final rig = await open(tester, name: member, quote: const {'unpriced': true});
+      await tapText(tester, 'Aknad ja rõdu');
+      await tester.tap(find.byType(PChoice).first);
+      await tester.pump();
+      expect(find.text(rig.state.t('home.noPrice')), findsOneWidget);
+      expect(go(tester).onPressed, isNull);
+    });
+
+    testWidgets('Telli: an unpriced service goes in the housekeeper\'s own home, without the line', (tester) async {
+      final rig = await open(tester, quote: const {'unpriced': true});
+      await tapText(tester, 'Aknad ja rõdu');
+      expect(find.text(rig.state.t('home.noPrice')), findsNothing);
+      expect(go(tester).onPressed, isNotNull);
+    });
+  });
 }
 
 /// The phone's link opener: records what the app asked it to open
 class _Launcher extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
   final urls = <String>[];
+
+  /// The phone has nothing to open the link with
+  bool refuse = false;
+
+  /// The browser takes its time to open
+  Completer<bool>? hold;
 
   @override
   LinkDelegate? get linkDelegate => null;
@@ -6576,7 +7133,8 @@ class _Launcher extends UrlLauncherPlatform with MockPlatformInterfaceMixin {
 
   @override
   Future<bool> launchUrl(String url, LaunchOptions options) async {
+    if (refuse) return false;
     urls.add(url);
-    return true;
+    return hold?.future ?? true;
   }
 }

@@ -17,9 +17,12 @@ import 'thread_screen.dart';
 /// since 6b, „Muuda aega“ since 6c, the last visit and „Kirjuta {nimi}“ since 6d, „Täida“ since 7b, away and Telli in
 /// slice 7.
 class KoduTab extends StatelessWidget {
-  const KoduTab({super.key, required this.state, required this.home});
+  const KoduTab({super.key, required this.state, required this.home, this.onOrder});
   final AppState state;
   final HomeState home;
+
+  /// The calm card's „Telli teenus“: the Telli tab (osa 7f)
+  final VoidCallback? onOrder;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -183,6 +186,14 @@ class KoduTab extends StatelessWidget {
       return () {
         home.clearProposalError();
         openKonto(context, state, home, 'away', back: 'home.tabKodu');
+      };
+    }
+    if (n.kind == 'calm') {
+      final order = onOrder;
+      if (order == null) return null;
+      return () {
+        home.clearProposalError();
+        order();
       };
     }
     if (n.kind == 'visit') {

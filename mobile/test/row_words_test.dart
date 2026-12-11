@@ -652,6 +652,37 @@ void main() {
     expect(wrong, isEmpty);
   });
 
+  // On the smallest phone (320×568, 315 px over a 253 px keyboard) at the usual size, and in Estonian at ×1.3. The
+  // Russian hint wraps past the field's four lines at ×1.3: there the button is reached by scrolling, as Kodu's note's
+  testWidgets('Telli „Muu soov“: „Saada“ stays above the keyboard on the smallest phone, as Kodu\'s note (osa 7f)', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final wrong = <String>[];
+    for (final (scale, langs) in [(1.0, ['et', 'en', 'ru', 'es']), (1.3, ['et'])]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      for (final lang in langs) {
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => json(200, {}));
+        await show(tester, screens['telli, the list open']!(rig.state), 320, height: 568);
+        await tester.tap(find.text(rig.state.t('home.tabServices')).last);
+        await tester.pumpAndSettle();
+        final wish = find.text(rig.state.t('home.otherWish')).last;
+        await tester.ensureVisible(wish);
+        await tester.pumpAndSettle();
+        await tester.tap(wish);
+        await tester.pumpAndSettle();
+        tester.view.viewInsets = const FakeViewPadding(bottom: 253 * 3);
+        await tester.showKeyboard(find.byType(TextField));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Palun too uued kotid');
+        await tester.pumpAndSettle();
+        final lowest = tester.getRect(find.byType(PGo)).bottom;
+        if (lowest > 568 - 253 + 0.01) wrong.add('$lang ×$scale ${(lowest - 568 + 253).toStringAsFixed(1)}');
+        tester.view.resetViewInsets();
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
+    expect(wrong, isEmpty);
+  });
+
   testWidgets('the note\'s button keeps its whole label inside it at any size: a wrapped label makes it taller', (tester) async {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     for (final scale in [1.0, 1.35, 1.65, 1.8, 1.94]) {
@@ -852,6 +883,104 @@ void main() {
     }
     // Side by side where it fits: one under the other only on the narrow and the large
     expect(stacked, inExclusiveRange(0, 40));
+  });
+
+  testWidgets('Telli keeps every word whole at 320 and 390 px up to ×1.94 and bold: a price or a state that would cut a name\'s word goes under it, the days and the time of day stay whole (osa 7f)', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    var under = 0;
+    // On 320 at ×1.94 „Pesupesemine“ alone is wider than its row and „приглашение“ than its button: a limit, as on the
+    // web. „Süvapuhastus“ fits there without its chevron
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.3, false), (1.5, false), (1.94, false)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 390.0]) {
+          for (final key in ['telli, the list open', 'telli, a form and the error', 'telli, the owner\'s invite']) {
+            if (key == 'telli, the owner\'s invite' && width == 320 && scale > 1.9) continue;
+            final why = '$key $lang $width ×$scale bold:$bold';
+            final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
+            await show(tester, screens[key]!(rig.state), width, height: 2400);
+            await actions[key]!(tester, rig.state);
+            await tester.pump();
+            expect(tester.takeException(), isNull, reason: why);
+            // A row's inside: its card less the border and the row's padding
+            final rows = find.byType(PRows);
+            final inner = rows.evaluate().isEmpty ? double.infinity : tester.getSize(rows.first).width - 42;
+            for (final e in find.byType(RichText).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              if (p.maxLines == 1 || wordOf(p) > inner) continue;
+              expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
+            }
+            if (key == 'telli, a form and the error') {
+              // The five days stand as one row: one height, as the web's grid, even where each shrinks to its digits
+              final days = [for (final e in find.byWidgetPredicate((w) => w is PChoice && w.height == 68).evaluate()) tester.getRect(find.byWidget(e.widget))];
+              expect(days.length, 5, reason: why);
+              expect({for (final r in days) (r.top, r.bottom)}.length, 1, reason: '$why: $days');
+            }
+            if (key == 'telli, the list open') {
+              // The price of a row beside its name, or under it at the name's start
+              final name = find.text('Süvapuhastus').last, price = find.text('alates 120 €');
+              if ((tester.getTopLeft(price).dx - tester.getTopLeft(name).dx).abs() < 0.5) under++;
+            }
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      }
+    }
+    // Beside the name where it fits: under it only on the narrow and the large
+    expect(under, inExclusiveRange(0, 40));
+  });
+
+  testWidgets('Telli\'s times of day stand side by side at one height where one label takes two lines, as the web\'s grid (osa 7f)', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    const key = 'telli, a form and the error';
+    final rig = Rig(prefs: {AppState.langKey: 'ru'}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
+    await show(tester, screens[key]!(rig.state), 390, height: 2400);
+    await actions[key]!(tester, rig.state);
+    await tester.pump();
+    final t = rig.state.t;
+    final times = [
+      for (final k in ['home.orderMorning', 'home.orderAfternoon', 'home.orderAny'])
+        tester.getRect(find.byWidgetPredicate((w) => w is PChoice && w.label == t(k))),
+    ];
+    expect({for (final r in times) r.top}, hasLength(1), reason: 'side by side');
+    expect({for (final r in times) r.height}, hasLength(1));
+  });
+
+  testWidgets('Telli draws a catalogue word wider than its row a size smaller and keeps a price under the name whole; the title and the five days fit (osa 7f)', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    const long = 'Mantenimiento de electrodomésticos', side = 'цена по договорённости', meta = 'Использованное посудомоечной';
+    for (final (scale, bold) in [(1.0, false), (1.5, false), (1.94, false), (1.94, true)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'es']) {
+        for (final width in [320.0, 360.0, 390.0]) {
+          final why = '$lang $width ×$scale bold:$bold';
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers['telli, the list open']?.call(req) ?? json(200, {}));
+          final app = screens['telli, the list open']!(rig.state);
+          // The server's longest names (es, ru) on rows of the list and of „Rohkem“
+          for (final c in (rig.state.home!.extras!['catalogue'] as List).cast<Map<String, dynamic>>()) {
+            if (c['id'] == 'appliance-care') c['name'] = long;
+            if (c['id'] == 'rugs') c['priceHint'] = side;
+            if (c['id'] == 'laundry') c['description'] = meta;
+          }
+          await show(tester, app, width, height: 2400);
+          await actions['telli, the list open']!(tester, rig.state);
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: why);
+          expect(find.text(long), findsOneWidget, reason: why);
+          for (final e in find.byType(RichText).evaluate()) {
+            final p = e.renderObject! as RenderParagraph;
+            if (p.maxLines == 1) continue;
+            expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
+          }
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
   });
 
   testWidgets('Kokkulepe keeps every word whole up to ×1.94 from 320 to 430 px; where label and value do not fit side by side the value stands under it', (tester) async {

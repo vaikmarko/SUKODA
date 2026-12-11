@@ -204,16 +204,17 @@ class HomeView {
     return at == null ? '' : dates.formatTime(at, zone);
   }
 
-  /// Upcoming: „homme 10:00“, „R 11. detsember 14:00“; once the day has passed, „2. detsember 14:32“
-  String whenMid(Object? v) {
+  /// Upcoming: „homme 10:00“, „R 11. detsember 14:00“; once the day has passed, „2. detsember 14:32“. `time: false`
+  /// leaves the clock out (minu.html:2027)
+  String whenMid(Object? v, [bool? time]) {
     final at = toDate(v);
     if (at == null) return '';
     final day = v is String && v.length == 10 ? v : getDateString(at, zone);
-    if (day.compareTo(getDateString(now, zone)) >= 0) return formatUpcoming(v, lang, now: now, zone: zone);
-    return formatRecord(v, lang, year: 'auto', clock: true, now: now, zone: zone);
+    if (day.compareTo(getDateString(now, zone)) >= 0) return formatUpcoming(v, lang, time: time, now: now, zone: zone);
+    return formatRecord(v, lang, year: 'auto', clock: time != false, now: now, zone: zone);
   }
 
-  String whenLine(Object? v) => _capFirst(whenMid(v));
+  String whenLine(Object? v, [bool? time]) => _capFirst(whenMid(v, time));
 
   // ---- osa 6c: „Muuda aega“ ----
 
@@ -1073,6 +1074,290 @@ class HomeView {
         return it == null;
     }
     return false;
+  }
+
+  // ---- osa 7f: Telli (telli.js, minu.html:615–1114) ----
+
+  /// History: done, answered in writing, or withdrawn (minu.html:615)
+  List<Map<String, dynamic>> get pastRequests =>
+      [for (final r in requests) if (const ['completed', 'answered', 'cancelled'].contains(r['status'])) r];
+
+  List<Map<String, dynamic>> get catalogue => _maps(extras?['catalogue']);
+
+  /// The housekeeper's line about her prices, under the offers' eyebrow
+  String get telliPriceNote => _str(_map(extras?['provider'])['priceNote']);
+
+  /// Services the cleaner named herself (minu.html:669): ordered as other, with her name and price on the row
+  List<Map<String, dynamic>> get ownServiceRows => [
+    for (final o in _maps(_map(extras?['provider'])['ownServices']))
+      {
+        'id': o['id'], 'name': o['name'], 'description': '', 'kind': 'visit', 'category': 'cleaning', 'own': true,
+        'priceLabel': _truthy(o['priceLabel']) ? o['priceLabel'] : (_truthy(o['price']) ? {'text': o['price']} : null),
+      },
+  ];
+
+  Map<String, dynamic>? serviceById(Object? id) =>
+      catalogue.where((s) => s['id'] == id).firstOrNull ?? ownServiceRows.where((s) => s['id'] == id).firstOrNull;
+
+  /// isOrderable(service) (minu.html:630): no service, or a category the server does not mark unorderable
+  bool serviceOrderable(Map<String, dynamic>? s) => s == null || isOrderable(_str(s['category']));
+
+  /// The first day the housekeeper takes a new clean (minu.html:674): her lead, 14 days without one
+  String get telliDateMin {
+    final saved = _map(extras?['provider'])['leadDays'];
+    final lead = saved is num && saved == saved.roundToDouble() ? saved.toInt() : 14;
+    return shiftDateString(todayStr, lead);
+  }
+
+  /// euro (minu.html:687): „45 €“, „45,50 €“
+  static String euro(Object? cents) {
+    final n = (cents is num ? cents : num.tryParse('${cents ?? 0}') ?? double.nan) / 100;
+    if (!n.isFinite || n < 0) return '';
+    final text = (n * 100).round() % 100 == 0 ? '${n.round()}' : n.toStringAsFixed(2).replaceAll('.', ',');
+    return '$text €';
+  }
+
+  /// The quote's sum the resident pays (minu.html:703)
+  static String telliSumAmount(Map<String, dynamic>? q) =>
+      q == null || _truthy(q['unpriced']) || !_truthy(q['residentCents']) ? '' : euro(q['residentCents']);
+
+  /// isFloorPrice (minu.html:708): a price that starts „alates“, „from“ or „от“. The web's \b is ASCII, so „от 50 €“ is
+  /// not one there either
+  static bool isFloorPrice(Object? text) =>
+      RegExp(r'^(alates|from|от)\b', caseSensitive: false).hasMatch('${_truthy(text) ? text : ''}'.trim());
+
+  static bool quoteHasFloor(Map<String, dynamic>? q) =>
+      _maps(q?['lines']).any((line) => !_truthy(line['covered']) && isFloorPrice(line['hint']));
+
+  List<Map<String, dynamic>> _services(List<String> ids, bool Function(Map<String, dynamic> s) keep) =>
+      [for (final id in ids) if (serviceById(id) case final s? when keep(s)) s];
+
+  /// The housekeeper's extras on the first list, then the services she named (minu.html:741)
+  List<Map<String, dynamic>> get telliPrimaryExtras => [
+    ..._services(const ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'flowers'], (s) => !showProvider || serviceOrderable(s)),
+    ...ownServiceRows,
+  ];
+
+  /// Under „Rohkem lisateenuseid“ (minu.html:745). A home that pays by card sends „Muu soov“ to the cleaner instead of
+  /// the catalogue's unpriced one
+  List<Map<String, dynamic>> get telliMoreExtras => _services(
+    const ['linens', 'ironing', 'laundry', 'rugs', 'away-care', 'other'],
+    (s) => (!showProvider || serviceOrderable(s)) && !(s['id'] == 'other' && !showProvider && hasCleaner),
+  );
+
+  List<Map<String, dynamic>> get telliConnectedPartnerServices => _services(const [
+    'babysitting', 'after-school', 'dog-walk', 'pet-sitting', 'hang-mount', 'assembly', 'lawn', 'hedge', 'outdoor-wash', 'seasonal-garden',
+  ], serviceOrderable);
+
+  /// The Remondimees row (telli.js): where the home does not see its partners, or one does small repairs
+  bool get telliFixRow => !showProvider || serviceOrderable(serviceById('small-repairs'));
+
+  bool get canOrderCleanRow {
+    final s = serviceById('extra-clean');
+    return s != null && (!showProvider || serviceOrderable(s));
+  }
+
+  /// The next clean that is not an extra (minu.html:1097), and its day as the web slices it: the UTC date of the ISO
+  /// string, not the home's
+  Map<String, dynamic>? get nextCleanVisit => upcomingBookings.where((b) => b['kind'] != 'extra').firstOrNull;
+  String get nextCleanDay {
+    final visit = nextCleanVisit;
+    return visit != null && _truthy(visit['scheduledAt']) ? _day10(visit['scheduledAt']) : '';
+  }
+
+  /// An extra that can come with the next clean (minu.html:773)
+  bool canAttachToNextClean(String open) {
+    final cat = _str(serviceById(open)?['category']);
+    return nextCleanDay.isNotEmpty &&
+        open.isNotEmpty &&
+        (cat == 'cleaning' || cat == 'flowers') &&
+        !const ['clean', 'fix', 'warranty', 'away-care', 'note'].contains(open);
+  }
+
+  String get nextCleanShort => nextCleanDay.isEmpty ? '' : whenMid(nextCleanDay, false);
+
+  String telliEffectiveDate(String open, String timing, String date) =>
+      canAttachToNextClean(open) && timing == 'next' ? nextCleanDay : date;
+
+  static const _placeholders = {
+    'appliance-care': 'home.phApplianceCare', 'laundry': 'home.phLaundry', 'rugs': 'home.phRugs', 'away-care': 'home.phAwayCare',
+    'other': 'home.phOther', 'flowers': 'home.phFlowers', 'babysitting': 'home.phBabysitting', 'after-school': 'home.phBabysitting',
+    'dog-walk': 'home.phDogWalk', 'pet-sitting': 'home.phDogWalk', 'lawn': 'home.phGarden', 'hedge': 'home.phGarden',
+    'outdoor-wash': 'home.phGarden', 'seasonal-garden': 'home.phGarden', 'hang-mount': 'home.phSmallRepairs', 'assembly': 'home.phSmallRepairs',
+  };
+  String telliExtraPlaceholder(String id) => t(_placeholders[id] ?? 'home.phDefault');
+
+  /// The catalogue id a form sends (minu.html:805)
+  static String telliServiceId(String open) {
+    if (open.isEmpty || open == 'clean') return 'extra-clean';
+    final mapped = const {'warranty': 'warranty-claim', 'fix': 'small-repairs', 'note': 'cleaning-note'}[open];
+    if (open.startsWith('own-')) return 'other';
+    return mapped ?? open;
+  }
+
+  /// No one for this service yet: the press records interest, it does not book a visit (minu.html:812)
+  bool telliGathering(String open) {
+    if (open.isEmpty || open == 'warranty' || open == 'note') return false;
+    final service = serviceById(telliServiceId(open));
+    return service != null && !serviceOrderable(service);
+  }
+
+  String telliInviteRole(String open) {
+    final cat = _str(serviceById(telliServiceId(open))?['category']);
+    return const ['cleaning', 'handyman', 'childcare', 'pets', 'garden'].contains(cat) ? cat : '';
+  }
+
+  /// Only the home's owner may invite; a member or tenant keeps the „Soovin“ path
+  bool telliInvitable(String open) => _primary && telliInviteRole(open).isNotEmpty;
+
+  bool telliNoted(String open, String done) {
+    if (!telliGathering(open)) return false;
+    if (done.isNotEmpty) return true;
+    return (extras?['interests'] is List ? extras!['interests'] as List : const []).contains(telliServiceId(open));
+  }
+
+  String telliButtonLabel(String open, Map<String, dynamic>? quote) {
+    if (open == 'note') return t('home.sendWord');
+    if (showProvider || quoteHasFloor(quote)) return t('home.confirmOrder');
+    final sum = telliSumAmount(quote);
+    if (sum.isNotEmpty && _truthy(quote?['cardRequired'])) return t('home.confirmPay', {'amount': sum});
+    return t('home.confirmOrder');
+  }
+
+  String telliScreenTitle(String open) {
+    if (open == 'clean') return t(nextCleanVisit != null ? 'home.extraCleanRow' : 'home.cleanOnce');
+    if (open == 'fix') return t('home.orderFix');
+    if (open == 'note') return t('home.otherWish');
+    final name = _str(serviceById(open)?['name']);
+    return name.isNotEmpty ? name : t('home.tabServices');
+  }
+
+  /// The price on an offer's row (minu.html:971): the label's text, else the hint
+  String addonPrice(String id) {
+    final row = serviceById(id);
+    final label = row?['priceLabel'];
+    final text = label is Map && _truthy(label['text']) ? label['text'] : row?['priceHint'];
+    return _str(_truthy(text) ? text : '').trim();
+  }
+
+  String offerBlurb(String id) {
+    if (id == 'note' || id == 'other') {
+      final name = cleanerTo();
+      return name.isNotEmpty ? t('home.blurbOther', {'name': name}) : t('home.blurbOtherPlain');
+    }
+    final key = const {'extra-clean': 'home.blurbClean', 'windows': 'home.blurbWindows', 'flowers': 'home.blurbFlowers'}[id];
+    if (key != null) return t(key);
+    return _str(serviceById(id)?['description']);
+  }
+
+  /// The first day a form offers (minu.html:1012, 1027): the housekeeper's lead for a clean, else tomorrow
+  String telliMinDay(String open) {
+    final cleanLead = open == 'clean' || serviceById(telliServiceId(open))?['category'] == 'cleaning';
+    return cleanLead ? telliDateMin : minRequestDate;
+  }
+
+  /// The five days from the first one, each with its weekday's letter (minu.html:1027)
+  List<({String iso, String label, String letter})> telliSoonDays(String open) {
+    final letters = t('home.weekDays').split(' ');
+    final first = telliMinDay(open);
+    return List.generate(5, (i) {
+      final iso = shiftDateString(first, i);
+      final wd = DateTime.parse('${iso}T12:00:00Z').weekday - 1;
+      return (iso: iso, label: '${int.parse(iso.substring(8))}', letter: wd < letters.length ? letters[wd] : '');
+    });
+  }
+
+  /// A day the calendar takes (minu.html:1012): from the first day, and the next clean's day before it
+  bool telliDayAllowed(String open, String iso) {
+    final min = telliMinDay(open);
+    return min.isEmpty || iso.compareTo(min) >= 0 || iso == nextCleanDay;
+  }
+
+  /// Sinu teenused (minu.html:1049): the next clean, the extras booked, the wishes still in play
+  List<({String id, String name, String meta, String status, Map<String, dynamic>? request})> get serviceRows {
+    final visit = nextCleanVisit;
+    return [
+      if (visit != null)
+        (id: 'visit-${visit['id']}', name: _orStr(visitLabel(visit), t('home.orderClean')), meta: whenLine(visit['scheduledAt']),
+          status: t('home.statusConfirmed'), request: null),
+      for (final b in upcomingBookings)
+        if (b['kind'] == 'extra' && !(visit != null && b['id'] == visit['id']))
+          (id: 'visit-${b['id']}', name: visitLabel(b), meta: whenLine(b['scheduledAt']), status: t('home.statusConfirmed'), request: null),
+      for (final r in requests)
+        if (const ['requested', 'confirmed', 'declined', 'answered'].contains(r['status']))
+          (
+            id: 'req-${r['id']}',
+            name: _str(r['serviceName']),
+            meta: _truthy(r['preferredDate']) ? whenLine(_day10(r['preferredDate']), false) : '',
+            status: requestStatusLabel(r),
+            request: r,
+          ),
+    ];
+  }
+
+  static String _orStr(String a, String b) => a.isNotEmpty ? a : b;
+
+  /// String(v).slice(0, 10)
+  static String _day10(Object? v) {
+    final s = _str(v);
+    return s.length > 10 ? s.substring(0, 10) : s;
+  }
+
+  /// The server's str(v, max) (haldus.js:99): trimmed, then cut at `max` UTF-16 units. The field counts letters, so a
+  /// long text of emoji is cut before it goes, its cut half left out, as the note of osa 6d
+  static String serverCut(String v, int max) {
+    final t = v.trim();
+    return wholeText(t.length > max ? t.substring(0, max) : t);
+  }
+
+  /// The note of a Telli wish as the server keeps it (haldus.js:6481): an own service's name before it
+  String telliNoteKept(String open, String note) {
+    final sent = serverCut(note, 500);
+    if (!open.startsWith('own-')) return sent;
+    return serverCut([_str(serviceById(open)?['name']).trim(), serverCut(sent, 400)].where((x) => x.isNotEmpty).join('. '), 500);
+  }
+
+  /// The door code goes only with a clean and the flowers, as the web's request dialog (minu.html:642) and the hint of
+  /// Juhised promise („remondimehelt ja garantiilt küsitakse eraldi“, minu.js:79); submitTelli sends it with every wish
+  bool telliTakesAccess(String open) => const ['cleaning', 'flowers'].contains(serviceById(telliServiceId(open))?['category']);
+
+  /// The body of POST /api/me/requests as submitTelli sends it for Remondimees and an extra (minu.html:1115–1162);
+  /// „Muu soov“ goes as the note of osa 6d, the clean and the flowers come with osa 7f2
+  Map<String, dynamic> telliBody({required String open, required String note, required String date, required String window, required String timing}) {
+    final withNext = canAttachToNextClean(open) && timing == 'next';
+    final access = telliTakesAccess(open) ? _str(_map(order['homeProfile'])['access']).trim() : '';
+    return {
+      'serviceId': telliServiceId(open),
+      'preferredDate': telliGathering(open) ? null : (open == 'fix' ? date : telliEffectiveDate(open, timing, date)),
+      'timeWindow': withNext ? 'with-visit' : (window.isEmpty ? 'any' : window),
+      'note': serverCut(note, 500),
+      'access': access.isNotEmpty ? access : t('home.telliHome'),
+      'urgent': false,
+      'addonIds': <String>[],
+      if (open.startsWith('own-')) 'ownServiceId': open,
+    };
+  }
+
+  /// What a form waits for before it sends (telli.js :disabled): its words, its day, a price where the card pays
+  bool telliCanSend({required String open, required String note, required String date, required String timing, Map<String, dynamic>? quote}) {
+    final short = note.trim().length < 5;
+    // The server asks five letters of „Muu soov“ before it takes an interest (haldus.js:6485); the web lets it go
+    if (open == 'note' || open == 'other') {
+      if (short) return false;
+      if (open == 'note') return true;
+    }
+    final gathering = telliGathering(open);
+    final unpriced = quote != null && _truthy(quote['unpriced']) && !showProvider;
+    if (open == 'fix') return !short && (gathering || (date.isNotEmpty && !unpriced));
+    return gathering || (telliEffectiveDate(open, timing, date).isNotEmpty && !(open == 'other' && short) && !unpriced);
+  }
+
+  /// The line after an answer that took the wish (minu.html:1163)
+  String telliDoneText(String open, Map<String, dynamic> data) {
+    if (_truthy(data['interest'])) return t('home.noted');
+    if (open == 'note') return t('home.noteSentCleaner');
+    final face = providerFace;
+    return showProvider && face.isNotEmpty ? t('home.telliSentNamed', {'name': face}) : t('home.telliSent');
   }
 }
 

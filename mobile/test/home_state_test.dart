@@ -2538,4 +2538,429 @@ void main() {
       expect(ids(h), ['m1']);
     });
   });
+
+  group('osa 7f', () {
+    final fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
+    final telliHome = ((fixture['tellis'] as List).first as Map<String, dynamic>)['home'] as Map<String, dynamic>;
+    Map<String, dynamic> me({String email = 'mari@example.test'}) {
+      final m = jsonDecode(jsonEncode(telliHome['me'])) as Map<String, dynamic>;
+      (m['viewer'] as Map<String, dynamic>)['email'] = email;
+      return m;
+    }
+
+    Map<String, dynamic> extrasWith({List<Map<String, dynamic>> more = const [], List<String>? interests}) {
+      final e = jsonDecode(jsonEncode(telliHome['extras'])) as Map<String, dynamic>;
+      e['requests'] = [...more, ...e['requests'] as List];
+      if (interests != null) e['interests'] = interests;
+      return e;
+    }
+
+    /// A home loaded as the app loads it: GET /api/me, then the extras
+    Future<_Home> withTelli({bool extras = true, String email = 'mari@example.test'}) async {
+      final h = _Home();
+      unawaited(h.home.reload());
+      await settle();
+      await h.answer(200, me(email: email));
+      extras ? await h.answer(200, extrasWith()) : await h.drop();
+      h.calls.clear();
+      return h;
+    }
+
+    Map<String, dynamic> body(_Home h, String open, {String date = '2026-12-20', String window = 'afternoon', String note = 'Palun ka rõdu klaasid.'}) =>
+        h.home.view.telliBody(open: open, note: note, date: date, window: window, timing: 'pick');
+
+    /// The wish as GET /api/me/extras gives it back (haldus.js serializeRequest), from what was sent
+    Map<String, dynamic> wish(String id, Map<String, dynamic> b, {String note = 'Palun ka rõdu klaasid.', String email = 'mari@example.test', Object? own, String status = 'requested'}) => {
+          'id': id,
+          'serviceId': b['serviceId'],
+          'preferredDate': b['preferredDate'],
+          'timeWindow': b['timeWindow'],
+          'note': note,
+          'ownService': own,
+          'submittedBy': {'name': 'Mari Maasikas', 'email': email},
+          'status': status,
+          'messages': <Object>[],
+        };
+
+    int posts(_Home h) => h.paths.where((p) => p == 'POST /api/me/requests').length;
+
+    test('a wish that is in: its line, its row, and the home loads again for a visit the server placed at once', () async {
+      final h = await withTelli();
+      final b = body(h, 'windows');
+      final sent = h.home.sendTelli('windows', b);
+      await settle();
+      expect(h.home.telliBusy, isTrue);
+      expect(h.paths, ['POST /api/me/requests']);
+      expect(jsonDecode(h.calls.single.body), b);
+      await h.answer(200, {'request': wish('n1', b), 'providerName': 'Kristi Kask'});
+      final r = await sent;
+      expect(r, (done: h.home.view.telliDoneText('windows', {'providerName': 'Kristi Kask'}), error: '', checkoutUrl: ''));
+      expect(r!.done, isNotEmpty);
+      expect(h.home.view.requests.first['id'], 'n1');
+      expect(h.home.telliBusy, isFalse);
+      // haldus.js:5918 may confirm the wish and book the visit in the same call
+      expect(h.paths.last, 'GET /api/me');
+    });
+
+    test('a card answer: its link, nothing on the list, and the next return from the browser loads at once', () async {
+      final h = await withTelli();
+      final sent = h.home.sendTelli('windows', body(h, 'windows'));
+      await settle();
+      await h.answer(200, {'checkoutUrl': 'https://checkout.stripe.test/c/1'});
+      expect(await sent, (done: '', error: '', checkoutUrl: 'https://checkout.stripe.test/c/1'));
+      expect(h.paths, ['POST /api/me/requests']);
+      // Seconds after the load: a return would wait a minute, a payment's return does not
+      await h.home.resumed().timeout(Duration.zero, onTimeout: () {});
+      await settle();
+      expect(h.paths.last, 'GET /api/me');
+    });
+
+    test('a lost answer finds its wish by what the server keeps: service, own service, day, time, note and sender', () async {
+      final h0 = await withTelli();
+      final b = body(h0, 'windows');
+      final own = body(h0, 'own-oven');
+      final cases = <(String, String, Map<String, dynamic>, Map<String, dynamic>, bool)>[
+        ('the same', 'windows', b, wish('n1', b), true),
+        ('confirmed at once', 'windows', b, wish('n1', b, status: 'confirmed'), true),
+        ('another day', 'windows', b, wish('n1', {...b, 'preferredDate': '2026-12-21'}), false),
+        ('another time', 'windows', b, wish('n1', {...b, 'timeWindow': 'morning'}), false),
+        ('another note', 'windows', b, wish('n1', b, note: 'Palun ka rõdu.'), false),
+        ('another service', 'windows', b, wish('n1', {...b, 'serviceId': 'deep-clean'}), false),
+        ('another member', 'windows', b, wish('n1', b, email: 'jaan@example.test'), false),
+        ('an e-mail in capitals', 'windows', b, wish('n1', b, email: 'Mari@Example.test'), true),
+        ('an own service, its name first', 'own-oven', own, wish('n1', own, note: 'Ahju puhastus. Palun ka rõdu klaasid.', own: {'id': 'own-oven', 'name': 'Ahju puhastus'}), true),
+        ('an own service without its name', 'own-oven', own, wish('n1', own, own: {'id': 'own-oven', 'name': 'Ahju puhastus'}), false),
+        ('another own service', 'own-oven', own, wish('n1', own, note: 'Ahju puhastus. Palun ka rõdu klaasid.', own: {'id': 'own-closet', 'name': 'Riidekapp korda'}), false),
+      ];
+      for (final (why, open, sentBody, there, found) in cases) {
+        final h = await withTelli();
+        final sent = h.home.sendTelli(open, sentBody);
+        await settle();
+        await h.drop();
+        expect(h.paths, ['POST /api/me/requests', 'GET /api/me/extras?lang=et'], reason: why);
+        await h.answer(200, extrasWith(more: [there]));
+        final r = await sent;
+        expect(r, found ? (done: h.home.view.telliDoneText(open, const {}), error: '', checkoutUrl: '') : (done: '', error: 'home.netFail', checkoutUrl: ''), reason: why);
+        // Found is as the 200: the home loads again for a visit the server placed at once
+        await settle();
+        expect(h.paths.last == 'GET /api/me', found, reason: why);
+      }
+    });
+
+    test('a wish there before the press is not this one, and an unknown e-mail matches on the rest', () async {
+      for (final (why, there, found) in [
+        ('only the old one', <String>[], false),
+        ('a new one, sender unknown to the app', ['jaan@example.test'], true),
+      ]) {
+        final h = await withTelli(email: '');
+        final b = body(h, 'windows');
+        // An old wish of the same: it was on the list before the press
+        final old = wish('old', b);
+        final first = h.home.sendTelli('windows', b);
+        await settle();
+        await h.answer(200, {'request': old});
+        await first;
+        await h.answer(200, me(email: ''));
+        await h.answer(200, extrasWith(more: [old]));
+        h.calls.clear();
+        final sent = h.home.sendTelli('windows', b);
+        await settle();
+        await h.answer(500, {'error': 'Server error'});
+        expect(h.paths, ['POST /api/me/requests', 'GET /api/me/extras?lang=et'], reason: why);
+        await h.answer(200, extrasWith(more: [for (final e in there) wish('n2', b, email: e), old]));
+        expect((await sent)?.error, found ? '' : 'home.telliFailed', reason: why);
+      }
+    });
+
+    test('not found: the same press reads first and does not send what is now there; another day sends at once', () async {
+      final h = await withTelli();
+      final b = body(h, 'windows');
+      var sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.answer(503, {'error': 'Server error'});
+      await h.answer(200, extrasWith());
+      expect((await sent)?.error, 'home.telliFailed');
+      expect(posts(h), 1);
+
+      // The same wish: the extras first, and it is there now
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.answer(200, extrasWith(more: [wish('n1', b)]));
+      expect((await sent)?.done, isNotEmpty);
+      expect(posts(h), 0);
+      // Found is as the 200: the home loads again
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et', 'GET /api/me']);
+      await h.answer(200, me());
+      await h.answer(200, extrasWith(more: [wish('n1', b)]));
+
+      // A second loss, not found twice: the same reads again and then sends
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith(more: [wish('n1', b)]));
+      expect((await sent)?.error, 'home.netFail');
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.answer(200, extrasWith(more: [wish('n1', b)]));
+      expect(h.paths, ['GET /api/me/extras?lang=et', 'POST /api/me/requests']);
+      await h.answer(200, {'request': wish('n2', b)});
+      expect((await sent)?.done, isNotEmpty);
+      // The home's load after the wish
+      await h.answer(200, me());
+      await h.answer(200, extrasWith(more: [wish('n2', b), wish('n1', b)]));
+
+      // Another day after a loss is another wish: it goes at once
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith(more: [wish('n2', b), wish('n1', b)]));
+      expect((await sent)?.error, 'home.netFail');
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', body(h, 'windows', date: '2026-12-21'));
+      await settle();
+      expect(h.paths, ['POST /api/me/requests']);
+      await h.answer(200, {'request': wish('n3', body(h, 'windows', date: '2026-12-21'))});
+      await sent;
+    });
+
+    test('a load does not forget the lost wish: the form still shows its line, so the same press reads and finds it', () async {
+      final h = await withTelli();
+      final b = body(h, 'windows');
+      var sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect((await sent)?.error, 'home.netFail');
+      // A load in the background (a return to the app) shows the wish while the form still says it failed
+      unawaited(h.home.loadExtras());
+      await settle();
+      await h.answer(200, extrasWith(more: [wish('n1', b)]));
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.answer(200, extrasWith(more: [wish('n1', b)]));
+      expect((await sent)?.done, h.home.view.telliDoneText('windows', const {}));
+      // Found is as the 200: the home loads again for a visit the server placed at once
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et', 'GET /api/me']);
+      expect(posts(h), 0);
+    });
+
+    test('a 500 with the server\'s sentence is not a lost answer: the card did not open and the wish is gone', () async {
+      final h = await withTelli();
+      final b = body(h, 'windows');
+      // As the server sends it: core.pick has already chosen the language (haldus.js:6635)
+      var sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.answer(500, {'error': 'Makse ei avanenud. Proovi uuesti.'});
+      expect(await sent, (done: '', error: 'Makse ei avanenud. Proovi uuesti.', checkoutUrl: ''));
+      expect(h.paths, ['POST /api/me/requests']);
+      // A map says its language as well
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.answer(500, {'error': {'et': 'Makse ei avanenud. Proovi uuesti.', 'en': 'The payment did not open. Try again.'}});
+      expect((await sent)?.error, 'Makse ei avanenud. Proovi uuesti.');
+      // Nothing to look for: the same press sends at once
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      expect(h.paths, ['POST /api/me/requests']);
+      await h.answer(400, {'error': {'et': 'Vali päev.'}});
+      expect((await sent)?.error, 'Vali päev.');
+      // The router's own 500 is technical: a lost answer, the extras are read
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.answer(500, {'error': 'Server error'});
+      await settle();
+      expect(h.paths, ['POST /api/me/requests', 'GET /api/me/extras?lang=et']);
+      await h.answer(200, h.home.extras!);
+      expect((await sent)?.error, h.home.t('home.telliFailed'));
+    });
+
+    test('an interest after a lost answer: the extras say whether it is in, and nothing is kept', () async {
+      final h = await withTelli();
+      expect(h.home.view.telliGathering('babysitting'), isTrue);
+      final b = body(h, 'babysitting', note: '');
+      var sent = h.home.sendTelli('babysitting', b);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith(interests: ['dog-walk', 'babysitting']));
+      expect(await sent, (done: 'home.noted', error: '', checkoutUrl: ''));
+
+      final lawn = body(h, 'lawn');
+      sent = h.home.sendTelli('lawn', lawn);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith(interests: ['dog-walk', 'babysitting']));
+      expect((await sent)?.error, 'home.netFail');
+      // The server keeps one interest per service and mails only a new note: the press goes again at once
+      h.calls.clear();
+      sent = h.home.sendTelli('lawn', lawn);
+      await settle();
+      expect(h.paths, ['POST /api/me/requests']);
+      await h.answer(200, {'success': true, 'interest': true, 'serviceId': 'lawn'});
+      expect((await sent)?.done, h.home.view.telliDoneText('lawn', {'interest': true}));
+    });
+
+    test('unread extras are read before the press; a failed read sends nothing', () async {
+      final h = await withTelli(extras: false);
+      expect(h.home.view.extrasLoaded, isFalse);
+      final b = {'serviceId': 'windows', 'preferredDate': '2026-12-20', 'timeWindow': 'afternoon', 'note': 'x', 'access': '', 'urgent': false, 'addonIds': <String>[]};
+      final sent = h.home.sendTelli('windows', b);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.drop();
+      expect(await sent, (done: '', error: 'home.netFail', checkoutUrl: ''));
+      expect(posts(h), 0);
+      expect(h.home.telliBusy, isFalse);
+    });
+
+    test('one at a time; signed out says nothing; 400 and 429 say the server\'s line', () async {
+      final h = await withTelli();
+      final b = body(h, 'windows');
+      final sent = h.home.sendTelli('windows', b);
+      await settle();
+      expect(await h.home.sendTelli('windows', b), isNull);
+      expect(await h.home.sendTelliNote('Palun ka rõdu klaasid.'), isNull);
+      expect(posts(h), 1);
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await sent, isNull);
+      expect(h.home.kontoBusy, '');
+      for (final (status, data, line) in [
+        (400, {'error': {'et': 'Esimene vaba päev on 20.12.'}}, 'Esimene vaba päev on 20.12.'),
+        (429, {'error': 'Too many requests'}, 'home.errMany'),
+        (429, {'error': {'et': 'Sul on juba mitu vastuseta soovi.'}}, 'Sul on juba mitu vastuseta soovi.'),
+      ]) {
+        final again = h.home.sendTelli('windows', b);
+        await settle();
+        await h.answer(status, data);
+        expect((await again)?.error, line);
+      }
+    });
+
+    test('„Muu soov“ is Kodu\'s note: the same text after a lost answer is checked first from either screen', () async {
+      final h = await withTelli();
+      const text = '  Palun ka rõdu klaasid.  ';
+      final note = h.home.view.noteText(null, text);
+      final sent = h.home.sendTelliNote(text);
+      await settle();
+      expect(h.home.telliBusy, isTrue);
+      expect(jsonDecode(h.calls.single.body), HomeView.noteBody(note));
+      await h.answer(502, {'error': 'Server error'});
+      await h.answer(200, extrasWith());
+      expect(await sent, 'home.telliFailed');
+      expect(h.home.telliBusy, isFalse);
+      // Kodu's „Kirjuta …“ with the same text reads first and finds it
+      h.calls.clear();
+      final kodu = h.home.sendNote(null, text, sent: (_, _) {});
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.answer(200, extrasWith(more: [{'id': 'n1', 'serviceId': 'cleaning-note', 'note': note, 'status': 'requested', 'messages': <Object>[]}]));
+      expect(await kodu, '');
+      expect(posts(h), 0);
+    });
+
+    // ---- lens 4 (mutation round): the parts of the lost-answer key and the doubt's life the cases above leave open ----
+
+    test('the viewer\'s e-mail counts in small letters: a lost wish of „Mari@Example.TEST“ is found', () async {
+      final h = await withTelli(email: 'Mari@Example.TEST');
+      final b = body(h, 'windows');
+      final sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith(more: [wish('n1', b)]));
+      expect(await sent, (done: h.home.view.telliDoneText('windows', const {}), error: '', checkoutUrl: ''));
+    });
+
+    test('after a lost wish that was not found, another time, text or service is another wish: it goes at once', () async {
+      for (final (why, open, other) in [
+        ('another time', 'windows', (_Home h) => body(h, 'windows', window: 'morning')),
+        ('another text', 'windows', (_Home h) => body(h, 'windows', note: 'Palun ka rõdu.')),
+        ('another service', 'deep-clean', (_Home h) => body(h, 'deep-clean')),
+      ]) {
+        final h = await withTelli();
+        final sent = h.home.sendTelli('windows', body(h, 'windows'));
+        await settle();
+        await h.drop();
+        await h.answer(200, extrasWith());
+        expect((await sent)?.error, 'home.netFail', reason: why);
+        h.calls.clear();
+        unawaited(h.home.sendTelli(open, other(h)));
+        await settle();
+        expect(h.paths, ['POST /api/me/requests'], reason: why);
+      }
+    });
+
+    test('another wish that is in leaves a lost wish\'s check: the lost one still reads first', () async {
+      final h = await withTelli();
+      final a = body(h, 'windows');
+      var sent = h.home.sendTelli('windows', a);
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect((await sent)?.error, 'home.netFail');
+      final b = body(h, 'windows', date: '2026-12-21');
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      expect(h.paths.last, 'POST /api/me/requests');
+      await h.answer(200, {'request': wish('n2', b)});
+      expect((await sent)?.done, isNotEmpty);
+      // The home's load after it does not show the first wish
+      await h.answer(200, me());
+      await h.answer(200, extrasWith(more: [wish('n2', b)]));
+      h.calls.clear();
+      unawaited(h.home.sendTelli('windows', a));
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+    });
+
+    test('the same wish sent again after its lost answer and in: a later same press is a new wish, also when the load after it fails', () async {
+      final h = await withTelli();
+      final b = body(h, 'windows');
+      var sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith());
+      expect((await sent)?.error, 'home.netFail');
+      // The same: read first, not there, sent, and in
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.answer(200, extrasWith());
+      await h.answer(200, {'request': wish('n1', b)});
+      expect((await sent)?.done, isNotEmpty);
+      // The home's load after it fails: GET /api/me, then the extras
+      await h.drop();
+      await h.drop();
+      h.calls.clear();
+      unawaited(h.home.sendTelli('windows', b));
+      await settle();
+      expect(h.paths, ['POST /api/me/requests'], reason: 'the wish just in is not the lost one: a second press is a second wish');
+    });
+
+    test('the same press after a lost wish, when its check cannot read the extras, sends nothing', () async {
+      final h = await withTelli();
+      final b = body(h, 'windows');
+      var sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith());
+      expect((await sent)?.error, 'home.netFail');
+      h.calls.clear();
+      sent = h.home.sendTelli('windows', b);
+      await settle();
+      await h.drop();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      expect(await sent, (done: '', error: 'home.netFail', checkoutUrl: ''));
+    });
+  });
 }

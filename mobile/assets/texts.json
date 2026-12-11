@@ -3982,5 +3982,317 @@
     "en": "last {date}",
     "ru": "в последний раз {date}",
     "es": "última vez: {date}"
+  },
+  "home.blurbClean": {
+    "et": "Üks kord või kindla rütmiga",
+    "en": "Once, or on a set rhythm",
+    "ru": "Один раз или по графику",
+    "es": "Una vez o con una frecuencia fija"
+  },
+  "home.blurbFlowers": {
+    "et": "Hooajaline kimp või oma valik",
+    "en": "A seasonal bouquet, or your own choice",
+    "ru": "Сезонный букет или свой выбор",
+    "es": "Ramo de temporada o a tu gusto"
+  },
+  "home.blurbOther": {
+    "et": "Kirjuta {name}, mida vajad",
+    "en": "Write to {name} what you need",
+    "ru": "Напишите {name}, что вам нужно",
+    "es": "Escribe a {name} lo que necesitas"
+  },
+  "home.blurbOtherPlain": {
+    "et": "Kirjuta, mida vajad",
+    "en": "Write what you need",
+    "ru": "Напишите, что вам нужно",
+    "es": "Escribe lo que necesitas"
+  },
+  "home.blurbWindows": {
+    "et": "Koos koristusega või eraldi päeval",
+    "en": "With a clean, or on its own day",
+    "ru": "Вместе с уборкой или в другой день",
+    "es": "Con una limpieza o un día aparte"
+  },
+  "home.cleanOnce": {
+    "et": "Koristus",
+    "en": "Cleaning",
+    "ru": "Уборка",
+    "es": "Limpieza"
+  },
+  "home.confirmOrder": {
+    "et": "Telli",
+    "en": "Order",
+    "ru": "Заказать",
+    "es": "Solicitar"
+  },
+  "home.confirmPay": {
+    "et": "Maksa {amount}",
+    "en": "Pay {amount}",
+    "ru": "Оплатить {amount}",
+    "es": "Pagar {amount}"
+  },
+  "home.detailsLabel": {
+    "et": "Täpsustus, kui vaja",
+    "en": "Details, if needed",
+    "ru": "Уточнение, если нужно",
+    "es": "Detalles, si hace falta"
+  },
+  "home.extraCleanRow": {
+    "et": "Lisakoristus",
+    "en": "Extra clean",
+    "ru": "Дополнительная уборка",
+    "es": "Limpieza extra"
+  },
+  "home.gatherLead": {
+    "et": "Seda teenust veel ei ole. Kui soovid, paneme huvi kirja.",
+    "en": "This service is not here yet. If you want it, we note your interest.",
+    "ru": "Этой услуги пока нет. Если она вам нужна, мы запишем интерес.",
+    "es": "Este servicio aún no está disponible. Si quieres, anotamos tu interés."
+  },
+  "home.inProgress": {
+    "et": "Töös",
+    "en": "In progress",
+    "ru": "В работе",
+    "es": "En curso"
+  },
+  "home.inviteLead": {
+    "et": "Saada kutse inimesele, kes seda sinu kodus teeb. Kui ta liitub, saad selle siin kohe tellida. Talle on alustamine tasuta.",
+    "en": "Send an invite to the person who does this in your home. Once they join, you can book it here right away. Starting is free for them.",
+    "ru": "Отправьте приглашение человеку, который делает это у вас дома. Когда человек присоединится, это можно будет сразу заказать здесь. Начать можно бесплатно.",
+    "es": "Envía una invitación a la persona que lo hace en tu casa. Cuando se una, podrás solicitarlo aquí mismo. Empezar no le cuesta nada."
+  },
+  "home.inviteSend": {
+    "et": "Saada kutse",
+    "en": "Send the invite",
+    "ru": "Отправить приглашение",
+    "es": "Enviar invitación"
+  },
+  "home.moreExtrasHide": {
+    "et": "Peida muud lisateenused",
+    "en": "Hide extra services",
+    "ru": "Скрыть допуслуги",
+    "es": "Ocultar servicios extra"
+  },
+  "home.moreExtrasShow": {
+    "et": "Rohkem lisateenuseid",
+    "en": "More extra services",
+    "ru": "Ещё допуслуги",
+    "es": "Más servicios extra"
+  },
+  "home.noPrice": {
+    "et": "Sellel teenusel ei ole veel hinda, seepärast ei saa seda praegu tellida.",
+    "en": "This service has no price yet, so it cannot be ordered right now.",
+    "ru": "У этой услуги пока нет цены, поэтому заказать её сейчас нельзя.",
+    "es": "Este servicio aún no tiene precio, así que de momento no se puede solicitar."
+  },
+  "home.noteSentCleaner": {
+    "et": "Sõnum on saadetud. Vastus tuleb siia, Sinu teenuste alla.",
+    "en": "Your message is sent. The reply comes here, under Your services.",
+    "ru": "Сообщение отправлено. Ответ придёт сюда, в раздел «Ваши услуги».",
+    "es": "Hemos enviado el mensaje. La respuesta llegará aquí, en Servicios."
+  },
+  "home.noteWhatNeed": {
+    "et": "Mida sa vajad?",
+    "en": "What do you need?",
+    "ru": "Что вам нужно?",
+    "es": "¿Qué necesitas?"
+  },
+  "home.noted": {
+    "et": "Huvi on kirjas. Seda teenust veel ei ole. Anname teada, kui see avaneb.",
+    "en": "Your interest is noted. This service is not here yet. We will tell you when it opens.",
+    "ru": "Интерес записан. Этой услуги пока нет. Мы сообщим, когда она появится.",
+    "es": "Hemos anotado tu interés. Este servicio aún no está disponible. Te avisaremos cuando lo esté."
+  },
+  "home.offersBy": {
+    "et": "{name} pakub",
+    "en": "{name} offers",
+    "ru": "{name} предлагает",
+    "es": "{name} ofrece"
+  },
+  "home.offersPlain": {
+    "et": "Saad tellida",
+    "en": "You can book",
+    "ru": "Можно заказать",
+    "es": "Puedes solicitar"
+  },
+  "home.orderAfternoon": {
+    "et": "Pärastlõuna",
+    "en": "Afternoon",
+    "ru": "После обеда",
+    "es": "Tarde"
+  },
+  "home.orderAny": {
+    "et": "Kogu päev",
+    "en": "All day",
+    "ru": "Весь день",
+    "es": "Todo el día"
+  },
+  "home.orderClean": {
+    "et": "Koristus",
+    "en": "Cleaning",
+    "ru": "Уборка",
+    "es": "Limpieza"
+  },
+  "home.orderDay": {
+    "et": "Päev",
+    "en": "Day",
+    "ru": "День",
+    "es": "Día"
+  },
+  "home.orderFix": {
+    "et": "Remondimees",
+    "en": "Handyman",
+    "ru": "Мастер",
+    "es": "Reparaciones"
+  },
+  "home.orderMorning": {
+    "et": "Hommik",
+    "en": "Morning",
+    "ru": "Утро",
+    "es": "Mañana"
+  },
+  "home.orderNote": {
+    "et": "Kirjeldus",
+    "en": "Description",
+    "ru": "Описание",
+    "es": "Descripción"
+  },
+  "home.orderNotePhFix": {
+    "et": "nt köögi kraan tilgub ja esiku lamp ei põle",
+    "en": "e.g. the kitchen tap drips and the hall light does not work",
+    "ru": "напр. капает кран на кухне и не горит лампа в прихожей",
+    "es": "p. ej., gotea el grifo de la cocina y no se enciende la luz de la entrada"
+  },
+  "home.orderPast": {
+    "et": "Varasemad",
+    "en": "Earlier",
+    "ru": "Ранее",
+    "es": "Anteriores"
+  },
+  "home.otherDay": {
+    "et": "Muu päev",
+    "en": "Another day",
+    "ru": "Другой день",
+    "es": "Otro día"
+  },
+  "home.otherWish": {
+    "et": "Muu soov",
+    "en": "Another wish",
+    "ru": "Другое пожелание",
+    "es": "Otra solicitud"
+  },
+  "home.phApplianceCare": {
+    "et": "nt pesumasina filter ja pliidikubu, kohvimasin on kapis vasakul",
+    "en": "e.g. the washing-machine filter and the hood, the coffee machine is in the cupboard on the left",
+    "ru": "напр. фильтр стиральной машины и вытяжка, кофемашина в шкафу слева",
+    "es": "p. ej., el filtro de la lavadora y la campana; la cafetera está en el armario de la izquierda"
+  },
+  "home.phAwayCare": {
+    "et": "nt 3.–12. oktoober 2026, taimed elutoas ja rõdul, post lauale",
+    "en": "e.g. 3–12 October 2026, plants in the living room and on the balcony, post on the table",
+    "ru": "напр. 3–12 октября 2026, полить растения в гостиной и на балконе, почту положить на стол",
+    "es": "p. ej., del 3 al 12 de octubre de 2026, las plantas del salón y del balcón, el correo en la mesa"
+  },
+  "home.phBabysitting": {
+    "et": "nt 3-aastane laps, reedel kell 18–22",
+    "en": "e.g. 3-year-old child, Friday 18:00–22:00",
+    "ru": "напр. ребёнок 3 года, в пятницу 18:00–22:00",
+    "es": "p. ej., niño de 3 años, el viernes de 18:00 a 22:00"
+  },
+  "home.phDefault": {
+    "et": "nt 6 akent, 2. korrus, rõduuks",
+    "en": "e.g. 6 windows, 2nd floor, balcony door",
+    "ru": "напр. 6 окон, 2-й этаж, балконная дверь",
+    "es": "p. ej., 6 ventanas, segundo piso, puerta del balcón"
+  },
+  "home.phDogWalk": {
+    "et": "nt sõbralik retriiver, tunnine jalutuskäik lõuna ajal",
+    "en": "e.g. friendly retriever, 1-hour walk around noon",
+    "ru": "напр. дружелюбный ретривер, прогулка на час в обед",
+    "es": "p. ej., un retriever muy cariñoso, paseo de una hora a mediodía"
+  },
+  "home.phFlowers": {
+    "et": "nt valged pojengid, mitte roosid, vaas on köögis",
+    "en": "e.g. white peonies, no roses, the vase is in the kitchen",
+    "ru": "напр. белые пионы, не розы, ваза на кухне",
+    "es": "p. ej., peonías blancas, rosas no, el jarrón está en la cocina"
+  },
+  "home.phGarden": {
+    "et": "nt muru niitmine ja heki pügamine",
+    "en": "e.g. lawn mowing and hedge trimming",
+    "ru": "напр. стрижка газона и живой изгороди",
+    "es": "p. ej., cortar el césped y recortar el seto"
+  },
+  "home.phLaundry": {
+    "et": "nt kaks masinatäit voodipesu ja rätikud",
+    "en": "e.g. two loads of bed linen and towels",
+    "ru": "напр. две загрузки постельного белья и полотенца",
+    "es": "p. ej., dos lavadoras de ropa de cama y toallas"
+  },
+  "home.phOther": {
+    "et": "Kirjelda, mida vajad ja kus.",
+    "en": "Describe what you need and where.",
+    "ru": "Опишите, что нужно и где.",
+    "es": "Describe qué necesitas y dónde."
+  },
+  "home.phRugs": {
+    "et": "nt elutoa vaip, umbes 2 × 3 m, villane",
+    "en": "e.g. the living-room rug, about 2 × 3 m, wool",
+    "ru": "напр. ковёр в гостиной, около 2 × 3 м, шерсть",
+    "es": "p. ej., la alfombra del salón, unos 2 × 3 m, de lana"
+  },
+  "home.phSmallRepairs": {
+    "et": "nt esiku lambipirn ja vannitoa äravool voolab aeglaselt",
+    "en": "e.g. the hall bulb and the bathroom drain runs slowly",
+    "ru": "напр. заменить лампочку в прихожей, в ванной медленно уходит вода",
+    "es": "p. ej., la bombilla de la entrada y el desagüe del baño, que va lento"
+  },
+  "home.pickSeparateDay": {
+    "et": "Eraldi päeval",
+    "en": "Separate day",
+    "ru": "В другой день",
+    "es": "Un día aparte"
+  },
+  "home.telliHome": {
+    "et": "Olen sel ajal kodus.",
+    "en": "I will be home.",
+    "ru": "Я буду дома.",
+    "es": "Estaré en casa."
+  },
+  "home.telliSent": {
+    "et": "Soov on saadetud. Kui aeg on kinnitatud, näed aega Sinu teenuste all.",
+    "en": "Your request is sent. Once the time is confirmed, you will see it under Your services.",
+    "ru": "Заявка отправлена. Когда время подтвердят, вы увидите его в разделе «Ваши услуги».",
+    "es": "Hemos enviado la solicitud. Cuando se confirme la hora, la verás aquí, en Servicios."
+  },
+  "home.telliSentNamed": {
+    "et": "{name} kinnitab aja ja hinna. Arve tuleb temalt.",
+    "en": "{name} confirms the time and the price. The invoice comes from them.",
+    "ru": "{name} подтвердит время и цену. Счёт выставит специалист.",
+    "es": "{name} confirmará la hora y el precio y te enviará la factura."
+  },
+  "home.wantIt": {
+    "et": "Soovin",
+    "en": "I want this",
+    "ru": "Хочу",
+    "es": "Me interesa"
+  },
+  "home.weekDays": {
+    "et": "E T K N R L P",
+    "en": "Mo Tu We Th Fr Sa Su",
+    "ru": "Пн Вт Ср Чт Пт Сб Вс",
+    "es": "Lu Ma Mi Ju Vi Sá Do"
+  },
+  "home.withNextVisitBtn": {
+    "et": "Järgmise koristusega · {date}",
+    "en": "With next clean · {date}",
+    "ru": "Со следующей уборкой · {date}",
+    "es": "Con la próxima limpieza · {date}"
+  },
+  "home.yoursEmpty": {
+    "et": "Kinnitatud aega veel ei ole. Vali allpool teenus.",
+    "en": "No time is confirmed yet. Choose a service below.",
+    "ru": "Подтверждённого времени пока нет. Выберите услугу ниже.",
+    "es": "Aún no hay ninguna hora confirmada. Elige un servicio abajo."
   }
 }
