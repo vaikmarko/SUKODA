@@ -822,6 +822,38 @@ void main() {
     }
   });
 
+  testWidgets('Hooldus keeps every word whole at 320 and 390 px up to ×1.94 and bold: the day row and „Lisa“ / „Loobu“ stand one under the other where side by side would break a word (osa 7e)', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    var stacked = 0;
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.3, false), (1.5, false), (1.94, false)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 390.0]) {
+          for (final key in ['hooldus, a row open and the error', 'hooldus, the form and the error']) {
+            final why = '$key $lang $width ×$scale bold:$bold';
+            final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
+            await show(tester, screens[key]!(rig.state), width, height: 1400);
+            await actions[key]!(tester, rig.state);
+            await tester.pump();
+            expect(tester.takeException(), isNull, reason: why);
+            for (final e in find.byType(RichText).evaluate()) {
+              final p = e.renderObject! as RenderParagraph;
+              if (p.maxLines == 1) continue;
+              expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
+            }
+            final pair = key.contains('form') ? (find.byType(PGo), find.byType(PGo2)) : (find.byType(PSelect).last, find.byType(PGo2));
+            if (tester.getTopLeft(pair.$2).dy >= tester.getBottomLeft(pair.$1).dy) stacked++;
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      }
+    }
+    // Side by side where it fits: one under the other only on the narrow and the large
+    expect(stacked, inExclusiveRange(0, 40));
+  });
+
   testWidgets('Kokkulepe keeps every word whole up to ×1.94 from 320 to 430 px; where label and value do not fit side by side the value stands under it', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

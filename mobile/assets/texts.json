@@ -3826,5 +3826,161 @@
     "en": "Our home is on SUKODA now. Our times and requests are in one place there. Starting is free for you:",
     "ru": "Наш дом теперь в SUKODA. Там все наши визиты и просьбы в одном месте. Начать можно бесплатно:",
     "es": "Nuestra casa ya está en SUKODA. Allí tenemos las horas y las solicitudes en un solo lugar. Para ti, empezar es gratis:"
+  },
+  "home.upkeep": {
+    "et": "Hooldus",
+    "en": "Upkeep",
+    "ru": "Уход за домом",
+    "es": "Mantenimiento"
+  },
+  "home.upkeepLead": {
+    "et": "Kodu regulaarsed hooldustööd ja tähtajad.",
+    "en": "Scheduled home upkeep and due dates.",
+    "ru": "Регулярные работы по дому и сроки.",
+    "es": "Mantenimiento periódico de la casa y sus fechas."
+  },
+  "home.dueSuffix": {
+    "et": " ootel",
+    "en": " due",
+    "ru": " ждут",
+    "es": " por hacer"
+  },
+  "home.nothingYet": {
+    "et": "Hooldusrida veel ei ole. Vali allpool, mida kodu vajab.",
+    "en": "There is no upkeep item yet. Choose below what the home needs.",
+    "ru": "Пунктов ухода пока нет. Выберите ниже, что нужно дому.",
+    "es": "Aún no hay ninguna tarea de mantenimiento. Elige abajo lo que necesita la casa."
+  },
+  "home.maintRemoveAsk": {
+    "et": "Eemaldad selle rea hooldusest?",
+    "en": "Remove this item from the upkeep?",
+    "ru": "Удалить этот пункт из ухода за домом?",
+    "es": "¿Quitar esta tarea del mantenimiento?"
+  },
+  "home.howOften": {
+    "et": "Kui tihti",
+    "en": "How often",
+    "ru": "Как часто",
+    "es": "Frecuencia"
+  },
+  "home.otherDate": {
+    "et": "Muu kuupäev",
+    "en": "Other date",
+    "ru": "Другая дата",
+    "es": "Otra fecha"
+  },
+  "home.markIt": {
+    "et": "Märgi",
+    "en": "Mark",
+    "ru": "Отметить",
+    "es": "Marcar"
+  },
+  "home.doneWord": {
+    "et": "Tehtud",
+    "en": "Done",
+    "ru": "Сделано",
+    "es": "Hecho"
+  },
+  "home.doneByPrefix": {
+    "et": "Teeb ",
+    "en": "Done by ",
+    "ru": "Делает ",
+    "es": "Lo hace "
+  },
+  "home.housekeeper": {
+    "et": "Koduhoidja",
+    "en": "Housekeeper",
+    "ru": "Специалист по дому",
+    "es": "Limpiadora"
+  },
+  "home.nextPrefix": {
+    "et": "järgmine ",
+    "en": "next ",
+    "ru": "следующий раз ",
+    "es": "próxima vez: "
+  },
+  "home.iDoIt": {
+    "et": "Teen ise",
+    "en": "I do it myself",
+    "ru": "Сделаю сам(а)",
+    "es": "Lo hago yo"
+  },
+  "home.hideIt": {
+    "et": "Peida",
+    "en": "Hide",
+    "ru": "Скрыть",
+    "es": "Ocultar"
+  },
+  "home.addShort": {
+    "et": "Lisa",
+    "en": "Add",
+    "ru": "Добавить",
+    "es": "Añadir"
+  },
+  "home.addOwn": {
+    "et": "Lisa oma rida",
+    "en": "Add your own item",
+    "ru": "Добавить свой пункт",
+    "es": "Añadir tu propia tarea"
+  },
+  "home.whatLabel": {
+    "et": "Mis",
+    "en": "What",
+    "ru": "Что",
+    "es": "Qué"
+  },
+  "home.maintPh": {
+    "et": "nt rõduukse tihendi kontroll",
+    "en": "e.g. balcony door seal check",
+    "ru": "напр. проверка уплотнителя балконной двери",
+    "es": "p. ej., revisar la junta de la puerta del balcón"
+  },
+  "home.lastDoneField": {
+    "et": "Viimati tehtud",
+    "en": "Last done",
+    "ru": "Последний раз",
+    "es": "Última vez"
+  },
+  "home.intervalMonth": {
+    "et": "iga kuu",
+    "en": "monthly",
+    "ru": "каждый месяц",
+    "es": "cada mes"
+  },
+  "home.intervalYear": {
+    "et": "kord aastas",
+    "en": "yearly",
+    "ru": "раз в год",
+    "es": "una vez al año"
+  },
+  "home.intervalTwoYears": {
+    "et": "iga 2 aasta tagant",
+    "en": "every 2 years",
+    "ru": "раз в 2 года",
+    "es": "cada 2 años"
+  },
+  "home.intervalEvery": {
+    "et": "iga {n} kuu tagant",
+    "en": "every {n} months",
+    "ru": "каждые {n} мес.",
+    "es": "cada {n} meses"
+  },
+  "home.overdueOn": {
+    "et": "Aeg möödas · {date}",
+    "en": "Overdue · {date}",
+    "ru": "Срок прошёл · {date}",
+    "es": "Con retraso · {date}"
+  },
+  "home.dueOn": {
+    "et": "Peagi · {date}",
+    "en": "Soon · {date}",
+    "ru": "Скоро · {date}",
+    "es": "Pronto · {date}"
+  },
+  "home.lastDoneOn": {
+    "et": "viimati {date}",
+    "en": "last {date}",
+    "ru": "в последний раз {date}",
+    "es": "última vez: {date}"
   }
 }

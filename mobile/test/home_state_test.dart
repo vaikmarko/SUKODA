@@ -2186,4 +2186,356 @@ void main() {
       expect(await first, '');
     });
   });
+
+  group('osa 7e', () {
+    Map<String, dynamic> row(String id, {String name = 'Ventilatsiooni filtrid', String? catalogId, int months = 6, String? lastDoneAt, String doneBy = 'home'}) =>
+        {'id': id, 'catalogId': catalogId, 'name': name, 'intervalMonths': months, 'lastDoneAt': lastDoneAt, 'nextDueAt': '2026-12-01', 'state': 'overdue', 'doneBy': doneBy, 'doer': doneBy};
+    Map<String, dynamic> upkeep(List<Map<String, dynamic>> items) =>
+        {'items': items, 'suggestions': <Object>[], 'intervals': [1, 2, 3, 6, 12, 24], 'today': '2026-12-11', 'remindersEnabled': true, 'provider': {'name': 'Kristi Kask'}};
+    Map<String, dynamic> extrasWith(List<Map<String, dynamic>> items) => {'requests': <Object>[], 'maintenance': upkeep(items)};
+
+    Future<_Home> withHome({List<Map<String, dynamic>>? items, bool extras = true, String Function(String key, [Map<String, String> vars])? t}) async {
+      final h = _Home(t: t);
+      h.home.me = {'order': {'id': 'o1', 'status': 'paid', 'provider': {'name': 'Kristi Kask'}}, 'bookings': <Object>[]};
+      if (extras) {
+        unawaited(h.home.loadExtras());
+        await settle();
+        await h.answer(200, extrasWith(items ?? [row('m1')]));
+      }
+      h.calls.clear();
+      return h;
+    }
+
+    int posts(_Home h) => h.paths.where((p) => p == 'POST /api/me/maintenance').length;
+    List<Object?> ids(_Home h) => [for (final i in h.home.view.maintItems) i['id']];
+
+    test('each press sends what minu.html sends in every case of kodu-next.json, and says what it says', () async {
+      final texts = Texts.parse(File('assets/texts.json').readAsStringSync());
+      final fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
+      final cases = (fixture['upkeeps'] as List).cast<Map<String, dynamic>>();
+      expect(cases.length, greaterThanOrEqualTo(19));
+      var gone = 0;
+      for (final c in cases) {
+        final lang = c['lang'] as String, kind = c['kind'] as String, status = c['status'] as int;
+        final data = c['data'] as Map<String, dynamic>?;
+        final why = '$kind $lang $status';
+        final h = await withHome(t: (key, [vars = const {}]) => texts.get(key, lang, vars));
+        h.lang = lang;
+        final want = {...(c['want'] as Map<String, dynamic>)['request'] as Map<String, dynamic>};
+        final url = want.remove('url');
+        final body = switch (kind) {
+          'suggest' => HomeView.maintAddSuggestion('gutters'),
+          'own' => HomeView.maintAddOwn('  Rõduukse tihend  ', 3, '2026-11-02'),
+          'ownNoDate' => HomeView.maintAddOwn('Kraanikausi sifoon', 12, ''),
+          'done' => HomeView.maintDone('m1'),
+          'doneOn' => HomeView.maintDone('m1', '2026-12-01'),
+          'interval' => HomeView.maintInterval('m1', 12),
+          'give' => HomeView.maintAssign('m1', 'provider'),
+          'take' => HomeView.maintAssign('m1', 'home'),
+          _ => HomeView.maintRemove('m1'),
+        };
+        final done = h.home.maintenanceAction(body);
+        await settle();
+        expect(h.paths, ['POST $url'], reason: why);
+        expect(jsonDecode(h.calls.single.body), want, reason: why);
+        status == 0 ? await h.drop() : await h.answer(status, data ?? const {});
+        var wantLine = (c['want'] as Map<String, dynamic>)['error'];
+        // A lost answer, a 404 and a suggestion's 400 read the extras: here the press did not land, the row is still
+        // there and taken back by its housekeeper; the reading fails where the press had no answer at all
+        if (status == 0) {
+          await h.drop();
+        } else if (status >= 500 || status == 404 || (kind == 'suggest' && status == 400)) {
+          await h.answer(200, extrasWith([row('m1', doneBy: 'provider')]));
+        }
+        // Differs on purpose (Veebist erineb): a removal's 404 is a row that is gone
+        if (kind == 'remove' && status == 404) {
+          wantLine = '';
+          gone++;
+        }
+        if (status == 200) expect(h.home.view.maintenance, data!['maintenance'], reason: why);
+        expect(await done, wantLine, reason: why);
+      }
+      expect(gone, 1);
+    });
+
+    test('a lost answer of each press reads the extras and finds it landed: one POST and nothing to say', () async {
+      final landed = <String, (Map<String, dynamic>, List<Map<String, dynamic>>)>{
+        'suggest': (HomeView.maintAddSuggestion('gutters'), [row('m1'), row('m2', catalogId: 'gutters', name: 'Vihmaveerennid')]),
+        'own': (HomeView.maintAddOwn('  Rõduukse tihend  ', 3, ''), [row('m1'), row('m2', name: 'Rõduukse tihend', months: 3)]),
+        'done': (HomeView.maintDone('m1'), [row('m1', lastDoneAt: '2026-12-11')]),
+        'doneOn': (HomeView.maintDone('m1', '2026-12-01'), [row('m1', lastDoneAt: '2026-12-01')]),
+        'interval': (HomeView.maintInterval('m1', 12), [row('m1', months: 12)]),
+        'give': (HomeView.maintAssign('m1', 'provider'), [row('m1', doneBy: 'provider')]),
+        'remove': (HomeView.maintRemove('m1'), <Map<String, dynamic>>[]),
+      };
+      for (final MapEntry(key: kind, value: (body, after)) in landed.entries) {
+        for (final offline in [true, false]) {
+          final h = await withHome();
+          final done = h.home.maintenanceAction(body);
+          await settle();
+          offline ? await h.drop() : await h.answer(503, const {});
+          expect(h.paths.last, startsWith('GET /api/me/extras'), reason: kind);
+          await h.answer(200, extrasWith(after));
+          expect(await done, '', reason: '$kind offline $offline');
+          expect(posts(h), 1, reason: kind);
+        }
+      }
+    });
+
+    test('a lost answer not found says netFail offline or unread and maintFailed after a 5xx; the same own row before the press does not count', () async {
+      // The own row's name as the server keeps it, trimmed and cut at 80
+      final long = 'a' * 90;
+      final h = await withHome(items: [row('m1'), row('m2', name: 'a' * 80)]);
+      var done = h.home.maintenanceAction(HomeView.maintAddOwn(' $long ', 6, ''));
+      await settle();
+      await h.answer(502, const {});
+      await h.answer(200, extrasWith([row('m1'), row('m2', name: 'a' * 80)]));
+      expect(await done, 'home.maintFailed');
+      done = h.home.maintenanceAction(HomeView.maintDone('m1'));
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith([row('m1'), row('m2', name: 'a' * 80)]));
+      expect(await done, 'home.netFail', reason: 'offline, read and the last day as it was');
+      done = h.home.maintenanceAction(HomeView.maintDone('m1'));
+      await settle();
+      await h.answer(500, const {});
+      await h.drop();
+      expect(await done, 'home.netFail', reason: 'unread');
+    });
+
+    test('a 404 is a row the order no longer has: a removal takes it off at once, even when the load fails; another press says the sentence', () async {
+      final h = await withHome(items: [row('m1'), row('m2')]);
+      var done = h.home.maintenanceAction(HomeView.maintRemove('m1'));
+      await settle();
+      await h.answer(404, {'error': {'et': 'Tööd ei leitud'}});
+      expect(await done, '');
+      expect(ids(h), ['m2']);
+      expect(h.paths.last, startsWith('GET /api/me/extras'), reason: 'the list is read again');
+      await h.drop();
+      expect(ids(h), ['m2'], reason: 'a failed load keeps it off');
+      done = h.home.maintenanceAction(HomeView.maintInterval('m2', 12));
+      await settle();
+      await h.answer(404, {'error': {'et': 'Tööd ei leitud'}});
+      expect(await done, 'Tööd ei leitud');
+      expect(h.paths.last, startsWith('GET /api/me/extras'));
+      await h.answer(200, extrasWith(const []));
+      expect(ids(h), isEmpty);
+    });
+
+    test('a suggestion\'s 400 reads the extras: on the list it is added, else the server\'s sentence (the 30 rows)', () async {
+      final h = await withHome();
+      final full = {'error': {'et': 'Nimekirjas võib olla kuni 30 tööd'}};
+      var done = h.home.maintenanceAction(HomeView.maintAddSuggestion('gutters'));
+      await settle();
+      await h.answer(400, {'error': {'et': 'See töö on juba nimekirjas'}});
+      await h.answer(200, extrasWith([row('m1'), row('m2', catalogId: 'gutters')]));
+      expect(await done, '');
+      done = h.home.maintenanceAction(HomeView.maintAddSuggestion('chimney'));
+      await settle();
+      await h.answer(400, full);
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(await done, 'Nimekirjas võib olla kuni 30 tööd');
+      done = h.home.maintenanceAction(HomeView.maintAddOwn('Sifoon', 6, ''));
+      await settle();
+      await h.answer(400, full);
+      expect(await done, 'Nimekirjas võib olla kuni 30 tööd', reason: 'an own row is not looked for');
+      expect(posts(h), 3);
+    });
+
+    test('an own row not found after a lost answer: the next „Lisa“ of it reads first and sends nothing when it is there or unread; another rhythm sends', () async {
+      final h = await withHome();
+      final sifoon = HomeView.maintAddOwn('Sifoon ', 6, '');
+      var done = h.home.maintenanceAction(sifoon);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(await done, 'home.netFail');
+      // The same row again, offline: nothing is sent
+      done = h.home.maintenanceAction(sifoon);
+      await settle();
+      await h.drop();
+      expect(await done, 'home.netFail');
+      expect(posts(h), 1);
+      // The POST landed late: the next press finds it
+      done = h.home.maintenanceAction(HomeView.maintAddOwn('Sifoon', 6, '2026-12-01'));
+      await settle();
+      await h.answer(200, extrasWith([row('m1'), row('m2', name: 'Sifoon')]));
+      expect(await done, '');
+      expect(posts(h), 1);
+      // Remembered no more: the same row is a new press
+      done = h.home.maintenanceAction(sifoon);
+      await settle();
+      expect(posts(h), 2);
+      await h.answer(503, const {});
+      await h.answer(200, extrasWith([row('m1'), row('m2', name: 'Sifoon')]));
+      expect(await done, 'home.maintFailed');
+      // Another rhythm is another row: sent at once
+      done = h.home.maintenanceAction(HomeView.maintAddOwn('Sifoon', 12, ''));
+      await settle();
+      expect(posts(h), 3);
+      await h.answer(200, {'success': true, 'maintenance': upkeep([row('m1'), row('m2', name: 'Sifoon'), row('m3', name: 'Sifoon', months: 12)])});
+      expect(await done, '');
+    });
+
+    test('a load that shows the remembered own row answers the doubt: the next „Lisa“ of it is a new row, sent at once', () async {
+      final h = await withHome();
+      final sifoon = HomeView.maintAddOwn('Sifoon', 6, '');
+      var done = h.home.maintenanceAction(sifoon);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(await done, 'home.netFail');
+      // The POST landed late; Hooldus opened again and read it. The screen drew the list while it loaded
+      unawaited(h.home.loadExtras());
+      await settle();
+      expect(ids(h), ['m1']);
+      await h.answer(200, extrasWith([row('m1'), row('m2', name: 'Sifoon')]));
+      done = h.home.maintenanceAction(sifoon);
+      await settle();
+      expect(h.paths.last, 'POST /api/me/maintenance', reason: 'no read first');
+      await h.answer(200, {'success': true, 'maintenance': upkeep([row('m1'), row('m2', name: 'Sifoon'), row('m3', name: 'Sifoon')])});
+      expect(await done, '');
+      expect(posts(h), 2);
+    });
+
+    test('another press\'s answer that shows the remembered own row answers the doubt too', () async {
+      final h = await withHome();
+      final sifoon = HomeView.maintAddOwn('Sifoon', 6, '');
+      var done = h.home.maintenanceAction(sifoon);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(await done, 'home.netFail');
+      done = h.home.maintenanceAction(HomeView.maintDone('m1'));
+      await settle();
+      await h.answer(200, {'success': true, 'maintenance': upkeep([row('m1', lastDoneAt: '2026-12-11'), row('m2', name: 'Sifoon')])});
+      expect(await done, '');
+      // Its own load of the extras rides behind and fails: the answer alone has said it; the next „Lisa“ waits for nothing
+      while (h.pending.isNotEmpty) {
+        await h.drop();
+      }
+      done = h.home.maintenanceAction(sifoon);
+      await settle();
+      expect(h.paths.last, 'POST /api/me/maintenance', reason: 'no read first');
+      await h.answer(200, {'success': true, 'maintenance': upkeep([row('m1'), row('m2', name: 'Sifoon'), row('m3', name: 'Sifoon')])});
+      expect(await done, '');
+    });
+
+    test('a lost „Tehtud“ the server dated past midnight counts as landed', () async {
+      final h = await withHome(items: [row('m1', lastDoneAt: '2026-06-01')]);
+      final done = h.home.maintenanceAction(HomeView.maintDone('m1'));
+      await settle();
+      await h.drop();
+      // The extras read before midnight said 2026-12-11; the server wrote its new day
+      await h.answer(200, extrasWith([row('m1', lastDoneAt: '2026-12-12')]));
+      expect(await done, '');
+    });
+
+    test('the 200 is the list at once; an extras load asked before the press does not bring the old list back', () async {
+      final h = await withHome();
+      unawaited(h.home.loadExtras());
+      await settle();
+      final done = h.home.maintenanceAction(HomeView.maintDone('m1'));
+      await settle();
+      expect(h.home.kontoBusy, 'maint');
+      await h.answerNewest(200, {'success': true, 'maintenance': upkeep([row('m1', lastDoneAt: '2026-12-11')])});
+      expect(await done, '');
+      expect(h.home.view.maintItems.single['lastDoneAt'], '2026-12-11');
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(h.home.view.maintItems.single['lastDoneAt'], '2026-12-11', reason: 'asked before the press: asked again');
+      // Asked again, once: the 200's own load rides on the one that runs; its answer is the list in the app's words
+      expect(h.paths.where((p) => p.startsWith('GET /api/me/extras')).length, 2);
+      await h.answer(200, extrasWith([row('m1', lastDoneAt: '2026-12-11', name: 'Filters')]));
+      expect(h.home.view.maintItems.single['name'], 'Filters');
+      expect(h.pending, isEmpty);
+    });
+
+    test('with no extras the press reads them first, and sends nothing when they cannot be read', () async {
+      final h = await withHome(extras: false);
+      var done = h.home.maintenanceAction(HomeView.maintAddSuggestion('gutters'));
+      await settle();
+      expect(h.paths, [startsWith('GET /api/me/extras')]);
+      await h.drop();
+      expect(await done, 'home.netFail');
+      expect(posts(h), 0);
+      done = h.home.maintenanceAction(HomeView.maintAddSuggestion('gutters'));
+      await settle();
+      await h.answer(200, extrasWith(const []));
+      expect(posts(h), 1);
+      await h.answer(200, {'success': true, 'maintenance': upkeep([row('m9', catalogId: 'gutters')])});
+      expect(await done, '');
+    });
+
+    test('a 400 map in the app\'s language, 429 errMany, 401 signs out with nothing to say, one press at a time', () async {
+      final h = await withHome();
+      var done = h.home.maintenanceAction(HomeView.maintAddSuggestion('gutters'));
+      await settle();
+      expect(await h.home.maintenanceAction(HomeView.maintDone('m1')), isNull);
+      expect(await h.home.setReminders(false), '', reason: 'one Konto request at a time');
+      expect(posts(h), 1);
+      await h.answer(400, {'error': {'et': 'See töö on juba nimekirjas', 'en': 'This job is already on the list'}});
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(await done, 'See töö on juba nimekirjas');
+      done = h.home.maintenanceAction(HomeView.maintDone('m1'));
+      await settle();
+      await h.answer(429, {'error': 'Too many requests'});
+      expect(await done, 'home.errMany');
+      done = h.home.maintenanceAction(HomeView.maintDone('m1'));
+      await settle();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await done, isNull);
+      expect(h.home.kontoBusy, '');
+    });
+
+    test('a remembered own row the read does not show is sent after the read', () async {
+      final h = await withHome();
+      final sifoon = HomeView.maintAddOwn('Sifoon', 6, '');
+      var done = h.home.maintenanceAction(sifoon);
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(await done, 'home.netFail');
+      done = h.home.maintenanceAction(sifoon);
+      await settle();
+      expect(h.paths.last, startsWith('GET /api/me/extras'));
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(posts(h), 2, reason: 'not on the list: sent');
+      await h.answer(200, {'success': true, 'maintenance': upkeep([row('m1'), row('m2', name: 'Sifoon')])});
+      expect(await done, '');
+    });
+
+    test('a lost own row of 90 letters is found as the server keeps it, cut at 80', () async {
+      final h = await withHome();
+      final done = h.home.maintenanceAction(HomeView.maintAddOwn('b' * 90, 6, ''));
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith([row('m1'), row('m2', name: 'b' * 80)]));
+      expect(await done, '');
+      expect(posts(h), 1);
+    });
+
+    test('a lost „Tehtud“ of a row already done today is landed: the repeat writes the same day', () async {
+      final h = await withHome(items: [row('m1', lastDoneAt: '2026-12-11')]);
+      final done = h.home.maintenanceAction(HomeView.maintDone('m1'));
+      await settle();
+      await h.drop();
+      await h.answer(200, extrasWith([row('m1', lastDoneAt: '2026-12-11')]));
+      expect(await done, '');
+    });
+
+    test('a lost rhythm change or removal not found says maintFailed', () async {
+      final h = await withHome();
+      var done = h.home.maintenanceAction(HomeView.maintInterval('m1', 12));
+      await settle();
+      await h.answer(503, const {});
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(await done, 'home.maintFailed');
+      done = h.home.maintenanceAction(HomeView.maintRemove('m1'));
+      await settle();
+      await h.answer(503, const {});
+      await h.answer(200, extrasWith([row('m1')]));
+      expect(await done, 'home.maintFailed');
+      expect(ids(h), ['m1']);
+    });
+  });
 }

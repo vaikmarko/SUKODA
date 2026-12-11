@@ -15,6 +15,8 @@ import 'package:sukoda/texts.dart';
 final _fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
 final _texts = Texts.parse(File('assets/texts.json').readAsStringSync());
 
+bool _truthy(Object? v) => !(v == null || v == false || v == '' || v == 0);
+
 Tr _tr(String lang) => (key, [vars = const {}]) => _texts.get(key, lang, vars);
 
 HomeView _home(Map<String, dynamic> home, String lang, String now) => HomeView(
@@ -144,9 +146,10 @@ Map<String, dynamic> _mine(HomeView v) => {
     'people': v.minePaneTitle('people'),
     'peopleSide': v.peopleRowValue.isEmpty ? null : v.peopleRowValue,
     'partners': v.minePaneTitle('partners'),
+    'upkeep': v.minePaneTitle('upkeep'),
   },
   'titles': {
-    for (final p in ['deal', 'away', 'notes', 'share', 'notify', 'lang', 'people', 'partners']) p: v.minePaneTitle(p),
+    for (final p in ['deal', 'away', 'notes', 'share', 'notify', 'lang', 'people', 'partners', 'upkeep']) p: v.minePaneTitle(p),
     'none': v.minePaneTitle(''),
   },
   'deal': {'rhythm': v.dealRhythm, 'price': v.dealPrice, 'includes': v.dealIncludes.isEmpty ? null : v.dealIncludes, 'write': v.dealWrite},
@@ -197,6 +200,46 @@ Map<String, dynamic> _mine(HomeView v) => {
             'roles': [for (final c in v.invitableRoles) {'id': c['id'], 'label': c['label']}],
           }
         : null,
+  },
+  // Hooldus (osa 7e): what HomeUpkeepScreen draws, and the household row opened
+  'upkeep': {
+    'lead': v.upkeepLead,
+    'mine': [
+      for (final item in v.maintHomeItems)
+        {
+          'name': item['name'],
+          'due': v.dueLabel(item),
+          'tone': 'text-${v.dueTone(item)}',
+          'hint': _truthy(item['hint']) ? item['hint'] : null,
+          'note': _truthy(item['note']) ? item['note'] : null,
+          'interval': v.intervalLabel(item['intervalMonths']),
+          'lastDone': _truthy(item['lastDoneAt']) ? v.lastDoneLine(item) : null,
+          'give': v.giveToProvider(item),
+        },
+    ],
+    'theirs': v.maintProviderItems.isEmpty
+        ? null
+        : {
+            'title': v.upkeepProviderTitle,
+            'rows': [
+              for (final item in v.maintProviderItems)
+                {'name': item['name'], 'interval': v.intervalLabel(item['intervalMonths']), 'line': v.providerItemLine(item)},
+            ],
+          },
+    'nothing': v.upkeepNothing,
+    'suggestions': v.upkeepSuggestions.isEmpty
+        ? null
+        : {
+            for (final open in [false, true])
+              open ? 'open' : 'closed': {
+                'toggle': v.suggestToggle(open),
+                'list': v.suggestionsListed(open)
+                    ? [for (final s in v.upkeepSuggestions) {'name': s['name'], 'interval': v.intervalLabel(s['intervalMonths'])}]
+                    : <Object>[],
+              },
+          },
+    'reminders': v.maintHomeItems.isEmpty ? null : v.remindersOn,
+    'intervals': [for (final m in v.maintIntervals) v.intervalLabel(m)],
   },
   // Olen eemal (osa 7c): the lead, the periods, „Järgmine kuu“ and „See kuu“
   'away': {
@@ -318,6 +361,31 @@ void main() {
     expect(shared, greaterThanOrEqualTo(2));
   });
 
+  test('each Hooldus press sends what minu.html sends, and says what it says when the press did not land (osa 7e); HomeState\'s lines are held against the same cases in home_state_test', () {
+    final cases = [for (final c in _fixture['upkeeps'] as List) c as Map<String, dynamic>];
+    expect(cases.length, greaterThanOrEqualTo(19));
+    for (final c in cases) {
+      final lang = c['lang'] as String, kind = c['kind'] as String, status = c['status'] as int;
+      final t = _tr(lang);
+      final body = switch (kind) {
+        'suggest' => HomeView.maintAddSuggestion('gutters'),
+        'own' => HomeView.maintAddOwn('  Rõduukse tihend  ', 3, '2026-11-02'),
+        'ownNoDate' => HomeView.maintAddOwn('Kraanikausi sifoon', 12, ''),
+        'done' => HomeView.maintDone('m1'),
+        'doneOn' => HomeView.maintDone('m1', '2026-12-01'),
+        'interval' => HomeView.maintInterval('m1', 12),
+        'give' => HomeView.maintAssign('m1', 'provider'),
+        'take' => HomeView.maintAssign('m1', 'home'),
+        _ => HomeView.maintRemove('m1'),
+      };
+      final want = c['want'] as Map<String, dynamic>;
+      expect({'url': '/api/me/maintenance', ...body}, want['request'], reason: '$kind $lang $status');
+      final data = c['data'] as Map<String, dynamic>?;
+      final said = status == 200 ? '' : status == 0 ? t('home.netFail') : homeErrText(data, status, lang, t, t('home.maintFailed'));
+      expect(said, want['error'], reason: '$kind $lang $status');
+    }
+  });
+
   test('Pere holds six people where the extras do not say, as minu.html (osa 7d)', () {
     HomeView v(Map<String, dynamic>? extras) => HomeView(me: const {'order': <String, dynamic>{}}, extras: extras, lang: 'et', now: DateTime.utc(2026, 12, 11), t: _tr('et'));
     expect((v(null).maxContacts, v(const {}).maxContacts, v(const {'maxContacts': 3}).maxContacts), (6, 6, 3));
@@ -377,5 +445,12 @@ void main() {
     );
     expect((v('👵 Mari').accountInitial, v('👵 Mari').shareInitial), ('👵', '👵'));
     expect((v('Ülle Kask').accountInitial, v('Ülle Kask').shareInitial), ('Ü', 'Ü'));
+  });
+
+  test('Hooldus\'s today is the server\'s; the phone\'s only before the extras (osa 7e)', () {
+    HomeView v(Map<String, dynamic>? m) =>
+        HomeView(me: const {'order': <String, dynamic>{}}, extras: m == null ? null : {'maintenance': m}, lang: 'et', now: DateTime.utc(2026, 12, 12, 8), t: _tr('et'));
+    expect(v({'items': <Object>[], 'today': '2026-12-11'}).maintToday, '2026-12-11');
+    expect(v(null).maintToday, '2026-12-12');
   });
 }

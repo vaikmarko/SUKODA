@@ -15,10 +15,12 @@ import 'home_state.dart';
 import 'kodu.dart';
 import 'note_screen.dart';
 
+part 'upkeep_screen.dart';
+
 const _chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
 
-/// Konto of the home (minu.js:137–212; plan osa 7a–7d): the family's card, the rows whose screen the app has, in the
-/// web's order, and Logi välja. Hooldus, Anna kodu üle, Kustuta konto and the homes card come with their screens.
+/// Konto of the home (minu.js:137–212; plan osa 7a–7e): the family's card, the rows whose screen the app has, in the
+/// web's order, and Logi välja. Anna kodu üle, Kustuta konto and the homes card come with their screens.
 class KontoTab extends StatelessWidget {
   const KontoTab({super.key, required this.state, required this.home, required this.langRow});
   final AppState state;
@@ -76,10 +78,13 @@ class KontoTab extends StatelessWidget {
               langRow,
             ],
           ),
-          // The third group: Inimesed for now, Hooldus and the rest come with their screens
-          if (rows['partners']!) ...[
+          // The third group: Inimesed and Hooldus; Anna kodu üle and Kustuta konto come with their screens (osa 7h)
+          if (v.mineThird) ...[
             const SizedBox(height: 14),
-            PRows(children: [PRow(name: v.minePaneTitle('partners'), trailing: _chev, onTap: () => open('partners'))]),
+            PRows(children: [
+              if (rows['partners']!) PRow(name: v.minePaneTitle('partners'), trailing: _chev, onTap: () => open('partners')),
+              if (rows['upkeep']!) PRow(name: v.minePaneTitle('upkeep'), trailing: _chev, onTap: () => open('upkeep')),
+            ]),
           ],
           const SizedBox(height: 12),
           PLink(label: t('home.logOut'), onPressed: state.signOut),
@@ -103,6 +108,7 @@ void openKonto(BuildContext context, AppState state, HomeState home, String pane
         'share' => ShareScreen(state: state, home: home),
         'people' => HomePeopleScreen(state: state, home: home),
         'partners' => HomePartnersScreen(state: state, home: home),
+        'upkeep' => HomeUpkeepScreen(state: state, home: home),
         _ => NotifyScreen(state: state, home: home),
       },
     ),

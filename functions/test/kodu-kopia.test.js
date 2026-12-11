@@ -55,7 +55,9 @@ const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingRes
   'nameIn', 'providerFirstName', 'maintenance', 'minePaneTitle', 'getPackageName', 'dealRhythm', 'dealPrice', 'dealIncludes', 'notifyState',
   'partners', 'invitableRoles', 'langName', 'profileFields', 'profileFilled', 'homeTypeLabel',
   'todayStr', 'presetAwayMonth', 'awayRowValue', 'addAway', 'removeAway',
-  'peopleRowValue', 'addContact', 'removeContact', 'saveContacts', 'caughtText', 'disconnectPartner', 'sendHomeInvite', 'copyHomeInvite'];
+  'peopleRowValue', 'addContact', 'removeContact', 'saveContacts', 'caughtText', 'disconnectPartner', 'sendHomeInvite', 'copyHomeInvite',
+  'maintenanceDue', 'maintHomeItems', 'maintProviderItems', 'upkeepSuggestions', 'nextLabel', 'lastDoneLabel', 'intervalLabel', 'dueLabel',
+  'maintenanceAction', 'assignMaintenance', 'addSuggestion', 'addCustomMaintenance', 'markMaintenanceDone', 'changeInterval', 'removeMaintenance'];
 
 const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
@@ -269,6 +271,81 @@ for (const bit of ['<input type="text" x-model="c.name" :placeholder="t(\'namePh
   assert.ok(minePeople.includes(bit), 'the Pere pane changed (' + bit + '): HomePeopleScreen copies it');
 }
 
+// Hooldus (osa 7e): every attribute of the pane in its order. HomeUpkeepScreen copies each, and upkeepView below runs
+// these very expressions: a change here is a change of the app's screen too
+const mineUpkeep = minePart('<div id="hooldus" x-show="minePane === \'upkeep\'">', '<!-- Inimesed sinu kodu juures');
+assert.deepEqual([...mineUpkeep.matchAll(/(x-show|x-text|:class|:disabled|x-for|:checked|:max|x-model(?:\.number)?|@click|@change)="([^"]*)"/g)].map((m) => m[1] + ' ' + m[2]), [
+  "x-show minePane === 'upkeep'", "x-text maintenanceDue ? (maintenanceDue + t('dueSuffix')) : t('upkeepLead')", 'x-show upkeepOpen',
+  'x-show maintHomeItems.length', "x-text t('youShort')", 'x-for item in maintHomeItems',
+  "@click maintOpen = maintOpen === item.id ? null : item.id; if (maintOpen === item.id) $nextTick(() => $el.nextElementSibling && $el.nextElementSibling.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))",
+  'x-text item.name', ":class item.state === 'overdue' ? 'text-err' : item.state === 'due' ? 'text-accent' : 'text-muted'", 'x-text dueLabel(item)',
+  'x-show maintOpen === item.id', 'x-show item.hint', 'x-text item.hint', 'x-show item.note', 'x-text item.note', "x-text t('howOften')",
+  '@change changeInterval(item, $event.target.value)', 'x-for m in maintenance.intervals', 'x-text intervalLabel(m)',
+  'x-show item.lastDoneAt', 'x-text lastDoneLabel(item)', 'x-show maintDoneFor === item.id', 'x-model maintDoneDate', ':max maintenance.today',
+  '@click markMaintenanceDone(item, maintDoneDate)', ':disabled !!maintBusy', "x-text t('markIt')",
+  '@click markMaintenanceDone(item)', ':disabled !!maintBusy', "x-text t('doneWord')",
+  '@click maintDoneFor = maintDoneFor === item.id ? null : item.id; maintDoneDate = maintenance.today', "x-text t('otherDate')",
+  'x-show item.serviceId', '@click orderMaintenance(item)', "x-text !item.orderable ? (t('wantDoer')) : item.doerCategory === 'warranty' ? (t('agreeTime')) : (t('orderVerb'))",
+  "x-show showProvider && maintenance.provider && item.doer !== 'partner'", "@click assignMaintenance(item, 'provider')", ':disabled !!maintBusy',
+  "x-text (t('doneByPrefix')) + providerFirstName", '@click removeMaintenance(item)', "x-text t('docRemove')",
+  'x-show maintProviderItems.length', "x-text (showProvider && providerFirstName) || (t('housekeeper'))", 'x-for item in maintProviderItems',
+  "@click maintOpen = maintOpen === item.id ? null : item.id; if (maintOpen === item.id) $nextTick(() => $el.nextElementSibling && $el.nextElementSibling.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))",
+  'x-text item.name', 'x-text intervalLabel(item.intervalMonths)', 'x-show maintOpen === item.id',
+  "x-text (item.lastDoneAt ? lastDoneLabel(item) + ' · ' : '') + (t('nextPrefix')) + nextLabel(item)", "@click assignMaintenance(item, 'home')", ':disabled !!maintBusy',
+  "x-text t('iDoIt')", 'x-show !maintenance.items.length && extrasLoaded', "x-text t('nothingYet')",
+  'x-show upkeepSuggestions.length', 'x-show maintenance.items.length', '@click maintShowSuggestions = !maintShowSuggestions',
+  "x-text maintShowSuggestions ? (t('hideIt')) : (t('addShort'))", 'x-show maintShowSuggestions || !maintenance.items.length', 'x-for s in upkeepSuggestions',
+  '@click addSuggestion(s)', ':disabled !!maintBusy', 'x-text s.name', 'x-text intervalLabel(s.intervalMonths)',
+  'x-show !maintAdding', '@click maintAdding = true', "x-text t('addOwn')", 'x-show maintAdding', "x-text t('whatLabel')", 'x-model maintForm.name',
+  "x-text t('howOften')", 'x-model.number maintForm.intervalMonths', 'x-for m in maintenance.intervals', 'x-text intervalLabel(m)',
+  "x-text t('lastDoneField')", 'x-model maintForm.lastDoneAt', ':max maintenance.today',
+  '@click addCustomMaintenance()', ':disabled !maintForm.name || !!maintBusy', "x-text t('addShort')", '@click maintAdding = false', "x-text t('docCancel')",
+  'x-show maintError', 'x-text maintError', 'x-show maintHomeItems.length', ':checked maintenance.remindersEnabled !== false',
+  "@change maintenanceAction({ action: 'reminders', enabled: $event.target.checked }, 'reminders')", "x-text t('reminderMail')",
+], 'the Hooldus pane changed: HomeUpkeepScreen copies it');
+// The two lines whose first letter the page's CSS makes a capital
+assert.ok(mineUpkeep.includes('class="text-sm text-muted mt-2 first-letter:uppercase" x-text="lastDoneLabel(item)"')
+  && mineUpkeep.includes('class="text-sm text-muted first-letter:uppercase" x-text="(item.lastDoneAt'), 'the capital first letters');
+// The own row's name keeps 80 characters, its day up to the home's today
+assert.ok(mineUpkeep.includes('x-model="maintForm.name" maxlength="80"'), 'the own row\'s name');
+
+/** Hooldus (osa 7e) as minu.js draws it: the lead, the household's rows with what an opened one shows, the housekeeper's,
+ * the empty line, the suggestions closed and open, the reminders box and the rhythms of the select */
+function upkeepView(p) {
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const r = (expr, scope) => run(p, expr, scope);
+  const suggest = (open) => {
+    p.maintShowSuggestions = open;
+    const v = r('maintShowSuggestions || !maintenance.items.length')
+      ? r('upkeepSuggestions').map((s) => ({ name: r('s.name', { s }), interval: r('intervalLabel(s.intervalMonths)', { s }) })) : [];
+    const toggle = r('maintenance.items.length') ? r("maintShowSuggestions ? (t('hideIt')) : (t('addShort'))") : null;
+    p.maintShowSuggestions = false;
+    return { toggle, list: v };
+  };
+  return {
+    lead: r("maintenanceDue ? (maintenanceDue + t('dueSuffix')) : t('upkeepLead')"),
+    mine: r('maintHomeItems.length') ? r('maintHomeItems').map((item) => ({
+      name: r('item.name', { item }),
+      due: r('dueLabel(item)', { item }),
+      tone: r("item.state === 'overdue' ? 'text-err' : item.state === 'due' ? 'text-accent' : 'text-muted'", { item }),
+      hint: r('item.hint', { item }) ? r('item.hint', { item }) : null,
+      note: r('item.note', { item }) ? r('item.note', { item }) : null,
+      interval: r('intervalLabel(m)', { m: item.intervalMonths }),
+      lastDone: r('item.lastDoneAt', { item }) ? cap(r('lastDoneLabel(item)', { item })) : null,
+      give: r("showProvider && maintenance.provider && item.doer !== 'partner'", { item }) ? r("(t('doneByPrefix')) + providerFirstName", { item }) : null,
+    })) : [],
+    theirs: r('maintProviderItems.length') ? {
+      title: r("(showProvider && providerFirstName) || (t('housekeeper'))"),
+      rows: r('maintProviderItems').map((item) => ({ name: r('item.name', { item }), interval: r('intervalLabel(item.intervalMonths)', { item }),
+        line: cap(r("(item.lastDoneAt ? lastDoneLabel(item) + ' · ' : '') + (t('nextPrefix')) + nextLabel(item)", { item })) })),
+    } : null,
+    nothing: Boolean(r('!maintenance.items.length && extrasLoaded')),
+    suggestions: r('upkeepSuggestions.length') ? { closed: suggest(false), open: suggest(true) } : null,
+    reminders: r('maintHomeItems.length') ? Boolean(r('maintenance.remindersEnabled !== false')) : null,
+    intervals: r('maintenance.intervals').map((m) => r('intervalLabel(m)', { m })),
+  };
+}
+
 /** Konto and its screens of osa 7a, as minu.js draws them */
 function mineAnswer(p) {
   const rows = Object.fromEntries(MINE.rows.map(([id, expr]) => [id, Boolean(run(p, expr))]));
@@ -286,9 +363,9 @@ function mineAnswer(p) {
       notes: run(p, MINE.rowName('notes')), share: run(p, MINE.rowName('share')), notify: run(p, MINE.rowName('notify')),
       notifySide: run(p, MINE.rowSide('notify')), lang: run(p, MINE.rowName('lang')), langSide: run(p, MINE.rowSide('lang')),
       people: run(p, MINE.rowName('people')), peopleSide: run(p, MINE.rowSideShown('people')) ? run(p, MINE.rowSide('people')) : null,
-      partners: run(p, MINE.rowName('partners')) },
+      partners: run(p, MINE.rowName('partners')), upkeep: run(p, MINE.rowName('upkeep')) },
     titles: { deal: title('deal'), away: title('away'), notes: title('notes'), share: title('share'), notify: title('notify'), lang: title('lang'),
-      people: title('people'), partners: title('partners'), none: title('') },
+      people: title('people'), partners: title('partners'), upkeep: title('upkeep'), none: title('') },
     deal: { rhythm: run(p, MINE.rhythm), price: run(p, MINE.price), includes: run(p, MINE.includesShown) ? run(p, MINE.includes) : null, write: run(p, MINE.write) },
     share: { lead: run(p, MINE.lead), initial: run(p, MINE.shareInitial), name: run(p, MINE.shareName) || '',
       recommends: run(p, MINE.recommendsShown) ? run(p, MINE.recommends) : null, link: run(p, MINE.linkShown) ? run(p, MINE.link) : null,
@@ -304,6 +381,7 @@ function mineAnswer(p) {
     },
     people: peopleView(p),
     partners: partnersView(p),
+    upkeep: upkeepView(p),
     away: {
       lead: run(p, MINE.awayLead),
       list: run(p, MINE.awayListShown) ? run(p, MINE.awayList).map((x) => run(p, MINE.awayLine, { p: x })) : [],
@@ -402,6 +480,40 @@ async function peopleAnswer(c) {
   return { request, error: p.inviteError, url: p.inviteUrls.handyman || null, shared, copied, copiedWord: p.inviteDidCopy };
 }
 
+/** A Hooldus press after an answer (osa 7e): what it sent, the line under the own row, and what a 200 leaves. The row is
+ * „Ventilatsiooni filtrid“, the own row's name typed with spaces round it */
+async function upkeepAnswer(c) {
+  const item = { id: 'm1', name: 'Ventilatsiooni filtrid', intervalMonths: 6, doneBy: 'home', doer: 'home', state: 'overdue', nextDueAt: '2026-12-01' };
+  const p = homeFor({ me: { order: { timeZone: 'Europe/Tallinn' } },
+    extras: { maintenance: { items: [item], suggestions: [], intervals: [1, 2, 3, 6, 12, 24], today: '2026-12-11', provider: { name: 'Kristi Kask' }, remindersEnabled: true } } }, c.lang);
+  p.token = '';
+  if (c.kind === 'own') Object.assign(p, { maintAdding: true, maintForm: { name: '  Rõduukse tihend  ', intervalMonths: 3, lastDoneAt: '2026-11-02' } });
+  if (c.kind === 'ownNoDate') Object.assign(p, { maintAdding: true, maintForm: { name: 'Kraanikausi sifoon', intervalMonths: 12, lastDoneAt: '' } });
+  if (c.kind === 'doneOn') Object.assign(p, { maintDoneFor: 'm1', maintDoneDate: '2026-12-01' });
+  let request = null;
+  const keep = { fetch: globalThis.fetch, confirm: globalThis.confirm };
+  globalThis.fetch = async (url, init) => {
+    request = { url, ...JSON.parse(init.body) };
+    if (c.status === 0) throw new TypeError('Failed to fetch');
+    return { ok: c.status >= 200 && c.status < 300, status: c.status, json: async () => c.data };
+  };
+  globalThis.confirm = () => true;
+  try {
+    if (c.kind === 'suggest') await p.addSuggestion({ id: 'gutters' });
+    else if (c.kind === 'own' || c.kind === 'ownNoDate') await p.addCustomMaintenance();
+    else if (c.kind === 'done') await p.markMaintenanceDone(item);
+    else if (c.kind === 'doneOn') await p.markMaintenanceDone(item, p.maintDoneDate);
+    else if (c.kind === 'interval') await p.changeInterval(item, '12');
+    else if (c.kind === 'give') await p.assignMaintenance(item, 'provider');
+    else if (c.kind === 'take') await p.assignMaintenance(item, 'home');
+    else await p.removeMaintenance(item);
+  } finally {
+    Object.assign(globalThis, keep);
+  }
+  return { request, error: p.maintError, merged: c.status === 200 && p.extras.maintenance === c.data.maintenance,
+    adding: p.maintAdding, form: p.maintForm, doneFor: p.maintDoneFor };
+}
+
 /** Run a template expression on the page as Alpine does: names resolve on the page, `this` is the page */
 function run(page, expr, scope = {}) {
   const names = Object.keys(scope);
@@ -448,6 +560,8 @@ function homeFor(home, lang) {
     extrasLoaded: Boolean(extras),
     contacts: JSON.parse(JSON.stringify(me.order.contacts || [])), contactsEditing: false, contactsSaving: false,
     inviteBusy: '', inviteUrls: {}, inviteRole: '',
+    maintAdding: false, maintForm: pageValue('maintForm'), maintDoneFor: null, maintDoneDate: '', maintBusy: '', maintError: '',
+    maintShowSuggestions: false, maintOpen: null, upkeepOpen: true,
   };
   for (const name of METHODS) {
     const m = pageMethod(name);
@@ -756,4 +870,29 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.ok(people.some((c) => c.kind === 'save' && c.status === 400 && typeof c.data.error === 'object'), 'a wrong address');
   assert.ok(people.some((c) => c.kind === 'invite' && c.status === 403) && people.filter((c) => c.kind === 'invite' && c.status === 200).length >= 2);
   for (const c of people) assert.deepEqual(await peopleAnswer(c), c.want, `${c.kind} ${c.lang} ${c.status}`);
+  // Osa 7e: every block shown and hidden, each by its home; the three tones; a partner's row without „Teeb …“; the warranty
+  // checks only where the housekeeper is hidden; the suggestions closed and open; a month in New York and in Auckland;
+  // every press sent, and said after each answer
+  const upkeepOf = (name) => FIXTURE.homes.find((h) => h.name === name).views.map((v) => v.want.mine.upkeep);
+  const every = upkeepOf('hooldus: every state, a partner and the housekeeper');
+  assert.ok(every.length === 4 && every.every((u) => u.mine.length === 4 && u.mine[0].give && u.mine[3].give === null && u.theirs.rows.length === 2
+    && u.suggestions.closed.list.length === 0 && u.suggestions.open.list.length === 1 && u.reminders === true && !u.nothing));
+  assert.deepEqual(every[0].mine.map((m) => m.tone), ['text-err', 'text-accent', 'text-muted', 'text-muted']);
+  assert.ok(every[0].mine[0].hint && every[0].mine[1].note && every[0].mine[0].lastDone && !every[0].mine[1].lastDone, 'a hint, a note, a last day and none');
+  const hidden = upkeepOf('hooldus: the housekeeper hidden');
+  assert.ok(hidden.every((u) => u.mine.every((m) => m.give === null) && u.suggestions.open.list.length === 3) && hidden[0].theirs.title === 'Koduhoidja');
+  const empty = upkeepOf('hooldus: no rows yet');
+  assert.ok(empty.every((u) => u.nothing && u.suggestions.closed.toggle === null && u.suggestions.closed.list.length === 1 && u.reminders === null && u.theirs === null));
+  assert.ok(upkeepOf('hooldus: no rows and nothing to suggest')[0].suggestions === null && !upkeepOf('hooldus: before the extras')[0].nothing);
+  assert.ok(upkeepOf('hooldus: no housekeeper').every((u) => u.mine.length === 2 && u.mine.every((m) => m.give === null)));
+  assert.equal(upkeepOf('hooldus: the reminders off')[0].reminders, false);
+  assert.equal(upkeepOf('hooldus: a month\'s first day in New York')[0].theirs.rows[0].line, 'Last 1 September 2026 · next March 2027');
+  assert.equal(upkeepOf('hooldus: a month\'s last day in Auckland')[0].theirs.rows[0].line, 'Next February 2027', 'the web\'s noon UTC in Auckland');
+  const presses = FIXTURE.upkeeps;
+  for (const kind of ['suggest', 'own', 'ownNoDate', 'done', 'doneOn', 'interval', 'give', 'take', 'remove']) {
+    assert.ok(presses.some((c) => c.kind === kind && c.status === 200), `${kind} 200`);
+  }
+  for (const status of [400, 404, 429, 500, 0]) assert.ok(presses.some((c) => c.status === status), `a press with ${status}`);
+  assert.ok(presses.some((c) => c.status === 400 && c.data.error && typeof c.data.error === 'object' && !c.data.error[c.lang]), 'a map without the page language');
+  for (const c of presses) assert.deepEqual(await upkeepAnswer(c), c.want, `${c.kind} ${c.lang} ${c.status}`);
 });

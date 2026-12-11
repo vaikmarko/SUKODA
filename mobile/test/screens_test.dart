@@ -29,6 +29,7 @@ import 'package:sukoda/desk/today_screen.dart';
 import 'package:sukoda/desk/visit_form_screen.dart';
 import 'package:sukoda/desk/visit_screen.dart';
 import 'package:sukoda/home/home_state.dart';
+import 'package:sukoda/home/kodu.dart';
 import 'package:sukoda/home/kodu_screen.dart';
 import 'package:sukoda/home/konto_screen.dart';
 import 'package:sukoda/home/new_time_screen.dart';
@@ -112,6 +113,9 @@ final screens = <String, Widget Function(AppState s)>{
       extras: _peopleExtras()),
   'inimesed, the link': (s) => _home(s, viewer: _owner, order: _kontoOrder, extras: _peopleExtras()),
   'inimesed, a refusal': (s) => _home(s, viewer: _owner, order: _kontoOrder, extras: _peopleExtras()),
+  // Hooldus (osa 7e): a row open with its day row and a refusal; the suggestions and the own row's form with one
+  'hooldus, a row open and the error': (s) => _home(s, order: _kontoOrder, extras: _upkeepExtras()),
+  'hooldus, the form and the error': (s) => _home(s, order: _kontoOrder, extras: _upkeepExtras()),
   'desk account': (s) {
     s.phase = Phase.desk;
     s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
@@ -250,6 +254,8 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   'pere, a member reads it': (tester, s) => _push(tester, HomePeopleScreen(state: s, home: s.home!)),
   'inimesed, the link': (tester, s) => _invite(tester, s, find.textContaining('kutse=AB12CD34EF56')),
   'inimesed, a refusal': (tester, s) => _invite(tester, s, find.text(s.t('home.errMany'))),
+  'hooldus, a row open and the error': (tester, s) => _upkeepErr(tester, s),
+  'hooldus, the form and the error': (tester, s) => _upkeepErr(tester, s, form: true),
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
   'tehtud': (tester, s) {
     final d = s.desk!;
@@ -466,6 +472,9 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'pere, the form and the error': (req) => req.method == 'POST' ? json(400, {}) : null,
   'inimesed, the link': (req) => req.method == 'POST' ? json(200, {'url': 'https://sukoda.ee/haldus?alusta&kutse=AB12CD34EF56&role=pets&lang=et'}) : null,
   'inimesed, a refusal': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  // Opening Hooldus reads the extras
+  'hooldus, a row open and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : json(200, _upkeepExtras()),
+  'hooldus, the form and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : json(200, _upkeepExtras()),
   'olen eemal, saved with kept visits': (req) => req.method == 'POST'
       ? json(200, {
           'success': true,
@@ -556,6 +565,8 @@ const _spanish = {
   'pere, a member reads it',
   'inimesed, the link',
   'inimesed, a refusal',
+  'hooldus, a row open and the error',
+  'hooldus, the form and the error',
 };
 
 /// The server's 429 to a sixth open wish (functions/haldus.js:6522), in every language
@@ -772,7 +783,8 @@ Widget _home(
 }) {
   s.phase = Phase.home;
   final me = {
-    'viewer': viewer ?? {'name': 'Kristiina Tammekivi-Lepasaar', 'role': 'owner'},
+    // An empty viewer: GET /api/me named nobody (an older answer), as the web's me.viewer missing
+    if (viewer == null || viewer.isNotEmpty) 'viewer': viewer ?? {'name': 'Kristiina Tammekivi-Lepasaar', 'role': 'owner'},
     'order': {
       'id': 'o1',
       'status': 'active',
@@ -948,6 +960,75 @@ Map<String, dynamic> _peopleExtras() => {
   ],
   'maxContacts': 3,
 };
+
+/// Hooldus's rows as GET /api/me/extras gives them (haldus.js maintenanceView; osa 7e): one late with a hint, one due
+/// with a note, one done long ago, a partner's, and the housekeeper's two
+Map<String, dynamic> _mi(String id, String name, [Map<String, dynamic> over = const {}]) => {
+  'id': id,
+  'catalogId': null,
+  'name': name,
+  'intervalMonths': 6,
+  'lastDoneAt': null,
+  'nextDueAt': '2027-03-01',
+  'state': 'ok',
+  'note': '',
+  'doneBy': 'home',
+  'serviceId': null,
+  'hint': '',
+  'doer': 'home',
+  'doerName': null,
+  ...over,
+};
+final _upkeepRows = [
+  _mi('m1', 'Ventilatsiooni filtrid', {'catalogId': 'vent-filters', 'state': 'overdue', 'nextDueAt': '2026-12-01', 'lastDoneAt': '2026-06-01', 'hint': 'Vaheta või puhasta filtrid.'}),
+  _mi('m2', 'Suitsuandur', {'state': 'due', 'nextDueAt': '2026-12-20', 'intervalMonths': 12, 'note': 'Patarei on esiku kapis'}),
+  _mi('m3', 'Rõduukse tihend', {'nextDueAt': '2027-06-15', 'intervalMonths': 24, 'lastDoneAt': '2025-06-15'}),
+  _mi('m4', 'Katuse kontroll', {'doer': 'partner', 'doerName': 'Puhas Kodu', 'intervalMonths': 1, 'nextDueAt': '2027-01-11'}),
+  _mi('m5', 'Külmkapi puhastus', {'doneBy': 'provider', 'doer': 'provider', 'intervalMonths': 3, 'nextDueAt': '2027-02-01', 'lastDoneAt': '2026-11-01'}),
+  _mi('m6', 'Akende pesu seest', {'doneBy': 'provider', 'doer': 'provider', 'intervalMonths': 2, 'nextDueAt': '2027-01-31'}),
+];
+const _upkeepSuggestions = [
+  {'id': 'gutters', 'name': 'Vihmaveerennid', 'hint': '', 'intervalMonths': 12},
+  {'id': 'warranty-inspection', 'name': 'Garantiiülevaatus', 'hint': '', 'intervalMonths': 12},
+];
+Map<String, dynamic> _upkeep([List<Map<String, dynamic>>? items, List<Map<String, dynamic>> suggestions = _upkeepSuggestions]) => {
+  'homeType': 'house',
+  'items': items ?? _upkeepRows,
+  'suggestions': suggestions,
+  'intervals': [1, 2, 3, 6, 12, 24],
+  'today': '2026-12-11',
+  'remindersEnabled': true,
+  'provider': {'name': 'Kristiina Tammekivi-Lepasaar'},
+};
+Map<String, dynamic> _upkeepExtras([List<Map<String, dynamic>>? items, List<Map<String, dynamic>> suggestions = _upkeepSuggestions]) =>
+    {..._kontoExtras(), 'maintenance': _upkeep(items, suggestions)};
+
+/// Hooldus with a row open, its day row and the line of a press (osa 7e)
+Future<void> _upkeepErr(WidgetTester tester, AppState s, {bool form = false}) async {
+  await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+  Future<void> tap(String text) async {
+    await tester.ensureVisible(find.text(text).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(text).last);
+    await tester.pumpAndSettle();
+  }
+
+  if (form) {
+    await tap(s.t('home.addShort'));
+    await tap(s.t('home.addOwn'));
+    await tester.enterText(find.byType(TextField), 'Saunaahju kivide vahetus ja korstna puhastus');
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.ensureVisible(find.byType(PGo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+  } else {
+    await tap('Ventilatsiooni filtrid');
+    await tap(s.t('home.otherDate'));
+    await tap(s.t('home.doneWord'));
+  }
+  expect(find.text(s.t('home.errMany')), findsOneWidget);
+}
 
 /// The server's 200 to a note on the visit done (functions/haldus.js:6646)
 const _noteSent = {
@@ -4933,9 +5014,9 @@ void main() {
       expect(find.text('K'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaar'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn'), findsOneWidget);
-      // Hooldus, Anna kodu üle, Kustuta konto and the homes card come with their screens; Pere has nobody yet
+      // Anna kodu üle, Kustuta konto and the homes card come with their screens; Pere has nobody yet
       expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Pere', 'Olen eemal', 'Juhised koduhoidjale', 'Soovita Kristiinat', 'Teavitused', 'Keel',
-        'Inimesed sinu kodu juures']);
+        'Inimesed sinu kodu juures', 'Hooldus']);
       expect(find.byType(PRows), findsNWidgets(3));
       expect(tester.widget<PRow>(find.widgetWithText(PRow, 'Pere')).side, isNull, reason: 'nobody listed: no side');
       expect(find.widgetWithText(PRow, 'Lisa kuupäevad'), findsOneWidget);
@@ -4948,10 +5029,18 @@ void main() {
     testWidgets('a home with no housekeeper has no Kokkulepe and no Soovita', (tester) async {
       await open(tester, order: {'provider': null}, extras: _noCleaner);
       await tapText(tester, 'Konto');
-      // Nobody comes and the viewer is not the owner who could invite one: no Inimesed and no third group
+      // Nobody comes and the viewer is not the owner who could invite one: no Inimesed; a named viewer has Hooldus
+      // (minu.js:179)
+      expect(rowNames(tester), ['Pere', 'Juhised koduhoidjale', 'Teavitused', 'Keel', 'Hooldus']);
+      expect(find.byType(PRows), findsNWidgets(3));
+      expect(find.widgetWithText(PRow, 'Sees'), findsOneWidget, reason: 'extras with no upkeep read the page\'s own: on');
+    });
+
+    testWidgets('a home whose answer names no viewer and no partner has no third group, as minu.js:179', (tester) async {
+      await open(tester, order: {'provider': null}, extras: _noCleaner, viewer: const {});
+      await tapText(tester, 'Konto');
       expect(rowNames(tester), ['Pere', 'Juhised koduhoidjale', 'Teavitused', 'Keel']);
       expect(find.byType(PRows), findsNWidgets(2));
-      expect(find.widgetWithText(PRow, 'Sees'), findsOneWidget, reason: 'extras with no upkeep read the page\'s own: on');
     });
 
     testWidgets('„Logi välja“ on the family\'s Konto signs out and shows sign-in', (tester) async {
@@ -6121,6 +6210,356 @@ void main() {
       await tapText(tester, 'Muuda eemalolekut');
       expect(find.byType(HomeAwayScreen), findsOneWidget);
       expect(rig.state.home!.proposalError, '');
+    });
+
+    // Hooldus (osa 7e)
+    Finder selectNamed(String label) => find.byWidgetPredicate((w) => w is PSelect && w.label == label);
+    Finder inSheet(String text) => find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
+    Color colour(WidgetTester tester, String text) => tester.widget<Text>(find.text(text)).style!.color!;
+    double top(WidgetTester tester, Finder f) => tester.getTopLeft(f).dy;
+    Future<void> tapAt(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+    // The server's list after a press: the rows that answer it, kept for the extras loaded after
+    Future<http.Response> Function(http.Request req) server(List<Map<String, dynamic>> Function(Map<String, dynamic> body, List<Map<String, dynamic>> rows) apply,
+        {List<Map<String, dynamic>>? rows, List<Map<String, dynamic>> suggestions = _upkeepSuggestions}) {
+      var held = rows ?? [..._upkeepRows];
+      return (req) async {
+        if (req.method != 'POST') return json(200, _upkeepExtras(held, suggestions));
+        held = apply(jsonDecode(req.body) as Map<String, dynamic>, held);
+        return json(200, {'success': true, 'maintenance': _upkeep(held, suggestions)});
+      };
+    }
+
+    testWidgets('Hooldus: Konto\'s row opens it and opening reads the extras; the lead counts the rows waiting, Sina\'s rows have their date in its colour, the housekeeper\'s stand under her name, the suggestions fold under „Lisa“', (tester) async {
+      final rig = await open(tester, extras: _upkeepExtras(), answer: (req) async => json(200, _upkeepExtras()));
+      final t = rig.state.t;
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Hooldus');
+      expect(find.byType(HomeUpkeepScreen), findsOneWidget);
+      expect(find.widgetWithText(PBack, 'Konto'), findsOneWidget);
+      expect(rig.paths, ['GET /api/me/extras']);
+      final v = rig.state.home!.view;
+      expect(find.text('2${t('home.dueSuffix')}'), findsOneWidget);
+      expect(colour(tester, v.dueLabel(_upkeepRows[0])), C.err);
+      expect(colour(tester, v.dueLabel(_upkeepRows[1])), C.accent);
+      expect(colour(tester, v.dueLabel(_upkeepRows[2])), C.muted);
+      expect(top(tester, find.text(t('home.youShort'))), lessThan(top(tester, find.text('Ventilatsiooni filtrid'))));
+      expect(top(tester, find.text('Katuse kontroll')), lessThan(top(tester, find.text('Kristiina'))));
+      expect(top(tester, find.text('Kristiina')), lessThan(top(tester, find.text('Külmkapi puhastus'))));
+      expect(find.text(v.intervalLabel(3)), findsOneWidget, reason: 'her row says its rhythm');
+      expect(find.text(t('home.nothingYet')), findsNothing);
+      expect(find.text('Vihmaveerennid'), findsNothing);
+      await tapText(tester, t('home.addShort'));
+      expect(find.text('Vihmaveerennid'), findsOneWidget);
+      expect(find.text('Garantiiülevaatus'), findsNothing, reason: 'the housekeeper sees to the warranty');
+      expect(find.widgetWithText(PLink, t('home.hideIt')), findsOneWidget);
+      expect(find.widgetWithText(PCheck, t('home.reminderMail')), findsOneWidget);
+    });
+
+    testWidgets('Hooldus: a row opens under itself and closes the one before or itself; „Tehtud“ rests the screen and the way back, then the row has its new date', (tester) async {
+      final hold = Completer<http.Response>();
+      var held = _upkeepExtras();
+      final rig = await open(tester, extras: _upkeepExtras(), answer: (req) => req.method == 'POST' ? hold.future : Future.value(json(200, held)));
+      final s = rig.state, t = s.t;
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      await tapText(tester, 'Ventilatsiooni filtrid');
+      final v = s.home!.view;
+      expect(find.text('Vaheta või puhasta filtrid.'), findsOneWidget);
+      expect(find.text(v.lastDoneLine(_upkeepRows[0])), findsOneWidget);
+      expect(find.widgetWithText(PLink, 'Teeb Kristiina'), findsOneWidget);
+      await tapText(tester, 'Suitsuandur');
+      expect(find.text('Vaheta või puhasta filtrid.'), findsNothing);
+      expect(find.text('Patarei on esiku kapis'), findsOneWidget);
+      await tapText(tester, 'Suitsuandur');
+      expect(find.text('Patarei on esiku kapis'), findsNothing, reason: 'the open row closes');
+      await tapText(tester, 'Katuse kontroll');
+      expect(find.widgetWithText(PLink, 'Teeb Kristiina'), findsNothing, reason: 'a partner does it');
+      await tapText(tester, 'Ventilatsiooni filtrid');
+      await press(tester, t('home.doneWord'));
+      expect(s.home!.kontoBusy, 'maint');
+      for (final l in tester.widgetList<PLink>(find.byType(PLink))) {
+        expect(l.onPressed, isNull, reason: l.label);
+      }
+      expect(tester.widgetList<PSelect>(find.byType(PSelect)).every((p) => p.onTap == null), isTrue);
+      expect(tester.widget<InkWell>(find.ancestor(of: find.text('Suitsuandur'), matching: find.byType(InkWell)).first).onTap, isNull);
+      expect(tester.widget<PCheck>(find.byType(PCheck)).enabled, isFalse);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byType(HomeUpkeepScreen), findsOneWidget, reason: 'the way back waits');
+      expect(jsonDecode(rig.calls.singleWhere((c) => c.method == 'POST').body), HomeView.maintDone('m1'));
+      final after = [{..._upkeepRows[0], 'lastDoneAt': '2026-12-11', 'nextDueAt': '2027-06-11', 'state': 'ok'}, ..._upkeepRows.skip(1)];
+      held = _upkeepExtras(after);
+      hold.complete(json(200, {'success': true, 'maintenance': _upkeep(after)}));
+      await tester.pumpAndSettle();
+      final now = s.home!.view;
+      expect(colour(tester, now.dueLabel(after[0])), C.muted);
+      expect(find.text(now.lastDoneLine(after[0])), findsOneWidget, reason: 'still open');
+      expect(find.text('1${t('home.dueSuffix')}'), findsOneWidget);
+      expect(rig.paths.where((p) => p == 'GET /api/me/extras').length, 2, reason: 'on opening and after the answer');
+    });
+
+    testWidgets('Hooldus: „Muu kuupäev“ opens a day row on today in a calendar that ends today; a refusal keeps it open with the server\'s sentence, „Märgi“ sends the day and closes it', (tester) async {
+      var posts = 0;
+      final rig = await open(tester, extras: _upkeepExtras(), answer: (req) async {
+        if (req.method != 'POST') return json(200, _upkeepExtras());
+        return posts++ == 0 ? json(400, {'error': {'et': 'Kuupäev ei saa olla tulevikus'}}) : json(200, {'success': true, 'maintenance': _upkeep()});
+      });
+      final s = rig.state, t = s.t;
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      await tapText(tester, 'Ventilatsiooni filtrid');
+      await tapText(tester, t('home.otherDate'));
+      final day = selectNamed(t('home.otherDate'));
+      expect(tester.widget<PSelect>(day).value, s.home!.view.pickedDay('2026-12-11'));
+      await tester.tap(day);
+      await tester.pumpAndSettle();
+      final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      expect(picker.lastDate, DateTime(2026, 12, 11));
+      expect(picker.firstDate, DateTime(2016, 12, 13), reason: 'ten years back');
+      expect(picker.initialEntryMode, DatePickerEntryMode.calendarOnly);
+      await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.text('1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t('desk.doneClose')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<PSelect>(day).value, s.home!.view.pickedDay('2026-12-01'));
+      await tapText(tester, t('home.markIt'));
+      expect(find.widgetWithText(ErrLine, 'Kuupäev ei saa olla tulevikus'), findsOneWidget);
+      expect(day, findsOneWidget, reason: 'a refusal keeps the day row');
+      expect(jsonDecode(rig.calls.lastWhere((c) => c.method == 'POST').body), HomeView.maintDone('m1', '2026-12-01'));
+      await tapText(tester, t('home.markIt'));
+      expect(day, findsNothing);
+      expect(find.byType(ErrLine), findsNothing);
+      expect(posts, 2);
+    });
+
+    testWidgets('Hooldus: „Kui tihti“ sends one request and the same rhythm none; „Teeb Kristiina“ moves the row under her name, open, and „Teen ise“ brings it back', (tester) async {
+      final rig = await open(tester, extras: _upkeepExtras(), answer: server((b, rows) => [
+            for (final r in rows)
+              r['id'] == b['itemId']
+                  ? {...r, if (b['intervalMonths'] != null) 'intervalMonths': b['intervalMonths'], if (b['doneBy'] != null) ...{'doneBy': b['doneBy'], 'doer': b['doneBy']}}
+                  : r,
+          ]));
+      final s = rig.state, t = s.t;
+      int posts() => rig.calls.where((c) => c.method == 'POST').length;
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      await tapText(tester, 'Rõduukse tihend');
+      final v = s.home!.view;
+      final often = selectNamed(t('home.howOften'));
+      expect(tester.widget<PSelect>(often).value, v.intervalLabel(24));
+      await tester.tap(often);
+      await tester.pumpAndSettle();
+      await tester.tap(inSheet(v.intervalLabel(24)));
+      await tester.pumpAndSettle();
+      expect(posts(), 0, reason: 'the same rhythm');
+      await tester.tap(often);
+      await tester.pumpAndSettle();
+      await tester.tap(inSheet(v.intervalLabel(12)));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(rig.calls.lastWhere((c) => c.method == 'POST').body), HomeView.maintInterval('m3', 12));
+      expect(tester.widget<PSelect>(often).value, v.intervalLabel(12));
+      await tapText(tester, 'Teeb Kristiina');
+      expect(jsonDecode(rig.calls.lastWhere((c) => c.method == 'POST').body), HomeView.maintAssign('m3', 'provider'));
+      expect(top(tester, find.text('Kristiina')), lessThan(top(tester, find.text('Rõduukse tihend'))));
+      expect(find.widgetWithText(PLink, t('home.iDoIt')), findsOneWidget, reason: 'the row stays open');
+      await tapText(tester, t('home.iDoIt'));
+      expect(jsonDecode(rig.calls.lastWhere((c) => c.method == 'POST').body), HomeView.maintAssign('m3', 'home'));
+      expect(top(tester, find.text('Rõduukse tihend')), lessThan(top(tester, find.text('Kristiina'))));
+      expect(find.widgetWithText(PLink, t('home.doneWord')), findsOneWidget, reason: 'open again under Sina');
+      expect(posts(), 3);
+    });
+
+    testWidgets('Hooldus: „Eemalda“ asks first and „Loobu“ sends nothing; „Eemalda“ takes the row off', (tester) async {
+      final rig = await open(tester, extras: _upkeepExtras(), answer: server((b, rows) => [for (final r in rows) if (r['id'] != b['itemId']) r]));
+      final s = rig.state, t = s.t;
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      await tapText(tester, 'Suitsuandur');
+      await tapText(tester, t('home.docRemove'));
+      // The dialog is drawn last: its „Loobu“ and „Eemalda“ are the last of their words
+      expect(find.text(t('home.maintRemoveAsk')), findsOneWidget);
+      await tester.tap(find.text(t('home.docCancel')).last);
+      await tester.pumpAndSettle();
+      expect(find.text(t('home.maintRemoveAsk')), findsNothing);
+      expect(rig.calls.where((c) => c.method == 'POST'), isEmpty);
+      await tapText(tester, t('home.docRemove'));
+      expect(find.text(t('home.docRemove')), findsNWidgets(2));
+      await tester.tap(find.text(t('home.docRemove')).last);
+      await tester.pumpAndSettle();
+      expect(jsonDecode(rig.calls.singleWhere((c) => c.method == 'POST').body), HomeView.maintRemove('m2'));
+      expect(find.text('Suitsuandur'), findsNothing);
+    });
+
+    testWidgets('Hooldus: with no rows it says so and lists the suggestions open; one tap adds one, and they fold under „Lisa“ with the reminders', (tester) async {
+      final rig = await open(tester, extras: _upkeepExtras(const []), answer: server((b, rows) => [
+            ...rows,
+            _mi('m9', 'Vihmaveerennid', {'catalogId': b['catalogId'], 'intervalMonths': 12}),
+          ], rows: [], suggestions: [_upkeepSuggestions.first]));
+      final s = rig.state, t = s.t;
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      expect(find.text(t('home.nothingYet')), findsOneWidget);
+      expect(find.text(t('home.upkeepLead')), findsOneWidget);
+      expect(find.widgetWithText(PLink, t('home.addShort')), findsNothing);
+      expect(find.byType(PCheck), findsNothing, reason: 'no row to remind of');
+      await tapText(tester, 'Vihmaveerennid');
+      expect(jsonDecode(rig.calls.singleWhere((c) => c.method == 'POST').body), HomeView.maintAddSuggestion('gutters'));
+      expect(find.text(t('home.nothingYet')), findsNothing);
+      expect(top(tester, find.text(t('home.youShort'))), lessThan(top(tester, find.text('Vihmaveerennid'))));
+      expect(find.widgetWithText(PLink, t('home.addShort')), findsOneWidget);
+      expect(find.byType(PCheck), findsOneWidget);
+    });
+
+    testWidgets('Hooldus: „Lisa oma rida“ opens the form and hides; „Lisa“ rests with no name; „Loobu“ closes and empties it; a refusal keeps it, added it closes and empties; the reminders\' line stands under it too', (tester) async {
+      var own = 0;
+      var held = [..._upkeepRows];
+      final rig = await open(tester, extras: _upkeepExtras(), answer: (req) async {
+        if (req.method != 'POST') return json(200, _upkeepExtras(held));
+        final b = jsonDecode(req.body) as Map<String, dynamic>;
+        if (b['action'] == 'reminders') return json(400, {});
+        if (own++ == 0) return json(429, {'error': 'Too many requests'});
+        held = [...held, _mi('m9', 'Sifoon')];
+        return json(200, {'success': true, 'maintenance': _upkeep(held)});
+      });
+      final s = rig.state, t = s.t;
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      final v = s.home!.view;
+      final add = find.widgetWithText(PLink, t('home.addOwn'));
+      await tapText(tester, t('home.addOwn'));
+      expect(add, findsNothing);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull, reason: 'no name');
+      await tester.enterText(find.byType(TextField), 'Sifoon');
+      await tester.pump();
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNotNull);
+      await tapAt(tester, selectNamed(t('home.howOften')));
+      await tester.tap(inSheet(v.intervalLabel(3)));
+      await tester.pumpAndSettle();
+      await tapAt(tester, selectNamed(t('home.lastDoneField')));
+      await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.text('2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t('desk.doneClose')));
+      await tester.pumpAndSettle();
+      expect(tester.widget<PSelect>(selectNamed(t('home.lastDoneField'))).value, v.pickedDay('2026-12-02'));
+      await tapText(tester, t('home.docCancel'));
+      expect(find.byType(TextField), findsNothing);
+      await tapText(tester, t('home.addOwn'));
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+      expect(tester.widget<PSelect>(selectNamed(t('home.howOften'))).value, v.intervalLabel(6));
+      expect(tester.widget<PSelect>(selectNamed(t('home.lastDoneField'))).value, '');
+      await tester.enterText(find.byType(TextField), ' Sifoon ');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.ensureVisible(find.byType(PGo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PGo));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ErrLine, t('home.errMany')), findsOneWidget);
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, ' Sifoon ', reason: 'a refusal keeps the form');
+      await tapAt(tester, selectNamed(t('home.howOften')));
+      await tester.tap(inSheet(v.intervalLabel(3)));
+      await tester.pumpAndSettle();
+      await tapAt(tester, selectNamed(t('home.lastDoneField')));
+      await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.text('2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t('desk.doneClose')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byType(PGo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PGo));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(rig.calls.lastWhere((c) => c.method == 'POST').body), HomeView.maintAddOwn(' Sifoon ', 3, '2026-12-02'));
+      expect(find.byType(TextField), findsNothing);
+      expect(add, findsOneWidget);
+      expect(find.text('Sifoon'), findsOneWidget);
+      // Added, the form opens again empty with the web's maintForm defaults
+      await tapText(tester, t('home.addOwn'));
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+      expect(tester.widget<PSelect>(selectNamed(t('home.howOften'))).value, v.intervalLabel(6));
+      expect(tester.widget<PSelect>(selectNamed(t('home.lastDoneField'))).value, '');
+      await tapText(tester, t('home.docCancel'));
+      await tester.ensureVisible(find.byType(PCheck));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PCheck));
+      await tester.pumpAndSettle();
+      final line = find.widgetWithText(ErrLine, t('home.maintFailed'));
+      expect(line, findsOneWidget);
+      expect(top(tester, add), lessThan(top(tester, line)));
+      expect(top(tester, line), lessThan(top(tester, find.byType(PCheck))));
+    });
+
+    testWidgets('Hooldus: the open row comes back into view after „Tehtud“ moves it down the list, and a refusal\'s line under the own row is brought into view', (tester) async {
+      final many = [_upkeepRows[0], for (var i = 10; i <= 29; i++) _mi('x$i', 'Töö $i', {'nextDueAt': '2027-02-$i'})];
+      var held = many;
+      var posts = 0;
+      final rig = await open(tester, extras: _upkeepExtras(many), answer: (req) async {
+        if (req.method != 'POST') return json(200, _upkeepExtras(held));
+        if (posts++ > 0) return json(429, {'error': 'Too many requests'});
+        // The server sorts by the next date: the filters go last
+        held = [...many.skip(1), {...many.first, 'lastDoneAt': '2026-12-11', 'nextDueAt': '2027-12-11', 'state': 'ok'}];
+        return json(200, {'success': true, 'maintenance': _upkeep(held)});
+      });
+      final s = rig.state, t = s.t;
+      bool inView(Finder f) => tester.getTopLeft(f).dy >= 0 && tester.getBottomLeft(f).dy <= 844;
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      await tapText(tester, 'Ventilatsiooni filtrid');
+      await tapText(tester, t('home.doneWord'));
+      final last = find.text(s.home!.view.lastDoneLine(held.last));
+      expect(last, findsOneWidget);
+      expect(inView(last), isTrue, reason: 'the open row followed');
+      // A row at the top refused: its line is twenty rows down
+      await tapText(tester, 'Töö 10');
+      await tapText(tester, t('home.doneWord'));
+      expect(find.byType(ErrLine), findsOneWidget);
+      expect(inView(find.byType(ErrLine)), isTrue);
+    });
+
+    testWidgets('Hooldus for a screen reader: the own row\'s field is named by its label, „Muu kuupäev“ and the suggestions\' „Lisa“ say whether they are open', (tester) async {
+      final rig = await open(tester, extras: _upkeepExtras(), answer: (req) async => json(200, _upkeepExtras()));
+      final s = rig.state, t = s.t;
+      final semantics = tester.ensureSemantics();
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      bool expanded(String label) => tester.getSemantics(find.widgetWithText(PLink, label)).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull() == true;
+      expect(expanded(t('home.addShort')), isFalse);
+      await tapText(tester, t('home.addShort'));
+      expect(expanded(t('home.hideIt')), isTrue);
+      await tapText(tester, 'Ventilatsiooni filtrid');
+      expect(expanded(t('home.otherDate')), isFalse);
+      await tapText(tester, t('home.otherDate'));
+      expect(expanded(t('home.otherDate')), isTrue);
+      await tapText(tester, t('home.addOwn'));
+      final field = tester.getSemantics(find.byType(EditableText)).getSemanticsData();
+      expect('${field.label} ${field.hint}', contains(t('home.whatLabel')));
+      semantics.dispose();
+    });
+
+    testWidgets('Hooldus: while „Lisa“ runs the name field takes no tap and no focus', (tester) async {
+      final hold = Completer<http.Response>();
+      final rig = await open(tester, extras: _upkeepExtras(), answer: (req) => req.method == 'POST' ? hold.future : Future.value(json(200, _upkeepExtras())));
+      final s = rig.state, t = s.t;
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      await tapText(tester, t('home.addOwn'));
+      await tester.enterText(find.byType(TextField), 'Sifoon');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.ensureVisible(find.byType(PGo));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PGo));
+      await tester.pump();
+      expect(s.home!.kontoBusy, 'maint');
+      expect(tester.widget<IgnorePointer>(find.ancestor(of: find.byType(TextField), matching: find.byType(IgnorePointer)).first).ignoring, isTrue);
+      expect(tester.widget<ExcludeFocus>(find.ancestor(of: find.byType(TextField), matching: find.byType(ExcludeFocus)).first).excluding, isTrue);
+      hold.complete(json(200, {'success': true, 'maintenance': _upkeep()}));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Hooldus before the extras: the lead and „Lisa oma rida“; a failed load says it with „Proovi uuesti“', (tester) async {
+      final rig = await open(tester, noExtras: true, answer: (_) async => json(500, {}));
+      final s = rig.state, t = s.t;
+      await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
+      expect(find.text(t('home.upkeepLead')), findsOneWidget);
+      expect(find.widgetWithText(PLink, t('home.addOwn')), findsOneWidget);
+      expect(find.text(t('home.youShort')), findsNothing);
+      expect(find.text(t('home.nothingYet')), findsNothing, reason: 'unknown until the extras say');
+      expect(find.text(t('app.loadFail')), findsOneWidget);
+      expect(find.text(t('app.retry')), findsOneWidget);
     });
   });
 }

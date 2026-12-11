@@ -668,7 +668,7 @@ class HomeView {
   /// The extras' upkeep, or the page's own before the extras (minu.html:1319); 7a reads its reminders and its housekeeper
   Map<String, dynamic> get maintenance {
     final m = extras?['maintenance'];
-    return _truthy(m) ? _map(m) : const {'homeType': null, 'remindersEnabled': true};
+    return _truthy(m) ? _map(m) : const {'items': [], 'suggestions': [], 'intervals': [1, 2, 3, 6, 12, 24], 'homeType': null, 'remindersEnabled': true};
   }
 
   bool get remindersOn => maintenance['remindersEnabled'] != false;
@@ -715,6 +715,8 @@ class HomeView {
         return t('home.whoNotified');
       case 'partners':
         return t('home.homePeopleTitle');
+      case 'upkeep':
+        return t('home.upkeep');
     }
     return t('home.tabMine');
   }
@@ -951,6 +953,127 @@ class HomeView {
 
   /// What the share sheet sends and „Kopeeri“ copies (minu.html:857, :865)
   String inviteText(String url) => '${t('home.inviteShareText')} $url';
+
+  // ---- osa 7e: Hooldus (minu.js:339–432, minu.html:715–719, :1318–1394) ----
+
+  List<Map<String, dynamic>> get maintItems => _maps(maintenance['items']);
+
+  /// Only what the household itself has to do counts as due for the household
+  int get maintenanceDue => maintItems.where((i) => i['state'] != 'ok' && i['doneBy'] != 'provider').length;
+  List<Map<String, dynamic>> get maintHomeItems => [for (final i in maintItems) if (i['doneBy'] != 'provider') i];
+  List<Map<String, dynamic>> get maintProviderItems => [for (final i in maintItems) if (i['doneBy'] == 'provider') i];
+
+  /// Where the home sees its housekeeper, the two checks a developer's warranty covers are not offered
+  List<Map<String, dynamic>> get upkeepSuggestions {
+    final list = _maps(maintenance['suggestions']);
+    if (!showProvider) return list;
+    return [for (final s in list) if (s['id'] != 'warranty-inspection' && s['id'] != 'sealant-check') s];
+  }
+
+  /// „Hooldusrida veel ei ole…“: no row, once the extras have said so
+  bool get upkeepNothing => maintItems.isEmpty && extrasLoaded;
+
+  /// The suggestions' „Lisa“ / „Peida“ over them, where the home has rows; without rows they are listed open
+  String? suggestToggle(bool open) => maintItems.isEmpty ? null : t(open ? 'home.hideIt' : 'home.addShort');
+  bool suggestionsListed(bool open) => open || maintItems.isEmpty;
+
+  /// The pane's lead: „2 ootel“, or what the pane is for
+  String get upkeepLead => maintenanceDue > 0 ? '$maintenanceDue${t('home.dueSuffix')}' : t('home.upkeepLead');
+
+  /// The rhythms a row can have: the server's, or the page's own before the extras
+  List<int> get maintIntervals {
+    final list = maintenance['intervals'];
+    return list is List && list.isNotEmpty ? [for (final m in list) if (m is num) m.toInt()] : const [1, 2, 3, 6, 12, 24];
+  }
+
+  /// The home's today as the server counts it, the latest a row can be done on
+  String get maintToday => _truthy(maintenance['today']) ? '${maintenance['today']}' : todayStr;
+
+  String intervalLabel(Object? m) => switch (m) {
+    1 => t('home.intervalMonth'),
+    12 => t('home.intervalYear'),
+    24 => t('home.intervalTwoYears'),
+    _ => t('home.intervalEvery', {'n': '$m'}),
+  };
+
+  String dueLabel(Map<String, dynamic> item) {
+    final s = listDate(item['nextDueAt']);
+    if (item['state'] == 'overdue') return t('home.overdueOn', {'date': s});
+    if (item['state'] == 'due') return t('home.dueOn', {'date': s});
+    return s;
+  }
+
+  /// The colour of the due date: text-err, text-accent or text-muted
+  String dueTone(Map<String, dynamic> item) => item['state'] == 'overdue' ? 'err' : item['state'] == 'due' ? 'accent' : 'muted';
+
+  String lastDoneLabel(Map<String, dynamic> item) =>
+      _truthy(item['lastDoneAt']) ? t('home.lastDoneOn', {'date': recordDate(item['lastDoneAt'])}) : '';
+
+  /// The household row's „Viimati …“ under its rhythm, the first letter a capital (first-letter:uppercase)
+  String lastDoneLine(Map<String, dynamic> item) => _capFirst(lastDoneLabel(item));
+
+  /// formatDate(nextDueAt + 'T12:00:00Z', { month: 'long', year: 'numeric' }): the month of that noon in the home's zone
+  String nextLabel(Map<String, dynamic> item) {
+    final at = DateTime.tryParse('${item['nextDueAt']}T12:00:00Z');
+    return at == null ? '' : monthYear(getDateString(at, zone).substring(0, 7), lang);
+  }
+
+  /// A housekeeper's row opened: „Viimati … · järgmine …“, the first letter a capital (first-letter:uppercase)
+  String providerItemLine(Map<String, dynamic> item) =>
+      _capFirst((_truthy(item['lastDoneAt']) ? '${lastDoneLabel(item)} · ' : '') + t('home.nextPrefix') + nextLabel(item));
+
+  /// The heading over the housekeeper's rows
+  String get upkeepProviderTitle => showProvider && providerFirstName.isNotEmpty ? providerFirstName : t('home.housekeeper');
+
+  /// „Teeb Kristi“ on a household row, where the home sees a housekeeper and a partner does not do it
+  String? giveToProvider(Map<String, dynamic> item) =>
+      showProvider && _truthy(maintenance['provider']) && item['doer'] != 'partner' ? t('home.doneByPrefix') + providerFirstName : null;
+
+  /// POST /api/me/maintenance's body for each press, as the web's methods send it
+  static Map<String, dynamic> maintAddSuggestion(String catalogId) => {'action': 'add', 'catalogId': catalogId};
+  static Map<String, dynamic> maintAddOwn(String name, int months, String lastDoneAt) =>
+      {'action': 'add', 'name': name, 'intervalMonths': months, 'lastDoneAt': lastDoneAt.isEmpty ? null : lastDoneAt};
+  static Map<String, dynamic> maintDone(String id, [String date = '']) => {'action': 'done', 'itemId': id, 'date': date.isEmpty ? null : date};
+  static Map<String, dynamic> maintInterval(String id, int months) => {'action': 'update', 'itemId': id, 'intervalMonths': months};
+  static Map<String, dynamic> maintAssign(String id, String doneBy) => {'action': 'update', 'itemId': id, 'doneBy': doneBy};
+  static Map<String, dynamic> maintRemove(String id) => {'action': 'remove', 'itemId': id};
+
+  /// An own row's press as the server keeps the row: the name trimmed and cut at 80 UTF-16 units
+  /// (haldus-core.js:1466), and the rhythm. Null for any other press
+  static ({String name, Object? months})? maintOwnKey(Map<String, dynamic> body) {
+    if (body['action'] != 'add' || _truthy(body['catalogId'])) return null;
+    final name = '${body['name'] ?? ''}'.trim();
+    return (name: name.length > 80 ? name.substring(0, 80) : name, months: body['intervalMonths']);
+  }
+
+  /// How many own rows of that name and rhythm the list holds
+  static int maintOwnCount(List<Map<String, dynamic>> items, ({String name, Object? months}) key) =>
+      items.where((i) => !_truthy(i['catalogId']) && i['name'] == key.name && i['intervalMonths'] == key.months).length;
+
+  /// After a lost answer: whether these rows show the press landed. `before` are the rows at the press. A done row
+  /// without a date is done on the server's today, which may be past the midnight of the rows read before: a last day
+  /// that moved counts too
+  bool maintLanded(Map<String, dynamic> body, List<Map<String, dynamic>> before) {
+    final items = maintItems;
+    Map<String, dynamic>? row(List<Map<String, dynamic>> list) => list.where((i) => i['id'] == body['itemId']).firstOrNull;
+    final it = row(items);
+    switch (body['action']) {
+      case 'add':
+        if (_truthy(body['catalogId'])) return items.any((i) => i['catalogId'] == body['catalogId']);
+        final key = maintOwnKey(body)!;
+        return maintOwnCount(items, key) > maintOwnCount(before, key);
+      case 'done':
+        if (it == null || !_truthy(it['lastDoneAt'])) return false;
+        if (_truthy(body['date'])) return it['lastDoneAt'] == body['date'];
+        return it['lastDoneAt'] == maintToday || it['lastDoneAt'] != row(before)?['lastDoneAt'];
+      case 'update':
+        if (it == null) return false;
+        return body.containsKey('intervalMonths') ? it['intervalMonths'] == body['intervalMonths'] : it['doneBy'] == body['doneBy'];
+      case 'remove':
+        return it == null;
+    }
+    return false;
+  }
 }
 
 /// The seven fields of the home's profile, in the server's order (index.js:1290)

@@ -90,6 +90,8 @@ class HomeState extends ChangeNotifier {
         }
         if (r.ok) {
           extras = r.data;
+          _view = null;
+          _maintSeen();
           extrasError = '';
           _extrasRead = asked;
           typeChanged = false;
@@ -625,6 +627,8 @@ class HomeState extends ChangeNotifier {
     if (fresh is! Map<String, dynamic> || extras == null) return;
     _merges++;
     extras = {...extras!, 'maintenance': fresh};
+    _view = null;
+    _maintSeen();
   }
 
   // ---- osa 7c: Olen eemal ----
@@ -872,5 +876,74 @@ class HomeState extends ChangeNotifier {
       kontoBusy = '';
       _changed();
     }
+  }
+
+  // ---- osa 7e: Hooldus ----
+
+  /// maintenanceAction (minu.html:1357): '' when the server holds the press, a line to show when not, null when one
+  /// runs or signed out. The server writes the list and mails nobody (haldus.js:6130); a repeat of an own row would
+  /// add a second one, so a lost answer reads the extras and looks for the press (HomeView.maintLanded). The rows at
+  /// the press come from the extras, so with none the extras are read first. The 200 is in the order's language and
+  /// without the partners (haldus.js:6135, :6146): the extras are loaded after it, as the app says them.
+  Future<String?> maintenanceAction(Map<String, dynamic> body) async {
+    if (kontoBusy.isNotEmpty) return null;
+    kontoBusy = 'maint';
+    notifyListeners();
+    try {
+      if (extras == null && !await _extrasFresh()) return t('home.netFail');
+      final own = HomeView.maintOwnKey(body);
+      final doubt = _maintDoubt;
+      if (own != null && doubt != null && doubt.key == own) {
+        // The same own row after a lost answer that was not found: its POST may have reached the server after the
+        // check, so the list is read before a second one is sent (the desk's 4e)
+        if (!await _extrasFresh()) return t('home.netFail');
+        _maintDoubt = null;
+        if (HomeView.maintOwnCount(view.maintItems, own) > doubt.count) return '';
+      }
+      final before = view.maintItems;
+      final res = await api.post('/api/me/maintenance', body);
+      if (res.status == 401) return null;
+      if (res.ok) {
+        _mergeMaintenance(res.data['maintenance']);
+        unawaited(loadExtras());
+        return '';
+      }
+      if (res.offline || res.status >= 500) {
+        final read = await _extrasFresh();
+        if (read && view.maintLanded(body, before)) return '';
+        if (own != null) _maintDoubt = (key: own, count: HomeView.maintOwnCount(before, own));
+        return res.offline || !read ? t('home.netFail') : t('home.maintFailed');
+      }
+      // „Tööd ei leitud“ comes only for a row the order no longer has (haldus.js:5525): a removal is done, and the row
+      // goes at once; another press says it and the list is read again
+      if (res.status == 404) {
+        if (body['action'] == 'remove') _dropMaint('${body['itemId']}');
+        unawaited(loadExtras());
+        if (body['action'] == 'remove') return '';
+      }
+      // „See töö on juba nimekirjas“: a suggestion added by a lost answer or by another member is added
+      if (res.status == 400 && body['action'] == 'add' && own == null && await _extrasFresh() && view.maintLanded(body, before)) return '';
+      // failText, as the web's maintenanceAction
+      return homeErrText(res.data, res.status, lang(), t, t('home.maintFailed'));
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  /// An own row whose lost answer was not found: the row as the server would keep it, and how many such rows there were
+  ({({String name, Object? months}) key, int count})? _maintDoubt;
+
+  /// A list that holds the remembered row has answered the doubt: a later „Lisa“ of it is a new row (the desk's 4e).
+  /// The view is read after the extras changed, so the caller drops the one built before
+  void _maintSeen() {
+    final doubt = _maintDoubt;
+    if (doubt != null && HomeView.maintOwnCount(view.maintItems, doubt.key) > doubt.count) _maintDoubt = null;
+  }
+
+  void _dropMaint(String id) {
+    final m = view.maintenance;
+    if (extras == null) return;
+    _mergeMaintenance({...m, 'items': [for (final i in view.maintItems) if (i['id'] != id) i]});
   }
 }
