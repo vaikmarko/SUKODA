@@ -298,6 +298,8 @@ class HomeView {
       (upcomingBookings.isNotEmpty || pastBookings.isNotEmpty);
   /// „Avarii 24h“: the developer's number, which only the extras' brand carries
   String get emergencyPhone => _str(brand?['emergencyPhone']);
+  /// Its call link as the web writes it (minu.html:2248): the number without spaces
+  String get emergencyHref => emergencyPhone.isEmpty ? '' : 'tel:${emergencyPhone.replaceAll(RegExp(r'\s+'), '')}';
   String get pendingLine => '${t('home.pendingTitle')}. ${t('home.pendingDroppedShort')}';
   bool get timesEmpty => upcomingBookings.isEmpty && pendingReschedules.isEmpty;
   String bookingMeta(Map<String, dynamic> b) => [visitLabel(b), _str(b['price'])].where((s) => s.isNotEmpty).join(' · ');

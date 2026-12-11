@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- C.paper (lib/theme.dart): the launch screen and the window behind Flutter, in light and dark mode -->
+    <color name="paper">#FAF8F5</color>
+	<color name="ic_launcher_background">#111111</color>
+</resources>

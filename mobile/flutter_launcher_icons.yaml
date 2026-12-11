@@ -1,0 +1,16 @@
+# The app's icon is the web's main SUKODA icon (/app), read from public/icons so the two stay one (plan osa 8a).
+# After a change to those files, in mobile/:
+#   Android: dart pub global activate flutter_launcher_icons 0.14.4 (adaptive_icon_foreground_inset needs 0.14), then
+#   dart pub global run flutter_launcher_icons -f flutter_launcher_icons.yaml (global: as a dev dependency it would pin
+#   xml and vector_graphics_compiler below what the app uses)
+#   iOS: one 1024 px PNG without alpha, Xcode makes every size from it (the tool rewrites project.pbxproj wrongly):
+#   python3 -c "from PIL import Image; Image.open('../public/icons/icon-512.png').convert('RGB').resize((1024, 1024),
+#   Image.LANCZOS).save('ios/Runner/Assets.xcassets/AppIcon.appiconset/Icon-App-1024x1024@1x.png')"
+flutter_launcher_icons:
+  image_path: "../public/icons/icon-512.png"
+  android: "ic_launcher"
+  adaptive_icon_background: "#111111"
+  adaptive_icon_foreground: "../public/icons/icon-maskable-512.png"
+  # The maskable file already keeps the „S.“ inside the safe zone; the default inset would make it smaller than on iOS
+  adaptive_icon_foreground_inset: 0
+  ios: false

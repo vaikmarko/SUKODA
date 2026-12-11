@@ -4704,6 +4704,32 @@ void main() {
       expect(find.text('Järgmist visiiti ei ole plaanis'), findsNothing);
     });
 
+    testWidgets('the emergency number calls, from anywhere on its line, as the web\'s tel: link', (tester) async {
+      final was = UrlLauncherPlatform.instance;
+      final opened = _Launcher();
+      UrlLauncherPlatform.instance = opened;
+      addTearDown(() => UrlLauncherPlatform.instance = was);
+      final handle = tester.ensureSemantics();
+      await open(tester, screens['kodu, calm with the emergency line']!);
+      final line = find.text('Avarii 24h: +372 5555 0101');
+      await tester.ensureVisible(line);
+      await tester.pumpAndSettle();
+      expect(tester.getSemantics(line).getSemanticsData().flagsCollection.isLink, isTrue);
+      expect(tester.getSize(find.ancestor(of: line, matching: find.byType(ConstrainedBox)).first).height, greaterThanOrEqualTo(48));
+      final number = (tester.widget<Text>(line).textSpan! as TextSpan).children!.last as TextSpan;
+      expect([number.text, number.style?.decoration], ['+372 5555 0101', TextDecoration.underline], reason: 'a link in a sentence is underlined');
+      // „Avarii 24h:“ at the line's start opens it too, not only the number, and so does the line's empty space
+      final box = tester.getRect(find.ancestor(of: line, matching: find.byType(GestureDetector)).first);
+      final text = tester.getRect(line);
+      await tester.tapAt(Offset(box.left + 4, box.center.dy));
+      final empty = text.right < box.right - 8 ? Offset(box.right - 4, box.center.dy) : Offset(box.left + 4, (box.top + text.top) / 2);
+      expect(box.contains(empty) && !text.contains(empty), isTrue, reason: 'a point on the line outside its text');
+      await tester.tapAt(empty);
+      await tester.pumpAndSettle();
+      expect(opened.urls, ['tel:+37255550101', 'tel:+37255550101']);
+      handle.dispose();
+    });
+
     testWidgets('calm: „Telli teenus“ clears the line of a failed „Sobib“, as the web\'s runNext', (tester) async {
       late Rig rig;
       rig = await open(tester, screens['kodu, calm with the emergency line']!, answer: (req) async => switch (req.url.path) {

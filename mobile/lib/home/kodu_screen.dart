@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
+import '../desk/today_screen.dart' show openLink;
 import '../theme.dart';
 import '../widgets.dart';
 import 'home_state.dart';
@@ -136,19 +137,33 @@ class KoduTab extends StatelessWidget {
             PLink(label: t('home.seeCalendar'), onPressed: () => openTimes(context, state, home)),
           ],
           if (v.emergencyPhone.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            // A number to read in 6a; the call comes with the phone's own links in slice 8
-            Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: '${t('home.emergency')}: '),
-                  TextSpan(
-                    text: v.emergencyPhone,
-                    style: const TextStyle(color: C.black),
+            const SizedBox(height: 12),
+            // The web's tel: link (minu.html:2248); the whole line is the target, at least 48 px high
+            Semantics(
+              link: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => openLink(v.emergencyHref),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: '${t('home.emergency')}: '),
+                          // Underlined as a link in a sentence (.p-text-link); the web's line has no underline
+                          TextSpan(
+                            text: v.emergencyPhone,
+                            style: const TextStyle(color: C.black, decoration: TextDecoration.underline),
+                          ),
+                        ],
+                      ),
+                      style: Txt.quiet,
+                    ),
                   ),
-                ],
+                ),
               ),
-              style: Txt.quiet,
             ),
           ],
         ],
