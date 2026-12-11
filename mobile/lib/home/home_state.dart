@@ -471,4 +471,49 @@ class HomeState extends ChangeNotifier {
     // A refusal wrote nothing (400 „Kirjuta oma küsimus“, a home that is not active; 429 five open wishes)
     return homeErrText(res.data, res.status, lang(), t, t('home.telliFailed'));
   }
+
+  // ---- osa 7a: Konto ----
+
+  /// The Konto request that runs ('reminders'): the box and the way back rest until it answers
+  String kontoBusy = '';
+
+  /// The value pressed while its request runs: the screen shows it, and the extras take only the server's answer, so an
+  /// extras load asked before the press cannot turn the box back meanwhile (plan osa 7a)
+  Object? kontoWant;
+
+  /// The web's maintenanceAction({action: 'reminders', enabled}) (minu.js:287–292, haldus.js:6130): '' when the server
+  /// holds the value, a line to show when not, null when signed out. The server only writes the flag, so a repeat is
+  /// harmless; after a lost answer the extras say what it holds.
+  Future<String?> setReminders(bool on) async {
+    if (kontoBusy.isNotEmpty || extras == null) return '';
+    kontoBusy = 'reminders';
+    kontoWant = on;
+    notifyListeners();
+    try {
+      final res = await api.post('/api/me/maintenance', {'action': 'reminders', 'enabled': on});
+      if (res.status == 401) return null;
+      if (res.ok) {
+        _mergeMaintenance(res.data['maintenance']);
+        return '';
+      }
+      if (res.offline || res.status >= 500) {
+        final read = await _extrasFresh();
+        if (read && view.remindersOn == on) return '';
+        return res.offline || !read ? t('home.netFail') : t('home.maintFailed');
+      }
+      // failText, as the web's maintenanceAction
+      return homeErrText(res.data, res.status, lang(), t, t('home.maintFailed'));
+    } finally {
+      kontoBusy = '';
+      kontoWant = null;
+      _changed();
+    }
+  }
+
+  /// The web's {...extras, maintenance}: an extras load asked before it is asked again, as a thread's answer (_runExtras)
+  void _mergeMaintenance(Object? fresh) {
+    if (fresh is! Map<String, dynamic> || extras == null) return;
+    _merges++;
+    extras = {...extras!, 'maintenance': fresh};
+  }
 }

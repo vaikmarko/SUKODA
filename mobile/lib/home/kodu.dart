@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
+
 import '../address.dart';
 import '../dates.dart' hide formatTime;
 import '../dates.dart' as dates show formatTime;
@@ -619,4 +621,168 @@ class HomeView {
       action: t('home.orderService'),
     );
   }
+
+  // ---- osa 7a: Konto (minu.js:137–292) and its getters (minu.html) ----
+
+  /// The extras' upkeep, or the page's own before the extras (minu.html:1319); 7a reads its reminders and its housekeeper
+  Map<String, dynamic> get maintenance {
+    final m = extras?['maintenance'];
+    return _truthy(m) ? _map(m) : const {'homeType': null, 'remindersEnabled': true};
+  }
+
+  bool get remindersOn => maintenance['remindersEnabled'] != false;
+  String get notifyState => t(maintenance['remindersEnabled'] == false ? 'home.notifyOff' : 'home.notifyOn');
+
+  /// minu.html:1326: split(' '), so a name with a space first gives nothing and nameIn takes the order's
+  String get providerFirstName {
+    final upkeep = _map(maintenance['provider'])['name'], own = _map(extras?['provider'])['name'];
+    return _str(_truthy(upkeep) ? upkeep : own).split(' ').first;
+  }
+
+  /// minu.html nameIn: the housekeeper's first name in an Estonian case; the other languages keep it
+  String nameIn(String kind) {
+    final first = providerFirstName;
+    final name = first.isNotEmpty ? first : cleanerFirst(null);
+    if (name.isEmpty || lang != 'et') return name;
+    return switch (kind) {
+      'ga' => etComitative(name),
+      't' => etPartitive(name),
+      'l' => etAdessive(name),
+      'le' => etAllative(name),
+      _ => name,
+    };
+  }
+
+  /// The title of a Konto screen; the other screens' titles come with them
+  String minePaneTitle(String pane) {
+    switch (pane) {
+      case 'deal':
+        final ga = nameIn('ga');
+        return ga.isEmpty ? t('home.dealPlain') : t('home.dealWith', {'name': ga});
+      case 'share':
+        final part = nameIn('t');
+        return part.isEmpty ? t('home.recommendPlain') : t('home.recommendName', {'name': part});
+      case 'notify':
+        return t('home.notifyRow');
+      case 'lang':
+        return t('home.langLabel');
+    }
+    return t('home.tabMine');
+  }
+
+  /// Everyone who comes to this home (minu.html:1441): the server's list, else the housekeeper the order names
+  List<Map<String, dynamic>> get partners {
+    final list = _maps(extras?['partners']);
+    if (list.isNotEmpty) return list;
+    final p = order['provider'];
+    return _truthy(p) ? [{'category': 'cleaning', 'label': t('home.cleaning'), ..._map(p)}] : const [];
+  }
+
+  /// Roles the household can invite its own person into (minu.html:818)
+  List<Map<String, dynamic>> get invitableRoles => [
+    for (final c in _maps(extras?['categories']))
+      if (const ['cleaning', 'handyman', 'childcare', 'pets', 'garden'].contains(c['id']) && c['orderable'] == false) c,
+  ];
+
+  bool get _hasViewer => _truthy(me['viewer']);
+  bool get _primary => _truthy(viewer['primary']);
+
+  /// Which Konto rows the web shows (minu.js:148–196); the screen draws the ones whose screen the app has
+  Map<String, bool> get mineRows => {
+    'deal': hasCleaner,
+    'people': true,
+    'away': order['status'] == 'paid',
+    'notes': true,
+    'share': hasCleaner,
+    'notify': true,
+    'lang': true,
+    'partners': partners.isNotEmpty || (_primary && invitableRoles.isNotEmpty),
+    'upkeep': true,
+    'handover': _primary,
+    'delete': _hasViewer,
+  };
+
+  /// The third group (Inimesed, Hooldus, Anna kodu üle, Kustuta konto)
+  bool get mineThird => partners.isNotEmpty || _primary || _hasViewer;
+
+  /// The family's card at the top of Konto
+  // A whole character, where the web's charAt(0) takes one UTF-16 unit: half an emoji would throw when drawn
+  String get accountInitial => (_truthy(order['customerName']) ? '${order['customerName']}' : '?').characters.first;
+  String get accountName => _str(order['customerName']);
+  String get accountAddress => _str(_truthy(order['customerAddress']) ? order['customerAddress'] : order['address']);
+
+  /// minu.html:1837: the package's name, else the schedule's rhythm, else „Kokkuleppel“
+  String getPackageName(Object? pkg) {
+    final names = {'once': t('home.pkgOnce'), 'twice': t('home.pkgTwice'), 'weekly': t('home.pkgWeekly')};
+    final named = names[pkg];
+    if (named != null) return named;
+    final s = _map(order['schedule']);
+    final f = s['active'] != false ? s['frequency'] : null;
+    return {'weekly': names['weekly'], 'biweekly': names['twice'], 'monthly': names['once']}[f] ?? t('home.pkgAgreed');
+  }
+
+  Map<String, dynamic>? get _cleaningCategory => _maps(extras?['categories']).where((c) => c['id'] == 'cleaning').firstOrNull;
+
+  /// Kokkulepe's rhythm: the schedule's frequency, its weekday with a capital and its time (minu.html:1948)
+  String get dealRhythm {
+    final s = order['schedule'];
+    if (s is! Map<String, dynamic> || s['active'] == false || !_truthy(s['frequency'])) return getPackageName(order['package']);
+    final freq = switch (s['frequency']) {
+      'weekly' => t('home.rhythmWeek'),
+      'biweekly' => t('home.rhythmTwo'),
+      'monthly' => t('home.rhythmMonth'),
+      'once' => t('home.rhythmOnce'),
+      _ => '',
+    };
+    var day = '';
+    final wd = s['weekday'];
+    if (wd is int) {
+      // 4 January 2026 is a Sunday, the web's weekday 0
+      final label = weekdayName(DateTime.utc(2026, 1, 4 + wd).toIso8601String().substring(0, 10), lang);
+      day = label.isEmpty ? '' : label[0].toUpperCase() + label.substring(1);
+    }
+    final when = [day, _str(s['time'])].where((x) => x.isNotEmpty).join(' ');
+    final out = [freq, when].where((x) => x.isNotEmpty).join(', ');
+    return out.isEmpty ? t('home.pkgAgreed') : out;
+  }
+
+  /// The schedule's price a visit, else the cleaning price line the server gives
+  String get dealPrice {
+    final amount = _map(order['schedule'])['price'];
+    if (_truthy(amount)) return t('home.pricePerVisit', {'amount': '$amount'});
+    return _str(_map(_cleaningCategory?['priceLabel'])['text']);
+  }
+
+  /// A quota, or a price line the server marked as included; a visit note is not the price
+  String get dealIncludes {
+    final c = _cleaningCategory;
+    final quota = _map(c?['terms'])['quota'];
+    if (_truthy(quota)) return '$quota';
+    final label = _map(c?['priceLabel']);
+    return _truthy(label['included']) && _truthy(label['text']) ? '${label['text']}' : '';
+  }
+
+  String get dealWrite {
+    final to = nameIn('le');
+    return to.isEmpty ? t('home.writeIfChangesPlain') : t('home.writeIfChanges', {'name': to});
+  }
+
+  /// Soovita (minu.js:266–286)
+  String get shareLead {
+    final at = nameIn('l');
+    return at.isEmpty ? t('home.recommendLeadPlain') : t('home.recommendLead', {'name': at});
+  }
+
+  String get shareInitial => (providerFirstName.isEmpty ? '?' : providerFirstName).characters.first;
+
+  String get shareName {
+    final own = _map(extras?['provider'])['name'];
+    return _str(_truthy(own) ? own : _map(order['provider'])['name']);
+  }
+
+  /// „Soovitab Mari“, when the order has the family's name
+  String get recommendsLine =>
+      _truthy(order['customerName']) ? t('home.recommendsLine', {'name': '${order['customerName']}'}) : '';
+
+  String get inviteUrl => _str(_map(extras?['provider'])['inviteUrl']);
 }

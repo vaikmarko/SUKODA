@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sukoda/dates.dart';
 import 'package:sukoda/desk/today.dart' show Tr;
 import 'package:sukoda/home/kodu.dart';
+import 'package:sukoda/languages.dart';
 import 'package:sukoda/texts.dart';
 
 /// functions/test/fixtures/kodu-next.json: homes and what minu.html's Kodu and Ajad show on them, written by the page's
@@ -93,8 +94,35 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
           'placeholderOffer': v.t('home.proposalOtherPh'),
         },
     ],
+    'mine': _mine(v),
   };
 }
+
+/// Konto and its screens of osa 7a: the rows the web shows, the names, the titles, Kokkulepe, Soovita and the box
+Map<String, dynamic> _mine(HomeView v) => {
+  'card': {'initial': v.accountInitial, 'name': v.accountName, 'address': v.accountAddress.isEmpty ? null : v.accountAddress},
+  'rows': v.mineRows,
+  'third': v.mineThird,
+  'names': {
+    'deal': v.minePaneTitle('deal'),
+    'share': v.minePaneTitle('share'),
+    'notify': v.t('home.notifyRow'),
+    'notifySide': v.notifyState,
+    'lang': v.t('home.langLabel'),
+    'langSide': languageName(v.lang),
+  },
+  'titles': {for (final p in ['deal', 'share', 'notify', 'lang']) p: v.minePaneTitle(p), 'none': v.minePaneTitle('')},
+  'deal': {'rhythm': v.dealRhythm, 'price': v.dealPrice, 'includes': v.dealIncludes.isEmpty ? null : v.dealIncludes, 'write': v.dealWrite},
+  'share': {
+    'lead': v.shareLead,
+    'initial': v.shareInitial,
+    'name': v.shareName,
+    'recommends': v.recommendsLine.isEmpty ? null : v.recommendsLine,
+    'link': v.inviteUrl.isEmpty ? null : v.inviteUrl,
+    'noLink': v.inviteUrl.isEmpty,
+  },
+  'notify': v.remindersOn,
+};
 
 /// The note screen (osa 6d) as kodu-kopia asks the web's: `locked` is the web's lock, which waits for five characters
 /// only where the home has a housekeeper (the app's button always waits: screens_test); `body` is what the server keeps
@@ -181,5 +209,17 @@ void main() {
         HomeView(me: {'order': {'timeZone': zone}}, extras: null, lang: 'et', now: DateTime.parse(now), t: _tr('et')).minRequestDate;
     expect(min('America/New_York', '2027-01-01T01:00:00Z'), '2027-01-01');
     expect(min('Pacific/Auckland', '2026-12-31T20:00:00Z'), '2027-01-02');
+  });
+
+  test('a name that starts with an emoji gives the whole emoji as its initial, where the web\'s charAt(0) takes half (osa 7a)', () {
+    HomeView v(String name) => HomeView(
+      me: {'order': {'customerName': name}},
+      extras: {'provider': {'name': name}},
+      lang: 'et',
+      now: DateTime.parse('2026-12-11T08:00:00Z'),
+      t: _tr('et'),
+    );
+    expect((v('👵 Mari').accountInitial, v('👵 Mari').shareInitial), ('👵', '👵'));
+    expect((v('Ülle Kask').accountInitial, v('Ülle Kask').shareInitial), ('Ü', 'Ü'));
   });
 }

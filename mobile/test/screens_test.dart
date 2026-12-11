@@ -30,6 +30,7 @@ import 'package:sukoda/desk/visit_form_screen.dart';
 import 'package:sukoda/desk/visit_screen.dart';
 import 'package:sukoda/home/home_state.dart';
 import 'package:sukoda/home/kodu_screen.dart';
+import 'package:sukoda/home/konto_screen.dart';
 import 'package:sukoda/home/new_time_screen.dart';
 import 'package:sukoda/home/note_screen.dart';
 import 'package:sukoda/home/thread_screen.dart';
@@ -92,6 +93,12 @@ final screens = <String, Widget Function(AppState s)>{
   'sõnum, sent': (s) => _home(s, bookings: [_homeVisit, _homeDone], extras: _homeExtras()),
   'sõnum, no housekeeper': (s) => _home(s, order: {'provider': null}, bookings: [_homeDone], extras: _noCleaner),
   'ajad, two visits done': (s) => _home(s, bookings: [_homeDone, _homeDoneShort], extras: _homeExtras()),
+  // Konto of the home (osa 7a): every row, Kokkulepe with every line, Soovita with and without a link, Teavitused
+  'konto (pere), every row': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
+  'kokkulepe, every line': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
+  'soovita, the link copied': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
+  'soovita, no link': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(link: false)),
+  'teavitused and the error': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
   'desk account': (s) {
     s.phase = Phase.desk;
     s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
@@ -181,6 +188,29 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   'sõnum, sent': (tester, s) => _sendNote(tester, s),
   'sõnum, no housekeeper': (tester, s) => _push(tester, NoteScreen(state: s, home: s.home!, visit: _homeDone, back: 'home.tabCalendar')),
   'ajad, two visits done': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
+  'konto (pere), every row': (tester, s) async {
+    await tester.tap(find.text(s.t('home.tabMine')).last);
+    await tester.pumpAndSettle();
+  },
+  'kokkulepe, every line': (tester, s) => _push(tester, DealScreen(state: s, home: s.home!)),
+  'soovita, the link copied': (tester, s) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await _push(tester, ShareScreen(state: s, home: s.home!));
+    // Under the bar on a small phone: brought into view first
+    await tester.ensureVisible(find.widgetWithText(PGo2, s.t('home.copyWord')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(PGo2, s.t('home.copyWord')));
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('home.copiedWord')), findsOneWidget);
+  },
+  'soovita, no link': (tester, s) => _push(tester, ShareScreen(state: s, home: s.home!)),
+  'teavitused and the error': (tester, s) async {
+    await _push(tester, NotifyScreen(state: s, home: s.home!));
+    await tester.tap(find.byType(PCheck));
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('home.maintFailed')), findsOneWidget);
+  },
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
   'tehtud': (tester, s) {
     final d = s.desk!;
@@ -391,6 +421,7 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'tööaeg and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'uus aeg and the error': (req) => req.method == 'POST' ? json(409, {'error': alreadyAsked}) : null,
   'sõnum and the error': (req) => req.method == 'POST' ? json(429, {'error': fiveOpen}) : null,
+  'teavitused and the error': (req) => req.method == 'POST' ? json(400, {}) : null,
   'sõnum, sent': (req) => req.method == 'POST' ? json(200, {'success': true, 'request': _noteSent, 'providerName': 'Kristiina Tammekivi-Lepasaar'}) : null,
   'teenused, the choice and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'hinnasamm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
@@ -460,6 +491,11 @@ const _spanish = {
   'sõnum, sent',
   'sõnum, no housekeeper',
   'ajad, two visits done',
+  'konto (pere), every row',
+  'kokkulepe, every line',
+  'soovita, the link copied',
+  'soovita, no link',
+  'teavitused and the error',
 };
 
 /// The server's 429 to a sixth open wish (functions/haldus.js:6522), in every language
@@ -754,6 +790,27 @@ final _noCleaner = {
   'showProvider': false,
   'categories': [
     {'id': 'cleaning', 'orderable': false},
+  ],
+};
+
+/// A paid home with a deal on every line, a link to share and the reminders off (osa 7a), with the longest words
+const _kontoOrder = {
+  'status': 'paid',
+  'customerName': 'Kristiina Tammekivi-Lepasaar',
+  'schedule': {'frequency': 'biweekly', 'weekday': 3, 'time': '10:00', 'price': '145,50 €', 'active': true},
+};
+const _kontoLink = 'https://sukoda.ee/lunasta?code=KRISTIINA-TAMMEKIVI-LEPASAAR-2026';
+Map<String, dynamic> _kontoExtras({bool link = true, bool reminders = false}) => {
+  ..._homeExtras(),
+  'provider': {'name': 'Kristiina Tammekivi-Lepasaar', if (link) 'inviteUrl': _kontoLink},
+  'maintenance': {'homeType': 'house', 'remindersEnabled': reminders, 'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}},
+  'categories': [
+    {
+      'id': 'cleaning',
+      'orderable': true,
+      'terms': {'quota': 'Kuni neli tundi korraga: köök, vannituba, magamistoad ja elutuba'},
+      'priceLabel': {'text': '35 € tund', 'included': false},
+    },
   ],
 };
 
@@ -4705,6 +4762,279 @@ void main() {
       expect(find.text('Sõnum koduhoidjale'), findsOneWidget);
       expect(find.text('Vastus on veel tulemata. Kui tahad midagi lisada, ava ja kirjuta juurde.'), findsOneWidget);
       hang.complete(json(200, _homeExtras(requests: [_noteSent])));
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('Konto (pere)', () {
+    Future<Rig> open(
+      WidgetTester tester, {
+      Map<String, dynamic>? order,
+      Map<String, dynamic>? extras,
+      bool noExtras = false,
+      Future<http.Response> Function(http.Request req)? answer,
+    }) async {
+      final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: answer ?? (_) async => json(200, {}));
+      await show(tester, _home(rig.state, order: order ?? _kontoOrder, extras: noExtras ? null : extras ?? _kontoExtras()), 390, height: 844);
+      return rig;
+    }
+
+    Future<void> tapText(WidgetTester tester, String text) async {
+      await tester.ensureVisible(find.text(text).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(text).last);
+      await tester.pumpAndSettle();
+    }
+
+    List<String> rowNames(WidgetTester tester) => [for (final r in tester.widgetList<PRow>(find.byType(PRow))) r.name];
+
+    testWidgets('Konto has the family\'s card and, in the web\'s order, the rows whose screen the app has', (tester) async {
+      final rig = await open(tester);
+      await tapText(tester, 'Konto');
+      expect(find.text('K'), findsOneWidget);
+      expect(find.text('Kristiina Tammekivi-Lepasaar'), findsOneWidget);
+      expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn'), findsOneWidget);
+      // Pere, Olen eemal, Juhised, the third group and the homes card come with their screens
+      expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Soovita Kristiinat', 'Teavitused', 'Keel']);
+      expect(find.widgetWithText(PRow, 'Väljas'), findsOneWidget);
+      expect(find.widgetWithText(PRow, 'Eesti'), findsOneWidget);
+      expect(find.text('Logi välja'), findsOneWidget);
+      expect(rig.calls, isEmpty);
+    });
+
+    testWidgets('a home with no housekeeper has no Kokkulepe and no Soovita, and no empty group', (tester) async {
+      await open(tester, order: {'provider': null}, extras: _noCleaner);
+      await tapText(tester, 'Konto');
+      expect(rowNames(tester), ['Teavitused', 'Keel']);
+      expect(find.byType(PRows), findsOneWidget);
+      expect(find.widgetWithText(PRow, 'Sees'), findsOneWidget, reason: 'extras with no upkeep read the page\'s own: on');
+    });
+
+    testWidgets('„Logi välja“ on the family\'s Konto signs out and shows sign-in', (tester) async {
+      final rig = await open(tester);
+      await tapText(tester, 'Konto');
+      await tester.tap(find.text('Logi välja'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.state.phase, Phase.signedOut);
+      expect(find.byType(KontoTab), findsNothing);
+      expect(find.text('Saada kood'), findsOneWidget);
+    });
+
+    testWidgets('Kokkulepe with nothing included shows no „Sisaldub“ line; an hourly price is the price', (tester) async {
+      final extras = _kontoExtras()
+        ..['categories'] = [
+          {'id': 'cleaning', 'orderable': true, 'priceLabel': {'text': '35 € tund', 'included': false}},
+        ];
+      final rig = await open(tester, order: {..._kontoOrder, 'schedule': {'frequency': 'weekly', 'active': true}}, extras: extras);
+      await _push(tester, DealScreen(state: rig.state, home: rig.state.home!));
+      expect(find.text(rig.state.t('home.includedLabel')), findsNothing);
+      expect(find.widgetWithText(PLine, '35 € tund'), findsOneWidget);
+    });
+
+    testWidgets('each row opens its screen with its title and „‹ Konto“, which goes back to Konto', (tester) async {
+      await open(tester);
+      await tapText(tester, 'Konto');
+      for (final (row, screen) in [('Kokkulepe Kristiinaga', DealScreen), ('Soovita Kristiinat', ShareScreen), ('Teavitused', NotifyScreen)]) {
+        await tapText(tester, row);
+        expect(find.byType(screen), findsOneWidget);
+        expect(find.descendant(of: find.byType(screen), matching: find.text(row)), findsOneWidget, reason: 'the title');
+        await tester.tap(find.widgetWithText(PBack, 'Konto'));
+        await tester.pumpAndSettle();
+        expect(find.byType(screen), findsNothing);
+        expect(find.byType(KontoTab), findsOneWidget);
+      }
+    });
+
+    testWidgets('Kokkulepe: the rhythm, the price and what is included; „Kirjuta …“ opens the note with no visit, back to Kokkulepe', (tester) async {
+      final rig = await open(tester);
+      await _push(tester, DealScreen(state: rig.state, home: rig.state.home!));
+      expect(find.widgetWithText(PLine, 'Üle nädala, Kolmapäev 10:00'), findsOneWidget);
+      expect(find.widgetWithText(PLine, '145,50 € kord'), findsOneWidget);
+      expect(find.text(rig.state.t('home.includedLabel')), findsOneWidget);
+      expect(find.text('Kuni neli tundi korraga: köök, vannituba, magamistoad ja elutuba'), findsOneWidget);
+      // Lisaks iga korraga · Lilled is a row that leads to Telli (osa 7f)
+      expect(find.byType(PRow), findsNothing);
+      await tapText(tester, 'Kirjuta Kristiinale, kui midagi muutub');
+      expect(tester.widget<NoteScreen>(find.byType(NoteScreen)).visit, isNull);
+      expect(find.widgetWithText(PBack, 'Kokkulepe'), findsOneWidget);
+      expect(find.text(rig.state.t('home.cleanerMsgTitle')), findsOneWidget);
+    });
+
+    testWidgets('Soovita: what a friend sees; „Kopeeri“ copies and says so; „Jaga linki“ opens the share sheet and copies when it cannot', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final was = shareSheet;
+      final shared = <String>[];
+      var opens = true;
+      shareSheet = (url, origin) async {
+        shared.add(url);
+        return opens;
+      };
+      addTearDown(() => shareSheet = was);
+      final rig = await open(tester);
+      final t = rig.state.t;
+      await _push(tester, ShareScreen(state: rig.state, home: rig.state.home!));
+      expect(find.text(t('home.recommendLead', {'name': 'Kristiinal'})), findsOneWidget);
+      expect(find.text(t('home.friendSees').toUpperCase()), findsOneWidget);
+      expect(find.text('Kristiina Tammekivi-Lepasaar'), findsOneWidget);
+      expect(find.text(t('home.cleaning')), findsOneWidget);
+      expect(find.text('Soovitab Kristiina Tammekivi-Lepasaar'), findsOneWidget);
+      expect(find.text(_kontoLink), findsOneWidget);
+      await tester.tap(find.widgetWithText(PGo2, 'Kopeeri'));
+      await tester.pumpAndSettle();
+      expect(copied, _kontoLink);
+      expect(find.widgetWithText(PGo2, 'Kopeeritud'), findsOneWidget);
+      copied = null;
+      await tester.tap(find.widgetWithText(PGo, t('home.shareLink')));
+      await tester.pumpAndSettle();
+      expect(shared, [_kontoLink]);
+      expect(copied, isNull, reason: 'the sheet opened: nothing is copied');
+      opens = false;
+      await tester.tap(find.widgetWithText(PGo, t('home.shareLink')));
+      await tester.pumpAndSettle();
+      expect(shared, hasLength(2));
+      expect(copied, _kontoLink, reason: 'a sheet that does not open copies, as the web');
+    });
+
+    testWidgets('Soovita: a copy the phone refuses leaves „Kopeeri“, as the web says nothing', (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'Clipboard.setData') throw PlatformException(code: 'refused');
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+      final rig = await open(tester);
+      await _push(tester, ShareScreen(state: rig.state, home: rig.state.home!));
+      await tester.tap(find.widgetWithText(PGo2, 'Kopeeri'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.widgetWithText(PGo2, 'Kopeeri'), findsOneWidget);
+      expect(find.text('Kopeeritud'), findsNothing);
+    });
+
+    testWidgets('Soovita with no link says so and has no button to copy or share', (tester) async {
+      final rig = await open(tester, extras: _kontoExtras(link: false));
+      await _push(tester, ShareScreen(state: rig.state, home: rig.state.home!));
+      expect(find.text(rig.state.t('home.noInviteYet')), findsOneWidget);
+      expect(find.byType(PGo), findsNothing);
+      expect(find.byType(PGo2), findsNothing);
+    });
+
+    testWidgets('Teavitused: one change at a time, the box shows it and rests, the way back waits, a refusal puts it back', (tester) async {
+      final replies = <Completer<http.Response>>[];
+      final rig = await open(tester, answer: (req) {
+        if (req.method != 'POST') return Future.value(json(200, {}));
+        final c = Completer<http.Response>();
+        replies.add(c);
+        return c.future;
+      });
+      final t = rig.state.t;
+      await _push(tester, NotifyScreen(state: rig.state, home: rig.state.home!));
+      PCheck box() => tester.widget<PCheck>(find.byType(PCheck));
+      expect((box().value, box().enabled, box().label), (false, true, t('home.reminderMail')));
+      await tester.tap(find.byType(PCheck));
+      await tester.pump();
+      expect((box().value, box().enabled), (true, false), reason: 'the pressed value, resting');
+      await tester.tap(find.byType(PCheck));
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotifyScreen), findsOneWidget, reason: 'the way back waits for the answer');
+      expect(rig.paths, ['POST /api/me/maintenance']);
+      expect(rig.body(0), {'action': 'reminders', 'enabled': true});
+      replies.single.complete(json(400, {}));
+      await tester.pumpAndSettle();
+      expect((box().value, box().enabled), (false, true));
+      expect(find.text(t('home.maintFailed')), findsOneWidget);
+      await tester.tap(find.byType(PCheck));
+      await tester.pump();
+      expect(find.text(t('home.maintFailed')), findsNothing, reason: 'a new press clears the line');
+      replies.last.complete(json(200, {'success': true, 'maintenance': {'homeType': 'house', 'remindersEnabled': true, 'provider': null}}));
+      await tester.pumpAndSettle();
+      expect((box().value, box().enabled), (true, true));
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.byType(NotifyScreen), findsNothing);
+    });
+
+    testWidgets('Teavitused and Soovita after a failed load ask again on open, say why while it fails with Kodu\'s „Proovi uuesti“, '
+        'say nothing while a load runs, and show the server once it answers', (tester) async {
+      var fail = true;
+      Completer<void>? hold;
+      final rig = Rig(
+        prefs: {AppState.langKey: 'et'},
+        answer: (req) async {
+          if (req.url.path != '/api/me/extras') return json(200, {});
+          await hold?.future;
+          return fail ? json(500, {}) : json(200, _kontoExtras());
+        },
+      );
+      final t = rig.state.t;
+      await show(tester, _home(rig.state, order: _kontoOrder, extras: null, error: t('app.loadFail')), 390, height: 844);
+      int gets() => rig.paths.where((p) => p == 'GET /api/me/extras').length;
+      PCheck box() => tester.widget<PCheck>(find.byType(PCheck));
+      Future<void> back() async {
+        await tester.tap(find.byType(PBack));
+        await tester.pumpAndSettle();
+      }
+
+      await _push(tester, NotifyScreen(state: rig.state, home: rig.state.home!));
+      await tester.pumpAndSettle();
+      expect(gets(), 1, reason: 'opening asks again');
+      expect(find.text(t('app.loadFail')), findsOneWidget);
+      expect(box().enabled, isFalse);
+      // „Proovi uuesti“ asks again on the screen itself
+      await tester.tap(find.widgetWithText(PLink, t('app.retry')));
+      await tester.pumpAndSettle();
+      expect(gets(), 2);
+      expect(find.text(t('app.loadFail')), findsOneWidget);
+      await back();
+      await _push(tester, ShareScreen(state: rig.state, home: rig.state.home!));
+      await tester.pumpAndSettle();
+      expect(gets(), 3);
+      expect(find.text(t('home.noInviteYet')), findsNothing, reason: 'nothing is said about the link before the server says');
+      expect(find.text(t('app.loadFail')), findsOneWidget);
+      expect(find.widgetWithText(PLink, t('app.retry')), findsOneWidget);
+      await back();
+      fail = false;
+      hold = Completer<void>();
+      await _push(tester, NotifyScreen(state: rig.state, home: rig.state.home!));
+      await tester.pump();
+      expect(gets(), 4);
+      expect(find.text(t('app.loadFail')), findsNothing, reason: 'a load under way is not a failure');
+      expect(find.widgetWithText(PLink, t('app.retry')), findsNothing);
+      // Soovita too: a load under way says nothing
+      await back();
+      await _push(tester, ShareScreen(state: rig.state, home: rig.state.home!));
+      await tester.pump();
+      expect(find.text(t('app.loadFail')), findsNothing, reason: 'Soovita: a load under way is not a failure');
+      expect(find.widgetWithText(PLink, t('app.retry')), findsNothing);
+      hold.complete();
+      await tester.pumpAndSettle();
+      expect(find.text(t('app.loadFail')), findsNothing);
+      expect(find.text(_kontoLink), findsOneWidget);
+      await back();
+      await _push(tester, NotifyScreen(state: rig.state, home: rig.state.home!));
+      await tester.pumpAndSettle();
+      expect((box().enabled, box().value), (true, false), reason: 'the server\'s value');
+      expect(gets(), 4, reason: 'loaded: not asked again');
+    });
+
+    testWidgets('Teavitused before the extras: the box rests on „Sees“ and sends nothing', (tester) async {
+      // The load the screen asks for has not answered yet
+      final hang = Completer<http.Response>();
+      final rig = await open(tester, noExtras: true, answer: (req) => req.method == 'GET' ? hang.future : Future.value(json(200, {})));
+      await _push(tester, NotifyScreen(state: rig.state, home: rig.state.home!));
+      final box = tester.widget<PCheck>(find.byType(PCheck));
+      expect((box.value, box.enabled), (true, false));
+      await tester.tap(find.byType(PCheck));
+      await tester.pump();
+      expect(rig.calls.where((c) => c.method == 'POST'), isEmpty);
+      expect(find.byType(ErrLine), findsNothing, reason: 'loading is not a failure');
+      hang.complete(json(200, _kontoExtras()));
       await tester.pumpAndSettle();
     });
   });

@@ -235,8 +235,28 @@ class PRow extends StatelessWidget {
                 // Measured as Text draws it: the default style, the scale, and bold when the phone asks for it
                 var style = DefaultTextStyle.of(context).style.merge(Txt.rowName);
                 if (MediaQuery.boldTextOf(context)) style = style.merge(const TextStyle(fontWeight: FontWeight.bold));
-                final word = side == null ? 0.0 : longestWord(name, style, MediaQuery.textScalerOf(context));
+                final scaler = MediaQuery.textScalerOf(context);
+                final word = side == null ? 0.0 : longestWord(name, style, scaler);
                 final cap = (box.maxWidth - 12 - word).clamp(box.maxWidth * 0.3, box.maxWidth * 0.65);
+                // A side whose own longest word and the chevron do not fit beside the name („Выключены“ at the phone's
+                // larger text) goes under the name, where the web's row would spill: no word is cut in two
+                if (side != null) {
+                  var sideStyle = DefaultTextStyle.of(context).style.merge(Txt.rowSide);
+                  if (MediaQuery.boldTextOf(context)) sideStyle = sideStyle.merge(const TextStyle(fontWeight: FontWeight.bold));
+                  final mark = trailing == null ? 0.0 : 8 + (trailing is Icon24 ? (trailing! as Icon24).size : 24);
+                  if (longestWord(side!, sideStyle, scaler) + mark > cap) {
+                    return Row(children: [
+                      Expanded(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Text(name, style: Txt.rowName),
+                          const SizedBox(height: 2),
+                          Text(side!, style: Txt.rowSide),
+                        ]),
+                      ),
+                      if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+                    ]);
+                  }
+                }
                 return Row(children: [
                   Expanded(child: Text(name, style: Txt.rowName)),
                   if (side != null || trailing != null) const SizedBox(width: 12),
@@ -463,7 +483,8 @@ class PGo2 extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
-                  padding: small ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 20),
+                  // vertical 8: a label the phone's larger text wraps stays off the border; one line keeps the 48 px
+                  padding: small ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   child: Center(
                     widthFactor: 1,
                     child: Text(label, style: small ? Txt.go2.copyWith(height: 1.2) : Txt.go2, textAlign: TextAlign.center),
@@ -488,22 +509,38 @@ class PLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final left = Text(label, style: sans(16, color: mutedLabel ? C.muted : C.black));
+    final labelStyle = sans(16, color: mutedLabel ? C.muted : C.black);
+    final valueStyle = sans(16, weight: FontWeight.w500);
+    final left = Text(label, style: labelStyle);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        child: LayoutBuilder(
-          builder: (context, box) => Row(children: [
-            // A label keeps at most half the line, so „В сводку за месяц“ wraps and the value keeps its room
-            if (value == null) Expanded(child: left) else ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5), child: left),
+        child: LayoutBuilder(builder: (context, box) {
+          // A label keeps at most half the line, so „В сводку за месяц“ wraps and the value keeps its room; its longest
+          // word stays whole beyond that („kokkuvõttesse“ at 320 px), as the web's flex item. Where the value's longest
+          // word then does not fit beside it („Frecuencia | Miércoles“ at the phone's larger text), the value goes
+          // under the label across the whole line, as PRow's side does; the web's would spill
+          var cap = box.maxWidth * 0.5;
+          if (value != null && trailing == null) {
+            cap = math.max(cap, drawnWord(context, label, labelStyle));
+            final labelLine = math.min(drawnWord(context, label, labelStyle, whole: true), cap);
+            if (drawnWord(context, value!, valueStyle) > box.maxWidth - 12 - labelLine) {
+              return SizedBox(
+                width: box.maxWidth,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [left, const SizedBox(height: 4), Text(value!, style: valueStyle)]),
+              );
+            }
+          }
+          return Row(children: [
+            if (value == null) Expanded(child: left) else ConstrainedBox(constraints: BoxConstraints(maxWidth: cap), child: left),
             if (value != null) ...[
               const SizedBox(width: 12),
-              Expanded(child: Text(value!, style: sans(16, weight: FontWeight.w500), textAlign: TextAlign.right)),
+              Expanded(child: Text(value!, style: valueStyle, textAlign: TextAlign.right)),
             ],
             if (trailing != null) ...[const SizedBox(width: 12), trailing!],
-          ]),
-        ),
+          ]);
+        }),
       ),
     );
   }

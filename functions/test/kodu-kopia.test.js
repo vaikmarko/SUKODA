@@ -51,7 +51,9 @@ const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingRes
   'openPropose', 'minRequestDate',
   'openVisitFeedback', 'openRequest', 'serviceById', 'requestKind', 'requestNoun', 'requestNeedsNote', 'requestNoteTooShort',
   'requestPlaceholder', 'resolveAccess', 'requestFootKey', 'isOrderable', 'partnerNameFor', 'providerFace', 'requestDoneBody',
-  'recordDate', 'cleanerTo', 'submitRequest'];
+  'recordDate', 'cleanerTo', 'submitRequest',
+  'nameIn', 'providerFirstName', 'maintenance', 'minePaneTitle', 'getPackageName', 'dealRhythm', 'dealPrice', 'dealIncludes', 'notifyState',
+  'partners', 'invitableRoles', 'langName'];
 
 const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
@@ -136,6 +138,68 @@ const NOTE = {
   openShown: requestExpr(/<button type="button" x-show="([^"]*)" @click="const id = requestDone/, 'Ava'),
 };
 
+/** Konto (osa 7a): minu.js's markup, the list and each screen looked for in its own part */
+const mineHtml = read('assets/js/minu/minu.js');
+const minePart = (from, to) => mineHtml.slice(mineHtml.indexOf(from), mineHtml.indexOf(to));
+const mineList = minePart('<div x-show="!minePane"', '<div x-show="minePane" x-cloak');
+const mineDeal = minePart('<div x-show="minePane === \'deal\'">', '<div x-show="minePane === \'away\'">');
+const mineShare = minePart('<div x-show="minePane === \'share\'">', '<div x-show="minePane === \'notify\'">');
+const mineNotify = minePart('<div x-show="minePane === \'notify\'">', '<div x-show="minePane === \'lang\'"');
+function mineExpr(part, re, what) {
+  const m = part.match(re);
+  assert.ok(m, what + ' is not found in assets/js/minu/minu.js');
+  return m[1];
+}
+const MINE = {
+  rows: [...mineList.matchAll(/<button type="button" class="p-row" id="mine-row-(\w+)"(?: x-show="([^"]*)")?/g)].map((m) => [m[1], m[2] || 'true']),
+  third: mineExpr(mineList, /<div class="p-rows mt-3\.5" x-show="([^"]*)">/, 'the third group'),
+  initial: mineExpr(mineList, /<span class="font-serif text-2xl w-14 h-14[^"]*" x-text="([^"]*)"/, 'the card\'s initial'),
+  name: mineExpr(mineList, /<p class="text-lg font-medium truncate" x-text="([^"]*)"/, 'the card\'s name'),
+  addressShown: mineExpr(mineList, /<p class="text-sm text-muted truncate" x-show="([^"]*)"/, 'the card\'s address'),
+  address: mineExpr(mineList, /<p class="text-sm text-muted truncate" x-show="[^"]*" x-text="([^"]*)"/, 'the card\'s address'),
+  rowName: (id) => mineExpr(mineList, new RegExp('id="mine-row-' + id + '"[^>]*>\\s*<span class="p-row-name" x-text="([^"]*)"'), 'the name of row ' + id),
+  rowSide: (id) => mineExpr(mineList, new RegExp('id="mine-row-' + id + '"[\\s\\S]*?<span class="text-muted"(?: x-show="[^"]*")? x-text="([^"]*)"'), 'the side of row ' + id),
+  rhythm: mineExpr(mineDeal, /t\('rhythmWord'\)"><\/span>\s*<span class="font-medium text-right" x-text="([^"]*)"/, 'the rhythm'),
+  price: mineExpr(mineDeal, /t\('priceWord'\)"><\/span>\s*<span class="font-medium text-right" x-text="([^"]*)"/, 'the price'),
+  includesShown: mineExpr(mineDeal, /<div class="px-5 py-4" x-show="([^"]*)">/, 'the included box'),
+  includes: mineExpr(mineDeal, /t\('includedLabel'\)"><\/p>\s*<p class="mt-1\.5" x-text="([^"]*)"/, 'the included line'),
+  write: mineExpr(mineDeal, /<button type="button" class="p-go-2 is-wide mt-5" @click="openVisitFeedback\(\)" x-text="([^"]*)"/, 'the deal\'s Kirjuta'),
+  lead: mineExpr(mineShare, /<p class="text-sm text-muted mt-3" x-text="([^"]*)"/, 'the share lead'),
+  shareInitial: mineExpr(mineShare, /<span class="font-serif text-2xl w-14 h-14[^"]*" x-text="([^"]*)"/, 'the friend card\'s initial'),
+  shareName: mineExpr(mineShare, /<p class="text-lg font-medium" x-text="([^"]*)"/, 'the friend card\'s name'),
+  recommendsShown: mineExpr(mineShare, /<p class="text-sm text-accent mt-1\.5" x-show="([^"]*)"/, 'the recommends line'),
+  recommends: mineExpr(mineShare, /<p class="text-sm text-accent mt-1\.5" x-show="[^"]*" x-text="([^"]*)"/, 'the recommends line'),
+  linkShown: mineExpr(mineShare, /<div class="p-sheet mt-3\.5 py-1\.5[^"]*" x-show="([^"]*)"/, 'the link box'),
+  link: mineExpr(mineShare, /<span class="min-w-0 truncate" x-text="([^"]*)"/, 'the link'),
+  noLink: mineExpr(mineShare, /<p x-show="([^"]*)" class="text-sm text-muted mt-4" x-text="t\('noInviteYet'\)"/, 'the no-link line'),
+  checked: mineExpr(mineNotify, /<input type="checkbox"[^>]*:checked="([^"]*)"/, 'the reminders box'),
+};
+assert.ok(MINE.rows.length >= 11, 'the Konto rows');
+
+/** Konto and its screens of osa 7a, as minu.js draws them */
+function mineAnswer(p) {
+  const rows = Object.fromEntries(MINE.rows.map(([id, expr]) => [id, Boolean(run(p, expr))]));
+  const title = (pane) => {
+    p.minePane = pane;
+    const text = p.minePaneTitle;
+    p.minePane = '';
+    return text;
+  };
+  return {
+    card: { initial: run(p, MINE.initial), name: run(p, MINE.name) || '', address: run(p, MINE.addressShown) ? run(p, MINE.address) : null },
+    rows,
+    third: Boolean(run(p, MINE.third)),
+    names: { deal: run(p, MINE.rowName('deal')), share: run(p, MINE.rowName('share')), notify: run(p, MINE.rowName('notify')),
+      notifySide: run(p, MINE.rowSide('notify')), lang: run(p, MINE.rowName('lang')), langSide: run(p, MINE.rowSide('lang')) },
+    titles: { deal: title('deal'), share: title('share'), notify: title('notify'), lang: title('lang'), none: title('') },
+    deal: { rhythm: run(p, MINE.rhythm), price: run(p, MINE.price), includes: run(p, MINE.includesShown) ? run(p, MINE.includes) : null, write: run(p, MINE.write) },
+    share: { lead: run(p, MINE.lead), initial: run(p, MINE.shareInitial), name: run(p, MINE.shareName) || '',
+      recommends: run(p, MINE.recommendsShown) ? run(p, MINE.recommends) : null, link: run(p, MINE.linkShown) ? run(p, MINE.link) : null,
+      noLink: Boolean(run(p, MINE.noLink)) },
+    notify: Boolean(run(p, MINE.checked)),
+  };
+}
+
 /** Run a template expression on the page as Alpine does: names resolve on the page, `this` is the page */
 function run(page, expr, scope = {}) {
   const names = Object.keys(scope);
@@ -219,6 +283,7 @@ function viewAnswers(home, view, setNow) {
         feedback: Boolean(run(p, EXPR.pastFeedback, { booking: b })) })),
     },
     threads: (p.extras.requests || []).map((r) => threadAnswer(p, r)),
+    mine: mineAnswer(p),
   };
 }
 
@@ -399,4 +464,28 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.ok(noteOf('a done visit with no time', 'et').last.body.note === 'Aitäh, kõik oli hea' && noteOf('a done visit with no time', 'et').last.title === 'Tagasiside koduhoidjale');
   assert.ok(views.some((v) => v.want.times.past.some((r) => r.id === 'b-cxp' && !r.feedback)) && views.some((v) => v.want.times.past.some((r) => r.feedback)));
   assert.ok(views.some((v) => v.want.notes.write.done.body !== v.want.notes.write.doneNoName.body), 'a done body with the name');
+  // Osa 7a: every row that can hide is shown and hidden, the third group too; the cases of the name in Estonian only;
+  // the rhythm from the schedule, the package and neither; both prices; the box off; a link and none
+  const mine = views.map((v) => ({ ...v.want.mine, lang: v.lang }));
+  for (const id of ['deal', 'away', 'share', 'partners', 'handover', 'delete']) {
+    assert.ok(mine.some((m) => m.rows[id]) && mine.some((m) => !m.rows[id]), `the row ${id} shown and hidden`);
+  }
+  assert.ok(mine.some((m) => m.third) && mine.some((m) => !m.third), 'the third group shown and hidden');
+  assert.ok(mine.some((m) => m.lang === 'et' && m.names.deal === 'Kokkulepe Peetriga' && m.names.share === 'Soovita Peetrit' && m.share.lead.startsWith('Peetril ')));
+  assert.ok(mine.some((m) => m.lang === 'et' && m.titles.share === 'Soovita Toomast' && m.deal.write === 'Kirjuta Toomasele, kui midagi muutub'), 'the order\'s name after a space first');
+  assert.ok(mine.filter((m) => m.lang !== 'et').every((m) => !/Peetri|Kristi(ga|t|l|le)\b|Toomase/.test(JSON.stringify(m))), 'no Estonian case in another language');
+  assert.ok(mine.some((m) => m.lang === 'et' && m.deal.rhythm === 'Igal nädalal, Esmaspäev 10:00') && mine.some((m) => m.deal.rhythm === 'Kaks korda kuus')
+    && mine.some((m) => m.deal.rhythm === 'Kokkuleppel') && mine.some((m) => m.deal.rhythm === 'Kolmapäev 08:30'), 'the rhythm');
+  assert.ok(mine.some((m) => m.deal.price === '45 € kord') && mine.some((m) => m.deal.price === 'Sisaldub paketis') && mine.some((m) => m.deal.price === ''), 'the price');
+  assert.ok(mine.some((m) => m.deal.includes === '4 tundi korraga') && mine.some((m) => m.deal.includes === null));
+  assert.ok(mine.some((m) => m.names.notifySide === 'Väljas' && !m.notify) && mine.some((m) => m.notify), 'the reminders off and on');
+  assert.ok(mine.some((m) => m.share.link) && mine.some((m) => m.share.noLink) && mine.some((m) => m.share.recommends === null), 'a link and none');
+  assert.ok(mine.some((m) => m.card.address === null) && mine.some((m) => m.card.initial === '?') && mine.some((m) => m.share.initial === '?'));
+  // Review 7a: each branch named by its home, so a condition cannot change while another home keeps the floor green
+  const homeMine = (name) => FIXTURE.homes.find((h) => h.name === name).views.map((v) => v.want.mine);
+  assert.ok(homeMine('konto: an hourly price and an unknown rhythm').every((m) => m.deal.price === '35 € tund' && m.deal.includes === null
+    && ['Kokkuleppel', 'As agreed'].includes(m.deal.rhythm)), 'a price not in the package is not „included“; an unknown rhythm reads „Kokkuleppel“');
+  assert.ok(homeMine('konto: partners from the server alone').every((m) => m.rows.partners && m.third && !m.rows.deal), 'partners from the server\'s list alone');
+  assert.ok(homeMine('konto: an owner who can invite').every((m) => m.rows.partners && !m.rows.deal), 'an owner with roles to invite and no partners');
+  assert.ok(['once', 'weekly'].every((p) => FIXTURE.homes.some((h) => h.me.order && h.me.order.package === p && !h.me.order.schedule)), 'the named packages with no schedule');
 });

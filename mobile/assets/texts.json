@@ -3238,5 +3238,191 @@
     "en": "The question is noted. The reply comes here.",
     "ru": "Вопрос записан. Ответ придёт сюда.",
     "es": "Pregunta anotada. La respuesta te llega aquí."
+  },
+  "home.dealWith": {
+    "et": "Kokkulepe {name}",
+    "en": "Agreement with {name}",
+    "ru": "Договорённость с {name}",
+    "es": "Acuerdo con {name}"
+  },
+  "home.dealPlain": {
+    "et": "Kokkulepe",
+    "en": "Agreement",
+    "ru": "Договорённость",
+    "es": "Acuerdo"
+  },
+  "home.recommendName": {
+    "et": "Soovita {name}",
+    "en": "Recommend {name}",
+    "ru": "Порекомендовать {name}",
+    "es": "Recomendar a {name}"
+  },
+  "home.recommendPlain": {
+    "et": "Soovita",
+    "en": "Recommend",
+    "ru": "Порекомендовать",
+    "es": "Recomendar"
+  },
+  "home.notifyRow": {
+    "et": "Teavitused",
+    "en": "Notices",
+    "ru": "Уведомления",
+    "es": "Avisos"
+  },
+  "home.notifyOn": {
+    "et": "Sees",
+    "en": "On",
+    "ru": "Включены",
+    "es": "Activados"
+  },
+  "home.notifyOff": {
+    "et": "Väljas",
+    "en": "Off",
+    "ru": "Выключены",
+    "es": "Desactivados"
+  },
+  "home.rhythmWord": {
+    "et": "Rütm",
+    "en": "Rhythm",
+    "ru": "Ритм",
+    "es": "Frecuencia"
+  },
+  "home.priceWord": {
+    "et": "Hind",
+    "en": "Price",
+    "ru": "Цена",
+    "es": "Precio"
+  },
+  "home.includedLabel": {
+    "et": "Hinna sees",
+    "en": "Included",
+    "ru": "Входит в цену",
+    "es": "Incluido en el precio"
+  },
+  "home.pricePerVisit": {
+    "et": "{amount} kord",
+    "en": "{amount} a visit",
+    "ru": "{amount} за раз",
+    "es": "{amount} por visita"
+  },
+  "home.rhythmOnce": {
+    "et": "Üks kord",
+    "en": "Once",
+    "ru": "Один раз",
+    "es": "Una vez"
+  },
+  "home.rhythmWeek": {
+    "et": "Igal nädalal",
+    "en": "Every week",
+    "ru": "Каждую неделю",
+    "es": "Cada semana"
+  },
+  "home.rhythmTwo": {
+    "et": "Üle nädala",
+    "en": "Every other week",
+    "ru": "Раз в две недели",
+    "es": "Cada dos semanas"
+  },
+  "home.rhythmMonth": {
+    "et": "Kord kuus",
+    "en": "Once a month",
+    "ru": "Раз в месяц",
+    "es": "Una vez al mes"
+  },
+  "home.pkgOnce": {
+    "et": "Üks kord kuus",
+    "en": "Once a month",
+    "ru": "Раз в месяц",
+    "es": "Una vez al mes"
+  },
+  "home.pkgTwice": {
+    "et": "Kaks korda kuus",
+    "en": "Twice a month",
+    "ru": "Два раза в месяц",
+    "es": "Dos veces al mes"
+  },
+  "home.pkgWeekly": {
+    "et": "Igal nädalal",
+    "en": "Every week",
+    "ru": "Каждую неделю",
+    "es": "Cada semana"
+  },
+  "home.pkgAgreed": {
+    "et": "Kokkuleppel",
+    "en": "As agreed",
+    "ru": "По договорённости",
+    "es": "Según lo acordado"
+  },
+  "home.writeIfChanges": {
+    "et": "Kirjuta {name}, kui midagi muutub",
+    "en": "Write to {name} if something changes",
+    "ru": "Напишите {name}, если что-то изменится",
+    "es": "Escribir a {name} si algo cambia"
+  },
+  "home.writeIfChangesPlain": {
+    "et": "Kirjuta, kui midagi muutub",
+    "en": "Write if something changes",
+    "ru": "Напишите, если что-то изменится",
+    "es": "Escribir si algo cambia"
+  },
+  "home.reminderMail": {
+    "et": "Saada mulle meeldetuletus e-postiga kaks nädalat enne tähtaega.",
+    "en": "Send me an e-mail reminder two weeks before the due date.",
+    "ru": "Присылать мне напоминание по почте за две недели до срока.",
+    "es": "Enviarme un recordatorio por correo dos semanas antes de la fecha."
+  },
+  "home.maintFailed": {
+    "et": "Muudatus ei salvestunud. Proovi uuesti.",
+    "en": "The change was not saved. Try again.",
+    "ru": "Изменение не сохранилось. Попробуйте снова.",
+    "es": "No se ha podido guardar el cambio. Inténtalo de nuevo."
+  },
+  "home.recommendLead": {
+    "et": "{name} on vabu aegu. Saada link sõbrale või naabrile. Aja ja hinna lepivad nad omavahel kokku.",
+    "en": "{name} has open times. Send the link to a friend or a neighbour. They agree the time and the price between them.",
+    "ru": "У {name} есть свободное время. Отправьте ссылку другу или соседу. Время и цену они согласуют между собой.",
+    "es": "{name} tiene horas libres. Envía el enlace a un amigo o a un vecino. La hora y el precio los acuerdan entre ellos."
+  },
+  "home.recommendLeadPlain": {
+    "et": "Saada link sõbrale või naabrile. Aja ja hinna lepivad nad omavahel kokku.",
+    "en": "Send the link to a friend or a neighbour. They agree the time and the price between them.",
+    "ru": "Отправьте ссылку другу или соседу. Время и цену они согласуют между собой.",
+    "es": "Envía el enlace a un amigo o a un vecino. La hora y el precio los acuerdan entre ellos."
+  },
+  "home.friendSees": {
+    "et": "Seda näeb sinu sõber",
+    "en": "This is what your friend sees",
+    "ru": "Это увидит ваш друг",
+    "es": "Así lo verá tu amigo"
+  },
+  "home.recommendsLine": {
+    "et": "Soovitab {name}",
+    "en": "{name} recommends",
+    "ru": "Рекомендует {name}",
+    "es": "Recomendación de {name}"
+  },
+  "home.copyWord": {
+    "et": "Kopeeri",
+    "en": "Copy",
+    "ru": "Копировать",
+    "es": "Copiar"
+  },
+  "home.copiedWord": {
+    "et": "Kopeeritud",
+    "en": "Copied",
+    "ru": "Скопировано",
+    "es": "Copiado"
+  },
+  "home.shareLink": {
+    "et": "Jaga linki",
+    "en": "Share the link",
+    "ru": "Поделиться ссылкой",
+    "es": "Compartir enlace"
+  },
+  "home.noInviteYet": {
+    "et": "Kutselinki veel ei ole.",
+    "en": "There is no invite link yet.",
+    "ru": "Ссылки-приглашения пока нет.",
+    "es": "Aún no hay enlace de invitación."
   }
 }

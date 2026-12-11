@@ -1268,4 +1268,122 @@ void main() {
       expect(h.paths.last, 'POST /api/me/requests');
     });
   });
+
+  group('osa 7a', () {
+    Map<String, dynamic> upkeep(bool on) => {'homeType': null, 'remindersEnabled': on, 'provider': null, 'items': <Object>[]};
+    Future<_Home> withExtras(bool on) async {
+      final h = _Home();
+      unawaited(h.home.loadExtras());
+      await settle();
+      await h.answer(200, {'requests': <Object>[], 'maintenance': upkeep(on)});
+      h.calls.clear();
+      return h;
+    }
+
+    int posts(_Home h) => h.paths.where((p) => p == 'POST /api/me/maintenance').length;
+
+    test('Teavitused sends the web\'s body; the pressed value shows until the server\'s upkeep is in the extras', () async {
+      final h = await withExtras(true);
+      var heard = 0;
+      h.home.addListener(() => heard++);
+      final done = h.home.setReminders(false);
+      await settle();
+      expect(heard, greaterThan(0), reason: 'the screen hears the press before the answer');
+      expect(h.paths, ['POST /api/me/maintenance']);
+      expect(jsonDecode(h.calls.single.body), {'action': 'reminders', 'enabled': false});
+      expect((h.home.kontoBusy, h.home.kontoWant, h.home.view.remindersOn), ('reminders', false, true));
+      await h.answer(200, {'success': true, 'maintenance': upkeep(false)});
+      expect(await done, '');
+      expect((h.home.kontoBusy, h.home.kontoWant, h.home.view.remindersOn), ('', null, false));
+      expect(h.home.view.notifyState, 'home.notifyOff');
+      expect(h.home.extras!['requests'], isEmpty, reason: 'the rest of the extras stays');
+    });
+
+    test('before the extras, and while a change runs, nothing is sent', () async {
+      final h = _Home();
+      expect(await h.home.setReminders(false), '');
+      expect(h.calls, isEmpty);
+      final h2 = await withExtras(true);
+      unawaited(h2.home.setReminders(false));
+      await settle();
+      expect(await h2.home.setReminders(true), '');
+      expect(posts(h2), 1);
+      expect(h2.home.kontoWant, false);
+    });
+
+    test('an extras load asked before the press cannot bring the old value back, whichever answers first', () async {
+      for (final postFirst in [true, false]) {
+        final h = await withExtras(true);
+        unawaited(h.home.loadExtras());
+        await settle();
+        final done = h.home.setReminders(false);
+        await settle();
+        expect(h.paths, ['GET /api/me/extras?lang=et', 'POST /api/me/maintenance']);
+        if (postFirst) {
+          await h.answerNewest(200, {'success': true, 'maintenance': upkeep(false)});
+          await h.answer(200, {'requests': <Object>[], 'maintenance': upkeep(true)});
+          // Asked before the answer was merged: asked again, and the fresh one holds the server's value
+          expect(h.paths.where((p) => p.startsWith('GET')).length, 2, reason: 'post first');
+          expect(h.home.view.remindersOn, false, reason: 'post first, before the second load');
+          await h.answer(200, {'requests': <Object>[], 'maintenance': upkeep(false)});
+        } else {
+          await h.answer(200, {'requests': <Object>[], 'maintenance': upkeep(true)});
+          expect(h.home.kontoWant, false, reason: 'the box keeps showing the press');
+          await h.answer(200, {'success': true, 'maintenance': upkeep(false)});
+        }
+        expect(await done, '');
+        expect(h.home.view.remindersOn, false, reason: postFirst ? 'post first' : 'get first');
+      }
+    });
+
+    test('a refusal leaves the server\'s value and says why as the web\'s failText; a 401 signs out', () async {
+      for (final (status, body, want) in [
+        (429, <String, Object>{}, 'home.errMany'),
+        (400, <String, Object>{}, 'home.maintFailed'),
+        (400, {'error': 'Teenus ei ole saadaval'}, 'Teenus ei ole saadaval'),
+      ]) {
+        final h = await withExtras(true);
+        final done = h.home.setReminders(false);
+        await settle();
+        await h.answer(status, body);
+        expect(await done, want);
+        expect((h.home.view.remindersOn, h.home.kontoWant, h.home.kontoBusy), (true, null, ''));
+        expect(h.paths, ['POST /api/me/maintenance'], reason: 'a refusal reads nothing');
+      }
+      final h = await withExtras(true);
+      final done = h.home.setReminders(false);
+      await settle();
+      await h.answer(401, {});
+      expect(await done, isNull);
+    });
+
+    test('a lost answer reads the extras: a value written is a success, one not written says so and shows the server\'s', () async {
+      for (final offline in [true, false]) {
+        for (final landed in [true, false]) {
+          final why = 'offline $offline, landed $landed';
+          final h = await withExtras(true);
+          final done = h.home.setReminders(false);
+          await settle();
+          offline ? await h.drop() : await h.answer(500, {});
+          expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: why);
+          await h.answer(200, {'requests': <Object>[], 'maintenance': upkeep(!landed)});
+          expect(await done, landed ? '' : (offline ? 'home.netFail' : 'home.maintFailed'), reason: why);
+          expect(h.home.view.remindersOn, !landed, reason: why);
+          expect(posts(h), 1, reason: why);
+        }
+      }
+    });
+
+    test('a lost answer whose check cannot read says the connection and keeps what was read before', () async {
+      for (final offline in [true, false]) {
+        final h = await withExtras(true);
+        final done = h.home.setReminders(false);
+        await settle();
+        offline ? await h.drop() : await h.answer(500, {});
+        await h.answer(500, {});
+        expect(await done, 'home.netFail');
+        expect((h.home.view.remindersOn, h.home.kontoWant), (true, null));
+      }
+    });
+  });
 }

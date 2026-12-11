@@ -1,5 +1,5 @@
-/// The Estonian allative of a given name, „Kirjuta Kristile“: a copy of functions/lib/et-name.js `etGenitive` and
-/// `etAllative` (the app uses no other case). The stems follow Argo Mund, „Õpetusi eestlaste eesnimede käänajale“
+/// The Estonian cases of a given name the family's screens use: a copy of functions/lib/et-name.js (the web's nameIn,
+/// minu.html:1905). The stems follow Argo Mund, „Õpetusi eestlaste eesnimede käänajale“
 /// (Oma Keel 2/2016) and EKK. Both read the same cases: functions/test/fixtures/et-name.json.
 library;
 
@@ -72,4 +72,37 @@ String etGenitive(String? name) {
 String etAllative(String? name) {
   final stem = etGenitive(name);
   return stem.isEmpty ? '' : '${stem}le';
+}
+
+/// „Kokkulepe Kristiga“: the genitive stem and -ga
+String etComitative(String? name) {
+  final stem = etGenitive(name);
+  return stem.isEmpty ? '' : '${stem}ga';
+}
+
+/// „Kristil“: the genitive stem and -l
+String etAdessive(String? name) {
+  final stem = etGenitive(name);
+  return stem.isEmpty ? '' : '${stem}l';
+}
+
+/// Short names whose partitive is not built from the genitive
+const _partitive = {'ott': 'Otti', 'epp': 'Eppu', 'hepp': 'Heppu', 'jaak': 'Jaaku', 'priit': 'Priitu', 'tiit': 'Tiitu'};
+
+/// „Soovita Kristit“: Toomast and Andrest from the nominative, Marti from -rt with a -di genitive, Peetrit from the
+/// genitive
+String etPartitive(String? name) {
+  final raw = (name ?? '').trim();
+  if (raw.isEmpty) return '';
+  final cut = raw.lastIndexOf('-');
+  if (cut > 0 && cut < raw.length - 1) return raw.substring(0, cut + 1) + etPartitive(raw.substring(cut + 1));
+  final listed = _partitive[raw.toLowerCase()];
+  if (listed != null) return _matchCase(raw, listed);
+  final gen = etGenitive(raw);
+  if (_ends(raw, '[aeiouõäöü]s') && _syllables(raw) > 1 && gen.toLowerCase() == '${raw}e'.toLowerCase()) return '${raw}t';
+  if (_vowelEnd.hasMatch(raw)) return '${raw}t';
+  if (_ends(raw, 'rt') && _ends(gen, 'di')) return '${raw.substring(0, raw.length - 1)}ti';
+  if (_ends(gen, 'u')) return gen;
+  if (_ends(gen, 'i') || _ends(gen, 'e')) return '${gen}t';
+  return gen;
 }
