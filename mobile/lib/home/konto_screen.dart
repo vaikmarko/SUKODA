@@ -5,7 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
-import '../desk/homes_screen.dart' show shareSheet;
+import '../dates.dart';
+import '../desk/homes_screen.dart' show adaptiveAction, shareSheet;
 import '../theme.dart';
 import '../widgets.dart';
 import '../desk/confirm_screen.dart' show Labelled;
@@ -15,8 +16,8 @@ import 'note_screen.dart';
 
 const _chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
 
-/// Konto of the home (minu.js:137–212; plan osa 7a, 7b): the family's card, the rows whose screen the app has, in the
-/// web's order, and Logi välja. Pere, Olen eemal, the third group and the homes card come with their screens.
+/// Konto of the home (minu.js:137–212; plan osa 7a–7c): the family's card, the rows whose screen the app has, in the
+/// web's order, and Logi välja. Pere, the third group and the homes card come with their screens.
 class KontoTab extends StatelessWidget {
   const KontoTab({super.key, required this.state, required this.home, required this.langRow});
   final AppState state;
@@ -35,6 +36,7 @@ class KontoTab extends StatelessWidget {
       void open(String pane) => openKonto(context, state, home, pane);
       final first = [
         if (rows['deal']!) PRow(name: v.minePaneTitle('deal'), trailing: _chev, onTap: () => open('deal')),
+        if (rows['away']!) PRow(name: v.minePaneTitle('away'), side: v.awayRowValue, trailing: _chev, onTap: () => open('away')),
         if (rows['notes']!) PRow(name: v.minePaneTitle('notes'), trailing: _chev, onTap: () => open('notes')),
         if (rows['share']!) PRow(name: v.minePaneTitle('share'), trailing: _chev, onTap: () => open('share')),
       ];
@@ -88,6 +90,7 @@ void openKonto(BuildContext context, AppState state, HomeState home, String pane
     MaterialPageRoute<void>(
       builder: (_) => switch (pane) {
         'deal' => DealScreen(state: state, home: home),
+        'away' => HomeAwayScreen(state: state, home: home, back: back),
         'notes' => HomeNotesScreen(state: state, home: home, edit: edit, back: back),
         'share' => ShareScreen(state: state, home: home),
         _ => NotifyScreen(state: state, home: home),
@@ -353,6 +356,228 @@ class _NotifyScreenState extends State<NotifyScreen> {
           if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)]
           // The box rests on the page's „Sees“ until the server says: a failed load says why
           else if (!v.extrasLoaded && home.extrasError.isNotEmpty && !home.extrasLoading) ...[const SizedBox(height: 12), ..._failed(widget.state, home)],
+        ],
+      );
+    },
+  );
+}
+
+/// Olen eemal (minu.js:243–265; plan osa 7c): the periods with „Eemalda“, the start and the end from the phone's
+/// calendar in the home's days, a note, „Järgmine kuu“ and „See kuu“, then „Märgi eemalolek“. The form and its lines
+/// are the screen's, as the desk's Eemalolek (osa 4e): leaving it empties them. Kodu's „Muuda eemalolekut“ opens it
+/// over Kodu.
+class HomeAwayScreen extends StatefulWidget {
+  const HomeAwayScreen({super.key, required this.state, required this.home, this.back = 'home.tabMine'});
+  final AppState state;
+  final HomeState home;
+
+  /// „‹ Konto“, or „‹ Kodu“ from Kodu's card
+  final String back;
+
+  @override
+  State<HomeAwayScreen> createState() => _HomeAwayScreenState();
+}
+
+class _HomeAwayScreenState extends State<HomeAwayScreen> {
+  final _note = TextEditingController();
+  String _from = '', _to = '', _error = '', _done = '';
+
+  @override
+  void initState() {
+    super.initState();
+    // The list is the extras'
+    _loadExtras(widget.home);
+  }
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  /// The web's two <input type="date">: the start from today, the end from the start, both in the home's days, the
+  /// calendar's last day two years ahead as Muuda aega's (osa 6c), the end's no further than the server's longest
+  /// period. A new start after the end, or too far before it, empties the end: the phone's calendar cannot clear it as
+  /// the web's field can.
+  Future<void> _pick(bool start) async {
+    final t = widget.state.t;
+    final v = widget.home.view;
+    final today = v.todayStr;
+    final first = start || _from.isEmpty ? today : _from;
+    var last = shiftDateString(today, 730);
+    final cap = shiftDateString(first, v.maxAwayDays);
+    if (!start && cap.compareTo(last) < 0) last = cap;
+    var at = start ? _from : (_to.isEmpty ? _from : _to);
+    if (at.isEmpty || at.compareTo(first) < 0) at = first;
+    if (at.compareTo(last) > 0) at = last;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final picked = await showDatePicker(
+      context: context,
+      // Its own words, as Muuda aega's: the field's label, „Loobu“ and „Valmis“; English as the app writes a day, its
+      // week from Monday
+      helpText: t(start ? 'home.fromLabel' : 'home.untilLabel'),
+      cancelText: t('home.docCancel'),
+      confirmText: t('desk.doneClose'),
+      locale: widget.state.lang == 'en' ? const Locale('en', 'GB') : null,
+      initialDate: DateTime.parse(at),
+      firstDate: DateTime.parse(first),
+      lastDate: DateTime.parse(last),
+      // The calendar only: the pencil's typing mode speaks Material's own Estonian in the teie-form („Sisestage kuupäev“)
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
+    );
+    if (picked == null || !mounted) return;
+    final day = picked.toIso8601String().substring(0, 10);
+    setState(() {
+      if (!start) {
+        _to = day;
+        return;
+      }
+      _from = day;
+      if (_to.isNotEmpty && (_to.compareTo(day) < 0 || _to.compareTo(shiftDateString(day, v.maxAwayDays)) > 0)) _to = '';
+    });
+  }
+
+  void _preset(int offset) {
+    final p = widget.home.view.awayPreset(offset);
+    setState(() {
+      _from = p.from;
+      _to = p.to;
+    });
+  }
+
+  Future<void> _add() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      _error = '';
+      _done = '';
+    });
+    final r = await widget.home.addAway(_from, _to, _note.text);
+    // null: one runs, or signed out
+    if (!mounted || r == null) return;
+    setState(() {
+      _error = r.error;
+      _done = r.done;
+      if (r.error.isEmpty) {
+        _from = '';
+        _to = '';
+        _note.clear();
+      }
+    });
+  }
+
+  /// The web's confirm(awayRemoveAsk): „Loobu“ and „Eemalda“, as Võta tagasi's (osa 6b)
+  Future<void> _remove(Map<String, dynamic> p) async {
+    final t = widget.state.t;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog.adaptive(
+        backgroundColor: C.paper,
+        content: Text(t('home.awayRemoveAsk')),
+        actions: [
+          adaptiveAction(context, label: t('home.docCancel'), onPressed: () => Navigator.of(context).pop(false)),
+          adaptiveAction(context, label: t('home.docRemove'), destructive: true, onPressed: () => Navigator.of(context).pop(true)),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    setState(() {
+      _error = '';
+      _done = '';
+    });
+    final r = await widget.home.removeAway(p);
+    if (!mounted || r == null) return;
+    setState(() {
+      _error = r.error;
+      _done = r.done;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.home,
+    builder: (context, _) {
+      final home = widget.home;
+      final t = widget.state.t;
+      final v = home.view;
+      final free = home.kontoBusy.isEmpty;
+      final busy = !free;
+      return _KontoFrame(
+        state: widget.state,
+        home: home,
+        title: v.minePaneTitle('away'),
+        back: widget.back,
+        children: [
+          const SizedBox(height: 16),
+          Text(t('home.awayLead'), style: _muted14),
+          if (!v.extrasLoaded && home.extrasError.isNotEmpty && !home.extrasLoading) ...[const SizedBox(height: 12), ..._failed(widget.state, home)],
+          if (v.away.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            PRows(
+              children: [
+                for (final p in v.away)
+                  Padding(
+                    key: ValueKey(p['id']),
+                    padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
+                    child: LayoutBuilder(builder: (context, box) {
+                      // The days and „Eemalda“ side by side as the web's flex line. Where the days' longest word would
+                      // then break („декабря“ at 320 px and the phone's larger text), the link stands under the days.
+                      // The link keeps the width of the longer of its two labels, so the days do not move while it runs
+                      final days = Text(v.awayRange(p), style: sans(16));
+                      PLink link({bool end = false}) => PLink(
+                        label: home.kontoBusy == 'away:${p['id']}' ? t('home.removing') : t('home.docRemove'),
+                        onPressed: free ? () => _remove(p) : null,
+                        end: end,
+                      );
+                      final linkWidth = math.max(
+                        drawnWord(context, t('home.docRemove'), Txt.link, whole: true),
+                        drawnWord(context, t('home.removing'), Txt.link, whole: true),
+                      ).ceilToDouble() + 1;
+                      if (drawnWord(context, v.awayRange(p), sans(16)) > box.maxWidth - 12 - linkWidth) {
+                        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [days, link()]);
+                      }
+                      return Row(children: [Expanded(child: days), const SizedBox(width: 12), SizedBox(width: linkWidth, child: link(end: true))]);
+                    }),
+                  ),
+              ],
+            ),
+          ],
+          // One under the other, where the web's grid has two columns: a long day with its year keeps its size
+          const SizedBox(height: 16),
+          Labelled(
+            label: t('home.fromLabel'),
+            child: PSelect(label: t('home.fromLabel'), value: _from.isEmpty ? '' : v.pickedDay(_from), wrap: true, onTap: free ? () => _pick(true) : null),
+          ),
+          const SizedBox(height: 12),
+          Labelled(
+            label: t('home.untilLabel'),
+            child: PSelect(label: t('home.untilLabel'), value: _to.isEmpty ? '' : v.pickedDay(_to), wrap: true, onTap: free ? () => _pick(false) : null),
+          ),
+          const SizedBox(height: 8),
+          // Neither a tap nor a hardware keyboard's Tab reaches the note while a request runs, as Juhised' fields; the
+          // server keeps 300 characters of it
+          ExcludeFocus(
+            excluding: busy,
+            child: IgnorePointer(
+              ignoring: busy,
+              // The hint names it, as the web's aria-label; the same words as a label would be read twice
+              child: PField(controller: _note, hint: t('home.awayNotePh'), maxLength: 300),
+            ),
+          ),
+          Wrap(
+            spacing: 20,
+            children: [
+              PLink(label: t('home.awayNextMonth'), onPressed: free ? () => _preset(1) : null),
+              PLink(label: t('home.awayThisMonth'), onPressed: free ? () => _preset(0) : null),
+            ],
+          ),
+          if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
+          if (_done.isNotEmpty) ...[const SizedBox(height: 12), Semantics(liveRegion: true, child: Text(_done, style: sans(14)))],
+          const SizedBox(height: 20),
+          PGo(
+            label: home.kontoBusy == 'away' ? t('home.marking') : t('home.awaySave'),
+            onPressed: free && _from.isNotEmpty ? _add : null,
+          ),
         ],
       );
     },

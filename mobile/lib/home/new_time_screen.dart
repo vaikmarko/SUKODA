@@ -71,6 +71,8 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
       firstDate: first,
       // The app's calendar ends here, as the desk's (visit_form_screen.dart); the server has no last day
       lastDate: DateTime.parse(shiftDateString(min, 730)),
+      // The calendar only: the pencil's typing mode speaks Material's own Estonian in the teie-form („Sisestage kuupäev“)
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked == null || !mounted) return;
     setState(() => _date = '${picked.year}-${_two(picked.month)}-${_two(picked.day)}');

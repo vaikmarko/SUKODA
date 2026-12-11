@@ -94,13 +94,16 @@ final screens = <String, Widget Function(AppState s)>{
   'sõnum, no housekeeper': (s) => _home(s, order: {'provider': null}, bookings: [_homeDone], extras: _noCleaner),
   'ajad, two visits done': (s) => _home(s, bookings: [_homeDone, _homeDoneShort], extras: _homeExtras()),
   // Konto of the home (osa 7a): every row, Kokkulepe with every line, Soovita with and without a link, Teavitused
-  'konto (pere), every row': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
+  'konto (pere), every row': (s) => _home(s, order: _kontoOrder, extras: {..._kontoExtras(), 'away': _awayList}),
   'kokkulepe, every line': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
   'soovita, the link copied': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
   'soovita, no link': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(link: false)),
   'teavitused and the error': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
   'juhised, read': (s) => _home(s, order: {..._kontoOrder, 'homeProfile': _juhised}, extras: _kontoExtras()),
   'juhised, the form and the error': (s) => _home(s, order: {..._kontoOrder, 'homeProfile': _juhised}, extras: _kontoExtras()),
+  // Olen eemal (osa 7c): three periods over the year's end, the dates, the note and the error; saved with kept visits
+  'olen eemal, the periods, the dates and the error': (s) => _home(s, order: _kontoOrder, extras: {..._kontoExtras(), 'away': _awayList}),
+  'olen eemal, saved with kept visits': (s) => _home(s, order: _kontoOrder, extras: {..._kontoExtras(), 'away': _awayList}),
   'desk account': (s) {
     s.phase = Phase.desk;
     s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
@@ -222,6 +225,8 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await tester.pumpAndSettle();
     expect(find.text(s.t('home.saveFailed')), findsOneWidget);
   },
+  'olen eemal, the periods, the dates and the error': (tester, s) => _markAway(tester, s, s.t('home.errMany')),
+  'olen eemal, saved with kept visits': (tester, s) => _markAway(tester, s, s.t('home.awaySavedMany', {'n': '3'}), contains: true),
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
   'tehtud': (tester, s) {
     final d = s.desk!;
@@ -434,6 +439,15 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'sõnum and the error': (req) => req.method == 'POST' ? json(429, {'error': fiveOpen}) : null,
   'teavitused and the error': (req) => req.method == 'POST' ? json(400, {}) : null,
   'juhised, the form and the error': (req) => req.method == 'POST' ? json(400, {}) : null,
+  'olen eemal, the periods, the dates and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'olen eemal, saved with kept visits': (req) => req.method == 'POST'
+      ? json(200, {
+          'success': true,
+          'cancelled': [_homeVisit, _homeVisit, _homeVisit],
+          'kept': [_homeExtra, {..._homeExtra, 'kind': 'partner', 'serviceName': null}],
+          'away': _awayList,
+        })
+      : null,
   'sõnum, sent': (req) => req.method == 'POST' ? json(200, {'success': true, 'request': _noteSent, 'providerName': 'Kristiina Tammekivi-Lepasaar'}) : null,
   'teenused, the choice and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'hinnasamm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
@@ -510,6 +524,8 @@ const _spanish = {
   'teavitused and the error',
   'juhised, read',
   'juhised, the form and the error',
+  'olen eemal, the periods, the dates and the error',
+  'olen eemal, saved with kept visits',
 };
 
 /// The server's 429 to a sixth open wish (functions/haldus.js:6522), in every language
@@ -814,6 +830,29 @@ const _kontoOrder = {
   'schedule': {'frequency': 'biweekly', 'weekday': 3, 'time': '10:00', 'price': '145,50 €', 'active': true},
 };
 const _kontoLink = 'https://sukoda.ee/lunasta?code=KRISTIINA-TAMMEKIVI-LEPASAAR-2026';
+
+/// Olen eemal's periods (osa 7c): one over the year's end, a long one and a single day
+const _awayList = [
+  {'id': 'p1', 'from': '2026-12-20', 'to': '2027-01-03', 'note': ''},
+  {'id': 'p2', 'from': '2027-02-10', 'to': '2027-02-28', 'note': ''},
+  {'id': 'p3', 'from': '2027-09-30', 'to': '2027-09-30', 'note': ''},
+];
+
+/// Olen eemal with „Terve järgmine kuu“ and a note, pressed: the line it says (osa 7c)
+Future<void> _markAway(WidgetTester tester, AppState s, String line, {bool contains = false}) async {
+  await _push(tester, HomeAwayScreen(state: s, home: s.home!));
+  await tester.ensureVisible(find.text(s.t('home.awayNextMonth')));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(s.t('home.awayNextMonth')));
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byType(TextField), 'Oleme maal vanavanemate juures, võti on naabri juures');
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.ensureVisible(find.byType(PGo));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(PGo));
+  await tester.pumpAndSettle();
+  expect(contains ? find.textContaining(line) : find.text(line), findsOneWidget);
+}
 
 /// Juhised with every field, the wishes on two lines (osa 7b)
 const _juhised = {
@@ -3794,6 +3833,8 @@ void main() {
       final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
       expect(picker.firstDate, DateTime(2026, 12, 12));
       expect(picker.lastDate, DateTime(2028, 12, 11));
+      // The calendar only: the pencil's typing mode would speak Material's Estonian in the teie-form
+      expect(picker.initialEntryMode, DatePickerEntryMode.calendarOnly);
       // Its own words: „Loobu“ leaves the dialog („Tühista“ would read as dropping the visit), no formal „Valige“
       expect(find.text('Uus päev'), findsOneWidget);
       expect(find.text('Loobu'), findsWidgets);
@@ -4820,8 +4861,9 @@ void main() {
       expect(find.text('K'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaar'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn'), findsOneWidget);
-      // Pere, Olen eemal, the third group and the homes card come with their screens
-      expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Juhised koduhoidjale', 'Soovita Kristiinat', 'Teavitused', 'Keel']);
+      // Pere, the third group and the homes card come with their screens
+      expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Olen eemal', 'Juhised koduhoidjale', 'Soovita Kristiinat', 'Teavitused', 'Keel']);
+      expect(find.widgetWithText(PRow, 'Lisa kuupäevad'), findsOneWidget);
       expect(find.widgetWithText(PRow, 'Väljas'), findsOneWidget);
       expect(find.widgetWithText(PRow, 'Eesti'), findsOneWidget);
       expect(find.text('Logi välja'), findsOneWidget);
@@ -5387,6 +5429,237 @@ void main() {
       expect(find.byType(ErrLine), findsNothing, reason: 'loading is not a failure');
       hang.complete(json(200, _kontoExtras()));
       await tester.pumpAndSettle();
+    });
+
+    // Olen eemal (osa 7c)
+    const p1 = {'id': 'p1', 'from': '2026-12-20', 'to': '2026-12-24', 'note': ''};
+    Finder select(String label) =>
+        find.descendant(of: find.byWidgetPredicate((w) => w is Labelled && w.label == label), matching: find.byType(PSelect));
+    String day(WidgetTester tester, String label) => tester.widget<PSelect>(select(label)).value;
+    // The load after a save or a removal fails: the screen keeps what the answer put there
+    Future<http.Response> never(http.Request req) async => json(500, {});
+
+    testWidgets('Olen eemal: the row says the periods and the screen lists them; „Terve järgmine kuu“ fills both days; „Märgin…“ holds the form, the links and the way back; saved, it says what was cancelled and the form empties', (tester) async {
+      final hold = Completer<http.Response>();
+      final rig = await open(tester, extras: {..._kontoExtras(), 'away': [p1]},
+          answer: (req) => req.url.path == '/api/me/away' ? hold.future : never(req));
+      await tapText(tester, 'Konto');
+      expect(find.widgetWithText(PRow, '20. detsember – 24. detsember'), findsOneWidget);
+      await tapText(tester, 'Olen eemal');
+      expect(find.byType(HomeAwayScreen), findsOneWidget);
+      expect(find.widgetWithText(PBack, 'Konto'), findsOneWidget);
+      expect(find.text('20. detsember – 24. detsember'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull, reason: 'no start yet');
+      await tapText(tester, 'Terve järgmine kuu');
+      expect((day(tester, 'Alates'), day(tester, 'Kuni')), ('1. jaanuar 2027', '31. jaanuar 2027'));
+      // The note is named once, by its hint (the web's aria-label): a label of the same words would be read twice
+      final semantics = tester.ensureSemantics();
+      final note = tester.getSemantics(find.byType(EditableText)).getSemanticsData();
+      expect(RegExp(RegExp.escape(rig.state.t('home.awayNotePh'))).allMatches('${note.label} ${note.hint}').length, 1);
+      semantics.dispose();
+      await tester.enterText(find.byType(TextField), '  Puhkus  ');
+      await press(tester, 'Märgi eemalolek');
+      expect(find.widgetWithText(PGo, 'Märgin…'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      expect(tester.widgetList<PSelect>(find.byType(PSelect)).every((p) => p.onTap == null), isTrue);
+      for (final l in ['Eemalda', 'Terve järgmine kuu', 'Selle kuu lõpuni']) {
+        expect(tester.widget<PLink>(find.widgetWithText(PLink, l)).onPressed, isNull, reason: l);
+      }
+      expect(tester.widget<IgnorePointer>(find.ancestor(of: find.byType(TextField), matching: find.byType(IgnorePointer)).first).ignoring, isTrue);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byType(HomeAwayScreen), findsOneWidget, reason: 'the way back waits');
+      final post = rig.calls.where((c) => c.method == 'POST').single;
+      expect(jsonDecode(post.body), {'from': '2027-01-01', 'to': '2027-01-31', 'note': 'Puhkus'});
+      final fresh = {'id': 'p9', 'from': '2027-01-01', 'to': '2027-01-31', 'note': 'Puhkus'};
+      hold.complete(json(200, {'success': true, 'period': fresh, 'cancelled': [_homeVisit], 'kept': <Object>[], 'away': [p1, fresh]}));
+      await tester.pumpAndSettle();
+      expect(find.text(rig.state.t('home.awaySavedOne')), findsOneWidget);
+      expect(find.text('1. jaanuar 2027 – 31. jaanuar 2027'), findsOneWidget);
+      expect((day(tester, 'Alates'), day(tester, 'Kuni')), ('', ''));
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+    });
+
+    testWidgets('Olen eemal: a refusal keeps the form and says the server\'s sentence; „Eemalda“ asks first, „Loobu“ sends nothing, then the row goes and the visits are back', (tester) async {
+      // The server's periods: the removal takes p1 off
+      var held = <Object>[p1];
+      final rig = await open(tester, extras: {..._kontoExtras(), 'away': [p1]}, answer: (req) {
+        if (req.url.path == '/api/me/away') {
+          return Future.value(json(400, {'error': {'et': 'See aeg kattub teise eemalolekuga', 'en': 'This time overlaps another away period'}}));
+        }
+        if (req.url.path == '/api/me/away/remove') {
+          held = [];
+          return Future.value(json(200, {'success': true, 'restored': 1, 'created': 0, 'awayPeriods': <Object>[]}));
+        }
+        if (req.url.path == '/api/me/extras') return Future.value(json(200, {..._kontoExtras(), 'away': held}));
+        return never(req);
+      });
+      await _push(tester, HomeAwayScreen(state: rig.state, home: rig.state.home!));
+      await tapText(tester, 'Selle kuu lõpuni');
+      expect((day(tester, 'Alates'), day(tester, 'Kuni')), ('11. detsember', '31. detsember'), reason: 'today in Tallinn to the month\'s end');
+      await press(tester, 'Märgi eemalolek');
+      await tester.pumpAndSettle();
+      expect(find.text('See aeg kattub teise eemalolekuga'), findsOneWidget);
+      expect((day(tester, 'Alates'), day(tester, 'Kuni')), ('11. detsember', '31. detsember'), reason: 'the form stays');
+      await tapText(tester, 'Eemalda');
+      expect(find.text(rig.state.t('home.awayRemoveAsk')), findsOneWidget);
+      await tester.tap(find.text('Loobu'));
+      await tester.pumpAndSettle();
+      expect(rig.calls.where((c) => c.url.path == '/api/me/away/remove'), isEmpty);
+      await tapText(tester, 'Eemalda');
+      await tester.tap(find.text('Eemalda').last);
+      await tester.pumpAndSettle();
+      expect(jsonDecode(rig.calls.singleWhere((c) => c.url.path == '/api/me/away/remove').body), {'periodId': 'p1'});
+      expect(find.text('20. detsember – 24. detsember'), findsNothing);
+      expect(find.text('${rig.state.t('home.awayRemoved')} ${rig.state.t('home.awayRestored')}'), findsOneWidget);
+      expect(find.text('See aeg kattub teise eemalolekuga'), findsNothing);
+    });
+
+    testWidgets('Olen eemal: the start\'s calendar runs from today two years on, the end\'s from the start 180 days on; a new start after the end empties the end', (tester) async {
+      final rig = await open(tester, extras: {..._kontoExtras(), 'away': <Object>[], 'maxAwayDays': 180});
+      await _push(tester, HomeAwayScreen(state: rig.state, home: rig.state.home!));
+      await tapText(tester, 'Selle kuu lõpuni');
+      Future<DatePickerDialog> calendar(String label) async {
+        await tester.ensureVisible(select(label));
+        await tester.pumpAndSettle();
+        await tester.tap(select(label));
+        await tester.pumpAndSettle();
+        return tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+      }
+
+      Future<void> choose(String d) async {
+        await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.text(d)).first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Valmis'));
+        await tester.pumpAndSettle();
+      }
+
+      var c = await calendar('Kuni');
+      expect((c.firstDate, c.lastDate, c.initialDate), (DateTime(2026, 12, 11), DateTime(2027, 6, 9), DateTime(2026, 12, 31)));
+      expect(c.initialEntryMode, DatePickerEntryMode.calendarOnly, reason: 'no typing mode in Material\'s teie-form');
+      await choose('12');
+      expect(day(tester, 'Kuni'), '12. detsember');
+      c = await calendar('Alates');
+      expect((c.firstDate, c.lastDate, c.initialDate), (DateTime(2026, 12, 11), DateTime(2028, 12, 10), DateTime(2026, 12, 11)));
+      await choose('20');
+      expect((day(tester, 'Alates'), day(tester, 'Kuni')), ('20. detsember', ''));
+      c = await calendar('Kuni');
+      expect((c.firstDate, c.lastDate), (DateTime(2026, 12, 20), DateTime(2027, 6, 18)));
+    });
+
+    testWidgets('Kodu\'s „Muuda eemalolekut“ opens Olen eemal over Kodu; a home that is not paid has no such button', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: never);
+      await show(tester, _home(rig.state, order: _kontoOrder, bookings: const [], extras: {..._kontoExtras(), 'away': [p1]}), 390, height: 844);
+      await tapText(tester, 'Muuda eemalolekut');
+      expect(find.byType(HomeAwayScreen), findsOneWidget);
+      expect(find.widgetWithText(PBack, 'Kodu'), findsOneWidget);
+      final other = Rig(prefs: {AppState.langKey: 'et'}, answer: never);
+      // A new app: the old one's Olen eemal would stay on top of its navigator
+      await tester.pumpWidget(const SizedBox());
+      await show(tester, _home(other.state, order: {..._kontoOrder, 'status': 'active'}, bookings: const [], extras: {..._kontoExtras(), 'away': [p1]}), 390, height: 844);
+      await tester.pumpAndSettle();
+      expect(find.text(other.state.t('home.awayTitle')), findsOneWidget);
+      expect(find.text('Muuda eemalolekut'), findsNothing);
+    });
+
+    // Osa 7c mutation round: each of these failed one wrong edit the earlier tests let through
+    Future<DatePickerDialog> awayCalendar(WidgetTester tester, String label) async {
+      await tester.ensureVisible(select(label));
+      await tester.pumpAndSettle();
+      await tester.tap(select(label));
+      await tester.pumpAndSettle();
+      return tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
+    }
+
+    Future<void> awayChoose(WidgetTester tester, String d) async {
+      await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.text(d)).first);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Valmis'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the end\'s calendar stops at the server\'s maxAwayDays; a start that leaves the end at or under it keeps the end, one that puts the end past it empties it', (tester) async {
+      final rig = await open(tester, extras: {..._kontoExtras(), 'away': <Object>[], 'maxAwayDays': 5});
+      await _push(tester, HomeAwayScreen(state: rig.state, home: rig.state.home!));
+      await awayCalendar(tester, 'Alates');
+      await awayChoose(tester, '20');
+      final c = await awayCalendar(tester, 'Kuni');
+      expect((c.firstDate, c.lastDate), (DateTime(2026, 12, 20), DateTime(2026, 12, 25)));
+      await awayChoose(tester, '25');
+      expect(day(tester, 'Kuni'), '25. detsember');
+      // Exactly five days after the start: the server takes it
+      await awayCalendar(tester, 'Alates');
+      await awayChoose(tester, '20');
+      expect(day(tester, 'Kuni'), '25. detsember', reason: 'five days is allowed');
+      // The start on the end's day: a one-day period
+      await awayCalendar(tester, 'Alates');
+      await awayChoose(tester, '25');
+      expect(day(tester, 'Kuni'), '25. detsember', reason: 'the same day is not after the end');
+      // Six days before the end: past the server's longest
+      await awayCalendar(tester, 'Alates');
+      await awayChoose(tester, '19');
+      expect((day(tester, 'Alates'), day(tester, 'Kuni')), ('19. detsember', ''));
+    });
+
+    testWidgets('„Eemalda“ says „Eemaldan…“ on its own row while it runs and the button keeps its word; a second press takes the old line away and the note leaves the focus order', (tester) async {
+      final holdRemove = Completer<http.Response>();
+      final holdAdd = Completer<http.Response>();
+      var adds = 0;
+      const p2 = {'id': 'p2', 'from': '2027-02-10', 'to': '2027-02-12', 'note': ''};
+      final rig = await open(tester, extras: {..._kontoExtras(), 'away': [p1, p2]}, answer: (req) {
+        if (req.url.path == '/api/me/away/remove') return holdRemove.future;
+        if (req.url.path == '/api/me/away') {
+          return adds++ == 0 ? Future.value(json(400, {'error': {'et': 'See aeg kattub teise eemalolekuga'}})) : holdAdd.future;
+        }
+        return never(req);
+      });
+      await _push(tester, HomeAwayScreen(state: rig.state, home: rig.state.home!));
+      await tapText(tester, 'Selle kuu lõpuni');
+      await press(tester, 'Märgi eemalolek');
+      await tester.pumpAndSettle();
+      expect(find.text('See aeg kattub teise eemalolekuga'), findsOneWidget);
+      await press(tester, 'Märgi eemalolek');
+      expect(find.text('See aeg kattub teise eemalolekuga'), findsNothing, reason: 'the old line goes as the press starts');
+      expect(tester.widget<ExcludeFocus>(find.ancestor(of: find.byType(TextField), matching: find.byType(ExcludeFocus)).first).excluding, isTrue);
+      holdAdd.complete(json(400, {'error': {'et': 'See aeg kattub teise eemalolekuga'}}));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Eemalda');
+      await tester.tap(find.text('Eemalda').last);
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(PLink, 'Eemaldan…'), findsOneWidget);
+      expect(find.widgetWithText(PLink, 'Eemalda'), findsOneWidget, reason: 'the other row keeps its word');
+      expect(find.widgetWithText(PGo, 'Märgi eemalolek'), findsOneWidget, reason: 'a removal is not a save');
+      holdRemove.complete(json(200, {'success': true, 'restored': 0, 'created': 0, 'awayPeriods': <Object>[]}));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Olen eemal without the extras asks for them on open and says a failed load with „Proovi uuesti“', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: (req) async => req.url.path == '/api/me/extras' ? json(500, {}) : json(200, {}));
+      final t = rig.state.t;
+      await show(tester, _home(rig.state, order: _kontoOrder, extras: null, error: t('app.loadFail')), 390, height: 844);
+      int gets() => rig.paths.where((p) => p == 'GET /api/me/extras').length;
+      final before = gets();
+      await _push(tester, HomeAwayScreen(state: rig.state, home: rig.state.home!));
+      await tester.pumpAndSettle();
+      expect(gets(), before + 1, reason: 'opening asks again');
+      expect(find.text(t('app.loadFail')), findsOneWidget);
+      expect(find.widgetWithText(PLink, t('app.retry')), findsOneWidget);
+    });
+
+    testWidgets('Kodu\'s „Muuda eemalolekut“ clears the line of a failed „Sobib“', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: (req) async => switch (req.url.path) {
+        '/api/me/requests/accept-proposal' => json(409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}}),
+        '/api/me' => json(200, {'order': _kontoOrder, 'bookings': const <Object>[]}),
+        _ => json(200, {..._kontoExtras(), 'away': [p1]}),
+      });
+      await show(tester, _home(rig.state, order: _kontoOrder, bookings: const [], extras: {..._kontoExtras(), 'away': [p1]}), 390, height: 844);
+      await rig.state.home!.acceptProposal(_offer);
+      await tester.pumpAndSettle();
+      expect(rig.state.home!.proposalError, isNotEmpty);
+      await tapText(tester, 'Muuda eemalolekut');
+      expect(find.byType(HomeAwayScreen), findsOneWidget);
+      expect(rig.state.home!.proposalError, '');
     });
   });
 }

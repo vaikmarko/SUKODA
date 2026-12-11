@@ -765,7 +765,7 @@ void main() {
     }
   });
 
-  testWidgets('Konto of the home, Kokkulepe, Soovita, Teavitused and Juhised at larger sizes and bold: no word cut, the error line too', (tester) async {
+  testWidgets('Konto of the home, Kokkulepe, Soovita, Teavitused, Juhised and Olen eemal at larger sizes and bold: no word cut, the error line too', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     // 320 px at the phone's text size and bold; 390 also at 130 % and 150 %. On 320 at 130 % „Порекомендовать“ alone is
@@ -775,7 +775,16 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
       for (final lang in ['et', 'en', 'ru', 'es']) {
         {
-          for (final key in ['konto (pere), every row', 'kokkulepe, every line', 'soovita, the link copied', 'teavitused and the error', 'juhised, read', 'juhised, the form and the error']) {
+          for (final key in [
+            'konto (pere), every row',
+            'kokkulepe, every line',
+            'soovita, the link copied',
+            'teavitused and the error',
+            'juhised, read',
+            'juhised, the form and the error',
+            'olen eemal, the periods, the dates and the error',
+            'olen eemal, saved with kept visits',
+          ]) {
             final why = '$key $lang $width ×$scale bold:$bold';
             final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
             await show(tester, screens[key]!(rig.state), width, height: 1400);
@@ -1038,6 +1047,81 @@ void main() {
     }
     expect(wrong, isEmpty);
   });
+
+  // Osa 7c: Olen eemal's note over the keyboard
+  testWidgets('Olen eemal\'s note being typed stays over the keyboard on a small phone up to ×1.94, and „Märgi eemalolek“ is reached by scrolling', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final wrong = <String>[];
+    const w = 320.0, h = 568.0, kb = 260.0;
+    for (final bold in [false, true]) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final scale in [1.0, 1.35, 1.65, 1.94]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        for (final lang in ['et', 'ru', 'es']) {
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await show(tester, screens['olen eemal, the periods, the dates and the error']!(rig.state), w, height: h);
+          tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => HomeAwayScreen(state: rig.state, home: rig.state.home!)));
+          await tester.pumpAndSettle();
+          tester.view.viewInsets = FakeViewPadding(bottom: kb * 3);
+          final field = find.byType(TextField);
+          await tester.showKeyboard(field);
+          await tester.pumpAndSettle();
+          await tester.enterText(field, 'Oleme maal');
+          await tester.pumpAndSettle();
+          final re = tester.state<EditableTextState>(find.descendant(of: field, matching: find.byType(EditableText))).renderEditable;
+          final caret = MatrixUtils.transformRect(re.getTransformTo(null), re.getLocalRectForCaret(const TextPosition(offset: 10)));
+          if (caret.top < -0.01 || caret.bottom > h - kb + 0.01) wrong.add('$lang bold:$bold ×$scale note ${caret.top.toStringAsFixed(0)}…${caret.bottom.toStringAsFixed(0)}');
+          await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -4000));
+          await tester.pumpAndSettle();
+          final go = tester.getRect(find.byType(PGo));
+          if (go.bottom > h - kb + 0.01) wrong.add('$lang bold:$bold ×$scale Märgi eemalolek ${go.bottom.toStringAsFixed(0)}');
+          tester.view.resetViewInsets();
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
+
+  // Osa 7c: on the emulator at 320 px and the phone's ×2 text „декабря“ broke inside the word beside „Удалить“
+  testWidgets('Olen eemal\'s periods keep every word whole from 320 to 430 px up to ×1.94 and bold; where the days\' longest word does not fit beside „Eemalda“ the link stands under them', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final wrong = <String>[];
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.3, false), (1.5, false), (1.65, false), (1.94, false), (1.94, true)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 375.0, 390.0, 430.0]) {
+          final why = '$lang $width ×$scale bold:$bold';
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await show(tester, screens['olen eemal, the periods, the dates and the error']!(rig.state), width, height: 2400);
+          tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => HomeAwayScreen(state: rig.state, home: rig.state.home!)));
+          await tester.pumpAndSettle();
+          final home = rig.state.home!;
+          for (final p in home.view.away) {
+            final range = find.text(home.view.awayRange(p));
+            final p0 = tester.renderObject<RenderParagraph>(find.descendant(of: range, matching: find.byType(RichText)));
+            if (p0.constraints.maxWidth < wordOf(p0) - 0.01) wrong.add('$why „${p0.text.toPlainText()}“ ${p0.constraints.maxWidth.toStringAsFixed(0)} < ${wordOf(p0).toStringAsFixed(0)}');
+          }
+          // The days and „Eemalda“ side by side where they fit, as the web's flex line
+          if ((lang, width, scale, bold) == ('et', 390.0, 1.0, false)) {
+            final first = find.text(home.view.awayRange(home.view.away.first));
+            final link = find.text(rig.state.t('home.docRemove')).first;
+            if (tester.getTopLeft(link).dx < tester.getTopRight(first).dx) wrong.add('$why: „Eemalda“ is not beside the days');
+          }
+          if ((lang, width, scale) == ('ru', 320.0, 1.94)) {
+            final first = find.text(home.view.awayRange(home.view.away.first));
+            final link = find.text(rig.state.t('home.docRemove')).first;
+            if (tester.getTopLeft(link).dy < tester.getBottomLeft(first).dy - 0.01) wrong.add('$why: „Удалить“ is not under the days');
+          }
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
 }
 
-const _link = 'https://sukoda.ee/lunasta?code=KRISTIINA-TAMMEKIVI-LEPASAAR-2026';
+const _link ='https://sukoda.ee/lunasta?code=KRISTIINA-TAMMEKIVI-LEPASAAR-2026';

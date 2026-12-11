@@ -106,6 +106,8 @@ Map<String, dynamic> _mine(HomeView v) => {
   'third': v.mineThird,
   'names': {
     'deal': v.minePaneTitle('deal'),
+    'away': v.t('home.awayRow'),
+    'awaySide': v.awayRowValue,
     'notes': v.t('home.profileTitle'),
     'share': v.minePaneTitle('share'),
     'notify': v.t('home.notifyRow'),
@@ -113,7 +115,7 @@ Map<String, dynamic> _mine(HomeView v) => {
     'lang': v.t('home.langLabel'),
     'langSide': languageName(v.lang),
   },
-  'titles': {for (final p in ['deal', 'notes', 'share', 'notify', 'lang']) p: v.minePaneTitle(p), 'none': v.minePaneTitle('')},
+  'titles': {for (final p in ['deal', 'away', 'notes', 'share', 'notify', 'lang']) p: v.minePaneTitle(p), 'none': v.minePaneTitle('')},
   'deal': {'rhythm': v.dealRhythm, 'price': v.dealPrice, 'includes': v.dealIncludes.isEmpty ? null : v.dealIncludes, 'write': v.dealWrite},
   'share': {
     'lead': v.shareLead,
@@ -130,6 +132,12 @@ Map<String, dynamic> _mine(HomeView v) => {
     'filled': [for (final f in v.profileFilled) {'label': f.label, 'text': v.profileText(f.key)}],
     'fields': [for (final f in v.profileFields) {'key': f.key, 'label': f.label, 'hint': f.hint, 'long': f.long}],
     'segments': v.homeTypeShown ? [for (final k in homeTypes) {'label': v.homeTypeLabel(k), 'on': v.maintenance['homeType'] == k}] : null,
+  },
+  // Olen eemal (osa 7c): the lead, the periods, „Järgmine kuu“ and „See kuu“
+  'away': {
+    'lead': v.t('home.awayLead'),
+    'list': [for (final p in v.away) v.awayRange(p)],
+    'presets': [for (final o in [1, 0]) {'from': v.awayPreset(o).from, 'to': v.awayPreset(o).to}],
   },
 };
 
@@ -183,6 +191,29 @@ void main() {
       final lang = c['lang'] as String;
       final t = _tr(lang);
       expect(homeErrText(c['data'], c['status'] as int, lang, t, t('home.${c['fallback']}')), c['want'], reason: '${c['data']}');
+    }
+  });
+
+  test('„Märgi eemalolek“ and „Eemalda“ say what minu.html\'s addAway and removeAway say after an answer (osa 7c)', () {
+    final cases = [for (final c in _fixture['aways'] as List) c as Map<String, dynamic>];
+    expect(cases.length, greaterThanOrEqualTo(15));
+    for (final c in cases) {
+      final lang = c['lang'] as String;
+      final t = _tr(lang);
+      final v = HomeView(me: {'order': {'timeZone': c['zone']}}, extras: null, lang: lang, now: DateTime.parse(c['now'] as String), t: t);
+      final data = (c['data'] as Map<String, dynamic>?) ?? const <String, dynamic>{}, status = c['status'] as int, add = c['kind'] == 'add';
+      final ok = status >= 200 && status < 300;
+      // Status 0: no answer at all. The app first looks whether the period landed; what it says when it did not is this
+      final said = {
+        'done': ok ? (add ? v.awaySavedText(data) : v.awayRemovedText(data)) : '',
+        'error': ok
+            ? ''
+            : status == 0
+                ? t('home.netFail')
+                : homeErrText(data, status, lang, t, t(add ? 'home.awaySaveFail' : 'home.awayRemoveFail')),
+        'request': add ? {'url': '/api/me/away', ...HomeView.awayBody('2026-12-20', '', 'Oleme maal')} : {'url': '/api/me/away/remove', 'periodId': 'p1'},
+      };
+      expect(said, c['want'], reason: '${c['kind']} $lang $status');
     }
   });
 

@@ -1567,4 +1567,321 @@ void main() {
       }
     });
   });
+
+  group('osa 7c', () {
+    Map<String, dynamic> visit(String id, String at) => {'id': id, 'status': 'confirmed', 'scheduledAt': at, 'kind': 'regular'};
+    Map<String, dynamic> period(String id, String from, String to) => {'id': id, 'from': from, 'to': to, 'note': ''};
+    final p0 = period('p0', '2027-02-10', '2027-02-12');
+    Future<_Home> withHome({List<Map<String, dynamic>>? away, bool extras = true}) async {
+      final h = _Home();
+      h.home.me = {
+        'order': {'id': 'o1', 'status': 'paid', 'provider': {'name': 'Kristi Kask'}},
+        'bookings': [visit('b1', '2026-12-22T08:00:00.000Z'), visit('b2', '2027-01-12T08:00:00.000Z')],
+      };
+      if (extras) {
+        unawaited(h.home.loadExtras());
+        await settle();
+        await h.answer(200, {'requests': <Object>[], 'away': away ?? [p0]});
+      }
+      h.calls.clear();
+      return h;
+    }
+
+    int posts(_Home h, String path) => h.paths.where((p) => p == 'POST $path').length;
+    String status(_Home h, String id) => ((h.home.me['bookings'] as List).firstWhere((b) => b['id'] == id) as Map)['status'] as String;
+
+    test('„Märgi eemalolek“ sends the start as the end when the end is empty; the 200 lists the period, cancels its visits at once and loads the home', () async {
+      final h = await withHome();
+      final done = h.home.addAway('2026-12-20', '', 'Puhkus');
+      await settle();
+      expect(h.paths, ['POST /api/me/away']);
+      expect(jsonDecode(h.calls.single.body), {'from': '2026-12-20', 'to': '2026-12-20', 'note': 'Puhkus'});
+      expect(h.home.kontoBusy, 'away');
+      final fresh = period('p1', '2026-12-20', '2026-12-20');
+      await h.answer(200, {'success': true, 'period': fresh, 'cancelled': [visit('b1', '2026-12-22T08:00:00.000Z')], 'kept': <Object>[], 'away': [fresh, p0]});
+      expect(await done, (done: 'home.awaySavedOne', error: ''));
+      expect(h.home.kontoBusy, '');
+      expect([for (final p in h.home.view.away) p['id']], ['p1', 'p0']);
+      // Kodu and Ajad leave the cancelled visit at once, also when the load after it fails
+      expect((status(h, 'b1'), status(h, 'b2')), ('cancelled', 'confirmed'));
+      expect(h.paths.last, 'GET /api/me', reason: 'the web\'s loadProfile');
+      await h.drop();
+      expect(status(h, 'b1'), 'cancelled');
+    });
+
+    test('an extras load asked before the press cannot take the new period away', () async {
+      final h = await withHome();
+      unawaited(h.home.loadExtras());
+      await settle();
+      final done = h.home.addAway('2026-12-20', '2026-12-24', '');
+      await settle();
+      final fresh = period('p1', '2026-12-20', '2026-12-24');
+      await h.answerNewest(200, {'success': true, 'period': fresh, 'cancelled': <Object>[], 'kept': <Object>[], 'away': [fresh, p0]});
+      expect(await done, (done: 'home.awaySavedNone', error: ''));
+      // The old load's answer, read before the period was in
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect([for (final p in h.home.view.away) p['id']], ['p1', 'p0']);
+      expect(h.paths.where((p) => p.startsWith('GET /api/me/extras')).length, 2, reason: 'asked again after the period went in');
+    });
+
+    test('a lost answer reads the extras: a period with these days that was not there before is the one sent, and nothing is sent again', () async {
+      for (final lose in ['offline', '503']) {
+        final h = await withHome();
+        final done = h.home.addAway('2027-01-05', '2027-01-10', '');
+        await settle();
+        lose == 'offline' ? await h.drop() : await h.answer(503, {});
+        expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: lose);
+        await h.answer(200, {'requests': <Object>[], 'away': [p0, period('p9', '2027-01-05', '2027-01-10')]});
+        expect(await done, (done: 'home.saved', error: ''), reason: lose);
+        expect(posts(h, '/api/me/away'), 1);
+        expect(h.paths.last, 'GET /api/me', reason: 'the visits it cancelled leave Kodu');
+      }
+    });
+
+    test('a lost answer whose period is not there says so; one that had the same days before is not taken for it', () async {
+      // Offline, the extras not read: netFail
+      var h = await withHome();
+      var done = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.drop();
+      await h.drop();
+      expect(await done, (done: '', error: 'home.netFail'));
+      // A 500, the extras read and the period not there: the save failed
+      h = await withHome();
+      done = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.answer(500, {});
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(await done, (done: '', error: 'home.awaySaveFail'));
+      // The days of a period that was there before the press
+      h = await withHome();
+      done = h.home.addAway('2027-02-10', '2027-02-12', '');
+      await settle();
+      await h.answer(502, {});
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(await done, (done: '', error: 'home.awaySaveFail'));
+    });
+
+    test('the next press of days whose answer was lost reads the extras first: a period landed late is not sent again', () async {
+      final h = await withHome();
+      var done = h.home.addAway('2027-01-05', '2027-01-08', '');
+      await settle();
+      await h.drop();
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(await done, (done: '', error: 'home.netFail'));
+      // The server wrote it after the check
+      done = h.home.addAway('2027-01-05', '2027-01-08', '');
+      await settle();
+      expect(h.paths.last, 'GET /api/me/extras?lang=et');
+      await h.answer(200, {'requests': <Object>[], 'away': [p0, period('p9', '2027-01-05', '2027-01-08')]});
+      expect(await done, (done: 'home.saved', error: ''));
+      expect(posts(h, '/api/me/away'), 1, reason: 'no second period, no second mail');
+      // The doubt went with it: the same days again send at once
+      h.calls.clear();
+      unawaited(h.home.addAway('2027-01-05', '2027-01-08', ''));
+      await settle();
+      expect(h.paths.where((p) => p != 'GET /api/me' && !p.startsWith('GET /api/me/extras')), ['POST /api/me/away']);
+    });
+
+    test('a doubted press that is not there sends; its overlap refusal reads the extras and a period landed meanwhile is saved', () async {
+      final h = await withHome();
+      var done = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.answer(504, {});
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(await done, (done: '', error: 'home.awaySaveFail'));
+      done = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(h.paths.last, 'POST /api/me/away', reason: 'not there: sent');
+      await h.answer(400, {'error': {'et': 'See aeg kattub teise eemalolekuga'}});
+      expect(h.paths.last, 'GET /api/me/extras?lang=et');
+      await h.answer(200, {'requests': <Object>[], 'away': [p0, period('p9', '2027-01-05', '2027-01-05')]});
+      expect(await done, (done: 'home.saved', error: ''));
+      // Other days are not doubted: they send without a read
+      h.calls.clear();
+      unawaited(h.home.addAway('2027-03-01', '', ''));
+      await settle();
+      expect(h.paths.where((p) => p.startsWith('GET /api/me/extras') || p.startsWith('POST')), ['POST /api/me/away']);
+    });
+
+    test('the note goes trimmed and cut at the server\'s 300 units without half an emoji', () async {
+      final h = await withHome();
+      unawaited(h.home.addAway('2027-01-05', '', '  ${'a' * 299}😀b  '));
+      await settle();
+      expect((jsonDecode(h.calls.single.body) as Map)['note'], 'a' * 299);
+    });
+
+    test('without the extras it reads them first, so the check has the periods before the press; a failed read sends nothing', () async {
+      final h = await withHome(extras: false);
+      var done = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et']);
+      await h.drop();
+      expect(await done, (done: '', error: 'home.netFail'));
+      expect(posts(h, '/api/me/away'), 0);
+      done = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(posts(h, '/api/me/away'), 1);
+      await h.answer(400, {'error': {'et': 'See aeg kattub teise eemalolekuga', 'en': 'This time overlaps another away period'}});
+      expect(await done, (done: '', error: 'See aeg kattub teise eemalolekuga'));
+    });
+
+    test('a refusal says the server\'s sentence and loads the list, which may be older than the server\'s; a 429 says errMany, a 401 nothing', () async {
+      final h = await withHome();
+      for (final (code, body, want) in [
+        (400, {'error': {'et': 'See aeg kattub teise eemalolekuga', 'en': 'This time overlaps another away period'}}, (done: '', error: 'See aeg kattub teise eemalolekuga')),
+        (400, {'error': 'Sinu kodu ei ole praegu aktiivne. Kirjuta tere@sukoda.ee.'}, (done: '', error: 'Sinu kodu ei ole praegu aktiivne. Kirjuta tere@sukoda.ee.')),
+      ]) {
+        h.calls.clear();
+        final done = h.home.addAway('2027-01-05', '', '');
+        await settle();
+        await h.answer(code, body);
+        expect(await done, want, reason: '$code');
+        expect(h.paths.last, 'GET /api/me/extras?lang=et');
+        await h.answer(200, {'requests': <Object>[], 'away': [p0, period('other', '2027-01-04', '2027-01-06')]});
+        expect(h.home.view.away.length, 2, reason: 'the period it overlaps shows');
+      }
+      h.calls.clear();
+      final many = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.answer(429, {'error': 'Too many requests'});
+      expect(await many, (done: '', error: 'home.errMany'));
+      final out = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await out, isNull);
+      expect(h.paths.where((p) => p.startsWith('GET')), isEmpty);
+    });
+
+    test('one request at a time: a second press, a removal and an empty start send nothing', () async {
+      final h = await withHome();
+      expect(await h.home.addAway('', '2027-01-05', ''), isNull);
+      final first = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      expect(await h.home.addAway('2027-01-06', '', ''), isNull);
+      expect(await h.home.removeAway(p0), isNull);
+      expect(h.paths, ['POST /api/me/away']);
+      await h.answer(200, {'success': true, 'cancelled': <Object>[], 'kept': <Object>[], 'away': [p0]});
+      await first;
+    });
+
+    test('„Eemalda“ takes the row off at once and keeps the live ones; the answer\'s ended periods do not come back', () async {
+      final p1 = period('p1', '2026-12-20', '2026-12-24');
+      final h = await withHome(away: [p1, p0]);
+      final done = h.home.removeAway(p1);
+      await settle();
+      expect(jsonDecode(h.calls.single.body), {'periodId': 'p1'});
+      expect(h.home.kontoBusy, 'away:p1');
+      await h.answer(200, {'success': true, 'restored': 2, 'created': 0, 'awayPeriods': [p0, period('old', '2026-11-01', '2026-11-03')]});
+      expect(await done, (done: 'home.awayRemoved home.awayRestored', error: ''));
+      expect([for (final p in h.home.view.away) p['id']], ['p0']);
+      expect(h.paths.last, 'GET /api/me', reason: 'the visits it brought back');
+    });
+
+    test('a removal\'s 404 or lost answer reads the extras: a period gone is removed, one still there says why', () async {
+      final p1 = period('p1', '2026-12-20', '2026-12-24');
+      final gone = {'error': {'et': 'Eemalolekut ei leitud', 'en': 'Away period not found.'}};
+      for (final (lose, still, want) in [
+        ('404', false, (done: 'home.awayRemoved', error: '')),
+        ('offline', false, (done: 'home.awayRemoved', error: '')),
+        ('404', true, (done: '', error: 'Eemalolekut ei leitud')),
+        ('500', true, (done: '', error: 'home.awayRemoveFail')),
+        ('offline', true, (done: '', error: 'home.netFail')),
+      ]) {
+        final h = await withHome(away: [p1, p0]);
+        final done = h.home.removeAway(p1);
+        await settle();
+        lose == 'offline' ? await h.drop() : await h.answer(int.parse(lose), lose == '404' ? gone : {});
+        expect(h.paths.last, 'GET /api/me/extras?lang=et', reason: '$lose $still');
+        await h.answer(200, {'requests': <Object>[], 'away': [if (still) p1, p0]});
+        expect(await done, want, reason: '$lose $still');
+        expect(posts(h, '/api/me/away/remove'), 1);
+      }
+    });
+
+    // Osa 7c mutation round: each of these failed one wrong edit the earlier tests let through
+    test('after a lost answer, the same start with another end sends at once', () async {
+      final h = await withHome();
+      final done = h.home.addAway('2027-01-05', '2027-01-08', '');
+      await settle();
+      await h.drop();
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(await done, (done: '', error: 'home.netFail'));
+      h.calls.clear();
+      unawaited(h.home.addAway('2027-01-05', '2027-01-09', ''));
+      await settle();
+      expect(h.paths, ['POST /api/me/away']);
+    });
+
+    test('a doubted period that a load brought in before the next press is still found, not sent again', () async {
+      final h = await withHome();
+      var done = h.home.addAway('2027-01-05', '2027-01-08', '');
+      await settle();
+      await h.drop();
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(await done, (done: '', error: 'home.netFail'));
+      final late = period('p9', '2027-01-05', '2027-01-08');
+      unawaited(h.home.loadExtras());
+      await settle();
+      await h.answer(200, {'requests': <Object>[], 'away': [p0, late]});
+      done = h.home.addAway('2027-01-05', '2027-01-08', '');
+      await settle();
+      await h.answer(200, {'requests': <Object>[], 'away': [p0, late]});
+      expect(await done, (done: 'home.saved', error: ''));
+      expect(posts(h, '/api/me/away'), 1);
+    });
+
+    test('a doubted press the server takes ends the doubt; the same days again send at once', () async {
+      final h = await withHome();
+      var done = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.answer(504, {});
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(await done, (done: '', error: 'home.awaySaveFail'));
+      done = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      final fresh = period('p9', '2027-01-05', '2027-01-05');
+      await h.answer(200, {'success': true, 'period': fresh, 'cancelled': <Object>[], 'kept': <Object>[], 'away': [p0, fresh]});
+      expect(await done, (done: 'home.awaySavedNone', error: ''));
+      h.calls.clear();
+      unawaited(h.home.addAway('2027-01-05', '', ''));
+      await settle();
+      expect(h.paths.where((p) => p.startsWith('POST') || p.startsWith('GET /api/me/extras')), ['POST /api/me/away']);
+    });
+
+    test('a 5xx whose check cannot read the extras says netFail', () async {
+      final h = await withHome();
+      final done = h.home.addAway('2027-01-05', '', '');
+      await settle();
+      await h.answer(503, {});
+      await h.drop();
+      expect(await done, (done: '', error: 'home.netFail'));
+    });
+
+    test('a removal found gone reloads; a 5xx unread says netFail; a 401 says nothing', () async {
+      final p1 = period('p1', '2026-12-20', '2026-12-24');
+      var h = await withHome(away: [p1, p0]);
+      var done = h.home.removeAway(p1);
+      await settle();
+      await h.answer(404, {'error': {'et': 'Eemalolekut ei leitud'}});
+      await h.answer(200, {'requests': <Object>[], 'away': [p0]});
+      expect(await done, (done: 'home.awayRemoved', error: ''));
+      expect(h.paths.last, 'GET /api/me', reason: 'the first press may have brought visits back');
+      h = await withHome(away: [p1, p0]);
+      done = h.home.removeAway(p1);
+      await settle();
+      await h.answer(500, {});
+      await h.drop();
+      expect(await done, (done: '', error: 'home.netFail'));
+      h = await withHome(away: [p1, p0]);
+      done = h.home.removeAway(p1);
+      await settle();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await done, isNull);
+      expect(h.paths.where((p) => p.startsWith('GET')), isEmpty);
+    });
+  });
 }

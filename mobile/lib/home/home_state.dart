@@ -610,4 +610,124 @@ class HomeState extends ChangeNotifier {
     _merges++;
     extras = {...extras!, 'maintenance': fresh};
   }
+
+  // ---- osa 7c: Olen eemal ----
+
+  /// A press whose answer was lost and whose check did not find its period: its days and the periods before it. The
+  /// server writes the period only after cancelling every visit in it, so it may land after the check: the next press
+  /// of the same days reads the extras first, and a refusal of it reads them again (as 6b's _sendDoubt).
+  ({String from, String to, Set<Object?> had})? _awayDoubt;
+
+  /// addAway (minu.html:563–590), with `to` empty sent as `from`: `done` is the line under the form, `error` the line
+  /// over the button, null when nothing is to be said (one runs, signed out). The server cancels the housekeeper's
+  /// regular visits in the period and mails and pushes the family and mails the housekeeper; a repeat after a lost
+  /// answer would be refused as an overlap or mail again. So a lost answer (offline, 5xx) reads the extras: a period
+  /// with these days that was not there before the press is this one.
+  Future<({String done, String error})?> addAway(String from, String to, String note) async {
+    if (kontoBusy.isNotEmpty || from.isEmpty) return null;
+    final body = HomeView.awayBody(from, to, note);
+    final end = body['to'] as String;
+    kontoBusy = 'away';
+    notifyListeners();
+    try {
+      // The check compares with the periods before the press: without the extras an older period with the same days
+      // would read as this one (osa 6d loads them first the same way)
+      if (extras == null && !await _extrasFresh()) return (done: '', error: t('home.netFail'));
+      final doubt = _awayDoubt;
+      final same = doubt != null && doubt.from == from && doubt.to == end;
+      final had = same ? doubt.had : {for (final p in view.away) p['id']};
+      bool landed() => view.away.any((p) => p['from'] == from && p['to'] == end && !had.contains(p['id']));
+      ({String done, String error}) found() {
+        _awayDoubt = null;
+        unawaited(reload());
+        return (done: t('home.saved'), error: '');
+      }
+
+      if (same) {
+        if (!await _extrasFresh()) return (done: '', error: t('home.netFail'));
+        if (landed()) return found();
+      }
+      final res = await api.post('/api/me/away', body);
+      if (res.status == 401) return null;
+      if (res.ok) {
+        if (same) _awayDoubt = null;
+        _cancel(res.data['cancelled']);
+        _setAway(res.data['away']);
+        // The web's loadProfile: Kodu, Ajad and the list as the server holds them
+        unawaited(reload());
+        return (done: view.awaySavedText(res.data), error: '');
+      }
+      if (res.offline || res.status >= 500) {
+        _awayDoubt = (from: from, to: end, had: had);
+        final read = await _extrasFresh();
+        if (read && landed()) return found();
+        return (done: '', error: res.offline || !read ? t('home.netFail') : t('home.awaySaveFail'));
+      }
+      if (res.status == 400) {
+        // A refusal of a doubted press may be its first landing late („See aeg kattub…“); any other refusal loads the
+        // list, which may be older than the server's (an overlap, six periods), as 6b's sendMessage
+        if (same) {
+          if (await _extrasFresh() && landed()) return found();
+        } else {
+          unawaited(loadExtras());
+        }
+      }
+      return (done: '', error: homeErrText(res.data, res.status, lang(), t, t('home.awaySaveFail')));
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  /// removeAway (minu.html:591–610), after the screen asked: the row goes at once, and the load brings back the visits
+  /// the server restored. The answer's awayPeriods holds the ended periods too, so the list keeps the live ones it has.
+  /// A 404 is a period already gone (a repeat after a lost answer, another member's removal): a lost answer and a 404
+  /// read the extras, and a period no longer there is removed.
+  Future<({String done, String error})?> removeAway(Map<String, dynamic> p) async {
+    if (kontoBusy.isNotEmpty) return null;
+    final id = p['id'];
+    kontoBusy = 'away:$id';
+    notifyListeners();
+    try {
+      final res = await api.post('/api/me/away/remove', {'periodId': id});
+      if (res.status == 401) return null;
+      if (res.ok) {
+        _setAway([for (final x in view.away) if (x['id'] != id) x]);
+        unawaited(reload());
+        return (done: view.awayRemovedText(res.data), error: '');
+      }
+      final lost = res.offline || res.status >= 500;
+      if (lost || res.status == 404) {
+        final read = await _extrasFresh();
+        if (read && !view.away.any((x) => x['id'] == id)) {
+          unawaited(reload());
+          return (done: t('home.awayRemoved'), error: '');
+        }
+        if (lost) return (done: '', error: res.offline || !read ? t('home.netFail') : t('home.awayRemoveFail'));
+      }
+      return (done: '', error: homeErrText(res.data, res.status, lang(), t, t('home.awayRemoveFail')));
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  /// The web's extras.away = …: an extras load asked before it is asked again, as a thread's answer (_runExtras)
+  void _setAway(Object? list) {
+    if (extras == null) return;
+    _merges++;
+    extras = {...extras!, 'away': list is List ? list : const []};
+  }
+
+  /// The visits the period cancelled leave Kodu and Ajad at once, also when the load after it fails, as the desk's
+  /// addAway (osa 4e): the answer holds them as they were, so only their status changes here
+  void _cancel(Object? cancelled) {
+    final gone = {for (final b in cancelled is List ? cancelled : const []) if (b is Map) b['id']};
+    final list = me['bookings'];
+    if (gone.isEmpty || list is! List) return;
+    me = {
+      ...me,
+      'bookings': [for (final b in list) b is Map<String, dynamic> && gone.contains(b['id']) ? {...b, 'status': 'cancelled'} : b],
+    };
+  }
 }

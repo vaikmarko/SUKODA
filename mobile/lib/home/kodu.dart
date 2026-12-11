@@ -243,6 +243,47 @@ class HomeView {
   String awayRange(Map<String, dynamic> p) =>
       listDate(p['from']) + (_truthy(p['to']) && p['to'] != p['from'] ? ' – ${listDate(p['to'])}' : '');
 
+  // ---- osa 7c: Olen eemal ----
+
+  /// The Konto row's side (minu.html awayRowValue): the periods the extras hold, or „Lisa kuupäevad“
+  String get awayRowValue => away.isEmpty ? t('home.awayAddDates') : away.map(awayRange).join(', ');
+
+  /// The home's today (minu.html todayStr): the first day either calendar offers
+  String get todayStr => getDateString(now, zone);
+
+  /// The longest period the server takes (extras.maxAwayDays, haldus-core MAX_AWAY_DAYS): the end's calendar stops there
+  int get maxAwayDays => extras?['maxAwayDays'] is num ? (extras!['maxAwayDays'] as num).toInt() : 180;
+
+  /// presetAwayMonth: „See kuu“ (0) is today to the month's last day, „Järgmine kuu“ (1) the whole next month; the
+  /// month is the home's, as Date.UTC counts it past December
+  ({String from, String to}) awayPreset(int offset) {
+    final today = todayStr;
+    final y = int.parse(today.substring(0, 4)), m = int.parse(today.substring(5, 7));
+    String iso(DateTime d) => d.toIso8601String().substring(0, 10);
+    return (from: offset == 0 ? today : iso(DateTime.utc(y, m + offset, 1)), to: iso(DateTime.utc(y, m + offset + 1, 0)));
+  }
+
+  /// addAway's sentence: how many cleans the period cancelled, then the visits it kept (an extra, a partner's) with
+  /// their day and clock
+  String awaySavedText(Map<String, dynamic> data) {
+    final n = data['cancelled'] is List ? (data['cancelled'] as List).length : 0;
+    final kept = _maps(data['kept']);
+    final said = n == 0 ? t('home.awaySavedNone') : n == 1 ? t('home.awaySavedOne') : t('home.awaySavedMany', {'n': '$n'});
+    if (kept.isEmpty) return said;
+    return '$said ${t('home.awayKept', {'list': kept.map((b) => '${visitLabel(b)} ${whenMid(b['scheduledAt'])}').join(', ')})}';
+  }
+
+  /// removeAway's sentence, with „back on the schedule“ when the server brought visits back
+  String awayRemovedText(Map<String, dynamic> data) =>
+      t('home.awayRemoved') + ((num.tryParse('${data['restored']}') ?? 0) > 0 ? ' ${t('home.awayRestored')}' : '');
+
+  /// The body of POST /api/me/away, as addAway sends it (minu.html:571): an empty end is the start. The note is trimmed
+  /// and kept to the server's 300 UTF-16 units, its last sign whole, so the mail has no broken half of an emoji
+  static Map<String, dynamic> awayBody(String from, String to, String note) {
+    final text = note.trim();
+    return {'from': from, 'to': to.isEmpty ? from : to, 'note': wholeText(text.length > 300 ? text.substring(0, 300) : text)};
+  }
+
   String askedLabel(Map<String, dynamic>? request) => _askedWhen(request);
 
   // ---- minu.html markup ----
@@ -664,6 +705,8 @@ class HomeView {
         return part.isEmpty ? t('home.recommendPlain') : t('home.recommendName', {'name': part});
       case 'notes':
         return t('home.profileTitle');
+      case 'away':
+        return t('home.awayRow');
       case 'notify':
         return t('home.notifyRow');
       case 'lang':

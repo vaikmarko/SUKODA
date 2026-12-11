@@ -36,7 +36,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel. 5d ✅ 11.12.2026: konto kustutamine koodiga; kuues number ei saada midagi, pärast kustutamist on kohe sisenemise ekraan tühja e-posti ja reaga „Konto on kustutatud.“ ning kadunud vastuse järel kontrollib rakendus enne tagasi lubamist, kas konto on alles. 5e ✅ 11.12.2026: uus koduhoidja liitub sisenemise ekraanilt („Uus spetsialist? Ava tasuta töölaud“) ilma hinna ja paketita, koristaja jõuab pärast koodi hinnasammule „Pane hinnad paika“; „Saada uus kood“ toob vormi väärtustega tagasi ja e-posti klaviatuuri „Edasi“ viib piirkonda |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella. 6b ✅ 11.12.2026: pakkumisele „Sobib“ ja „Paku teist aega“, soovi vestlus kirjutamise ja tagasivõtmisega, kadunud vastus ei tee teist sõnumit ega visiiti. 6c ✅ 11.12.2026: „Muuda aega“ visiidikaardil ja Aegade igal tuleval visiidil, uus päev homsest kuni kaks aastat kodu vööndis, 24 tunni kell, märkus; soov vabastab vana aja nagu veebis ja kadunud vastus ei tee teist soovi. 6d ✅ 11.12.2026: Kodu kaardid „Viimane visiit“ ja „Kirjuta {nimi}“ (nimi eesti keeles alaleütlevas käändes), Aegade „Tagasiside“ tehtud visiidil, sõnumi ekraan visiidi päevaga, kinnitus ja „Ava“, kadunud vastus ei tee teist sõnumit; suure kirjaga murduv nupusilt teeb nupu kõrgemaks |
-| 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine. Kaheksa osa 7a–7h (vt „Osa 7a ja 7b“). 7a ✅ 11.12.2026: Konto nimi, aadress ja read, Kokkulepe koos „Kirjuta …“-ga, Soovita („Kopeeri“, „Jaga linki“) ja Teavitused (meeldetuletuste kast, kadunud vastus ei tee teist muudatust); suure kirjaga läheb rea väärtus nime alla ja link nupu kohale, nii et sõna ei murdu. 7b ✅ 11.12.2026: Juhised koduhoidjale (lugemisvaade ilma uksekoodita, vorm seitsme väljaga, „Salvestatud“, salvestamata mustand jääb alles, kadunud vastuse järel laadimine) ja kodu tüüp (kohe nähtav, üks päring, enne lisaandmeid tuhm); Kodu „Täida“ avab vormi „‹ Kodu“-ga ja salvestus rahustab kaardi |
+| 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine. Kaheksa osa 7a–7h (vt „Osa 7a ja 7b“). 7a ✅ 11.12.2026: Konto nimi, aadress ja read, Kokkulepe koos „Kirjuta …“-ga, Soovita („Kopeeri“, „Jaga linki“) ja Teavitused (meeldetuletuste kast, kadunud vastus ei tee teist muudatust); suure kirjaga läheb rea väärtus nime alla ja link nupu kohale, nii et sõna ei murdu. 7b ✅ 11.12.2026: Juhised koduhoidjale (lugemisvaade ilma uksekoodita, vorm seitsme väljaga, „Salvestatud“, salvestamata mustand jääb alles, kadunud vastuse järel laadimine) ja kodu tüüp (kohe nähtav, üks päring, enne lisaandmeid tuhm); Kodu „Täida“ avab vormi „‹ Kodu“-ga ja salvestus rahustab kaardi. 7c ✅ 11.12.2026: Olen eemal (makstud kodu Konto rida, kahe kuupäeva ja märkusega eemalolek, „Terve järgmine kuu“ ja „Selle kuu lõpuni“, „Eemalda“ küsib enne; vastus ütleb, mitu koristust jäi ära ja mis visiidid jäävad alles), Kodu „Muuda eemalolekut“ avab sama ekraani; kadunud vastuse järel leiab rakendus eemaloleku üles, nii et teist eemalolekut ega kirja ei tule; kitsal ekraanil suure kirjaga läheb „Eemalda“ kuupäevade alla |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
 | 9 | **Poodi** | 8, Team ID, SHA-256 | Ülevaatuskonto andmed (`scripts/seed-review.js`), poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
 
@@ -2443,6 +2443,125 @@ Server ja veeb ei muutu.
   - `reminders`: kast näitab serveri väärtust.
 - **Soovita:** jagamislehel on `https://sukoda.ee/lunasta?code=…`, „Kopeeri“ paneb sama lõikelauale.
 - **Keeled:** 320 px et, en, ru ja es keeles, ka suure kirjaga. Pereliikme sessioonis on samad ekraanid.
+
+### Osa 7c: Olen eemal
+
+**Mida pere näeb.** Konto real „Olen eemal“ (kõrval kuupäevad või „Lisa kuupäevad“) märgib pere, millal ta kodus ei ole. Selle aja koduhoidja püsivisiidid jäävad ära. Lisateenused ja partnerite visiidid jäävad alles, ja vastus ütleb need nimeliselt. Pere saab kirja ja teavituse ning koduhoidja saab kirja. Kirjas olev eemalolek on nimekirjas „Eemalda“ nupuga. Kodu kaardi „Muuda eemalolekut“ avab sama ekraani.
+Selle pärast ei pea pere enam veebi avama, et puhkuse ajaks visiidid ära jätta.
+
+**Standard (7c).** Kahe kuupäeva ja ühe vajutusega on eemalolek kirjas. Kadunud vastus ei tee teist eemalolekut ega teist kirja.
+
+**Allikas.**
+- Märgend: `assets/js/minu/minu.js:156–158` (rida, `x-show="order?.status === 'paid'"`), `:243–265` (paan).
+- Loogika: `minu.html:552–610` (`todayStr`, `presetAwayMonth`, `addAway`, `removeAway`), `:476` `failText`, `:1976–1980` `awayRowValue`, `:2039` `awayRange`.
+- Server: `functions/haldus.js:6171–6190` (`POST /api/me/away` 10/min IP kohta, `/remove` ruuteri piiriga), `:2083–2160` (`addAwayPeriod`, `removeAwayPeriod`), `functions/lib/haldus-core.js:1344–1367` (`sanitizeAwayPeriod`: kuni 6 korraga, kuni 180 päeva, kattumine), `:6121` (`extras.maxAwayDays`).
+- `addAwayPeriod` tühistab ainult koduhoidja püsivisiidid (`kept` on teised), kirjutab perioodi alles pärast kõigi tühistamist (Cal.com ükshaaval) ja ilma tehinguta. `notifyOrder` saadab perele kirja ja teavituse (`deliverMailPush`), koduhoidja kiri läheb ainult siis, kui kodul on koduhoidja.
+
+**Ekraan** (`konto_screen.dart`, `HomeAwayScreen`, `_KontoFrame` pealkirjaga `home.awayRow`, tagasi „‹ Konto“ või Kodu kaardilt „‹ Kodu“):
+- Konto rida `away` on rühmas `deal` järel (veebi järjekord, Pere tuleb 7d-s), nähtav, kui `order.status == 'paid'`. Väärtus on `awayRowValue`: lisaandmete perioodide `awayRange` komaga, muidu `home.awayAddDates` (ka enne lisaandmeid, nagu veebis).
+- 16 px `home.awayLead` `sans(14)` tuhmilt (veebi `mt-4`). Kui lisaandmed ei laadinud, on selle all `_failed` (rida ja „Proovi uuesti“) nagu Teavitustes. Ekraan laadib puuduvad lisaandmed avamisel (`_loadExtras`).
+- Kui `extras.away` ei ole tühi: 16 px `PRows`. Igal real (20/14 px nagu `.p-line.h-pad`, vahe 12) on `awayRange(p)` `sans(16)` ja paremal `PLink` „Eemalda“ (`docRemove`), mis selle rea päringu ajal on „Eemaldan…“ (`removing`). Link hoiab kahest sildist laiema laiust. Kui päevade pikim sõna selle kõrvale ei mahu, on link päevade all.
+- 16 px `Labelled(home.fromLabel, PSelect)`, 12 px `Labelled(home.untilLabel, PSelect)`, üksteise all. Veebi `grid-cols-2` kõrvuti jätaks 320 px juures pikale kuupäevale 76 px ja `PSelect` teeks selle väiksemaks. Väärtus on `pickedDay` (6c: kuupäev ise, aasta ainult siis, kui see pole kodu tänane aasta). `PSelect(wrap: true)`: suure kirjaga murdub kuupäev, mitte ei jää väiksemaks.
+- Kalender on `showDatePicker` nagu 6c (rakenduse sõnad, en `Locale('en','GB')`, ainult kalendrivaade):
+  - „Alates“: kodu tänasest (`todayStr`) kuni täna + 730.
+  - „Kuni“: „Alates“ päevast või tänasest kuni `min(täna + 730, algus + maxAwayDays)`.
+  - Uus algus, mis on lõpust hiljem või sellest üle 180 päeva varem, tühjendab lõpu (töölaua 4e muster).
+- 8 px (`.p-field`) `PField(hint: home.awayNotePh, maxLength: 300)`. Silti eraldi ei anta: vihje nimetab välja nagu veebi `aria-label`, sama sõna sildina loetaks kaks korda.
+- `Wrap(spacing: 20)` otse välja all (veebis vahet pole, `PLink` on 44 px kõrge): `PLink(home.awayNextMonth)` ja `PLink(home.awayThisMonth)` (`awayPreset(1|0)`).
+- 12 px `ErrLine` (viga) ja/või `liveRegion`-iga `sans(14)` rida (`done`). Mõlemad on ekraani olekus: järgmine vajutus ja lahkumine kustutavad need. Keele vahetamiseks peab ekraanilt lahkuma, nii et rida ei jää vanas keeles.
+- 20 px `PGo` „Märgi eemalolek“ (`home.awaySave`), mis lisamise ajal on „Märgin…“ (`home.marking`). Nupp puhkab, kui algust pole või päring käib.
+- Päringu ajal puhkavad kuupäevad, eelvalikud ja „Eemalda“. Märkus on `ExcludeFocus` + `IgnorePointer` (7b), fookus võetakse ära ja tagasi ootab (`kontoBusy`).
+- Eemaldamine küsib enne `home.awayRemoveAsk` dialoogis „Loobu“ ja „Eemalda“ (6b tagasivõtmise muster).
+- Vorm ja read on ekraani omad nagu töölaua 4e Eemalolekus: lahkumine tühjendab need.
+- Kodu kaardi `away` nupp („Muuda eemalolekut“) avab `HomeAwayScreen`-i `back: 'home.tabKodu'`-ga, kui Konto rida on nähtav. Muidu nuppu ei ole. Veebi `runNext` avab Ajad, mille kõrvalkaardil on vorm.
+
+**Päringud** (`HomeState.addAway`, `removeAway`; vastus `({done, error})`, `null`, kui üks juba käib või 401 logis välja):
+- **`POST /api/me/away {from, to: to || from, note}`**. Märkus läheb trimmituna ja 300 UTF-16 ühiku peal lõigatuna (`wholeText`, poolikut emojit ei jää).
+  - Kui lisaandmeid pole, loeb rakendus need enne saatmist (6d): kontroll vajab perioode enne vajutust. Kui lugemine ebaõnnestub, saadetakse `netFail` ja päringut ei tehta.
+  - 200 `{success, period, cancelled, kept, away}`:
+    - `extras.away` = `away` (`_merges++`, nii et enne vajutust küsitud lisaandmete vastus küsitakse uuesti);
+    - `cancelled` id-d märgitakse `me.bookings`-is kohe tühistatuks (töölaua 4e), nii et Kodu ja Ajad ei näita neid ka siis, kui laadimine ebaõnnestub;
+    - `done` = `awaySavedText` (`awaySavedNone|One|Many` + `awayKept` `visitLabel whenMid` komaga);
+    - vorm tühjaks, alati `reload()`.
+  - Kadunud vastus (võrguta või ≥ 500):
+    - `_awayDoubt = (from, to, had)`, kus `had` on perioodide id-d enne vajutust;
+    - rakendus loeb lisaandmed (`_extrasFresh`); kui seal on sama alguse ja lõpuga periood, mida `had`-is polnud, on see salvestatud: `done` = `home.saved`, kahtlus kaob, `reload()`;
+    - muidu `netFail` (võrguta või lugemata) või `awaySaveFail` ja vorm jääb.
+  - Server kirjutab perioodi alles pärast tühistamisi, nii et see võib jõuda kohale pärast kontrolli. Seepärast:
+    - järgmine sama päevadega vajutus loeb esmalt lisaandmed ja ei saada, kui periood on seal (6b `_sendDoubt` muster);
+    - kahtlustatud vajutuse 400 („See aeg kattub…“) loeb lisaandmed uuesti ja ütleb „Salvestatud“, kui periood on seal;
+    - teiste päevadega vajutus saadab kohe.
+  - 400 (kuupäevad, kattumine, kuni 6, kuni 180 päeva, kodu pole aktiivne) → `homeErrText` (kaart rakenduse keeles; „kodu pole aktiivne“ on server juba tellimuse keelde valinud). Lisaks `loadExtras()`, sest nimekiri võib olla serveri omast vanem. 429 → `errMany`. Muu → `awaySaveFail`.
+- **`POST /api/me/away/remove {periodId}`**:
+  - 200 `{success, restored, created, awayPeriods}`: rida kaob `extras.away`-st (`_merges++`). Vastuse `awayPeriods` sisaldab ka möödunuid ja neid nimekirja ei võeta. `done` = `awayRemovedText` (`awayRemoved` + `awayRestored`, kui `restored > 0`), alati `reload()`.
+  - 404 (periood on juba läinud: kordus pärast kadunud vastust või teise pereliikme eemaldamine) ja kadunud vastus loevad lisaandmed. Kui perioodi pole, on see eemaldatud: `done` = `awayRemoved`, `reload()` (esimene vajutus võis visiidid tagasi tuua). Muidu 404 ütleb serveri lause, kadunud vastus `netFail` või `awayRemoveFail`. Kordus on ohutu: 404 ei saada kirja.
+- Korraga üks päring (`kontoBusy`: `away`, `away:<id>`).
+
+**Puhas loogika** (`kodu.dart`, veebi nimedega): `awayRowValue`, `todayStr`, `maxAwayDays`, `awayPreset(offset)` → `(from, to)`, `awaySavedText(data)`, `awayRemovedText(data)`, `minePaneTitle('away')`. Kõik veebi järgi `kodu-next.json`-is: `kodu-kopia.test.js` jooksutab veebi `presetAwayMonth`-i, `addAway`-i ja `removeAway`-i (stubitud `fetch` ja `confirm`) ning rea ja paani märgendi. Juhtumid:
+- read: makstud kodu kahe perioodiga ja ilma, enne lisaandmeid;
+- eelvalikud aasta vahetusel Tallinnas (seal juba 1. jaanuar) ja New Yorgis (veel 31. detsember: täna = kuu viimane päev), liigaasta veebruar;
+- vastused: 0, 1, 3 tühistatud; `kept` lisateenusega ja partneriga, ka New Yorgis; `away` puudu; 400 kaart, ainult `et`-ga kaart, lause; 429; 500; vastust pole üldse;
+- eemaldamine: `restored` 0 ja 2, tühi vastus, 404 kaart, 401, 500, vastust pole üldse;
+- Aucklandi kodu detsembri perioodiga (UTC+13).
+
+**Tekstid** (veebist sõna-sõnalt, `homekeys.js`): `awayRow`, `awayAddDates`, `awayLead`, `fromLabel`, `untilLabel`, `awayNotePh`, `awayNextMonth`, `awayThisMonth`, `awaySave`, `marking`, `awaySaveFail`, `awaySavedNone`, `awaySavedOne`, `awaySavedMany`, `awayKept`, `awayRemoveAsk`, `awayRemoved`, `awayRestored`, `awayRemoveFail`, `removing`, `docRemove`. Uut `app.*` teksti pole.
+
+**Testid.**
+- `kodu_test`: veebi juhtumid, ka telefoni kohaliku kellaga, ja päringu aadress ja keha (`HomeView.awayBody`) veebi `fetch`-i vastu. Veebi pool kontrollib lisaks, et rea kõrvaltekst ja perioodi rida (päevad ja „Eemalda“) ning paani sõnad, piirid ja nupu puhkamine pole muutunud; Aucklandi kodu näitab veebi päeva-hilja viga.
+- `home_state_test` („osa 7c“):
+  - keha (`to` tühjana = `from`) ja 200 (nimekiri, visiit kohe tühistatud ka ebaõnnestunud laadimise järel, `reload`);
+  - enne vajutust küsitud lisaandmed ei võta uut perioodi ära;
+  - kadunud vastus leitud (võrguta ja 503) → üks POST ja `saved`;
+  - leidmata → `netFail` või `awaySaveFail`, samade päevadega periood enne vajutust ei loe;
+  - kahtlus: järgmine vajutus loeb enne ega saada teist korda, kahtlustatud vajutuse 400 leiab hilja jõudnud perioodi, teised päevad saadavad kohe;
+  - märkuse lõikamine; lisaandmeteta loeb enne;
+  - 400 lause ja `loadExtras`, 429, 401; korraga üks;
+  - eemaldamine 200 (ainult elavad), 404 ja kadunud vastus.
+- `screens_test` („Konto (pere)“):
+  - rida ja väärtus; ekraan, eelvalik, „Märgin…“ lukustab kõik ja tagasi; salvestus → lause ja tühi vorm;
+  - viga jätab vormi; „Eemalda“ küsib, „Loobu“ ei saada, eemaldamine → rida kaob ja lause;
+  - kalendrite piirid (täna, +730, algus + 180) ja hilisem algus tühjendab lõpu;
+  - Kodu „Muuda eemalolekut“ avab ekraani „‹ Kodu“-ga, makstud koduta nuppu pole;
+  - ülevoolu maatriksis „perioodid, kuupäevad ja viga“ ja „salvestatud alles jäänud visiitidega“, Konto kolme perioodiga.
+- `row_words_test`:
+  - Konto ja mõlemad eemaloleku juhtumid 320 ja 390 px juures, ×1,3, ×1,5 ja paks, 4 keelt, ühtki sõna ei lõigata;
+  - perioodide read 320–430 px juures kuni ×1,94, ka paksu kirjaga, 4 keelt: ühtki sõna ei lõigata, et 390 px juures on „Eemalda“ päevade kõrval ja vene 320 px ×1,94 juures nende all;
+- Mutatsioonivoor (50 + 13 parandustele): iga ellujäänud mutant sai oma testi (kahtlus ja `had`, 5xx ja 401 lugemata, 404 järel laadimine, `maxAwayDays` 5 ja selle piir, „Eemaldan…“ ainult oma real, vana rida kaob vajutusel, lisaandmeteta avamine, Kodu nupp kustutab „Sobib“ rea).
+  - märkus jääb klaviatuuri kohale 320×568 juures kuni ×1,94, ka paksu kirjaga, et, ru ja es, ja „Märgi eemalolek“ on kerides kättesaadav.
+
+**Veebist erineb (7c):**
+- Kuupäevad on üksteise all. Lõpu kalender lõpeb 180 päeva pärast algust, ja uus algus, mis on lõpust hiljem või sellest liiga kaugel, tühjendab lõpu.
+- Kadunud vastuse järel kontrollib rakendus, kas eemalolek jõudis kohale, ja sama päevade järgmine vajutus kontrollib enne. Veeb ütleb võrguta „Ühendust ei ole“ ja serveri vea korral „Eemalolek ei salvestunud“, ning kordus annab kattumise vea või teise kirja.
+- Kui lisaandmeid pole ja neid ei saa lugeda, ei saada rakendus midagi ja ütleb „Ühendust ei ole“. Veeb saadab ikka.
+- Mõlemad kalendrid lõpevad kahe aasta pärast (nagu 6c). Veebi kuupäevaväljal ja serveris seda piiri ei ole. Kalender on ainult kalendrivaates: pliiatsi sisestusrežiim räägiks Materiali teie-vormis eesti keelt („Sisestage kuupäev“); sama on 6c-s.
+- Märkus lõigatakse saates 300 UTF-16 ühiku peale, viimane märk terve. Välja piir loeb märke, nii et pikk emojide rida on väljal terve, aga saadetakse lühemana. Veebi `maxlength` peatab trükkimise.
+- Perioodi real läheb „Eemalda“ päevade alla, kui päevade pikim sõna selle kõrvale ei mahu (vene ja hispaania keel 320 px juures, suur kiri). Link hoiab „Eemaldan…“ laiust, nii et rida ei liigu.
+- Tühistatud visiidid kaovad Kodust ja Aegadest kohe. 400 laadib nimekirja uuesti.
+- Eemaldamise järel kaob rida kohe ja möödunud eemalolekuid nimekirja ei tule. Veeb paneb vastuse kõik perioodid nimekirja kuni laadimiseni.
+- Korduv eemaldamine, mis saab 404, ja kadunud vastusega eemaldamine, mille periood on lisaandmetest kadunud, ütlevad „Eemalolek on kustutatud“. Veeb ütleb vastavalt „Eemalolekut ei leitud“ ja „Ühendust ei ole“ või „Eemalolekut ei saanud kustutada“.
+- Päringu ajal on väljad ja tagasi lukus. Lahkumine tühjendab vormi ja read (veebis jäävad lehele).
+- Kodu „Muuda eemalolekut“ avab „Olen eemal“ ekraani. Veebis avab see Ajad, mille kõrvalkaardil on vorm, märkus perioodi all ja „Praegu eemal“. Rakenduse Aegadel kõrvalkaarti ei ole. Makstud koduta nuppu ei ole. Veebis avab see Ajad, kus vorm on samuti peidus.
+
+**Piirid.**
+- Server ei kirjuta tehinguna. Kui kahtlustatud vajutuse kontroll ei leia perioodi, sest esimene päring alles tühistab visiite (Cal.com), võib teine saata ka siis, kui esimene hiljem kohale jõuab: üks periood võidab ja tuleb kaks kirja. Päris lahendus on serveris ja on oma muudatus.
+- Server kirjutab kogu `awayPeriods` loendi üle ja viimane kirjutus võidab. Kui see võidujooks juhtub, jääb kaotanud perioodi id ainult visiitidele, mille see tühistas. Võitnud perioodi „Eemalda“ toob tagasi ainult oma id-ga visiidid, nii et need jäävad tühistatuks. Veebil on sama auk.
+- Kahtlus on üks korraga (nagu 6b ja 6d). Kui kaks eri päevadega vajutust kaotavad vastuse, unustab teine esimese. Esimeste päevade kordus saadab kohe ja võib saada „See aeg kattub…“ oma perioodi kohta.
+- Kui kadunud vastus leitakse, ütleb rida ainult „Salvestatud“, ilma alles jäävate visiitideta. Tühistatud visiidid kaovad Kodust alles laadimise järel. Alles jäänud visiidi kaardil on Kodus rida „Visiidi päeval oled eemal.“
+- Sama päevade kordus teise märkusega loetakse salvestatuks, kui periood on kohal. Uus märkus koduhoidjani ei jõua.
+- Iga pereliige (ka üürnik) saab eemaloleku märkida, nagu veebis.
+
+**Veebi vead, mida 7c kordab.**
+- Paljas kuupäev loetakse UTC keskpäeval ja vormistatakse kodu vööndis (`kuupaev.mjs:11`), nii et UTC+13 kodu (Auckland suvel) näeb `awayRange`-i päev hiljem. Kalendri väljad kasutavad `pickedDay`-d ja on õiged. Parandus on veebi ja rakenduse ühine.
+- Küsimus „Kustutad eemaloleku?“ ja nupp „Eemalda“ ei ole sama sõna, ka en („Delete the away dates?“ ja „Remove“) ja es („¿Eliminar…?“ ja „Quitar“). Veebi `confirm()` ei näita neid koos. See on /keelekontroll-i ühine veebi ja rakenduse muudatus.
+- Vahemik murdub kuupäeva sees („20. detsember – 3.“ / „jaanuar 2027“, vene „г.“ uue rea alguses), sest `Intl` kirjutab tavalised tühikud. Lahendus on sisetühikud kuupäevas, veebis ja rakenduses korraga.
+
+**Failid:** `mobile/lib/home/{kodu,home_state,konto_screen,kodu_screen}.dart`, `mobile/assets/texts.json`, `mobile/test/{kodu,home_state,screens,row_words}_test.dart`, `functions/test/kodu-kopia.test.js`, `functions/test/fixtures/kodu-next.json`, see plaan. Server ja veeb ei muutu.
+
+**Kontroll emulaatoris:**
+- kodu kahe visiidiga järgmisel nädalal → eemalolek → visiidid `cancelled`, `awayPeriods` 1, kirjad perele ja koduhoidjale;
+- lõigatud vastus → üks periood ja kirjad ainult üks kord;
+- eemaldamine → visiidid tagasi ja kirjad;
+- 4 keelt 320 px ja ×2.
 
 ### Lõigud 5–9
 

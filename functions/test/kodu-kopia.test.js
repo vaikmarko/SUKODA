@@ -53,7 +53,8 @@ const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingRes
   'requestPlaceholder', 'resolveAccess', 'requestFootKey', 'isOrderable', 'partnerNameFor', 'providerFace', 'requestDoneBody',
   'recordDate', 'cleanerTo', 'submitRequest',
   'nameIn', 'providerFirstName', 'maintenance', 'minePaneTitle', 'getPackageName', 'dealRhythm', 'dealPrice', 'dealIncludes', 'notifyState',
-  'partners', 'invitableRoles', 'langName', 'profileFields', 'profileFilled', 'homeTypeLabel'];
+  'partners', 'invitableRoles', 'langName', 'profileFields', 'profileFilled', 'homeTypeLabel',
+  'todayStr', 'presetAwayMonth', 'awayRowValue', 'addAway', 'removeAway'];
 
 const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
@@ -144,6 +145,7 @@ const minePart = (from, to) => mineHtml.slice(mineHtml.indexOf(from), mineHtml.i
 const mineList = minePart('<div x-show="!minePane"', '<div x-show="minePane" x-cloak');
 const mineDeal = minePart('<div x-show="minePane === \'deal\'">', '<div x-show="minePane === \'away\'">');
 const mineShare = minePart('<div x-show="minePane === \'share\'">', '<div x-show="minePane === \'notify\'">');
+const mineAway = minePart('<div x-show="minePane === \'away\'">', '<div x-show="minePane === \'share\'">');
 const mineNotify = minePart('<div x-show="minePane === \'notify\'">', '<div x-show="minePane === \'lang\'"');
 const mineNotes = minePart('<div x-show="minePane === \'notes\'">', '<div id="hooldus"');
 function mineExpr(part, re, what) {
@@ -160,6 +162,12 @@ const MINE = {
   address: mineExpr(mineList, /<p class="text-sm text-muted truncate" x-show="[^"]*" x-text="([^"]*)"/, 'the card\'s address'),
   rowName: (id) => mineExpr(mineList, new RegExp('id="mine-row-' + id + '"[^>]*>\\s*<span class="p-row-name" x-text="([^"]*)"'), 'the name of row ' + id),
   rowSide: (id) => mineExpr(mineList, new RegExp('id="mine-row-' + id + '"[\\s\\S]*?<span class="text-muted"(?: x-show="[^"]*")? x-text="([^"]*)"'), 'the side of row ' + id),
+  // When the side is shown: a side that hides (Olen eemal's without periods) must hide in the app too
+  rowSideShown: (id) => {
+    const m = mineList.match(new RegExp('id="mine-row-' + id + '"[\\s\\S]*?<span class="text-muted"(?: x-show="([^"]*)")? x-text="'));
+    assert.ok(m, 'the side of row ' + id + ' is not found in assets/js/minu/minu.js');
+    return m[1] || 'true';
+  },
   rhythm: mineExpr(mineDeal, /t\('rhythmWord'\)"><\/span>\s*<span class="font-medium text-right" x-text="([^"]*)"/, 'the rhythm'),
   price: mineExpr(mineDeal, /t\('priceWord'\)"><\/span>\s*<span class="font-medium text-right" x-text="([^"]*)"/, 'the price'),
   includesShown: mineExpr(mineDeal, /<div class="px-5 py-4" x-show="([^"]*)">/, 'the included box'),
@@ -188,7 +196,27 @@ const MINE = {
   fieldLabel: mineExpr(mineNotes, /<span class="eyebrow" x-text="([^"]*)"/, 'a field\'s label'),
   fieldHint: mineExpr(mineNotes, /<textarea x-model="[^"]*" :placeholder="([^"]*)"/, 'a field\'s hint'),
   fieldLong: mineExpr(mineNotes, /<template x-if="([^"]*)"><textarea/, 'a long field'),
+  // Olen eemal (osa 7c)
+  awayLead: mineExpr(mineAway, /<p class="text-sm text-muted mt-4" x-text="([^"]*)"/, 'the away lead'),
+  awayListShown: mineExpr(mineAway, /<div x-show="([^"]*)" x-cloak class="p-rows mt-4">/, 'the away list'),
+  awayList: mineExpr(mineAway, /<template x-for="p in ([^"]*)" :key="p\.id">/, 'the away periods'),
+  awayLine: mineExpr(mineAway, /<div class="p-line h-pad is-static">\s*<span x-text="([^"]*)"/, 'an away period\'s line'),
+  awayLineWhole: mineExpr(mineAway, /<div class="p-line h-pad is-static">([\s\S]*?)<\/div>/, 'an away period\'s line'),
 };
+// An away period's line is its days and „Eemalda“, nothing else: a note under the days (as the Ajad card's) would have to
+// come to the app's HomeAwayScreen too
+assert.match(MINE.awayLineWhole.trim(), /^<span x-text="[^"]*"><\/span>\s*<button type="button" class="p-link shrink-0" @click="removeAway\(p\)" :disabled="awayProcessing" x-text="awayRemoving === p\.id \? t\('removing'\) : t\('docRemove'\)"><\/button>$/,
+  'an away period\'s line changed: HomeAwayScreen draws the days and „Eemalda“ / „Eemaldan…“');
+// The pane's words in their order, the days' lower bounds, the note's length and when „Märgi eemalolek“ rests: what
+// HomeAwayScreen copies (osa 7c). A change here is a change of the app's screen too
+assert.deepEqual([...mineAway.matchAll(/t\('(\w+)'\)/g)].map((m) => m[1]),
+  ['awayLead', 'removing', 'docRemove', 'fromLabel', 'untilLabel', 'awayNotePh', 'awayNotePh', 'awayNextMonth', 'awayThisMonth', 'marking', 'awaySave'],
+  'the away pane\'s words changed: HomeAwayScreen copies them');
+for (const bit of ['x-model="awayFrom" :min="todayStr()"', 'x-model="awayTo" :min="awayFrom || todayStr()"', 'x-model="awayNote" maxlength="300"',
+  '@click="presetAwayMonth(1)"', '@click="presetAwayMonth(0)"', ':disabled="awayProcessing || !awayFrom"']) {
+  assert.ok(mineAway.includes(bit), 'the away pane changed (' + bit + '): HomeAwayScreen copies it');
+}
+assert.ok(mineAway.indexOf('presetAwayMonth(1)') < mineAway.indexOf('presetAwayMonth(0)'), '„Järgmine kuu“ before „See kuu“');
 assert.ok(MINE.rows.length >= 11, 'the Konto rows');
 
 /** Konto and its screens of osa 7a, as minu.js draws them */
@@ -204,9 +232,10 @@ function mineAnswer(p) {
     card: { initial: run(p, MINE.initial), name: run(p, MINE.name) || '', address: run(p, MINE.addressShown) ? run(p, MINE.address) : null },
     rows,
     third: Boolean(run(p, MINE.third)),
-    names: { deal: run(p, MINE.rowName('deal')), notes: run(p, MINE.rowName('notes')), share: run(p, MINE.rowName('share')), notify: run(p, MINE.rowName('notify')),
+    names: { deal: run(p, MINE.rowName('deal')), away: run(p, MINE.rowName('away')), awaySide: run(p, MINE.rowSideShown('away')) ? run(p, MINE.rowSide('away')) : null,
+      notes: run(p, MINE.rowName('notes')), share: run(p, MINE.rowName('share')), notify: run(p, MINE.rowName('notify')),
       notifySide: run(p, MINE.rowSide('notify')), lang: run(p, MINE.rowName('lang')), langSide: run(p, MINE.rowSide('lang')) },
-    titles: { deal: title('deal'), notes: title('notes'), share: title('share'), notify: title('notify'), lang: title('lang'), none: title('') },
+    titles: { deal: title('deal'), away: title('away'), notes: title('notes'), share: title('share'), notify: title('notify'), lang: title('lang'), none: title('') },
     deal: { rhythm: run(p, MINE.rhythm), price: run(p, MINE.price), includes: run(p, MINE.includesShown) ? run(p, MINE.includes) : null, write: run(p, MINE.write) },
     share: { lead: run(p, MINE.lead), initial: run(p, MINE.shareInitial), name: run(p, MINE.shareName) || '',
       recommends: run(p, MINE.recommendsShown) ? run(p, MINE.recommends) : null, link: run(p, MINE.linkShown) ? run(p, MINE.link) : null,
@@ -219,6 +248,17 @@ function mineAnswer(p) {
       segments: run(p, MINE.segShown)
         ? run(p, MINE.segKinds).map((kind) => ({ label: run(p, MINE.segLabel, { kind }), on: run(p, MINE.segOn, { kind }) === 'is-on' }))
         : null,
+    },
+    away: {
+      lead: run(p, MINE.awayLead),
+      list: run(p, MINE.awayListShown) ? run(p, MINE.awayList).map((x) => run(p, MINE.awayLine, { p: x })) : [],
+      // „Järgmine kuu“ and „See kuu“ on the home's today
+      presets: [1, 0].map((offset) => {
+        p.presetAwayMonth(offset);
+        const r = { from: p.awayFrom, to: p.awayTo };
+        p.awayFrom = ''; p.awayTo = '';
+        return r;
+      }),
     },
   };
 }
@@ -399,6 +439,30 @@ function errAnswer(c) {
   return p.failText({ status: c.status }, c.data, p.t(c.fallback));
 }
 
+/** What „Märgi eemalolek“ or „Eemalda“ says after the server's answer (minu.html addAway, removeAway): its fetch answers
+    with the case, the load after it and the question are stubbed */
+async function awayAnswer(c, setNow) {
+  setNow(at(c.now));
+  const p = homeFor({ me: { order: { timeZone: c.zone } }, extras: null }, c.lang);
+  Object.assign(p, { token: '', awayFrom: '2026-12-20', awayTo: '', awayNote: 'Oleme maal', awayProcessing: false, awayRemoving: '', awayError: '', awayDone: '' });
+  p.loadProfile = async () => {};
+  const keep = { fetch: globalThis.fetch, confirm: globalThis.confirm };
+  let request = null;
+  // Status 0: no answer, the fetch throws
+  globalThis.fetch = async (url, init) => {
+    request = { url, ...JSON.parse(init.body) };
+    if (c.status === 0) throw new TypeError('Failed to fetch');
+    return { ok: c.status >= 200 && c.status < 300, status: c.status, json: async () => c.data };
+  };
+  globalThis.confirm = () => true;
+  try {
+    if (c.kind === 'add') await p.addAway(); else await p.removeAway({ id: 'p1' });
+  } finally {
+    Object.assign(globalThis, keep);
+  }
+  return { done: p.awayDone, error: p.awayError, request };
+}
+
 /** The Kodu card's long day and the visit card's weekday line, in a zone at a moment */
 function dateAnswer(c, setNow) {
   setNow(at(c.now));
@@ -511,4 +575,21 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.ok(homeMine('konto: partners from the server alone').every((m) => m.rows.partners && m.third && !m.rows.deal), 'partners from the server\'s list alone');
   assert.ok(homeMine('konto: an owner who can invite').every((m) => m.rows.partners && !m.rows.deal), 'an owner with roles to invite and no partners');
   assert.ok(['once', 'weekly'].every((p) => FIXTURE.homes.some((h) => h.me.order && h.me.order.package === p && !h.me.order.schedule)), 'the named packages with no schedule');
+  // Osa 7c: the row on a paid home with periods and with none, before the extras too; the presets at the turn of the year
+  // in Tallinn and New York and in a leap February; every answer of „Märgi eemalolek“ and „Eemalda“
+  assert.ok(homeMine('eemal: two periods on a paid home').every((m) => m.rows.away && m.away.list.length === 2 && m.names.awaySide.includes(m.away.list[1])));
+  assert.ok(homeMine('eemal: a paid home before the extras').every((m) => m.rows.away && m.names.awaySide === 'Lisa kuupäevad' && !m.away.list.length));
+  assert.deepEqual(homeMine('eemal: the turn of the year in Tallinn')[0].away.presets, [{ from: '2027-02-01', to: '2027-02-28' }, { from: '2027-01-01', to: '2027-01-31' }]);
+  assert.deepEqual(homeMine('eemal: the turn of the year in New York')[0].away.presets, [{ from: '2027-01-01', to: '2027-01-31' }, { from: '2026-12-31', to: '2026-12-31' }]);
+  assert.equal(homeMine('eemal: a leap February')[0].away.presets[0].to, '2028-02-29');
+  const aways = FIXTURE.aways;
+  for (const kind of ['add', 'remove']) {
+    assert.ok(aways.some((c) => c.kind === kind && c.want.done) && aways.some((c) => c.kind === kind && c.want.error), `${kind} said and failed`);
+  }
+  assert.ok(aways.some((c) => /Akende pesu .*, /.test(c.want.done)) && aways.some((c) => c.zone !== 'Europe/Tallinn' && c.data?.kept?.length), 'two kept visits, and one in New York');
+  assert.ok(['add', 'remove'].every((kind) => aways.some((c) => c.kind === kind && c.status === 0)), 'no answer at all, both');
+  assert.equal(homeMine('eemal: a December period in Auckland')[0].away.list.length, 1, 'a period at UTC+13');
+  assert.ok([0, 1, 3].every((n) => aways.some((c) => c.kind === 'add' && c.status === 200 && (c.data.cancelled || []).length === n)), 'none, one and many cancelled');
+  assert.ok(aways.some((c) => c.kind === 'remove' && c.data.restored > 0) && aways.some((c) => c.kind === 'remove' && c.data.restored === 0), 'restored and not');
+  for (const c of aways) assert.deepEqual(await awayAnswer(c, setNow), c.want, `${c.kind} ${c.lang} ${c.status}`);
 });

@@ -3574,5 +3574,131 @@
     "en": "e.g. extra attention to the kitchen; curtains half open; no strong scents in the bathroom",
     "ru": "напр. особое внимание кухне; шторы наполовину открыты; в ванной без резких запахов",
     "es": "p. ej., más atención a la cocina; cortinas medio abiertas; nada de olores fuertes en el baño"
+  },
+  "home.awayRow": {
+    "et": "Olen eemal",
+    "en": "I am away",
+    "ru": "Меня не будет",
+    "es": "Estoy fuera"
+  },
+  "home.awayAddDates": {
+    "et": "Lisa kuupäevad",
+    "en": "Add dates",
+    "ru": "Добавить даты",
+    "es": "Añadir fechas"
+  },
+  "home.awayLead": {
+    "et": "Märgi päevad, kui sind kodus ei ole. Nendel päevadel jääb püsikoristus vahele ja koduhoidja saab teate.",
+    "en": "Mark the days you are not at home. The standing clean skips those days and the housekeeper is told.",
+    "ru": "Отметьте дни, когда вас не будет дома. В эти дни регулярной уборки не будет, а специалист по дому получит уведомление.",
+    "es": "Marca los días en que no estés en casa. Esos días no hay limpieza periódica y tu limpiadora recibe un aviso."
+  },
+  "home.fromLabel": {
+    "et": "Alates",
+    "en": "From",
+    "ru": "С",
+    "es": "Desde"
+  },
+  "home.untilLabel": {
+    "et": "Kuni",
+    "en": "Until",
+    "ru": "По",
+    "es": "Hasta"
+  },
+  "home.awayNotePh": {
+    "et": "Märkus koduhoidjale, kui vaja",
+    "en": "A note for the housekeeper, if needed",
+    "ru": "Заметка для специалиста по дому, если нужно",
+    "es": "Una nota para tu limpiadora, si hace falta"
+  },
+  "home.awayNextMonth": {
+    "et": "Terve järgmine kuu",
+    "en": "All of next month",
+    "ru": "Весь следующий месяц",
+    "es": "Todo el mes que viene"
+  },
+  "home.awayThisMonth": {
+    "et": "Selle kuu lõpuni",
+    "en": "Rest of this month",
+    "ru": "До конца этого месяца",
+    "es": "Hasta final de mes"
+  },
+  "home.awaySave": {
+    "et": "Märgi eemalolek",
+    "en": "Mark the away dates",
+    "ru": "Отметить отъезд",
+    "es": "Marcar ausencia"
+  },
+  "home.marking": {
+    "et": "Märgin…",
+    "en": "Marking…",
+    "ru": "Отмечаю…",
+    "es": "Marcando…"
+  },
+  "home.awaySaveFail": {
+    "et": "Eemalolek ei salvestunud. Proovi uuesti.",
+    "en": "The away dates were not saved. Try again.",
+    "ru": "Отъезд не сохранился. Попробуйте снова.",
+    "es": "No se ha podido guardar la ausencia. Inténtalo de nuevo."
+  },
+  "home.awaySavedNone": {
+    "et": "Eemalolek on kirjas. Nendele päevadele koristust ei olnud, koduhoidja sai teate.",
+    "en": "The away dates are saved. No clean fell on those days, the housekeeper has been told.",
+    "ru": "Отъезд записан. На эти дни уборок не было, специалист по дому получил уведомление.",
+    "es": "Ausencia guardada. No había ninguna limpieza prevista esos días. Tu limpiadora ha recibido un aviso."
+  },
+  "home.awaySavedOne": {
+    "et": "Eemalolek on kirjas. Üks koristus jäi ära, koduhoidja sai teate.",
+    "en": "The away dates are saved. One clean was cancelled, the housekeeper has been told.",
+    "ru": "Отъезд записан. Одна уборка отменена, специалист по дому получил уведомление.",
+    "es": "Ausencia guardada. Se ha cancelado una limpieza. Tu limpiadora ha recibido un aviso."
+  },
+  "home.awaySavedMany": {
+    "et": "Eemalolek on kirjas. {n} koristust jäi ära, koduhoidja sai teate.",
+    "en": "The away dates are saved. {n} cleans were cancelled, the housekeeper has been told.",
+    "ru": "Отъезд записан. Отменено уборок: {n}, специалист по дому получил уведомление.",
+    "es": "Ausencia guardada. Se han cancelado {n} limpiezas. Tu limpiadora ha recibido un aviso."
+  },
+  "home.awayKept": {
+    "et": "Järgmised ajad jäävad alles, muuda vajadusel eraldi: {list}.",
+    "en": "These times stay, change them separately if needed: {list}.",
+    "ru": "Эти визиты остаются, при необходимости измените их отдельно: {list}.",
+    "es": "Estas horas se mantienen; si hace falta, cámbialas por separado: {list}."
+  },
+  "home.awayRemoveAsk": {
+    "et": "Kustutad eemaloleku? Ärajäänud koristused tulevad tagasi graafikusse ja koduhoidja saab teate.",
+    "en": "Delete the away dates? The cancelled cleans return to the schedule and the housekeeper is told.",
+    "ru": "Удалить отъезд? Отменённые уборки вернутся в график, а специалист по дому получит уведомление.",
+    "es": "¿Eliminar la ausencia? Las limpiezas canceladas vuelven al calendario y tu limpiadora recibe un aviso."
+  },
+  "home.awayRemoved": {
+    "et": "Eemalolek on kustutatud.",
+    "en": "The away dates are deleted.",
+    "ru": "Отъезд удалён.",
+    "es": "Ausencia eliminada."
+  },
+  "home.awayRestored": {
+    "et": "Ärajäänud koristused on tagasi graafikus.",
+    "en": "The cancelled cleans are back on the schedule.",
+    "ru": "Отменённые уборки снова в графике.",
+    "es": "Las limpiezas canceladas vuelven a estar en el calendario."
+  },
+  "home.awayRemoveFail": {
+    "et": "Kustutamine ei õnnestunud. Proovi uuesti.",
+    "en": "Deleting did not work. Try again.",
+    "ru": "Удалить не удалось. Попробуйте снова.",
+    "es": "No se ha podido eliminar. Inténtalo de nuevo."
+  },
+  "home.removing": {
+    "et": "Eemaldan…",
+    "en": "Removing…",
+    "ru": "Удаление…",
+    "es": "Quitando…"
+  },
+  "home.docRemove": {
+    "et": "Eemalda",
+    "en": "Remove",
+    "ru": "Удалить",
+    "es": "Quitar"
   }
 }

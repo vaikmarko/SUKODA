@@ -155,7 +155,7 @@ class KoduTab extends StatelessWidget {
 
   /// minu.html runNext: a button whose screen exists; every card but the offer's clears the line of a failed „Sobib“.
   /// An unpaid order loads again, a new time waiting opens Ajad, an offer and a wish open their thread (6b), a visit
-  /// „Muuda aega“ (6c; the visit card stands in for this card, so it is drawn there).
+  /// „Muuda aega“ (6c; the visit card stands in for this card, so it is drawn there), an away period Olen eemal (7c).
   VoidCallback? _action(BuildContext context, NextThing n) {
     if (n.action.isEmpty) return null;
     if (n.kind == 'unpaid') {
@@ -175,6 +175,14 @@ class KoduTab extends StatelessWidget {
       return () {
         home.clearProposalError();
         openKonto(context, state, home, 'notes', edit: true, back: 'home.tabKodu');
+      };
+    }
+    if (n.kind == 'away') {
+      // runNext opens Ajad, whose side card holds the web's form; the app's form is Olen eemal, over Kodu (osa 7c)
+      if (!home.view.mineRows['away']!) return null;
+      return () {
+        home.clearProposalError();
+        openKonto(context, state, home, 'away', back: 'home.tabKodu');
       };
     }
     if (n.kind == 'visit') {
