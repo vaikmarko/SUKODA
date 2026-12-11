@@ -36,7 +36,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel. 5d ✅ 11.12.2026: konto kustutamine koodiga; kuues number ei saada midagi, pärast kustutamist on kohe sisenemise ekraan tühja e-posti ja reaga „Konto on kustutatud.“ ning kadunud vastuse järel kontrollib rakendus enne tagasi lubamist, kas konto on alles. 5e ✅ 11.12.2026: uus koduhoidja liitub sisenemise ekraanilt („Uus spetsialist? Ava tasuta töölaud“) ilma hinna ja paketita, koristaja jõuab pärast koodi hinnasammule „Pane hinnad paika“; „Saada uus kood“ toob vormi väärtustega tagasi ja e-posti klaviatuuri „Edasi“ viib piirkonda |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella. 6b ✅ 11.12.2026: pakkumisele „Sobib“ ja „Paku teist aega“, soovi vestlus kirjutamise ja tagasivõtmisega, kadunud vastus ei tee teist sõnumit ega visiiti. 6c ✅ 11.12.2026: „Muuda aega“ visiidikaardil ja Aegade igal tuleval visiidil, uus päev homsest kuni kaks aastat kodu vööndis, 24 tunni kell, märkus; soov vabastab vana aja nagu veebis ja kadunud vastus ei tee teist soovi. 6d ✅ 11.12.2026: Kodu kaardid „Viimane visiit“ ja „Kirjuta {nimi}“ (nimi eesti keeles alaleütlevas käändes), Aegade „Tagasiside“ tehtud visiidil, sõnumi ekraan visiidi päevaga, kinnitus ja „Ava“, kadunud vastus ei tee teist sõnumit; suure kirjaga murduv nupusilt teeb nupu kõrgemaks |
-| 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine. Kaheksa osa 7a–7h (vt „Osa 7a ja 7b“). 7a ✅ 11.12.2026: Konto nimi, aadress ja read, Kokkulepe koos „Kirjuta …“-ga, Soovita („Kopeeri“, „Jaga linki“) ja Teavitused (meeldetuletuste kast, kadunud vastus ei tee teist muudatust); suure kirjaga läheb rea väärtus nime alla ja link nupu kohale, nii et sõna ei murdu. 7b ✅ 11.12.2026: Juhised koduhoidjale (lugemisvaade ilma uksekoodita, vorm seitsme väljaga, „Salvestatud“, salvestamata mustand jääb alles, kadunud vastuse järel laadimine) ja kodu tüüp (kohe nähtav, üks päring, enne lisaandmeid tuhm); Kodu „Täida“ avab vormi „‹ Kodu“-ga ja salvestus rahustab kaardi. 7c ✅ 11.12.2026: Olen eemal (makstud kodu Konto rida, kahe kuupäeva ja märkusega eemalolek, „Terve järgmine kuu“ ja „Selle kuu lõpuni“, „Eemalda“ küsib enne; vastus ütleb, mitu koristust jäi ära ja mis visiidid jäävad alles), Kodu „Muuda eemalolekut“ avab sama ekraani; kadunud vastuse järel leiab rakendus eemaloleku üles, nii et teist eemalolekut ega kirja ei tule; kitsal ekraanil suure kirjaga läheb „Eemalda“ kuupäevade alla. 7d ✅ 11.12.2026: Pere (omaniku ja pereliikmete kaardid siltidega; omanik lisab, märgib üürnikuks ja eemaldab ühe salvestusega, „Loobu“ ja salvestamata vorm jääb alles; vaigistatud inimene ja üürnik lähevad tagasi muutmata; pereliige loeb) ja Inimesed sinu kodu juures (spetsialisti eemaldamine küsib enne ja tühistab tema visiidid, koristaja Kokkulepe ja Soovita kaovad kohe; töö link saadab kutse telefoni jagamisse, kordus ei tee teist kutset); kadunud vastuse järel kontroll, nii et topelt inimest ega kutset ei tule; suure kirjaga silt nime all, ring kasvab, telefon oma real terve. 7e ✅ 11.12.2026: Hooldus (Konto rida ootel tööde arvuga; Sina ja koduhoidja read, rea avamisel vihje, „Kui tihti“, „Tehtud“, „Muu kuupäev“ ja „Märgi“, „Teeb …“ / „Teen ise“, „Eemalda“ küsib enne; soovitused, oma rida nime, rütmi ja kuupäevaga, meeldetuletuse kast); kadunud vastuse järel kontroll, nii et teist rida ega muudatust ei tule; avatud rida ja vea rida tulevad pärast vajutust nähtavale; suure kirjaga läheb „Märgi“ päeva alla ning „Lisa“ ja „Loobu“ üksteise alla. 7f1 ✅ 11.12.2026: Telli (pooleli soovid ja visiidid olekuga, pakkumised hindadega, „Rohkem lisateenuseid“, „Varasemad“; vormid „Muu soov“, „Remondimees“ ja lisateenus päeva, aja ja täpsustusega, lisateenus ka järgmise koristusega; tegijata teenus kogub soovi või omanik saadab kutse; SUKODA kodus kaardimakse brauseris), Kodu „Telli teenus“; kadunud vastuse järel kontroll, nii et teist soovi ega kirja ei tule; kitsal ekraanil suure kirjaga läheb hind nime alla, liiga pikk sõna väiksemaks ja „Saada“ jääb klaviatuuri kohale. 7f2 ✅ 11.12.2026: koristuse vorm (päev, aeg ja lisad lilled, aknad, voodipesu, kodumasinad; iga lüliti küsib hinna uuesti; riba summa ning „Kinnita aeg“ või „Maksa …“) ja lilled (hooajaline kimp või oma valik, summa 5–500 €, järgmise koristusega või eraldi päeval); Kokkuleppe „Lilled“, Ajade „Telli koristus“ ja Hoolduse „Telli“ avavad vormi sama ekraani peale; koristajata kodus „Soovin“ või kutse; kadunud vastuse järel kontroll lisade ja kimbu summa järgi, nii et teist soovi ega kirja ei tule; makse avanemisel algab vorm tühjalt; riba püsib pika vormi all, klaviatuuri ajal vormi lõpus; kitsal ekraanil suure kirjaga läheb nupp summa alla, „€“ jääb summa reale ja pikk lisa nimi joonistatakse väiksemalt. 7g ✅ 11.12.2026: tagasi pärast kaardimakset (tagasitulek laadib kohe ja vaatab 3 ja 10 sekundi pärast uuesti; Telli nimekirja all „Makse õnnestus. Aeg on näha Kodu vaates.“, kui aeg on paigas, ja „Soov on saadetud…“, kui soov ootab; sama pereliige, sama sisselogimine, tund aega; tühistatud soov ei ütle midagi; rida ootab Telli avamiseni; taust ja väljalogimine lõpetavad ootamise). 7h1 ✅ 11.12.2026: Anna kodu üle (omaniku Konto rida; nimi ja aadress, „Anna üle“ küsib enne aadressiga; pärast üleandmist sisenemise ekraan reaga „Link on saadetud…“) ja Kustuta konto (kõigil; omaniku ja pereliikme lause, kood e-postile, „Kustuta lõplikult“ kuuenda numbriga, „Saada uus kood“ minuti pärast, vale koodi lause; pärast kustutamist „Konto on kustutatud.“); kadunud vastuse ja sessiooni lõpu järel sisenemise ekraan õige reaga, üleandmise kordus kontrollib enne, nii et teist linki ei tule; suure kirjaga jääb nupp aadressi ja koodi välja ajal klaviatuuri kohale |
+| 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine. Kaheksa osa 7a–7h (vt „Osa 7a ja 7b“). 7a ✅ 11.12.2026: Konto nimi, aadress ja read, Kokkulepe koos „Kirjuta …“-ga, Soovita („Kopeeri“, „Jaga linki“) ja Teavitused (meeldetuletuste kast, kadunud vastus ei tee teist muudatust); suure kirjaga läheb rea väärtus nime alla ja link nupu kohale, nii et sõna ei murdu. 7b ✅ 11.12.2026: Juhised koduhoidjale (lugemisvaade ilma uksekoodita, vorm seitsme väljaga, „Salvestatud“, salvestamata mustand jääb alles, kadunud vastuse järel laadimine) ja kodu tüüp (kohe nähtav, üks päring, enne lisaandmeid tuhm); Kodu „Täida“ avab vormi „‹ Kodu“-ga ja salvestus rahustab kaardi. 7c ✅ 11.12.2026: Olen eemal (makstud kodu Konto rida, kahe kuupäeva ja märkusega eemalolek, „Terve järgmine kuu“ ja „Selle kuu lõpuni“, „Eemalda“ küsib enne; vastus ütleb, mitu koristust jäi ära ja mis visiidid jäävad alles), Kodu „Muuda eemalolekut“ avab sama ekraani; kadunud vastuse järel leiab rakendus eemaloleku üles, nii et teist eemalolekut ega kirja ei tule; kitsal ekraanil suure kirjaga läheb „Eemalda“ kuupäevade alla. 7d ✅ 11.12.2026: Pere (omaniku ja pereliikmete kaardid siltidega; omanik lisab, märgib üürnikuks ja eemaldab ühe salvestusega, „Loobu“ ja salvestamata vorm jääb alles; vaigistatud inimene ja üürnik lähevad tagasi muutmata; pereliige loeb) ja Inimesed sinu kodu juures (spetsialisti eemaldamine küsib enne ja tühistab tema visiidid, koristaja Kokkulepe ja Soovita kaovad kohe; töö link saadab kutse telefoni jagamisse, kordus ei tee teist kutset); kadunud vastuse järel kontroll, nii et topelt inimest ega kutset ei tule; suure kirjaga silt nime all, ring kasvab, telefon oma real terve. 7e ✅ 11.12.2026: Hooldus (Konto rida ootel tööde arvuga; Sina ja koduhoidja read, rea avamisel vihje, „Kui tihti“, „Tehtud“, „Muu kuupäev“ ja „Märgi“, „Teeb …“ / „Teen ise“, „Eemalda“ küsib enne; soovitused, oma rida nime, rütmi ja kuupäevaga, meeldetuletuse kast); kadunud vastuse järel kontroll, nii et teist rida ega muudatust ei tule; avatud rida ja vea rida tulevad pärast vajutust nähtavale; suure kirjaga läheb „Märgi“ päeva alla ning „Lisa“ ja „Loobu“ üksteise alla. 7f1 ✅ 11.12.2026: Telli (pooleli soovid ja visiidid olekuga, pakkumised hindadega, „Rohkem lisateenuseid“, „Varasemad“; vormid „Muu soov“, „Remondimees“ ja lisateenus päeva, aja ja täpsustusega, lisateenus ka järgmise koristusega; tegijata teenus kogub soovi või omanik saadab kutse; SUKODA kodus kaardimakse brauseris), Kodu „Telli teenus“; kadunud vastuse järel kontroll, nii et teist soovi ega kirja ei tule; kitsal ekraanil suure kirjaga läheb hind nime alla, liiga pikk sõna väiksemaks ja „Saada“ jääb klaviatuuri kohale. 7f2 ✅ 11.12.2026: koristuse vorm (päev, aeg ja lisad lilled, aknad, voodipesu, kodumasinad; iga lüliti küsib hinna uuesti; riba summa ning „Kinnita aeg“ või „Maksa …“) ja lilled (hooajaline kimp või oma valik, summa 5–500 €, järgmise koristusega või eraldi päeval); Kokkuleppe „Lilled“, Ajade „Telli koristus“ ja Hoolduse „Telli“ avavad vormi sama ekraani peale; koristajata kodus „Soovin“ või kutse; kadunud vastuse järel kontroll lisade ja kimbu summa järgi, nii et teist soovi ega kirja ei tule; makse avanemisel algab vorm tühjalt; riba püsib pika vormi all, klaviatuuri ajal vormi lõpus; kitsal ekraanil suure kirjaga läheb nupp summa alla, „€“ jääb summa reale ja pikk lisa nimi joonistatakse väiksemalt. 7g ✅ 11.12.2026: tagasi pärast kaardimakset (tagasitulek laadib kohe ja vaatab 3 ja 10 sekundi pärast uuesti; Telli nimekirja all „Makse õnnestus. Aeg on näha Kodu vaates.“, kui aeg on paigas, ja „Soov on saadetud…“, kui soov ootab; sama pereliige, sama sisselogimine, tund aega; tühistatud soov ei ütle midagi; rida ootab Telli avamiseni; taust ja väljalogimine lõpetavad ootamise). 7h1 ✅ 11.12.2026: Anna kodu üle (omaniku Konto rida; nimi ja aadress, „Anna üle“ küsib enne aadressiga; pärast üleandmist sisenemise ekraan reaga „Link on saadetud…“) ja Kustuta konto (kõigil; omaniku ja pereliikme lause, kood e-postile, „Kustuta lõplikult“ kuuenda numbriga, „Saada uus kood“ minuti pärast, vale koodi lause; pärast kustutamist „Konto on kustutatud.“); kadunud vastuse ja sessiooni lõpu järel sisenemise ekraan õige reaga, üleandmise kordus kontrollib enne, nii et teist linki ei tule; suure kirjaga jääb nupp aadressi ja koodi välja ajal klaviatuuri kohale. 7h2 ✅ 11.12.2026: Kodud (Konto kaart, kui aadressil on mitu kodu: iga kodu aadress, avatud kodu all „See kodu“, teiste kõrval „Ava see kodu“, mis avab teise kodu Kodus; nimekiri laadib iga Konto avamisega; nupp ütleb päringu ajal „Avan…“, ebaõnnestumise rida on kaardi all ja kaob Konto uuel avamisel; pärast vahetust ei saada vana kodu midagi, ka pooleli märkust mitte; järgmine käivitus avab viimati avatud kodu; kitsal ekraanil vene keeles ja suure kirjaga läheb nupp aadressi alla) |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
 | 9 | **Poodi** | 8, Team ID, SHA-256 | Ülevaatuskonto andmed (`scripts/seed-review.js`), poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
 
@@ -3238,7 +3238,122 @@ Selle pärast ei pea pere enam veebi avama, et kodu uuele omanikule anda või om
 
 ### Osa 7h2: Kodud
 
-Kodude kaart (`minu.js:197–212`, `homes.length > 1`) pärast kolmandat rühma ja enne „Logi välja“: pealkiri „Kodud“, iga kodu aadress, avatud kodul „See kodu“ ja teistel „Ava see kodu“. Nimekiri tuleb `GET /api/me/homes`-ist pärast iga lisaandmete laadimist. „Ava see kodu“ küsib `POST /api/me/homes/open` uue tokeni, rakendus salvestab selle ja avab kodu uuesti. Tehniline plaan kirjutatakse 7h2 alguses.
+Kodude kaart (`minu.js:197–212`, `homes.length > 1`) on pärast kolmandat rühma ja enne „Logi välja“:
+- pealkiri „Kodud“;
+- iga kodu aadress ühel real (tühja aadressi asemel „Kodu“);
+- avatud kodu all silt „See kodu“, teiste kõrval nupp „Ava see kodu“.
+
+Nupp vahetab rakenduse teise kodu peale ja avab selle Kodu vaate, nagu veebi `location.reload()`.
+
+Selle pärast ei pea mitme koduga inimene (näiteks omanik ühes ja pereliige teises kodus) enam välja logima ja teise koduga uuesti sisenema.
+
+**Server ei muutu.**
+- `GET /api/me/homes` annab `{ homes: [{ id, address, role, current }] }`.
+  - Kodud on makstud või lõpetamisel ja kingitused jäävad välja (`homesForEmail`).
+  - Koodiga sisenenud sessioon näeb kõiki aadressi kodusid, lingist tulnud sessioon ainult oma kodu (otsus 7).
+- `POST /api/me/homes/open { orderId }` annab `{ token }`, uue sessiooni sama aadressiga: omanikule `issueOwnerSession`, pereliikmele `portalSessions` rida.
+  - Vana sessioon jääb kehtima, nagu veebis.
+  - Võõras kodu või lingi sessiooni teine kodu annab 404.
+
+**Rakendus.**
+- `HomeState.homes` ja `loadHomes()`: `GET /api/me/homes` iga kord, kui Konto avatakse (`HomeShell` dokk kutsub `kontoOpened()`, mis võtab ka eelmise vajutuse rea ära).
+  - Veeb laadib nimekirja pärast iga lisaandmete laadimist, aga seda näitab ainult Konto.
+  - Ebaõnnestunud vastus jätab eelmise nimekirja.
+  - 401 läheb `onUnauthorized` kaudu.
+  - Kahest korraga käivast päringust võetakse viimasena küsitu vastus (`_homesSeq`).
+- `HomeState.openHome(id)` käib Konto lukuga (`kontoBusy = 'home:<id>'`), nii et ükski Telli või Konto päring ei jookse üle vahetuse. Vajutatud nupp ütleb „Avan…“ (`desk.opening`). `openHome` saadab `POST /api/me/homes/open` ja tagastab tokeni.
+  - Ebaõnnestunud vastus jääb meelde koos kodu id-ga (`_homeFail`, nagu `_proposalFail`) ja rida loetakse näitamise hetkel, nii et keele vahetus keerab ka rea.
+  - Võrgu viga on `home.netFail`, muu vastus serveri oma lause või uus `app.openHomeFail` „Kodu ei avanenud. Proovi uuesti.“ (`homeErrText`). `app.loadFail` ütleks, et andmeid ei õnnestunud laadida, kuigi kodu laadis.
+  - Muu vastus kui võrgu viga või 401 laadib nimekirja uuesti. Kodu, mida enam pole (lõppes või pereliige eemaldati, 404), kaob kaardilt koos reaga.
+  - Järgmine vajutus võtab rea ära.
+  - Kadunud vastus jätab serverisse kasutamata sessiooni ja uus vajutus küsib uue, nii et kontrolli pole vaja.
+- `HomeState.close()`: vahetuse järel ei saada vana kodu enam midagi.
+  - `reload`, `_runExtras`-i iga ring ja `loadHomes` lõpetavad.
+  - `sendNote` (Kodu „Kirjuta …“, ilma Konto lukuta) lõpetab enne POST-i, kui vahetus tuli lisaandmete kontrolli ajal. Muidu läheks vana kodu märkus teise koju sooviks ja kirjaks.
+  - Muidu küsiks vahetuse ajal pooleli jäänud vana kodu laadimine uue tokeniga uue kodu lisaandmeid samal ajal uue koduga. `GET /api/me/extras` võib koduhoidjale kirja saata (`releaseOpenReschedules`).
+- `AppState.openHome(from, id)`: kui token tuli ja `from` on endiselt avatud kodu, siis järjest:
+  1. `from.close()`;
+  2. `api.token = token`;
+  3. laadimise ekraan;
+  4. `store.write(Session(token, desk: false))`;
+  5. `_open(false, validate: false)`.
+
+  Väljalogimine või 401 päringu ajal jätab ekraani rahule ja midagi ei salvestata. Kui salvestus ebaõnnestub, jääb uus kodu selleks korraks ja järgmine käivitus avab eelmise.
+- `HomeShell` saab võtme `ObjectKey(home)`, nii et uus kodu avaneb alati Kodu vaates ka siis, kui laadimise ekraani ükski kaader ei joonistanud.
+- `KontoTab`: kaart on üks `PRows`.
+  - Esimene laps on pealkiri (`Txt.sectionTitle`, `Semantics(header: true)`) ja tema all olev joon on veebi `border-b`. Järgmised lapsed on kodude read.
+  - Rida: aadress `maxLines: 1` ja `ellipsis`, selle all `Eyebrow(t('home.currentHome'))`.
+  - Teistel ridadel on `PGo2(small: true)` „Ava see kodu“ aadressi kõrval nagu veebi `shrink-0`. See ootab, kuni `kontoBusy` on tühi.
+  - Nupp võtab kuni 65 % reast nagu `PRow`-i külg. Kui terve silt sinna ei mahu, läheb nupp aadressi alla. Nii juhtub 320 px laiusel vene keeles (aadressile jääks muidu neli tähte) ja suure kirjaga.
+  - Viga on kaardi all `ErrLine`-ga.
+- Uued võtmed `home.homesTitle`, `home.currentHome` ja `home.openThisHome` on veebi `minu.js:44–46` sõna-sõnalt (keeled.test.js). Ainus uus tekst on `app.openHomeFail` ja see läheb läbi `/keelekontroll`-i.
+
+**Veebist erineb.**
+- Veebi ebaõnnestunud „Ava see kodu“ ei ütle midagi. Rakendus näitab kaardi all rida (Otsus 2) ja nupp ütleb päringu ajal „Avan…“.
+- Veeb laadib nimekirja pärast iga lisaandmete laadimist, rakendus Konto avamisel.
+- Veeb laadib terve lehe uuesti. Rakendus laadib ainult kodu (`GET /api/me` ja lisaandmed) ning keel jääb samaks, nagu veebis.
+- 320 px laiusel vene keeles on nupp aadressi all.
+
+**Piirid.**
+- Kingituse kodu pole nimekirjas (`haldus-core.js:723`). Kingituse kodust ega kingituse koju vahetada ei saa ja kingituse kodus pole ühelgi real „See kodu“. Lõppenud kodu omanikul on sama. Veebis on sama (Otsus 3).
+- Iga vahetus teeb uue sessiooni ja vana jääb serveris kehtima, kuni see 90 päeva kasutamata aegub. „Logi välja“ lõpetab ainult avatud kodu sessiooni (Otsus 1).
+- Lõik 8: teavituse tokenid on tellimuse küljes, nii et vahetus peab siis registreerima uue kodu juurde.
+- Kodu esimesel Konto avamisel tuleb kaart pärast ekraani joonistamist ja „Logi välja“ liigub alla. Edaspidi on nimekiri kohe olemas.
+- „Ava see kodu“ hoiab Konto lukku. Kui pere läheb päringu ajal Tellisse, ootavad seal vormid, kuni vastus tuleb.
+- 404 (kodu lõppes vahepeal) laadib nimekirja ja kodu kaob kaardilt ilma lauseta. Kahe koduga kaob terve kaart (Otsus 5).
+- 320 px laiusel jääb aadressist nupu kõrvale paar tähte („Suur-…“), nagu veebis (Otsus 4).
+- Venekeelne tühi aadress on veebi «Главная» ja pealkiri «Дома», mõlemad veebi sõnad. Need vajavad veebi `/keelekontroll`-i eraldi tööna.
+
+**Testid.**
+- `home_state_test`:
+  - viimasena küsitud nimekiri võidab ja ebaõnnestunud laadimine jätab eelmise;
+  - `openHome` saadab ühe päringu korraga ja tagastab tokeni;
+  - võrgu viga, serveri lause ja 404 annavad õige rea; 404 laadib nimekirja ja kadunud kodu võtab rea kaasa; järgmine vajutus võtab rea ära;
+  - 401 ei anna rida ega laadi midagi;
+  - suletud kodu ei saada midagi, ka pooleli olev `reload`;
+  - vahetuse ajal saadetud märkus ei lähe teise koju;
+  - Konto uus avamine võtab eelmise vajutuse rea ära;
+  - keeldumise rida järgib keele vahetust;
+  - suletud kodu ei küsi ka lisaandmete teist ringi.
+- `app_state_test`:
+  - vahetus salvestab uue tokeni, küsib `GET /api/me` uue tokeniga, avab uue `HomeState`-i ja vana ei saada midagi;
+  - külmkäivitus avab uue kodu;
+  - salvestuse viga jätab uue kodu lahti ja `start()` avab vana;
+  - 401 uue kodu esimesel laadimisel viib sisenemise ekraanile tühja hoidlaga;
+  - väljalogimine päringu ajal ei ava ega salvesta midagi;
+  - keeldumine jätab kodu, tokeni ja hoidla;
+  - teise kodu laadimise ajal on laadimisekraan;
+  - vana kodu suletakse enne vahetust, nii et tema pooleli `reload` ei küsi midagi.
+- `screens_test`:
+  - üks kodu ilma kaardita, Konto avamine küsib ainult nimekirja;
+  - kahe koduga „See kodu“ ja „Ava see kodu“, vajutus avab teise kodu Kodu vaates, seal on pereliige ilma „Anna kodu üle“-ta;
+  - iga Konto avamine loeb nimekirja;
+  - nupp ütleb päringu ajal „Avan…“ ja ootab, keeldumise rida on kaardi all ja kaob Konto uuel avamisel;
+  - ru 320 ×1,94: nupp aadressi all, tühi aadress on „Главная“;
+  - kaart käib iga ekraani ülevoolu testis.
+- `row_words_test` päris fontidega:
+  - 320 ja 390 px, kuni ×1,94 ja paks kiri: sõnad terved;
+  - 390 px tavalise kirjaga on nupp aadressi kõrval kõigis keeltes, suure kirjaga läheb alla;
+  - 320 px tavalise kirjaga on nupp vene keeles aadressi all ja eesti keeles kõrval.
+
+**Failid.** `mobile/lib/{app_state,main,shells}.dart`, `mobile/lib/home/{home_state,konto_screen}.dart`, `mobile/assets/texts.json`, `mobile/test/{home_state,app_state,screens,row_words}_test.dart`, see plaan.
+
+**Kontroll emulaatoris.**
+1. `kaks7h2@` on ühe kodu omanik, teise pereliige ja kolmanda, lõpetatud kodu omanik.
+   - Koodiga sisenemise järel on Kontos kaart kahe aadressiga.
+   - Omanik → pereliige: „Ava see kodu“ avab teise kodu Kodu vaate ja Konto kaart märgib nüüd selle. Firestore'is on uus `portalSessions` rida `verified: true`, `name`-ga ja ilma `owner`-ita.
+   - Pereliige → omanik: uus rida `owner: true`.
+   - Vana rida on alles ja proksi logis on pärast vahetust üks `GET /api/me/extras`.
+2. Kadunud vastus (proksi katkestab `homes/open`): kaardi all on võrgu rida ja kodu jääb samaks. Uus vajutus avab teise kodu.
+3. Rakendus suletakse ja avatakse uuesti: avaneb viimati avatud kodu.
+4. ru 320 dp ×2 (`vene7h2@`, pikk aadress): kaart ja nupp on terved.
+
+**Otsused (7h2).** Ehitatud soovitusega, Marko võib muuta:
+1. Kas rakenduses jääb vana kodu sessioon serveris kehtima, nagu veebis? Soovitus: jah. Vana token lahkub telefonist, nii et keegi ei saa seda kasutada. Kui rakendus selle ise lõpetaks ja telefoni hoidlasse salvestamine ebaõnnestuks, oleks inimene järgmisel käivitusel välja logitud.
+2. Kas ebaõnnestunud „Ava see kodu“ näitab rida, kuigi veeb vaikib? Soovitus: jah, sest Standard nõuab, et inimene teaks, mis juhtus.
+3. Kas kingituse kodu jääb vahetusest välja, kuni server võtab selle nimekirja otsuse 7 järgi turvalisel viisil? Soovitus: jah, serveri muudatus tuleb oma lõigus.
+4. Kas 320 px laiusel läheb „Ava see kodu“ kõigis keeltes aadressi alla, et aadressist jääks näha vähemalt esimene sõna? Soovitus: ei, praegu nagu veebis. Alla läheb see ainult vene keeles ja suure kirjaga.
+5. Kas kodu, mis vajutuse hetkel enam ei avane (404), ütleb seda lausega, näiteks „Seda kodu ei saa enam avada.“? Soovitus: ei, nimekiri näitab tõtt ja juhtum on harv.
 
 ### Lõigud 5–9
 

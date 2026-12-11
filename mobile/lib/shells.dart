@@ -119,7 +119,11 @@ class _HomeShellState extends State<HomeShell> {
         DockItem(Icons24.person, s.t('home.tabMine')),
       ],
       active: _tab,
-      onTap: (i) => setState(() => _tab = i),
+      onTap: (i) {
+        setState(() => _tab = i);
+        // Konto's Kodud (osa 7h2): the list as it is now, each time Konto opens
+        if (i == 2) home?.kontoOpened();
+      },
       child: _tab == 0 && home != null
           // runNext's calm card: activeTab = 'extras'
           ? KoduTab(state: s, home: home, onOrder: () => setState(() => _tab = 1))

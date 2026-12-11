@@ -4552,5 +4552,29 @@
     "en": "Hand the home over to {email}? This cannot be undone.",
     "ru": "Передать дом новому владельцу ({email})? Отменить это нельзя.",
     "es": "¿Traspasar la casa a {email}? No se puede deshacer."
+  },
+  "home.homesTitle": {
+    "et": "Kodud",
+    "en": "Homes",
+    "ru": "Дома",
+    "es": "Casas"
+  },
+  "home.currentHome": {
+    "et": "See kodu",
+    "en": "This home",
+    "ru": "Этот дом",
+    "es": "Esta casa"
+  },
+  "home.openThisHome": {
+    "et": "Ava see kodu",
+    "en": "Open this home",
+    "ru": "Открыть этот дом",
+    "es": "Abrir esta casa"
+  },
+  "app.openHomeFail": {
+    "et": "Kodu ei avanenud. Proovi uuesti.",
+    "en": "Could not open the home. Try again.",
+    "ru": "Не удалось открыть дом. Попробуйте снова.",
+    "es": "No se ha podido abrir la casa. Inténtalo de nuevo."
   }
 }

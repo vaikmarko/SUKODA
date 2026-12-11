@@ -3749,4 +3749,171 @@ void main() {
       }
     });
   });
+
+  group('osa 7h2: Kodud', () {
+    const two = {
+      'homes': [
+        {'id': 'o1', 'address': 'Kase 71', 'role': 'owner', 'current': true},
+        {'id': 'o2', 'address': 'Pärna 72', 'role': 'member', 'current': false},
+      ],
+    };
+
+    test('the list is the last one asked for; a failed load keeps the one before', () async {
+      final h = _Home();
+      final first = h.home.loadHomes();
+      final second = h.home.loadHomes();
+      await settle();
+      expect(h.paths, ['GET /api/me/homes', 'GET /api/me/homes']);
+      await h.answerNewest(200, two);
+      await h.answer(200, {'homes': [two['homes']!.first]});
+      await Future.wait([first, second]);
+      expect([for (final x in h.home.homes) x['id']], ['o1', 'o2'], reason: 'the older answer came last and is not taken');
+      unawaited(h.home.loadHomes());
+      await settle();
+      await h.answer(500, {});
+      expect(h.home.homes, hasLength(2));
+      unawaited(h.home.loadHomes());
+      await settle();
+      await h.drop();
+      expect(h.home.homes, hasLength(2));
+    });
+
+    test('„Ava see kodu“: one request at a time, the token comes back and the lock opens', () async {
+      final h = _Home();
+      final run = h.home.openHome('o2');
+      await settle();
+      expect(h.home.kontoBusy, 'home:o2');
+      expect(await h.home.openHome('o2'), isNull, reason: 'a second press in the same moment sends nothing');
+      expect(h.paths, ['POST /api/me/homes/open']);
+      expect(jsonDecode(h.calls.single.body), {'orderId': 'o2'});
+      await h.answer(200, {'token': 'b' * 40});
+      expect(await run, 'b' * 40);
+      expect(h.home.kontoBusy, '');
+      expect(h.home.homesError, '');
+    });
+
+    test('a home that did not open says why while it is on the card; a 404 loads the list and a home gone takes its line', () async {
+      final h = _Home(t: (key, [vars = const {}]) => key);
+      unawaited(h.home.loadHomes());
+      await settle();
+      await h.answer(200, two);
+
+      // No connection: the line, and no list load
+      var run = h.home.openHome('o2');
+      await settle();
+      await h.drop();
+      expect(await run, isNull);
+      expect(h.home.homesError, 'home.netFail');
+      expect(h.paths.last, 'POST /api/me/homes/open');
+
+      // The server's own sentence; the next press takes the line down at once
+      run = h.home.openHome('o2');
+      await settle();
+      expect(h.home.homesError, '', reason: 'a new press clears the line');
+      await h.answer(500, {'error': {'et': 'Proovi hiljem.', 'en': 'Try later.'}});
+      expect(await run, isNull);
+      expect(h.home.homesError, 'Proovi hiljem.');
+      expect(h.paths.last, 'GET /api/me/homes', reason: 'a refusal loads the list again');
+      await h.answer(200, two);
+      expect(h.home.homesError, 'Proovi hiljem.', reason: 'the home is still there');
+
+      // A 404: the home left the list, and its line goes with it
+      run = h.home.openHome('o2');
+      await settle();
+      await h.answer(404, {'error': 'Not found'});
+      expect(h.home.homesError, 'app.openHomeFail', reason: 'until the list comes, a technical answer says the home did not open');
+      expect(h.paths.last, 'GET /api/me/homes');
+      await h.answer(200, {'homes': [two['homes']!.first]});
+      expect(await run, isNull);
+      expect(h.home.homes, hasLength(1));
+      expect(h.home.homesError, '');
+    });
+
+    test('a 401 on „Ava see kodu“ leaves no line and loads nothing', () async {
+      final h = _Home();
+      final run = h.home.openHome('o2');
+      await settle();
+      await h.answer(401, {'error': 'Unauthorized'});
+      expect(await run, isNull);
+      expect(h.paths, ['POST /api/me/homes/open']);
+      expect(h.home.homesError, '');
+    });
+
+    test('a note sent while „Ava see kodu“ runs and its extras check answers after the switch is not posted to the other home', () async {
+      final h = _Home();
+      String? said = 'unset';
+      final run = h.home.sendNote(null, 'Võti on postkastis', sent: (_, _) {}).then((r) => said = r);
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et'], reason: 'unread extras are read before sending');
+      // The switch lands while the check waits
+      h.home.close();
+      h.api.token = 'b' * 40;
+      await h.answer(200, {'requests': []});
+      await run;
+      expect(h.paths, ['GET /api/me/extras?lang=et'], reason: 'no POST with the other home\'s session');
+      expect(said, isNull);
+    });
+
+    test('opening Konto again takes down the line of an earlier press and reads the list', () async {
+      final h = _Home();
+      unawaited(h.home.loadHomes());
+      await settle();
+      await h.answer(200, two);
+      final run = h.home.openHome('o2');
+      await settle();
+      await h.drop();
+      await run;
+      expect(h.home.homesError, 'home.netFail');
+      h.home.kontoOpened();
+      expect(h.home.homesError, '');
+      await settle();
+      expect(h.paths.last, 'GET /api/me/homes');
+    });
+
+    test('a closed home sends nothing more: a reload, an extras load, the list, and a reload already running', () async {
+      final h = _Home();
+      final running = h.home.reload();
+      await settle();
+      expect(h.paths, ['GET /api/me']);
+      h.home.close();
+      await h.answer(200, {'order': {'id': 'o1'}});
+      await running;
+      await h.home.reload();
+      await h.home.loadExtras();
+      await h.home.loadHomes();
+      await settle();
+      expect(h.paths, ['GET /api/me'], reason: 'the new home loads its own; this one asks nothing with its session');
+    });
+
+    test('the line of a refusal follows a change of language', () async {
+      final h = _Home(t: (key, [vars = const {}]) => key);
+      unawaited(h.home.loadHomes());
+      await settle();
+      await h.answer(200, two);
+      final run = h.home.openHome('o2');
+      await settle();
+      await h.answer(500, {'error': {'et': 'Proovi hiljem.', 'en': 'Try later.'}});
+      expect(await run, isNull);
+      await h.answer(200, two);
+      expect(h.home.homesError, 'Proovi hiljem.');
+      h.lang = 'en';
+      expect(h.home.homesError, 'Try later.', reason: 'read when shown, as _proposalFail');
+    });
+
+    test('a closed home asks no further extras round: a reload that lands during the extras load queues none', () async {
+      final h = _Home();
+      unawaited(h.home.loadExtras());
+      await settle();
+      final running = h.home.reload();
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et', 'GET /api/me']);
+      h.home.close();
+      // The reload's answer asks for the extras again while the first load runs: a second round, after close
+      await h.answerNewest(200, {'order': {'id': 'o1'}});
+      await h.answer(200, {'requests': []});
+      await running;
+      await settle();
+      expect(h.paths, ['GET /api/me/extras?lang=et', 'GET /api/me'], reason: 'every round checks close');
+    });
+  });
 }

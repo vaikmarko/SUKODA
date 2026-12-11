@@ -379,6 +379,24 @@ class AppState extends ChangeNotifier {
     await Future.wait([out, prefs.remove(pendingKey)]);
   }
 
+  /// „Ava see kodu“ (osa 7h2): the new home's session takes this one's place and the home opens on Kodu, as the web's
+  /// location.reload(). Only while `from` is the open home: a sign-out or a 401 during the request keeps its screen.
+  /// The old session stays valid on the server until it lapses, as on the web (Otsus 1 of osa 7h2)
+  Future<void> openHome(HomeState from, String id) async {
+    final token = await from.openHome(id);
+    if (token == null || !identical(home, from)) return;
+    from.close();
+    api.token = token;
+    phase = Phase.loading;
+    notifyListeners();
+    try {
+      await store.write(Session(token, desk: false));
+    } on Exception {
+      // This run keeps the new home; the next start opens the one stored before
+    }
+    await _open(false, validate: false);
+  }
+
   /// The end a home's own screen heard from its answer (osa 7h1): only while that home is open, or the sign-in screen
   /// waits for an address, so a session opened in the meantime stays and the line follows the server's last word
   Future<void> homeEnded(HomeState from, String note) async {

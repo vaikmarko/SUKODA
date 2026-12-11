@@ -118,6 +118,8 @@ final screens = <String, Widget Function(AppState s)>{
   'hooldus, the form and the error': (s) => _home(s, order: _kontoOrder, extras: _upkeepExtras()),
   // osa 7h1: the owner's Konto with Anna kodu üle and Kustuta konto, and their screens with a long name and a 40-letter address
   'konto (pere), the owner': (s) => _home(s, order: _kontoOrder, extras: {..._kontoExtras(), 'away': _awayList}, viewer: _owner),
+  // osa 7h2: Kodud with a long address and one with none
+  'konto (pere), Kodud': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(), viewer: _owner),
   'anna kodu üle, the fields and the error': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(), viewer: _owner),
   'anna kodu üle, the question': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(), viewer: _owner),
   'kustuta konto (pere), the code and the error': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(), viewer: _owner),
@@ -278,6 +280,12 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   'konto (pere), the owner': (tester, s) async {
     await tester.tap(find.text(s.t('home.tabMine')).last);
     await tester.pumpAndSettle();
+  },
+  'konto (pere), Kodud': (tester, s) async {
+    await tester.tap(find.text(s.t('home.tabMine')).last);
+    await tester.runAsync(settle);
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('home.homesTitle')), findsOneWidget);
   },
   'anna kodu üle, the fields and the error': (tester, s) async {
     await _handoverAsked(tester, s);
@@ -583,6 +591,7 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'oma eemalolek and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'minu andmed and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'anna kodu üle, the fields and the error': (req) => req.url.path == '/api/me/handover' ? json(502, {'error': 'mail'}) : null,
+  'konto (pere), Kodud': (req) => req.url.path == '/api/me/homes' ? json(200, _homesLong) : null,
   'kustuta konto (pere), the code and the error': (req) => switch (req.url.path) {
         '/api/haldus/account/delete-code' => json(200, {'sent': true, 'email': 'aleksandra.konstantinopolskaja@example.test'}),
         '/api/haldus/account/delete' => json(401, wrongDeleteCode),
@@ -631,6 +640,7 @@ const _spanish = {
   'kustuta konto, the code and the error',
   'sign-in, the account deleted',
   'konto (pere), the owner',
+  'konto (pere), Kodud',
   'anna kodu üle, the fields and the error',
   'anna kodu üle, the question',
   'kustuta konto (pere), the code and the error',
@@ -1050,6 +1060,15 @@ Map<String, dynamic> _kontoExtras({bool link = true, bool reminders = false}) =>
 
 /// The owner as GET /api/me names them (haldus-core.js portalViewer), and two people of the home (osa 7d)
 const _owner = {'name': 'Kristiina Tammekivi-Lepasaar', 'role': 'owner', 'primary': true, 'email': 'kristiina@example.com'};
+
+/// GET /api/me/homes of an address with three homes (osa 7h2): the open one, one without an address, a long one
+const _homesLong = {
+  'homes': [
+    {'id': 'o1', 'address': 'Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn', 'role': 'owner', 'current': true},
+    {'id': 'o2', 'address': '', 'role': 'member', 'current': false},
+    {'id': 'o3', 'address': 'Suur-Ameerika 75-12, Kesklinna linnaosa, 10122 Tallinn', 'role': 'tenant', 'current': false},
+  ],
+};
 const _jaan = {'id': 'k1', 'name': 'Jaan Maasikas', 'email': 'jaan@example.com', 'phone': '', 'notify': true, 'role': 'household'};
 const _vanaema = {'id': 'k3', 'name': 'Vanaema', 'email': '', 'phone': '+372 5987 6543', 'notify': true, 'role': 'household'};
 
@@ -5199,7 +5218,7 @@ void main() {
       expect(find.text('K'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaar'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn'), findsOneWidget);
-      // A viewer who is not the owner has no Anna kodu üle; the homes card comes with its screen; Pere has nobody yet
+      // A viewer who is not the owner has no Anna kodu üle; one home has no Kodud card; Pere has nobody yet
       expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Pere', 'Olen eemal', 'Juhised koduhoidjale', 'Soovita Kristiinat', 'Teavitused', 'Keel',
         'Inimesed sinu kodu juures', 'Hooldus', 'Kustuta konto']);
       expect(find.byType(PRows), findsNWidgets(3));
@@ -5208,7 +5227,7 @@ void main() {
       expect(find.widgetWithText(PRow, 'Väljas'), findsOneWidget);
       expect(find.widgetWithText(PRow, 'Eesti'), findsOneWidget);
       expect(find.text('Logi välja'), findsOneWidget);
-      expect(rig.calls, isEmpty);
+      expect(rig.paths, ['GET /api/me/homes'], reason: 'opening Konto asks only for the homes (osa 7h2)');
     });
 
     testWidgets('a home with no housekeeper has no Kokkulepe and no Soovita', (tester) async {
@@ -5251,6 +5270,7 @@ void main() {
       });
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       await tapText(tester, 'Jaan Maasikas, Vanaema');
       expect(find.byType(HomePeopleScreen), findsOneWidget);
       expect(find.text(t('home.whoElse')), findsOneWidget);
@@ -5439,6 +5459,7 @@ void main() {
       });
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       expect(rowNames(tester), containsAll(['Kokkulepe Kristiinaga', 'Soovita Kristiinat']));
       await tapText(tester, 'Inimesed sinu kodu juures');
       expect(find.text('KORISTUS'), findsOneWidget);
@@ -6423,6 +6444,7 @@ void main() {
       final rig = await open(tester, extras: _upkeepExtras(), answer: (req) async => json(200, _upkeepExtras()));
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       await tapText(tester, 'Hooldus');
       expect(find.byType(HomeUpkeepScreen), findsOneWidget);
       expect(find.widgetWithText(PBack, 'Konto'), findsOneWidget);
@@ -6753,6 +6775,7 @@ void main() {
       final rig = await open(tester, viewer: _owner);
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       expect(rowNames(tester).skip(rowNames(tester).indexOf('Hooldus')), ['Hooldus', 'Anna kodu üle', 'Kustuta konto']);
       await tapText(tester, 'Anna kodu üle');
       expect(find.byType(HomeHandoverScreen), findsOneWidget);
@@ -6770,6 +6793,7 @@ void main() {
           req.url.path == '/api/me/handover' ? json(200, {'success': true, 'mailed': true, 'cardStopped': true}) : json(200, {}));
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       await tapText(tester, 'Anna kodu üle');
       PGo go() => tester.widget<PGo>(find.byType(PGo));
       expect(go().onPressed, isNull);
@@ -6819,6 +6843,7 @@ void main() {
       final rig = await open(tester, viewer: _owner, answer: (req) => req.url.path == '/api/me/handover' ? held.future : Future.value(json(200, {})));
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       await tapText(tester, 'Anna kodu üle');
       await tester.enterText(find.byType(TextField).at(0), 'Jaan Uus');
       await tester.enterText(find.byType(TextField).at(1), 'uus@example.test');
@@ -6854,6 +6879,7 @@ void main() {
           });
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       await tapText(tester, 'Kustuta konto');
       expect(find.text(t('home.deleteMemberBody')), findsOneWidget);
       await tester.tap(find.text(t('home.deleteSendCode')));
@@ -6940,6 +6966,7 @@ void main() {
       });
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       await tapText(tester, 'Anna kodu üle');
       await tester.enterText(find.byType(TextField).at(0), 'Jaan Uus');
       await tester.enterText(find.byType(TextField).at(1), 'uus@example.test');
@@ -6966,6 +6993,7 @@ void main() {
           });
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       await tapText(tester, 'Kustuta konto');
       await tester.tap(find.text(t('home.deleteSendCode')));
       await tester.runAsync(settle);
@@ -6989,6 +7017,7 @@ void main() {
           req.url.path == '/api/haldus/account/delete-code' ? json(429, {'error': 'Too many requests'}) : json(200, {}));
       final t = rig.state.t;
       await tapText(tester, 'Konto');
+      rig.calls.clear(); // Konto's own homes load (osa 7h2)
       await tapText(tester, 'Kustuta konto');
       await tester.tap(find.text(t('home.deleteSendCode')));
       await tester.runAsync(settle);
@@ -7039,6 +7068,123 @@ void main() {
       expect(find.text(t('home.deleteFail')), findsOneWidget);
     });
 
+
+    // Kodud (osa 7h2)
+    Map<String, dynamic> homesOf(String current) => {
+          'homes': [
+            {'id': 'o1', 'address': 'Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn', 'role': 'owner', 'current': current == 'o1'},
+            {'id': 'o2', 'address': 'Pärna 72, 10134 Tallinn', 'role': 'member', 'current': current == 'o2'},
+          ],
+        };
+    final pearl = find.text('Pärna 72, 10134 Tallinn');
+    final openGo = find.widgetWithText(PGo2, 'Ava see kodu');
+
+    // Beside or under the address is measured with the app's fonts in row_words_test
+    testWidgets('Kodud: „See kodu“ under the open home, „Ava see kodu“ on the other; it opens that home on Kodu, where a member has no Anna kodu üle', (tester) async {
+      var current = 'o1';
+      final rig = await open(tester, viewer: _owner, answer: (req) async => switch (req.url.path) {
+            '/api/me/homes' => json(200, homesOf(current)),
+            '/api/me/homes/open' => json(200, {'token': 'b' * 40}),
+            '/api/me' => json(200, {
+                'viewer': {'name': 'Kristiina Tammekivi-Lepasaar', 'role': 'member', 'email': 'kristiina@example.com'},
+                'order': {..._kontoOrder, 'id': 'o2', 'status': 'active', 'source': 'provider', 'customerAddress': 'Pärna 72, 10134 Tallinn'},
+                'bookings': [],
+              }),
+            _ => json(200, _kontoExtras()),
+          });
+      await tapText(tester, 'Konto');
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rowNames(tester), contains('Anna kodu üle'));
+      expect(find.text('Kodud'), findsOneWidget);
+      expect(tester.getSemantics(find.text('Kodud')), isSemantics(isHeader: true, label: 'Kodud'));
+      expect(tester.widget<Text>(find.text('Kodud')).style, Txt.sectionTitle);
+      expect(find.text('SEE KODU'), findsOneWidget);
+      expect(openGo, findsOneWidget, reason: 'the open home has no button');
+      expect(tester.widget<PGo2>(openGo).small, isTrue, reason: 'the web\'s p-go-2 is-sm; the 65 % rule counts its padding');
+      expect(tester.getTopLeft(find.text('Kodud')).dy, greaterThan(tester.getBottomLeft(find.text('Kustuta konto')).dy));
+      expect(tester.getTopLeft(find.text('Logi välja')).dy, greaterThan(tester.getBottomLeft(pearl).dy));
+      current = 'o2';
+      rig.calls.clear();
+      await tester.ensureVisible(openGo);
+      await tester.pumpAndSettle();
+      await tester.tap(openGo);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.paths.take(2), ['POST /api/me/homes/open', 'GET /api/me']);
+      expect(jsonDecode(rig.calls.first.body), {'orderId': 'o2'});
+      expect(rig.calls[1].headers['Authorization'], 'Bearer ${'b' * 40}');
+      expect(find.byType(KoduTab), findsOneWidget, reason: 'the other home opens on Kodu');
+      await tapText(tester, 'Konto');
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rowNames(tester), isNot(contains('Anna kodu üle')), reason: 'a member there');
+      expect(find.widgetWithText(PGo2, 'Ava see kodu'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('SEE KODU')).dy, greaterThan(tester.getBottomLeft(pearl.last).dy), reason: 'now under Pärna');
+    });
+
+    testWidgets('Kodud: one home has no card; „Ava see kodu“ waits while it runs and a refusal says why under the card', (tester) async {
+      final held = Completer<http.Response>();
+      Map<String, dynamic> list = {'homes': [homesOf('o1')['homes'][0]]};
+      final rig = await open(tester, answer: (req) => switch (req.url.path) {
+            '/api/me/homes' => Future.value(json(200, list)),
+            '/api/me/homes/open' => held.future,
+            _ => Future.value(json(200, {})),
+          });
+      await tapText(tester, 'Konto');
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text('Kodud'), findsNothing, reason: 'one home');
+      list = homesOf('o1');
+      rig.calls.clear();
+      await tester.tap(find.text('Kodu').last);
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(rig.calls, isEmpty, reason: 'only Konto asks for the homes');
+      await tapText(tester, 'Konto');
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.text('Kodud'), findsOneWidget, reason: 'each opening of Konto reads the list');
+      PGo2 go() => tester.widget<PGo2>(openGo);
+      await tester.ensureVisible(openGo);
+      await tester.pumpAndSettle();
+      await tester.tap(openGo);
+      await tester.pump();
+      final opening = find.widgetWithText(PGo2, 'Avan…');
+      expect(tester.widget<PGo2>(opening).onPressed, isNull, reason: 'it waits while the request runs and says so');
+      held.complete(json(500, {'error': {'et': 'Proovi hiljem.', 'en': 'Try later.'}}));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(go().onPressed, isNotNull);
+      expect(find.widgetWithText(ErrLine, 'Proovi hiljem.'), findsOneWidget);
+      expect(tester.getTopLeft(find.byType(ErrLine)).dy, greaterThanOrEqualTo(tester.getBottomLeft(find.byType(PRows).last).dy), reason: 'under the card, not in it');
+      expect(rig.state.phase, Phase.home);
+      expect(rig.state.home!.me['order']['id'], 'o1');
+      // Konto opened again: the line of that press is gone
+      await tester.tap(find.text('Kodu').last);
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Konto');
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(find.byType(ErrLine), findsNothing);
+    });
+
+    testWidgets('Kodud on a small phone at large text: „Открыть этот дом“ stands under the address, a home without one reads Главная', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.94;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final rig = Rig(prefs: {AppState.langKey: 'ru'}, answer: (req) async => req.url.path == '/api/me/homes' ? json(200, _homesLong) : json(200, {}));
+      await show(tester, _home(rig.state, order: _kontoOrder, extras: _kontoExtras(), viewer: _owner), 320, height: 568);
+      await tapText(tester, rig.state.t('home.tabMine'));
+      await tester.runAsync(settle);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final card = find.byType(PRows).last;
+      expect(find.descendant(of: card, matching: find.text('Главная')), findsOneWidget);
+      final long = find.text('Suur-Ameerika 75-12, Kesklinna linnaosa, 10122 Tallinn');
+      final go = find.widgetWithText(PGo2, 'Открыть этот дом').last;
+      expect(tester.getTopLeft(go).dy, greaterThan(tester.getBottomLeft(long).dy), reason: 'under the address');
+      expect([tester.widget<Text>(long).maxLines, tester.widget<Text>(long).overflow], [1, TextOverflow.ellipsis]);
+    });
 
     // The keyboard is up and the screen is small: the button that sends stays above it, also at larger text where
     // „Удалить окончательно“ wraps. At larger text the name field leaves „Anna üle“ under the keyboard: it waits for the

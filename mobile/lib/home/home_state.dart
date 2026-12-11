@@ -89,6 +89,8 @@ class HomeState extends ChangeNotifier {
   Future<void> _runExtras() async {
     try {
       do {
+        // Another home opened (close): this one asks nothing more
+        if (_closed) break;
         _extrasAgain = false;
         final merges = _merges;
         final asked = ++_extrasAsked;
@@ -133,6 +135,7 @@ class HomeState extends ChangeNotifier {
       notifyListeners();
     }
     try {
+      if (_closed) return false;
       final r = await api.get('/api/me');
       if (seq != _meSeq) return false;
       if (r.ok) {
@@ -197,6 +200,16 @@ class HomeState extends ChangeNotifier {
     _payGen++;
     _payRetry?.cancel();
   }
+
+  /// „Ava see kodu“ opened another home (osa 7h2): this one sends nothing more. A reload or an extras round still
+  /// running would ask with the new home's session beside the new home's own load, and GET /api/me/extras can mail
+  /// the specialist (haldus.js releaseOpenReschedules)
+  void close() {
+    _closed = true;
+    pause();
+  }
+
+  bool _closed = false;
 
   // ---- osa 7g: back from the card payment ----
 
@@ -549,6 +562,8 @@ class HomeState extends ChangeNotifier {
     // Unread extras leave the notes already there unknown, and after a lost answer an older note with this text would
     // count as this one: they are read before sending
     if (!view.extrasLoaded && !await _extrasFresh()) return t('home.netFail');
+    // „Ava see kodu“ answered during the checks: the session is the other home's, and the note would become its wish
+    if (_closed) return null;
     final before = _noteIds();
     final res = await api.post('/api/me/requests', HomeView.noteBody(note));
     if (res.status == 401) return null;
@@ -1269,6 +1284,72 @@ class HomeState extends ChangeNotifier {
       }
       endNote = before;
       return (end: '', error: error);
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  // ---- osa 7h2: Kodud ----
+
+  /// The address's homes (GET /api/me/homes: id, address, role, current), loaded each time Konto opens. The web loads
+  /// them after every extras load; only Konto shows them
+  List<Map<String, dynamic>> homes = const [];
+  int _homesSeq = 0;
+
+  Future<void> loadHomes() async {
+    if (_closed) return;
+    final seq = ++_homesSeq;
+    final r = await api.get('/api/me/homes');
+    // The last asked wins. A failed load keeps the list, as the web's; a 401 has signed out through Api.onUnauthorized
+    if (seq != _homesSeq || !r.ok || _closed) return;
+    final list = r.data['homes'];
+    homes = [
+      for (final h in list is List ? list : const [])
+        if (h is Map<String, dynamic> && h['id'] is String) h,
+    ];
+    notifyListeners();
+  }
+
+  /// „Ava see kodu“ that did not open: the home and the answer, read in the language of the moment
+  ({String id, Object? data, int status, bool offline})? _homeFail;
+
+  /// The line under Kodud, while the home it is about is still on the card: one that left the list (it ended, or the
+  /// person was taken off it) goes with its line
+  String get homesError {
+    final f = _homeFail;
+    if (f == null || !homes.any((h) => h['id'] == f.id)) return '';
+    return f.offline ? t('home.netFail') : homeErrText(f.data, f.status, lang(), t, t('app.openHomeFail'));
+  }
+
+  /// Konto opened from the dock: the list as it is now, and the line of an earlier press goes. Not in loadHomes: a
+  /// refusal loads the list itself and keeps its line
+  void kontoOpened() {
+    if (_homeFail != null) {
+      _homeFail = null;
+      notifyListeners();
+    }
+    unawaited(loadHomes());
+  }
+
+  /// POST /api/me/homes/open: a new session of the same address for another home, under the Konto lock, so no Telli
+  /// or Konto request runs across the switch. The open session stays valid, so a lost answer only leaves an unused
+  /// session on the server and a new press asks again. The token, or null when there is none.
+  Future<String?> openHome(String id) async {
+    if (kontoBusy.isNotEmpty) return null;
+    kontoBusy = 'home:$id';
+    _homeFail = null;
+    notifyListeners();
+    try {
+      final r = await api.post('/api/me/homes/open', {'orderId': id});
+      final token = r.data['token'];
+      if (r.ok && token is String && token.isNotEmpty) return token;
+      // A 401 has signed out through Api.onUnauthorized
+      if (r.status == 401) return null;
+      _homeFail = (id: id, data: r.data, status: r.status, offline: r.offline);
+      // A 404 is a home that left the list: the load takes it off the card
+      if (!r.offline) unawaited(loadHomes());
+      return null;
     } finally {
       kontoBusy = '';
       _changed();

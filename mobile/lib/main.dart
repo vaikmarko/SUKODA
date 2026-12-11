@@ -108,7 +108,8 @@ Widget _phaseScreen(AppState s) => switch (s.phase) {
       // sign-out elsewhere leaves no address to show (plan osa 5d)
       Phase.signedOut => SignInScreen(key: ValueKey(s.signNote), state: s),
       Phase.desk => DeskShell(state: s),
-      Phase.home => HomeShell(state: s),
+      // Its own shell per home: „Ava see kodu“ opens the other home on Kodu even when no frame drew the loading screen
+      Phase.home => HomeShell(key: ObjectKey(s.home), state: s),
       Phase.failed => FailedScreen(state: s),
     };
 

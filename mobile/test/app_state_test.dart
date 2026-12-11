@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:sukoda/app_state.dart';
@@ -578,6 +579,145 @@ void main() {
     }
   });
 
+  group('osa 7h2: „Ava see kodu“', () {
+    final other = 'b' * 40;
+    const otherMe = {'order': {'id': 'o2'}};
+
+    /// The home of `session`; homes/open answers [open], and GET /api/me answers by the token asked with
+    Rig rigWith(Future<http.Response> Function() open, {MemoryStore? store, int otherStatus = 200}) => Rig(
+          session: Session(session, desk: false),
+          store: store,
+          answer: (req) async => switch (req.url.path) {
+            '/api/me/homes/open' => open(),
+            '/api/me' => req.headers['Authorization'] == 'Bearer $other' ? json(otherStatus, otherMe) : json(200, homeMe),
+            _ => json(200, {'requests': []}),
+          },
+        );
+
+    test('the new session is stored and used, the other home opens and the old one asks nothing more', () async {
+      final rig = rigWith(() async => json(200, {'token': other}));
+      await rig.state.start();
+      await settle();
+      final old = rig.state.home!;
+      rig.calls.clear();
+      await rig.state.openHome(old, 'o2');
+      await settle();
+      expect(rig.paths, ['POST /api/me/homes/open', 'GET /api/me', 'GET /api/me/extras']);
+      expect(rig.calls.first.headers['Authorization'], 'Bearer $session');
+      expect(rig.calls[1].headers['Authorization'], 'Bearer $other');
+      expect(rig.api.token, other);
+      expect([rig.store.session?.token, rig.store.session?.desk], [other, false]);
+      expect(rig.state.phase, Phase.home);
+      expect(identical(rig.state.home, old), isFalse);
+      expect(rig.state.home!.me, otherMe);
+      rig.calls.clear();
+      await old.reload();
+      await settle();
+      expect(rig.calls, isEmpty, reason: 'the old home sends nothing with the new session');
+
+      // A cold start opens the home opened last
+      final again = Rig(session: rig.store.session, answer: (req) async => json(200, req.headers['Authorization'] == 'Bearer $other' ? otherMe : homeMe));
+      await again.state.start();
+      expect(again.state.home!.me, otherMe);
+    });
+
+    test('a phone that cannot store the session keeps the other home for this run; the next start opens the one before', () async {
+      final store = _WriteFails(Session(session, desk: false));
+      final rig = rigWith(() async => json(200, {'token': other}), store: store);
+      await rig.state.start();
+      await settle();
+      await rig.state.openHome(rig.state.home!, 'o2');
+      expect([rig.state.phase, rig.state.home!.me, rig.api.token], [Phase.home, otherMe, other]);
+      await rig.state.start();
+      expect(rig.state.home!.me, homeMe);
+    });
+
+    test('a 401 on the other home\'s first load ends on the sign-in screen with nothing stored', () async {
+      final rig = rigWith(() async => json(200, {'token': other}), otherStatus: 401);
+      await rig.state.start();
+      await settle();
+      await rig.state.openHome(rig.state.home!, 'o2');
+      await settle();
+      expect(rig.state.phase, Phase.signedOut);
+      expect(rig.store.session, isNull);
+    });
+
+    test('signed out while it runs: the answer opens nothing and stores nothing', () async {
+      final held = Completer<http.Response>();
+      final rig = rigWith(() => held.future);
+      await rig.state.start();
+      await settle();
+      final run = rig.state.openHome(rig.state.home!, 'o2');
+      await settle();
+      await rig.state.signOut();
+      held.complete(json(200, {'token': other}));
+      await run;
+      await settle();
+      expect([rig.state.phase, rig.state.home, rig.api.token, rig.store.session], [Phase.signedOut, null, null, null]);
+    });
+
+    test('a refusal keeps the home, its session and the store', () async {
+      final rig = rigWith(() async => json(404, {'error': 'Not found'}));
+      await rig.state.start();
+      await settle();
+      final h = rig.state.home!;
+      await rig.state.openHome(h, 'o2');
+      await settle();
+      expect(identical(rig.state.home, h), isTrue);
+      expect([rig.state.phase, rig.api.token, rig.store.session?.token], [Phase.home, session, session]);
+    });
+
+    test('the loading screen stands in for the old Konto while the other home loads', () async {
+      final held = Completer<http.Response>();
+      final rig = Rig(
+        session: Session(session, desk: false),
+        answer: (req) async => switch (req.url.path) {
+          '/api/me/homes/open' => json(200, {'token': other}),
+          '/api/me' => req.headers['Authorization'] == 'Bearer $other' ? await held.future : json(200, homeMe),
+          _ => json(200, {'requests': []}),
+        },
+      );
+      await rig.state.start();
+      await settle();
+      final run = rig.state.openHome(rig.state.home!, 'o2');
+      await settle();
+      expect(rig.state.phase, Phase.loading, reason: 'the old Konto and its „Ava see kodu“ are gone at once');
+      held.complete(json(200, otherMe));
+      await run;
+      expect([rig.state.phase, rig.state.home!.me], [Phase.home, otherMe]);
+    });
+
+    test('the old home is closed before the switch: its reload landing while the other home loads asks nothing', () async {
+      final oldMe = Completer<http.Response>();
+      final newMe = Completer<http.Response>();
+      var mine = 0;
+      final rig = Rig(
+        session: Session(session, desk: false),
+        answer: (req) async => switch (req.url.path) {
+          '/api/me/homes/open' => json(200, {'token': other}),
+          '/api/me' when req.headers['Authorization'] == 'Bearer $other' => await newMe.future,
+          '/api/me' => ++mine == 1 ? json(200, homeMe) : await oldMe.future,
+          _ => json(200, {'requests': []}),
+        },
+      );
+      await rig.state.start();
+      await settle();
+      final old = rig.state.home!;
+      final reloading = old.reload();
+      await settle();
+      rig.calls.clear();
+      final run = rig.state.openHome(old, 'o2');
+      await settle();
+      oldMe.complete(json(200, homeMe));
+      await reloading;
+      await settle();
+      newMe.complete(json(200, otherMe));
+      await run;
+      await settle();
+      expect(rig.paths, ['POST /api/me/homes/open', 'GET /api/me', 'GET /api/me/extras'], reason: 'only the new home asks for its extras');
+    });
+  });
+
   test('„Saada uus kood“ goes back to the e-mail step with the address kept', () async {
     final rig = Rig(prefs: {AppState.pendingKey: 'kodu@example.test'}, answer: (_) async => json(200, {}));
     await rig.state.start();
@@ -586,4 +726,11 @@ void main() {
     expect(rig.state.email, 'kodu@example.test');
     expect(rig.state.t('shell.signReady', {'email': rig.state.email}), 'Saadame kuuekohalise koodi aadressile kodu@example.test.');
   });
+}
+
+/// A Keychain or Keystore that reads but does not write
+class _WriteFails extends MemoryStore {
+  _WriteFails(super.session);
+  @override
+  Future<void> write(Session s) async => throw PlatformException(code: 'keychain');
 }

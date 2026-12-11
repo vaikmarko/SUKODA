@@ -924,6 +924,44 @@ void main() {
     }
   });
 
+  testWidgets('Kodud keeps every word whole at 320 and 390 px up to ×1.94 and bold: „Ava see kodu“ beside the address as the web\'s, under it only where its label would not fit (osa 7h2)', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    var under = 0;
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.3, false), (1.5, false), (1.94, false)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 390.0]) {
+          const key = 'konto (pere), Kodud';
+          final why = '$lang $width ×$scale bold:$bold';
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
+          await show(tester, screens[key]!(rig.state), width, height: 2400);
+          await actions[key]!(tester, rig.state);
+          await tester.pump();
+          expect(tester.takeException(), isNull, reason: why);
+          final card = find.ancestor(of: find.text(rig.state.t('home.homesTitle')), matching: find.byType(PRows));
+          for (final e in find.descendant(of: card, matching: find.byType(RichText)).evaluate()) {
+            final p = e.renderObject! as RenderParagraph;
+            if (p.maxLines == 1) continue;
+            expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
+          }
+          final go = find.widgetWithText(PGo2, rig.state.t('home.openThisHome')).last;
+          final address = find.text('Suur-Ameerika 75-12, Kesklinna linnaosa, 10122 Tallinn');
+          final below = tester.getTopLeft(go).dy >= tester.getBottomLeft(address).dy;
+          if (below) under++;
+          // At 390 and the phone's own size the button stands beside the address in every language, as the web's shrink-0.
+          // On 320 „Открыть этот дом“ would leave the address four letters, so it goes under
+          if (scale == 1.0 && !bold && width == 390) expect(below, isFalse, reason: why);
+          // The 65 % rule: on 320 at the phone's own size Russian goes under (0.74 of the row) and Estonian stays beside (0.56)
+          if (scale == 1.0 && !bold && width == 320 && (lang == 'ru' || lang == 'et')) expect(below, lang == 'ru', reason: why);
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+    expect(under, greaterThan(0), reason: 'on 320 at the largest text it goes under');
+  });
+
   testWidgets('Hooldus keeps every word whole at 320 and 390 px up to ×1.94 and bold: the day row and „Lisa“ / „Loobu“ stand one under the other where side by side would break a word (osa 7e)', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

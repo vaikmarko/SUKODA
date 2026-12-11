@@ -22,8 +22,8 @@ part 'upkeep_screen.dart';
 
 const _chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
 
-/// Konto of the home (minu.js:137–212; plan osa 7a–7h1): the family's card, the rows whose screen the app has, in the
-/// web's order, and Logi välja. The homes card comes with its screen (osa 7h2).
+/// Konto of the home (minu.js:137–212; plan osa 7a–7h2): the family's card, the rows whose screen the app has, in the
+/// web's order, Kodud, and Logi välja.
 class KontoTab extends StatelessWidget {
   const KontoTab({super.key, required this.state, required this.home, required this.langRow});
   final AppState state;
@@ -91,12 +91,71 @@ class KontoTab extends StatelessWidget {
               if (rows['delete']!) PRow(name: v.minePaneTitle('delete'), trailing: _chev, onTap: () => open('delete')),
             ]),
           ],
+          // Kodud (minu.js:197–212), with more than one home: one card, the title's line is the web's border-b
+          if (home.homes.length > 1) ...[
+            const SizedBox(height: 14),
+            PRows(children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Semantics(header: true, child: Text(t('home.homesTitle'), style: Txt.sectionTitle)),
+                ),
+              ),
+              for (final h in home.homes) _HomeLine(state: state, home: home, row: h),
+            ]),
+            if (home.homesError.isNotEmpty) ...[const SizedBox(height: 8), ErrLine(home.homesError)],
+          ],
           const SizedBox(height: 12),
           PLink(label: t('home.logOut'), onPressed: state.signOut),
         ],
       );
     },
   );
+}
+
+/// A home of Kodud: its address on one line (the web's truncate), „See kodu“ under the open one and „Ava see kodu“
+/// beside the others, as the web's shrink-0
+class _HomeLine extends StatelessWidget {
+  const _HomeLine({required this.state, required this.home, required this.row});
+  final AppState state;
+  final HomeState home;
+  final Map<String, dynamic> row;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = state.t;
+    final address = '${row['address'] ?? ''}'.trim();
+    final current = row['current'] == true;
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(address.isEmpty ? t('home.tabKodu') : address, style: sans(16), maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (current) ...[const SizedBox(height: 4), Eyebrow(t('home.currentHome'))],
+      ],
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: current
+          ? Align(alignment: Alignment.centerLeft, child: text)
+          : LayoutBuilder(builder: (context, box) {
+              final label = t('home.openThisHome');
+              final go = PGo2(
+                label: home.kontoBusy == 'home:${row['id']}' ? t('desk.opening') : label,
+                small: true,
+                onPressed: home.kontoBusy.isEmpty ? () => state.openHome(home, '${row['id']}') : null,
+              );
+              // The button takes up to 65 % of the row, as PRow's side does; only where its whole label does not fit
+              // there (320 px in Russian, the phone's larger text) does it stand under the address. Beside it the
+              // address keeps what is left, as the web's truncate. 26: the button's padding and border
+              if (drawnWord(context, label, Txt.go2, whole: true) + 26 > box.maxWidth * 0.65) {
+                return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, const SizedBox(height: 8), go]);
+              }
+              return Row(children: [Expanded(child: text), const SizedBox(width: 16), go]);
+            }),
+    );
+  }
 }
 
 final _cardName = sans(18, weight: FontWeight.w500);
