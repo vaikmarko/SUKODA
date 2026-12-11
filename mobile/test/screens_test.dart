@@ -28,6 +28,8 @@ import 'package:sukoda/desk/today.dart';
 import 'package:sukoda/desk/today_screen.dart';
 import 'package:sukoda/desk/visit_form_screen.dart';
 import 'package:sukoda/desk/visit_screen.dart';
+import 'package:sukoda/home/home_state.dart';
+import 'package:sukoda/home/kodu_screen.dart';
 import 'package:sukoda/languages.dart';
 import 'package:sukoda/main.dart';
 import 'package:sukoda/session.dart';
@@ -65,10 +67,17 @@ final screens = <String, Widget Function(AppState s)>{
     s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
     return SukodaApp(state: s);
   },
-  'home': (s) {
-    s.phase = Phase.home;
-    return SukodaApp(state: s);
-  },
+  'home': (s) => _home(s, extras: _homeExtras()),
+  // Kodu (osa 6a): the visit card with the longest names, the away line and a question waiting under it
+  'kodu, the visit card': (s) => _home(s, extras: _homeExtras(away: [{'from': '2026-12-14', 'to': '2026-12-16'}], requests: [_waitingIssue])),
+  'kodu, an offer': (s) => _home(s, bookings: const [], extras: _homeExtras(requests: [_offer])),
+  'kodu, a new time waiting': (s) => _home(s, extras: _homeExtras(requests: [_newTime])),
+  'kodu, unpaid with the next visit': (s) => _home(s, order: {'status': 'pending'}, extras: _homeExtras()),
+  'kodu, the extras failed': (s) => _home(s, bookings: const [], extras: null, error: s.t('app.loadFail')),
+  'kodu, a visit with no name': (s) => _home(s, order: {'provider': null}, bookings: [{..._homeVisit, 'providerName': null}], extras: {..._homeExtras(), 'provider': null}),
+  'kodu, calm with the emergency line': (s) => _home(s, bookings: [_homeDone], extras: _homeExtras(brand: {'emergencyPhone': '+372 5555 0101'})),
+  'ajad, every row': (s) => _home(s, bookings: [_homeVisit, _homeExtra, _homeDone], extras: _homeExtras(requests: [_newTime])),
+  'ajad, empty': (s) => _home(s, bookings: const [], extras: _homeExtras()),
   'desk account': (s) {
     s.phase = Phase.desk;
     s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
@@ -147,6 +156,8 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     expect(find.byType(PRows), findsOneWidget, reason: 'the list is open');
   },
   'home account': (tester, s) => tester.tap(find.text(s.t('home.tabMine')).last),
+  'ajad, every row': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
+  'ajad, empty': (tester, s) => _push(tester, TimesScreen(state: s, home: s.home!)),
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
   'tehtud': (tester, s) {
     final d = s.desk!;
@@ -400,6 +411,16 @@ const _spanish = {
   'sign-in, the account deleted',
   'sign-up, every field and the error',
   'hinnasamm and the error',
+  'home',
+  'kodu, the visit card',
+  'kodu, an offer',
+  'kodu, a new time waiting',
+  'kodu, unpaid with the next visit',
+  'kodu, the extras failed',
+  'kodu, a visit with no name',
+  'kodu, calm with the emergency line',
+  'ajad, every row',
+  'ajad, empty',
 };
 
 /// account/delete's answer to a wrong code (functions/haldus.js:4356): a 401 with the server's sentence
@@ -585,6 +606,89 @@ Widget _desk(AppState s, Map<String, dynamic> me) {
   s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t, clock: () => deskMorning)..me = me;
   return SukodaApp(state: s);
 }
+
+/// The family's moment: Friday 11 December 2026, 10:00 in Tallinn
+final homeNow = DateTime.utc(2026, 12, 11, 8);
+
+/// A home as GET /api/me gives it (functions/index.js getClientProfile), with the longest names a screen gets
+Widget _home(
+  AppState s, {
+  Map<String, dynamic> order = const {},
+  List<Map<String, dynamic>>? bookings,
+  required Map<String, dynamic>? extras,
+  String error = '',
+}) {
+  s.phase = Phase.home;
+  final me = {
+    'viewer': {'name': 'Kristiina Tammekivi-Lepasaar', 'role': 'owner'},
+    'order': {
+      'id': 'o1',
+      'status': 'active',
+      'subscriptionStatus': 'active',
+      'source': 'provider',
+      'customerAddress': 'Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn',
+      'homeProfile': {'access': 'Võti', 'linens': 'Kapis', 'flowerPreference': 'Tulbid'},
+      'schedule': {'frequency': 'biweekly'},
+      'provider': {'name': 'Kristiina Tammekivi-Lepasaar'},
+      'timeZone': 'Europe/Tallinn',
+      'country': 'EE',
+      ...order,
+    },
+    'bookings': bookings ?? [_homeVisit],
+  };
+  s.home = HomeState(api: s.api, lang: () => s.lang, t: s.t, me: me, clock: () => homeNow)
+    ..extras = extras
+    ..extrasError = error;
+  return SukodaApp(state: s);
+}
+
+Map<String, dynamic> _homeExtras({List<Map<String, dynamic>> requests = const [], List<Map<String, dynamic>> away = const [], Map<String, dynamic>? brand}) =>
+    {'requests': requests, 'away': away, 'showProvider': true, 'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}, 'brand': brand};
+
+const _homeVisit = {
+  'id': 'b1',
+  'status': 'confirmed',
+  'scheduledAt': '2026-12-15T08:00:00.000Z',
+  'kind': 'extra',
+  'serviceName': 'Akende ja rõduklaaside põhjalik pesu',
+  'price': '145,50 €',
+  'providerName': 'Kristiina Tammekivi-Lepasaar',
+};
+const _homeExtra = {
+  'id': 'b2',
+  'status': 'confirmed',
+  'scheduledAt': '2027-01-05T08:00:00.000Z',
+  'kind': 'regular',
+  'price': '60 €',
+  'providerName': 'Kristiina Tammekivi-Lepasaar',
+};
+const _homeDone = {
+  'id': 'b0',
+  'status': 'completed',
+  'scheduledAt': '2026-12-02T08:00:00.000Z',
+  'kind': 'extra',
+  'serviceName': 'Akende ja rõduklaaside põhjalik pesu',
+  'price': '145,50 €',
+  'completedNote': 'Vannituba ja köök said põhjalikult puhtaks, kraan tilgub endiselt ja vajab meistrit.',
+};
+const _waitingIssue = {'id': 'r1', 'type': 'issue', 'kind': 'issue', 'status': 'requested', 'serviceName': 'Köögikraan tilgub ööpäevaringselt'};
+const _offer = {
+  'id': 'r2',
+  'type': 'visit',
+  'kind': 'visit',
+  'status': 'requested',
+  'serviceName': 'Akende ja rõduklaaside põhjalik pesu',
+  'providerName': 'Kristiina Tammekivi-Lepasaar',
+  'proposal': {'startAt': '2027-01-13T09:00:00.000Z', 'price': '145,50 €'},
+};
+const _newTime = {
+  'id': 'r3',
+  'type': 'reschedule',
+  'status': 'requested',
+  'targetBookingId': 'b1',
+  'preferredDate': '2027-01-13',
+  'preferredTime': '12:00',
+};
 
 Future<void> _push(WidgetTester tester, Widget screen) async {
   tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => screen));
@@ -3143,6 +3247,199 @@ void main() {
       expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
     });
 
+  });
+
+  group('Kodu', () {
+    // Kodu scrolls under the dock: a control is brought into view before it is tapped
+    Future<void> press(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+    }
+
+    Future<Rig> open(WidgetTester tester, Widget Function(AppState s) screen, {Future<http.Response> Function(http.Request req)? answer}) async {
+      final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: answer ?? (_) async => json(200, {}));
+      await show(tester, screen(rig.state), 390);
+      return rig;
+    }
+
+    testWidgets('the visit card: the clock, the day, who comes and what, a question waiting and the away line; no button yet', (tester) async {
+      final handle = tester.ensureSemantics();
+      await open(tester, screens['kodu, the visit card']!);
+      expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45'), findsOneWidget);
+      expect(find.text('10:00'), findsOneWidget);
+      expect(find.text('Teisipäev, 15. detsember'), findsOneWidget);
+      expect(find.text('K'), findsOneWidget);
+      expect(find.text('Kristiina'), findsOneWidget);
+      expect(find.text('Akende ja rõduklaaside põhjalik pesu'), findsOneWidget);
+      expect(find.text('Vastus on veel tulemata: Köögikraan tilgub ööpäevaringselt.'), findsOneWidget);
+      expect(find.text('Visiidi päeval oled eemal.'), findsOneWidget);
+      // The card's body („10:00 · … Kui aeg ei sobi, muuda aega.“) is the plain card's, never shown here
+      expect(find.textContaining('Kui aeg ei sobi'), findsNothing);
+      // „Muuda aega“ comes with its screen in 6c
+      expect(find.byType(PGo), findsNothing);
+      expect(find.byType(PGo2), findsNothing);
+      expect(find.text('Muuda aega'), findsNothing);
+      expect(find.text('Ava kalender'), findsOneWidget);
+      expect(find.textContaining('Avarii'), findsNothing, reason: 'no emergency number in this home');
+      // Read out as one card; the initial's circle is not a word of its own
+      expect(find.bySemanticsLabel(RegExp(r'^Järgmine visiit.*10:00.*Teisipäev, 15\. detsember.*Kristiina', dotAll: true)), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp(r'\nK\n')), findsNothing);
+      expect(tester.getSemantics(find.text('Kristiina Tammekivi-Lepasaare põik 112-45')), matchesSemantics(isHeader: true, label: 'Kristiina Tammekivi-Lepasaare põik 112-45'));
+      handle.dispose();
+    });
+
+    testWidgets('a visit with no name on it has no name row and no initial', (tester) async {
+      await open(tester, screens['kodu, a visit with no name']!);
+      expect(tester.takeException(), isNull);
+      expect(find.text('10:00'), findsOneWidget);
+      expect(find.text('Akende ja rõduklaaside põhjalik pesu'), findsNothing, reason: 'the row of who and what is not drawn');
+    });
+
+    testWidgets('with the phone\'s text at twice its size the clock shrinks to the card rather than breaking', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      await show(tester, screens['kodu, the visit card']!(Rig(prefs: {AppState.langKey: 'et'}, answer: (_) async => json(200, {})).state), 320);
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.text('10:00')).height, lessThan(276), reason: 'one line, not a column of digits');
+      expect(tester.getTopRight(find.text('10:00')).dx, lessThanOrEqualTo(320));
+      tester.platformDispatcher.clearTextScaleFactorTestValue();
+    });
+
+    testWidgets('a card whose answer comes in a later part shows its words without a button or an empty row', (tester) async {
+      await open(tester, screens['kodu, an offer']!);
+      expect(find.text('KRISTIINA PAKUB AEGA'), findsOneWidget);
+      expect(find.text('Kolmapäev, 13. jaanuar 2027, 11:00'), findsOneWidget);
+      expect(find.text('Akende ja rõduklaaside põhjalik pesu · 145,50 €'), findsOneWidget);
+      // „Sobib“ and „Paku teist aega“ come with the thread in 6b
+      expect(find.byType(PGo), findsNothing);
+      expect(find.byType(PGo2), findsNothing);
+      expect(find.text('Sobib'), findsNothing);
+      final body = tester.getBottomLeft(find.text('Akende ja rõduklaaside põhjalik pesu · 145,50 €')).dy;
+      final card = tester.getBottomLeft(find.byType(PSheet)).dy;
+      expect(card - body, 25, reason: 'the card ends at its padding and border under the last line');
+    });
+
+    testWidgets('a new time waiting opens Ajad from its button, and „Ava kalender“ is not under it', (tester) async {
+      await open(tester, screens['kodu, a new time waiting']!);
+      expect(find.text('Uus aeg on kinnitamisel'), findsOneWidget);
+      expect(find.text('kolmapäev, 13. jaanuar 2027 12:00. Senine aeg jääb ära.'), findsOneWidget);
+      expect(find.byType(PLink), findsNothing);
+      await press(tester, find.widgetWithText(PGo, 'Ava kalender'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TimesScreen), findsOneWidget);
+      expect(find.text('kolmapäev, 13. jaanuar 2027 12:00'), findsOneWidget);
+      expect(find.text('Uus aeg on kinnitamisel. Senine aeg jääb ära.'), findsOneWidget);
+      expect(find.text('Akende ja rõduklaaside põhjalik pesu · 145,50 €'), findsNothing, reason: 'the visit waiting for its new time is not ahead');
+      expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsNothing, reason: 'a time is waiting');
+      await tester.tap(find.text('Kodu').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(TimesScreen), findsNothing);
+    });
+
+    testWidgets('„Kontrolli uuesti“ loads the home and its extras again, and rests while it runs', (tester) async {
+      final reply = Completer<http.Response>();
+      final rig = await open(tester, screens['kodu, unpaid with the next visit']!, answer: (req) => req.url.path == '/api/me' ? reply.future : Future.value(json(200, _homeExtras())));
+      expect(find.text('Makse on veel tegemata'), findsOneWidget);
+      expect(find.text('Järgmine visiit on teisipäev, 15. detsember kell 10:00.'), findsOneWidget);
+      await press(tester, find.widgetWithText(PGo, 'Kontrolli uuesti'));
+      await tester.pump();
+      expect(rig.paths, ['GET /api/me']);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      expect(find.text('Kontrollin…'), findsOneWidget, reason: 'the busy button says its verb');
+      reply.complete(json(200, {'order': {'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': [_homeVisit]}));
+      await tester.pumpAndSettle();
+      expect(rig.paths, ['GET /api/me', 'GET /api/me/extras']);
+      expect(find.text('Makse on veel tegemata'), findsNothing);
+      expect(find.text('10:00'), findsOneWidget, reason: 'paid, the visit card comes');
+    });
+
+    testWidgets('„Kontrolli uuesti“ that does not reach the server says so under the button', (tester) async {
+      final rig = await open(tester, screens['kodu, unpaid with the next visit']!, answer: (req) async => req.url.path == '/api/me' ? json(503, {}) : json(200, _homeExtras()));
+      await press(tester, find.widgetWithText(PGo, 'Kontrolli uuesti'));
+      await tester.pumpAndSettle();
+      expect(find.text('Makse on veel tegemata'), findsOneWidget);
+      expect(find.text('Andmeid ei õnnestunud laadida. Proovi uuesti.'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNotNull);
+      // The line follows the language it is read in
+      await rig.state.setLang('en');
+      await tester.pumpAndSettle();
+      expect(find.text('Could not load the data. Try again.'), findsOneWidget);
+    });
+
+    testWidgets('extras that failed say so with „Proovi uuesti“, which loads them and rests while it does', (tester) async {
+      final reply = Completer<http.Response>();
+      final rig = await open(tester, screens['kodu, the extras failed']!, answer: (_) => reply.future);
+      expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45'), findsOneWidget);
+      expect(find.text('Andmeid ei õnnestunud laadida. Proovi uuesti.'), findsOneWidget);
+      await tester.tap(find.text('Proovi uuesti'));
+      await tester.pump();
+      // The title and the line stay; the link rests until the answer
+      expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45'), findsOneWidget);
+      expect(find.text('Andmeid ei õnnestunud laadida. Proovi uuesti.'), findsOneWidget);
+      expect(tester.widget<PLink>(find.widgetWithText(PLink, 'Proovi uuesti')).onPressed, isNull);
+      reply.complete(json(200, _homeExtras(requests: [_waitingIssue])));
+      await tester.pumpAndSettle();
+      expect(rig.paths, ['GET /api/me/extras']);
+      expect(rig.calls.single.url.queryParameters['lang'], 'et');
+      expect(find.text('Köögikraan tilgub ööpäevaringselt'), findsOneWidget);
+      expect(find.text('Proovi uuesti'), findsNothing);
+    });
+
+    testWidgets('while the extras come and nothing else is known, Kodu shows nothing, as the web', (tester) async {
+      await open(tester, (s) => _home(s, bookings: const [], extras: null));
+      expect(find.byType(PSheet), findsNothing);
+      expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45'), findsNothing);
+      expect(find.text('Vaatan, mis sind ootab'), findsNothing);
+    });
+
+    testWidgets('calm: the card without a button, „Ava kalender“ for the visits done and the emergency number', (tester) async {
+      await open(tester, screens['kodu, calm with the emergency line']!);
+      expect(find.text('Järgmist visiiti ei ole plaanis'), findsOneWidget);
+      expect(find.text('Telli teenus'), findsNothing, reason: 'Telli comes in slice 7');
+      expect(find.text('Avarii 24h: +372 5555 0101'), findsOneWidget);
+      await press(tester, find.text('Ava kalender'));
+      await tester.pumpAndSettle();
+      expect(find.text('Tehtud visiidid'.toUpperCase()), findsOneWidget);
+      expect(find.text('2. detsember'), findsOneWidget);
+      expect(find.text('Vannituba ja köök said põhjalikult puhtaks, kraan tilgub endiselt ja vajab meistrit.'), findsOneWidget);
+    });
+
+    testWidgets('Ajad: the time waiting, the visits ahead with their price, then the visits done', (tester) async {
+      final rig = await open(tester, screens['ajad, every row']!);
+      await actions['ajad, every row']!(tester, rig.state);
+      expect(find.text('Ajad'), findsOneWidget);
+      expect(find.text('Järgmised visiidid'), findsOneWidget);
+      expect(find.text('kolmapäev, 13. jaanuar 2027 12:00'), findsOneWidget);
+      expect(find.text('T 5. jaanuar 2027 10:00'), findsOneWidget);
+      expect(find.text('Koristus · 60 €'), findsOneWidget);
+      expect(find.text('2. detsember'), findsOneWidget);
+      expect(find.text('Akende ja rõduklaaside põhjalik pesu · 145,50 €'), findsOneWidget);
+      // As the web's box: every line starts at the box's padding, never centred (screen 24 + border 1 + row 24)
+      for (final line in ['Järgmised visiidid', 'kolmapäev, 13. jaanuar 2027 12:00', 'T 5. jaanuar 2027 10:00', 'Koristus · 60 €']) {
+        expect(tester.getTopLeft(find.text(line)).dx, 49, reason: line);
+      }
+      expect(find.text('Muuda aega'), findsNothing, reason: '6c');
+      expect(find.text('Tagasiside'), findsNothing, reason: '6d');
+      expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsNothing);
+    });
+
+    testWidgets('Ajad draws again when the extras bring a new time', (tester) async {
+      final rig = await open(tester, screens['ajad, empty']!, answer: (_) async => json(200, _homeExtras(requests: [_newTime])));
+      await actions['ajad, empty']!(tester, rig.state);
+      expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsOneWidget);
+      await rig.state.home!.loadExtras();
+      await tester.pumpAndSettle();
+      expect(find.text('kolmapäev, 13. jaanuar 2027 12:00'), findsOneWidget);
+      expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsNothing);
+    });
+
+    testWidgets('Ajad empty says so, without the order button of slice 7', (tester) async {
+      final rig = await open(tester, screens['ajad, empty']!);
+      await actions['ajad, empty']!(tester, rig.state);
+      expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsOneWidget);
+      expect(find.byType(PGo), findsNothing);
+      expect(find.text('TEHTUD VISIIDID'), findsNothing);
+    });
   });
 }
 

@@ -1,0 +1,301 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../app_state.dart';
+import '../theme.dart';
+import '../widgets.dart';
+import 'home_state.dart';
+import 'kodu.dart';
+
+/// Kodu of the family (minu.html 2194–2251, plan osa 6a): the address, the next visit or the one thing that waits, „Ava
+/// kalender“ and the developer's emergency line. Only buttons whose screen exists are drawn: the offer and the thread
+/// come in 6b, „Muuda aega“ in 6c, feedback in 6d, the profile, away and Telli in slice 7.
+class KoduTab extends StatelessWidget {
+  const KoduTab({super.key, required this.state, required this.home});
+  final AppState state;
+  final HomeState home;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: home,
+    builder: (context, _) {
+      final t = state.t;
+      final v = home.view;
+      final n = v.nextThing;
+      final visit = v.homeVisit();
+      // The web keeps „Vaatan, mis sind ootab“ hidden for ever when the extras fail; the app says so (plan osa 6a)
+      final failed = home.extrasError.isNotEmpty;
+      final action = _action(context, n);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (v.titleShown || failed) Semantics(header: true, child: Text(v.homeTitle(), style: Txt.homeTitle)),
+          if (visit != null) ...[const SizedBox(height: 20), _VisitCard(state: state, view: v, visit: visit)],
+          if (v.nextShown) ...[
+            const SizedBox(height: 20),
+            PSheet(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Eyebrow(n.eyebrow),
+                  const SizedBox(height: 12),
+                  Semantics(header: true, child: Text(n.title, style: Txt.cardTitle)),
+                  const SizedBox(height: 12),
+                  Text(n.body, style: Txt.quiet),
+                  if (n.thenLine.isNotEmpty) ...[const SizedBox(height: 16), Text(n.thenLine, style: Txt.quiet)],
+                  if (action != null) ...[
+                    const SizedBox(height: 24),
+                    // Only the pressed button rests and says its verb (portal-html.mdc Words); a quiet reload leaves it be
+                    PGo(
+                      label: n.kind == 'unpaid' && home.checking ? t('shell.checking') : n.action,
+                      onPressed: n.kind == 'unpaid' && home.checking ? null : action,
+                    ),
+                    if (n.kind == 'unpaid' && home.checkError.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      ErrLine(t(home.checkError)),
+                    ],
+                  ],
+                ],
+              ),
+            ),
+          ],
+          if (failed) ...[
+            const SizedBox(height: 20),
+            ErrLine(home.extrasError),
+            PLink(label: t('app.retry'), onPressed: home.extrasLoading ? null : home.loadExtras),
+          ],
+          if (v.calendarShown) ...[
+            const SizedBox(height: 24),
+            PLink(label: t('home.seeCalendar'), onPressed: () => openTimes(context, state, home)),
+          ],
+          if (v.emergencyPhone.isNotEmpty) ...[
+            const SizedBox(height: 24),
+            // A number to read in 6a; the call comes with the phone's own links in slice 8
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(text: '${t('home.emergency')}: '),
+                  TextSpan(
+                    text: v.emergencyPhone,
+                    style: const TextStyle(color: C.black),
+                  ),
+                ],
+              ),
+              style: Txt.quiet,
+            ),
+          ],
+        ],
+      );
+    },
+  );
+
+  /// minu.html runNext for the cards whose screen exists in 6a: an unpaid order loads again, a new time waiting opens
+  /// Ajad. Every other card shows its text without a button until its part.
+  VoidCallback? _action(BuildContext context, NextThing n) {
+    if (n.action.isEmpty) return null;
+    if (n.kind == 'unpaid') return () => home.reload(asked: true);
+    if (n.kind == 'visit' && n.pending) return () => openTimes(context, state, home);
+    return null;
+  }
+}
+
+/// The confirmed next visit (minu.html 2198–2212): the clock, the day, who comes and what. Read out as one card.
+class _VisitCard extends StatelessWidget {
+  const _VisitCard({required this.state, required this.view, required this.visit});
+  final AppState state;
+  final HomeView view;
+  final Map<String, dynamic> visit;
+
+  @override
+  Widget build(BuildContext context) {
+    final at = visit['scheduledAt'];
+    final who = view.cleanerFirst(visit);
+    final n = view.nextThing;
+    return MergeSemantics(
+      child: PSheet(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Eyebrow(state.t('home.nextVisitEyebrow')),
+            const SizedBox(height: 10),
+            // Large text makes the 92 px clock smaller rather than cut
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(view.formatTime(at), style: Txt.clock),
+            ),
+            const SizedBox(height: 6),
+            Text(view.homeWeekdayDate(at), style: sans(18, height: 1.56)),
+            if (who.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              const Divider(height: 1, thickness: 1, color: C.line),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(color: C.cream, shape: BoxShape.circle),
+                      // Large text shrinks the letter into its circle rather than cutting it
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(who.characters.first, style: serif(20, weight: FontWeight.w400, height: 1.4)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(who, style: sans(16, weight: FontWeight.w500)),
+                        Text(view.visitLabel(visit), style: Txt.quiet),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ],
+            if (n.thenLine.isNotEmpty) ...[const SizedBox(height: 16), Text(n.thenLine, style: Txt.quiet)],
+            if (n.away == true) ...[const SizedBox(height: 16), Text(state.t('home.visitAway'), style: Txt.quiet)],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void openTimes(BuildContext context, AppState state, HomeState home) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) => TimesScreen(state: state, home: home),
+  ),
+);
+
+/// The web's box of the visits ahead (`bg-white border border-line`, minu.html:2264): square, its rows from the left
+class _Box extends StatelessWidget {
+  const _Box({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: C.white,
+      border: Border.all(color: C.line),
+    ),
+    // The border takes its pixel from the content, as in the browser's box model
+    child: Padding(
+      padding: const EdgeInsets.all(1),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) const Divider(height: 1, thickness: 1, color: C.line),
+            children[i],
+          ],
+        ],
+      ),
+    ),
+  );
+}
+
+/// Ajad (minu.html 2262–2306): the new times waiting, the visits ahead and the visits done, as a screen over Kodu. The
+/// web's side column (standing clean, away, pause) comes in slice 7; „Muuda aega“ in 6c and „Tagasiside“ in 6d.
+class TimesScreen extends StatelessWidget {
+  const TimesScreen({super.key, required this.state, required this.home});
+  final AppState state;
+  final HomeState home;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: home,
+    builder: (context, _) {
+      final t = state.t;
+      final v = home.view;
+      final bottom = MediaQuery.paddingOf(context).bottom;
+      const pad = EdgeInsets.symmetric(horizontal: 24, vertical: 16);
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(24, 16, 24, 40 + bottom),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PBack(label: t('home.tabKodu')),
+                const SizedBox(height: 4),
+                Semantics(header: true, child: Text(t('home.tabCalendar'), style: Txt.subTitle)),
+                const SizedBox(height: 20),
+                _Box(
+                  children: [
+                    Padding(
+                      padding: pad,
+                      child: Semantics(header: true, child: Text(t('home.upcomingTitle'), style: Txt.sectionTitle)),
+                    ),
+                    for (final r in v.pendingReschedules)
+                      Padding(
+                        padding: pad,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(v.askedLabel(r), style: sans(16)),
+                            const SizedBox(height: 4),
+                            Text(v.pendingLine, style: Txt.quiet),
+                          ],
+                        ),
+                      ),
+                    if (v.timesEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+                        child: Text(t('home.upcomingEmpty'), style: Txt.quiet),
+                      ),
+                    for (final b in v.upcomingBookings)
+                      Padding(
+                        padding: pad,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(v.whenLine(b['scheduledAt']), style: sans(16)),
+                            const SizedBox(height: 4),
+                            Text(v.bookingMeta(b), style: Txt.quiet, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+                if (v.pastBookings.isNotEmpty) ...[
+                  const SizedBox(height: 40),
+                  Eyebrow(t('home.pastTitle')),
+                  const SizedBox(height: 8),
+                  const Divider(height: 1, thickness: 1, color: C.line),
+                  for (final b in v.pastBookings) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(v.listDate(b['scheduledAt']), style: sans(14)),
+                          Text(v.bookingMeta(b), style: Txt.quiet, maxLines: 1, overflow: TextOverflow.ellipsis),
+                          if ('${b['completedNote'] ?? ''}'.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Text(
+                              '${b['completedNote']}',
+                              style: sans(12, weight: FontWeight.w300, color: C.muted),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1, thickness: 1, color: C.line),
+                  ],
+                ],
+              ],
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}

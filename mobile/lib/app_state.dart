@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import 'api.dart';
 import 'desk/desk_state.dart';
+import 'home/home_state.dart';
 import 'languages.dart';
 import 'session.dart';
 import 'texts.dart';
@@ -59,9 +62,10 @@ class AppState extends ChangeNotifier {
   Phase phase = Phase.loading;
   String failText = '';
 
-  /// The desk's GET /api/haldus/me and the home's GET /api/me: only in memory (Marko 10.12.2026, no data on disk)
+  /// The desk's GET /api/haldus/me and the home's GET /api/me with its extras: only in memory (Marko 10.12.2026, no
+  /// data on disk)
   DeskState? desk;
-  Map<String, dynamic>? homeData;
+  HomeState? home;
 
   /// The last auth/validate: a return from the background renews the session at most once a day, because every call
   /// writes the session and lastLoginAt
@@ -137,8 +141,11 @@ class AppState extends ChangeNotifier {
       final me = await api.get('/api/me');
       if (me.status == 401) return _signedOut();
       if (!me.ok) return _failed(me);
-      homeData = me.data;
+      final h = HomeState(api: api, lang: () => lang, t: t, me: me.data, clock: clock);
+      home = h;
       phase = Phase.home;
+      // loadProfile starts loadExtras without waiting for it: the title and the next visit show before the extras come
+      unawaited(h.loadExtras());
     }
     notifyListeners();
   }
@@ -157,7 +164,7 @@ class AppState extends ChangeNotifier {
     desk?.pause();
     desk = null;
     _validatedAt = null;
-    homeData = null;
+    home = null;
     // verify removed the pending code, so a code step here would wait for a code that was never sent
     step = SignStep.email;
     phase = Phase.signedOut;
@@ -168,8 +175,10 @@ class AppState extends ChangeNotifier {
   // ---- Back from the background (AppLifecycleListener in main.dart) ----
 
   /// The desk counts its clock at once and reloads at most once a minute; the session is renewed at most once a day,
-  /// as a cold start does. The home gets this in slice 6.
+  /// as a cold start does. The home loads again at most once a minute, and its GET /api/me renews its session.
   Future<void> resumed() async {
+    final h = home;
+    if (phase == Phase.home && h != null) return h.resumed();
     final d = desk;
     if (phase != Phase.desk || d == null) return;
     final at = _validatedAt;
@@ -337,6 +346,8 @@ class AppState extends ChangeNotifier {
     } else if (phase == Phase.home) {
       // A household member's choice changes the e-mail language of the whole home, as on the web (minu.html setPortalLang)
       await api.post('/api/me/lang', {'lang': code});
+      // Then the extras again, so the services and their names come in the new language
+      await home?.loadExtras();
     }
   }
 

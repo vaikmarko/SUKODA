@@ -64,6 +64,10 @@ abstract final class Txt {
   static final link = sans(15).copyWith(decoration: TextDecoration.underline, decorationColor: C.black); // .p-link
   static final small = sans(14, height: 1.45); // .err, .card-line, .note
   static final codeCell = serif(32, weight: FontWeight.w400, height: 1); // .cells span
+  static final clock = serif(92, height: 1, spacing: 92 * -0.01); // .p-clock, the next visit's time on Kodu
+  static final cardTitle = serif(24, weight: FontWeight.w300, height: 1.33); // font-serif text-2xl font-light of a card
+  static final sectionTitle = serif(20.8, weight: FontWeight.w400, height: 1.15); // .p-h of a list
+  static final quiet = sans(14, weight: FontWeight.w300, height: 1.43, color: C.muted); // text-sm text-muted font-light
   static final dock = sans(11, weight: FontWeight.w500, height: 1); // .p-dock-btn
   // .p-go asks for Inter 600, which the web has no file for; the browser draws it bold from the 500 face
   static final go = sans(16, weight: FontWeight.w600, height: 1, color: C.paper);

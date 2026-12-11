@@ -162,6 +162,9 @@
     {"zone":"Europe/Madrid","want":"Europe/Madrid"},
     {"zone":"Pacific/Pago_Pago","want":"Pacific/Pago_Pago"},
     {"zone":"Etc/UTC","want":"Etc/UTC"},
+    {"zone":"Europe/Stockholm","want":"Europe/Stockholm"},
+    {"zone":"America/Indianapolis","want":"America/Indianapolis"},
+    {"zone":"UTC","want":"UTC"},
     {"zone":"Mars/Olympus","want":"Europe/Tallinn"},
     {"zone":"","want":"Europe/Tallinn"},
     {"zone":null,"want":"Europe/Tallinn"}

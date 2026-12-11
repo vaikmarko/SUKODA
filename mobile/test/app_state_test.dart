@@ -58,7 +58,7 @@ void main() {
       await rig.state.verify('123456');
       expect(rig.body(0), {'email': 'kodu@example.test', 'code': '123456'});
       expect(rig.state.phase, desk ? Phase.desk : Phase.home);
-      expect(rig.paths.last, desk ? 'GET /api/haldus/me' : 'GET /api/me');
+      expect(rig.paths, contains(desk ? 'GET /api/haldus/me' : 'GET /api/me'));
       expect(rig.paths, isNot(contains('POST /api/haldus/auth/validate')), reason: 'a new session needs no renewal');
       expect(rig.store.session?.token, session);
       expect(rig.store.session?.desk, desk);
@@ -154,11 +154,43 @@ void main() {
     expect(rig.state.desk?.me['provider'], {'name': 'Mari Maasikas'});
   });
 
-  test('a stored home session opens the home', () async {
-    final rig = Rig(session: Session(session, desk: false), answer: (_) async => json(200, homeMe));
+  test('a stored home session opens the home, and its extras follow without holding it', () async {
+    final extras = Completer<http.Response>();
+    final rig = Rig(
+      session: Session(session, desk: false),
+      answer: (req) => req.url.path == '/api/me/extras' ? extras.future : Future.value(json(200, homeMe)),
+    );
+    // loadProfile does not wait for loadExtras: the title and the next visit show before the extras come
     await rig.state.start();
-    expect(rig.paths, ['GET /api/me']);
     expect(rig.state.phase, Phase.home);
+    await settle();
+    expect(rig.paths, ['GET /api/me', 'GET /api/me/extras']);
+    expect(rig.calls.last.url.queryParameters['lang'], rig.state.lang);
+    expect(rig.state.home?.extras, isNull);
+    extras.complete(json(200, {'requests': [], 'away': []}));
+    await settle();
+    expect(rig.state.home?.extras, {'requests': [], 'away': []});
+  });
+
+  test('back from the background the home reads the app\'s clock and loads at most once a minute', () async {
+    final clock = TestClock(DateTime.utc(2026, 12, 11, 8));
+    final rig = Rig(
+      session: Session(session, desk: false),
+      clock: clock.call,
+      answer: (req) async => json(200, req.url.path == '/api/me/extras' ? {'requests': [], 'away': []} : homeMe),
+    );
+    await rig.state.start();
+    await settle();
+    int loads() => rig.paths.where((p) => p == 'GET /api/me').length;
+    expect(loads(), 1);
+    clock.at = clock.at.add(const Duration(seconds: 30));
+    await rig.state.resumed();
+    expect(loads(), 1);
+    expect(rig.state.home!.view.now, clock.at);
+    clock.at = clock.at.add(const Duration(seconds: 31));
+    await rig.state.resumed();
+    await settle();
+    expect(loads(), 2);
   });
 
   test('a 401 or a validate 400 removes the token and shows sign-in', () async {
@@ -313,8 +345,15 @@ void main() {
       final rig = Rig(session: Session(session, desk: desk), answer: (req) async => json(200, desk ? deskMe : homeMe));
       await rig.state.start();
       await rig.state.setLang('en');
-      expect(rig.paths.last, desk ? 'POST /api/haldus/profile' : 'POST /api/me/lang');
-      expect(rig.body(rig.calls.length - 1), {'lang': 'en'});
+      if (desk) {
+        expect(rig.paths.last, 'POST /api/haldus/profile');
+        expect(rig.body(rig.calls.length - 1), {'lang': 'en'});
+      } else {
+        // Then the extras again in the new language, as minu.html setPortalLang (plan osa 6a)
+        expect(rig.paths.sublist(rig.paths.length - 2), ['POST /api/me/lang', 'GET /api/me/extras']);
+        expect(rig.body(rig.calls.length - 2), {'lang': 'en'});
+        expect(rig.calls.last.url.queryParameters['lang'], 'en');
+      }
       expect(rig.prefs.values[AppState.langKey], 'en');
       expect(rig.state.t('desk.logOut'), 'Log out');
     }
@@ -379,10 +418,10 @@ void main() {
       await rig.state.start();
       await rig.state.signOut();
       await settle();
-      expect(rig.paths, ['GET /api/me', 'POST /api/haldus/logout']);
+      expect(rig.paths, ['GET /api/me', 'GET /api/me/extras', 'POST /api/haldus/logout']);
       expect(rig.calls.last.headers['Authorization'], 'Bearer $session', reason: 'the request names this device');
       expect(rig.store.session, isNull);
-      expect(rig.state.homeData, isNull);
+      expect(rig.state.home, isNull);
       expect(rig.state.phase, Phase.signedOut);
     }
   });

@@ -1,4 +1,4 @@
-import 'package:timezone/data/latest_10y.dart' as tzdata;
+import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'languages.dart';
@@ -19,7 +19,8 @@ void initDates() {
 }
 
 /// main.js useZone: a missing zone, or one this device does not know, is Tallinn.
-/// latest_10y holds canonical names only: a link Intl accepts („UTC“, „Europe/Kiev“, „Asia/Calcutta“) is Tallinn here.
+/// The full database, links included: a browser sends „Europe/Stockholm“ or „America/Indianapolis“, which tzdata keeps
+/// only as links, and a desk or a home stores what the browser sent (haldus.js isPlaceZone).
 String knownZone(String? zone) {
   initDates();
   if (zone == null || zone.isEmpty) return tallinnZone;
@@ -196,6 +197,23 @@ String dayHeading(String day, String lang) {
   final d = DateTime.parse('${day}T12:00:00Z');
   final w = _wordsOf(lang);
   return '${w.weekdays[d.weekday - 1]}${w.headingComma} ${d.day}${w.toMonth}${w.months[d.month - 1]}';
+}
+
+/// minu.html formatDate, the resident's long day: Intl's { weekday: 'long', day: 'numeric', month: 'long' } in the home's
+/// zone, the year only when it is not this year: „teisipäev, 15. detsember“, „Tuesday 15 December“, „Tuesday, 5 January
+/// 2027“, „вторник, 5 января 2027 г.“, „martes, 5 de enero de 2027“; `year: false` never writes it (homeWeekdayDate).
+/// '' for a value that is not a date. The value is read as `new Date(v)` reads it: a bare day is midnight UTC (minu.html
+/// never passes one).
+String formatLongDate(Object? dateLike, String lang, {bool year = true, DateTime? now, String zone = tallinnZone}) {
+  final at = toDate(dateLike);
+  if (at == null) return '';
+  final w = _wordsOf(lang);
+  final d = _inZone(at, zone);
+  final withYear = year && d.year != _inZone(now ?? DateTime.now(), zone).year;
+  // With a year English puts the comma back after the weekday; the others always have it
+  final comma = withYear ? ',' : w.headingComma;
+  final tail = withYear ? '${w.toYear}${d.year}${w.yearSuffix}' : '';
+  return '${w.weekdays[d.weekday - 1]}$comma ${d.day}${w.toMonth}${w.months[d.month - 1]}$tail';
 }
 
 // The month on its own, as Intl names it in a month heading: Russian in the nominative („декабрь“)

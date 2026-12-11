@@ -1,0 +1,415 @@
+import '../address.dart';
+import '../dates.dart' hide formatTime;
+import '../dates.dart' as dates show formatTime;
+import '../desk/today.dart' show Tr;
+
+/// JavaScript truthiness, for the web's `a || b`.
+bool _truthy(Object? v) => !(v == null || v == false || v == '' || v == 0 || (v is double && v.isNaN));
+
+/// The web's String(v || '').
+String _str(Object? v) => _truthy(v) ? '$v' : '';
+List<Map<String, dynamic>> _maps(Object? v) => v is List ? [for (final x in v) if (x is Map<String, dynamic>) x] : const [];
+Map<String, dynamic> _map(Object? v) => v is Map<String, dynamic> ? v : const {};
+
+/// kodu.js FAILED_SUB: a subscription the bank did not pay
+const _failedSub = {'past_due', 'unpaid', 'incomplete', 'incomplete_expired'};
+
+/// One card of Kodu (kodu.js pickNextThing's answer). `action2`, `kind2` and `away` are null where the web's object has
+/// no such key.
+class NextThing {
+  const NextThing({
+    required this.kind,
+    this.refId = '',
+    this.pending = false,
+    required this.eyebrow,
+    required this.title,
+    required this.body,
+    required this.action,
+    this.action2,
+    this.kind2,
+    this.away,
+    this.thenLine = '',
+  });
+
+  final String kind, refId, eyebrow, title, body, action, thenLine;
+  final bool pending;
+  final String? action2, kind2;
+  final bool? away;
+
+  Map<String, dynamic> toJson() => {
+    'kind': kind,
+    'refId': refId,
+    'pending': pending,
+    'eyebrow': eyebrow,
+    'title': title,
+    'body': body,
+    if (away != null) 'away': away,
+    'action': action,
+    if (action2 != null) 'action2': action2,
+    if (kind2 != null) 'kind2': kind2,
+    'thenLine': thenLine,
+  };
+}
+
+/// The resident's Kodu and Ajad: minu.html's methods and kodu.js's pickNextThing under their own names, over GET /api/me
+/// and GET /api/me/extras at one moment. functions/test/kodu-kopia.test.js runs functions/test/fixtures/kodu-next.json
+/// on the page and mobile/test/kodu_test.dart on these, so a web change the app misses turns the Node test red
+/// (plan osa 6a).
+class HomeView {
+  HomeView({required this.me, required this.extras, required this.lang, required this.now, required this.t})
+    : zone = knownZone(_str(_map(me['order'])['timeZone']));
+
+  /// GET /api/me: viewer, order, bookings
+  final Map<String, dynamic> me;
+
+  /// GET /api/me/extras; null until it has come (the web's extrasLoaded false)
+  final Map<String, dynamic>? extras;
+  final String lang;
+  final DateTime now;
+  final Tr t;
+
+  /// The home's zone (loadProfile's useZone): every day and clock is read in it
+  final String zone;
+
+  bool get extrasLoaded => extras != null;
+  Map<String, dynamic> get order => _map(me['order']);
+  Map<String, dynamic> get viewer => _map(me['viewer']);
+  late final List<Map<String, dynamic>> bookings = _maps(me['bookings']);
+  late final List<Map<String, dynamic>> requests = _maps(extras?['requests']);
+  late final List<Map<String, dynamic>> away = _maps(extras?['away']);
+
+  /// The web's new Date().toISOString(): the lists compare ISO strings
+  late final String _nowIso = DateTime.fromMillisecondsSinceEpoch(now.millisecondsSinceEpoch, isUtc: true).toIso8601String();
+
+  // ---- minu.html getters ----
+
+  List<String?> get pendingRescheduleIds => [for (final r in pendingReschedules) r['targetBookingId'] as String?];
+  List<Map<String, dynamic>> get pendingReschedules =>
+      [for (final r in requests) if (r['type'] == 'reschedule' && r['status'] == 'requested') r];
+
+  bool get hasCleaner => _truthy(order['provider']) || _truthy(extras?['provider']);
+  bool get showProvider => extras?['showProvider'] == true;
+  bool get homeInEstonia => order['country'] == null || order['country'] == 'EE';
+
+  /// The order's developer brand with the extras' over it
+  Map<String, dynamic>? get brand {
+    final a = order['brand'], b = extras?['brand'];
+    return _truthy(a) || _truthy(b) ? {..._map(a), ..._map(b)} : null;
+  }
+
+  bool isNotCovered(Map<String, dynamic>? r) =>
+      r != null && r['status'] == 'declined' && (r['outcome'] == 'not_covered' || (!_truthy(r['outcome']) && r['kind'] == 'issue'));
+
+  late final List<Map<String, dynamic>> upcomingBookings = () {
+    final ids = pendingRescheduleIds;
+    final list = [
+      for (final b in bookings)
+        if ((b['status'] == 'confirmed' || b['status'] == 'scheduled') &&
+            b['scheduledAt'] is String &&
+            (b['scheduledAt'] as String).compareTo(_nowIso) > 0 &&
+            !ids.contains(b['id']))
+          b,
+    ];
+    return list..sort((a, b) => (a['scheduledAt'] as String).compareTo(b['scheduledAt'] as String));
+  }();
+
+  late final List<Map<String, dynamic>> pastBookings = () {
+    bool ahead(Map<String, dynamic> b) => b['scheduledAt'] is String && (b['scheduledAt'] as String).compareTo(_nowIso) > 0;
+    bool due(Map<String, dynamic> b) => b['scheduledAt'] is String && (b['scheduledAt'] as String).compareTo(_nowIso) <= 0;
+    final list = [
+      for (final b in bookings)
+        if ((due(b) || b['status'] == 'completed' || b['status'] == 'cancelled') && !(b['status'] == 'cancelled' && ahead(b))) b,
+    ];
+    // The web's `a < b ? 1 : -1` never says equal: V8 sorts a list this short by insertion, so visits at the same
+    // moment come last-first
+    final order = [for (var i = 0; i < list.length; i++) i];
+    order.sort((x, y) {
+      final c = _str(list[y]['scheduledAt']).compareTo(_str(list[x]['scheduledAt']));
+      return c != 0 ? c : y.compareTo(x);
+    });
+    return [for (final i in order) list[i]];
+  }();
+
+  /// The most recent visit that actually happened
+  Map<String, dynamic>? get lastVisit => pastBookings.where((b) => b['status'] != 'cancelled').firstOrNull;
+
+  /// The street and house number; a home with no address keeps the first name, so the title is never empty
+  String homeTitle() {
+    final address = _str(_truthy(order['customerAddress']) ? order['customerAddress'] : order['address']).trim();
+    if (address.isNotEmpty) return shortAddress(address);
+    final raw = _truthy(viewer['name']) ? viewer['name'] : order['customerName'];
+    final name = _str(raw).trim().split(RegExp(r'\s+')).first;
+    return name.isNotEmpty ? t('home.hello') + name : t('home.tabKodu');
+  }
+
+  /// The confirmed next visit. A time still waiting for a yes stays on the plain card.
+  Map<String, dynamic>? homeVisit() {
+    final n = nextThing;
+    if (n.kind != 'visit' || n.pending) return null;
+    return upcomingBookings.where((b) => b['id'] == n.refId).firstOrNull;
+  }
+
+  String cleanerFirst(Map<String, dynamic>? b) {
+    final name = _truthy(b?['providerName']) ? b!['providerName'] : _map(order['provider'])['name'];
+    return _str(name).trim().split(RegExp(r'\s+')).first;
+  }
+
+  String visitLabel(Map<String, dynamic>? b) =>
+      b?['kind'] == 'extra' && _truthy(b?['serviceName']) ? '${b!['serviceName']}' : t('home.cleaning');
+
+  // ---- minu.html dates, in the home's zone ----
+
+  /// „teisipäev, 8. detsember“, the year only when it is not this year
+  String formatDate(Object? iso) => _truthy(iso) ? formatLongDate(iso, lang, now: now, zone: zone) : '';
+
+  /// The visit card's line: the weekday and the day with a capital, never the year
+  String homeWeekdayDate(Object? iso) =>
+      _truthy(iso) ? _capFirst(formatLongDate(iso, lang, year: false, now: now, zone: zone)) : '';
+
+  String formatTime(Object? iso) {
+    final at = toDate(iso);
+    return at == null ? '' : dates.formatTime(at, zone);
+  }
+
+  /// Upcoming: „homme 10:00“, „R 11. detsember 14:00“; once the day has passed, „2. detsember 14:32“
+  String whenMid(Object? v) {
+    final at = toDate(v);
+    if (at == null) return '';
+    final day = v is String && v.length == 10 ? v : getDateString(at, zone);
+    if (day.compareTo(getDateString(now, zone)) >= 0) return formatUpcoming(v, lang, now: now, zone: zone);
+    return formatRecord(v, lang, year: 'auto', clock: true, now: now, zone: zone);
+  }
+
+  String whenLine(Object? v) => _capFirst(whenMid(v));
+
+  /// A record: „14. märts 2026“
+  String listDate(Object? v) => _truthy(v) ? formatRecord(v, lang, year: 'auto', now: now, zone: zone) : '';
+
+  String awayRange(Map<String, dynamic> p) =>
+      listDate(p['from']) + (_truthy(p['to']) && p['to'] != p['from'] ? ' – ${listDate(p['to'])}' : '');
+
+  String askedLabel(Map<String, dynamic>? request) => _askedWhen(request);
+
+  // ---- minu.html markup ----
+
+  bool get titleShown => nextThing.kind != 'loading';
+  bool get nextShown => homeVisit() == null && nextThing.kind != 'loading';
+  bool get calendarShown =>
+      nextThing.kind != 'loading' &&
+      nextThing.kind != 'away' &&
+      !(nextThing.kind == 'visit' && nextThing.pending) &&
+      (upcomingBookings.isNotEmpty || pastBookings.isNotEmpty);
+  /// „Avarii 24h“: the developer's number, which only the extras' brand carries
+  String get emergencyPhone => _str(brand?['emergencyPhone']);
+  String get pendingLine => '${t('home.pendingTitle')}. ${t('home.pendingDroppedShort')}';
+  bool get timesEmpty => upcomingBookings.isEmpty && pendingReschedules.isEmpty;
+  String bookingMeta(Map<String, dynamic> b) => [visitLabel(b), _str(b['price'])].where((s) => s.isNotEmpty).join(' · ');
+
+  // ---- kodu.js ----
+
+  static String _capFirst(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+
+  String _reqTitle(Map<String, dynamic>? r) {
+    if (r == null) return t('home.replyTitle');
+    final named = _map(r['serviceNames'])[lang];
+    return _truthy(named) ? '$named' : (_truthy(r['serviceName']) ? '${r['serviceName']}' : t('home.replyTitle'));
+  }
+
+  String _askedWhen(Map<String, dynamic>? request) {
+    if (request == null || !_truthy(request['preferredDate'])) return '';
+    final raw = '${request['preferredDate']}';
+    final iso = raw.length == 10 ? '${raw}T12:00:00' : raw;
+    final date = formatDate(iso);
+    return _truthy(request['preferredTime']) ? '$date ${request['preferredTime']}' : date;
+  }
+
+  String _thenVisit() {
+    final visit = upcomingBookings.firstOrNull;
+    if (visit == null) return '';
+    return t('home.thenVisit', {'when': formatDate(visit['scheduledAt']), 'time': formatTime(visit['scheduledAt'])});
+  }
+
+  Map<String, dynamic>? _waitingQuestion() => requests
+      .where((r) => r['status'] == 'requested' && (r['kind'] == 'question' || r['kind'] == 'issue'))
+      .firstOrNull;
+
+  // kodu.js dayOf: the first ten characters of the ISO moment, its UTC day
+  static String _dayOf(Object? iso) {
+    final s = _str(iso);
+    return s.length < 10 ? s : s.substring(0, 10);
+  }
+
+  bool _awayCovers(String day) {
+    if (day.isEmpty) return false;
+    return away.any((p) {
+      final from = _str(p['from']);
+      final to = _truthy(p['to']) ? '${p['to']}' : from;
+      return from.isNotEmpty && from.compareTo(day) <= 0 && day.compareTo(to) <= 0;
+    });
+  }
+
+  /// One card. Money first, then a reply the resident must act on, then the next visit, then a question still waiting,
+  /// then away, then calm.
+  late final NextThing nextThing = _pick();
+
+  NextThing _pick() {
+    final eyebrow = t('home.nextEyebrow');
+    final pay = _failedSub.contains(order['subscriptionStatus'])
+        ? 'failed'
+        : order['status'] == 'pending'
+        ? 'pending'
+        : '';
+    if (pay.isNotEmpty) {
+      final failed = pay == 'failed';
+      return NextThing(
+        kind: 'unpaid',
+        eyebrow: eyebrow,
+        title: t(failed ? 'home.unpaidFailedTitle' : 'home.unpaidPendingTitle'),
+        body: t(failed ? 'home.unpaidFailedBody' : 'home.unpaidPendingBody'),
+        action: t('home.checkAgain'),
+        action2: '',
+        thenLine: _thenVisit(),
+      );
+    }
+
+    // The specialist offered a time. It comes before a pending new time, because the offer may be the answer to exactly
+    // that; an offer whose start has passed is no longer a card.
+    final offered = !extrasLoaded
+        ? null
+        : requests.where((r) {
+            final start = toDate(_map(r['proposal'])['startAt']);
+            return r['status'] == 'requested' && _truthy(r['proposal']) && start != null && start.isAfter(now);
+          }).firstOrNull;
+    if (offered != null) {
+      final who = _str(offered['providerName']).trim().split(' ').first;
+      final proposal = _map(offered['proposal']);
+      final price = _truthy(proposal['price']) ? proposal['price'] : offered['price'];
+      return NextThing(
+        kind: 'proposal',
+        refId: _str(offered['id']),
+        eyebrow: who.isNotEmpty ? t('home.proposalEyebrow', {'name': who}) : t('home.proposalEyebrowAny'),
+        title: '${_capFirst(formatDate(proposal['startAt']))}, ${formatTime(proposal['startAt'])}',
+        body: [_reqTitle(offered), _str(price)].where((s) => s.isNotEmpty).join(' · '),
+        action: t('home.proposalFits'),
+        action2: t('home.proposalOther'),
+        kind2: 'proposalOther',
+      );
+    }
+
+    final pendingReq = !extrasLoaded ? null : pendingReschedules.firstOrNull;
+    final pendingId = _truthy(pendingReq?['targetBookingId'])
+        ? '${pendingReq!['targetBookingId']}'
+        : _str(pendingRescheduleIds.firstOrNull);
+    if (pendingReq != null || pendingId.isNotEmpty) {
+      final asked = pendingReq != null ? _askedWhen(pendingReq) : '';
+      return NextThing(
+        kind: 'visit',
+        refId: pendingId,
+        pending: true,
+        eyebrow: eyebrow,
+        title: t('home.pendingTitle'),
+        body: asked.isNotEmpty ? t('home.pendingDropped', {'asked': asked}) : t('home.pendingDroppedShort'),
+        action: t('home.seeCalendar'),
+      );
+    }
+
+    final declined = !extrasLoaded ? null : requests.where((r) => r['status'] == 'declined').firstOrNull;
+    if (declined != null) {
+      final notCovered = isNotCovered(declined);
+      return NextThing(
+        kind: 'request',
+        refId: _str(declined['id']),
+        eyebrow: eyebrow,
+        title: _reqTitle(declined),
+        body: t(notCovered ? 'home.notCoveredBody' : 'home.needsNewTime'),
+        action: t(notCovered ? 'home.openReply' : 'home.suggestDay'),
+        thenLine: _thenVisit(),
+      );
+    }
+
+    final visit = upcomingBookings.firstOrNull;
+    if (visit != null) {
+      final who = showProvider ? _str(_truthy(visit['providerName']) ? visit['providerName'] : _map(order['provider'])['name']) : '';
+      final whenBits = [formatTime(visit['scheduledAt']), visitLabel(visit), who].where((s) => s.isNotEmpty).join(' · ');
+      final isAway = _awayCovers(_dayOf(visit['scheduledAt']));
+      var body = whenBits.isNotEmpty ? '$whenBits. ${t('home.visitDo')}' : t('home.visitDo');
+      if (isAway) body += ' ${t('home.visitAway')}';
+      final waiting = extrasLoaded ? _waitingQuestion() : null;
+      return NextThing(
+        kind: 'visit',
+        refId: _str(visit['id']),
+        eyebrow: eyebrow,
+        title: _capFirst(formatDate(visit['scheduledAt'])),
+        body: body,
+        away: isAway,
+        action: t('home.reschedule'),
+        thenLine: waiting != null ? t('home.alsoWaiting', {'name': _reqTitle(waiting)}) : '',
+      );
+    }
+
+    final answer = !extrasLoaded ? null : requests.where((r) => r['status'] == 'answered').firstOrNull;
+    if (answer != null) {
+      return NextThing(
+        kind: 'request',
+        refId: _str(answer['id']),
+        eyebrow: eyebrow,
+        title: _reqTitle(answer),
+        body: t('home.replyReadyBody'),
+        action: t('home.openReply'),
+      );
+    }
+
+    final waiting = !extrasLoaded ? null : _waitingQuestion();
+    if (waiting != null) {
+      return NextThing(
+        kind: 'request',
+        refId: _str(waiting['id']),
+        eyebrow: eyebrow,
+        title: _reqTitle(waiting),
+        body: t('home.waitingReply'),
+        action: t('home.openIt'),
+      );
+    }
+
+    if (extrasLoaded && away.isNotEmpty) {
+      return NextThing(
+        kind: 'away',
+        eyebrow: eyebrow,
+        title: t('home.awayTitle'),
+        body: t('home.awayBody', {'range': away.map(awayRange).join(' · ')}),
+        action: t('home.editAway'),
+      );
+    }
+
+    if (!extrasLoaded) {
+      return NextThing(kind: 'loading', eyebrow: eyebrow, title: t('home.loadingTitle'), body: t('home.loadingBody'), action: '');
+    }
+
+    // loadProfile merges the order's profile over the page's empty one, so the card asks whenever a field is empty
+    final hp = _map(order['homeProfile']);
+    final wantsCleanSetup = hasCleaner &&
+        !(showProvider && order['source'] == 'manual' && order.containsKey('schedule') && order['schedule'] == null);
+    if (wantsCleanSetup) {
+      // A home outside Estonia has no flower field to fill (minu.html homeInEstonia, lõik 5.1), so it is not asked for
+      final fields = homeInEstonia ? ['linens', 'flowerPreference', 'access'] : ['linens', 'access'];
+      if (fields.any((k) => _str(hp[k]).trim().isEmpty)) {
+        final two = fields.length == 2;
+        return NextThing(
+          kind: 'profile',
+          eyebrow: eyebrow,
+          title: t(two ? 'home.firstOpenTitleTwo' : 'home.firstOpenTitle'),
+          body: t(two ? 'home.firstOpenBodyTwo' : 'home.firstOpenBody'),
+          action: t('home.firstOpenAction'),
+        );
+      }
+    }
+
+    return NextThing(
+      kind: 'calm',
+      eyebrow: eyebrow,
+      title: t('home.allClearTitle'),
+      body: t('home.allClearOrderBody'),
+      action: t('home.orderService'),
+    );
+  }
+}

@@ -35,7 +35,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 3 | **Töölaud: Tööd ja Soovid** | 1 | 3a ✅ 10.12.2026: Tööd, visiidikaart, Tehtud, Ei saanud sisse, Jäi ära. 3b ✅ 10.12.2026: Soovid: kinnita, paku aega, vasta, kirjuta, ütle ära |
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel. 5d ✅ 11.12.2026: konto kustutamine koodiga; kuues number ei saada midagi, pärast kustutamist on kohe sisenemise ekraan tühja e-posti ja reaga „Konto on kustutatud.“ ning kadunud vastuse järel kontrollib rakendus enne tagasi lubamist, kas konto on alles. 5e ✅ 11.12.2026: uus koduhoidja liitub sisenemise ekraanilt („Uus spetsialist? Ava tasuta töölaud“) ilma hinna ja paketita, koristaja jõuab pärast koodi hinnasammule „Pane hinnad paika“; „Saada uus kood“ toob vormi väärtustega tagasi ja e-posti klaviatuuri „Edasi“ viib piirkonda |
-| 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside |
+| 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella |
 | 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
 | 9 | **Poodi** | 8, Team ID, SHA-256 | Ülevaatuskonto andmed (`scripts/seed-review.js`), poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
@@ -227,7 +227,7 @@ Lõik tuleb kahes osas, kumbki oma commit'ina. **3a Tööd:** päev, visiidikaar
 - **Taustalt naasmine** (`AppLifecycleListener.onResume`): kell arvutatakse kohe uuesti (koodi aken, „Praegu“, tänane päev), ilma 30 sekundit ootamata. `me` laaditakse vaikselt uuesti kõige rohkem kord minutis. `auth/validate` (pikendab sessiooni 90 päevaks) jookseb kõige rohkem kord päevas, sest iga kutse kirjutab sessiooni ja `lastLoginAt`-i. Kell on süstitav (`DeskState(clock:)`) ja taimer seisab taustal. Pere vaade saab selle lõigus 6.
 - **Värskendamine:** Tööd-vaates tõmmatakse ekraani allapoole. Veebi nupp „Uuenda“ (`haldus.html:137`) on telefonis see liigutus.
 - **Kell:** iga 30 sekundi järel joonistatakse „Praegu“ ja koodi aken uuesti ning arvutatakse uuesti tänane päev. Nii vahetub ekraan keskööl järgmisele päevale. Veebis `todayStr` keskööl ei muutu ja seda viga rakendus üle ei võta.
-- **Ajavöönd:** päevad ja kellaajad on töölaua vööndis (`provider.timeZone`), tundmatu vöönd on Europe/Tallinn, nagu `main.js` `useZone`. Pakett `timezone` (andmed `latest_10y`).
+- **Ajavöönd:** päevad ja kellaajad on töölaua vööndis (`provider.timeZone`), tundmatu vöönd on Europe/Tallinn, nagu `main.js` `useZone`. Pakett `timezone` (andmed `latest_all`, osast 6a; enne `latest_10y`).
 - **Kuupäevad** `mobile/lib/dates.dart`: koopia failist `assets/js/kuupaev.mjs` (`formatUpcoming`, `formatRecord`) ja `main.js`-i funktsioonidest `getDateString`, `shiftDateString`, `formatTime` ning päeva pealkirja kujust (pikk nädalapäev, päev, kuu). Koopia on ilma paketita `intl`, sest Darti `intl` ja Node'i ICU kuupäevakujud võivad erineda. Nädalapäevad (lühike ja pikk), kuud (vene keeles omastavas), „täna“, „homme“ ja vene „ г.“ on keele kaupa tabelis. Pealkiri on Node'i kujul: „neljapäev, 10. detsember“, „Thursday 10 December“, „четверг, 10 декабря“. Suure algustähe paneb ekraan, veebis teeb seda CSS. Juhtumid kolivad faili `functions/test/fixtures/dates.json`, mida loevad nii `kuupaev.test.js` kui ka `mobile/test/dates_test.dart`. Need katavad kolmes keeles iga nädalapäeva ja kuu. Darti test kontrollib, et igal `languages.dart` keelel on tabelis rida. Plaani järgi pidi `kuupaev.mjs` Darti jõudma lõigus 6, aga töölaud vajab seda varem.
 - **Aadress:** `shortAddress` on koopia failist `functions/lib/aadress.js`. Juhtumid on failis `functions/test/fixtures/short-address.json`, mida loevad Node'i test ja Darti test.
 - **Töölaua ekraaniloogika** `mobile/lib/desk/today.dart` on puhas Dart ja kopeerib `haldus.html`-i meetodeid samade nimedega:
@@ -1594,11 +1594,171 @@ Välja jääb kõik, mis on ost või hind (Apple 3.1.3(f), `docs/NATIIVNE-RAKEND
 6. Poe ülevaatajad, kes proovivad liitumist, teevad päris töölaua, saadavad kirja välja mõeldud aadressile (tagasipõrked loevad Resendi domeenile) ja sulle tuleb „Uus partner liitus“. Kas rida ülevaatuse märkmetes on piisav (soovitus), või palume ülevaatajal liitumist mitte proovida?
 7. Kui ülevaataja kirjutab liitumise vormi ülevaatuse aadressi, kirjutab server fikseeritud koodi üle juhusliku koodiga ja saadab selle kirjaga. „Mul on juba ligipääs“ ei aita, sest `login/code` jätab kehtiva koodi alles: ülevaatuse kood ütleb kümme minutit „Kood ei kehti“ ja viis katset lukustavad selle. Kui ülevaatuse aadressil on ainult kodu, teeb liitumine sellele päris töölaua. See on tõenäoline 2.1 tagasilükkamine. Kas tohib liitumise käsitleja võtta ülevaatuse aadressi nagu `login/code` (kehtiv kood jääb, muidu kirjutatakse ülevaatuse kood, kirja ja töölauda ei tule, vastus `{sent, codeSent, existing: true}`; soovitus, eraldi serveri muudatus enne lõiku 9), või jääb ainult rida ülevaatuse märkmetesse „ära liitu demo aadressiga“?
 
+### Lõik 6: pere, Kodu, ajad ja soovid
+
+Neli osa, igaüks oma commitiga:
+- **6a:** Kodu ja „järgmine asi“ ning Ajad, vaatamiseks. Nupp, mille siht tuleb hiljem, ei ole veel ekraanil.
+- **6b:** vestlus: soovi avamine, kirjutamine, tagasivõtmine, pakkumise „Sobib“ ja „Paku teist aega“.
+- **6c:** „Muuda aega“: uue aja soov (`POST /api/me/requests/reschedule`) ja Cal-broneeringu ümberpanek (`GET /api/slots`, `POST /api/me/reschedule`).
+- **6d:** tagasiside ja „Kirjuta {nimi}“: `cleaning-note` soov, eesti alaleütlev kääne Darti koopiana (`functions/lib/et-name.js`, ühised juhtumid).
+
+### Osa 6a: Kodu ja Ajad
+
+**Standard (6a).** Tänu sellele ei pea pere enam e-kirjast linki otsima, et näha, millal koduhoidja tuleb ja mis ootab tema otsust.
+
+**Laadimine (6a).**
+- `AppState._open` ootab `GET /api/me` vastust: 401 logib välja, muu viga annab `Phase.failed` nagu praegu. Seejärel loob ta `HomeState`'i (`mobile/lib/home/home_state.dart`) ja alustab `GET /api/me/extras?lang=<rakenduse keel>` päringut, mida ta ei oota, nagu veebis `loadProfile` → `loadExtras` (`minu.html:327–409`). `homeData` kaob, andmed on ainult mälus.
+- Kaardi annab `pickNextThing` ka siis, kui lisaandmeid pole veel tulnud (`extrasLoaded: false`). Maksmata tellimus ja tulev visiit on ekraanil kohe.
+- Kui kaart on `loading`, on pealkiri, kaart ja „Ava kalender“ peidus, nagu veebis. Ekraan on hetke tühi.
+- Lisaandmete esimene viga: veebis jääb ekraan alatiseks tühjaks. Rakenduses on pealkiri, rida `app.loadFail` (võrguta `shell.netFail`) ja „Proovi uuesti“ (`app.retry`). Uue katse ajal jäävad pealkiri ja rida ekraanile ning link on vastuseni lukus. Hilisem viga jätab alles viimased head andmed ega ütle midagi, nagu veebis. 401 logib välja `Api.onUnauthorized` kaudu.
+- **Lisaandmeid laaditakse ükshaaval.** `GET /api/me/extras` vabastab vana ootel uue aja soovi visiidi ja saadab koduhoidjale kirja ilma tehinguta (`haldus.js releaseOpenReschedules`). Kaks korraga käivat päringut saadaksid kaks kirja. Laadimise ajal tulnud uus soov jääb ootama ja läheb pärast jooksvat selle hetke keeles.
+- Keele vahetus: `setLang` saadab `/api/me/lang` ja laeb siis lisaandmed uues keeles, nagu `setPortalLang`. Lisateenuse visiidi nimi tuleb `/api/me`-st tellimuse keeles ja jääb järgmise laadimiseni vanaks, nagu veebis.
+- Taustalt naastes loetakse kell kohe uuesti, nii et möödunud visiit liigub Tehtud alla. Päringud lähevad uuesti kõige rohkem kord minutis, nagu töölaual. Iga `GET /api/me` pikendab kodu sessiooni (`findHomeSession`). Väljalogimine paneb `home = null`.
+
+**Serveri piirid.** Ajad näitab seda, mida `/api/me` annab: 20 kõige hilisemat broneeringut (`scheduledAt desc`). Soove tuleb 30 uusimat. Tehtud visiidid ei ole kogu ajalugu, ka mitte veebis.
+
+**Kodu (6a)** kopeerib `minu.html:2194–2251`:
+- Pealkiri `homeTitle` on lühike aadress (`shortAddress`). Aadressita on see „Tere, {eesnimi}“, nimeta „Kodu“.
+- Kinnitatud visiidi kaart (`homeVisit`):
+  - „Järgmine visiit“;
+  - kellaaeg `Txt.clock` stiilis (`.p-clock`, 92 px); suure kirja korral kell väheneb, kuni mahub;
+  - nädalapäev ja kuupäev suure algustähega, ilma aastata;
+  - rida initsiaali, eesnime ja `visitLabel`-iga. Eesnimi tuleb `providerName`-ist või `order.provider.name`-ist ka siis, kui `showProvider` on väär. Kui nime pole, rida puudub.
+  - Kaardil on `thenLine` (ainult „Vastus on veel tulemata: {nimi}.“) ja eemaloleku rida, `body`-t ei ole.
+  - Ekraanilugeja loeb kaarti ühe tervikuna. Initsiaali ring on ekraanilugejale peidus.
+- Muidu „järgmise asja“ kaart: silt, pealkiri (`Txt.cardTitle`), sisu, `thenLine` ja nupp.
+- „Ava kalender“ on ekraanil, kui kaart ei ole `loading`, `away` ega ootel `visit` ning `/api/me` andis vähemalt ühe tuleva või möödunud visiidi (ka tühistatud möödunud).
+- „Avarii 24h: {number}“, kui `brand.emergencyPhone` on olemas (`brand` = `order.brand` koos `extras.brand`-iga, number tuleb ainult viimasest). Number on tekst, helistamine tuleb lõigus 8.
+
+**Nupud 6a-s.** Ekraanil on ainult nupud, mille siht on 6a-s olemas:
+- `unpaid` „Kontrolli uuesti“ laeb mõlemad päringud. Laadimise ajal on nupp lukus ja ütleb „Kontrollin…“ (`shell.checking`). Kui `/api/me` ei vasta, on nupu all rida `app.loadFail` (võrguta `shell.netFail`), sest veeb ainult logib. Taustalt naastes laetakse vaikselt: nupp ei lukustu ja viga ei näidata;
+- ootel aja kaardi „Ava kalender“ avab Ajad;
+- link „Ava kalender“.
+
+Koopia annab kõigi nuppude tekstid nagu veeb, aga peidetud nuppe ekraan ei joonista ja tühja rida ei jää. Peidus on:
+- 6b: „Sobib“, „Paku teist aega“, „Ava vastus“, „Ava“;
+- 6c: „Muuda aega“;
+- 6d: „Jäta tagasiside“, „Kirjuta {nimi}“;
+- lõik 7: „Muuda eemalolekut“, „Täida“, „Telli teenus“, „Telli koristus“.
+
+Kahe nupu paigutus tuleb 6b-s.
+
+**Ajad (6a)** on lükatud ekraan „‹ Kodu“ ja pealkirjaga „Ajad“ (`tabCalendar`). See kopeerib `minu.html:2262–2306` ilma kõrvalveeruta. Järgmiste visiitide kast on nurgeline nagu veebis (`bg-white border border-line`) ja read algavad vasakult:
+- „Järgmised visiidid“: ootel uue aja read (`askedLabel` ja „Uus aeg on kinnitamisel. Senine aeg jääb ära.“), seejärel tulevased visiidid `whenLine` ja `visitLabel · price`.
+- Tühjana „Kinnitatud aega veel ei ole. Telli koristus, kui soovid.“ ilma nuputa (lõik 7).
+- „Tehtud visiidid“: `listDate`, `visitLabel · price` ja `completedNote`.
+- Püsikoristus, eemalolek ja paus (veebi kõrvalveerg) on lõigus 7.
+
+**Puhas loogika (6a)** on `mobile/lib/home/kodu.dart` (`HomeView`):
+- `pickNextThing` (`kodu.js:158–334`) ja selle abid;
+- lehe getterid `minu.html`-ist samade nimedega.
+
+**Kuupäevad (6a)** on `dates.dart`-is:
+- `formatLongDate` = `minu.html formatDate`. Aasta on ainult siis, kui see pole kodu tsoonis tänavu. Inglise keeles on koma ainult koos aastaga („Tuesday 15 December“, „Tuesday, 5 January 2027“), vene keeles lisandub „г.“, hispaania keeles „de 2027“.
+- `homeWeekdayDate` = `capFirst(formatLongDate(year: false))`.
+- `askedLabel` = `formatLongDate` + tühik + `preferredTime`.
+- `whenLine` = `capFirst` olemasolevast `formatUpcoming`-ist või `formatRecord`-ist, `listDate` = `formatRecord(year: 'auto')`.
+- Kõik on kodu tsoonis ja hetkel, mil vaade joonistatakse.
+- Tsoonid tulevad täisandmebaasist (`timezone/data/latest_all.dart`). Brauser saadab ka nimesid, mida tzdata hoiab ainult viitena („Europe/Stockholm“, „America/Indianapolis“, „UTC“), ja kodu ning töölaud salvestavad selle nime (`haldus.js isPlaceZone`). Varem said need rakenduses Tallinna aja, ka töölaual. `dates.json` hoiab need juhtumid.
+
+**Ühised juhtumid (6a)** on failis `functions/test/fixtures/kodu-next.json`, nagu `toolaud-kopia.test.js`:
+- Sisend on kodu nii, nagu `GET /api/me` ja `/api/me/extras` selle annavad (`extras: null` tähendab, et pole veel tulnud), koos hetke ja keelega.
+- `want` kirjutavad `minu.html` enda meetodid ja malli avaldised, `kodu.js` `pickNextThing`, `main.js` ajaabid kodu tsoonis ja brauseri sõnastik nii, nagu `keeled.test.js` selle kokku paneb. Kell on `mock.timers` `Date`.
+- `functions/test/kodu-kopia.test.js` võrdleb veebiga, `mobile/test/kodu_test.dart` sama faili Dartiga.
+- Põrandad:
+  - iga `kind` ja iga keel;
+  - aastaga ja ilma;
+  - kaks tsooni;
+  - 84 pikka kuupäeva: iga nädalapäev, järgmise aasta iga kuu ja tsooni piir;
+  - kolm samal hetkel tehtud visiiti: veebi võrdlus ei ütle kunagi „võrdne“ ja V8 paneb need tagurpidi, rakendus kopeerib selle järjestuse;
+  - kodu Stockholmis.
+- Broneering ilma `scheduledAt`-ita on välja jäetud. Veeb sordib selle V8 juhuse järgi ja server sellist ei anna, sest iga kirjutaja paneb aja.
+
+**Tekstid (6a).**
+- `home.*` võtmed tulevad sõna-sõnalt veebi sõnastikust ja `keeled.test.js` hoiab need võrdsed.
+- Koodis on võti terve, näiteks `t('home.nextEyebrow')`, et `texts_test.dart` näeks seda.
+- Uusi `app.*` tekste ei ole.
+
+**Veebist erineb (6a):**
+- Lisaandmete esimese vea korral on rida ja „Proovi uuesti“.
+- „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea korral rea.
+- Ajad on lükatud ekraan tagasilingiga.
+- Lisaandmeid laaditakse ükshaaval.
+- Avarii number ei ole veel helistamislink.
+- Nupud, mille siht tuleb hiljem, on peidus.
+
+**Veebi vead, mis koopiasse jäävad.** Need parandatakse veebis ja rakenduses korraga disainiülevaatusel:
+- Ootel aja kaardi sisu ja Aegade ootel rida algavad väikese tähega („kolmapäev, 13. jaanuar 2027 12:00. Senine aeg jääb ära.“), mis läheb vastuollu `portal-html.mdc` reegliga.
+- Vene eemaloleku kaardil on aasta järel kaks punkti („2027 г..“).
+- Enne lisaandmeid ei ole visiidikaardi sisus koduhoidja nime.
+- Visiidikaardi kuupäeval ei ole kunagi aastat, ka jaanuari visiidil detsembris (`homeWeekdayDate`), kuigi `portal-html.mdc` „Dates“ nõuab teise aasta korral aastat.
+- „Visiidi päeval oled eemal“ võrdleb eemalolekut visiidi UTC päevaga (`kodu.js dayOf`). USA kodus jääb õhtune visiit järgmise päeva eemaloleku alla. Tallinnas jääb kesköö järel (00:00–02:00 või 03:00) algav visiit eelmise päeva eemaloleku alla. `kodu-next.json` hoiab mõlemat juhtumit.
+- Ootel uue aja päev (`preferredDate` + `T12:00:00`) loetakse telefoni tsoonis. Kodust umbes 12 tundi eemal olev telefon näitab eelmist või järgmist päeva.
+- „Tehtud visiidid“ all on ka möödunud tühistatud visiidid hinnaga, nagu tehtud.
+- Järgmiste visiitide kast on nurgeline, kaardid on ümarad.
+- Kui kastis on ainult ootel uue aja read, on selle all kahekordne joon (rea `border-b` ja kasti ääris). Rakenduses on üks joon.
+
+**Testid (6a):**
+- `kodu-kopia.test.js` ja `kodu_test.dart` samadel juhtumitel.
+  - Veebi read loetakse malli avaldistest (kell, päev, eemaloleku rida, ootel päev, järgmiste ja tehtud visiitide read, avarii rida Kodu kaardi all).
+  - Põrandad: vähemalt kaks tsooni kodudes ja kuupäevades, ootel uus aeg, visiit enne lisaandmeid, kuupäevad aastaga ja ilma.
+  - Äärejuhtumid: eemalolek kesköö ja New Yorgi õhtu juures, palja päeva uus aeg New Yorgis, visiit praegusel hetkel ja tunni pärast, `unpaid` ja `incomplete_expired`, riigita tellimus, `schedule` võtmeta kodu, tühikutest profiil, vanemad andmekujud, pealkirja järjekord, vastu võetud pakkumine.
+  - Dart küsib iga vaate ka telefoni kohaliku kellaga.
+  - `loadProfile`'i omistused on testis koopiana, mitte jooksuna: muudatus selles, kuidas see visiite filtreerib, siia ei jõua.
+- `home_state_test.dart`:
+  - lisaandmeid laaditakse ükshaaval ja järgmine tuleb hetke keeles;
+  - esimene viga ja „Proovi uuesti“;
+  - hilisem viga jätab andmed alles;
+  - „Kontrolli uuesti“, selle lukk ja vea rida; taustalt laadimine nuppu ei luku ega räägi veast;
+  - vanem `/api/me` vastus ei kirjuta uuemat üle, ei vabasta nuppu ega alusta lisaandmeid;
+  - hea taustalaadimine kustutab vana vea rea; taustalaadimine, mis võtab vajutatud kontrolli üle, räägib selle eest;
+  - laadimine alustab minuti uuesti;
+  - keele vahetus joonistab Kodu kohe uues keeles;
+  - taustalt naastes kell kohe, päringud kord minutis;
+  - 401 lisaandmetel.
+- `app_state_test.dart`: kodu avaneb enne lisaandmeid; keele vahetus laeb lisaandmed uues keeles; väljalogimine; taustalt naastes jõuab rakenduse kell ja minutireegel koduni.
+- `screens_test.dart`, grupp Kodu:
+  - visiidikaart koos ekraanilugeja tervikuga ja ilma avarii reata;
+  - nimeta visiit ilma nime reata;
+  - kahekordse kirjaga kell kahaneb 320 px kaardile;
+  - hilisema osa kaart ilma nupu ja tühja reata;
+  - ootel aeg avab Ajad;
+  - „Kontrolli uuesti“;
+  - „Kontrolli uuesti“ ilma serverita;
+  - lisaandmete viga ja „Proovi uuesti“, mis on vastuseni lukus;
+  - laadimise ajal tühi Kodu;
+  - rahulik kaart avarii reaga;
+  - Ajad täis ja tühjana, iga rida algab kasti täitest vasakult;
+  - Ajad joonistub uuesti, kui lisaandmed toovad uue aja.
+- Ülevoolu maatriks: üheksa Kodu ja Aegade olekut 320 ja 390 px juures, et, en, ru ja es keeles.
+
+**Kontroll (6a)** emulaatoris:
+- Kodu külvatakse: aadress, tsoon, tulev, möödunud ja tühistatud visiit, pakkumine jaanuaris 2027 (aasta ja ingliskeelne koma), ootel uus aeg ja eemalolek.
+- Sisenemine koodiga.
+- Iga kaardi olek ja Ajad et, en, ru ja es keeles.
+- Keele vahetus.
+- Taustalt naasmine.
+- Lisaandmete viga puhverserveri lõikega.
+
+**Failid (6a):**
+- uued `mobile/lib/home/{home_state,kodu,kodu_screen}.dart`;
+- `mobile/lib/{app_state,shells,dates,theme}.dart`, `mobile/assets/texts.json`;
+- `mobile/test/{kodu_test,home_state_test,app_state_test,screens_test}.dart`;
+- `functions/test/kodu-kopia.test.js`, `functions/test/fixtures/kodu-next.json`;
+- see plaan.
+
+**Küsimused Markole (6a), soovitus esimesena:**
+1. Kas 6a jääb vaatamiseks ja kõik nupud, mille siht tuleb hiljem, on peidus, ka lõigu 7 omad? Soovitus: jah. „Sobib“ muudab ajakava ja saadab koduhoidjale teate, nii et see läheb koos vestlusega 6b-sse. Kaartide tekstid juhatavad seni tegevusteni, mida veel ei ole („Ava ja loe“, „muuda kuupäevi“, „ava Telli“, tühjad Ajad „Telli koristus“). Seepärast ei näe päris pered rakendust enne, kui 6b–7 on valmis; enne lõiku 9 nad seda ei näe niikuinii.
+2. Kas Ajad on alamekraan „‹ Kodu“ ja pealkirjaga „Ajad“, ilma veebi tervituse ja arendaja pildita? Soovitus: jah, see on `portal-html.mdc` alamekraani reegel.
+3. Kas lisaandmete vea korral on rida ja „Proovi uuesti“? Veebis jääb ekraan alatiseks tühjaks. Soovitus: jah.
+4. Kas otsus 10 (kirjasuurused nagu veebis) kehtib ka pere Kodule, koos 92 px kellaga? Soovitus: jah, disainiülevaatus ühtlustab mõlemad korraga.
+5. Kas väikese algustähe ja vene topeltpunkti parandame hiljem veebis ja rakenduses korraga? Soovitus: jah, disainiülevaatusega.
+
 ### Lõigud 5–9
 
 Iga lõigu tehniline plaan kirjutatakse selle lõigu alguses siia, veebi kaartide järgi:
 - töölaud: `haldus.html` vaated ja API kutsed (umbes 470 tekstivõtit, `assets/js/haldus-ru.js`);
-- pere: `minu.html`, `assets/js/minu/{kodu,telli,minu,dict}.js`. Lõik 6 kannab `pickNextThing` ja `kuupaev.mjs` Darti. Juhtumid tõstetakse faili `functions/test/fixtures/`, mida loevad nii `kodu.test.mjs` kui ka Darti test;
+- pere: `minu.html`, `assets/js/minu/{kodu,telli,minu,dict}.js`. Lõik 6 kannab `pickNextThing` ja `kuupaev.mjs` Darti. Juhtumid on failis `functions/test/fixtures/kodu-next.json`: `want` kirjutab veebi enda leht (`functions/test/kodu-kopia.test.js`) ja Darti test loeb sama faili (osa 6a);
 - teated: `data.type` ja `data.url` (`functions/push.js:444`). Rakendus loeb URL-ist vaate (`/haldus?tab=requests` → Soovid, `/minu?request=<id>` → vestlus).
 
 Juba teada:

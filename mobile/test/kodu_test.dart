@@ -1,0 +1,96 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sukoda/dates.dart';
+import 'package:sukoda/desk/today.dart' show Tr;
+import 'package:sukoda/home/kodu.dart';
+import 'package:sukoda/texts.dart';
+
+/// functions/test/fixtures/kodu-next.json: homes and what minu.html's Kodu and Ajad show on them, written by the page's
+/// own methods, kodu.js's pickNextThing and the page's markup (functions/test/kodu-kopia.test.js). The same questions
+/// asked of the Dart copy. Plan osa 6a.
+final _fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
+final _texts = Texts.parse(File('assets/texts.json').readAsStringSync());
+
+Tr _tr(String lang) => (key, [vars = const {}]) => _texts.get(key, lang, vars);
+
+HomeView _home(Map<String, dynamic> home, String lang, String now) => HomeView(
+  me: home['me'] as Map<String, dynamic>,
+  extras: home['extras'] as Map<String, dynamic>?,
+  lang: lang,
+  now: DateTime.parse(now),
+  t: _tr(lang),
+);
+
+/// Everything the page answered, in the fixture's shape
+Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view) {
+  final v = _home(home, view['lang'] as String, view['now'] as String);
+  final visit = v.homeVisit();
+  return {
+    'title': v.homeTitle(),
+    'shown': {'title': v.titleShown, 'visit': visit != null, 'next': v.nextShown, 'calendar': v.calendarShown},
+    'emergency': v.emergencyPhone.isEmpty ? null : v.emergencyPhone,
+    'next': v.nextThing.toJson(),
+    'visit': visit == null
+        ? null
+        : {
+            'id': visit['id'],
+            'clock': v.formatTime(visit['scheduledAt']),
+            'day': v.homeWeekdayDate(visit['scheduledAt']),
+            'cleaner': v.cleanerFirst(visit),
+            'label': v.visitLabel(visit),
+          },
+    'last': v.lastVisit?['id'],
+    'times': {
+      'pending': [for (final r in v.pendingReschedules) v.askedLabel(r)],
+      'pendingLine': v.pendingLine,
+      'empty': v.timesEmpty,
+      'upcoming': [
+        for (final b in v.upcomingBookings) {'id': b['id'], 'line': v.whenLine(b['scheduledAt']), 'meta': v.bookingMeta(b)},
+      ],
+      'past': [
+        for (final b in v.pastBookings)
+          {'id': b['id'], 'date': v.listDate(b['scheduledAt']), 'meta': v.bookingMeta(b), 'note': b['completedNote'] ?? ''},
+      ],
+    },
+  };
+}
+
+void main() {
+  setUpAll(initDates);
+
+  test('Kodu and Ajad answer as minu.html does on every home of kodu-next.json', () {
+    final homes = [for (final h in _fixture['homes'] as List) h as Map<String, dynamic>];
+    // Every list has a floor: an emptied fixture would pass on both sides
+    expect(homes.length, greaterThanOrEqualTo(25));
+    var n = 0;
+    for (final home in homes) {
+      for (final view in (home['views'] as List).cast<Map<String, dynamic>>()) {
+        expect(_view(home, view), view['want'], reason: '${home['name']}, ${view['lang']} ${view['now']}');
+        // The phone's clock gives local time: the same moment must answer the same
+        final local = DateTime.parse(view['now'] as String).toLocal().toIso8601String();
+        expect(_view(home, {...view, 'now': local}), view['want'], reason: 'local now: ${home['name']}');
+        n++;
+      }
+    }
+    expect(n, greaterThanOrEqualTo(40));
+  });
+
+  test('the long day and the visit card\'s weekday read as minu.html writes them', () {
+    final dates = [for (final c in _fixture['dates'] as List) c as Map<String, dynamic>];
+    expect(dates.length, greaterThanOrEqualTo(19 * dateLanguages.length));
+    for (final c in dates) {
+      final v = HomeView(
+        me: {
+          'order': {'timeZone': c['zone']},
+        },
+        extras: null,
+        lang: c['lang'] as String,
+        now: DateTime.parse(c['now'] as String),
+        t: _tr(c['lang'] as String),
+      );
+      expect({'long': v.formatDate(c['at']), 'day': v.homeWeekdayDate(c['at'])}, c['want'], reason: '${c['lang']} ${c['at']} ${c['zone']}');
+    }
+  });
+}

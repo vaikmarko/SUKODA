@@ -203,6 +203,294 @@
     "ru": "Выйти",
     "es": "Cerrar sesión"
   },
+  "home.hello": {
+    "et": "Tere, ",
+    "en": "Hello, ",
+    "ru": "Здравствуйте, ",
+    "es": "Hola, "
+  },
+  "home.nextEyebrow": {
+    "et": "Järgmine",
+    "en": "Next",
+    "ru": "Дальше",
+    "es": "Lo siguiente"
+  },
+  "home.unpaidPendingTitle": {
+    "et": "Makse on veel tegemata",
+    "en": "The payment is not done yet",
+    "ru": "Оплата ещё не поступила",
+    "es": "El pago aún está pendiente"
+  },
+  "home.unpaidPendingBody": {
+    "et": "Koristuse aeg kinnitub pärast makset. Kui oled juba maksnud, kontrolli uuesti.",
+    "en": "The cleaning time is confirmed after payment. If you have already paid, check again.",
+    "ru": "Время уборки подтвердится после оплаты. Если вы уже оплатили, проверьте снова.",
+    "es": "La hora de la limpieza se confirma después del pago. Si ya has pagado, vuelve a comprobarlo."
+  },
+  "home.unpaidFailedTitle": {
+    "et": "Makse ei läinud läbi",
+    "en": "The payment did not go through",
+    "ru": "Оплата не прошла",
+    "es": "El pago no se ha completado"
+  },
+  "home.unpaidFailedBody": {
+    "et": "Pank ei kinnitanud makset. Kui oled makse uuesti teinud, kontrolli siin.",
+    "en": "The bank did not confirm the payment. If you have paid again, check here.",
+    "ru": "Банк не подтвердил оплату. Если вы оплатили снова, проверьте здесь.",
+    "es": "El banco no ha confirmado el pago. Si ya has vuelto a pagar, compruébalo aquí."
+  },
+  "home.checkAgain": {
+    "et": "Kontrolli uuesti",
+    "en": "Check again",
+    "ru": "Проверить снова",
+    "es": "Volver a comprobar"
+  },
+  "home.notCoveredBody": {
+    "et": "Probleem ei kuulu garantiisse. Ava vastus ja otsusta, mida edasi teha.",
+    "en": "The problem is not under warranty. Open the reply and decide what to do next.",
+    "ru": "Проблема не входит в гарантию. Откройте ответ и решите, что делать дальше.",
+    "es": "El problema no entra en la garantía. Abre la respuesta y decide qué hacer."
+  },
+  "home.needsNewTime": {
+    "et": "Pakutud aeg ei sobinud. Paku teist aega.",
+    "en": "The suggested time did not work. Suggest another time.",
+    "ru": "Предложенное время не подошло. Предложите другое время.",
+    "es": "La hora propuesta no venía bien. Propón otra hora."
+  },
+  "home.openReply": {
+    "et": "Ava vastus",
+    "en": "Open the reply",
+    "ru": "Открыть ответ",
+    "es": "Abrir respuesta"
+  },
+  "home.openIt": {
+    "et": "Ava",
+    "en": "Open",
+    "ru": "Открыть",
+    "es": "Abrir"
+  },
+  "home.suggestDay": {
+    "et": "Paku teist aega",
+    "en": "Suggest another time",
+    "ru": "Предложить другое время",
+    "es": "Proponer otra hora"
+  },
+  "home.proposalEyebrow": {
+    "et": "{name} pakub aega",
+    "en": "{name} suggests a time",
+    "ru": "{name} предлагает время",
+    "es": "{name} propone una hora"
+  },
+  "home.proposalEyebrowAny": {
+    "et": "Sulle pakutakse aega",
+    "en": "A time is suggested for you",
+    "ru": "Вам предлагают время",
+    "es": "Te proponen una hora"
+  },
+  "home.proposalFits": {
+    "et": "Sobib",
+    "en": "That works",
+    "ru": "Подходит",
+    "es": "Me viene bien"
+  },
+  "home.proposalOther": {
+    "et": "Paku teist aega",
+    "en": "Suggest another time",
+    "ru": "Предложить другое время",
+    "es": "Proponer otra hora"
+  },
+  "home.waitingReply": {
+    "et": "Vastus on veel tulemata. Kui tahad midagi lisada, ava ja kirjuta juurde.",
+    "en": "The reply has not come yet. To add something, open it and write below.",
+    "ru": "Ответ ещё не пришёл. Чтобы что-то добавить, откройте и напишите ниже.",
+    "es": "Aún no hay respuesta. Si quieres añadir algo, ábrelo y escribe debajo."
+  },
+  "home.replyReadyBody": {
+    "et": "Vastus on kirjas. Ava ja loe.",
+    "en": "The reply is here. Open it and read.",
+    "ru": "Ответ пришёл. Откройте, чтобы прочитать.",
+    "es": "Ya hay respuesta. Ábrela para leerla."
+  },
+  "home.alsoWaiting": {
+    "et": "Vastus on veel tulemata: {name}.",
+    "en": "Still waiting for a reply: {name}.",
+    "ru": "Ответ ещё не пришёл: {name}.",
+    "es": "Aún sin respuesta: {name}."
+  },
+  "home.pendingTitle": {
+    "et": "Uus aeg on kinnitamisel",
+    "en": "A new time is waiting for confirmation",
+    "ru": "Новое время ждёт подтверждения",
+    "es": "La nueva hora está pendiente de confirmación"
+  },
+  "home.pendingDropped": {
+    "et": "{asked}. Senine aeg jääb ära.",
+    "en": "{asked}. The previous time is cancelled.",
+    "ru": "{asked}. Прежнее время отменяется.",
+    "es": "{asked}. La hora anterior se cancela."
+  },
+  "home.pendingDroppedShort": {
+    "et": "Senine aeg jääb ära.",
+    "en": "The previous time is cancelled.",
+    "ru": "Прежнее время отменяется.",
+    "es": "La hora anterior se cancela."
+  },
+  "home.seeCalendar": {
+    "et": "Ava kalender",
+    "en": "Open the calendar",
+    "ru": "Открыть календарь",
+    "es": "Abrir calendario"
+  },
+  "home.reschedule": {
+    "et": "Muuda aega",
+    "en": "Change the time",
+    "ru": "Изменить время",
+    "es": "Cambiar hora"
+  },
+  "home.visitDo": {
+    "et": "Kui aeg ei sobi, muuda aega.",
+    "en": "If the time does not suit, change the time.",
+    "ru": "Если время не подходит, измените его.",
+    "es": "Si la hora no te viene bien, cámbiala."
+  },
+  "home.visitAway": {
+    "et": "Visiidi päeval oled eemal.",
+    "en": "You are away on the visit day.",
+    "ru": "В день визита вас нет дома.",
+    "es": "El día de la visita estás fuera."
+  },
+  "home.thenVisit": {
+    "et": "Järgmine visiit on {when} kell {time}.",
+    "en": "The next visit is {when} at {time}.",
+    "ru": "Следующий визит {when} в {time}.",
+    "es": "La próxima visita es el {when} a las {time}."
+  },
+  "home.awayTitle": {
+    "et": "Oled eemal",
+    "en": "You are away",
+    "ru": "Вы в отъезде",
+    "es": "Estás fuera"
+  },
+  "home.awayBody": {
+    "et": "{range}. Kui plaan muutub, muuda kuupäevi.",
+    "en": "{range}. If the plan changes, change the dates.",
+    "ru": "{range}. Если планы изменились, измените даты.",
+    "es": "{range}. Si cambian tus planes, cambia las fechas."
+  },
+  "home.editAway": {
+    "et": "Muuda eemalolekut",
+    "en": "Change the away dates",
+    "ru": "Изменить даты отъезда",
+    "es": "Cambiar ausencia"
+  },
+  "home.firstOpenTitle": {
+    "et": "Kolm asja enne esimest visiiti",
+    "en": "Three things before the first visit",
+    "ru": "Три вещи до первого визита",
+    "es": "Tres cosas antes de la primera visita"
+  },
+  "home.firstOpenTitleTwo": {
+    "et": "Kaks asja enne esimest visiiti",
+    "en": "Two things before the first visit",
+    "ru": "Две вещи до первого визита",
+    "es": "Dos cosas antes de la primera visita"
+  },
+  "home.firstOpenBody": {
+    "et": "Kirjuta, kus on voodipesu, milliseid lilli eelistad ja kuidas koduhoidja sisse saab. Koduhoidja näeb vastuseid igal visiidil.",
+    "en": "Write where the linens are, which flowers you prefer and how the housekeeper gets in. The housekeeper sees these answers on every visit.",
+    "ru": "Напишите, где лежит постельное бельё, какие цветы вы предпочитаете и как специалист по дому попадёт внутрь. Он видит эти ответы при каждом визите.",
+    "es": "Escribe dónde está la ropa de cama, qué flores prefieres y cómo entra tu limpiadora. Verá estas respuestas en cada visita."
+  },
+  "home.firstOpenBodyTwo": {
+    "et": "Kirjuta, kus on voodipesu ja kuidas koduhoidja sisse saab. Koduhoidja näeb vastuseid igal visiidil.",
+    "en": "Write where the linens are and how the housekeeper gets in. The housekeeper sees these answers on every visit.",
+    "ru": "Напишите, где лежит постельное бельё и как специалист по дому попадёт внутрь. Он видит эти ответы при каждом визите.",
+    "es": "Escribe dónde está la ropa de cama y cómo entra tu limpiadora. Verá estas respuestas en cada visita."
+  },
+  "home.firstOpenAction": {
+    "et": "Täida",
+    "en": "Fill in",
+    "ru": "Заполнить",
+    "es": "Completar"
+  },
+  "home.upcomingTitle": {
+    "et": "Järgmised visiidid",
+    "en": "Upcoming visits",
+    "ru": "Ближайшие визиты",
+    "es": "Próximas visitas"
+  },
+  "home.upcomingEmpty": {
+    "et": "Kinnitatud aega veel ei ole. Telli koristus, kui soovid.",
+    "en": "No time is confirmed yet. Order a clean if you wish.",
+    "ru": "Подтверждённого времени пока нет. Закажите уборку, если хотите.",
+    "es": "Aún no hay ninguna hora confirmada. Solicita una limpieza si quieres."
+  },
+  "home.pastTitle": {
+    "et": "Tehtud visiidid",
+    "en": "Past visits",
+    "ru": "Прошедшие визиты",
+    "es": "Visitas realizadas"
+  },
+  "home.nextVisitEyebrow": {
+    "et": "Järgmine visiit",
+    "en": "Next visit",
+    "ru": "Следующий визит",
+    "es": "Próxima visita"
+  },
+  "home.allClearTitle": {
+    "et": "Järgmist visiiti ei ole plaanis",
+    "en": "No visit is planned",
+    "ru": "Визитов пока не запланировано",
+    "es": "No hay ninguna visita prevista"
+  },
+  "home.allClearOrderBody": {
+    "et": "Kui vajad koristust või remondimeest, ava Telli.",
+    "en": "If you need a clean or a handyman, open Book.",
+    "ru": "Если нужна уборка или мастер, откройте «Услуги».",
+    "es": "Si necesitas una limpieza o una reparación, abre Servicios."
+  },
+  "home.orderService": {
+    "et": "Telli teenus",
+    "en": "Order a service",
+    "ru": "Заказать услугу",
+    "es": "Solicitar servicio"
+  },
+  "home.loadingTitle": {
+    "et": "Vaatan, mis sind ootab",
+    "en": "Checking what is waiting",
+    "ru": "Проверяем, что вас ждёт",
+    "es": "Comprobando qué te espera"
+  },
+  "home.loadingBody": {
+    "et": "Üks hetk.",
+    "en": "One moment.",
+    "ru": "Одну секунду.",
+    "es": "Un momento."
+  },
+  "home.emergency": {
+    "et": "Avarii 24h",
+    "en": "Emergency 24h",
+    "ru": "Аварийная служба 24 ч",
+    "es": "Urgencias 24 h"
+  },
+  "home.cleaning": {
+    "et": "Koristus",
+    "en": "Cleaning",
+    "ru": "Уборка",
+    "es": "Limpieza"
+  },
+  "home.replyTitle": {
+    "et": "Vastus",
+    "en": "Reply",
+    "ru": "Ответ",
+    "es": "Respuesta"
+  },
+  "home.tabCalendar": {
+    "et": "Ajad",
+    "en": "Times",
+    "ru": "Время",
+    "es": "Horarios"
+  },
   "app.loadFail": {
     "et": "Andmeid ei õnnestunud laadida. Proovi uuesti.",
     "en": "Could not load the data. Try again.",
