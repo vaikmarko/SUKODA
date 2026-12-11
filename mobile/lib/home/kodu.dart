@@ -662,6 +662,8 @@ class HomeView {
       case 'share':
         final part = nameIn('t');
         return part.isEmpty ? t('home.recommendPlain') : t('home.recommendName', {'name': part});
+      case 'notes':
+        return t('home.profileTitle');
       case 'notify':
         return t('home.notifyRow');
       case 'lang':
@@ -785,4 +787,69 @@ class HomeView {
       _truthy(order['customerName']) ? t('home.recommendsLine', {'name': '${order['customerName']}'}) : '';
 
   String get inviteUrl => _str(_map(extras?['provider'])['inviteUrl']);
+
+  // ---- osa 7b: Juhised (minu.js:303–337) and its getters (minu.html:106–136, :1588) ----
+
+  /// loadProfile: the page's empty fields under the order's (minu.html:106, :341)
+  Map<String, dynamic> get homeProfile => {for (final k in profileKeys) k: '', ..._map(order['homeProfile'])};
+
+  /// The fields of the profile in the web's order; flowers only in Estonia (lõik 5.1)
+  List<ProfileField> get profileFields => [
+    ProfileField('access', t('home.pfAccess'), t('home.pfAccessHint'), long: true),
+    ProfileField('pets', t('home.pfPets'), t('home.pfPetsHint')),
+    ProfileField('allergies', t('home.pfAllergies'), t('home.pfAllergiesHint')),
+    if (homeInEstonia) ProfileField('flowerPreference', t('home.flowers'), t('home.pfFlowerHint')),
+    ProfileField('linens', t('home.pfLinens'), t('home.pfLinensHint')),
+    ProfileField('towels', t('home.pfTowels'), t('home.pfTowelsHint')),
+    ProfileField('specialRequests', t('home.pfSpecial'), t('home.pfSpecialHint'), long: true),
+  ];
+
+  List<ProfileField> get profileFilled => [for (final f in profileFields) if (_str(homeProfile[f.key]).trim().isNotEmpty) f];
+
+  /// What the read view says of a field: the door code stays off the screen
+  String profileText(String key) => key == 'access' ? t('home.accessSaved') : _str(homeProfile[key]);
+
+  /// The segments: a developer's home has its type from the developer (minu.js x-show="!brand")
+  bool get homeTypeShown => brand == null;
+
+  String homeTypeLabel(String kind) => switch (kind) {
+    'apartment' => t('home.homeFlat'),
+    'house' => t('home.homeHouse'),
+    'summer' => t('home.homeCottage'),
+    _ => '',
+  };
+
+  /// The type the server holds: the extras' upkeep once they have come, the order's profile before them. A saved
+  /// profile keeps it (index.js:1306), so the body carries it
+  String? get savedHomeType {
+    final kind = extrasLoaded ? maintenance['homeType'] : homeProfile['homeType'];
+    return homeTypes.contains(kind) ? kind as String : null;
+  }
+
+  /// POST /api/me/home-profile's body: a field changed on the screen goes as typed, an untouched one as the last load
+  /// has it, so a field or a type another member changed meanwhile is not written back. Each is cut to the server's
+  /// length without half an emoji and not trimmed, as the web sends it.
+  Map<String, dynamic> profileBody(Map<String, String> typed, Map<String, String> base) {
+    final now = homeProfile;
+    return {
+      for (final k in profileKeys)
+        k: _cut(typed.containsKey(k) && typed[k] != (base[k] ?? '') ? typed[k]! : _str(now[k]), k == 'access' || k == 'specialRequests' ? 500 : 300),
+      'homeType': ?savedHomeType,
+    };
+  }
+
+  static String _cut(String text, int max) => text.length > max ? wholeText(text.substring(0, max)) : text;
+}
+
+/// The seven fields of the home's profile, in the server's order (index.js:1290)
+const profileKeys = ['access', 'pets', 'allergies', 'flowerPreference', 'linens', 'towels', 'specialRequests'];
+
+/// The segments' kinds (minu.js:319)
+const homeTypes = ['apartment', 'house', 'summer'];
+
+/// A field of Juhised: `long` is the web's textarea of 500, the others a line of 300
+class ProfileField {
+  const ProfileField(this.key, this.label, this.hint, {this.long = false});
+  final String key, label, hint;
+  final bool long;
 }

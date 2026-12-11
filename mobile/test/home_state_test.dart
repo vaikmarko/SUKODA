@@ -7,6 +7,7 @@ import 'package:http/testing.dart';
 import 'package:sukoda/api.dart';
 import 'package:sukoda/app_state.dart';
 import 'package:sukoda/home/home_state.dart';
+import 'package:sukoda/home/kodu.dart';
 import 'package:sukoda/session.dart';
 
 import 'fakes.dart';
@@ -1383,6 +1384,186 @@ void main() {
         await h.answer(500, {});
         expect(await done, 'home.netFail');
         expect((h.home.view.remindersOn, h.home.kontoWant), (true, null));
+      }
+    });
+  });
+
+  group('osa 7b', () {
+    Map<String, dynamic> order({Object? profile}) => {
+      'id': 'o1',
+      'status': 'active',
+      'source': 'provider',
+      'provider': {'name': 'Kristi Kask'},
+      'schedule': {'frequency': 'biweekly', 'active': true},
+      'homeProfile': profile,
+    };
+    Map<String, dynamic> upkeep(String? type) => {'homeType': type, 'remindersEnabled': true, 'provider': null, 'items': <Object>[]};
+    Map<String, dynamic> extrasOf(String? type) =>
+        {'requests': <Object>[], 'away': <Object>[], 'showProvider': true, 'provider': {'name': 'Kristi Kask'}, 'maintenance': upkeep(type)};
+    Future<_Home> withHome({Object? profile, String? type = 'house', bool extras = true}) async {
+      final h = _Home();
+      h.home.me = {'order': order(profile: profile), 'bookings': <Object>[]};
+      if (extras) {
+        unawaited(h.home.loadExtras());
+        await settle();
+        await h.answer(200, extrasOf(type));
+      }
+      h.calls.clear();
+      return h;
+    }
+
+    Map<String, String> fields(Map<String, dynamic> p) => {for (final k in profileKeys) k: '${p[k] ?? ''}'};
+    Map<String, dynamic> sent(_Home h) => (jsonDecode(h.calls.last.body) as Map)['homeProfile'] as Map<String, dynamic>;
+    HomeView view(Object? profile, {Map<String, dynamic>? extras}) =>
+        HomeView(me: {'order': order(profile: profile)}, extras: extras, lang: 'et', now: DateTime.utc(2026, 12, 11, 8), t: (k, [v = const {}]) => k);
+
+    test('the body: a changed field as typed and untrimmed, an untouched one as the last load has it, the type the server holds', () {
+      final v = view({'access': 'Kood 1', 'pets': 'Koer', 'homeType': 'summer'}, extras: extrasOf('house'));
+      // The screen was filled when pets read „Kass“; another member has written „Koer“ since
+      final base = {...fields({'access': 'Kood 1', 'pets': 'Kass'})};
+      final typed = {...base, 'access': '  Kood 2\n', 'allergies': 'Tolm'};
+      expect(v.profileBody(typed, base), {
+        'access': '  Kood 2\n',
+        'pets': 'Koer',
+        'allergies': 'Tolm',
+        'flowerPreference': '',
+        'linens': '',
+        'towels': '',
+        'specialRequests': '',
+        'homeType': 'house',
+      });
+      expect(view({'homeType': 'summer'}).profileBody({}, {})['homeType'], 'summer', reason: 'before the extras: the order\'s');
+      expect(view({'homeType': 'garage'}, extras: extrasOf(null)).profileBody({}, {}).containsKey('homeType'), isFalse);
+      expect(view({'homeType': 'garage'}).profileBody({}, {}).containsKey('homeType'), isFalse, reason: 'an unknown type of the order is not sent');
+      // The server's length in UTF-16 units; a cut inside an emoji drops its half
+      final cut = view(null).profileBody({'pets': '${'a' * 299}😀b', 'access': '${'x' * 499}😀', 'specialRequests': 's' * 600}, {});
+      expect((cut['pets'], cut['access'], cut['specialRequests']), ('a' * 299, 'x' * 499, 's' * 500));
+    });
+
+    test('a save sends one POST and calms Kodu\'s card at once; a load asked before its 200 cannot bring the old profile back', () async {
+      final h = await withHome(profile: null);
+      expect(h.home.view.nextThing.kind, 'profile');
+      unawaited(h.home.reload());
+      await settle();
+      final base = fields(h.home.view.homeProfile);
+      final typed = {...base, 'access': 'Võti postkastis', 'linens': 'Kapis', 'flowerPreference': 'Tulbid'};
+      final done = h.home.saveProfile(typed, base);
+      await settle();
+      expect(h.paths, ['GET /api/me', 'POST /api/me/home-profile']);
+      expect(h.home.kontoBusy, 'profile');
+      expect(sent(h), {...typed, 'homeType': 'house'});
+      await h.answerNewest(200, {'success': true});
+      expect(await done, '');
+      expect((h.home.kontoBusy, h.home.view.nextThing.kind, h.home.view.homeProfile['linens']), ('', 'calm', 'Kapis'));
+      // The load asked before the 200 answers with the old profile
+      await h.answer(200, {'order': order(profile: null), 'bookings': <Object>[]});
+      expect(h.home.view.homeProfile['linens'], 'Kapis');
+      await h.answer(200, extrasOf('house'));
+      expect(h.home.view.nextThing.kind, 'calm');
+      // A load asked after it has the server's
+      unawaited(h.home.reload());
+      await settle();
+      await h.answer(200, {'order': order(profile: {'linens': 'Riiulil'}), 'bookings': <Object>[]});
+      expect(h.home.view.homeProfile['linens'], 'Riiulil');
+      await h.answer(200, extrasOf('house'));
+      unawaited(h.home.reload());
+      await settle();
+      await h.answer(200, {'order': order(profile: {'linens': 'Kapis 2'}), 'bookings': <Object>[]});
+      expect(h.home.view.homeProfile['linens'], 'Kapis 2', reason: 'the saved one is gone after the first newer load');
+    });
+
+    test('only the card\'s three fields calm Kodu: pets alone or linens of spaces leave „Kolm asja“, as kodu.js', () async {
+      for (final (typed, want) in [
+        ({'pets': 'Kass'}, 'profile'),
+        ({'linens': ' \n ', 'access': 'Võti', 'flowerPreference': 'Tulbid'}, 'profile'),
+        ({'linens': 'Kapis', 'access': 'Võti', 'flowerPreference': 'Tulbid'}, 'calm'),
+      ]) {
+        final h = await withHome(profile: null);
+        final base = fields(h.home.view.homeProfile);
+        final done = h.home.saveProfile({...base, ...typed}, base);
+        await settle();
+        await h.answer(200, {'success': true});
+        expect(await done, '');
+        expect(h.home.view.nextThing.kind, want, reason: '$typed');
+      }
+    });
+
+    test('a refusal or a lost answer keeps what was typed and says why, and the same press sends again; a 401 signs out', () async {
+      for (final (status, want) in [(429, 'home.errMany'), (400, 'home.saveFailed'), (500, 'home.saveFailed'), (0, 'home.netFail'), (401, null)]) {
+        final h = await withHome(profile: {'access': 'Kood 1'});
+        final base = fields(h.home.view.homeProfile);
+        final typed = {...base, 'pets': 'Kass'};
+        final done = h.home.saveProfile(typed, base);
+        await settle();
+        status == 0 ? await h.drop() : await h.answer(status, {'error': 'Server error'});
+        expect(await done, want, reason: '$status');
+        expect((h.home.kontoBusy, h.home.view.homeProfile['pets']), ('', ''), reason: '$status');
+        final lost = status == 0 || status >= 500;
+        expect(h.paths, ['POST /api/me/home-profile', if (lost) 'GET /api/me'], reason: '$status: a lost answer loads the home');
+        if (lost) {
+          // The write landed: the load shows it
+          await h.answer(200, {'order': order(profile: {'access': 'Kood 1', 'pets': 'Kass'}), 'bookings': <Object>[]});
+          await h.answer(200, extrasOf('house'));
+          expect(h.home.view.homeProfile['pets'], 'Kass', reason: '$status');
+          h.calls.removeRange(1, h.calls.length);
+        }
+        if (want == null) continue;
+        final again = h.home.saveProfile(typed, base);
+        await settle();
+        expect(h.paths.length, 2, reason: '$status');
+        expect(sent(h)['pets'], 'Kass');
+        await h.answer(200, {'success': true});
+        expect(await again, '');
+        expect(h.home.view.homeProfile['pets'], 'Kass');
+      }
+    });
+
+    test('the type: the pressed one shows at once, 200 takes the server\'s upkeep and keeps the profile; one request at a time', () async {
+      final before = await withHome(extras: false);
+      expect(await before.home.setHomeType('summer'), '', reason: 'before the extras');
+      expect(before.calls, isEmpty);
+      final h = await withHome(profile: {'access': 'Kood 1'}, type: 'house');
+      expect(await h.home.setHomeType('house'), '', reason: 'the same type is not sent');
+      expect(h.calls, isEmpty);
+      var heard = 0;
+      h.home.addListener(() => heard++);
+      final done = h.home.setHomeType('summer');
+      await settle();
+      expect(heard, greaterThan(0));
+      expect(jsonDecode(h.calls.single.body), {'homeType': 'summer'});
+      expect((h.home.kontoBusy, h.home.kontoWant), ('type', 'summer'));
+      expect(await h.home.saveProfile({}, {}), isNull, reason: 'nothing sent: not read as saved');
+      expect(await h.home.setReminders(false), '');
+      expect(h.calls.length, 1, reason: 'one at a time');
+      await h.answer(200, {'success': true, 'maintenance': upkeep('summer')});
+      expect(await done, '');
+      expect(
+        (h.home.kontoBusy, h.home.kontoWant, h.home.view.maintenance['homeType'], h.home.view.homeProfile['homeType'], h.home.view.homeProfile['access']),
+        ('', null, 'summer', 'summer', 'Kood 1'),
+      );
+      expect(h.home.view.profileBody({}, {})['homeType'], 'summer');
+    });
+
+    test('a refused type stays the server\'s with a line; a lost answer reads the extras and shows the server\'s type', () async {
+      for (final (status, want) in [(429, 'home.errMany'), (400, 'home.saveFailed')]) {
+        final h = await withHome(type: 'house');
+        final done = h.home.setHomeType('apartment');
+        await settle();
+        await h.answer(status, {'error': 'Unknown home type'});
+        expect(await done, want);
+        expect((h.home.view.maintenance['homeType'], h.home.kontoWant), ('house', null));
+        expect(h.paths, ['POST /api/me/home-type'], reason: '$status: no load');
+      }
+      for (final (offline, server, want) in [(true, 'apartment', ''), (false, 'apartment', ''), (true, 'house', 'home.netFail'), (false, 'house', 'home.saveFailed')]) {
+        final why = 'offline:$offline server:$server';
+        final h = await withHome(type: 'house');
+        final done = h.home.setHomeType('apartment');
+        await settle();
+        offline ? await h.drop() : await h.answer(500, {});
+        expect(h.paths, ['POST /api/me/home-type', 'GET /api/me/extras?lang=et'], reason: why);
+        await h.answer(200, extrasOf(server));
+        expect(await done, want, reason: why);
+        expect((h.home.view.maintenance['homeType'], h.home.view.savedHomeType), (server, server), reason: why);
       }
     });
   });

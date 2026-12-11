@@ -36,7 +36,7 @@ Poes näidatakse müüjana sõpra ja ELis ka tema aadressi, telefoni ja e-posti.
 | 4 | **Töölaud: Kodud ja Kalender** | 3 | 4a ✅ 10.12.2026: Kalender, visiidi lisamine, aja muutmine ja tühistamine. 4b ✅ 10.12.2026: Kodud ja otsing, kodu kaart, kutse QR-koodi ja jagamisega. 4c ✅ 10.12.2026: kliendi lisamine kodude nimekirjast ja esimese päeva Töödest, ka möödunud ühekordne visiit ja lisateenused; kadunud vastus ei tee teist kodu. 4d ✅ 10.12.2026: korduv graafik, kes saab teated ja märkmed; kadunud graafiku vastus ei saada perele teist kirja. 4e ✅ 10.12.2026: kodu rütm (tehtud täna, kes teeb, kataloogi ja oma töö lisamine, eemaldamine) ja eemalolek, mille tühistatud visiidid kaovad Töödest kohe; kadunud vastus ei saada perele teist „Tehtud“ kirja |
 | 5 | **Töölaud: Konto ja liitumine** | 4 | Tööaeg, eemalolek, minu andmed, pakett ilma ostuta ja arved, kolleegi kutse, konto kustutamine, teenused ja hinnad, kuu kokkuvõte, uue koduhoidja liitumine rakenduses. 5a ✅ 10.12.2026: Konto, tööaeg, oma eemalolek ja minu andmed; tööaja salvestus jätab teises seadmes muudetud hinna alles ja kadunud vastuse järel vaatab rakendus enne uut saatmist, kas eemalolek jõudis kohale. 5b ✅ 11.12.2026: teenused ja hinnad; kitsal telefonil läheb hinnaväli nime alla ja sõnad jäävad terveks, kadunud salvestuse järel laadib rakendus, et Tööaeg ja Teenused teineteise uut ei kirjutaks vanaga üle. 5c ✅ 11.12.2026: kuu kokkuvõte koos „Märgi arve saadetuks“ ja väljavõttega jagamislehel, pakett ilma ostuta koos arvetega ning kolleegi kutse; kitsal telefonil jäävad nimi, summa ja link tervete sõnadena ning kui rakendus suletakse jagamise ajal, kustub väljavõtte kaust järgmisel käivitusel. 5d ✅ 11.12.2026: konto kustutamine koodiga; kuues number ei saada midagi, pärast kustutamist on kohe sisenemise ekraan tühja e-posti ja reaga „Konto on kustutatud.“ ning kadunud vastuse järel kontrollib rakendus enne tagasi lubamist, kas konto on alles. 5e ✅ 11.12.2026: uus koduhoidja liitub sisenemise ekraanilt („Uus spetsialist? Ava tasuta töölaud“) ilma hinna ja paketita, koristaja jõuab pärast koodi hinnasammule „Pane hinnad paika“; „Saada uus kood“ toob vormi väärtustega tagasi ja e-posti klaviatuuri „Edasi“ viib piirkonda |
 | 6 | **Pere: Kodu, ajad ja soovid** | 1, 2 | Kodu ja „järgmine asi“, ajad, vestlus, uus aeg, pakkumise vastuvõtt, tagasivõtmine, tagasiside. 6a ✅ 11.12.2026: Kodu (järgmise visiidi kaart, makse, pakkumine, uus aeg ootel, eemalolek, rahulik kaart avarii reaga) ja Ajad, vaatamiseks; „Kontrolli uuesti“ ütleb „Kontrollin…“ ja vea nupu all, Rootsi, USA ja UTC vööndiga kodud ja töölauad näevad oma kella. 6b ✅ 11.12.2026: pakkumisele „Sobib“ ja „Paku teist aega“, soovi vestlus kirjutamise ja tagasivõtmisega, kadunud vastus ei tee teist sõnumit ega visiiti. 6c ✅ 11.12.2026: „Muuda aega“ visiidikaardil ja Aegade igal tuleval visiidil, uus päev homsest kuni kaks aastat kodu vööndis, 24 tunni kell, märkus; soov vabastab vana aja nagu veebis ja kadunud vastus ei tee teist soovi. 6d ✅ 11.12.2026: Kodu kaardid „Viimane visiit“ ja „Kirjuta {nimi}“ (nimi eesti keeles alaleütlevas käändes), Aegade „Tagasiside“ tehtud visiidil, sõnumi ekraan visiidi päevaga, kinnitus ja „Ava“, kadunud vastus ei tee teist sõnumit; suure kirjaga murduv nupusilt teeb nupu kõrgemaks |
-| 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine. Kaheksa osa 7a–7h (vt „Osa 7a ja 7b“). 7a ✅ 11.12.2026: Konto nimi, aadress ja read, Kokkulepe koos „Kirjuta …“-ga, Soovita („Kopeeri“, „Jaga linki“) ja Teavitused (meeldetuletuste kast, kadunud vastus ei tee teist muudatust); suure kirjaga läheb rea väärtus nime alla ja link nupu kohale, nii et sõna ei murdu |
+| 7 | **Pere: Telli ja Konto** | 6 | Telli koos makse brauseris ja tagasi rakendusse, pere, eemalolek, juhised, soovita, kodu hooldus, inimesed, üleandmine, mitu kodu, konto kustutamine. Kaheksa osa 7a–7h (vt „Osa 7a ja 7b“). 7a ✅ 11.12.2026: Konto nimi, aadress ja read, Kokkulepe koos „Kirjuta …“-ga, Soovita („Kopeeri“, „Jaga linki“) ja Teavitused (meeldetuletuste kast, kadunud vastus ei tee teist muudatust); suure kirjaga läheb rea väärtus nime alla ja link nupu kohale, nii et sõna ei murdu. 7b ✅ 11.12.2026: Juhised koduhoidjale (lugemisvaade ilma uksekoodita, vorm seitsme väljaga, „Salvestatud“, salvestamata mustand jääb alles, kadunud vastuse järel laadimine) ja kodu tüüp (kohe nähtav, üks päring, enne lisaandmeid tuhm); Kodu „Täida“ avab vormi „‹ Kodu“-ga ja salvestus rahustab kaardi |
 | 8 | **Teated, lingid ja telefon** | 2–7 | FCM-teated (iOS APNs kaudu, Android 13 teavituste luba), teate puudutus avab õige kaardi, universaalsed lingid, jagamine, kaart, helistamine, ikoonid, avaekraan, `PrivacyInfo.xcprivacy`, surnud push-tokenite eemaldamine |
 | 9 | **Poodi** | 8, Team ID, SHA-256 | Ülevaatuskonto andmed (`scripts/seed-review.js`), poe tekstid kolmes keeles, pildid koduhoidja vaatest, privaatsusvastused ja Play andmeohutuse vorm, kustutamise veebilink, ülevaatuse märkused, TestFlight, Play sisetest, avaldamine, ülekande sammud |
 
@@ -2210,7 +2210,7 @@ Server ja veeb ei muutu.
 Selle pärast ei pea pere enam veebi avama, et koduhoidjale juhiseid anda, kokkulepet vaadata, hoolduse meeldetuletusi välja lülitada või koduhoidjat sõbrale soovitada.
 
 **Standard (7a).** Konto vahekaardil on need veebi read, mille ekraan rakenduses juba on, ja iga rida avab oma ekraani; kokkulepe, soovitamine ja meeldetuletused on rakenduses olemas.
-**Standard (7b).** Kodu kaardi „Kolm asja enne esimest visiiti“ nupp „Täida“ avab kohe vormi ja salvestus muudab Kodu kaardi rahulikuks.
+**Standard (7b).** Kodu kaardi „Kolm asja enne esimest visiiti“ nupp „Täida“ avab kohe vormi. Kui voodipesu, sissepääs ja Eestis ka lilled on salvestatud, on Kodu kaart kohe rahulik.
 
 Lõigus 7 on kaheksa osa (7a–7h), igaüks oma commitiga. Plaani ülevaatus jagas selle jaotise kaheks, sest koos oleks see kaks korda suurem kui 6b–6d:
 - **7a:** Konto nimekiri, Kokkulepe, Soovita ja Teavitused. Juhiste rida on peidus.
@@ -2240,16 +2240,25 @@ Mõlemad kopeerivad veebi ja peidavad 6a eeskujul read ja nupud, mille ekraan tu
 - „Lisaks iga korraga · Lilled“ on peidus (viib Tellisse, 7e).
 - 20 px, `PGo2` täies laiuses: `writeIfChanges` (`{name}` = `nameIn('le')`) või `writeIfChangesPlain`. Avab 6d `openNote(visit: null, back: 'home.dealPlain')`, nii et tagasilink on „‹ Kokkulepe“.
 
-**Juhised** (7b, `minu.js:304–337`, `NotesScreen`):
+**Juhised** (7b, `minu.js:304–337`, `HomeNotesScreen`):
 - 12 px, `home.keeperSees` `sans(14)` tuhmilt.
 - **Lugemisvaade:** 20 px, `PSheet` ainult siis, kui `profileFilled` ei ole tühi: iga täidetud väli `Eyebrow(label)`, 4 px, `sans(14, height: 1.625)` reavahetustega, väljade vahel 16 px. Sissepääsu asemel on `home.accessSaved` (uksekood ekraanile ei tule). Salvestuse järel 12 px `home.saved` (`liveRegion`) 3 sekundiks. 8 px, `PLink(home.edit)`.
 - **Vorm:**
-  - Kui `brand` puudub: 20 px, kolm `PChoice`-i võrdse laiusega, 8 px vahega, 48 px, raadius 14, `sans(15)`: `homeFlat`, `homeHouse`, `homeCottage`. Valitud on päringu ajal vajutatud tüüp (`kontoWant`), muidu `maintenance.homeType`. Segmendid puhkavad, kuni lisaandmed on käes, nagu Teavituste kast: rakenduses tähendab `extras == null` „lisaandmed laadimata“ ja ilma nendeta ehitaks vastuse `maintenance` terve lisaandmete kaardi.
+  - Kui `brand` puudub: 20 px, kolm `PChoice`-i võrdse laiusega, 8 px vahega, 48 px, raadius 14, `sans(15)`: `homeFlat`, `homeHouse`, `homeCottage`. Valitud on päringu ajal vajutatud tüüp (`kontoWant`), muidu `savedHomeType` (lisaandmete `maintenance.homeType`, enne neid tellimuse `homeProfile.homeType`; veeb ei näita siis ühtegi). Segmendid puhkavad, kuni lisaandmed on käes, nagu Teavituste kast: rakenduses tähendab `extras == null` „lisaandmed laadimata“ ja ilma nendeta ehitaks vastuse `maintenance` terve lisaandmete kaardi.
   - `profileFields` (Eestis 7, mujal 6 ilma lilledeta), igaüks 20 px vahega `Labelled(label)`: pikk väli `PArea(lines: 3, maxLength: 500)`, lühike `PField(maxLength: 300)`, vihje = veebi `placeholder`.
   - 12 px `ErrLine`, 24 px `PGo` „Salvesta“ / „Salvestan…“ (`docSaving`), 4 px keskel `PLink(home.docCancel)`, mis paneb salvestatud väärtused tagasi ja näitab lugemisvaadet.
-  - Väljad täidetakse üks kord avamisel. `base` (puutumata välja tuvastus) = `view.homeProfile` seatakse avamisel, „Loobu“ järel ja pärast 200-t, nii et teine salvestus samal ekraanil ei loe varem salvestatud välju puudutatuks. Taustalaadimine vormi ei puuduta. Lahkumine viskab mustandi ära nagu töölaua Kontos (5a).
+  - Väljad ja `base` (puutumata välja tuvastus) täidetakse `view.homeProfile`-ist iga kord, kui vorm avaneb: ekraani avamisel vormina, „Muuda“ ja „Loobu“ järel ning pärast 200-t. Nii näitab „Muuda“ seda, mida lugemisvaade just näitas, ja teine salvestus samal ekraanil ei loe varem salvestatud välju puudutatuks. Taustalaadimine lahtist vormi ei puuduta.
+  - Mustand: kui inimene lahkub vormist salvestamata tekstiga (näiteks pärast `netFail`-i), jääb trükitu koos oma `base`-iga `HomeState.profileDraft`-i ja järgmine avamine (Kontost või „Täida“-st) avab vormi sellega. 200 ja „Loobu“ kustutavad mustandi. Veebi `x-model` hoiab trükitu samamoodi lehel.
+  - Salvestuse ajal: fookus võetakse väljadelt ära ja väljad on `ExcludeFocus`-is ja `IgnorePointer`-is, nii et trükkida ei saa ka riistvaraklaviatuurilt. „Salvesta“ ja „Loobu“ puhkavad iga `kontoBusy` ajal, ka tüübipäringu ajal.
 - **Algus:** vorm on lahti, kui `profileFilled` on tühi või ekraan avati „Täida“-ga, muidu lugemisvaade.
 - **Kodu „Täida“** (`kodu_screen.dart` `_action`, `kind == 'profile'`): `clearProposalError()` ja Juhised vormina, `back: 'home.tabKodu'`. Pärast salvestust näitab Kodu rahulikku kaarti.
+- **7a järel (7b ehitamisel):**
+  - `_KontoFrame` saab tagasilingi võtme `back` (vaikimisi `home.tabMine`), nii et „Täida“ annab „‹ Kodu“. Pealkiri on 7a `_Title` (kiri väheneb kuni 16 px-ni), nii et „Указания для специалиста по дому“ ei murdu sõna keskelt.
+  - Segmendid vajavad lisaandmeid. Juhised küsivad neid avamisel nagu Teavitused (`_loadExtras`). Kui laadimine ebaõnnestus ja vorm koos segmentidega on lahti, on segmentide all `ErrLine` ja „Proovi uuesti“ (`_failed`). Laadimise ajal rida ei ole. Väljad ja „Salvesta“ ei vaja lisaandmeid.
+  - Segmendid on kolmes veerus nagu veebis, ühekõrgused (`IntrinsicHeight`, nagu veebi grid). Kui mõne sildi pikim sõna (`drawnWord`) ei mahu oma veergu (veeru laius −10 px: 4 px sisu ja 1 px piir mõlemal pool), on kõik kolm üksteise all täislaiuses 8 px vahega. Tavalise kirjaga on et ja en kõrvuti igal laiusel, ru alates 390 px-st („Квартира“ 76 px, 320 px juures mahub 75) ja es alates umbes 394 px-st („Apartamento“ 100 px; 390 px juures üksteise all, 430 px juures kõrvuti ja „Casa de campo“ kahel real).
+  - Tüübi vea rida on segmentide all, samas kohas kui lisaandmete vea rida, ja kaob järgmise segmendivajutusega. Salvestuse rida on „Salvesta“ kohal. Kumbki vajutus ei kustuta teise rida.
+  - „Salvestatud“ kaob 3 sekundi pärast. Taimer lõpeb ekraani sulgemisel ja uue salvestuse algul.
+  - Väljad täidetakse avamisel `homeProfile`-ist; kontrollerid vabastatakse `dispose`-is.
 
 **Teavitused** (`minu.js:287–292`): 20 px, `PCheck(label: home.reminderMail, value: …)` (`sans(14)`). Väärtus on päringu ajal vajutatud väärtus (`kontoWant`), muidu `remindersOn`. Kast puhkab, kuni lisaandmed on käes ja kuni salvestus käib. 12 px `ErrLine`.
 
@@ -2267,15 +2276,15 @@ Mõlemad kopeerivad veebi ja peidavad 6a eeskujul read ja nupud, mille ekraan tu
   - Veeb saadab lehe `homeProfile`-i terviku (`minu.html:1600`).
   - Server lõikab iga välja (`String(v || '').slice(0, 500|300)`, ilma trimmita) ja kirjutab `orders/<id>.homeProfile` tervikuna üle koos `updatedAt`-iga. `homeType` jääb alles ainult siis, kui see on kehas.
   - Vastused: 200 `{success: true}`; 400 „Invalid home profile data“ (rakendus seda ei tekita); 429; 500.
-  - Kordus kirjutab sama üle, kadunud vastuse kontrolli pole vaja.
+  - Kordus kirjutab sama üle, kadunud vastuse kontrolli pole vaja. Kadunud vastuse järel laadib rakendus kodu uuesti (`reload`), nii et kohale jõudnud kirjutus paistab Kodul ja lugemisvaates. Vormi see ei puuduta ja kordus saadab sama keha.
   - Rakenduse keha: `HomeView.profileBody(typed, base)`. Väli, mida inimene muutis, läheb trükituna, puutumata väli viimase laadimise väärtusega (`me.order.homeProfile`), `homeType` = `savedHomeType`. Iga väli lõigatakse serveri pikkusele ilma poole emojita (`wholeText`), trimmimata nagu veeb. Nii ei kirjuta vana ekraan üle välja ega tüüpi, mida teine pereliige või segment vahepeal muutis.
-  - Ajal: „Salvestan…“, `PBack` ja süsteemi tagasi on lukus.
+  - Ajal: „Salvestan…“, `PBack` ja süsteemi tagasi on lukus. Kui teine päring käib, ei saadeta midagi ja meetod tagastab `null` (mitte „salvestatud“).
   - 200: `me.order.homeProfile` = saadetud keha ja Kodu kaart arvutatakse kohe uuesti ilma laadimiseta, nagu veebis. Seejärel lugemisvaade ja „Salvestatud“. `/api/me` vastus, mis küsiti enne 200-t, ei too vana profiili tagasi: 200 saabumisel jäetakse meelde `_savedProfile` ja `_savedSeq = _meSeq`; `reload`, mille `seq <= _savedSeq`, paneb oma vastusele salvestatud keha peale. Esimene `reload`, mille `seq > _savedSeq`, kustutab `_savedProfile`-i.
   - Viga: 429 → `errMany`, muu → `saveFailed` (veeb ei loe serveri lauset; see on ingliskeelne), võrguta `netFail`. Vorm jääb trükituna ja sama vajutus saadab uuesti.
 - **`POST /api/me/home-type {homeType}`** (7b, `haldus.js:6160–6169`, piir 60/min: ruuteri `portal-extras`, ühine lisaandmetega, `haldus.js:7291`).
   - Kirjutab ainult `homeProfile.homeType`. 200 `{success, maintenance}`, 400 „Unknown home type“.
   - Veeb muudab segmendi kohe ja ebaõnnestumisel paneb selle vaikides tagasi. Sama tüüpi uuesti ei saadeta.
-  - Rakendus: segment muutub kohe (`kontoWant`). 200 → `maintenance` vastusest ühendatakse olemasolevasse `extras`-isse (`_merges++`, enne küsitud lisaandmed küsitakse uuesti) ja `me.order.homeProfile.homeType`.
+  - Rakendus: segment muutub kohe (`kontoWant`). 200 → `maintenance` vastusest ühendatakse olemasolevasse `extras`-isse (`_merges++`, enne küsitud lisaandmed küsitakse uuesti), `me.order.homeProfile.homeType` ja `_savedProfile.homeType` (`_keepType`).
   - 4xx → segment tagasi ja `saveFailed` (429 `errMany`).
   - Kadunud vastus → `_extrasFresh()` ja segment näitab serveri tüüpi. Kui see on soovitud tüüp, rida ei tule, muidu `netFail` või `saveFailed`.
 - **`POST /api/me/maintenance {action: 'reminders', enabled}`** (`haldus.js:6130–6142`, piir 30/min).
@@ -2355,7 +2364,7 @@ Mõlemad kopeerivad veebi ja peidavad 6a eeskujul read ja nupud, mille ekraan tu
   - Kokkulepe: iga sõna terve 320–430 px juures kuni ×1,94, väärtus läheb sildi alla, kui need kõrvuti ei mahu (es 320 ×1,3), ja tavalise kirjaga on need kõrvuti nagu veebis (7a);
   - Soovita lingirida: nupp jääb kaardi sisse kuni ×2,35, suure kirjaga on link nupu kohal ja loetav, „Kopeeritud“ ei muuda paigutust (7a);
   - Juhiste read („Указания для специалиста по дому“) terved (7b);
-  - segmendid („Casa de campo“, „Квартира“) kolmes veerus terved;
+  - segmendid: et ja en kõrvuti, ru 320 px juures ja es 320 ja 390 px juures üksteise all, es 430 px juures kõrvuti ühekõrgustena, iga sõna terve ×1,0, paksu, ×1,3 ja ×1,94 juures;
   - Kokkuleppe ja Soovita sõnad terved;
   - Juhiste vormil 320×568 klaviatuuriga jääb kirjutatav väli klaviatuuri kohale kuni ×1,94, „Salvesta“ jõuab kerides.
 
@@ -2372,15 +2381,21 @@ Server ja veeb ei muutu.
 - Read ja nupud, mille ekraan tuleb hiljem, on peidus.
 - 7b: „Täida“ avab Juhised Kodu peale „‹ Kodu“-ga. Veeb vahetab vahekaardi.
 - 7b: Juhised avanevad vormina ka siis, kui kodul pole profiili üldse (`homeProfile: null`). Veeb näitab siis tühja lehte ja „Muuda“-t.
-- 7b: „Loobu“ paneb salvestatu tagasi. Veebis jääb trükitu ekraanile ja Kodu kaardile kuni laadimiseni.
+- 7b: Vorm või lugemisvaade otsustatakse iga avamisel uuesti: vorm, kui on mustand, „Täida“ või ükski väli pole täidetud. Veebis jääb `profileEditing` eelmisest korrast alles.
+- 7b: „Loobu“ paneb salvestatu tagasi. Veebis jääb trükitu, ka salvestamata, ekraanile ja Kodu kaardile kuni laadimiseni. Rakenduse Kodu kaart loeb ainult salvestatut.
+- 7b: Salvestuse ajal on väljad (ka riistvaraklaviatuuri Tab-ile), „Loobu“, segmendid ja tagasi lukus ning tüübipäringu ajal ka „Salvesta“. Veebis on tagasi, väljad ja „Loobu“ alati lahti ja tüübil kaitset pole.
+- 7b: Lugemisvaade näitab tühikuid trükitult. Veebi `whitespace-pre-line` liidab tühikud kokku.
+- 7b: Üherealise välja Enter paneb klaviatuuri kinni. Veebis salvestab Enter vormi.
 - 7b: Salvestus saadab puutumata väljad ja tüübi viimasest laadimisest ning lõikab väljad serveri pikkusele. Veeb saadab lehe terviku.
 - 7b: Taustalaadimine ei puutu lahtist vormi. Veebi `loadProfile` kirjutab selle üle ja sulgeb vormi.
 - Meeldetuletuse (7b-s ka tüübi) vea korral on ekraanil rida ja kadunud vastuse järel näitab ekraan serveri olekut. Veeb vaikib ja kast jääb vale märgiga.
 - 7b: Juhiste 429 ütleb `errMany`. Veeb ütleb iga vea korral `saveFailed`.
 - 7b: Ebaõnnestunud tüübivahetuse järel saadab rakendus järgmisel salvestusel serveri tüübi. Veebi `homeProfile.homeType` jääb ebaõnnestunud valikule ja läheb järgmise salvestusega serverisse.
-- 7b: Segmendid puhkavad enne lisaandmeid.
+- 7b: Segmendid puhkavad enne lisaandmeid, on tuhmid ja näitavad tellimuse tüüpi. Veeb ei näita ühtegi valituna.
+- 7b: Hispaania keeles on segmendid kuni 390 px-ni ja vene keeles 320 px juures üksteise all, sest „Apartamento“ ja „Квартира“ ei mahu kolmandikku. Veebis valguks sõna üle ääre.
+- 7b: Kadunud salvestusvastuse järel laadib rakendus kodu uuesti. Veeb ei laadi.
 - Teavituste kast puhkab enne lisaandmeid. Veeb näitab siis „Sees“-i ja lubab vajutada.
-- Teavitused ja Soovita küsivad lisaandmeid uuesti, kui need puuduvad. Kui laadimine ebaõnnestub, ütleb rida miks ja „Proovi uuesti“ küsib uuesti, nagu Kodul. Laadimise ajal rida ei ole. Soovita ütleb „Kutselinki veel ei ole“ alles siis, kui server on vastanud. Veeb ütleb seda ka enne.
+- Teavitused, Soovita ja Juhised (vormis segmentide all) küsivad lisaandmeid uuesti, kui need puuduvad. Kui laadimine ebaõnnestub, ütleb rida miks ja „Proovi uuesti“ küsib uuesti, nagu Kodul. Laadimise ajal rida ei ole. Soovita ütleb „Kutselinki veel ei ole“ alles siis, kui server on vastanud. Veeb ütleb seda ka enne.
 - Nime täht ringis on terve märk ka emoji puhul. Veebi `charAt(0)` võtab poole emojist.
 - Kui rea väärtuse pikim sõna ei mahu nime või sildi kõrvale („Выключены“ 320 px juures, „Frecuencia | Miércoles“ ×1,3 juures), läheb väärtus kogu rea laiuselt nime või sildi alla. Sildi pikim sõna jääb terveks ka siis, kui see on üle poole rea („kokkuvõttesse“ 320 px juures). Veebis valguks sõna üle ääre. Tavalise kirjaga jäävad töölaua ja Kokkuleppe read kõrvuti igal laiusel alates 320 px-st, Konto read alates 360 px-st, nagu veebis.
 - Alamekraani pealkirja kiri jääb väiksemaks, kui selle pikim sõna ei mahu („Порекомендовать“ 320 px juures), aga mitte alla põhiteksti 16 px.
@@ -2392,6 +2407,10 @@ Server ja veeb ei muutu.
 - Kokkuleppe hinnarida on ilma väärtuseta, kui graafikus hinda ei ole ja koristusel hinnarida pole (`minu.js:225–227`).
 - Kui hinnarida on märgitud „sisaldub“, kordab „Hinna sees“ sama lauset.
 
+**Veebi sõnastus, mida 7b kordab** (parandada veebis ja rakenduses koos `/keelekontroll`-i kaudu):
+- en `home.pfAccessHint` on kaks lauset komaga („Only the housekeeper sees this note, the handyman…“). es kasutab semikoolonit.
+- es `home.homeFlat` „Apartamento“: Hispaanias on korter „Piso“. See mahuks ka kolmandikku ja segmendid oleksid kõrvuti.
+
 **Markole teadmiseks** (veebi käitumine, mida 7a kopeerib):
 - Pereliige ja üürnik saavad sissepääsu juhise üle kirjutada, uksekoodi vormis näha ja kogu pere hooldusmeeldetuletused välja lülitada (`index.js:1272`, `haldus.js:6130` ei kontrolli omanikku).
 - Meeldetuletuste väljas olles märgib cron tähtaja meenutatuks, nii et uuesti sisse lülitades nende kohta kirja ei tule.
@@ -2399,8 +2418,11 @@ Server ja veeb ei muutu.
 
 **Piirid:**
 - Kaks pereliiget salvestavad korraga: hilisem võidab välja, mida mõlemad muutsid. Väli, mida teine muutis pärast rakenduse viimast laadimist (taustalt naastes kõige rohkem kord minutis), kirjutatakse üle. Veebis kirjutatakse alati kõik üle.
-- Üherealisele väljale ei mahu pikk vihje ja see lõpeb kolmikpunktiga nagu veebi `placeholder`.
+- Üherealisele väljale ei mahu pikk vihje ja see lõpeb kolmikpunktiga nagu veebi `placeholder`. Pika välja vihje on kuni 7 rida: Sissepääsu vihje viimane lause jääb kolmikpunkti taha 320 px ×1,3 juures (en, ru, es) ja 390 px ×1,94 juures, 320 px ×1,94 juures murdub „remondimehelt“. Veebi kolmerealine väli lõikab selle juba tavalise kirjaga.
+- Salvestus saadab tüübi viimastest lisaandmetest, mida näitavad ka segmendid. Kui lisaandmete uuesti laadimine ebaõnnestub, kirjutab salvestus üle tüübi, mida teine pereliige vahepeal muutis.
+- „Salvestatud“ lükkab „Muuda“ 3 sekundiks allapoole nagu veebis.
 - Tüübi ja meeldetuletuse 200 annab `maintenance`-i tellimuse keeles ja ilma partneriteta (`haldus.js:6139`, `:6168`). 7a ja 7b loevad sealt ainult `homeType`-i, `remindersEnabled`-i ja `provider`-it. Hooldus (7e) peab sel juhul lisaandmed uuesti laadima.
+- Tüübivahetus muudab lisaandmete `categories` vananenuks (korteril pole aeda, `haldus.js:6083`). 7b ei näita neid. Inimesed (7d) ja Telli (7f) laadivad lisaandmed tüübi 200 järel uuesti, nagu veebis tuleks.
 - Flutteri `maxLength` loeb graafeeme. Emojidega tekst lõigatakse enne saatmist UTF-16 ühikute järgi, nii et lugemisvaade näitab seda, mida server hoiab.
 - Üks sõna, mis on laiem kui terve rida või kaart, murdub ka rakenduses (veebis valgub see üle ääre). Näiteks Konto real „Порекомендовать …“ 320 px ×1,3 juures, „Договорённость с …“ 320 px ×1,5 juures, Soovita kaardil „Tammekivi-“ 320 px ×1,5 juures, „Скопировано“ 320 px ×1,94 juures ja pealkiri 16 px piiril 320 px ×3,12 juures. 360 px ja laiemal tavalise kirjaga ei murdu midagi.
 - Tagasi-link, „Logi välja“ ja märkeruut on 44 px kõrged nagu veebis (`portal-html.mdc`), Androidi juhis soovib 48. See puudutab ka töölauda.

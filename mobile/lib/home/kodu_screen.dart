@@ -7,13 +7,15 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'home_state.dart';
 import 'kodu.dart';
+import 'konto_screen.dart';
 import 'new_time_screen.dart';
 import 'note_screen.dart';
 import 'thread_screen.dart';
 
 /// Kodu of the family (minu.html 2194–2251, plan osa 6a): the address, the next visit or the one thing that waits, „Ava
 /// kalender“ and the developer's emergency line. Only buttons whose screen exists are drawn: the offer and the thread
-/// since 6b, „Muuda aega“ since 6c, the last visit and „Kirjuta {nimi}“ since 6d, the profile, away and Telli in slice 7.
+/// since 6b, „Muuda aega“ since 6c, the last visit and „Kirjuta {nimi}“ since 6d, „Täida“ since 7b, away and Telli in
+/// slice 7.
 class KoduTab extends StatelessWidget {
   const KoduTab({super.key, required this.state, required this.home});
   final AppState state;
@@ -166,6 +168,13 @@ class KoduTab extends StatelessWidget {
       return () {
         home.clearProposalError();
         openTimes(context, state, home);
+      };
+    }
+    if (n.kind == 'profile') {
+      // runNext: Juhised as a form; over Kodu here, so „‹ Kodu“ leads back to the card it calms (osa 7b)
+      return () {
+        home.clearProposalError();
+        openKonto(context, state, home, 'notes', edit: true, back: 'home.tabKodu');
       };
     }
     if (n.kind == 'visit') {

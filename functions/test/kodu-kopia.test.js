@@ -53,7 +53,7 @@ const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingRes
   'requestPlaceholder', 'resolveAccess', 'requestFootKey', 'isOrderable', 'partnerNameFor', 'providerFace', 'requestDoneBody',
   'recordDate', 'cleanerTo', 'submitRequest',
   'nameIn', 'providerFirstName', 'maintenance', 'minePaneTitle', 'getPackageName', 'dealRhythm', 'dealPrice', 'dealIncludes', 'notifyState',
-  'partners', 'invitableRoles', 'langName'];
+  'partners', 'invitableRoles', 'langName', 'profileFields', 'profileFilled', 'homeTypeLabel'];
 
 const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
@@ -145,6 +145,7 @@ const mineList = minePart('<div x-show="!minePane"', '<div x-show="minePane" x-c
 const mineDeal = minePart('<div x-show="minePane === \'deal\'">', '<div x-show="minePane === \'away\'">');
 const mineShare = minePart('<div x-show="minePane === \'share\'">', '<div x-show="minePane === \'notify\'">');
 const mineNotify = minePart('<div x-show="minePane === \'notify\'">', '<div x-show="minePane === \'lang\'"');
+const mineNotes = minePart('<div x-show="minePane === \'notes\'">', '<div id="hooldus"');
 function mineExpr(part, re, what) {
   const m = part.match(re);
   assert.ok(m, what + ' is not found in assets/js/minu/minu.js');
@@ -173,6 +174,20 @@ const MINE = {
   link: mineExpr(mineShare, /<span class="min-w-0 truncate" x-text="([^"]*)"/, 'the link'),
   noLink: mineExpr(mineShare, /<p x-show="([^"]*)" class="text-sm text-muted mt-4" x-text="t\('noInviteYet'\)"/, 'the no-link line'),
   checked: mineExpr(mineNotify, /<input type="checkbox"[^>]*:checked="([^"]*)"/, 'the reminders box'),
+  // Juhised (osa 7b)
+  notesLead: mineExpr(mineNotes, /<p class="text-sm text-muted mt-3" x-text="([^"]*)"/, 'the notes lead'),
+  filledShown: mineExpr(mineNotes, /<dl x-show="([^"]*)" class="p-sheet/, 'the filled sheet'),
+  filled: mineExpr(mineNotes, /<template x-for="f in ([^"]*)" :key="f\.key">\s*<div :class/, 'the filled fields'),
+  filledLabel: mineExpr(mineNotes, /<dt class="eyebrow mb-1" x-text="([^"]*)"/, 'a filled field\'s label'),
+  filledText: mineExpr(mineNotes, /<dd class="text-sm leading-relaxed whitespace-pre-line" x-text="([^"]*)"/, 'a filled field\'s text'),
+  segShown: mineExpr(mineNotes, /<div x-show="([^"]*)" class="grid grid-cols-3/, 'the segments'),
+  segKinds: mineExpr(mineNotes, /<template x-for="kind in (\[[^\]]*\])"/, 'the segment kinds'),
+  segOn: mineExpr(mineNotes, /<button type="button" class="p-seg" :class="([^"]*)"/, 'a chosen segment'),
+  segLabel: mineExpr(mineNotes, /@click="setHomeType\(kind\)" x-text="([^"]*)"/, 'a segment\'s label'),
+  fields: mineExpr(mineNotes, /<template x-for="f in ([^"]*)" :key="f\.key">\s*<label/, 'the form\'s fields'),
+  fieldLabel: mineExpr(mineNotes, /<span class="eyebrow" x-text="([^"]*)"/, 'a field\'s label'),
+  fieldHint: mineExpr(mineNotes, /<textarea x-model="[^"]*" :placeholder="([^"]*)"/, 'a field\'s hint'),
+  fieldLong: mineExpr(mineNotes, /<template x-if="([^"]*)"><textarea/, 'a long field'),
 };
 assert.ok(MINE.rows.length >= 11, 'the Konto rows');
 
@@ -189,14 +204,22 @@ function mineAnswer(p) {
     card: { initial: run(p, MINE.initial), name: run(p, MINE.name) || '', address: run(p, MINE.addressShown) ? run(p, MINE.address) : null },
     rows,
     third: Boolean(run(p, MINE.third)),
-    names: { deal: run(p, MINE.rowName('deal')), share: run(p, MINE.rowName('share')), notify: run(p, MINE.rowName('notify')),
+    names: { deal: run(p, MINE.rowName('deal')), notes: run(p, MINE.rowName('notes')), share: run(p, MINE.rowName('share')), notify: run(p, MINE.rowName('notify')),
       notifySide: run(p, MINE.rowSide('notify')), lang: run(p, MINE.rowName('lang')), langSide: run(p, MINE.rowSide('lang')) },
-    titles: { deal: title('deal'), share: title('share'), notify: title('notify'), lang: title('lang'), none: title('') },
+    titles: { deal: title('deal'), notes: title('notes'), share: title('share'), notify: title('notify'), lang: title('lang'), none: title('') },
     deal: { rhythm: run(p, MINE.rhythm), price: run(p, MINE.price), includes: run(p, MINE.includesShown) ? run(p, MINE.includes) : null, write: run(p, MINE.write) },
     share: { lead: run(p, MINE.lead), initial: run(p, MINE.shareInitial), name: run(p, MINE.shareName) || '',
       recommends: run(p, MINE.recommendsShown) ? run(p, MINE.recommends) : null, link: run(p, MINE.linkShown) ? run(p, MINE.link) : null,
       noLink: Boolean(run(p, MINE.noLink)) },
     notify: Boolean(run(p, MINE.checked)),
+    notes: {
+      lead: run(p, MINE.notesLead),
+      filled: run(p, MINE.filledShown) ? run(p, MINE.filled).map((f) => ({ label: run(p, MINE.filledLabel, { f }), text: run(p, MINE.filledText, { f }) })) : [],
+      fields: run(p, MINE.fields).map((f) => ({ key: f.key, label: run(p, MINE.fieldLabel, { f }), hint: run(p, MINE.fieldHint, { f }), long: Boolean(run(p, MINE.fieldLong, { f })) })),
+      segments: run(p, MINE.segShown)
+        ? run(p, MINE.segKinds).map((kind) => ({ label: run(p, MINE.segLabel, { kind }), on: run(p, MINE.segOn, { kind }) === 'is-on' }))
+        : null,
+    },
   };
 }
 

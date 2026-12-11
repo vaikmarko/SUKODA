@@ -98,20 +98,22 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
   };
 }
 
-/// Konto and its screens of osa 7a: the rows the web shows, the names, the titles, Kokkulepe, Soovita and the box
+/// Konto and its screens of osa 7a and 7b: the rows the web shows, the names, the titles, Kokkulepe, Soovita, the box and
+/// Juhised
 Map<String, dynamic> _mine(HomeView v) => {
   'card': {'initial': v.accountInitial, 'name': v.accountName, 'address': v.accountAddress.isEmpty ? null : v.accountAddress},
   'rows': v.mineRows,
   'third': v.mineThird,
   'names': {
     'deal': v.minePaneTitle('deal'),
+    'notes': v.t('home.profileTitle'),
     'share': v.minePaneTitle('share'),
     'notify': v.t('home.notifyRow'),
     'notifySide': v.notifyState,
     'lang': v.t('home.langLabel'),
     'langSide': languageName(v.lang),
   },
-  'titles': {for (final p in ['deal', 'share', 'notify', 'lang']) p: v.minePaneTitle(p), 'none': v.minePaneTitle('')},
+  'titles': {for (final p in ['deal', 'notes', 'share', 'notify', 'lang']) p: v.minePaneTitle(p), 'none': v.minePaneTitle('')},
   'deal': {'rhythm': v.dealRhythm, 'price': v.dealPrice, 'includes': v.dealIncludes.isEmpty ? null : v.dealIncludes, 'write': v.dealWrite},
   'share': {
     'lead': v.shareLead,
@@ -122,6 +124,13 @@ Map<String, dynamic> _mine(HomeView v) => {
     'noLink': v.inviteUrl.isEmpty,
   },
   'notify': v.remindersOn,
+  // Juhised (osa 7b): the chosen segment is the upkeep's, as the web's; savedHomeType is what a save keeps
+  'notes': {
+    'lead': v.t('home.keeperSees'),
+    'filled': [for (final f in v.profileFilled) {'label': f.label, 'text': v.profileText(f.key)}],
+    'fields': [for (final f in v.profileFields) {'key': f.key, 'label': f.label, 'hint': f.hint, 'long': f.long}],
+    'segments': v.homeTypeShown ? [for (final k in homeTypes) {'label': v.homeTypeLabel(k), 'on': v.maintenance['homeType'] == k}] : null,
+  },
 };
 
 /// The note screen (osa 6d) as kodu-kopia asks the web's: `locked` is the web's lock, which waits for five characters

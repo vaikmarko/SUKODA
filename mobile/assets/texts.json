@@ -3424,5 +3424,155 @@
     "en": "There is no invite link yet.",
     "ru": "Ссылки-приглашения пока нет.",
     "es": "Aún no hay enlace de invitación."
+  },
+  "home.profileTitle": {
+    "et": "Juhised koduhoidjale",
+    "en": "Notes for the housekeeper",
+    "ru": "Указания для специалиста по дому",
+    "es": "Indicaciones para tu limpiadora"
+  },
+  "home.keeperSees": {
+    "et": "Nähtav ainult sinu koduhoidjale.",
+    "en": "Visible only to your housekeeper.",
+    "ru": "Видно только вашему специалисту по дому.",
+    "es": "Solo lo ve tu limpiadora."
+  },
+  "home.accessSaved": {
+    "et": "Juhis on kirjas",
+    "en": "The note is saved",
+    "ru": "Указание записано",
+    "es": "Indicaciones guardadas"
+  },
+  "home.saved": {
+    "et": "Salvestatud",
+    "en": "Saved",
+    "ru": "Сохранено",
+    "es": "Guardado"
+  },
+  "home.edit": {
+    "et": "Muuda",
+    "en": "Edit",
+    "ru": "Изменить",
+    "es": "Editar"
+  },
+  "home.save": {
+    "et": "Salvesta",
+    "en": "Save",
+    "ru": "Сохранить",
+    "es": "Guardar"
+  },
+  "home.docSaving": {
+    "et": "Salvestan…",
+    "en": "Saving…",
+    "ru": "Сохранение…",
+    "es": "Guardando…"
+  },
+  "home.saveFailed": {
+    "et": "Salvestamine ei õnnestunud. Proovi uuesti.",
+    "en": "Saving did not work. Try again.",
+    "ru": "Сохранить не удалось. Попробуйте снова.",
+    "es": "No se ha podido guardar. Inténtalo de nuevo."
+  },
+  "home.homeFlat": {
+    "et": "Korter",
+    "en": "Flat",
+    "ru": "Квартира",
+    "es": "Apartamento"
+  },
+  "home.homeHouse": {
+    "et": "Maja",
+    "en": "House",
+    "ru": "Дом",
+    "es": "Casa"
+  },
+  "home.homeCottage": {
+    "et": "Suvila",
+    "en": "Cottage",
+    "ru": "Дача",
+    "es": "Casa de campo"
+  },
+  "home.pfAccess": {
+    "et": "Sissepääs",
+    "en": "Access",
+    "ru": "Вход",
+    "es": "Acceso"
+  },
+  "home.pfAccessHint": {
+    "et": "nt uksekood 8821#, võti on naabri käes. Seda juhist näeb ainult koduhoidja, remondimehelt ja garantiilt küsitakse eraldi.",
+    "en": "e.g. door code 8821#, the neighbour holds the key. Only the housekeeper sees this note, the handyman and the warranty team are asked separately.",
+    "ru": "напр. код двери 8821#, ключ у соседа. Это указание видит только специалист по дому, для мастера и гарантийной службы оно запрашивается отдельно.",
+    "es": "p. ej., código de la puerta 8821#, la llave la tiene el vecino. Solo tu limpiadora ve estas indicaciones; con el técnico y con la garantía se acuerda aparte."
+  },
+  "home.pfPets": {
+    "et": "Lemmikloomad",
+    "en": "Pets",
+    "ru": "Животные",
+    "es": "Mascotas"
+  },
+  "home.pfPetsHint": {
+    "et": "nt kass Luna, sõbralik",
+    "en": "e.g. cat Luna, friendly",
+    "ru": "напр. кошка Луна, дружелюбная",
+    "es": "p. ej., gata Luna, sociable"
+  },
+  "home.pfAllergies": {
+    "et": "Allergiad ja vahendid",
+    "en": "Allergies & products",
+    "ru": "Аллергии и средства",
+    "es": "Alergias y productos"
+  },
+  "home.pfAllergiesHint": {
+    "et": "nt looduslikud vahendid, lateksiallergia",
+    "en": "e.g. natural products, latex allergy",
+    "ru": "напр. натуральные средства, аллергия на латекс",
+    "es": "p. ej., productos naturales, alergia al látex"
+  },
+  "home.flowers": {
+    "et": "Lilled",
+    "en": "Flowers",
+    "ru": "Цветы",
+    "es": "Flores"
+  },
+  "home.pfFlowerHint": {
+    "et": "nt valged tulbid, mitte liiliaid",
+    "en": "e.g. white tulips, no lilies",
+    "ru": "напр. белые тюльпаны, без лилий",
+    "es": "p. ej., tulipanes blancos, sin lirios"
+  },
+  "home.pfLinens": {
+    "et": "Voodipesu",
+    "en": "Linens",
+    "ru": "Постельное бельё",
+    "es": "Ropa de cama"
+  },
+  "home.pfLinensHint": {
+    "et": "nt vahetada iga 2 nädala tagant",
+    "en": "e.g. change every 2 weeks",
+    "ru": "напр. менять каждые 2 недели",
+    "es": "p. ej., cambiar cada 2 semanas"
+  },
+  "home.pfTowels": {
+    "et": "Rätikud",
+    "en": "Towels",
+    "ru": "Полотенца",
+    "es": "Toallas"
+  },
+  "home.pfTowelsHint": {
+    "et": "nt vahetada igal visiidil",
+    "en": "e.g. change every visit",
+    "ru": "напр. менять при каждом визите",
+    "es": "p. ej., cambiar en cada visita"
+  },
+  "home.pfSpecial": {
+    "et": "Erisoovid",
+    "en": "Special requests",
+    "ru": "Особые пожелания",
+    "es": "Peticiones especiales"
+  },
+  "home.pfSpecialHint": {
+    "et": "nt eritähelepanu köögile; kardinad pooleldi lahti; vannitoas ilma tugeva lõhnata",
+    "en": "e.g. extra attention to the kitchen; curtains half open; no strong scents in the bathroom",
+    "ru": "напр. особое внимание кухне; шторы наполовину открыты; в ванной без резких запахов",
+    "es": "p. ej., más atención a la cocina; cortinas medio abiertas; nada de olores fuertes en el baño"
   }
 }

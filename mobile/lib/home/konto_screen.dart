@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -7,13 +8,15 @@ import '../app_state.dart';
 import '../desk/homes_screen.dart' show shareSheet;
 import '../theme.dart';
 import '../widgets.dart';
+import '../desk/confirm_screen.dart' show Labelled;
 import 'home_state.dart';
+import 'kodu.dart';
 import 'note_screen.dart';
 
 const _chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
 
-/// Konto of the home (minu.js:137–212; plan osa 7a): the family's card, the rows whose screen the app has, in the web's
-/// order, and Logi välja. Pere, Olen eemal, Juhised, the third group and the homes card come with their screens.
+/// Konto of the home (minu.js:137–212; plan osa 7a, 7b): the family's card, the rows whose screen the app has, in the
+/// web's order, and Logi välja. Pere, Olen eemal, the third group and the homes card come with their screens.
 class KontoTab extends StatelessWidget {
   const KontoTab({super.key, required this.state, required this.home, required this.langRow});
   final AppState state;
@@ -32,6 +35,7 @@ class KontoTab extends StatelessWidget {
       void open(String pane) => openKonto(context, state, home, pane);
       final first = [
         if (rows['deal']!) PRow(name: v.minePaneTitle('deal'), trailing: _chev, onTap: () => open('deal')),
+        if (rows['notes']!) PRow(name: v.minePaneTitle('notes'), trailing: _chev, onTap: () => open('notes')),
         if (rows['share']!) PRow(name: v.minePaneTitle('share'), trailing: _chev, onTap: () => open('share')),
       ];
       return Column(
@@ -78,12 +82,13 @@ class KontoTab extends StatelessWidget {
 final _cardName = sans(18, weight: FontWeight.w500);
 final _muted14 = sans(14, color: C.muted);
 
-/// A Konto screen over the tab, „‹ Konto“ back (minu.html openMine)
-void openKonto(BuildContext context, AppState state, HomeState home, String pane) {
+/// A Konto screen over the tab, „‹ Konto“ back (minu.html openMine); Kodu's „Täida“ opens Juhised as a form over Kodu
+void openKonto(BuildContext context, AppState state, HomeState home, String pane, {bool edit = false, String back = 'home.tabMine'}) {
   Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => switch (pane) {
         'deal' => DealScreen(state: state, home: home),
+        'notes' => HomeNotesScreen(state: state, home: home, edit: edit, back: back),
         'share' => ShareScreen(state: state, home: home),
         _ => NotifyScreen(state: state, home: home),
       },
@@ -94,10 +99,13 @@ void openKonto(BuildContext context, AppState state, HomeState home, String pane
 /// The web's .p-sub on a Konto screen: „‹ Konto“, the title, the screen, and its .p-order-bar when it has one. The way
 /// back waits for a Konto request (HomeState.kontoBusy).
 class _KontoFrame extends StatelessWidget {
-  const _KontoFrame({required this.state, required this.home, required this.title, required this.children, this.bar});
+  const _KontoFrame({required this.state, required this.home, required this.title, required this.children, this.bar, this.back = 'home.tabMine'});
   final AppState state;
   final HomeState home;
   final String title;
+
+  /// The text key of the way back: „‹ Konto“, or „‹ Kodu“ from Kodu's „Täida“
+  final String back;
   final List<Widget> children;
   final Widget? bar;
 
@@ -115,7 +123,7 @@ class _KontoFrame extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PBack(label: state.t('home.tabMine')),
+                PBack(label: state.t(back)),
                 const SizedBox(height: 4),
                 Semantics(header: true, child: _Title(title)),
                 ...children,
@@ -402,3 +410,245 @@ class _Title extends StatelessWidget {
         return Text(text, style: style);
       });
 }
+
+/// Juhised koduhoidjale (minu.js:303–337; plan osa 7b): what the housekeeper should know. The read view first; „Muuda“,
+/// an empty profile or Kodu's „Täida“ open the form on the same screen. The form is filled from the last load as it
+/// opens, after „Loobu“ and after a save; a load does not touch it. Leaving with unsaved text keeps it for the next
+/// opening (HomeState.profileDraft), as the web's x-model keeps it on the page.
+class HomeNotesScreen extends StatefulWidget {
+  const HomeNotesScreen({super.key, required this.state, required this.home, this.edit = false, this.back = 'home.tabMine'});
+  final AppState state;
+  final HomeState home;
+
+  /// Kodu's „Täida“: the form at once (minu.html runNext: profileEditing = true)
+  final bool edit;
+  final String back;
+
+  @override
+  State<HomeNotesScreen> createState() => _HomeNotesScreenState();
+}
+
+class _HomeNotesScreenState extends State<HomeNotesScreen> {
+  final _fields = {for (final k in profileKeys) k: TextEditingController()};
+
+  /// The fields as the last load had them when the form was filled: what profileBody calls untouched
+  Map<String, String> _base = const {};
+  late bool _editing = widget.edit || widget.home.profileDraft != null || widget.home.view.profileFilled.isEmpty;
+  bool _saved = false;
+  Timer? _savedTimer;
+  String _error = '', _typeError = '';
+
+  @override
+  void initState() {
+    super.initState();
+    final draft = widget.home.profileDraft;
+    if (draft == null) {
+      _fill();
+    } else {
+      // What was typed and not saved, with the fields it was typed over
+      _base = draft.base;
+      for (final k in profileKeys) {
+        _fields[k]!.text = draft.typed[k] ?? '';
+      }
+    }
+    // The segments wait for the extras: asked here when they are missing, as Teavitused
+    _loadExtras(widget.home);
+  }
+
+  @override
+  void dispose() {
+    _savedTimer?.cancel();
+    final typed = {for (final e in _fields.entries) e.key: e.value.text};
+    widget.home.profileDraft = _editing && profileKeys.any((k) => typed[k] != _base[k]) ? (typed: typed, base: _base) : null;
+    for (final c in _fields.values) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _fill() {
+    final hp = widget.home.view.homeProfile;
+    _base = {for (final k in profileKeys) k: hp[k] is String ? hp[k] as String : ''};
+    for (final k in profileKeys) {
+      _fields[k]!.text = _base[k]!;
+    }
+  }
+
+  Future<void> _save() async {
+    // The fields rest while it runs: a word added meanwhile would be lost when the read view comes back
+    FocusManager.instance.primaryFocus?.unfocus();
+    _savedTimer?.cancel();
+    setState(() {
+      _error = '';
+      _saved = false;
+    });
+    final res = await widget.home.saveProfile({for (final e in _fields.entries) e.key: e.value.text}, _base);
+    // null: signed out
+    if (!mounted || res == null) return;
+    if (res.isNotEmpty) {
+      setState(() => _error = res);
+      return;
+    }
+    setState(() {
+      _fill();
+      _editing = false;
+      _saved = true;
+      _typeError = '';
+    });
+    _savedTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _saved = false);
+    });
+  }
+
+  Future<void> _type(String kind) async {
+    setState(() => _typeError = '');
+    final res = await widget.home.setHomeType(kind);
+    if (!mounted || res == null) return;
+    setState(() => _typeError = res);
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.home,
+    builder: (context, _) {
+      final home = widget.home;
+      final t = widget.state.t;
+      final v = home.view;
+      final busy = home.kontoBusy == 'profile';
+      final free = home.kontoBusy.isEmpty;
+      final filled = v.profileFilled;
+      return _KontoFrame(
+        state: widget.state,
+        home: home,
+        title: v.minePaneTitle('notes'),
+        back: widget.back,
+        children: [
+          const SizedBox(height: 12),
+          Text(t('home.keeperSees'), style: _muted14),
+          if (!_editing) ...[
+            if (filled.isNotEmpty) ...[
+              const SizedBox(height: 20),
+              PSheet(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    for (final (i, f) in filled.indexed) ...[
+                      if (i > 0) const SizedBox(height: 16),
+                      Eyebrow(f.label),
+                      const SizedBox(height: 4),
+                      // whitespace-pre-line: the lines as written; the door code stays off the screen (accessSaved)
+                      Text(v.profileText(f.key), style: _noteText),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+            if (_saved) ...[const SizedBox(height: 12), Semantics(liveRegion: true, child: Text(t('home.saved'), style: sans(14)))],
+            const SizedBox(height: 8),
+            PLink(
+              label: t('home.edit'),
+              onPressed: () => setState(() {
+                _fill();
+                _editing = true;
+                _saved = false;
+              }),
+            ),
+          ] else ...[
+            if (v.homeTypeShown) ...[
+              const SizedBox(height: 20),
+              _segments(context, home, v),
+              if (_typeError.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                ErrLine(_typeError),
+              ] else if (!v.extrasLoaded && home.extrasError.isNotEmpty && !home.extrasLoading) ...[
+                const SizedBox(height: 12),
+                ..._failed(widget.state, home),
+              ],
+            ],
+            for (final f in v.profileFields) ...[
+              const SizedBox(height: 20),
+              Labelled(
+                label: f.label,
+                // Neither a tap nor a hardware keyboard's Tab reaches a field while it saves: what was sent is what shows
+                child: ExcludeFocus(
+                  excluding: busy,
+                  child: IgnorePointer(
+                    ignoring: busy,
+                    child: f.long
+                        ? PArea(controller: _fields[f.key]!, label: f.label, hint: f.hint, lines: 3, maxLength: 500)
+                        : PField(controller: _fields[f.key]!, label: f.label, hint: f.hint, maxLength: 300),
+                  ),
+                ),
+              ),
+            ],
+            if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
+            const SizedBox(height: 24),
+            PGo(label: busy ? t('home.docSaving') : t('home.save'), onPressed: free ? _save : null),
+            const SizedBox(height: 4),
+            Center(
+              child: PLink(
+                label: t('home.docCancel'),
+                onPressed: free
+                    ? () => setState(() {
+                        _fill();
+                        _editing = false;
+                        _error = '';
+                        _typeError = '';
+                      })
+                    : null,
+              ),
+            ),
+          ],
+        ],
+      );
+    },
+  );
+
+  /// .p-seg ×3 (minu.js:318–322): side by side as the web; under each other where a label's longest word would not fit
+  /// its third („Apartamento“ up to 390 px, „Квартира“ at 320 px). The pressed one shows while it runs (kontoWant); they rest before the extras and while a request runs.
+  Widget _segments(BuildContext context, HomeState home, HomeView v) => LayoutBuilder(
+    builder: (context, box) {
+      final style = sans(15);
+      final third = (box.maxWidth - 16) / 3;
+      // PChoice keeps 4 px and its 1 px border inside on each side
+      final stack = homeTypes.any((k) => drawnWord(context, v.homeTypeLabel(k), style) > third - 10);
+      // The server's type also before the extras, where the web shows none chosen
+      final chosen = home.kontoBusy == 'type' ? home.kontoWant : v.savedHomeType;
+      final rest = home.extras == null || home.kontoBusy.isNotEmpty;
+      // Before the extras they wait and look it, as Teavitused' box; beside „Salvestan…“ the button says why
+      Widget seg(String k) => Opacity(
+        opacity: home.extras == null ? 0.4 : 1,
+        child: PChoice(
+          on: chosen == k,
+          label: v.homeTypeLabel(k),
+          onTap: rest ? null : () => _type(k),
+          builder: (fg) => Text(
+            v.homeTypeLabel(k),
+            style: style.copyWith(color: fg),
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+      if (stack) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, k) in homeTypes.indexed) ...[if (i > 0) const SizedBox(height: 8), seg(k)],
+          ],
+        );
+      }
+      // One height for the three, as the web's grid: „Casa de campo“ on two lines does not stand taller alone
+      return IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (i, k) in homeTypes.indexed) ...[if (i > 0) const SizedBox(width: 8), Expanded(child: seg(k))],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+/// The read view's text: text-sm leading-relaxed
+final _noteText = sans(14, height: 1.625);

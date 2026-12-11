@@ -122,6 +122,16 @@ class HomeState extends ChangeNotifier {
       if (seq != _meSeq) return false;
       if (r.ok) {
         me = r.data;
+        // An answer asked before a saved profile's 200 brings the old one back: the saved one goes over it. The first
+        // load asked after the 200 has it from the server (plan osa 7b)
+        final saved = _savedProfile;
+        if (saved != null) {
+          if (seq <= _savedSeq) {
+            me = _withProfile(me, saved);
+          } else {
+            _savedProfile = null;
+          }
+        }
         _loadedAt = clock();
         checkError = '';
       } else if (speak && r.status != 401) {
@@ -508,6 +518,90 @@ class HomeState extends ChangeNotifier {
       kontoWant = null;
       _changed();
     }
+  }
+
+  // ---- osa 7b: Juhised ----
+
+  /// The profile of the last 200 and the GET /api/me asked before it: an answer to that or an earlier one gets it
+  Map<String, dynamic>? _savedProfile;
+  int _savedSeq = 0;
+
+  static Map<String, dynamic> _withProfile(Map<String, dynamic> me, Map<String, dynamic> profile) {
+    final order = me['order'];
+    return {...me, 'order': {if (order is Map<String, dynamic>) ...order, 'homeProfile': profile}};
+  }
+
+  /// Juhised typed and not saved, with the fields as the form was filled: the web's x-model keeps them on the page when
+  /// its screen closes, so a failed save and a way back do not lose them. Gone after a 200 and „Loobu“.
+  ({Map<String, String> typed, Map<String, String> base})? profileDraft;
+
+  /// saveHomeProfile (minu.html:1588) with profileBody: '' saved, the line to show, null signed out or nothing sent. The
+  /// server writes the same again on a repeat, so the same press sends again. A lost answer loads the home, so a write
+  /// that landed shows on Kodu and in the read view; the form keeps what was typed. The web says saveFailed on every
+  /// refusal; a 429 here says errMany.
+  Future<String?> saveProfile(Map<String, String> typed, Map<String, String> base) async {
+    if (kontoBusy.isNotEmpty) return null;
+    final body = view.profileBody(typed, base);
+    kontoBusy = 'profile';
+    notifyListeners();
+    try {
+      final res = await api.post('/api/me/home-profile', {'homeProfile': body});
+      if (res.status == 401) return null;
+      if (res.ok) {
+        // Kodu's card follows at once, as the web's homeProfile does, without a load
+        _savedProfile = body;
+        _savedSeq = _meSeq;
+        me = _withProfile(me, body);
+        profileDraft = null;
+        return '';
+      }
+      if (res.offline || res.status >= 500) unawaited(reload());
+      if (res.offline) return t('home.netFail');
+      return t(res.status == 429 ? 'home.errMany' : 'home.saveFailed');
+    } finally {
+      kontoBusy = '';
+      _changed();
+    }
+  }
+
+  /// setHomeType (minu.html:1383): the segment shows the pressed type while it runs (kontoWant). A lost answer reads the
+  /// extras: the server's type is what the segments show, and a line only when it is not the pressed one.
+  Future<String?> setHomeType(String kind) async {
+    if (kontoBusy.isNotEmpty || extras == null || view.maintenance['homeType'] == kind) return '';
+    kontoBusy = 'type';
+    kontoWant = kind;
+    notifyListeners();
+    try {
+      final res = await api.post('/api/me/home-type', {'homeType': kind});
+      if (res.status == 401) return null;
+      if (res.ok) {
+        _mergeMaintenance(res.data['maintenance']);
+        _keepType(kind);
+        return '';
+      }
+      if (res.offline || res.status >= 500) {
+        final read = await _extrasFresh();
+        if (read && view.maintenance['homeType'] == kind) {
+          _keepType(kind);
+          return '';
+        }
+        return res.offline || !read ? t('home.netFail') : t('home.saveFailed');
+      }
+      return t(res.status == 429 ? 'home.errMany' : 'home.saveFailed');
+    } finally {
+      kontoBusy = '';
+      kontoWant = null;
+      _changed();
+    }
+  }
+
+  /// The web's homeProfile.homeType = homeType: the order's profile, and a saved one waiting for its load, keep it
+  void _keepType(String kind) {
+    final order = me['order'];
+    final profile = order is Map<String, dynamic> ? order['homeProfile'] : null;
+    me = _withProfile(me, {if (profile is Map<String, dynamic>) ...profile, 'homeType': kind});
+    final saved = _savedProfile;
+    if (saved != null) _savedProfile = {...saved, 'homeType': kind};
   }
 
   /// The web's {...extras, maintenance}: an extras load asked before it is asked again, as a thread's answer (_runExtras)

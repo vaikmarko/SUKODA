@@ -765,7 +765,7 @@ void main() {
     }
   });
 
-  testWidgets('Konto of the home, Kokkulepe, Soovita and Teavitused at larger sizes and bold: no word cut, the error line too', (tester) async {
+  testWidgets('Konto of the home, Kokkulepe, Soovita, Teavitused and Juhised at larger sizes and bold: no word cut, the error line too', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     // 320 px at the phone's text size and bold; 390 also at 130 % and 150 %. On 320 at 130 % „Порекомендовать“ alone is
@@ -775,7 +775,7 @@ void main() {
       tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
       for (final lang in ['et', 'en', 'ru', 'es']) {
         {
-          for (final key in ['konto (pere), every row', 'kokkulepe, every line', 'soovita, the link copied', 'teavitused and the error']) {
+          for (final key in ['konto (pere), every row', 'kokkulepe, every line', 'soovita, the link copied', 'teavitused and the error', 'juhised, read', 'juhised, the form and the error']) {
             final why = '$key $lang $width ×$scale bold:$bold';
             final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[key]?.call(req) ?? json(200, {}));
             await show(tester, screens[key]!(rig.state), width, height: 1400);
@@ -947,6 +947,96 @@ void main() {
       }
     }
     expect(stacked, greaterThan(0), reason: 'some size puts „Kokkuleppel“ under „Rütm“');
+  });
+
+  // Osa 7b: Juhised' segments and its fields over the keyboard
+  Future<void> openNotes(WidgetTester tester, AppState s, double width, double height) async {
+    await show(tester, screens['juhised, the form and the error']!(s), width, height: height);
+    tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => HomeNotesScreen(state: s, home: s.home!, edit: true)));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Juhised\' segments: side by side as the web at the phone\'s text size, under each other where „Apartamento“ or „Квартира“ would be cut, one height for the three', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    var stackedSeen = 0;
+    for (final (scale, bold) in [(1.0, false), (1.0, true), (1.3, false), (1.94, false)]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        for (final width in [320.0, 390.0]) {
+          final why = '$lang $width ×$scale bold:$bold';
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await openNotes(tester, rig.state, width, 1400);
+          final segs = find.byType(PChoice);
+          final rects = [for (var i = 0; i < 3; i++) tester.getRect(segs.at(i))];
+          final stacked = rects[1].top >= rects[0].bottom;
+          if (stacked) stackedSeen++;
+          // At the phone's text size: three in a row as the web, but „Apartamento“ (100 px) at 320 and 390 and
+          // „Квартира“ (76 px) at 320, where a third keeps 75 px inside; at 430 the Spanish ones stand side by side
+          if (scale == 1.0 && !bold) expect(stacked, lang == 'es' || (lang == 'ru' && width == 320), reason: why);
+          if (stacked) {
+            expect([for (final r in rects) r.width], everyElement(rects[0].width), reason: '$why: full width');
+          } else {
+            expect([for (final r in rects) (r.top, r.height)], everyElement((rects[0].top, rects[0].height)), reason: '$why: one row, one height');
+          }
+          for (final e in find.descendant(of: segs, matching: find.byType(RichText)).evaluate()) {
+            final p = e.renderObject! as RenderParagraph;
+            expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
+          }
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+    expect(stackedSeen, greaterThan(0));
+  });
+
+  testWidgets('Juhised\' segments at 430 px in Spanish: side by side, „Casa de campo“ on two lines, one height for the three', (tester) async {
+    final rig = Rig(prefs: {AppState.langKey: 'es'}, answer: (_) async => json(200, {}));
+    await openNotes(tester, rig.state, 430, 1400);
+    final segs = find.byType(PChoice);
+    final rects = [for (var i = 0; i < 3; i++) tester.getRect(segs.at(i))];
+    expect(rects[1].top, lessThan(rects[0].bottom), reason: 'side by side');
+    final casa = tester.renderObject<RenderParagraph>(find.descendant(of: segs.at(2), matching: find.byType(RichText)));
+    expect(casa.size.height, greaterThan(tester.renderObject<RenderParagraph>(find.descendant(of: segs.at(1), matching: find.byType(RichText))).size.height), reason: 'two lines');
+    expect([for (final r in rects) (r.top, r.height)], everyElement((rects[0].top, rects[0].height)));
+  });
+
+  testWidgets('Juhised\' field being typed stays over the keyboard on a small phone up to ×1.94, and „Salvesta“ is reached by scrolling', (tester) async {
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final wrong = <String>[];
+    const w = 320.0, h = 568.0, kb = 260.0;
+    for (final bold in [false, true]) {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
+      for (final scale in [1.0, 1.35, 1.65, 1.94]) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        for (final lang in ['et', 'ru']) {
+          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+          await openNotes(tester, rig.state, w, h);
+          tester.view.viewInsets = FakeViewPadding(bottom: kb * 3);
+          for (final i in [0, 3, 6]) {
+            final field = find.byType(TextField).at(i);
+            await tester.showKeyboard(field);
+            await tester.pumpAndSettle();
+            const text = 'Üks\nkaks\nkolm';
+            await tester.enterText(field, text);
+            await tester.pumpAndSettle();
+            final re = tester.state<EditableTextState>(find.descendant(of: field, matching: find.byType(EditableText))).renderEditable;
+            final caret = MatrixUtils.transformRect(re.getTransformTo(null), re.getLocalRectForCaret(const TextPosition(offset: text.length)));
+            if (caret.top < -0.01 || caret.bottom > h - kb + 0.01) wrong.add('$lang bold:$bold ×$scale field $i ${caret.top.toStringAsFixed(0)}…${caret.bottom.toStringAsFixed(0)}');
+          }
+          // The keyboard stays open: the button is reached by scrolling and takes the press
+          await tester.drag(find.byType(SingleChildScrollView).last, const Offset(0, -4000));
+          await tester.pumpAndSettle();
+          final go = tester.getRect(find.byType(PGo));
+          if (go.bottom > h - kb + 0.01) wrong.add('$lang bold:$bold ×$scale Salvesta ${go.bottom.toStringAsFixed(0)}');
+          tester.view.resetViewInsets();
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    }
+    expect(wrong, isEmpty);
   });
 }
 

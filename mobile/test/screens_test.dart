@@ -99,6 +99,8 @@ final screens = <String, Widget Function(AppState s)>{
   'soovita, the link copied': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
   'soovita, no link': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras(link: false)),
   'teavitused and the error': (s) => _home(s, order: _kontoOrder, extras: _kontoExtras()),
+  'juhised, read': (s) => _home(s, order: {..._kontoOrder, 'homeProfile': _juhised}, extras: _kontoExtras()),
+  'juhised, the form and the error': (s) => _home(s, order: {..._kontoOrder, 'homeProfile': _juhised}, extras: _kontoExtras()),
   'desk account': (s) {
     s.phase = Phase.desk;
     s.desk = DeskState(api: s.api, lang: () => s.lang, t: s.t)..me = {'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
@@ -210,6 +212,15 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await tester.tap(find.byType(PCheck));
     await tester.pumpAndSettle();
     expect(find.text(s.t('home.maintFailed')), findsOneWidget);
+  },
+  'juhised, read': (tester, s) => _push(tester, HomeNotesScreen(state: s, home: s.home!)),
+  'juhised, the form and the error': (tester, s) async {
+    await _push(tester, HomeNotesScreen(state: s, home: s.home!, edit: true));
+    await tester.ensureVisible(find.byType(PGo));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(PGo));
+    await tester.pumpAndSettle();
+    expect(find.text(s.t('home.saveFailed')), findsOneWidget);
   },
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
   'tehtud': (tester, s) {
@@ -422,6 +433,7 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'uus aeg and the error': (req) => req.method == 'POST' ? json(409, {'error': alreadyAsked}) : null,
   'sõnum and the error': (req) => req.method == 'POST' ? json(429, {'error': fiveOpen}) : null,
   'teavitused and the error': (req) => req.method == 'POST' ? json(400, {}) : null,
+  'juhised, the form and the error': (req) => req.method == 'POST' ? json(400, {}) : null,
   'sõnum, sent': (req) => req.method == 'POST' ? json(200, {'success': true, 'request': _noteSent, 'providerName': 'Kristiina Tammekivi-Lepasaar'}) : null,
   'teenused, the choice and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'hinnasamm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
@@ -496,6 +508,8 @@ const _spanish = {
   'soovita, the link copied',
   'soovita, no link',
   'teavitused and the error',
+  'juhised, read',
+  'juhised, the form and the error',
 };
 
 /// The server's 429 to a sixth open wish (functions/haldus.js:6522), in every language
@@ -800,6 +814,18 @@ const _kontoOrder = {
   'schedule': {'frequency': 'biweekly', 'weekday': 3, 'time': '10:00', 'price': '145,50 €', 'active': true},
 };
 const _kontoLink = 'https://sukoda.ee/lunasta?code=KRISTIINA-TAMMEKIVI-LEPASAAR-2026';
+
+/// Juhised with every field, the wishes on two lines (osa 7b)
+const _juhised = {
+  'access': 'Kood 8821#, võti on naabri käes',
+  'pets': 'Kass Miisu, ei tohi õue lasta',
+  'allergies': 'Lõhnavabad vahendid',
+  'flowerPreference': 'Tulbid ja roosid',
+  'linens': 'Magamistoa kapis, ülemisel riiulil',
+  'towels': 'Vannitoa kapis',
+  'specialRequests': 'Akna alla ei astu.\nTaimed jäävad kasta, kui muld on kuiv.',
+  'homeType': 'house',
+};
 Map<String, dynamic> _kontoExtras({bool link = true, bool reminders = false}) => {
   ..._homeExtras(),
   'provider': {'name': 'Kristiina Tammekivi-Lepasaar', if (link) 'inviteUrl': _kontoLink},
@@ -4794,19 +4820,19 @@ void main() {
       expect(find.text('K'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaar'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn'), findsOneWidget);
-      // Pere, Olen eemal, Juhised, the third group and the homes card come with their screens
-      expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Soovita Kristiinat', 'Teavitused', 'Keel']);
+      // Pere, Olen eemal, the third group and the homes card come with their screens
+      expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Juhised koduhoidjale', 'Soovita Kristiinat', 'Teavitused', 'Keel']);
       expect(find.widgetWithText(PRow, 'Väljas'), findsOneWidget);
       expect(find.widgetWithText(PRow, 'Eesti'), findsOneWidget);
       expect(find.text('Logi välja'), findsOneWidget);
       expect(rig.calls, isEmpty);
     });
 
-    testWidgets('a home with no housekeeper has no Kokkulepe and no Soovita, and no empty group', (tester) async {
+    testWidgets('a home with no housekeeper has no Kokkulepe and no Soovita', (tester) async {
       await open(tester, order: {'provider': null}, extras: _noCleaner);
       await tapText(tester, 'Konto');
-      expect(rowNames(tester), ['Teavitused', 'Keel']);
-      expect(find.byType(PRows), findsOneWidget);
+      expect(rowNames(tester), ['Juhised koduhoidjale', 'Teavitused', 'Keel']);
+      expect(find.byType(PRows), findsNWidgets(2));
       expect(find.widgetWithText(PRow, 'Sees'), findsOneWidget, reason: 'extras with no upkeep read the page\'s own: on');
     });
 
@@ -5021,6 +5047,331 @@ void main() {
       await tester.pumpAndSettle();
       expect((box().enabled, box().value), (true, false), reason: 'the server\'s value');
       expect(gets(), 4, reason: 'loaded: not asked again');
+    });
+
+    // ---- osa 7b: Juhised ----
+
+    Finder field(String label) =>
+        find.descendant(of: find.byWidgetPredicate((w) => w is Labelled && w.label == label), matching: find.byType(TextField));
+    PChoice seg(WidgetTester tester, String label) => tester.widget<PChoice>(find.widgetWithText(PChoice, label));
+    Future<void> press(WidgetTester tester, String label) async {
+      // A focused field scrolls itself back into view (showCaretOnScreen): the keyboard is put away first
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pump();
+      await tester.ensureVisible(find.text(label).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+      await tester.pump();
+    }
+
+    testWidgets('Juhised: the read view keeps the door code off the screen; „Muuda“ opens the form with the saved text and „Loobu“ puts it back', (tester) async {
+      final rig = await open(tester);
+      await tapText(tester, 'Konto');
+      await tapText(tester, 'Juhised koduhoidjale');
+      expect(find.widgetWithText(PBack, 'Konto'), findsOneWidget);
+      expect(find.text('Nähtav ainult sinu koduhoidjale.'), findsOneWidget);
+      expect([for (final e in tester.widgetList<Eyebrow>(find.byType(Eyebrow))) e.text], ['Sissepääs', 'Lilled', 'Voodipesu']);
+      expect(find.text('Juhis on kirjas'), findsOneWidget);
+      expect(find.text('Võti'), findsNothing, reason: 'the door code stays off the screen');
+      expect(find.byType(TextField), findsNothing);
+      await tapText(tester, 'Muuda');
+      expect(find.byType(TextField), findsNWidgets(7));
+      expect(find.byType(PChoice), findsNWidgets(3));
+      expect(tester.widget<TextField>(field('Sissepääs')).controller!.text, 'Võti', reason: 'the form shows the code to change it');
+      await tester.enterText(field('Voodipesu'), 'Riiulil');
+      await tapText(tester, 'Loobu');
+      expect(find.text('Kapis'), findsOneWidget);
+      expect(find.text('Riiulil'), findsNothing);
+      await tapText(tester, 'Muuda');
+      expect(tester.widget<TextField>(field('Voodipesu')).controller!.text, 'Kapis', reason: 'the saved text again');
+      expect(rig.calls.where((c) => c.method == 'POST'), isEmpty);
+    });
+
+    testWidgets('Juhised: an empty profile opens the form; „Salvestan…“ holds the button, the fields and the way back; saved, it reads „Salvestatud“ for three seconds', (tester) async {
+      final hold = Completer<http.Response>();
+      final rig = await open(tester, order: {..._kontoOrder, 'homeProfile': null},
+          answer: (req) => req.url.path == '/api/me/home-profile' ? hold.future : Future.value(json(200, {})));
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!));
+      expect(find.byType(TextField), findsNWidgets(7));
+      await tester.enterText(field('Voodipesu'), 'Kapis');
+      await tester.enterText(field('Sissepääs'), 'Kood 1');
+      await press(tester, 'Salvesta');
+      expect(find.widgetWithText(PGo, 'Salvestan…'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      expect(tester.widget<PLink>(find.widgetWithText(PLink, 'Loobu')).onPressed, isNull);
+      expect(tester.widget<IgnorePointer>(find.ancestor(of: field('Voodipesu'), matching: find.byType(IgnorePointer)).first).ignoring, isTrue);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byType(HomeNotesScreen), findsOneWidget, reason: 'the way back waits');
+      final post = rig.calls.where((c) => c.method == 'POST').single;
+      expect(post.url.path, '/api/me/home-profile');
+      expect((jsonDecode(post.body)['homeProfile'] as Map)['linens'], 'Kapis');
+      hold.complete(json(200, {'success': true}));
+      // Plain pumps: pumpAndSettle would move the clock past part of the three seconds
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Salvestatud'), findsOneWidget);
+      expect(find.text('Juhis on kirjas'), findsOneWidget);
+      expect(find.text('Kapis'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      await tester.pump(const Duration(milliseconds: 2900));
+      expect(find.text('Salvestatud'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 200));
+      expect(find.text('Salvestatud'), findsNothing);
+    });
+
+    testWidgets('Juhised: a refusal keeps what was typed and says why; the same press sends again', (tester) async {
+      var status = 400;
+      final rig = await open(tester, answer: (req) async => req.url.path == '/api/me/home-profile' ? json(status, {'error': 'Invalid home profile data'}) : json(200, {}));
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
+      await tester.enterText(field('Lemmikloomad'), 'Kass');
+      await press(tester, 'Salvesta');
+      await tester.pumpAndSettle();
+      expect(find.text(rig.state.t('home.saveFailed')), findsOneWidget);
+      expect(find.text('Invalid home profile data'), findsNothing);
+      expect(tester.widget<TextField>(field('Lemmikloomad')).controller!.text, 'Kass');
+      status = 200;
+      await press(tester, 'Salvesta');
+      await tester.pumpAndSettle();
+      expect(rig.calls.where((c) => c.method == 'POST').length, 2);
+      expect(find.text('Kass'), findsOneWidget);
+      expect(find.text(rig.state.t('home.saveFailed')), findsNothing);
+    });
+
+    testWidgets('Juhised: a segment shows the press at once and sends once; a refusal puts the server\'s back with a line; a developer\'s home has none', (tester) async {
+      var hold = Completer<http.Response>();
+      final rig = await open(tester, answer: (req) => req.url.path == '/api/me/home-type' ? hold.future : Future.value(json(200, {})));
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
+      expect([for (final l in ['Korter', 'Maja', 'Suvila']) seg(tester, l).on], [false, true, false]);
+      expect(tester.widget<Opacity>(find.ancestor(of: find.widgetWithText(PChoice, 'Maja'), matching: find.byType(Opacity)).first).opacity, 1);
+      await tester.tap(find.widgetWithText(PChoice, 'Korter'));
+      await tester.pump();
+      expect([for (final l in ['Korter', 'Maja', 'Suvila']) seg(tester, l).on], [true, false, false]);
+      expect(seg(tester, 'Suvila').onTap, isNull, reason: 'they rest while it runs');
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull, reason: 'one request at a time');
+      hold.complete(json(200, {'success': true, 'maintenance': {'homeType': 'apartment', 'remindersEnabled': false}}));
+      await tester.pumpAndSettle();
+      expect(rig.calls.where((c) => c.url.path == '/api/me/home-type').length, 1);
+      expect([for (final l in ['Korter', 'Maja', 'Suvila']) seg(tester, l).on], [true, false, false]);
+      hold = Completer<http.Response>()..complete(json(400, {'error': 'Unknown home type'}));
+      await tester.tap(find.widgetWithText(PChoice, 'Suvila'));
+      await tester.pumpAndSettle();
+      expect([for (final l in ['Korter', 'Maja', 'Suvila']) seg(tester, l).on], [true, false, false]);
+      expect(find.text(rig.state.t('home.saveFailed')), findsOneWidget);
+      // A developer's home: its type is the developer's (minu.js x-show="!brand")
+      final branded = await open(tester, extras: {..._kontoExtras(), 'brand': {'name': 'Arendaja OÜ'}});
+      await _push(tester, HomeNotesScreen(state: branded.state, home: branded.state.home!, edit: true));
+      expect(find.byType(PChoice), findsNothing);
+      expect(find.byType(TextField), findsNWidgets(7));
+    });
+
+    testWidgets('Juhised before the extras: the segments show the order\'s type and rest, a failed load says so with „Proovi uuesti“, and the fields still save', (tester) async {
+      final rig = await open(tester,
+          order: {..._kontoOrder, 'homeProfile': {'access': 'Võti', 'linens': 'Kapis', 'flowerPreference': 'Tulbid', 'homeType': 'house'}},
+          noExtras: true,
+          answer: (req) async => req.url.path == '/api/me/extras' ? json(500, {}) : json(200, {'success': true}));
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
+      await tester.pumpAndSettle();
+      expect(rig.paths.where((p) => p.startsWith('GET /api/me/extras')).length, 1, reason: 'asked on open');
+      expect((seg(tester, 'Maja').on, seg(tester, 'Maja').onTap), (true, null), reason: 'the order\'s type, where the web shows none');
+      expect(tester.widget<Opacity>(find.ancestor(of: find.widgetWithText(PChoice, 'Maja'), matching: find.byType(Opacity)).first).opacity, 0.4,
+          reason: 'they look as they wait');
+      expect(find.text(rig.state.t('app.loadFail')), findsOneWidget);
+      expect(find.widgetWithText(PLink, rig.state.t('app.retry')), findsOneWidget);
+      await tester.enterText(field('Rätikud'), 'Vannitoas');
+      await press(tester, 'Salvesta');
+      await tester.pumpAndSettle();
+      expect(find.text('Vannitoas'), findsOneWidget);
+      final body = jsonDecode(rig.calls.lastWhere((c) => c.method == 'POST').body)['homeProfile'] as Map;
+      expect((body['towels'], body['access'], body['homeType']), ('Vannitoas', 'Võti', 'house'));
+    });
+
+    testWidgets('Juhised: what was typed and not saved is there on the next opening, from Konto or from Kodu; „Loobu“ lets it go', (tester) async {
+      final rig = await open(tester, answer: (req) async => req.url.path == '/api/me/home-profile' ? json(400, {}) : json(200, {}));
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
+      await tester.enterText(field('Rätikud'), 'Vannitoas');
+      await press(tester, 'Salvesta');
+      await tester.pumpAndSettle();
+      expect(find.text(rig.state.t('home.saveFailed')), findsOneWidget);
+      // The phone's back: the link has scrolled away
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!));
+      expect(tester.widget<TextField>(field('Rätikud')).controller!.text, 'Vannitoas', reason: 'the form, with the draft');
+      // The phone's back: the link has scrolled away
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true, back: 'home.tabKodu'));
+      expect(tester.widget<TextField>(field('Rätikud')).controller!.text, 'Vannitoas', reason: 'Kodu\'s „Täida“ too');
+      await tapText(tester, 'Loobu');
+      // The phone's back: the link has scrolled away
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!));
+      expect(find.byType(TextField), findsNothing, reason: 'the read view: the draft is gone');
+      expect(find.text('Vannitoas'), findsNothing);
+      // Opened and left unchanged: nothing is kept
+      await tapText(tester, 'Muuda');
+      // The phone's back: the link has scrolled away
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(rig.state.home!.profileDraft, isNull);
+    });
+
+    testWidgets('Juhised: „Muuda“ fills the form from the last load, so a field another member changed is kept and not written back', (tester) async {
+      Map<String, dynamic>? fresh;
+      final rig = await open(tester, answer: (req) async => switch (req.url.path) {
+        '/api/me' => json(200, fresh!),
+        '/api/me/extras' => json(200, _kontoExtras()),
+        _ => json(200, {'success': true}),
+      });
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!));
+      final me = rig.state.home!.me;
+      fresh = {
+        ...me,
+        'order': {...me['order'] as Map<String, dynamic>, 'homeProfile': {'access': 'Võti', 'linens': 'Kapis', 'flowerPreference': 'Tulbid', 'towels': 'Riiulil'}},
+      };
+      unawaited(rig.state.home!.reload());
+      await tester.pumpAndSettle();
+      expect(find.text('Riiulil'), findsOneWidget, reason: 'the read view follows the load');
+      await tapText(tester, 'Muuda');
+      expect(tester.widget<TextField>(field('Rätikud')).controller!.text, 'Riiulil');
+      await tester.enterText(field('Lemmikloomad'), 'Kass');
+      await press(tester, 'Salvesta');
+      await tester.pumpAndSettle();
+      final body = jsonDecode(rig.calls.lastWhere((c) => c.method == 'POST').body)['homeProfile'] as Map;
+      expect((body['towels'], body['pets']), ('Riiulil', 'Kass'));
+    });
+
+    testWidgets('Kodu „Täida“ opens Juhised as a form with „‹ Kodu“, and the saved profile calms the card', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: (_) async => json(200, {'success': true}));
+      await show(tester, _home(rig.state, order: {..._kontoOrder, 'homeProfile': null}, bookings: const [], extras: _kontoExtras()), 390, height: 844);
+      expect(find.text('Kolm asja enne esimest visiiti'), findsOneWidget);
+      await tapText(tester, 'Täida');
+      expect(find.byType(HomeNotesScreen), findsOneWidget);
+      expect(find.widgetWithText(PBack, 'Kodu'), findsOneWidget);
+      expect(find.byType(TextField), findsNWidgets(7));
+      await tester.enterText(field('Sissepääs'), 'Võti postkastis');
+      await tester.enterText(field('Lilled'), 'Tulbid');
+      await tester.enterText(field('Voodipesu'), 'Kapis');
+      await press(tester, 'Salvesta');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      expect(find.text('Kolm asja enne esimest visiiti'), findsNothing);
+      expect(find.text('Järgmist visiiti ei ole plaanis'), findsOneWidget);
+      expect(rig.paths.where((p) => p.startsWith('GET /api/me')), isEmpty, reason: 'the card follows without a load, as the web');
+    });
+
+    testWidgets('Juhised: „Proovi uuesti“ takes the failed line away while the extras load', (tester) async {
+      var hold = Completer<http.Response>()..complete(json(500, {}));
+      final rig = await open(tester, noExtras: true, answer: (req) => req.url.path == '/api/me/extras' ? hold.future : Future.value(json(200, {'success': true})));
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
+      await tester.pumpAndSettle();
+      expect(find.text(rig.state.t('app.loadFail')), findsOneWidget);
+      hold = Completer<http.Response>();
+      await tester.tap(find.widgetWithText(PLink, rig.state.t('app.retry')));
+      await tester.pump();
+      expect(find.text(rig.state.t('app.loadFail')), findsNothing);
+      hold.complete(json(200, _kontoExtras()));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Kodu „Täida“ opens Juhised as a form also when a field off the card is filled', (tester) async {
+      final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: (_) async => json(200, {'success': true}));
+      await show(tester, _home(rig.state, order: {..._kontoOrder, 'homeProfile': {'pets': 'Kass'}}, bookings: const [], extras: _kontoExtras()), 390, height: 844);
+      expect(find.text('Kolm asja enne esimest visiiti'), findsOneWidget);
+      await tapText(tester, 'Täida');
+      expect(find.byType(TextField), findsNWidgets(7));
+    });
+
+    testWidgets('Juhised: „Salvesta“ takes the keyboard away, so nothing typed during the save is lost', (tester) async {
+      final hold = Completer<http.Response>();
+      final rig = await open(tester, answer: (req) => req.url.path == '/api/me/home-profile' ? hold.future : Future.value(json(200, {})));
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
+      await tester.enterText(field('Lemmikloomad'), 'Kass');
+      expect(tester.testTextInput.hasAnyClients, isTrue);
+      tester.widget<PGo>(find.byType(PGo)).onPressed!();
+      await tester.pump();
+      expect(tester.testTextInput.hasAnyClients, isFalse);
+      // A hardware keyboard's Tab does not take a field either
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(tester.testTextInput.hasAnyClients, isFalse);
+      expect([for (final e in find.byType(EditableText).evaluate()) (e.widget as EditableText).focusNode.hasFocus], everyElement(isFalse));
+      hold.complete(json(200, {'success': true}));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('Juhised: a second save shows „Salvestatud“ its own three seconds', (tester) async {
+      final rig = await open(tester, answer: (req) async => json(200, {'success': true}));
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
+      Future<void> tapNow(String label) async {
+        FocusManager.instance.primaryFocus?.unfocus();
+        await tester.pump();
+        await tester.ensureVisible(find.text(label).last);
+        await tester.pump();
+        await tester.tap(find.text(label).last);
+        await tester.pump();
+        await tester.pump();
+      }
+      await tester.enterText(field('Lemmikloomad'), 'Kass');
+      await tapNow('Salvesta');
+      expect(find.text('Salvestatud'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 2));
+      await tapNow('Muuda');
+      await tester.enterText(field('Rätikud'), 'Riiulil');
+      await tapNow('Salvesta');
+      expect(find.text('Salvestatud'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 1500));
+      expect(find.text('Salvestatud'), findsOneWidget, reason: 'the first save\'s timer is gone');
+      await tester.pump(const Duration(seconds: 2));
+    });
+
+    testWidgets('Juhised: the type line stands under the segments, the save line over „Salvesta“, and neither press clears the other', (tester) async {
+      final rig = await open(tester, answer: (req) async => json(req.url.path == '/api/me/home-type' ? 429 : 400, {}));
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
+      await tester.tap(find.widgetWithText(PChoice, 'Suvila'));
+      await tester.pumpAndSettle();
+      final typeLine = tester.getRect(find.text(rig.state.t('home.errMany')));
+      expect(typeLine.top, greaterThan(tester.getRect(find.byType(PChoice).last).bottom));
+      expect(typeLine.bottom, lessThan(tester.getRect(find.byType(TextField).first).top));
+      await tester.enterText(field('Lemmikloomad'), 'Kass');
+      await press(tester, 'Salvesta');
+      await tester.pumpAndSettle();
+      final saveLine = tester.getRect(find.text(rig.state.t('home.saveFailed')));
+      expect(saveLine.top, greaterThan(tester.getRect(find.byType(TextField).last).bottom));
+      expect(saveLine.bottom, lessThanOrEqualTo(tester.getRect(find.byType(PGo)).top));
+      expect(find.text(rig.state.t('home.errMany')), findsOneWidget, reason: 'Salvesta keeps the type line');
+    });
+
+    testWidgets('Juhised: a draft keeps the fields it was typed over, so a field another member changed since is not written back', (tester) async {
+      Map<String, dynamic>? fresh;
+      var status = 400;
+      final rig = await open(tester, answer: (req) async => switch (req.url.path) {
+        '/api/me' => json(200, fresh!),
+        '/api/me/extras' => json(200, _kontoExtras()),
+        _ => json(status, {'success': status == 200}),
+      });
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
+      await tester.enterText(field('Lemmikloomad'), 'Kass');
+      await press(tester, 'Salvesta');
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      final me = rig.state.home!.me;
+      fresh = {
+        ...me,
+        'order': {...me['order'] as Map<String, dynamic>, 'homeProfile': {'access': 'Võti', 'linens': 'Kapis', 'flowerPreference': 'Tulbid', 'towels': 'Riiulil'}},
+      };
+      unawaited(rig.state.home!.reload());
+      await tester.pumpAndSettle();
+      await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!));
+      status = 200;
+      await press(tester, 'Salvesta');
+      await tester.pumpAndSettle();
+      final body = jsonDecode(rig.calls.lastWhere((c) => c.method == 'POST').body)['homeProfile'] as Map;
+      expect((body['towels'], body['pets']), ('Riiulil', 'Kass'));
     });
 
     testWidgets('Teavitused before the extras: the box rests on „Sees“ and sends nothing', (tester) async {
