@@ -41,10 +41,14 @@ void openAccountPart(BuildContext context, AppState state, DeskState desk, Accou
 /// The page they stand on: back to Konto, the title, the fields, and the toast over it. The way back waits while an
 /// action runs, as the web's buttons do.
 class AccountPage extends StatelessWidget {
-  const AccountPage({super.key, required this.state, required this.desk, required this.title, required this.children, this.bar, this.head});
+  const AccountPage(
+      {super.key, required this.state, required this.desk, required this.title, required this.children, this.bar, this.head, this.back = true});
   final AppState state;
   final DeskState desk;
   final String title;
+
+  /// „‹ Konto“: the signup's price step opens over Tööd, not from Konto, and has none (haldus.html:599)
+  final bool back;
 
   /// In place of the title: Kuu kokkuvõte's arrows and month
   final Widget? head;
@@ -67,7 +71,7 @@ class AccountPage extends StatelessWidget {
                 child: SingleChildScrollView(
                   padding: EdgeInsets.fromLTRB(17, 16, 17, bar == null ? 40 + bottom : 24),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    PBack(label: state.t('desk.tabAccount')),
+                    if (back) PBack(label: state.t('desk.tabAccount')),
                     const SizedBox(height: 8),
                     head ?? Semantics(header: true, child: Text(title, style: Txt.subTitle)),
                     ...children,
@@ -410,9 +414,13 @@ class _ProfileScreenState extends State<ProfileScreen> with _Press {
 /// Teenused ja hinnad (haldus.html:597–648, osa 5b): the catalogue rows she offers, each with its price or „Hinnas
 /// sees“, her own services, and „+ Lisa teenus“ with its choice. Saved, it stays open with „Salvestatud“, as Tööaeg.
 class ServicesScreen extends StatefulWidget {
-  const ServicesScreen({super.key, required this.state, required this.desk});
+  const ServicesScreen({super.key, required this.state, required this.desk, this.pricing = false});
   final AppState state;
   final DeskState desk;
+
+  /// Pane hinnad paika, the signup's price step (haldus.html pricingStep, plan osa 5e): „Valmis“ saves and closes
+  /// without „Salvestatud“, „Jäta vahele“ and the phone's back close it unsaved
+  final bool pricing;
 
   @override
   State<ServicesScreen> createState() => _ServicesScreenState();
@@ -460,19 +468,26 @@ class _ServicesScreenState extends State<ServicesScreen> with _Press {
     return AccountPage(
         state: widget.state,
         desk: desk,
-        title: t('desk.servicesTitle'),
+        title: t(widget.pricing ? 'desk.pricingTitle' : 'desk.servicesTitle'),
+        back: !widget.pricing,
         bar: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (error.isNotEmpty) ...[ErrLine(error), const SizedBox(height: 12)],
           PGo(
-            label: desk.busyId == 'services me' ? t('desk.savingProfile') : t('desk.save'),
+            label: desk.busyId == 'services me' ? t('desk.savingProfile') : t(widget.pricing ? 'desk.doneClose' : 'desk.save'),
             // The fields rest while it saves: the keyboard closes now, once, as the web's button blurs the field
             onPressed: free
-                ? () {
+                ? () async {
                     FocusManager.instance.primaryFocus?.unfocus();
-                    press(() => desk.saveServices(_f));
+                    final r = await press(() => desk.saveServices(_f, say: !widget.pricing));
+                    if (widget.pricing && r == null && mounted) Navigator.of(this.context).pop();
                   }
                 : null,
           ),
+          if (widget.pricing) ...[
+            const SizedBox(height: 4),
+            // .p-order-bar.is-stack.text-center: under the button, in the middle
+            Center(child: PLink(label: t('desk.skipStep'), onPressed: free ? () => Navigator.of(context).pop() : null)),
+          ],
         ]),
         children: [
       const SizedBox(height: 8),

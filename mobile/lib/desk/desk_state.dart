@@ -1311,7 +1311,8 @@ class DeskState extends ChangeNotifier {
   /// the last load has them, so working hours saved elsewhere meanwhile stay. As Tööaeg: the answer's on the desk at once
   /// with no load; a lost answer is said and then loads (_saveFailed). The same press again only writes the same and mails
   /// no one.
-  Future<String?> saveServices(AvailForm f) async {
+  /// [say] false: the price step closes on its own and says nothing (haldus.html:3489)
+  Future<String?> saveServices(AvailForm f, {bool say = true}) async {
     if (!_begin('services me')) return '';
     try {
       final mine = f.body();
@@ -1321,7 +1322,7 @@ class DeskState extends ChangeNotifier {
       });
       if (!r.ok) return _saveFailed(r);
       if (r.data['availability'] is Map<String, dynamic>) _patchProvider({'availability': r.data['availability']});
-      _say(t('desk.saved'));
+      if (say) _say(t('desk.saved'));
       return null;
     } finally {
       _end();
@@ -1437,6 +1438,9 @@ class DeskState extends ChangeNotifier {
       _end();
     }
   }
+
+  /// The first sign-in after a cleaner's signup: DeskShell opens Pane hinnad paika once and lowers this (plan osa 5e)
+  bool pricingStep = false;
 
   /// Konto → Kustuta konto (plan osa 5d). A deletion whose answer was lost: the next 401, from any call, is the
   /// session the server ended with the account (AppState). A good load does not end it: the server spends the code

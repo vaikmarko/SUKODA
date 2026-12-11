@@ -22,6 +22,7 @@ class AppState extends ChangeNotifier {
     List<String> deviceLanguages = const [],
     DateTime Function()? clock,
   })  : clock = clock ?? DateTime.now,
+        zone = deviceZone,
         lang = firstLanguage(stored: prefs.getString(langKey), browser: deviceLanguages, timeZone: deviceZone) {
     email = prefs.getString(pendingKey) ?? '';
     step = email.isEmpty ? SignStep.email : SignStep.code;
@@ -48,6 +49,12 @@ class AppState extends ChangeNotifier {
   static const langKey = 'sukoda_lang';
   static const pendingKey = 'sukoda_login_email';
 
+  /// The address of a signup that gets the price step after its code (haldus.html sukoda_signup_step, plan osa 5e)
+  static const signupKey = 'sukoda_signup_step';
+
+  /// The phone's time zone: a new desk shows its days and clocks in it, and in Estonia the signup offers the trades
+  final String? zone;
+
   String lang;
   Phase phase = Phase.loading;
   String failText = '';
@@ -61,6 +68,9 @@ class AppState extends ChangeNotifier {
   DateTime? _validatedAt;
 
   SignStep step = SignStep.email;
+
+  /// Ava oma töölaud in place of the e-mail step (plan osa 5e)
+  bool signup = false;
   String email = '';
   String signError = '';
 
@@ -113,6 +123,13 @@ class AppState extends ChangeNotifier {
       final me = await d.load();
       if (me.status == 401) return _signedOut();
       if (!me.ok) return _failed(me);
+      // A signup's note, read once by the first desk that loads after it (haldus.html afterEntry after loadData): a
+      // failed load keeps it for „Proovi uuesti“. Set before the desk is drawn, so DeskShell opens the step over Tööd.
+      final signedUp = prefs.getString(signupKey);
+      if (signedUp != null) {
+        await prefs.remove(signupKey);
+        d.pricingStep = signedUp == '${d.view.provider?['email'] ?? ''}'.toLowerCase() && d.view.isCleaningProvider;
+      }
       this.desk?.pause();
       this.desk = d;
       phase = Phase.desk;
@@ -231,6 +248,9 @@ class AppState extends ChangeNotifier {
       }
       await prefs.remove(pendingKey);
       api.token = token;
+      // In: the signup is over, and a deleted account's line has had its turn
+      signup = false;
+      signNote = '';
       phase = Phase.loading;
       notifyListeners();
       await _open(desk, validate: false);
@@ -240,7 +260,62 @@ class AppState extends ChangeNotifier {
     }
   }
 
-  /// „Saada uus kood“ goes back to the e-mail step with the address filled in, as on the web
+  /// „Uus spetsialist? Ava tasuta töölaud“ and back: the fields stay, the error line goes, as the web's toggle
+  void openSignup(bool on) {
+    if (busy) return;
+    signError = '';
+    // signNote stays, hidden on the form: a new note builds the screen anew (main.dart) and would empty the fields
+    signup = on;
+    notifyListeners();
+  }
+
+  /// Ava oma töölaud (haldus.html signup): the server makes the desk and mails a code, the sign-in code step opens it.
+  /// The form sends no plan, no price and no links' codes: the app sells nothing (3.1.3(f)) and opens no links before
+  /// lõik 8.
+  Future<void> signUp({required String name, required String value, required List<String> services, required String city}) async {
+    // The button rests until both are there; the keyboard's key on Piirkond sends without it (haldus.html:2080)
+    if (busy || name.trim().isEmpty || value.trim().isEmpty) return;
+    final address = value.trim().toLowerCase();
+    signError = '';
+    if (address.indexOf('@') < 1) {
+      signError = t('shell.emailFail');
+      notifyListeners();
+      return;
+    }
+    email = address;
+    busy = true;
+    notifyListeners();
+    try {
+      final r = await api.post('/api/haldus/signup', {
+        'name': name.trim(),
+        'email': address,
+        'services': services,
+        'city': city.trim(),
+        'lang': lang,
+        if (zone != null) 'timeZone': zone,
+      });
+      if (!r.ok) {
+        signError = errorText(r, t('desk.signupFailed'));
+        return;
+      }
+      // An address that already has a desk gets an ordinary sign-in, not the price step (haldus.html:2089). A desk
+      // this phone's signup made is no old desk: its resend after 45 s, answered `existing`, keeps the step.
+      if (services.contains('cleaning') && (r.data['existing'] != true || prefs.getString(signupKey) == address)) {
+        await prefs.setString(signupKey, address);
+      } else {
+        await prefs.remove(signupKey);
+      }
+      await prefs.setString(pendingKey, address);
+      // Still the signup: „Saada uus kood“ goes back to its form (haldus.html:46), not to login/code
+      step = SignStep.code;
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// „Saada uus kood“ goes back to the e-mail step with the address filled in, as on the web; after a signup, to
+  /// its form with what was written
   void backToEmail() {
     if (busy) return;
     signError = '';

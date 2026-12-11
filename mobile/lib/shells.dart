@@ -36,6 +36,13 @@ class _DeskShellState extends State<DeskShell> {
   void initState() {
     super.initState();
     _desk.start();
+    // A cleaner's first sign-in after the signup: Pane hinnad paika over Tööd, once (haldus.html afterEntry, plan osa 5e)
+    if (_desk.pricingStep) {
+      _desk.pricingStep = false;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).push(_page((_) => ServicesScreen(state: widget.state, desk: _desk, pricing: true)));
+      });
+    }
   }
 
   @override

@@ -126,6 +126,15 @@ final screens = <String, Widget Function(AppState s)>{
     s.phase = Phase.home;
     return SukodaApp(state: s);
   },
+  // Ava oma töölaud (osa 5e): every field, the trades of a phone in Estonia and the error
+  'sign-up, every field and the error': (s) {
+    s.phase = Phase.signedOut;
+    s.signup = true;
+    s.email = 'kristiina.tammekivi-lepasaar@example.test';
+    s.signError = s.t('desk.signupFailed');
+    return SukodaApp(state: s);
+  },
+  'hinnasamm and the error': (s) => _desk(s, deskServices()),
 };
 
 /// What the person does on a screen before it is measured
@@ -255,6 +264,21 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await _push(tester, WorkScreen(state: s, desk: s.desk!));
     await _saveAndErr(tester, s);
   },
+  'sign-up, every field and the error': (tester, s) async {
+    await tester.enterText(find.byType(TextField).first, 'Kristiina Tammekivi-Lepasaar');
+    // Without Koristus the button reads „Ava töölaud“, the longer word in Russian
+    for (final at in [1, 0]) {
+      await tester.ensureVisible(find.byType(PPill).at(at));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(PPill).at(at));
+      await tester.pumpAndSettle();
+    }
+    expect(find.descendant(of: find.byType(PGo), matching: find.text(s.t('desk.openDesk'))), findsOneWidget);
+  },
+  'hinnasamm and the error': (tester, s) async {
+    await _push(tester, ServicesScreen(state: s, desk: s.desk!, pricing: true));
+    await _saveAndErr(tester, s);
+  },
   'teenused, the choice and the error': (tester, s) async {
     await _push(tester, ServicesScreen(state: s, desk: s.desk!));
     await _tapText(tester, '+ ${s.t('desk.addService')}');
@@ -329,6 +353,7 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'eemalolek, every field and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'tööaeg and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'teenused, the choice and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
+  'hinnasamm and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'oma eemalolek and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'minu andmed and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
   'kustuta konto, the code and the error': (req) => switch (req.url.path) {
@@ -373,6 +398,8 @@ const _spanish = {
   'kustuta konto, the first step',
   'kustuta konto, the code and the error',
   'sign-in, the account deleted',
+  'sign-up, every field and the error',
+  'hinnasamm and the error',
 };
 
 /// account/delete's answer to a wrong code (functions/haldus.js:4356): a 401 with the server's sentence

@@ -1087,6 +1087,23 @@ test('the app\'s copies of the desk\'s Konto logic answer as haldus.html does', 
   }
 });
 
+test('the app\'s copies of the desk signup\'s trades answer as haldus.html does', () => {
+  const { zones, toggles } = ACCOUNT.signup;
+  // Every list has a floor: an emptied list would pass on both sides
+  assert.ok(zones.length >= 8 && zones.some((c) => c.want) && zones.some((c) => !c.want) && toggles.length >= 3);
+  assert.ok(toggles.every((c) => c.steps.length > 0 && c.want.length === c.steps.length));
+  const inEstonia = deskMethod('zoneInEstonia').fn;
+  for (const c of zones) assert.equal(inEstonia(c.zone), c.want, String(c.zone));
+  const toggle = deskMethod('toggleSignupService').fn;
+  for (const c of toggles) {
+    const d = { signupForm: { services: ['cleaning'] } };
+    assert.deepEqual(c.steps.map((id) => (toggle.call(d, id), [...d.signupForm.services])), c.want, c.steps.join(' '));
+  }
+  // The app draws the signup's chips from Minu andmed's list (account.dart editableServices): the web's two lists agree
+  const signup = vm.runInNewContext('(' + pageExpr(/signupServices: (\[[\s\S]*?\]),\n/, 'signupServices') + ')');
+  assert.deepEqual(JSON.parse(JSON.stringify(signup)), JSON.parse(JSON.stringify(EDITABLE_SERVICES)));
+});
+
 test('the app\'s copies of the desk\'s month, plan and colleague logic answer as haldus.html does', async (t) => {
   await loadPage();
   Object.assign(globalThis, { MONTHS: PAGE.MONTHS, WEEKDAYS: PAGE.WEEKDAYS });

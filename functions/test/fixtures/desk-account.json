@@ -3273,5 +3273,23 @@
         }
       ]
     }
-  ]
+  ],
+  "signup": {
+    "about": "Ava oma töölaud (haldus.html zoneInEstonia and toggleSignupService, plan osa 5e): whether a phone's time zone offers the trades, and the trades after each tap from the form's first state, cleaning. Every want was written by the page's own methods.",
+    "zones": [
+      { "zone": "Europe/Tallinn", "want": true },
+      { "zone": "UTC", "want": true },
+      { "zone": "Etc/GMT-2", "want": true },
+      { "zone": "Europe/Madrid", "want": false },
+      { "zone": "Europe/Helsinki", "want": false },
+      { "zone": "America/New_York", "want": false },
+      { "zone": "", "want": true },
+      { "zone": null, "want": true }
+    ],
+    "toggles": [
+      { "steps": ["cleaning"], "want": [["cleaning"]] },
+      { "steps": ["handyman", "cleaning", "handyman"], "want": [["cleaning", "handyman"], ["handyman"], ["handyman"]] },
+      { "steps": ["garden", "pets", "cleaning", "garden", "childcare"], "want": [["cleaning", "garden"], ["cleaning", "garden", "pets"], ["garden", "pets"], ["pets"], ["pets", "childcare"]] }
+    ]
+  }
 }

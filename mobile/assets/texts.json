@@ -113,6 +113,18 @@
     "ru": "Нет соединения. Проверьте сеть и попробуйте снова.",
     "es": "Sin conexión. Revisa la red e inténtalo de nuevo."
   },
+  "shell.deskSignupLine": {
+    "et": "Uus spetsialist?",
+    "en": "New specialist?",
+    "ru": "Новый специалист?",
+    "es": "¿Primera vez en SUKODA?"
+  },
+  "shell.deskSignupLink": {
+    "et": "Ava tasuta töölaud",
+    "en": "Open a free desk",
+    "ru": "Открыть бесплатно",
+    "es": "Empieza gratis"
+  },
   "desk.deskWord": {
     "et": "Töölaud",
     "en": "Desk",
@@ -2494,6 +2506,54 @@
     "en": "Deleting did not work. Try again.",
     "ru": "Удалить не удалось. Попробуйте снова.",
     "es": "No se ha podido eliminar. Inténtalo de nuevo."
+  },
+  "desk.signupTitle": {
+    "et": "Ava oma töölaud",
+    "en": "Open your desk",
+    "ru": "Открыть рабочий стол",
+    "es": "Abre tu agenda"
+  },
+  "desk.nextPrices": {
+    "et": "Edasi: hinnad",
+    "en": "Next: prices",
+    "ru": "Далее: цены",
+    "es": "Siguiente: precios"
+  },
+  "desk.openDesk": {
+    "et": "Ava töölaud",
+    "en": "Open the desk",
+    "ru": "Открыть рабочий стол",
+    "es": "Abrir agenda"
+  },
+  "desk.opening": {
+    "et": "Avan…",
+    "en": "Opening…",
+    "ru": "Открытие…",
+    "es": "Abriendo…"
+  },
+  "desk.haveAccess": {
+    "et": "Mul on juba ligipääs. Logi sisse",
+    "en": "I already have access. Sign in",
+    "ru": "У меня уже есть доступ. Войти",
+    "es": "Ya tengo acceso. Entrar"
+  },
+  "desk.signupFailed": {
+    "et": "Töölauda ei õnnestunud avada. Proovi uuesti.",
+    "en": "The desk could not be opened. Try again.",
+    "ru": "Не удалось открыть рабочий стол. Попробуйте снова.",
+    "es": "No se ha podido abrir la agenda. Inténtalo de nuevo."
+  },
+  "desk.pricingTitle": {
+    "et": "Pane hinnad paika",
+    "en": "Set your prices",
+    "ru": "Укажите цены",
+    "es": "Pon tus precios"
+  },
+  "desk.skipStep": {
+    "et": "Jäta vahele",
+    "en": "Skip",
+    "ru": "Пропустить",
+    "es": "Omitir"
   },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
