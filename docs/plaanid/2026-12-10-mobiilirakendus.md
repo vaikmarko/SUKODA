@@ -3445,6 +3445,48 @@ Paigalduse märgi oht (plaani „Lõigud 5–9“) kuulub 8c juurde. Server saad
 6. Kas telefon saab teateid ainult avatud kodu kohta? Veebis jääb kodu vahetamisel (`location.reload()`, `minu.html:439`) brauser vana kodu juurde, sest `sukoda_push_synced_home` jätab uue registreerimise vahele (`push.js:89`). Soovitus: jah. Rakendus eemaldab tokeni vana kodu juurest ja registreerib selle uue kodu juurde, nii et mitme kodu inimene saab teateid kodu kohta, mis on rakenduses lahti.
 7. Kas Android 12 ja vanemas näidatakse kaarti „Luba teavitused“ enne registreerimist? Seal pole teadete luba vaja ja veebi loogika (`push.js:139–142`) registreeriks koduhoidja telefoni kohe pärast sisselogimist ilma kaardita. Soovitus: jah, nii et kõigis telefonides on sama samm ja „Hiljem“ jätab teated välja.
 
+**Vastused (Marko 15.12.2026).** Kõik seitse soovitust on vastu võetud. 8b jääb esimesest poeversioonist välja ja teate puudutuse ruuter tuleb 8c-sse. 8c ehitamine algab pärast 18.12.2026.
+- Esimene osa on server (Otsused 4 ja 5). Token salvestatakse koos sessiooni e-postiga ja saatmine jätab vahele tokenid, mille e-post ei ole enam kodu omanik ega pereliige. See katab pereliikme eemaldamise, kustutamise, omaniku e-posti muutuse ja üleandmise. „Logi välja kõikjalt“ (kodu ja töölaud), töölaua peatamine ja üleandmine tühjendavad tokenid ja veebi tellimused (`endProviderSessions`, `index.js:1579`, `haldus.js:6397`).
+- Teine osa on rakendus. Firebase'i seadistus tuleb `--dart-define`-ga (`firebase_core` Darti algväärtustus), nii et repos pole seadistusfaili ja `mobile.yml` PR-ehitus ei muutu. Väärtused lisab ainult `release.yml`.
+
+### Osa 8c: teated
+
+**Standard (8c).** Koduhoidja ja pere saavad teate telefoni samal hetkel kui veebi teate, ja puudutus avab õige vaate. Telefon, mille sessioon lõpeb, teateid enam ei saa. Selle pärast ei pea koduhoidja rakendust uute soovide pärast lahti hoidma ja pere ei pea kirjast vaatama, kas aeg on kinnitatud.
+
+Kaks commitit: kõigepealt 8c1 (server), siis 8c2 (rakendus). Nii on igal tokenil, mille rakendus registreerib, e-post algusest peale.
+
+**8c1: server (Otsused 4 ja 5).**
+- `POST /api/haldus/push` kirjutab kodu sessiooni tokeni ja veebi tellimuse ritta `email` = `auth.viewer.email` (normaliseeritud). Töölaua real e-posti pole. `push.js` `tokenOf`, `mergeTokens`, `subscriptionOf` ja `mergeSubscriptions` hoiavad välja `email` alles.
+- Saatmine: `tokensFrom(record, people)` ja `subscriptionsFrom(record, people)` jätavad vahele rea, mille e-post ei ole kodu inimeste hulgas. Kodu inimesed loetakse nagu `portalViewer`-is (`haldus-core.js:1740–1752`): omaniku e-post ja `contactEmails`. Rida ilma e-postita (vanad read, töölaud) saab teate edasi. See katab pereliikme eemaldamise ja kustutamise, omaniku e-posti muutuse ja üleandmise. Puhas funktsioon läheb `haldus-core.js`-i.
+- Tühjendamine: `pushTokens: []` ja `pushSubscriptions: []` kirjutavad `endProviderSessions` (`haldus.js:2387`: töölaua „Logi välja kõikjalt“, peatamine, kustutamine), kodu `logoutAllDevices` (`index.js:1597`) ja üleandmine (`haldus.js:6397–6402`).
+- Surnud tokenid: `deliverMailPush(record, mail, collection)` ja hommikuteade (`haldus.js:7054`) annavad `deliver()`-i tulemuse funktsioonile `pruneDevices(collection, id, result)`. See loeb kirje tehingus uuesti ja eemaldab `dead` tokenid ning `gone` aadressid (puhas `push.withoutDead(record, result)`). `DEAD_TOKEN`-ist läheb `messaging/invalid-argument` välja (`push.js:461`). `deliverMailPush`-i kutsujad (`haldus.js:1484`, `1603`, `1617`, `1630`, `5848`, `5967`, `6721`, `6825`) annavad kogu: `orders` või `providers`.
+- Testid (`functions/test/push.test.js` ja `haldus-core.test.js`): eemaldatud pereliikme rida teadet ei saa, e-postita rida saab, `invalid-argument` ei ole surnud, `withoutDead` eemaldab ainult surnud read, `mergeTokens` hoiab e-posti, ja teates pole `contentAvailable`-it (paigalduse märk).
+- `/verify` emulaatoris: omanik ja pereliige registreerivad tokeni ja read saavad oma e-posti. „Logi välja kõikjalt“ ja üleandmine tühjendavad read. Saatmise sihtloendi kontrollivad testid, sest emulaatori funktsioonid päris teadet ei saada.
+- Deploy (Marko käsul): `haldusApi`, hommikuteate cron (`haldus.js:7054` funktsioon) ja `logoutAllDevices`. Täpne nimekiri pannakse kirja ehituse ajal.
+
+**8c2: rakendus.**
+- Sõltuvused `firebase_core` ja `firebase_messaging`, versioonid, mis teisi pakette ei alanda (`pubspec.lock`-i diff `flutter pub add`-i järel).
+- Firebase'i rakendused: `firebase apps:create` Androidile ja iOS-ile (`ee.sukoda.app`) projektis `sukoda-77b52` (Marko „jah“ 15.12.2026). Väärtused tulevad `firebase apps:sdkconfig`-ist ja lähevad GitHubi saladustesse.
+- Seadistus tuleb `--dart-define`-ga (`FCM_API_KEY`, `FCM_SENDER_ID`, `FCM_PROJECT_ID`, `FCM_APP_ID_ANDROID`, `FCM_APP_ID_IOS`) ja `Firebase.initializeApp(options: …)` loeb need. Ilma nendeta on teated välja lülitatud ja kaarti pole (testid, PR-ehitus). `release.yml` lisab väärtused saladustest. Androidi `google-services` Gradle'i pluginat ja `GoogleService-Info.plist`-i pole.
+- iOS: `Runner.entitlements` võtmega `aps-environment` ja `CODE_SIGN_ENTITLEMENTS` kolmes konfiguratsioonis. `UIBackgroundModes`-i pole (paigalduse märk). App ID „Push Notifications“ ja APNs-võti on Marko teha (Otsus 3).
+- Android: `AndroidManifest`-is `com.google.firebase.messaging.default_notification_icon` = `@drawable/ic_stat_sukoda` (valge „S.“ läbipaistval taustal, tehtud failist `icon-maskable-512.png`) ja värv `#111111`. Sama joonis läheb `mipmap-anydpi-v26/ic_launcher.xml`-i `<monochrome>`-iks (Android 13 teemaikoon). Teate kanali nimi tuleb telefoni keele järgi (`values*/strings.xml` `fcm_fallback_notification_channel_label`: „Teated“, "Notifications", «Уведомления», «Avisos»; `/keelekontroll`).
+- Kaart „Luba teavitused“ ja „Hiljem“ nagu `public/push.js`, samade tekstidega (`deskLead`, kodu tekst, `allow`, `later`). Töölaual on kaart Tööde, Soovide ja Kodude vaate ülaosas (`haldus.html:187`), kodus Kodu vaates, kui on tulev visiit (`minu.html:400`, `2184`). „Hiljem“ jätab kaardi ära rolli kaupa nagu veebi `sukoda_push_asked_{home,desk}_v2`. „Luba teavitused“ kutsub `requestPermission()`-i. Android 12 ja vanem annab loa kohe, aga registreerimine tuleb ikka alles pärast vajutust (Otsus 7).
+- Registreerimine: kui luba on antud, igal käivitusel ja sisselogimisel `getToken()` → `POST /api/haldus/push` `{ token, platform }`, ja sama `onTokenRefresh`-il. Kodu vahetus (7h2) eemaldab tokeni vana sessiooniga (`push/remove`) ja registreerib selle uuega (Otsus 6).
+- Väljalogimine: „Logi välja“ kutsub enne `/api/haldus/logout`-i `push/remove`-i ja siis `deleteToken()`-i. 401, kustutamine ja üleandmine kutsuvad `deleteToken()`-i. Server eemaldab vana rea järgmisel saatmisel (8c1).
+- Puudutus: `getInitialMessage()` (külmkäivitus) ja `onMessageOpenedApp` annavad `data.url`-i puhtale funktsioonile `linkTarget(Uri)`. `/haldus?tab=today|requests|customers` avab töölaua vahekaardi, `/minu?request=<id>` avab vestluse, kui soov on nimekirjas, muidu Telli. Muu link ja teise rolli link avavad avalehe. Vahekaart tõstetakse `_DeskShellState._tab`-ist ja `_HomeShellState._tab`-ist olekusse, et puudutus saaks seda vahetada.
+- Avatud rakendus (`onMessage`) laadib vaate andmed uuesti, bännerit pole (Otsus 8).
+- Paigalduse märk: test loeb `Info.plist`-i (pole `UIBackgroundModes`-i) ja `lib/`-i (pole `onBackgroundMessage`-it).
+- Testid: `linkTarget` iga serveri lingiga, kaart ja „Hiljem“, registreerimine ja väljalogimise järjekord võltsitud `Messaging`-uga, vahekaardi vahetus puudutusega.
+- `/verify`: Androidi emulaatoris (Google APIs pilt) jõuab token emulaatori Firestore'i oma e-postiga. Päris teade käib tootmise projekti kaudu enda testseadmele (Otsus 9). iOS-i simulaatoris kontrollib puudutuse ruuterit `xcrun simctl push` koos `data.url`-iga, ilma APNs-ita.
+
+**Piirid (8c).**
+- Teate tekst on serveri oma (`push.js`) ja rakendus seda ei muuda.
+- Veebi „Logi välja“ ei eemalda brauseri tellimust ka edaspidi. Sessiooni lõpp eemaldab selle ainult e-posti või tühjendamise kaudu.
+
+**Otsused (8c).**
+8. Kas avatud rakenduses tuleb teade ka bännerina? Soovitus: ei, ekraan laadib andmed uuesti. Androidis näitaks bännerit ainult eraldi pakett, iOS-is saaks seda sisse lülitada.
+9. Kas tohin kontrolli ajal saata tootmise projekti kaudu (Firebase'i konsool või `messaging_send_message`) ühe proovi teate emulaatori ja simulaatori tokenile? Soovitus: jah. See on ainus viis näha päris teadet, ja see läheb ainult meie testseadmele.
+
 **Pärast 8c (Marko 11.12.2026).** Koduhoidja märgib rakenduses kodu tehtuks, pere saab teate ja teab, millal koju minna, ning jätab tagasiside: kõik oli hästi või mida järgmine kord teisiti teha, et koduhoidja teaks järgmisel korral arvestada. Tagasiside on pere rakenduses juba olemas (6d). Uus on teade pere telefoni, kui visiit on tehtud. Lõik algab `/brainstorm`-iga koos Markoga, sest see otsustab, kes saab teate ja millal.
 
 ### Lõigud 5–9
