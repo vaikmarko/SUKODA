@@ -3483,7 +3483,7 @@ Kaks commitit: kõigepealt 8c1 (server), siis 8c2 (rakendus). Nii on igal tokeni
 - Teate tekst on serveri oma (`push.js`) ja rakendus seda ei muuda.
 - Veebi „Logi välja“ ei eemalda brauseri tellimust ka edaspidi. Sessiooni lõpp eemaldab selle ainult e-posti või tühjendamise kaudu.
 
-**Otsused (8c).**
+**Otsused (8c).** Marko 15.12.2026: mõlemad soovitused on vastu võetud.
 8. Kas avatud rakenduses tuleb teade ka bännerina? Soovitus: ei, ekraan laadib andmed uuesti. Androidis näitaks bännerit ainult eraldi pakett, iOS-is saaks seda sisse lülitada.
 9. Kas tohin kontrolli ajal saata tootmise projekti kaudu (Firebase'i konsool või `messaging_send_message`) ühe proovi teate emulaatori ja simulaatori tokenile? Soovitus: jah. See on ainus viis näha päris teadet, ja see läheb ainult meie testseadmele.
 
