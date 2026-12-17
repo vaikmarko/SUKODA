@@ -1601,6 +1601,8 @@ exports.logoutAllDevices = functions
         // Household member sessions too
         const sessions = await db.collection('portalSessions').where('orderId', '==', orderId).get();
         await Promise.all(sessions.docs.map((d) => d.ref.delete()));
+        // After the sessions: a signed-out phone or browser gets no more notices, and none registers in between
+        await db.collection('orders').doc(orderId).update({ pushTokens: [], pushSubscriptions: [] });
 
         res.status(200).json({ success: true });
       } catch (error) {

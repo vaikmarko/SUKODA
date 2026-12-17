@@ -1481,7 +1481,7 @@ module.exports = function createHaldus(deps) {
       const mail = cleanerFlowersReminderEmail({ provider, items });
       try {
         await sendEmail({ to: providerReplyTo(provider), subject: mail.subject, html: mail.html });
-        await deliverMailPush(provider, mail);
+        await deliverMailPush('providers', provider, mail);
         for (const it of items) { await it.ref.update({ flowerReminderSentAt: FieldValue.serverTimestamp() }); reminded += 1; }
       } catch (e) { console.error('sendFlowerOrders: cleaner reminder failed', provider.id, e); await slack.itemFailed('sendFlowerOrders', e); }
     }
@@ -1579,13 +1579,44 @@ module.exports = function createHaldus(deps) {
   // Notification dispatch
   // ============================================================
 
-  async function deliverMailPush(order, mail) {
+  /**
+   * One change to the device lists of the signed-in desk or home: `change(record, email)` gets the record as it is in
+   * the transaction. The session is read there too, so a phone registering while „Logi välja kõikjalt“ runs does not
+   * come back into the emptied list. False: nobody is signed in.
+   */
+  async function changeDevices(req, change) {
+    const provider = await authenticateProvider(req);
+    const auth = provider ? null : await authenticateClient(req);
+    if (!provider && !auth) return false;
+    const ref = provider ? db.collection('providers').doc(provider.id) : db.collection('orders').doc(auth.orderId);
+    const session = db.collection(provider ? 'providerSessions' : 'portalSessions').doc(sha256(req.headers.authorization.slice(7)));
+    // A gift home's owner is its recipient, and its notices go by that address (core.homePeople)
+    const email = !auth ? '' : auth.viewer.primary ? core.ownerEmail(auth.order) : auth.viewer.email;
+    return db.runTransaction(async (tx) => {
+      const [record, held] = [await tx.get(ref), await tx.get(session)];
+      if (!record.exists || !held.exists) return false;
+      tx.update(ref, { ...change(record.data(), email), updatedAt: FieldValue.serverTimestamp() });
+      return true;
+    });
+  }
+
+  /** Devices the push service called dead leave the record, read fresh: a phone may have registered meanwhile. */
+  async function pruneDevices(collection, id, result) {
+    if (!id || !(result?.dead?.length || result?.gone?.length)) return;
+    const ref = db.collection(collection).doc(id);
+    await db.runTransaction(async (tx) => {
+      const doc = await tx.get(ref);
+      const left = doc.exists && push.withoutDead(doc.data(), result);
+      if (left) tx.update(ref, left);
+    });
+  }
+
+  /** `collection`: 'orders' for a home, whose notices go only to its present people, 'providers' for a desk. */
+  async function deliverMailPush(collection, record, mail) {
     if (!mail || !mail.push) return;
     try {
-      await push.deliver(mail.push, {
-        tokens: push.tokensFrom(order),
-        subscriptions: push.subscriptionsFrom(order),
-      });
+      const people = collection === 'orders' ? core.homePeople(record) : null;
+      await pruneDevices(collection, record.id, await push.deliver(mail.push, push.devicesOf(record, people)));
     } catch (e) {
       console.error('notifyOrder: push failed', e && e.message);
     }
@@ -1600,7 +1631,7 @@ module.exports = function createHaldus(deps) {
     for (const r of recipients) {
       await sendEmail({ to: r.email, subject: brandSubject(order, subj), html: body, replyTo, from: brandFrom(order) });
     }
-    await deliverMailPush(order, mail);
+    await deliverMailPush('orders', order, mail);
     return recipients.length;
   }
 
@@ -1614,7 +1645,7 @@ module.exports = function createHaldus(deps) {
     for (const r of recipients) {
       await sendEmail({ to: r.email, subject: brandSubject(order, subj), html: body, replyTo, from: brandFrom(order) });
     }
-    await deliverMailPush(order, mail);
+    await deliverMailPush('orders', order, mail);
     return recipients.length;
   }
 
@@ -1627,7 +1658,7 @@ module.exports = function createHaldus(deps) {
     const subj = subject && typeof subject === 'object' ? core.pick(subject, lang) : subject;
     const body = html && typeof html === 'object' ? core.pick(html, lang) : html;
     await sendEmail({ to: email, subject: brandSubject(order, subj), html: body, replyTo, from: brandFrom(order) });
-    await deliverMailPush(order, mail);
+    await deliverMailPush('orders', order, mail);
     return true;
   }
 
@@ -1679,7 +1710,7 @@ module.exports = function createHaldus(deps) {
         // 1. The home (its zone) and the provider are read first: a failed read leaves the visit to the next hour
         if (b.orderId && !(b.orderId in orders)) {
           const o = await db.collection('orders').doc(docId(b.orderId)).get();
-          orders[b.orderId] = o.exists ? o.data() : null;
+          orders[b.orderId] = o.exists ? { ...o.data(), id: o.id } : null;
         }
         const order = b.orderId ? orders[b.orderId] : null;
         const visitMs = toDate(b.scheduledAt)?.getTime();
@@ -2268,7 +2299,7 @@ module.exports = function createHaldus(deps) {
       if (!row || !row.orderId) continue;
       const orderSnap = await db.collection('orders').doc(row.orderId).get();
       if (!orderSnap.exists) continue;
-      const order = orderSnap.data();
+      const order = { ...orderSnap.data(), id: orderSnap.id };
       const start = new Date(tallinnLocalDateTimeToISOString(m.to, m.time || '10:00', zone));
       const result = await rescheduleVisit({
         provider, ref: row.ref, booking: row.booking, order, start, force: true, notify: false, by: 'provider',
@@ -2383,7 +2414,10 @@ module.exports = function createHaldus(deps) {
     return raw;
   }
 
-  /** Every device of one desk signs out: logout-all, a suspension and a deleted account. */
+  /**
+   * Every device of one desk signs out: logout-all, a suspension and a deleted account. The first two then empty the
+   * desk's device lists, after the sessions, so no phone registers in between (changeDevices).
+   */
   async function endProviderSessions(providerId) {
     const snap = await db.collection('providerSessions').where('providerId', '==', providerId).get();
     await commitPatches(snap.docs.map((d) => [d.ref, 'delete']));
@@ -2440,7 +2474,7 @@ module.exports = function createHaldus(deps) {
     if (!session) return null;
     const orderDoc = await db.collection('orders').doc(session.orderId).get();
     if (!orderDoc.exists) return null;
-    const order = orderDoc.data();
+    const order = { ...orderDoc.data(), id: orderDoc.id };
     const viewer = core.portalViewer(session, order, new Date());
     if (!viewer) return null;
     // update, not set: a session deleted meanwhile (handover, logout-all) stays deleted
@@ -2590,7 +2624,7 @@ module.exports = function createHaldus(deps) {
     const ref = db.collection('orders').doc(String(orderId));
     const doc = await ref.get();
     if (!doc.exists) return null;
-    const order = doc.data();
+    const order = { ...doc.data(), id: doc.id };
     for (const [cat, def] of core.HELD_CATEGORIES) {
       if (order[def.orderField] === provider.id) return { ref, order, role: cat };
     }
@@ -3562,7 +3596,7 @@ module.exports = function createHaldus(deps) {
         const visitDate = start ? tallinnDateStr(start, zone) : today;
         if (visitDate > today) return { future: true };
         const oDoc = await tx.get(orderRef);
-        const order = oDoc.exists ? oDoc.data() : acc.order;
+        const order = oDoc.exists ? { ...oDoc.data(), id: oDoc.id } : acc.order;
         const rhythm = advanceDueRhythm(order, { visitDate, today, role });
         const patch = {
           status: 'completed',
@@ -4000,6 +4034,7 @@ module.exports = function createHaldus(deps) {
     for (const r of rows.filter((x) => x.role === 'buyer')) {
       await r.ref.update({
         'customer.name': FieldValue.delete(), 'customer.email': FieldValue.delete(), 'customer.phone': FieldValue.delete(),
+        ...core.devicesWithout(r.order, email),
         updatedAt: FieldValue.serverTimestamp(),
       });
     }
@@ -4285,33 +4320,19 @@ module.exports = function createHaldus(deps) {
           },
         });
       }
-      const fields = (record) => (sub
-        ? { pushSubscriptions: push.mergeSubscriptions(record && record.pushSubscriptions, sub) }
-        : { pushTokens: push.mergeTokens(record && record.pushTokens, b) });
-      const provider = await authenticateProvider(req);
-      if (provider) {
-        await db.collection('providers').doc(provider.id).update({ ...fields(provider), updatedAt: FieldValue.serverTimestamp() });
-        return res.status(200).json({ success: true });
-      }
-      const auth = await authenticateClient(req);
-      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
-      await db.collection('orders').doc(auth.orderId).update({ ...fields(auth.order), updatedAt: FieldValue.serverTimestamp() });
-      return res.status(200).json({ success: true });
+      // `email`: the session's own, never the body's (a desk has none)
+      const done = await changeDevices(req, (record, email) => (sub
+        ? { pushSubscriptions: push.mergeSubscriptions(record.pushSubscriptions, { ...sub, email }) }
+        : { pushTokens: push.mergeTokens(record.pushTokens, { ...native, email }) }));
+      return done ? res.status(200).json({ success: true }) : res.status(401).json({ error: 'Unauthorized' });
     },
 
-    /** Sign-out on a phone: call before the token is dropped, so this phone stops getting the account's notifications. */
+    /** Sign-out on a phone: call before the token is dropped, so this phone stops getting the account's notifications. The app's „Ava see kodu“ leaves the old home with it. */
     'POST /api/haldus/push/remove': async (req, res) => {
       if (!checkRateLimit(req, res, 'push-sub', 20, 60000)) return;
       const target = { token: req.body?.token, endpoint: req.body?.endpoint };
-      const provider = await authenticateProvider(req);
-      if (provider) {
-        await db.collection('providers').doc(provider.id).update({ ...push.withoutDevice(provider, target), updatedAt: FieldValue.serverTimestamp() });
-        return res.status(200).json({ success: true });
-      }
-      const auth = await authenticateClient(req);
-      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
-      await db.collection('orders').doc(auth.orderId).update({ ...push.withoutDevice(auth.order, target), updatedAt: FieldValue.serverTimestamp() });
-      return res.status(200).json({ success: true });
+      const done = await changeDevices(req, (record) => push.withoutDevice(record, target));
+      return done ? res.status(200).json({ success: true }) : res.status(401).json({ error: 'Unauthorized' });
     },
 
     /** Step 1 of deleting the account: a 6-digit code to the account's own e-mail. */
@@ -4570,12 +4591,15 @@ module.exports = function createHaldus(deps) {
     /** „Logi välja“ on one device: its session ends, the desk's other devices stay signed in */
     'POST /api/haldus/logout': async (req, res) => {
       const authHeader = req.headers.authorization || '';
+      // The app names its phone, so one request ends the session and its notices; a failure here keeps nobody signed in
+      const token = str(req.body?.pushToken, 1000);
+      if (token) await changeDevices(req, (record) => push.withoutDevice(record, { token })).catch((e) => console.error('logout: push token kept', e && e.message));
       const session = authHeader.startsWith('Bearer ') ? await findProviderSession(authHeader.slice(7)) : null;
       if (!session) {
         // A home's device (the app's „Logi välja“): this session ends, every other device of the home stays signed in
-        const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
-        if (!(await findHomeSession(token))) return res.status(401).json({ error: 'Unauthorized' });
-        await db.collection('portalSessions').doc(sha256(token)).delete();
+        const bearer = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : '';
+        if (!(await findHomeSession(bearer))) return res.status(401).json({ error: 'Unauthorized' });
+        await db.collection('portalSessions').doc(sha256(bearer)).delete();
         return res.status(200).json({ success: true });
       }
       // The old field goes first: left behind, the fallback read would bring this session back
@@ -4590,8 +4614,11 @@ module.exports = function createHaldus(deps) {
       const provider = await authenticateProvider(req);
       if (!provider) return res.status(401).json({ error: 'Unauthorized' });
       // The old field first, so the fallback read cannot move a session back while the rest are deleted
-      await db.collection('providers').doc(provider.id).update({ sessionTokenHash: FieldValue.delete(), sessionTokenExpiresAt: FieldValue.delete() });
+      await db.collection('providers').doc(provider.id).update({
+        sessionTokenHash: FieldValue.delete(), sessionTokenExpiresAt: FieldValue.delete(),
+      });
       await endProviderSessions(provider.id);
+      await db.collection('providers').doc(provider.id).update({ pushTokens: [], pushSubscriptions: [] });
       res.status(200).json({ success: true });
     },
 
@@ -5814,7 +5841,7 @@ module.exports = function createHaldus(deps) {
     let sent = 0;
     const byProvider = new Map(); // providerId → [{ order, item, ref }]
     for (const doc of snap.docs) {
-      const order = doc.data();
+      const order = { ...doc.data(), id: doc.id };
       if (!['paid', 'cancelling'].includes(order.status)) continue;
       const items = Array.isArray(order.maintenance) ? order.maintenance : [];
       const due = items.filter((it) => it.nextDueAt <= cutoff && it.remindedFor !== it.nextDueAt);
@@ -5845,7 +5872,7 @@ module.exports = function createHaldus(deps) {
       try {
         const providerMail = providerMaintenanceReminderEmail({ provider, entries });
         await sendEmail({ to: providerReplyTo(provider) || provider.email, subject: providerMail.subject, html: providerMail.html });
-        await deliverMailPush(provider, providerMail);
+        await deliverMailPush('providers', provider, providerMail);
         providers++;
         const refs = new Map();
         for (const e of entries) { if (!refs.has(e.ref.path)) refs.set(e.ref.path, { ref: e.ref, ids: new Set() }); refs.get(e.ref.path).ids.add(e.item.id); }
@@ -5964,7 +5991,7 @@ module.exports = function createHaldus(deps) {
     const providerTo = providerReplyTo(provider);
     if (providerTo) {
       await sendEmail({ to: providerTo, ...providerMail });
-      await deliverMailPush(provider, providerMail);
+      await deliverMailPush('providers', provider, providerMail);
     }
     // SUKODA's copy is Estonian whatever the desk's language
     const opsMail = providerNewRequestEmail({ order, request, placed, lang: 'et' });
@@ -5983,7 +6010,7 @@ module.exports = function createHaldus(deps) {
     if (!core.homePaymentReady(session, stored.payment)) return;
     const orderSnap = await db.collection('orders').doc(stored.orderId).get();
     if (!orderSnap.exists) return;
-    const order = orderSnap.data();
+    const order = { ...orderSnap.data(), id: orderSnap.id };
     const provider = stored.providerId ? await loadProvider(stored.providerId) : null;
     const svc = core.getService(stored.serviceId);
     const payment = {
@@ -6404,6 +6431,9 @@ module.exports = function createHaldus(deps) {
         homeProfile: sale.homeProfile,
         sessionTokenHash: FieldValue.delete(),
         sessionTokenExpiresAt: FieldValue.delete(),
+        // The old home's phones and browsers signed out above; the new owner turns the notices on
+        pushTokens: [],
+        pushSubscriptions: [],
         handedOverAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
@@ -6718,7 +6748,7 @@ module.exports = function createHaldus(deps) {
       const providerMail = providerNewRequestEmail({ order, request, lang: providerMailLang(provider) });
       const providerTo = providerReplyTo(provider) || NOTIFICATION_EMAIL;
       await sendEmail({ to: providerTo, ...providerMail });
-      if (provider) await deliverMailPush(provider, providerMail);
+      if (provider) await deliverMailPush('providers', provider, providerMail);
 
       res.status(200).json({ success: true, request: { ...serializeRequest(ref.id, request), serviceName: requestName(request, lang), createdAt: new Date().toISOString() }, providerName: provider?.name || null });
     },
@@ -6822,7 +6852,7 @@ module.exports = function createHaldus(deps) {
       const to = providerReplyTo(provider);
       if (to) {
         const mail = proposalAcceptedProviderEmail({ provider, order, request, fromName: name, start });
-        try { await sendEmail({ to, subject: mail.subject, html: mail.html }); await deliverMailPush(provider, mail); } catch (e) { console.error('accept notice to provider failed', e); }
+        try { await sendEmail({ to, subject: mail.subject, html: mail.html }); await deliverMailPush('providers', provider, mail); } catch (e) { console.error('accept notice to provider failed', e); }
       }
       const fresh = await ref.get();
       res.status(200).json({ success: true, booking: result.booking, request: { ...serializeRequest(ref.id, fresh.data()), serviceName: requestName(fresh.data(), lang) } });
@@ -6957,7 +6987,10 @@ module.exports = function createHaldus(deps) {
       if (update.status === 'disabled') { update.sessionTokenHash = FieldValue.delete(); update.sessionTokenExpiresAt = FieldValue.delete(); }
       await ref.update(update);
       // The status alone already locks the desk; the sessions go too, so reopening the account brings none of them back
-      if (update.status === 'disabled') await endProviderSessions(ref.id);
+      if (update.status === 'disabled') {
+        await endProviderSessions(ref.id);
+        await ref.update({ pushTokens: [], pushSubscriptions: [] });
+      }
       res.status(200).json({ success: true });
     },
 
@@ -7004,7 +7037,7 @@ module.exports = function createHaldus(deps) {
       // upcoming times (with calendar links) to everyone, both replying to the provider.
       let notified = false;
       if (b.notify === true && provider && role === 'cleaning') {
-        const order = { ...orderDoc.data(), providerId: provider.id, providerName: provider.name, ...zonePatch };
+        const order = { ...orderDoc.data(), id: orderRef.id, providerId: provider.id, providerName: provider.name, ...zonePatch };
         const lang = langOf(order);
         const portalUrl = await issueClientToken(orderRef);
         await sendCustomerMail(order, welcomeEmail({ order, providerName: provider.name, portalUrl, lang, role }), { replyTo: providerReplyTo(provider) });
@@ -7054,15 +7087,17 @@ module.exports = function createHaldus(deps) {
         const result = await push.send('morning', {
           lang: langOf(provider),
           vars: { count: row.count },
-          subscriptions: provider.pushSubscriptions,
-          tokens: push.tokensFrom(provider),
+          ...push.devicesOf(provider),
           audience: 'provider',
           data: { url: `${HALDUS_URL}?tab=today` },
         });
-        if (!result || !result.sent) continue;
-        await db.collection('providers').doc(provider.id).update({ morningPushFor: today });
-        provider.morningPushFor = today;
-        console.log(`generateScheduledVisits: morning ${providerId} ${row.count}`);
+        if (result && result.sent) {
+          await db.collection('providers').doc(provider.id).update({ morningPushFor: today });
+          provider.morningPushFor = today;
+          console.log(`generateScheduledVisits: morning ${providerId} ${row.count}`);
+        }
+        // After the mark, so a failed clean-up cannot send the morning twice
+        await pruneDevices('providers', provider.id, result);
       } catch (e) {
         console.error(`generateScheduledVisits: morning push failed for ${providerId}`, e);
       }
@@ -7101,7 +7136,7 @@ module.exports = function createHaldus(deps) {
             if (!o || (o.scheduleRunFor && String(o.scheduleRunFor) >= today)) return null;
             tx.update(doc.ref, { scheduleRunFor: today });
             taken = { before: o.scheduleRunFor };
-            return o;
+            return { ...o, id: doc.id };
           });
           if (!order) return;
           const schedProviderId = order.schedule?.providerId || order.providerId || null;

@@ -859,8 +859,8 @@ test('a home is marked with its own day: São Paulo topped up at its 20:00, when
 
 test('each desk gets one morning push in its own 07:00 hour, counting the homes of its own today', async (t) => {
   const pushes = [];
-  t.mock.method(require('../push'), 'send', async (type, opts) => { pushes.push([type, opts.vars.count, new Date().toISOString().slice(0, 13)]); return { sent: true }; });
-  const b = boot({});
+  t.mock.method(require('../push'), 'send', async (type, opts) => { pushes.push([type, opts.vars.count, new Date().toISOString().slice(0, 13)]); return { sent: true, dead: [phone('a')] }; });
+  const b = boot({ pushTokens: [{ token: phone('a'), platform: 'ios' }, { token: phone('b'), platform: 'ios' }] });
   b.db._cols.providers.set('p2', { email: 'bia@example.com', name: 'Bia', timeZone: 'America/Sao_Paulo', country: 'BR' });
   const visit = (providerId, orderId, iso, status = 'scheduled') => ({ providerId, orderId, status, scheduledAt: stampAt(iso) });
   b.db._cols.bookings = new Map(Object.entries({
@@ -882,6 +882,7 @@ test('each desk gets one morning push in its own 07:00 hour, counting the homes 
     if (h === 5) await run(); // Pub/Sub may start the same hour twice
   }
   assert.deepEqual(pushes, [['morning', 2, '2026-12-09T05'], ['morning', 1, '2026-12-09T10']]);
+  assert.deepEqual(tokensOn(b, 'providers', 'p1'), [phone('b')], 'a dead phone leaves the desk after the morning notice');
   assert.deepEqual([b.db._cols.providers.get('p1').morningPushFor, b.db._cols.providers.get('p2').morningPushFor], ['2026-12-09', '2026-12-09']);
 });
 
@@ -1811,4 +1812,94 @@ test('account/delete answers as the app reads it: a wrong code is 401 with a sen
   const again = await b.call('/api/haldus/account/delete', { code: '654321' }, bearer(tok));
   assert.deepEqual([again.status, again.body.error], [401, 'Unauthorized']);
   assert.equal(left(), 1);
+});
+
+// ── Phones that get notices (docs/plaanid/2026-12-10-mobiilirakendus.md osa 8c) ──
+const phone = (c) => c.repeat(140);
+const pushHome = (extra = {}) => ({ status: 'paid', type: 'subscription', source: 'manual', providerId: 'p1', lang: 'et',
+  customer: { email: 'kati@example.com', name: 'Kati', address: 'Tee 1' }, contacts: [{ email: 'uku@example.com', name: 'Uku', role: 'member' }], contactEmails: ['uku@example.com'], ...extra });
+const ownerOf = (b, email = 'kati@example.com') => b.haldus.issueOwnerSession('o1', email, new Date(Date.now() + 86400000));
+const tokensOn = (b, col = 'orders', id = 'o1') => (b.db._cols[col].get(id).pushTokens || []).map((t) => t.token);
+
+test('a phone registers with its session\'s own e-mail, never the body\'s, and logout with its token takes it off the list', async () => {
+  const b = boot({}, { client: HOME, orders: { o1: pushHome() } });
+  const tok = await ownerOf(b);
+  assert.equal((await b.call('/api/haldus/push', { token: phone('a'), platform: 'ios', email: 'keegi@example.com' }, bearer(tok))).status, 200);
+  assert.equal((await b.call('/api/haldus/push', { token: phone('b'), platform: 'android' }, bearer(tok))).status, 200);
+  assert.deepEqual(b.db._cols.orders.get('o1').pushTokens.map((t) => [t.token[0], t.email]), [['a', 'kati@example.com'], ['b', 'kati@example.com']]);
+  assert.equal((await b.call('/api/haldus/logout', { pushToken: phone('a') }, bearer(tok))).status, 200);
+  assert.deepEqual(tokensOn(b), [phone('b')]);
+  assert.equal((await b.call('/api/haldus/push', { token: phone('a'), platform: 'ios' }, bearer(tok))).status, 401, 'the session is over');
+
+  // A gift home's owner is its recipient: the phone is the recipient's, so it outlives the buyer's account
+  const gift = { ...pushHome(), type: 'gift', recipient: { email: 'saaja@example.com', name: 'Saaja' }, contacts: [], contactEmails: [] };
+  const g = boot({}, { client: HOME, orders: { o1: gift } });
+  assert.equal((await g.call('/api/haldus/push', { token: phone('g'), platform: 'ios' }, bearer(await ownerOf(g, 'saaja@example.com')))).status, 200);
+  assert.deepEqual(g.db._cols.orders.get('o1').pushTokens.map((t) => t.email), ['saaja@example.com']);
+
+  // The desk the same way
+  const d = boot({});
+  const desk = await codeSignIn(d);
+  assert.equal((await d.call('/api/haldus/push', { token: phone('c'), platform: 'ios' }, bearer(desk))).status, 200);
+  assert.deepEqual(tokensOn(d, 'providers', 'p1'), [phone('c')]);
+  assert.equal((await d.call('/api/haldus/logout', { pushToken: phone('c') }, bearer(desk))).status, 200);
+  assert.deepEqual(tokensOn(d, 'providers', 'p1'), []);
+  assert.equal(await signedIn(d, desk), false);
+});
+
+test('a phone whose session ends while it registers does not come back into the emptied list', async () => {
+  for (const desk of [true, false]) {
+    const b = boot({}, { client: HOME, orders: { o1: pushHome() } });
+    const tok = desk ? await codeSignIn(b) : await ownerOf(b);
+    const run = b.db.runTransaction;
+    b.db.runTransaction = async (fn) => { b.db._cols[desk ? 'providerSessions' : 'portalSessions'].delete(sha256(tok)); return run(fn); };
+    assert.equal((await b.call('/api/haldus/push', { token: phone('a'), platform: 'ios' }, bearer(tok))).status, 401);
+    assert.deepEqual(tokensOn(b, ...(desk ? ['providers', 'p1'] : [])), []);
+  }
+});
+
+test('logout-all, a suspension and a handover leave no phone on the list', async () => {
+  const devices = { pushTokens: [{ token: phone('a'), platform: 'ios' }], pushSubscriptions: [{ endpoint: 'https://push.example.com/1', keys: { p256dh: 'x', auth: 'y' } }] };
+  const left = (row) => [row.pushTokens, row.pushSubscriptions];
+  const all = boot(devices);
+  assert.equal((await all.call('/api/haldus/logout-all', {})).status, 200);
+  assert.deepEqual(left(all.db._cols.providers.get('p1')), [[], []]);
+  const held = boot(devices);
+  assert.equal((await held.call('/api/admin/providers/update', { providerId: 'p1', status: 'disabled' }, {}, 'adminProvidersApi')).status, 200);
+  assert.deepEqual(left(held.db._cols.providers.get('p1')), [[], []]);
+  const order = pushHome(devices);
+  const b = boot({}, { client: owner(order), orders: { o1: order } });
+  assert.equal((await b.call('/api/me/handover', { confirm: true, name: 'Uus Omanik', email: 'uus@example.com' }, {}, 'portalExtrasApi')).status, 200);
+  assert.deepEqual(left(b.db._cols.orders.get('o1')), [[], []]);
+  // The home's own „Logi välja kõikjalt“ is in index.js: the lists go after the sessions
+  const index = require('fs').readFileSync(path.join(TREE, 'index.js'), 'utf8');
+  const at = index.indexOf('exports.logoutAllDevices');
+  assert.match(index.slice(at, at + 2500), /sessions\.docs\.map\(\(d\) => d\.ref\.delete\(\)\)\);[\s\S]{0,200}update\(\{ pushTokens: \[\], pushSubscriptions: \[\] \}\)/);
+});
+
+test('a notice goes to the home\'s present people only, and a dead token leaves the home\'s and the desk\'s list', async (t) => {
+  const push = require('../push.js');
+  const asked = [];
+  t.mock.method(push, 'deliver', async (note, to) => { asked.push(to.tokens.map((x) => x.token || x)); return { sent: false, dead: [phone('a')] }; });
+  const order = pushHome({ pushTokens: [
+    { token: phone('a'), platform: 'ios', email: 'kati@example.com' }, { token: phone('b'), platform: 'ios', email: 'uku@example.com' }, { token: phone('c'), platform: 'ios', email: 'endine@example.com' }] });
+  const b = boot({ services: ['cleaning'], pushTokens: [{ token: phone('a'), platform: 'ios' }, { token: phone('d'), platform: 'ios' }] }, { client: HOME, orders: { o1: order } });
+  b.db._cols.serviceRequests = new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'requested', serviceId: 'windows', messages: [] }]]);
+  // The desk writes: the home hears. The home asks for another time: the desk hears.
+  const said = await b.call('/api/haldus/requests/message', { requestId: 'r1', text: 'Tere' }, bearer(TOKEN));
+  assert.equal(said.status, 200, JSON.stringify(said.body));
+  assert.deepEqual(asked[0].map((x) => x[0]), ['a', 'b'], 'a removed member\'s phone stays silent');
+  assert.deepEqual(tokensOn(b), [phone('b'), phone('c')]);
+  const day = (n) => new Date(Date.now() + n * 86400000);
+  b.db._cols.bookings = new Map([['v1', { orderId: 'o1', providerId: 'p1', status: 'scheduled', kind: 'regular', scheduledAt: { toDate: () => day(5), toMillis: () => day(5).getTime() }, endTime: { toDate: () => day(5.1), toMillis: () => day(5.1).getTime() } }]]);
+  const wrote = await b.call('/api/me/requests/reschedule', { bookingId: 'v1', preferredDate: day(9).toISOString().slice(0, 10), preferredTime: '10:00' }, bearer(await ownerOf(b)), 'portalExtrasApi');
+  assert.equal(wrote.status, 200, JSON.stringify(wrote.body));
+  assert.deepEqual(tokensOn(b, 'providers', 'p1'), [phone('d')]);
+
+  // The day-before reminder reads its homes itself: a dead phone leaves there too
+  const r = boot({}, { orders: { o1: pushHome({ pushTokens: order.pushTokens }) } });
+  r.db._cols.bookings = new Map([['v1', reminderVisit('o1', '2026-12-10T10:00:00Z')]]);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-09T07:00:00Z') });
+  assert.equal((await r.haldus.sendVisitReminders()).sent, 1);
+  assert.deepEqual(tokensOn(r), [phone('b'), phone('c')]);
 });

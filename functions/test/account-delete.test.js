@@ -74,8 +74,10 @@ test('owner takes the home, a member only leaves it, a stranger is nobody', () =
   assert.equal(core.deletionRole(gift, 'buyer@example.com'), 'buyer', 'the gifted home stays with Anna');
   const self = { type: 'gift', customer: { email: 'anna@example.com' }, recipient: { email: 'anna@example.com' } };
   assert.equal(core.deletionRole(self, 'anna@example.com'), 'owner');
-  const left = core.withoutMember(home, 'jaan@example.com');
-  assert.deepEqual(left, { contacts: [], contactEmails: [] });
+  // The member's phones go too, also one kept in another case; the owner's and a row without an e-mail stay
+  const devices = { pushTokens: [{ token: 'a', email: 'jaan@example.com' }, { token: 'b', email: 'anna@example.com' }, { token: 'c' }], pushSubscriptions: [{ endpoint: 'd', email: 'Jaan@Example.com' }] };
+  const left = core.withoutMember({ ...home, ...devices }, 'jaan@example.com');
+  assert.deepEqual(left, { contacts: [], contactEmails: [], pushTokens: devices.pushTokens.slice(1), pushSubscriptions: [] });
 });
 
 test('a developer apartment stays for the next owner, only the buyer\'s own files go', () => {

@@ -693,6 +693,11 @@ function ownerEmail(order) {
   return normalizeEmail(order.type === 'gift' ? (order.recipient?.email || order.customer?.email) : order.customer?.email);
 }
 
+/** Everyone whose session opens the home, as portalViewer reads them: its notices go to their devices only. */
+function homePeople(order) {
+  return [...new Set([ownerEmail(order), order?.customer?.email, ...(order?.contactEmails || [])].map(normalizeEmail).filter(Boolean))];
+}
+
 /** Owner of the home, a tenant on it, or another household contact. */
 function viewerRole(order, email) {
   const e = normalizeEmail(email);
@@ -2532,12 +2537,19 @@ function deletionRole(order, email) {
   return listed ? 'member' : null;
 }
 
-/** Contacts without the deleted member. */
+/** The home's phones and browsers without those the deleted person registered. */
+function devicesWithout(order, email) {
+  const e = normalizeEmail(email);
+  const rest = (list) => (Array.isArray(list) ? list : []).filter((d) => !d?.email || normalizeEmail(d.email) !== e);
+  return { pushTokens: rest(order?.pushTokens), pushSubscriptions: rest(order?.pushSubscriptions) };
+}
+
+/** The home without the deleted member: the contacts and the member's devices. */
 function withoutMember(order, email) {
   const e = normalizeEmail(email);
   const contacts = (order?.contacts || []).filter((c) => normalizeEmail(c?.email) !== e);
   const contactEmails = (order?.contactEmails || []).filter((x) => normalizeEmail(x) !== e);
-  return { contacts, contactEmails };
+  return { contacts, contactEmails, ...devicesWithout(order, email) };
 }
 
 /**
@@ -2820,6 +2832,7 @@ module.exports = {
   housekeeperChange,
   deletionRole,
   withoutMember,
+  devicesWithout,
   keepsHomeRecord,
   residentFilesToDelete,
   residentRecordPatch,
@@ -2916,6 +2929,7 @@ module.exports = {
   resolveRequestRecipients,
   viewerRole,
   ownerEmail,
+  homePeople,
   withoutOwnership,
   homesForEmail,
   saleCustomer,

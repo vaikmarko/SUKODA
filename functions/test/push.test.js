@@ -4,6 +4,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const push = require('../push');
+const core = require('../lib/haldus-core');
 
 test('five notification types, missing language is Estonian', () => {
   assert.deepEqual(push.TYPES, ['morning', 'new_request', 'visit_tomorrow', 'rhythm_due', 'request_status']);
@@ -193,4 +194,59 @@ test('a messaging error does not throw, so the cron can still send e-mail', asyn
   } finally {
     console.error = orig;
   }
+});
+
+test('a home notice reaches only its present people; rows without an e-mail still get it', () => {
+  const order = {
+    customer: { email: 'Omanik@Example.test' },
+    contactEmails: ['liige@example.test'],
+    pushTokens: [
+      { token: TOKEN_A, platform: 'ios', email: 'omanik@example.test' },
+      { token: TOKEN_B, platform: 'ios', email: 'endine@example.test' },
+      { token: `${TOKEN_A}m`, email: 'liige@example.test' },
+      { token: `${TOKEN_A}old` },
+    ],
+    pushSubscriptions: [
+      { endpoint: 'https://push.example/a', keys: { p256dh: 'p', auth: 'a' }, email: 'endine@example.test' },
+      { endpoint: 'https://push.example/b', keys: { p256dh: 'p', auth: 'a' } },
+    ],
+  };
+  const to = push.devicesOf(order, core.homePeople(order));
+  assert.deepEqual(to.tokens, [TOKEN_A, `${TOKEN_A}m`, `${TOKEN_A}old`]);
+  assert.deepEqual(to.subscriptions.map((x) => x.endpoint), ['https://push.example/b']);
+  // A desk names no people: every row gets it
+  assert.equal(push.devicesOf(order).tokens.length, 4);
+});
+
+test('a gift home keeps both its recipient and its buyer among its people, as their sessions open it', () => {
+  assert.deepEqual(core.homePeople({ type: 'gift', recipient: { email: 'saaja@example.test' }, customer: { email: 'ostja@example.test' } }), ['saaja@example.test', 'ostja@example.test']);
+  assert.deepEqual(core.homePeople(null), []);
+});
+
+test('registering and signing out on one phone keep the other rows\u2019 e-mail', () => {
+  const rows = push.mergeTokens([{ token: TOKEN_A, platform: 'ios', email: 'a@example.test' }], { token: TOKEN_B, platform: 'android', email: ' B@Example.test ' });
+  assert.deepEqual(rows, [{ token: TOKEN_A, platform: 'ios', email: 'a@example.test' }, { token: TOKEN_B, platform: 'android', email: 'b@example.test' }]);
+  assert.deepEqual(push.withoutDevice({ pushTokens: rows }, { token: TOKEN_B }).pushTokens, [rows[0]]);
+  const sub = { endpoint: 'https://push.example/a', keys: { p256dh: 'p', auth: 'a' }, email: 'a@example.test' };
+  assert.equal(push.mergeSubscriptions([], sub)[0].email, 'a@example.test');
+});
+
+test('only the dead devices leave the record, and a malformed notice kills none', async () => {
+  const sub = (id) => ({ endpoint: `https://push.example/${id}`, keys: { p256dh: 'p', auth: 'a' } });
+  const record = { pushTokens: [{ token: TOKEN_A }, { token: TOKEN_B }], pushSubscriptions: [sub('a'), sub('b')] };
+  assert.deepEqual(push.withoutDead(record, { dead: [TOKEN_A], gone: ['https://push.example/b'] }), {
+    pushTokens: [{ token: TOKEN_B }], pushSubscriptions: [sub('a')],
+  });
+  assert.equal(push.withoutDead(record, { dead: ['someone-elses'], gone: [] }), null);
+  const messaging = { sendEachForMulticast: async (m) => ({ successCount: 0, responses: m.tokens.map(() => ({ success: false, error: { code: 'messaging/invalid-argument' } })) }) };
+  const r = await push.deliver({ type: 'morning', title: 'x', body: 'y' }, { tokens: [TOKEN_A], messaging });
+  assert.deepEqual(r.dead, []);
+});
+
+test('a notice never wakes the app in the background: no contentAvailable (the app\u2019s install mark, plan lõik 8)', async () => {
+  let sent;
+  const messaging = { sendEachForMulticast: async (m) => { sent = m; return { successCount: 1, responses: [{ success: true }] }; } };
+  await push.deliver({ type: 'morning', title: 'x', body: 'y' }, { tokens: [TOKEN_A], messaging });
+  assert.doesNotMatch(JSON.stringify(sent), /content-?available/i);
+  assert.ok(sent.notification.title);
 });

@@ -295,13 +295,41 @@ function text(type, lang, vars = {}) {
 
 const PLATFORMS = ['ios', 'android'];
 
+/** Whose session registered the device (homes only, written by the server): `devicesOf` reads it at send time. */
+function emailOf(item) {
+  const email = item && typeof item.email === 'string' ? core.normalizeEmail(item.email) : '';
+  return email ? { email } : {};
+}
+
+/**
+ * The devices a notice may reach: a row registered by someone who is no longer of the home is skipped, as its session
+ * no longer opens the home (core.portalViewer). A desk's rows, and rows from before the e-mail was kept, have none.
+ */
+function devicesOf(record, people) {
+  const rows = (list) => (Array.isArray(list) ? list : []).filter((x) => {
+    const { email } = emailOf(x);
+    return !email || !people || people.includes(email);
+  });
+  return { tokens: tokensOf(rows(record?.pushTokens)), subscriptions: subscriptionsOf(rows(record?.pushSubscriptions)) };
+}
+
+/** The record's lists without the devices `deliver` found dead, or null when there is nothing to write. */
+function withoutDead(record, { dead = [], gone = [] } = {}) {
+  const tokens = Array.isArray(record?.pushTokens) ? record.pushTokens : [];
+  const subs = Array.isArray(record?.pushSubscriptions) ? record.pushSubscriptions : [];
+  const pushTokens = tokens.filter((x) => !dead.includes(tokenOf(x)?.token));
+  const pushSubscriptions = subs.filter((x) => !gone.includes(subscriptionOf(x)?.endpoint));
+  if (pushTokens.length === tokens.length && pushSubscriptions.length === subs.length) return null;
+  return { pushTokens, pushSubscriptions };
+}
+
 /** A native device token from the App Store or Google Play app. FCM carries both; iOS goes on through APNs. */
 function tokenOf(item) {
   const raw = typeof item === 'string' ? item : item && (item.token || item.fcmToken);
   const token = typeof raw === 'string' ? raw.trim() : '';
   if (!/^[\w:.-]{20,1000}$/.test(token)) return null;
   const platform = item && PLATFORMS.includes(item.platform) ? item.platform : '';
-  return { token, platform };
+  return { token, platform, ...emailOf(item) };
 }
 
 function tokensOf(tokens) {
@@ -372,7 +400,7 @@ function subscriptionOf(item) {
   if (!endpoint || !p256dh || !auth) return null;
   if (!/^https:\/\//.test(endpoint)) return null;
   if (endpoint.length > 500 || p256dh.length > 200 || auth.length > 100) return null;
-  return { endpoint, keys: { p256dh, auth } };
+  return { endpoint, keys: { p256dh, auth }, ...emailOf(item) };
 }
 
 function subscriptionsOf(list) {
@@ -458,7 +486,8 @@ function defaultMessaging() {
   }
 }
 
-const DEAD_TOKEN = new Set(['messaging/registration-token-not-registered', 'messaging/invalid-registration-token', 'messaging/invalid-argument']);
+// Not messaging/invalid-argument: a malformed notice answers it too, and every phone of the record would be removed
+const DEAD_TOKEN = new Set(['messaging/registration-token-not-registered', 'messaging/invalid-registration-token']);
 
 /** One FCM multicast. iOS gets a sound through APNs, Android a high-priority notification. */
 async function deliverNative(payload, options, tokens) {
@@ -546,5 +575,5 @@ async function send(type, options = {}) {
 }
 
 module.exports = {
-  TYPES, text, message, tokenOf, tokensFrom, mergeTokens, withoutDevice, subscriptionsFrom, subscriptionOf, mergeSubscriptions, deliver, send,
+  TYPES, text, message, tokenOf, tokensFrom, mergeTokens, withoutDevice, devicesOf, withoutDead, subscriptionsFrom, subscriptionOf, mergeSubscriptions, deliver, send,
 };

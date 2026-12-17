@@ -46,12 +46,14 @@
     try { localStorage.setItem(ASKED[audience] || ASKED.home, '1'); } catch (e) {}
   }
 
-  function synced(audience) {
-    try { return sessionStorage.getItem('sukoda_push_synced_' + audience) === '1'; } catch (e) { return false; }
+  // Per session, not per tab: „Logi välja kõikjalt“ empties the server's list, and a new sign-in in the same tab
+  // has to register the browser again
+  function synced(opts) {
+    try { return sessionStorage.getItem('sukoda_push_synced_' + opts.audience) === opts.token; } catch (e) { return false; }
   }
 
-  function markSynced(audience) {
-    try { sessionStorage.setItem('sukoda_push_synced_' + audience, '1'); } catch (e) {}
+  function markSynced(opts) {
+    try { sessionStorage.setItem('sukoda_push_synced_' + opts.audience, opts.token); } catch (e) {}
   }
 
   function hide() {
@@ -83,7 +85,7 @@
   }
 
   function subscribe(opts) {
-    if (synced(opts.audience)) return;
+    if (synced(opts)) return;
     navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' })
       .then(function () { return navigator.serviceWorker.ready; })
       .then(function (reg) {
@@ -103,7 +105,7 @@
       .then(function (res) {
         if (res && res.ok) {
           mark(opts.audience);
-          markSynced(opts.audience);
+          markSynced(opts);
         }
         hide();
       })
