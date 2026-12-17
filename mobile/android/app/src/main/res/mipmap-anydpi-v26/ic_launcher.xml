@@ -6,4 +6,6 @@
           android:drawable="@drawable/ic_launcher_foreground"
           android:inset="0%" />
   </foreground>
+  <!-- Android 13+ themed icon: the same „S.“, white on nothing (plan osa 8c). Added by hand, the icon tool drops it -->
+  <monochrome android:drawable="@drawable/ic_launcher_monochrome"/>
 </adaptive-icon>

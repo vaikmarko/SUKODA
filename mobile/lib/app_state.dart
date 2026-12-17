@@ -6,6 +6,7 @@ import 'api.dart';
 import 'desk/desk_state.dart';
 import 'home/home_state.dart';
 import 'languages.dart';
+import 'push.dart';
 import 'session.dart';
 import 'texts.dart';
 
@@ -24,11 +25,13 @@ class AppState extends ChangeNotifier {
     String? deviceZone,
     List<String> deviceLanguages = const [],
     DateTime Function()? clock,
+    Messaging? messaging,
   })  : clock = clock ?? DateTime.now,
         zone = deviceZone,
         lang = firstLanguage(stored: prefs.getString(langKey), browser: deviceLanguages, timeZone: deviceZone) {
     email = prefs.getString(pendingKey) ?? '';
     step = email.isEmpty ? SignStep.email : SignStep.code;
+    if (messaging != null) connect(messaging);
     // Only the session in use: a late 401 for an earlier token (the logout's own) leaves a new sign-in alone
     api.onUnauthorized = (bearer) {
       if (bearer != api.token) return;
@@ -50,6 +53,28 @@ class AppState extends ChangeNotifier {
   final Prefs prefs;
   final Texts texts;
   final DateTime Function() clock;
+
+  /// Null in a build without Firebase's values: no card and no notices
+  Push? push;
+
+  /// The view a tapped notice leads to; the shell of that view takes it once it is drawn
+  final link = ValueNotifier<LinkTarget?>(null);
+
+  /// Before [start], which registers the phone
+  void connect(Messaging messaging) {
+    push = Push(messaging: messaging, api: api, prefs: prefs);
+    unawaited(messaging.firstTap().then((url) => url == null ? null : _tapped(url)).catchError((Object _) {}));
+    messaging.onTap.listen(_tapped);
+    // No banner over an open app (plan osa 8c, decision 8): the screen loads what the notice tells
+    messaging.onNotice.listen((_) => unawaited(_reload()));
+  }
+
+  void _tapped(String url) => link.value = linkTarget(url);
+
+  Future<void> _reload() async {
+    await desk?.reload();
+    await home?.reload();
+  }
 
   // The web's keys (public/app.js), so the two read alike
   static const langKey = 'sukoda_lang';
@@ -109,6 +134,8 @@ class AppState extends ChangeNotifier {
     if (session == null) {
       phase = Phase.signedOut;
       notifyListeners();
+      // A sign-out without a connection left its token to be deleted
+      unawaited(push?.signedOut());
       return;
     }
     api.token = session.token;
@@ -151,6 +178,7 @@ class AppState extends ChangeNotifier {
       unawaited(h.loadExtras());
     }
     notifyListeners();
+    unawaited(push?.signedIn(desk: desk));
   }
 
   /// Only a 401 ends the session. A timeout, a 429 or a server error keeps it and offers to try again.
@@ -169,6 +197,7 @@ class AppState extends ChangeNotifier {
     _validatedAt = null;
     home?.pause();
     home = null;
+    unawaited(push?.signedOut());
     // verify removed the pending code, so a code step here would wait for a code that was never sent
     step = SignStep.email;
     phase = Phase.signedOut;
@@ -181,6 +210,9 @@ class AppState extends ChangeNotifier {
   /// The desk counts its clock at once and reloads at most once a minute; the session is renewed at most once a day,
   /// as a cold start does. The home loads again at most once a minute, and its GET /api/me renews its session.
   Future<void> resumed() async {
+    // A registration or, after a sign-out without a connection, a deletion that has not gone through
+    if (phase == Phase.desk || phase == Phase.home) unawaited(push?.signedIn(desk: phase == Phase.desk));
+    if (phase == Phase.signedOut) unawaited(push?.signedOut());
     final h = home;
     if (phase == Phase.home && h != null) return h.resumed();
     final d = desk;
@@ -267,6 +299,8 @@ class AppState extends ChangeNotifier {
       // In: the signup is over, and a deleted account's line has had its turn
       signup = false;
       signNote = '';
+      // A notice tapped while signed out was another session's
+      link.value = null;
       phase = Phase.loading;
       notifyListeners();
       await _open(desk, validate: false);
@@ -386,6 +420,7 @@ class AppState extends ChangeNotifier {
     final token = await from.openHome(id);
     if (token == null || !identical(home, from)) return;
     from.close();
+    push?.leaveHome();
     api.token = token;
     phase = Phase.loading;
     notifyListeners();
@@ -408,7 +443,8 @@ class AppState extends ChangeNotifier {
   Future<void> signOut() async {
     if (api.token != null) {
       // Not awaited: the web sends it with keepalive and does not wait either
-      api.post('/api/haldus/logout').ignore();
+      final phone = push?.token;
+      api.post('/api/haldus/logout', {'pushToken': ?phone}).ignore();
     }
     email = '';
     await prefs.remove(pendingKey);

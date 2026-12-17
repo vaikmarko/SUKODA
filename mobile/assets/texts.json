@@ -4576,5 +4576,35 @@
     "en": "Could not open the home. Try again.",
     "ru": "Не удалось открыть дом. Попробуйте снова.",
     "es": "No se ha podido abrir la casa. Inténtalo de nuevo."
+  },
+  "push.label": {
+    "et": "Teavitused",
+    "en": "Notifications",
+    "ru": "Уведомления",
+    "es": "Avisos"
+  },
+  "push.homeLead": {
+    "et": "Luba teavitused selle kohta, mis kodus toimub.",
+    "en": "Allow notifications about what happens at your home.",
+    "ru": "Разрешите уведомления о том, что происходит дома.",
+    "es": "Activa los avisos de lo que pasa en casa."
+  },
+  "push.deskLead": {
+    "et": "Luba tööpäeva teavitused. Siis jõuavad uus soov ja hommikune nimekiri siia telefoni.",
+    "en": "Allow notifications for your working day so new requests and the morning list reach this phone.",
+    "ru": "Разрешите уведомления о рабочем дне. Тогда новые заявки и утренний список будут приходить на этот телефон.",
+    "es": "Activa los avisos de tu jornada. Así, las nuevas solicitudes y la lista de la mañana llegarán a este teléfono."
+  },
+  "push.allow": {
+    "et": "Luba teavitused",
+    "en": "Allow notifications",
+    "ru": "Разрешить уведомления",
+    "es": "Activar avisos"
+  },
+  "push.later": {
+    "et": "Hiljem",
+    "en": "Not now",
+    "ru": "Позже",
+    "es": "Más tarde"
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sukoda/api.dart';
 import 'package:sukoda/app_state.dart';
+import 'package:sukoda/push.dart';
 import 'package:sukoda/session.dart';
 import 'package:sukoda/texts.dart';
 
@@ -56,6 +58,7 @@ class Rig {
     String? zone = 'Europe/Tallinn',
     List<String> languages = const ['et-EE'],
     DateTime Function()? clock,
+    FakeMessaging? messaging,
   })  : store = store ?? MemoryStore(session),
         prefs = MemoryPrefs(prefs) {
     api = Api(
@@ -74,6 +77,7 @@ class Rig {
       deviceZone: zone,
       deviceLanguages: languages,
       clock: clock,
+      messaging: messaging,
     );
   }
 
@@ -318,4 +322,58 @@ Map<String, dynamic> deskHomes() {
     ],
   };
   return me;
+}
+
+/// Firebase Messaging without a phone: `log` keeps what the app asked of it
+class FakeMessaging implements Messaging {
+  /// The system's answer, also to its own question
+  bool yes = true;
+
+  /// The system has not asked on this phone
+  bool fresh = false;
+  String? address = 't1';
+  String? first;
+
+  /// Deleting fails, as without a connection
+  bool stuck = false;
+  final log = <String>[];
+  final tokens = StreamController<String>.broadcast(sync: true);
+  final notices = StreamController<void>.broadcast(sync: true);
+  final taps = StreamController<String>.broadcast(sync: true);
+
+  @override
+  Future<bool?> allowed() async {
+    if (!fresh) return yes;
+    // The phone answers after the view is drawn
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    return null;
+  }
+  @override
+  Future<bool> ask() async {
+    log.add('ask');
+    fresh = false;
+    return yes;
+  }
+
+  @override
+  Future<String?> token() async {
+    log.add('token');
+    return address;
+  }
+
+  @override
+  Future<void> deleteToken() async {
+    if (stuck) throw PlatformException(code: 'offline');
+    log.add('delete');
+    address = 't2';
+  }
+
+  @override
+  Stream<String> get onToken => tokens.stream;
+  @override
+  Stream<void> get onNotice => notices.stream;
+  @override
+  Future<String?> firstTap() async => first;
+  @override
+  Stream<String> get onTap => taps.stream;
 }

@@ -133,8 +133,8 @@ test('the app language list is keeled.js', () => {
 });
 
 test('an app text with a web key is the web\'s text in every language', () => {
-  // shell.* is public/app.js, desk.* the desk, home.* the resident app; app.* belongs to the app alone
-  const web = { shell: shellRows(), desk: deskRows(), home: residentRows() };
+  // shell.* is public/app.js, desk.* the desk, home.* the resident app; push.* the card of public/push.js, app.* belongs to the app alone
+  const web = { shell: shellRows(), desk: deskRows(), home: residentRows(), push: pushRows() };
   const differ = [];
   for (const [key, row] of Object.entries(appRows())) {
     const [ns, name] = key.split('.');

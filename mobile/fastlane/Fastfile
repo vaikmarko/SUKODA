@@ -8,6 +8,8 @@ platform :android do
   desc "A signed app bundle in build/app/outputs/bundle/release"
   lane :aab do |options|
     args = ["flutter", "build", "appbundle", "--release"]
+    # lib/push.dart reads the Firebase values from this file; without it the store build would have no notices
+    args << "--dart-define-from-file=#{ENV.fetch("FCM_CONFIG_PATH")}"
     args << "--build-number=#{options[:number]}" if options[:number]
     args << "--build-name=#{options[:version]}" if options[:version]
     # sh and Ruby run inside fastlane/, the Flutter project is one level up

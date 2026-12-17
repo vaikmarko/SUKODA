@@ -36,6 +36,11 @@ android {
         versionName = flutter.versionName
     }
 
+    // The release build's own lint crashes inside firebase_core on Java 17 (List.removeLast came with 21) and stops the build
+    lint {
+        checkReleaseBuilds = false
+    }
+
     signingConfigs {
         if (!uploadKey.isEmpty()) {
             create("upload") {

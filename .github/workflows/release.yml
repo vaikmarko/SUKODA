@@ -64,6 +64,19 @@ jobs:
           printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=upload\nkeyPassword=%s\n' \
             "$RUNNER_TEMP/upload.jks" "$PASSWORD" "$PASSWORD" > android/key.properties
 
+      # The Firebase apps of the notices (docs/plaanid/2026-12-10-mobiilirakendus.md osa 8c). A build without them has no
+      # notices and says nothing about it, so the run stops here instead
+      - name: Firebase values
+        env:
+          FCM_CONFIG: ${{ secrets.FCM_CONFIG }}
+        run: |
+          printf '%s' "$FCM_CONFIG" > "$RUNNER_TEMP/fcm.json"
+          if ! jq -e '[.FCM_SENDER_ID, .FCM_PROJECT_ID, .FCM_APP_ID_ANDROID, .FCM_API_KEY_ANDROID] | all(. != null and . != "")' "$RUNNER_TEMP/fcm.json" > /dev/null; then
+            echo "::error::The secret FCM_CONFIG is needed"
+            exit 1
+          fi
+          echo "FCM_CONFIG_PATH=$RUNNER_TEMP/fcm.json" >> "$GITHUB_ENV"
+
       - name: Build only
         if: github.event_name == 'workflow_dispatch'
         run: bundle exec fastlane android aab

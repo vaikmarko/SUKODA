@@ -26,6 +26,8 @@ void openThread(
   home.clearProposalError();
   unawaited(home.loadExtras());
   final route = MaterialPageRoute<void>(
+    // A tapped notice about this wish finds its thread open (shells.dart _closeOver)
+    settings: RouteSettings(arguments: r['id']),
     builder: (_) => ThreadScreen(state: state, home: home, request: r, declines: declines, back: back),
   );
   if (replace) {

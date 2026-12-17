@@ -10,7 +10,7 @@ void main() {
     // A key is written whole in the code ('desk.logOut'), or as '$ns.langLabel' for the language screen
     final used = <String>{};
     for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
-      for (final m in RegExp(r"'((?:shell|desk|home|app)\.[A-Za-z]+)'").allMatches(f.readAsStringSync())) {
+      for (final m in RegExp(r"'((?:shell|desk|home|push|app)\.(?!dart')[A-Za-z]+)'").allMatches(f.readAsStringSync())) {
         used.add(m[1]!);
       }
       for (final m in RegExp(r"'\$ns\.([A-Za-z]+)'").allMatches(f.readAsStringSync())) {

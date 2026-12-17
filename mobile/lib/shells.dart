@@ -13,7 +13,9 @@ import 'desk/requests_screen.dart';
 import 'desk/today_screen.dart';
 import 'home/kodu_screen.dart';
 import 'home/konto_screen.dart';
+import 'home/thread_screen.dart';
 import 'languages.dart';
+import 'push.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -38,6 +40,8 @@ class _DeskShellState extends State<DeskShell> {
   void initState() {
     super.initState();
     _desk.start();
+    widget.state.link.addListener(_follow);
+    if (widget.state.link.value != null) WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
     // A cleaner's first sign-in after the signup: Pane hinnad paika over Tööd, once (haldus.html afterEntry, plan osa 5e)
     if (_desk.pricingStep) {
       _desk.pricingStep = false;
@@ -49,8 +53,20 @@ class _DeskShellState extends State<DeskShell> {
 
   @override
   void dispose() {
+    widget.state.link.removeListener(_follow);
     _desk.pause();
     super.dispose();
+  }
+
+  /// A tapped notice: its tab, with the data as it is now
+  void _follow() {
+    final to = widget.state.link.value;
+    if (to == null || !mounted) return;
+    widget.state.link.value = null;
+    if (!to.desk) return;
+    _closeOver(context);
+    setState(() => _tab = to.tab);
+    unawaited(_desk.reload());
   }
 
   @override
@@ -86,6 +102,7 @@ class _DeskShellState extends State<DeskShell> {
             },
           ),
         ]),
+        PushCard(state: s, desk: true),
         if (_tab == 0) ...[const SizedBox(height: 20), TodayView(state: s, desk: _desk)],
         if (_tab == 1) ...[const SizedBox(height: 20), WishesView(state: s, desk: _desk)],
         if (_tab == 2) ...[const SizedBox(height: 20), HomesView(state: s, desk: _desk)],
@@ -107,6 +124,43 @@ class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
 
   @override
+  void initState() {
+    super.initState();
+    widget.state.link.addListener(_follow);
+    if (widget.state.link.value != null) WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+  }
+
+  @override
+  void dispose() {
+    widget.state.link.removeListener(_follow);
+    super.dispose();
+  }
+
+  /// A tapped notice: the wish's thread. A wish the phone has not loaded yet is looked for on Telli, and one the home
+  /// no longer has leaves the person there
+  Future<void> _follow() async {
+    final s = widget.state;
+    final to = s.link.value, home = s.home;
+    if (to == null || home == null || !mounted) return;
+    s.link.value = null;
+    if (to.desk) return;
+    final kept = _closeOver(context, thread: to.request);
+    setState(() => _tab = to.tab);
+    // Not over a screen that stayed: its own pop would close the thread instead
+    bool open() {
+      if (!mounted || _tab != to.tab || !(ModalRoute.of(context)?.isCurrent ?? false)) return false;
+      final r = home.request(to.request);
+      if (r != null) openThread(context, s, home, r, back: 'home.tabServices');
+      return r != null;
+    }
+
+    final done = kept || open();
+    // The return to the app may have started a newer load of the home, which leaves the extras to this one
+    if (home.extras == null || !await home.reload()) await home.loadExtras();
+    if (!done) open();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final s = widget.state;
     // Kept from the start: after a sign-out the state has no home, and the shell is still drawn once
@@ -124,7 +178,10 @@ class _HomeShellState extends State<HomeShell> {
         // Konto's Kodud (osa 7h2): the list as it is now, each time Konto opens
         if (i == 2) home?.kontoOpened();
       },
-      child: _tab == 0 && home != null
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // Once a visit is coming (minu.html:400)
+        if (home != null) ListenableBuilder(listenable: home, builder: (context, _) => home.extras != null && home.view.upcomingBookings.isNotEmpty ? PushCard(state: s, desk: false) : const SizedBox.shrink()),
+        _tab == 0 && home != null
           // runNext's calm card: activeTab = 'extras'
           ? KoduTab(state: s, home: home, onOrder: () => setState(() => _tab = 1))
           : _tab == 1 && home != null
@@ -140,6 +197,70 @@ class _HomeShellState extends State<HomeShell> {
               const SizedBox(height: 12),
               PLink(label: s.t('home.logOut'), onPressed: s.signOut),
             ]),
+      ]),
+    );
+  }
+}
+
+/// Back to the dock for a tapped notice. A screen that holds its back button while it saves stays, and the tab waits
+/// under it; so does the notice's own thread, with the reply being written in it. True: that thread is in front.
+bool _closeOver(BuildContext context, {String thread = ''}) {
+  var kept = false;
+  Navigator.of(context).popUntil((r) {
+    kept = thread.isNotEmpty && r.settings.arguments == thread;
+    return kept || r.isFirst || r.popDisposition == RoutePopDisposition.doNotPop;
+  });
+  return kept;
+}
+
+/// „Luba teavitused“ (public/push.js, #push-offer in both portals): until the person answers it once in this view
+class PushCard extends StatefulWidget {
+  const PushCard({super.key, required this.state, required this.desk});
+  final AppState state;
+  final bool desk;
+
+  @override
+  State<PushCard> createState() => _PushCardState();
+}
+
+class _PushCardState extends State<PushCard> {
+  bool _busy = false;
+
+  Future<void> _answer(Future<void> Function({required bool desk}) act) async {
+    setState(() => _busy = true);
+    await act(desk: widget.desk);
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.state.t;
+    final push = widget.state.push;
+    if (push == null) return const SizedBox.shrink();
+    return ListenableBuilder(listenable: push, builder: (context, _) => push.unanswered(desk: widget.desk) ? _card(context, t, push) : const SizedBox.shrink());
+  }
+
+  Widget _card(BuildContext context, String Function(String, [Map<String, String>]) t, Push push) {
+    final allow = PGo(label: t('push.allow'), small: true, onPressed: _busy ? null : () => _answer(push.allow));
+    final later = PGo2(label: t('push.later'), small: true, onPressed: _busy ? null : () => _answer(push.later));
+    return Padding(
+      padding: EdgeInsets.only(top: widget.desk ? 20 : 0, bottom: widget.desk ? 0 : 24),
+      child: PSheet(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Eyebrow(t('push.label')),
+          const SizedBox(height: 8),
+          Text(t(widget.desk ? 'push.deskLead' : 'push.homeLead'), style: sans(14, color: C.muted, height: 1.45)),
+          const SizedBox(height: 16),
+          LayoutBuilder(builder: (context, box) {
+            // Beside each other as on the web while the longest word fits its half; 26: the button's padding and border
+            final room = (box.maxWidth - 10) / 2 - 26;
+            if (drawnWord(context, t('push.allow'), Txt.go.copyWith(fontSize: 15)) > room || drawnWord(context, t('push.later'), Txt.go2) > room) {
+              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [allow, const SizedBox(height: 10), later]);
+            }
+            return Row(children: [Expanded(child: allow), const SizedBox(width: 10), Expanded(child: later)]);
+          }),
+        ]),
+      ),
     );
   }
 }

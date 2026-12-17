@@ -18,6 +18,7 @@ import 'package:sukoda/home/new_time_screen.dart';
 import 'package:sukoda/home/note_screen.dart';
 import 'package:sukoda/home/thread_screen.dart';
 import 'package:sukoda/main.dart';
+import 'package:sukoda/shells.dart';
 import 'package:sukoda/theme.dart';
 import 'package:sukoda/widgets.dart';
 
@@ -44,6 +45,33 @@ Future<void> _loadFonts() async {
 
 void main() {
   setUpAll(_loadFonts);
+  // „Luba teavitused“ beside „Hiljem“ (osa 8c): under each other when a word would break in its half
+  testWidgets('the card of notices keeps whole words at every width, language and text size', (tester) async {
+    final wrong = <String>[];
+    for (final desk in [true, false]) {
+      for (final width in [320.0, 360.0, 390.0]) {
+        for (final lang in ['et', 'en', 'ru', 'es']) {
+          for (final scale in [1.0, 1.12, 1.3]) {
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+            final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}), messaging: FakeMessaging());
+            await show(tester, MaterialApp(home: Scaffold(body: Padding(padding: EdgeInsets.symmetric(horizontal: desk ? 17 : 24), child: PushCard(state: rig.state, desk: desk)))), width);
+            final texts = find.descendant(of: find.byType(PushCard), matching: find.byType(RichText)).evaluate();
+            expect(texts, hasLength(4));
+            for (final e in texts) {
+              final p = e.renderObject! as RenderParagraph;
+              if (p.constraints.maxWidth < wordOf(p) - 0.01) wrong.add('$desk $width $lang ×$scale „${p.text.toPlainText()}“');
+            }
+            if ((lang, width, scale) == ('et', 390.0, 1.0)) {
+              expect(tester.getTopLeft(find.byType(PGo2)).dy, tester.getTopLeft(find.byType(PGo)).dy, reason: 'beside each other, as on the web');
+            }
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  });
   // .p-row (osa 5a): the name keeps its longest word whatever the side holds, five periods beside „Puhkus või eemalolek“ too,
   // and the failed payment beside „Pakett“ (osa 5c)
   for (final width in [320.0, 360.0, 390.0]) {
