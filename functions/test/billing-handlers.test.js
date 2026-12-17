@@ -1269,6 +1269,32 @@ test('four wrong tries and a new code request leave one try', async () => {
   assert.equal(reviewCodeRow(b, id).attempts, 4, 'asking again adds no tries');
 });
 
+test('signing up with a review address keeps the fixed code: no mail, no new desk', async () => {
+  const b = boot({}, { deps: { reviewLogin: REVIEW } });
+  const id = sha256('mari@example.com');
+  const signup = (email) => b.call('/api/haldus/signup', { email, name: 'Proov', lang: 'en' }, { authorization: '' });
+  const verify = () => b.call('/api/haldus/login/verify', { email: 'mari@example.com', code: '482915', app: 'desk' }, { authorization: '' });
+  // With no code yet the form itself gives the fixed one
+  const r = await signup('Mari@example.com');
+  assert.deepEqual([r.status, r.body], [200, { sent: true, codeSent: true, existing: true }]);
+  assert.equal((await verify()).status, 200);
+  // A code still valid stays, its tries included
+  await b.call('/api/haldus/login/code', { email: 'mari@example.com' }, { authorization: '' });
+  reviewCodeRow(b, id).attempts = 4;
+  await signup('mari@example.com');
+  assert.equal(reviewCodeRow(b, id).attempts, 4);
+  assert.equal((await verify()).status, 200);
+  // A listed address with no desk or home: the same answer, and nothing is made
+  assert.deepEqual((await signup('arvustus@example.com')).body, { sent: true, codeSent: true, existing: true });
+  assert.equal(b.db._cols.providers.size, 1);
+  assert.equal(reviewCodeRow(b, sha256('arvustus@example.com')), undefined);
+  assert.equal(b.mails.length, 0);
+  // Everyone else signs up as before
+  await signup('uus@example.com');
+  assert.equal(b.db._cols.providers.size, 2);
+  assert.ok(b.mails.some((m) => m.to === 'uus@example.com'));
+});
+
 // ── A home's sessions, one per device (docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 2), with the real lookup ──
 const deskHome = (extra = {}) => ({
   status: 'paid', type: 'subscription', source: 'manual', providerId: 'p1', createdBy: 'provider:p1', lang: 'et',

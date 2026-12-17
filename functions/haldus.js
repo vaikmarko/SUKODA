@@ -3848,6 +3848,23 @@ module.exports = function createHaldus(deps) {
     return findDeskTarget(email);
   }
 
+  /** The store reviewer's fixed code, for login/code and signup. No mail; an address with no desk or home gets no code. */
+  async function giveReviewCode(email, review) {
+    const target = await findLoginTarget(email);
+    if (!target) return;
+    const ref = db.collection('loginCodes').doc(sha256(email));
+    // A code still valid is left as it is, its count of wrong tries included: asking again never adds tries
+    const curExp = toDate((await ref.get()).data()?.expiresAt);
+    if (curExp && curExp > new Date()) return;
+    await ref.set({
+      codeHash: core.hashLoginCode(email, review),
+      expiresAt: Timestamp.fromDate(core.loginCodeExpiresAt(new Date())),
+      attempts: 0,
+      audience: target.audience,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  }
+
   async function findDeskTarget(email) {
     const provSnap = await db.collection('providers').where('email', '==', email).limit(1).get();
     if (!provSnap.empty && provSnap.docs[0].data().status !== 'disabled') {
@@ -4209,19 +4226,7 @@ module.exports = function createHaldus(deps) {
       // reviewer can sign in again after signing out (signing in deletes the code).
       const review = core.reviewCode(email, reviewLogin);
       if (review) {
-        const target = await findLoginTarget(email);
-        if (!target) return res.status(200).json({ sent: true });
-        const ref = db.collection('loginCodes').doc(sha256(email));
-        // A code still valid is left as it is, its count of wrong tries included: asking again never adds tries
-        const curExp = toDate((await ref.get()).data()?.expiresAt);
-        if (curExp && curExp > new Date()) return res.status(200).json({ sent: true });
-        await ref.set({
-          codeHash: core.hashLoginCode(email, review),
-          expiresAt: Timestamp.fromDate(core.loginCodeExpiresAt(new Date())),
-          attempts: 0,
-          audience: target.audience,
-          createdAt: FieldValue.serverTimestamp(),
-        });
+        await giveReviewCode(email, review);
         return res.status(200).json({ sent: true });
       }
       const rl = db.collection('rateLimits').doc(`login_code_${sha256(email)}`);
@@ -4440,6 +4445,12 @@ module.exports = function createHaldus(deps) {
       const lang = core.langOf(b.lang);
       if (!name) return res.status(400).json({ error: { et: 'Nimi on kohustuslik', en: 'Name is required', ru: 'Укажите имя', es: 'El nombre es obligatorio' } });
       if (!core.isValidEmail(email)) return res.status(400).json({ error: { et: 'E-posti aadress ei ole õige', en: 'Enter a valid e-mail address', ru: 'Введите корректный адрес эл. почты', es: 'El correo electrónico no es válido' } });
+      // A store reviewer who types the demo address here keeps the fixed code, and no desk is opened for it
+      const review = core.reviewCode(email, reviewLogin);
+      if (review) {
+        await giveReviewCode(email, review);
+        return res.status(200).json({ sent: true, codeSent: true, existing: true });
+      }
       const services = (Array.isArray(b.services) ? b.services : []).filter((s) => core.canHoldCategory(s));
 
       // A household's invite code rides on the sign-in link; the signed-in desk claims it, so a typed e-mail never takes it

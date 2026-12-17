@@ -3525,7 +3525,7 @@ Eesmärk: kui Marko on poodide kontod ja võtmed andnud, jääb avaldamiseks ain
 
 **Jääb proovimata kuni Marko võtmeteni:** allkirjastamine, TestFlighti üleslaadimine, päris APNs-teade ja poe tekstide saatmine.
 
-**Küsimus Markole (9):** 5e küsimus 7 on enne esitamist vaja vastata. Kui ülevaataja kirjutab liitumise vormi ülevaatuse aadressi, asendab server näidiskoodi juhusliku koodiga ja ülevaataja ei saa kümme minutit sisse. Soovitus: liitumine jätab ülevaatuse aadressi koodi alles. Praegu on märkustes palve seda aadressi seal mitte kasutada.
+**Otsus (Marko 17.12.2026, 5e küsimus 7):** ka liitumise vorm jätab ülevaatuse aadressi koodi kehtima. Kui kehtivat koodi pole, kirjutab server sama koodi uuesti. Kirja ja uut töölauda ei tule. Kui aadressil pole töölauda ega kodu (näiteks pärast konto kustutamist), ei teki midagi ja näidiskood hakkab tööle alles pärast uut seemet.
 
 ### Lõigud 5–9
 
