@@ -392,6 +392,8 @@ class _DockScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final scroll = SingleChildScrollView(
+      // Each tab opens from its top, as the web's dock buttons scroll there (haldus.html:168)
+      key: ValueKey(active),
       physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.fromLTRB(side, 24, side, 104 + bottom),
       child: SizedBox(width: double.infinity, child: child),

@@ -1,0 +1,23 @@
+SUKODA on koduhoidja tööpäev telefonis. Sina teed kodud korda, äpp teeb ülejäänu.
+
+Tööd
+Hommikul näed, kuhu lähed ja mis kell. Uksekood ilmub kaks tundi enne tööd. Kui töö on tehtud, vajutad „Tehtud“.
+
+Kalender
+Lisad kliendi ja rütmi ning ajad tekivad ise. Klient valib ise uue aja ja sina kinnitad selle.
+
+Soovid
+Klient küsib aknapesu või teist aega otse äpis. Sina vastad, paned hinna ja pakud aja.
+
+Kodud
+Iga kodu lemmikloomad, erisoovid ja kokkulepped on selle kodu juures.
+
+Kuu kokkuvõte
+Iga klient on eraldi real ja kokkuvõte on arvete jaoks valmis.
+
+Perele
+Kui koduhoidja on sulle kutse saatnud, näed äpis järgmist aega, saad seda muuta, kirjutada koduhoidjale ja tellida lisatöid.
+
+Sisened e-posti ja koodiga. Äpp räägib eesti, inglise, vene ja hispaania keelt.
+
+Küsimused: tere@sukoda.ee

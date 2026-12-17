@@ -1,5 +1,6 @@
 # The store release (docs/plaanid/2026-12-10-kasvu-vundament.md, lõik 3), run from mobile/ by .github/workflows/release.yml.
-# The ios platform and the store texts (fastlane/metadata) come in slice 9 of docs/plaanid/2026-12-10-mobiilirakendus.md.
+# iOS runs on Marko's Mac until its first upload has worked (docs/POOD.md); the store texts and pictures are in
+# fastlane/metadata and fastlane/screenshots.
 # fastlane sends usage counts to its makers by default; SUKODA's builds stay unreported
 opt_out_usage
 default_platform(:android)
@@ -23,7 +24,7 @@ platform :android do
     # Play takes a version code once in the app's life: one more than the highest on any track
     codes = %w[internal alpha beta production].flat_map { |track| google_play_track_version_codes(track: track) }
     aab(number: (codes.max || 0) + 1, version: version)
-    # Actions run in mobile/. No store texts until slice 9, so only the bundle goes up
+    # Actions run in mobile/. Only the bundle goes up: the store texts have their own lane
     upload_to_play_store(
       track: "internal",
       aab: "build/app/outputs/bundle/release/app-release.aab",
@@ -33,6 +34,82 @@ platform :android do
       skip_upload_screenshots: true,
       # A release Play holds for review fails the run instead of going green while the testers get nothing
       rescue_changes_not_sent_for_review: false
+    )
+  end
+
+  desc "The store texts and pictures to Play. Once the app is public, Play reviews and publishes a changed text by itself"
+  lane :texts do
+    upload_to_play_store(
+      # supply looks up a release before it sends the texts, and before the first publishing only this track has one
+      track: "internal",
+      metadata_path: "fastlane/metadata/android",
+      skip_upload_aab: true,
+      skip_upload_apk: true,
+      skip_upload_changelogs: true
+    )
+  end
+end
+
+platform :ios do
+  # Every lane signs in with the App Store Connect key, never with a person's Apple ID
+  before_all do
+    app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_filepath: ENV.fetch("ASC_KEY_PATH")
+    )
+  end
+
+  desc "A signed build to TestFlight; the App Store stays a click in App Store Connect"
+  lane :testflight_build do |options|
+    version = options[:version].to_s
+    UI.user_error!("Give the version as version:1.2.3") unless version.match?(/\A\d+\.\d+\.\d+\z/)
+    fcm = ENV.fetch("FCM_CONFIG_PATH")
+    # push.dart stays silent without these two, so the app would ship without notices
+    if %w[FCM_APP_ID_IOS FCM_API_KEY_IOS].any? { |k| JSON.parse(File.read(fcm))[k].to_s.empty? }
+      UI.user_error!("The iOS values are missing from #{fcm}")
+    end
+    number = latest_testflight_build_number(app_identifier: "ee.sukoda.app", initial_build_number: 0) + 1
+    Dir.chdir("..") do
+      sh("flutter", "build", "ios", "--release", "--config-only", "--dart-define-from-file=#{fcm}",
+         "--build-name=#{version}", "--build-number=#{number}")
+    end
+    # Xcode makes the certificate and the profile itself; the key needs the Admin role for that
+    signing = "-allowProvisioningUpdates -authenticationKeyPath #{File.expand_path(ENV.fetch("ASC_KEY_PATH")).shellescape} " \
+              "-authenticationKeyID #{ENV.fetch("ASC_KEY_ID")} -authenticationKeyIssuerID #{ENV.fetch("ASC_ISSUER_ID")}"
+    build_app(
+      workspace: "ios/Runner.xcworkspace",
+      scheme: "Runner",
+      export_method: "app-store",
+      export_team_id: ENV.fetch("APPLE_TEAM_ID"),
+      xcargs: "#{signing} DEVELOPMENT_TEAM=#{ENV.fetch("APPLE_TEAM_ID")}",
+      export_xcargs: signing,
+      output_directory: "build/ios/ipa"
+    )
+    upload_to_testflight(skip_waiting_for_build_processing: true)
+  end
+
+  desc "The store texts and pictures to App Store Connect; nothing is submitted for review"
+  lane :texts do |options|
+    # The sign-in goes along every time: without it deliver switches „sign-in required“ off. The addresses and the code
+    # come from the environment, as the repository is public
+    notes = File.read("metadata/ios/review_information/notes.txt")
+    upload_to_app_store(
+      app_review_information: {
+        demo_user: ENV.fetch("REVIEW_DESK_EMAIL"),
+        demo_password: ENV.fetch("REVIEW_CODE"),
+        notes: "#{notes}\nSecond demo e-mail (household): #{ENV.fetch("REVIEW_FAMILY_EMAIL")}\n"
+      },
+      app_identifier: "ee.sukoda.app",
+      app_version: options.fetch(:version).to_s,
+      metadata_path: "fastlane/metadata/ios",
+      screenshots_path: "fastlane/screenshots",
+      overwrite_screenshots: true,
+      skip_binary_upload: true,
+      submit_for_review: false,
+      # No preview page to confirm, and the key cannot read in-app purchases, which the app does not have
+      force: true,
+      precheck_include_in_app_purchases: false
     )
   end
 end

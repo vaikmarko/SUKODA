@@ -1400,6 +1400,20 @@ void main() {
     expect(find.text('Заявки'), findsOneWidget, reason: 'Konto names the view it returns to: Soovid');
   });
 
+  testWidgets('a tab opens from its top after another was scrolled down', (tester) async {
+    final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: (_) async => json(200, {}));
+    await show(tester, screens['desk']!(rig.state), 390, height: 300);
+    ScrollPosition page() => tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    await tester.tap(find.text('Kodud'));
+    await tester.pumpAndSettle();
+    page().jumpTo(40);
+    await tester.pump();
+    await tester.tap(find.text('Tööd'));
+    await tester.pumpAndSettle();
+    expect(page().maxScrollExtent, greaterThanOrEqualTo(40), reason: 'the tab is long enough to have kept the place');
+    expect(page().pixels, 0);
+  });
+
   testWidgets('the sixth digit of the code sends it once', (tester) async {
     final reply = Completer<http.Response>();
     final rig = Rig(prefs: {AppState.pendingKey: 'kodu@example.test'}, answer: (_) => reply.future);

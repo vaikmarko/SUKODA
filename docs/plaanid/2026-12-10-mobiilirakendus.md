@@ -3494,6 +3494,39 @@ Kaks commitit: kõigepealt 8c1 (server), siis 8c2 (rakendus). Nii on igal tokeni
 
 **Pärast 8c (Marko 11.12.2026).** Koduhoidja märgib rakenduses kodu tehtuks, pere saab teate ja teab, millal koju minna, ning jätab tagasiside: kõik oli hästi või mida järgmine kord teisiti teha, et koduhoidja teaks järgmisel korral arvestada. Tagasiside on pere rakenduses juba olemas (6d). Uus on teade pere telefoni, kui visiit on tehtud. Lõik algab `/brainstorm`-iga koos Markoga, sest see otsustab, kes saab teate ja millal.
 
+### Lõik 9: poodi
+
+Seis 17.12.2026: ehitatud kõik, mis ei vaja Marko kontosid. Järjekord ja Marko sammud on failis `docs/POOD.md`.
+
+Eesmärk: kui Marko on poodide kontod ja võtmed andnud, jääb avaldamiseks ainult üleslaadimine, vormide täitmine ja „Esita ülevaatuseks“. Kõik, mis ei vaja Marko kontot, ehitatakse nüüd. Server ei muutu. Rakenduses on üks parandus: iga vaade avaneb algusest, nagu veebis. Enne avanes Soovid allakeritult, kui Tööd oli alla keritud.
+
+**1. Ülevaatuskonto: `scripts/seed-review.js`.** Koduhoidja töölaud nelja koduga, visiidid kuus nädalat mõlemale poole ja kaks avatud soovi, samade väljadega, mida kirjutab server. Ühe kodu juures on pereliige, kelle aadressiga näeb ülevaataja pere vaadet. Pereliige ei saa kodu üle anda (7h1 küsimus 8). Koduhoidja vaates saab ülevaataja lisada ühe kliendi ja see saadab päris kutse, nii et märkustes palume kasutada oma aadressi. Peamised reeglid:
+- aadressid antakse käsureal, failis neid ei ole, sest repo on avalik;
+- kustutab ainult enda tehtud kodud ja need, mille ülevaataja sellel töölaual lisas. Kui töölaual on mõni muu kodu või aadress kuulub päris kontole, skript peatub;
+- telefoninumbri annab Marko käsureal. Ilma selleta kodudel numbrit ei ole, sest välja mõeldud number võib kuuluda kellelegi;
+- toodangusse kirjutab ainult lipuga `--production`. Selle käivitab Marko või mina tema jah-sõnaga;
+- igal poel on oma konto, ja skript jookseb enne iga esitamist uuesti.
+
+**2. Poe tekstid: `mobile/fastlane/metadata`.** Google Play: `et`, `en-GB`, `ru-RU`. App Store eesti keelt ei toeta ja Eesti pood näitab Inglise ingliskeelset lehte, nii et seal on `en-GB` ja `ru`. Hispaania keel tuleb siis, kui Hispaania turg avatakse. Tekst on jaatav ja räägib koduhoidjale. Pro paketti, hindu ega veebis ostmist tekst ei nimeta (Apple'i reegel 3.1.3(f)). Väravaks on `/keelekontroll`.
+
+**3. Pildid.** Päris rakendus, näidistöölaud ja igas keeles neli pilti: Tööd, Soovid, Kalender, Kodud. App Store: iPhone 17, 1206×2622. Play: Androidi emulaator, 1080×2400. Play vajab lisaks ikooni 512×512 ja päisepilti 1024×500, mõlemad tehakse olemasolevast ikoonist ja logost. Kujundatud raame ega loosungeid piltidel ei ole.
+
+**4. Väljalase: `Fastfile` ja `release.yml`.**
+- `ios testflight_build`: ehitab, allkirjastab App Store Connecti võtmega (Xcode'i automaatne allkiri) ja saadab TestFlighti. Käib Marko Macist. GitHubi töövoogu lisame selle siis, kui esimene üleslaadimine on õnnestunud, sest enne ei saa allkirjastamist proovida.
+- `ios texts`: poe tekstid, pildid ja märkused App Store Connecti. Ülevaatusse ei esita.
+- `android texts`: sama Playsse, GitHubis Actions → Release → „texts“. Avaliku rakenduse muudetud teksti vaatab Google üle ja avaldab ise. Teenusekonto vajab lisaõigust „Manage store presence“.
+- Silt `app-vX.Y.Z` teeb Androidi nagu seni.
+
+**5. Konto kustutamise veebilink.** `privaatsus.html` saab lõigu aadressiga `sukoda.ee/privaatsus#konto-kustutamine`: kuidas konto veebis kustutada, mis kustub, mis jääb alles ja kui kauaks, ning aadress tere@sukoda.ee neile, kes sisse ei saa. Samal lehel parandame sisenemise kestuse: server hoiab seda 90 päeva, lehel oli 30.
+
+**6. Poe vormid: `docs/POOD.md`.** Vastused Apple'i privaatsusküsimustele ja Play andmeohutuse vormile (samad andmed mis `PrivacyInfo.xcprivacy`), vanusepiir, ülevaatuse märkused, avaldamise järjekord ja ülekande sammud.
+
+**Kontroll.** Seeme kaks korda emulaatoris, keeldumine võõra aadressi ja puuduva lipu korral, sisenemine koduhoidja ja pereliikmena. Tekstide pikkused ja piltide mõõdud kontrollib test. iOS-i väljalaske kuju ehitatakse ilma allkirjata. `npm run check`, `flutter analyze`.
+
+**Jääb proovimata kuni Marko võtmeteni:** allkirjastamine, TestFlighti üleslaadimine, päris APNs-teade ja poe tekstide saatmine.
+
+**Küsimus Markole (9):** 5e küsimus 7 on enne esitamist vaja vastata. Kui ülevaataja kirjutab liitumise vormi ülevaatuse aadressi, asendab server näidiskoodi juhusliku koodiga ja ülevaataja ei saa kümme minutit sisse. Soovitus: liitumine jätab ülevaatuse aadressi koodi alles. Praegu on märkustes palve seda aadressi seal mitte kasutada.
+
 ### Lõigud 5–9
 
 Iga lõigu tehniline plaan kirjutatakse selle lõigu alguses siia, veebi kaartide järgi:
