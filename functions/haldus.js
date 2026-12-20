@@ -7270,16 +7270,31 @@ module.exports = function createHaldus(deps) {
     return { tally: { cohortDay: span.day, ...core.cohortTally(rows, snapshot) }, failed: run.failed };
   }
 
+  /** Active orders sorted into homes, test homes and unused gift cards (core.homeTally). A test desk is one at the operator's own address */
+  async function homeCounts() {
+    const fields = [...new Set(core.HELD_CATEGORIES.map(([, def]) => def.orderField))];
+    const [orders, desks] = await Promise.all([
+      db.collection('orders').where('status', 'in', ['paid', 'cancelling']).select('type', 'giftRedeemed', ...fields).get(),
+      db.collection('providers').select('email').get(),
+    ]);
+    const own = core.mailboxOf(NOTIFICATION_EMAIL);
+    const testDesks = own ? desks.docs.filter((d) => core.mailboxOf(d.data().email) === own).map((d) => d.id) : [];
+    return core.homeTally(orders.docs.map((d) => {
+      const o = d.data();
+      return { type: o.type, giftRedeemed: o.giftRedeemed, deskIds: [...new Set(fields.map((f) => o[f]).filter(Boolean))] };
+    }), testDesks);
+  }
+
   async function growthStatsFor(day) {
     const w = core.growthWindows(day);
     if (!w) throw new Error(`growthStatsFor: not a day: ${day}`);
     const born = core.tallyBySource((await providersBornIn(w.day)).map((d) => ({ source: core.providerSourceGroup(d.data()) })));
     const fresh = { total: born.total, bySource: Object.fromEntries(Object.entries(born.bySource).map(([s, t]) => [s, t.total])) };
     const prev = (await db.collection('stats').doc(day).get()).data()?.newProviders || null;
-    const [a7, g28, homesActive, visitsDone, familiesSeen] = await Promise.all([
+    const [a7, g28, homes, visitsDone, familiesSeen] = await Promise.all([
       cohortCount(w.cohort7, core.activated),
       cohortCount(w.cohort28, core.gatePassed),
-      db.collection('orders').where('status', 'in', ['paid', 'cancelling']).count().get(),
+      homeCounts(),
       // Visits marked done on the day
       db.collection('bookings')
         .where('completedAt', '>=', Timestamp.fromMillis(w.day.startMs))
@@ -7300,11 +7315,11 @@ module.exports = function createHaldus(deps) {
       newProviders: core.keepCohortSnapshot(prev, fresh),
       activated7: a7.tally,
       gate28: g28.tally,
-      homesActive: homesActive.data().count,
+      ...homes,
       visitsDone: visitsDone.data().count,
       familiesSeen: familiesSeen.data().count,
     };
-    // set(): a repeat for the same day keeps the desk snapshot; homesActive is the count at the time of the run
+    // set(): a repeat for the same day keeps the desk snapshot; the home counts are those at the time of the run
     await db.collection('stats').doc(day).set(stats);
     console.log(`computeGrowthStats ${day}: ${stats.newProviders.total} new desks, activated ${a7.tally.passed}/${a7.tally.total}, gate ${g28.tally.passed}/${g28.tally.total}, ${stats.errors} errors`);
     return stats;

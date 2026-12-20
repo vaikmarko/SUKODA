@@ -68,6 +68,22 @@ test('growthWindows: the days are Tallinn days, also across the spring clock cha
   assert.equal(core.growthWindows('2026-02-30'), null);
 });
 
+test('homeTally: an unused gift card and a home on a test desk of the operator are not homes', () => {
+  assert.equal(core.mailboxOf(' Marko+Demo@Example.com '), 'marko@example.com');
+  assert.equal(core.mailboxOf(''), '');
+  const t = core.homeTally([
+    { type: 'subscription', deskIds: ['cris'] },
+    { type: 'subscription', deskIds: [] }, // a household with no desk yet
+    { type: 'gift', giftRedeemed: true, deskIds: [] },
+    { type: 'gift', deskIds: [] },
+    { type: 'gift', deskIds: ['cris'] }, // a card with a desk named but nobody behind it yet
+    { type: 'subscription', deskIds: ['demo'] },
+    { type: 'subscription', deskIds: ['cris', 'demo'] }, // a real desk holds it too
+  ], ['demo']);
+  assert.deepEqual(t, { homesActive: 4, homesTest: 1, giftsUnused: 2 });
+  assert.deepEqual(core.homeTally(), { homesActive: 0, homesTest: 0, giftsUnused: 0 });
+});
+
 test('growthRow: only active homes count, and a family opening counts only after the desk was born', () => {
   const createdAtMs = Date.parse('2026-11-01T10:00:00Z');
   const row = core.growthRow({

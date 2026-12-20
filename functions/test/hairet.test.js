@@ -72,6 +72,9 @@ test('morningStatsText: the day, the sources by size, both cohorts and the total
     'Tehtud visiite: 6',
     'Kodusid, mille pere avas: 3',
   ].join('\n'));
+  // Test homes and unused gift cards have lines of their own, only when there are any
+  const split = core.morningStatsText({ homesActive: 4, homesTest: 12, giftsUnused: 49 }, '2026-12-09').split('\n');
+  assert.deepEqual(split.slice(4, 7), ['Aktiivseid kodusid: 4', 'Testkodusid: 12', 'Lunastamata kinkekaarte: 49']);
   // Only the five largest link tags by name, the rest as one number
   const many = { a: 9, b: 8, c: 7, d: 6, e: 5, f: 2, g: 1 };
   assert.match(core.morningStatsText({ newProviders: { total: 38, bySource: many } }, '2026-12-09'), /\nUusi töölaudu: 38 \(`a` 9, `b` 8, `c` 7, `d` 6, `e` 5, muud 3\)\n/);

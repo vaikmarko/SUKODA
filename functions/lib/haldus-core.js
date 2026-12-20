@@ -2640,6 +2640,27 @@ function growthRow({ createdAtMs, homes = [], bookings = [] } = {}) {
   };
 }
 
+/** A mailbox without its +tag. The operator's test desks all sit on plus-addresses of the operator's own mail. */
+function mailboxOf(email) {
+  return normalizeEmail(email).replace(/\+[^@]*@/, '@');
+}
+
+/**
+ * The home counts of the #hommik post, from the active orders ({ type, giftRedeemed, deskIds }). A printed gift card is an
+ * order from the day it is made, so one nobody has used is counted apart, and so is a home held only by test desks.
+ */
+function homeTally(homes = [], testDeskIds = []) {
+  const test = new Set(testDeskIds);
+  const t = { homesActive: 0, homesTest: 0, giftsUnused: 0 };
+  for (const h of homes) {
+    const desks = h.deskIds || [];
+    if (h.type === 'gift' && !h.giftRedeemed) t.giftsUnused += 1;
+    else if (desks.length && desks.every((id) => test.has(id))) t.homesTest += 1;
+    else t.homesActive += 1;
+  }
+  return t;
+}
+
 /** Activation: within the first week a home and a visit were added */
 function activated(row) {
   return row.homes >= 1 && row.week1;
@@ -2761,6 +2782,8 @@ function morningStatsText(stats, day) {
     `Alustas nädalaga: ${cohort(stats.activated7)}`,
     `Läbis 28. päeva värava: ${cohort(stats.gate28)}`,
     `Aktiivseid kodusid: ${n(stats.homesActive)}`,
+    ...(n(stats.homesTest) > 0 ? [`Testkodusid: ${stats.homesTest}`] : []),
+    ...(n(stats.giftsUnused) > 0 ? [`Lunastamata kinkekaarte: ${stats.giftsUnused}`] : []),
     `Tehtud visiite: ${n(stats.visitsDone)}`,
     `Kodusid, mille pere avas: ${n(stats.familiesSeen)}`,
   ];
@@ -2773,6 +2796,8 @@ module.exports = {
   providerSourceGroup,
   growthWindows,
   growthRow,
+  mailboxOf,
+  homeTally,
   activated,
   gatePassed,
   tallyBySource,

@@ -82,7 +82,7 @@ Mida testida: (1) emulaatoris /haldus?alusta&utm_source=proov kaudu loodud töö
   - **Kodud:** `loadProviderOrders`.
   - **Visiidid:** üks päring töölaua kohta, `providerId ==` koos `select('status', 'createdAt', 'completedAt')`. Kuni 28 päeva vanal töölaual on neid vähe. Indeksifaili ei muudeta.
   - **Kokku `count()`-iga:**
-    - `homesActive`: `status in [paid, cancelling]`;
+    - `homesActive`: `status in [paid, cancelling]`, ilma lunastamata kinkekaartide (`giftsUnused`) ja testkodudeta (`homesTest`: kodu, mida hoiavad ainult töölauad Marko enda aadressil). Marko 20.12.2026: Slackis oli 57 „kodu“, neist 49 kasutamata kinkekaardid;
     - `visitsDone`: `completedAt` päeval D (ühe välja indeks);
     - `familiesSeen`: `residentSeenAt` päeval D. Väli hoiab ainult viimast avamist, nii et hilisem jooks võib lugeda vähem.
 - Töölaud loetakse `core.runGroups` abil (`concurrency` 5). Kui töölaua lugemine ebaõnnestub, logitakse selle id, töölaud jääb kohorti läbikukkununa ja läheb dokumendi välja `errors`. Nii ei tõsta viga kunagi määra.

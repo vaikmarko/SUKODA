@@ -82,7 +82,7 @@ function makeDb(seed) {
       },
     });
     const add = async (v) => { const id = crypto.randomBytes(15).toString('base64').replace(/[^A-Za-z0-9]/g, 'a').slice(0, 20); m.set(id, v); return docRef(id); };
-    return { doc: docRef, where: (f, op, v) => query([[f, op, v]]), add };
+    return { doc: docRef, where: (f, op, v) => query([[f, op, v]]), select: () => query([]), add };
   };
   // A transaction reads and writes straight through: one request at a time, so nothing interleaves here
   const runTransaction = async (fn) => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v) => ref.set(v), delete: (ref) => ref.delete() });
@@ -1120,6 +1120,11 @@ test('the nightly growth counts: new desks by source, the 7-day and 28-day cohor
   O.set('h7', { providerId: 'a1', status: 'paid' });
   O.set('h8', { providerId: 'a2', status: 'cancelled', residentSeenAt: at('2026-12-09T13:00:00Z') });
   O.set('h9', { providerId: 'g2', status: 'paid', residentSeenAt: at('2026-12-09T22:30:00Z') }); // 10.12 00:30 in Tallinn
+  // Not homes: a printed gift card nobody has used, and a home on a desk at the operator's own address
+  P.set('own', { email: 'X+demo@example.com', createdAt: at('2026-10-01T08:00:00Z') });
+  O.set('k1', { type: 'gift', status: 'paid' });
+  O.set('k2', { type: 'gift', status: 'paid', giftRedeemed: true });
+  O.set('t1', { providerId: 'own', status: 'paid' });
   b.db._cols.bookings = new Map(Object.entries({
     // g1 marks a visit done in week 4; g2 has one planned in week 4 and one marked done a day after the week
     v1: { providerId: 'g1', status: 'completed', createdAt: TS.fromMillis(g1At + DAYS(1)), scheduledAt: TS.fromMillis(g1At + DAYS(22)), completedAt: TS.fromMillis(g1At + DAYS(22.1)) },
@@ -1144,7 +1149,7 @@ test('the nightly growth counts: new desks by source, the 7-day and 28-day cohor
     activated7: { cohortDay: '2026-12-02', total: 2, passed: 1, denominator: 'live', bySource: { otse: { total: 2, passed: 1 } } },
     gate28: { cohortDay: '2026-11-11', total: 3, passed: 1, denominator: 'snapshot', bySource: { kolleeg: { total: 3, passed: 1 } } },
     // v5, and g2's visit marked done on 9.12 just after its week 4 (too late for the gate, a visit done that day)
-    homesActive: 8, visitsDone: 2, familiesSeen: 2,
+    homesActive: 9, homesTest: 1, giftsUnused: 1, visitsDone: 2, familiesSeen: 2,
   });
   assert.equal(stats.gate28.passed, 1);
   // A repeat for the same day writes the same counts, also after a desk born that day was deleted
