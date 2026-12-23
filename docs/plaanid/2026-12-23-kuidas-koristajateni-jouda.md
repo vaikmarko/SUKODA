@@ -45,9 +45,9 @@ Arvud eeldasid ka koostööd õpetajatega. Ilma selleta on tempo aeglasem.
 | Mida | Miks | Seis 23.12.2026 |
 |---|---|---|
 | Rakendus on mõlemas poes avalik | koristaja peab selle ise leidma | testrajal, sammud on failis `docs/POOD.md` |
-| Poe tekstis on sõna, mida otsitakse | otsitakse „house cleaner“ ja „limpieza de casas“ | USA lehed on valmis, poodi saatmata |
+| Poe tekstis on sõna, mida otsitakse | otsitakse „house cleaner“ ja „limpieza de casas“ | Google Plays mustandis kuues keeles, App Store'i saatmata |
 | Kliendi keel, dollarid ja 12 tunni kell | USA pere saab ingliskeelse kirja, kus on „2:30 PM“ | väljas |
-| Sõnad ja kuupäevad USA järgi | „Wednesday, December 23“, nädal algab pühapäeval | `main`-is, välja panemata |
+| Sõnad ja kuupäevad USA järgi | „Wednesday, December 23“, nädal algab pühapäeval | väljas |
 | Hinnakalkulaator | „kui palju küsida“ kordub igas keeles | tegemata |
 
 Kliendi keel on USA-s ka tugevaim lause, mis meil on: „Sina kirjutad hispaania keeles, klient loeb inglise keeles.“

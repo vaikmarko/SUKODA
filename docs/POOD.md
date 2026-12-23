@@ -14,17 +14,19 @@ Plaan on failis `docs/plaanid/2026-12-10-mobiilirakendus.md`, lõik 9. Siin on j
 Play Console'i vormid (seis 23.12.2026):
 - **Salvestatud:** privaatsuse link `https://sukoda.ee/privaatsus`, „Ads“ ja „Advertising ID“ (ei), „Content ratings“, „Government apps“, „Financial features“ ja „Health“ (ei).
 - **Mustand:** „Data safety“ koos konto kustutamise lingiga `https://sukoda.ee/privaatsus#konto-kustutamine`. Esitada saab selle pärast vormi „Target audience“ ja see avaneb pärast vormi „Sign in details“.
+- **Mustand:** poe leht kuues keeles (`en-US` on põhikeel, lisaks `en-GB`, `et`, `ru-RU`, `es-419` ja `es-US`): tekstid, ikoon, kaanepilt ja kuus ekraanipilti, samad mis kaustas `mobile/fastlane/metadata/android`. Viimane samm „Review“ küsib, kas pildid on tehtud tehisaruga („AI asset declaration“). See on firma kinnitus ja vastuse annab Marko.
+
+Teenusekontol `play-release` on alates 23.12.2026 ka õigused „Manage store presence“ ja „Manage policy declarations“, ainult rakendusele SUKODA.
 
 Marko teeb Play Console'is:
 - „Sign in details“: ülevaatuse aadressid, kood ja märkused failist `mobile/fastlane/metadata/ios/review_information/notes.txt`;
-- kaupleja staatus („trader status“) ja selle tingimused;
-- teenusekontole `play-release` lisaõigus „Manage store presence“, muidu poe tekstide saatmine ei õnnestu.
+- kaupleja staatus („trader status“) ja selle tingimused.
 
 Pärast seda: „Target audience“ (18 ja vanemad), „Data safety“ esitamine, kategooria „Business“ ja kontakt tere@sukoda.ee.
 
 Järjekord:
 1. Silt `app-vX.Y.Z` saadab ehituse sisemisele testrajale.
-2. GitHubis Actions → Release → Run workflow, linnuke „texts“: tekstid ja pildid lähevad Playsse. Kui rakendus on juba avalik, vaatab Google muudetud teksti üle ja avaldab selle ise.
+2. Poe tekstid ja pildid. Enne rakenduse avaldamist käsitsi: Play Console → Store listings → Default store listing → „Save as draft“. GitHubi töövoog (Actions → Release → Run workflow, linnuke „texts“) sai 23.12.2026 vastuse „The caller does not have permission“ ka pärast õiguste andmist ja põhilehe salvestamist. Põhjus on teadmata, nii et pärast avaldamist tuleb seda uuesti proovida. Kui rakendus on avalik, vaatab Google muudetud teksti üle ja avaldab selle ise.
 3. Play Console'is sisemiselt rajalt avaldamisele („Promote release → Production“).
 
 ## 3. App Store
