@@ -6132,11 +6132,12 @@ module.exports = function createHaldus(deps) {
     return core.homesForEmail(rows, e);
   }
 
+  /** The home's wishes and its noted interest in services: both carry the family's name and address */
   async function deleteHomeRequests(orderId) {
-    const snap = await db.collection('serviceRequests').where('orderId', '==', orderId).get();
+    const [wishes, interests] = await Promise.all(['serviceRequests', 'serviceInterests'].map((c) => db.collection(c).where('orderId', '==', orderId).get()));
     let batch = db.batch();
     let n = 0;
-    for (const d of snap.docs) {
+    for (const d of [...wishes.docs, ...interests.docs]) {
       batch.delete(d.ref);
       n += 1;
       if (n === 400) {

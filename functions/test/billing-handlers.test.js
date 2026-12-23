@@ -2028,7 +2028,10 @@ test('logout-all, a suspension and a handover leave no phone on the list', async
   assert.deepEqual(left(held.db._cols.providers.get('p1')), [[], []]);
   const order = pushHome(devices);
   const b = boot({}, { client: owner(order), orders: { o1: order } });
+  // A noted interest carries the old owner's name and address, so it goes with the wishes; another home's stays
+  b.db._cols.serviceInterests = new Map([['i1', { orderId: 'o1', serviceId: 'babysitting', customerName: 'Kati' }], ['i2', { orderId: 'o9', serviceId: 'babysitting' }]]);
   assert.equal((await b.call('/api/me/handover', { confirm: true, name: 'Uus Omanik', email: 'uus@example.com' }, {}, 'portalExtrasApi')).status, 200);
+  assert.deepEqual([...b.db._cols.serviceInterests.keys()], ['i2']);
   assert.deepEqual(left(b.db._cols.orders.get('o1')), [[], []]);
   // The home's own „Logi välja kõikjalt“ is in index.js: the lists go after the sessions
   const index = require('fs').readFileSync(path.join(TREE, 'index.js'), 'utf8');
