@@ -29,7 +29,7 @@ Järjekord:
 
 ## 3. App Store
 
-Rakendus on Epic Ship OÜ enda Apple'i arendajakontol. Seis 23.12.2026: App ID `ee.sukoda.app` koos teavitustega, rakenduse kirje SUKODA (põhikeel English (U.K.)), App Store Connecti API võti ja APNs-võti on tehtud. Versioon 1.2.1 on saadetud TestFlighti (ehitus 4) ja Google Play sisemisele testrajale (silt `app-v1.2.1`). Selles on Apple'i ja Google'i sisenemine ning kaardimakse on välja võetud. TestFlightis on sisemine testijate rühm, kus on Marko; rühm saab iga uue ehituse ise.
+Rakendus on Epic Ship OÜ enda Apple'i arendajakontol. Seis 23.12.2026: App ID `ee.sukoda.app` koos teavitustega, rakenduse kirje SUKODA (põhikeel English (U.K.)), App Store Connecti API võti ja APNs-võti on tehtud. Versioon 1.2.2 on saadetud TestFlighti (ehitus 5) ja Google Play sisemisele testrajale (silt `app-v1.2.2`). Selles on Apple'i ja Google'i sisenemine, kaardimakse on välja võetud ning USA koduhoidja ja tema klient näevad oma sõnu ja kuupäevi. TestFlightis on sisemine testijate rühm, kus on Marko; rühm saab iga uue ehituse ise.
 
 Arendaja nimi: Google Plays on see alates 23.12.2026 „SUKODA“ (Google vaatab nime üle, seni on näha „Epic Ship“). Apple'is on „Epic Ship OÜ“. Apple laseb nime valida ainult esimese rakenduse lisamisel, seepärast läks 23.12.2026 Marko sõnal Apple'i toele palve panna nimeks „SUKODA“ või vähemalt „Epic Ship“. Vastus tuleb konto omaniku e-postile.
 

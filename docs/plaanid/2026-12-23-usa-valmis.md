@@ -141,5 +141,5 @@ Enne paigaldust on vaja vaadata päris andmetest, kas mõni USA või Suurbritann
 - USA pühad ja kliendi keele muutmine pärast lisamist. Pere saab keele oma äpis ise vahetada.
 - Töölaua riigi muutmine pärast registreerumist.
 - Apple'i ja Google'iga sisenemine: eraldi töö. 10.12.2026 otsus „alles pärast ülekannet“ põhines sõbra Apple'i kontol, nüüd on konto Epic Ship OÜ oma.
-- USA sõnad, kuupäevad ja nädala algus: ehitatud plaanis `2026-12-23-usa-sonad.md`. Poe piltidel on veel vanad kujud, nii et need tuleb uuesti teha.
+- USA sõnad, kuupäevad ja nädala algus: ehitatud plaanis `2026-12-23-usa-sonad.md`, väljas alates 23.12.2026 ja rakenduses alates versioonist 1.2.2. Poe pildid on uuesti tehtud.
 - Poe vormide esitamine ja kõik, mis vajab Marko parooli või nõusolekut (`docs/POOD.md`).
