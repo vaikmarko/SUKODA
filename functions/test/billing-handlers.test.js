@@ -1703,6 +1703,8 @@ test('an apartment nobody works in is offered no garden jobs, so its empty Telli
   };
   const flat = (more) => ({ ...home(), providerId: null, homeProfile: { homeType: 'apartment' }, ...more });
   assert.deepEqual(await garden(flat()), [false, false]);
+  // Marko's own flat (23.12.2026): a housekeeper comes, no gardener does, and Telli listed the terrace and paving wash
+  assert.deepEqual(await garden(flat({ providerId: 'p1' })), [false, false]);
   assert.deepEqual(await garden(flat({ gardenerId: 'g1' }), { g1: { name: 'Aed', category: 'garden', services: ['garden'], status: 'active' } }), [true, true]);
   assert.deepEqual(await garden(flat({ homeProfile: { homeType: 'house' } })), [true, true]);
 });
