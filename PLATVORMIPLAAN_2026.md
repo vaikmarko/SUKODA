@@ -328,7 +328,7 @@ Lause laua taha: *Viis eurot kodu kohta kuus, kaks aastat, pluss üheksa eurot a
 
 | Juhtum | Kuidas lahendame | Millal |
 |---|---|---|
-| **Korter müüakse** | Minu → *Anna kodu üle*: uus omanik saab koodi, kodu (dokumendid, pass, rütm, ajalugu) jääb; eelmise omaniku kontaktid, juhised koduhoidjale (sissepääs, lemmikloomad, allergiad, erisoovid), maksevahend ja pöördumised eemaldatakse. Arco kodul jääb portaal tasuta ka uuele omanikule. | Sprint 3 |
+| **Korter müüakse** | Minu → *Anna kodu üle*: uus omanik saab koodi, kodu (dokumendid, pass, rütm, ajalugu) jääb; eelmise omaniku kontaktid (ka visiitide juurest), juhised koduhoidjale (sissepääs, lemmikloomad, allergiad, erisoovid), eemalolekud, maksevahend ja pöördumised eemaldatakse. Arco kodul jääb portaal tasuta ka uuele omanikule. | Sprint 3 |
 | **Korter antakse üürile** | Omanik lisab üürniku rolliga `tenant`: näeb rütmi, tellib ja maksab ise, teatab rikkest; ei näe omandidokumente ega saa kodu üle anda. Omanik näeb kõike. | Sprint 3 |
 | **Ühel inimesel mitu kodu** | Sama e-post, kodude valik Minu all; teavitused kodu nimega. | Sprint 1 (sessioon juba e-posti-põhine) |
 | **Cristelle haige või puhkusel** | Konto → eemalolek; visiidid nihkuvad automaatselt ja elanik saab ühe teate; SUKODA saadetud kodudel võib operaator määrata asendaja. | Sprint 2 |

@@ -6660,6 +6660,8 @@ module.exports = function createHaldus(deps) {
         contacts: [],
         contactEmails: [],
         homeProfile: sale.homeProfile,
+        // The old family's trips: they would silently keep the new owner's visits off those days
+        awayPeriods: [],
         sessionTokenHash: FieldValue.delete(),
         sessionTokenExpiresAt: FieldValue.delete(),
         // The old home's phones and browsers signed out above; the new owner turns the notices on
@@ -6668,6 +6670,10 @@ module.exports = function createHaldus(deps) {
         handedOverAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
+      // Every visit carries its own copy of the contacts: the desk would go on calling the old owner
+      const sold = { ...order, customer: sale.customer };
+      const visits = await db.collection('bookings').where('orderId', '==', orderId).get();
+      await commitPatches(visits.docs.map((d) => [d.ref, { customerName: primaryName(sold), customerEmail: primaryEmail(sold), customerPhone: '' }]));
       await deleteHomeRequests(orderId);
       let cardStopped = false;
       if (order.stripeSubscriptionId && order.subscriptionStatus === 'active') {
