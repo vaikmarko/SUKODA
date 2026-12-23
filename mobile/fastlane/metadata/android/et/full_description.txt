@@ -22,7 +22,7 @@ Perele
 Kui su koduhoidja kasutab SUKODA-t ja on sulle kutse saatnud, näed äpis järgmist visiiti, saad paluda teist aega, kirjutada koduhoidjale ja tellida lisatöid.
 
 Kuidas alustada
-Koduhoidja avab äpis oma töölaua e-posti aadressiga. Pere saab kutse oma koduhoidjalt. Sisened koodiga, mille saadame sinu e-postile.
+Koduhoidja avab äpis oma töölaua. Pere saab kutse oma koduhoidjalt. Sisened Google’i kontoga või koodiga, mille saadame sinu e-postile.
 
 Äpp on eesti, inglise, vene ja hispaania keeles.
 

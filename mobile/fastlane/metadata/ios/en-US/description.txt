@@ -22,7 +22,7 @@ For households
 If your house cleaner uses SUKODA and has invited you, the app shows your next visit. You can ask for another time, message your cleaner and book extra work.
 
 How to get started
-A house cleaner signs up in the app with an email address. A household gets an invitation from its cleaner. You sign in with a code we send to your email.
+A house cleaner signs up in the app. A household gets an invitation from its cleaner. You sign in with Apple, with Google or with a code we send to your email.
 
 The app is in English, Spanish, Russian and Estonian.
 

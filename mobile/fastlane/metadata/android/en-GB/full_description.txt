@@ -22,7 +22,7 @@ For households
 If your housekeeper uses SUKODA and has invited you, the app shows your next visit. You can ask for another time, write to your housekeeper and book extra work.
 
 How to start
-A housekeeper opens a desk in the app with an e-mail address. A household gets an invitation from its housekeeper. You sign in with a code we send to your e-mail.
+A housekeeper opens a desk in the app. A household gets an invitation from its housekeeper. You sign in with Google or with a code we send to your e-mail.
 
 The app is in Estonian, English, Russian and Spanish.
 
