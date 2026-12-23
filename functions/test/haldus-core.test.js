@@ -1800,7 +1800,7 @@ test('the schedule reply says whether a mail went out', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
   const b = src.indexOf("'POST /api/haldus/schedule'");
   const schedule = src.slice(b, src.indexOf("'POST /api/haldus/visits'", b));
-  assert.match(schedule, /if \(all\.length\) \{\n\s+await notifyOrder\([^\n]+\n\s+notified = true;/);
+  assert.match(schedule, /if \(all\.length && !lastGone\) \{\n\s+await notifyOrder\([^\n]+\n\s+notified = true;/);
   assert.match(schedule, /removed,\n\s+notified,/);
 });
 

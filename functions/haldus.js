@@ -225,6 +225,9 @@ module.exports = function createHaldus(deps) {
       scheduleTitle: 'Sinu järgmised koristusajad',
       scheduleIntro: (p) => (p ? `${p} pani sinu järgmised koristusajad paika. Kui tahad, lisa need kohe oma kalendrisse.` : 'Sinu järgmised koristusajad on paigas. Kui tahad, lisa need kohe oma kalendrisse.'),
       scheduleNote: 'Kui mõni aeg ei sobi, muuda seda rakenduses.',
+      subjScheduleEnded: 'SUKODA | Korduvad visiidid on lõpetatud',
+      scheduleEndedTitle: 'Korduvad visiidid on lõpetatud',
+      scheduleEndedIntro: (p) => (p ? `${p} lõpetas sinu korduvad visiidid.` : 'Sinu korduvad visiidid on lõpetatud.'),
 
       subjWelcome: 'SUKODA | Sinu kodu on nüüd rakenduses',
       welcomeTitle: 'Sinu kodu on nüüd rakenduses',
@@ -414,6 +417,9 @@ module.exports = function createHaldus(deps) {
       scheduleTitle: 'Your upcoming cleaning times',
       scheduleIntro: (p) => (p ? `${p} has set your next cleaning times. Add them to your calendar if you like.` : 'Your next cleaning times are set. Add them to your calendar if you like.'),
       scheduleNote: 'If a time does not suit, change it in the app.',
+      subjScheduleEnded: 'SUKODA | Your repeating visits have ended',
+      scheduleEndedTitle: 'Your repeating visits have ended',
+      scheduleEndedIntro: (p) => (p ? `${p} has ended your repeating visits.` : 'Your repeating visits have ended.'),
 
       subjWelcome: 'SUKODA | Your home is set up',
       welcomeTitle: 'Your home is set up',
@@ -604,6 +610,9 @@ module.exports = function createHaldus(deps) {
       scheduleTitle: 'Ваши ближайшие уборки',
       scheduleIntro: (p) => (p ? `Ближайшие уборки назначены (${p}). При желании добавьте их в свой календарь.` : 'Ближайшие уборки назначены. При желании добавьте их в свой календарь.'),
       scheduleNote: 'Если какое-то время не подходит, измените его в приложении.',
+      subjScheduleEnded: 'SUKODA | Регулярные визиты прекращены',
+      scheduleEndedTitle: 'Регулярные визиты прекращены',
+      scheduleEndedIntro: (p) => (p ? `Ваши регулярные визиты прекращены (${p}).` : 'Ваши регулярные визиты прекращены.'),
 
       subjWelcome: 'SUKODA | Ваш дом теперь в приложении',
       welcomeTitle: 'Ваш дом теперь в приложении',
@@ -793,6 +802,9 @@ module.exports = function createHaldus(deps) {
       scheduleTitle: 'Tus próximas limpiezas',
       scheduleIntro: (p) => (p ? `${p} ha fijado tus próximas limpiezas. Si quieres, añádelas ya a tu calendario.` : 'Tus próximas limpiezas ya tienen hora. Si quieres, añádelas ya a tu calendario.'),
       scheduleNote: 'Si alguna hora no te viene bien, cámbiala en la app.',
+      subjScheduleEnded: 'SUKODA | Tus visitas periódicas han terminado',
+      scheduleEndedTitle: 'Tus visitas periódicas han terminado',
+      scheduleEndedIntro: (p) => (p ? `${p} ha cancelado tus visitas periódicas.` : 'Tus visitas periódicas han terminado.'),
 
       subjWelcome: 'SUKODA | Tu casa ya está en la app',
       welcomeTitle: 'Tu casa ya está en la app',
@@ -1156,6 +1168,25 @@ module.exports = function createHaldus(deps) {
     );
     const first = toDate(bookings[0]?.scheduledAt);
     return { subject: brandSubject(order, tt.subjSchedule), html, push: byDesk && first ? visitTimePush(lang, tt.scheduleTitle, `${formatWhen(first, lang, zone)}, ${formatTime(first, zone, core.homeCountry(order))}`) : undefined };
+  }
+
+  /** The housekeeper ended the repeating visits and none is left: what drops out, extras included (Marko 23.12.2026) */
+  function scheduleEndedEmail({ order, cancelled, providerName, lang }) {
+    const tt = t(lang);
+    const zone = core.homeZone(order);
+    const intro = tt.scheduleEndedIntro(faceOf(order, providerName));
+    const rows = cancelled.map((b) => {
+      const s = toDate(b.scheduledAt);
+      const what = b.serviceId ? `${core.serviceName(b.serviceId, lang)} · ` : '';
+      return `<p style="margin:8px 0 0 0;color:#5F5A54;font-size:15px;">${escapeHtml(`${what}${formatWhen(s, lang, zone)}, ${formatTime(s, zone, core.homeCountry(order))}`)}</p>`;
+    }).join('');
+    const html = wrap(
+      H2(tt.scheduleEndedTitle) + P(`${tt.hello(escapeHtml(firstName(primaryName(order))))} ${escapeHtml(intro)}`)
+      + (rows ? `<div style="background:#FFFFFF;padding:28px;margin-bottom:28px;border: 1px solid #E6E0D8;border-radius: 20px;">${LABEL(tt.awayCancelled)}${rows}</div>` : '')
+      + portalBlock(lang, undefined, tt.cancelledNote),
+      lang, brandOf(order),
+    );
+    return { subject: brandSubject(order, tt.subjScheduleEnded), html, push: visitTimePush(lang, tt.scheduleEndedTitle, intro) };
   }
 
   /** `role` = the inviting partner's category; anything but cleaning gets the neutral intro */
@@ -2201,10 +2232,15 @@ module.exports = function createHaldus(deps) {
 
     const snap = await db.collection('bookings').where('orderId', '==', orderRef.id).where('awayPeriodId', '==', periodId).get();
     const now = new Date();
+    // The repeating visits ended while they were away: those stay off, and so do the extras ordered with them
+    const zone = core.homeZone(order);
+    const rows = order.schedule?.active === false ? snap.docs.map((d) => rideRow({ id: d.id, ...d.data() }, zone)) : [];
+    const ended = rows.filter((b) => b.source === 'schedule');
+    const off = new Set(rows.filter((b) => b.source === 'schedule' || ended.some((c) => core.ridesWith(b, c))).map((b) => b.id));
     let restored = 0;
     for (const d of snap.docs) {
       const b = d.data();
-      if (b.status !== 'cancelled') continue;
+      if (b.status !== 'cancelled' || off.has(d.id)) continue;
       if (b.calBookingUid || toDate(b.scheduledAt) <= now) {
         // Can't silently re-book Cal.com slots; let the schedule refill instead
         if (b.scheduleOccurrence) await d.ref.update({ scheduleSuperseded: true, updatedAt: FieldValue.serverTimestamp() });
@@ -5329,10 +5365,18 @@ module.exports = function createHaldus(deps) {
 
       // One summary email listing everything upcoming (new + kept)
       let notified = false;
-      if (b.notify !== false && (created.length || removed)) {
+      // Ended while the family is away there may be nothing left to remove, and they still hear it. Another specialist's
+      // visit at the home is not hers, so it does not hide that her visits ended.
+      const ended = schedule.active === false && order.schedule && order.schedule.active !== false;
+      if (b.notify !== false && (created.length || removed || ended)) {
         const all = await upcomingBookingsForOrder(ref.id);
-        if (all.length) {
+        const lastGone = schedule.active === false && !all.some((v) => !v.providerId || v.providerId === provider.id);
+        if (all.length && !lastGone) {
           await notifyOrder(fresh, scheduleEmail({ order: fresh, bookings: all, providerName: provider.name, lang: langOf(order), byDesk: true }), { replyTo: PORTAL_REPLY_TO });
+          notified = true;
+        } else if (lastGone) {
+          const cancelled = upcoming.filter((v) => replaced.includes(v) || going.includes(v.id));
+          await notifyOrder(fresh, scheduleEndedEmail({ order: fresh, cancelled, providerName: provider.name, lang: langOf(order) }), { replyTo: PORTAL_REPLY_TO });
           notified = true;
         }
       }
