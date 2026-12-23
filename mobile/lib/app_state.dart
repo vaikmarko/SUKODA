@@ -110,7 +110,15 @@ class AppState extends ChangeNotifier {
   /// Ava oma töölaud in place of the e-mail step (plan osa 5e)
   bool signup = false;
   String email = '';
-  String signError = '';
+  String get signError => _signError;
+  String _signError = '';
+  set signError(String line) {
+    _signError = line;
+    errorAtButtons = false;
+  }
+
+  /// The error is of „Jätka Apple'iga“ or Google's and stands under them: under the form's fields nobody would see it
+  bool errorAtButtons = false;
 
   /// A text key for a grey line over the sign-in field („Konto on kustutatud.“), until the next code is sent. A key,
   /// so a language chosen there turns it too
@@ -354,6 +362,7 @@ class AppState extends ChangeNotifier {
     final id = identity;
     if (busy || id == null) return;
     signError = '';
+    idEmail = idName = '';
     busy = true;
     pressed = provider;
     notifyListeners();
@@ -369,6 +378,7 @@ class AppState extends ChangeNotifier {
       // Closed by the person: the screen stays as it was, with no error
       if (proof != null) await _present(proof, form: form);
     } finally {
+      errorAtButtons = signError.isNotEmpty && !linking && step == SignStep.email;
       busy = false;
       pressed = null;
       notifyListeners();

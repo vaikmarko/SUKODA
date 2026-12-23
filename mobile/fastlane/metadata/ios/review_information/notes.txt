@@ -8,7 +8,7 @@ Deleting the account: Account > Delete the account > Send a confirmation code. T
 
 Adding a client sends a real invitation e-mail. Please use an address of your own there.
 
-"Continue with Apple" and "Continue with Google" sign in with your own account. SUKODA does not know that account yet, so it asks who you are; "I am a housekeeper" opens a real new account, empty at first. The demo e-mail opens the accounts with sample data.
+"Continue with Apple" and "Continue with Google" sign in with your own account. SUKODA does not know that account yet, so it asks who you are; "I am a housekeeper" opens a real new account, empty at first. If Apple does not share a name (it does so only the first time), the app asks for one, because clients see it. The demo e-mail opens the accounts with sample data.
 
 "Open a free desk" creates a real new account for the e-mail you enter. With the demo e-mail it signs you in to the demo account with the same demo code. Once the demo account has been deleted, the demo e-mail does not work here either.
 

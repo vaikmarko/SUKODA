@@ -130,13 +130,14 @@ Võtmeid ega nende sisu Claude ei loe. Firebase'i projekt on `sukoda-77b52`, kon
    - Nimi SUKODA, avaleht `https://sukoda.ee`, privaatsus `https://sukoda.ee/privaatsus`, tingimused `https://sukoda.ee/tingimused`, domeen `sukoda.ee`. Logo on tühi. Rakendus küsib ainult õigusi `openid`, `email` ja `profile`.
    - Toe aadress on `sukoda@googlegroups.com`, tasuta Google'i grupp Marko kontol. `hello@sukoda.app` ei sobinud: Google lubab toeks ainult sisselogitud konto aadressi või grupi, mida see konto haldab.
    - Kliendid: „SUKODA server“ (Web), `1009340030516-5f66kqb8qmtnjk1jqrs59gn2rd59hce5.apps.googleusercontent.com`; „SUKODA iOS“, `1009340030516-e7eh66t11upq1ie8jvle190bn535nfth.apps.googleusercontent.com`; neli Androidi oma: Marko Maci arendusvõti ja Play kolm allkirjavõtit (praegune, varasem ja kvantkindel). Serveri kliendi salajast võtit SUKODA ei kasuta.
-   - Domeen `sukoda.ee` on 23.12.2026 Search Console'is kinnitatud (konto `/u/1/`, TXT-kirje Cloudflare'is; kirje peab alles jääma). Pooleli: alates 24.12.2026 õhtust vajuta Branding lehel „View issues“ → „I have fixed the issues“, sest Google palub pärast kinnitust ööpäeva oodata. Seni ei näita Google kinnitusel nime SUKODA. Sisenemist see ei takista, aga nimi peab paigas olema enne, kui lõik 2 poodi läheb.
+   - Domeen `sukoda.ee` on 23.12.2026 Search Console'is kinnitatud (konto `/u/1/`, TXT-kirje Cloudflare'is; kirje peab alles jääma). Pooleli: alates 24.12.2026 õhtust vajuta Branding lehel „View issues“ → „I have fixed the issues“, sest Google palub pärast kinnitust ööpäeva oodata. Sisenemist see ei takista: iPhone'i simulaatoris näitas Google'i leht 23.12.2026 nime SUKODA ja meie privaatsuse ja tingimuste linke.
 5. ✅ 23.12.2026: saladus `APPLE_SIGNIN_KEY` on Firebase'is, versioon 1.
 6. ✅ 23.12.2026: `functions/.env`-is põhikaustas on `APPLE_CLIENT_IDS`, `APPLE_TEAM_ID`, `APPLE_SIGNIN_KEY_ID` ja `GOOGLE_CLIENT_IDS` („SUKODA server“ ja iOS-i kliendi ID).
 
 **Enne lõigu 2 poodi saatmist**
 
 7. Play Console → „Data safety“ ja App Store Connect → „App Privacy“: uus rida failist `docs/POOD.md`.
+8. Proovi oma telefonis TestFlighti ja Play testraja ehitust: siseneda, välja logida, uuesti siseneda. Kui Androidis Google'i leht sulgub ja midagi ei juhtu, on vale allkirjavõti Google'i kliendi küljes, mitte sinu vajutus: pakk ei oska neid kahte eristada.
 
 ## Otsused
 
@@ -149,6 +150,8 @@ Marko, 23.12.2026:
 ## Väljaspool skoopi
 
 - Aegunud seoste koristamine: kelle aadressil enam kodu ega töölauda ei ole ja kes kontot ise ei kustutanud, selle `identities` dokument jääb alles, nagu ka aegunud seansid. Sisse see ei lase.
+- Kellel on samal `mail.ee`-taolisel Google'i aadressil nii kodu kui ka töölaud ja kes vajutab nuppu liitumisvormis, jõuab koodiga koju, mitte töölauale. Harv ja midagi ei lähe kaotsi.
+- Kui töölaud avanes, aga vastus jäi võrgu tõttu tulemata, viib teine vajutus otse töölauale ja hinnasamm jääb vahele. Hinnad saab lisada Kontos.
 - Apple Androidis: vajab veebi suunamist. Kes vahetab iPhone'i Androidi vastu ja sisenes Apple'iga, siseneb e-posti koodiga; peidetud aadressiga koduhoidja näeb oma aadressi Konto lehel.
 - Veebi nupud: lõik 3 oma plaaniga.
 - Apple'i serveriteated (inimene tühistab loa Apple'i seadetes): Apple nõuab neid Lõuna-Koreas, mujal soovitab. SUKODA seanss kehtib kuni 90 päeva või „Logi välja“-ni.

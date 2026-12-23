@@ -209,6 +209,19 @@ void main() {
     expect(find.text('Your account has been deleted.'), findsNothing);
   });
 
+  testWidgets('a deletion that could not take SUKODA off the Apple account says where to do it', (tester) async {
+    final srv = Server();
+    srv.delete = () async {
+      srv.gone = true;
+      return json(200, {'deleted': true, 'appleManual': true});
+    };
+    final rig = await onDelete(tester, srv);
+    await toCode(tester);
+    await tap(tester, 'Kustuta lõplikult');
+    expect(rig.state.phase, Phase.signedOut);
+    expect(find.text(rig.state.t('app.deletedApple')), findsOneWidget);
+  });
+
   // The Keychain or Keystore clears over several frames: the sign-in screen, which reads the address once, is built
   // after it is emptied
   testWidgets('the right code with a slow store: the field is empty while the store still clears', (tester) async {

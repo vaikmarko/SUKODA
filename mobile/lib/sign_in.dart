@@ -73,6 +73,7 @@ class _SignInScreenState extends State<SignInScreen> {
   Map<String, Object?> get _form => {'name': _name.text.trim(), 'services': [..._services], 'city': _city.text.trim()};
 
   Future<void> _continueWith(IdProvider provider) async {
+    _unfill();
     await s.continueWith(provider, form: s.signup ? _form : null);
     _fill();
   }
@@ -82,6 +83,12 @@ class _SignInScreenState extends State<SignInScreen> {
     if (!mounted || !s.linking) return;
     _email.text = s.email.isNotEmpty || !s.signup ? s.email : s.idEmail;
     if (_name.text.trim().isEmpty) _name.text = s.idName;
+  }
+
+  /// An account pressed by mistake leaves nothing behind: its name would open the next one's desk
+  void _unfill() {
+    if (_name.text == s.idName) _name.clear();
+    if (_email.text == s.idEmail) _email.clear();
   }
 
   Future<void> _newDesk() async {
@@ -96,11 +103,12 @@ class _SignInScreenState extends State<SignInScreen> {
 
   void _haveAccess() {
     // The account's own address has no desk: a code asked for it would never come
-    if (s.linking && _email.text == s.idEmail) _email.clear();
+    if (s.linking) _unfill();
     s.openSignup(false);
   }
 
   void _forget() {
+    _unfill();
     _email.clear();
     s.forgetProof();
   }
@@ -175,10 +183,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   if (code) _cells() else Semantics(label: t('shell.emailLabel'), child: _emailField()),
                 ],
                 // .err right under the field, then the line under it (app.html)
-                if (s.signError.isNotEmpty) ...[
-                  const SizedBox(height: 12),
-                  Semantics(liveRegion: true, child: Text(s.signError, style: Txt.small.copyWith(color: C.err))),
-                ],
+                if (!s.errorAtButtons) ..._error(),
                 if (code) ...[
                   const SizedBox(height: 16),
                   Text(t('app.codeHelp'), style: Txt.small.copyWith(color: C.muted)),
@@ -230,6 +235,13 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 
+  List<Widget> _error() => [
+        if (s.signError.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Semantics(liveRegion: true, child: Text(s.signError, style: Txt.small.copyWith(color: C.err))),
+        ],
+      ];
+
   /// „Jätka Apple'iga“, „Jätka Google'iga“ and „või e-postiga“. Two equal buttons, against portal-html.mdc: neither Apple
   /// nor Google lets its own be the smaller one. The black button stays the screen's only one.
   List<Widget> _identityButtons() {
@@ -244,6 +256,7 @@ class _SignInScreenState extends State<SignInScreen> {
           onPressed: s.busy ? null : () => _continueWith(p),
         ),
       ],
+      if (s.errorAtButtons) ..._error(),
       const SizedBox(height: 18),
       Center(child: Text(s.t('app.orEmail'), style: Txt.small.copyWith(color: C.muted))),
     ];
@@ -277,12 +290,12 @@ class _SignInScreenState extends State<SignInScreen> {
                 onTap: s.busy ? null : _linkExisting,
               ),
             ]),
-            if (s.signError.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Semantics(liveRegion: true, child: Text(s.signError, style: Txt.small.copyWith(color: C.err))),
-            ],
+            ..._error(),
             const SizedBox(height: 12),
             PLink(label: t('app.back'), onPressed: s.busy ? null : _forget),
+            // The first row makes an account
+            const SizedBox(height: 16),
+            PLegal(t: t),
           ]),
         ),
       ),

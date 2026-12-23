@@ -103,7 +103,7 @@ class PhoneIdentity implements Identity {
       if (token == null) throw Exception('no token from Google');
       return Proof(provider: IdProvider.google, idToken: token, nonce: _googleNonce);
     } on GoogleSignInException catch (e) {
-      if (e.code == GoogleSignInExceptionCode.canceled || e.code == GoogleSignInExceptionCode.interrupted) return null;
+      if (e.code == GoogleSignInExceptionCode.canceled) return null;
       rethrow;
     }
   }

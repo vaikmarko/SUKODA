@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart' show sha256;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
@@ -42,6 +43,31 @@ Future<http.Response> Function(http.Request) server(List<http.Response Function(
           }),
         _ => json(200, {}),
       };
+}
+
+/// Google's own package without a phone under it
+class FakeGoogle extends GoogleSignInPlatform {
+  InitParameters? params;
+  GoogleSignInExceptionCode? fail;
+  int signOuts = 0;
+
+  @override
+  Future<void> init(InitParameters params) async => this.params = params;
+  @override
+  bool supportsAuthenticate() => true;
+  @override
+  Future<AuthenticationResults> authenticate(AuthenticateParameters params) async {
+    if (fail case final code?) throw GoogleSignInException(code: code);
+    return const AuthenticationResults(
+      user: GoogleSignInUserData(email: mari, id: '1'),
+      authenticationTokens: AuthenticationTokenData(idToken: 'google-id-token'),
+    );
+  }
+
+  @override
+  Future<void> signOut(SignOutParams params) async => signOuts++;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
 void main() {
@@ -83,6 +109,24 @@ void main() {
       expect(first.nonce, isNot(second.nonce));
       expect(await id.ask(IdProvider.apple), isNull, reason: 'closed by the person');
       await expectLater(id.ask(IdProvider.apple), throwsA(isA<Exception>()));
+    });
+
+    test('Google gets the hash of the nonce and the server\'s client; only a sheet the person closed says nothing', () async {
+      final google = GoogleSignInPlatform.instance = FakeGoogle();
+      final id = PhoneIdentity();
+      final p = (await id.ask(IdProvider.google))!;
+      expect(p.body, {'provider': 'google', 'idToken': 'google-id-token', 'nonce': p.nonce});
+      expect(google.params!.nonce, sha256.convert(utf8.encode(p.nonce)).toString());
+      final server = RegExp(r"_googleServer = '([^']+)'").firstMatch(File('lib/identity.dart').readAsStringSync())!.group(1);
+      expect((google.params!.serverClientId, google.params!.clientId), (server, null), reason: 'Android takes only the server\'s');
+      google.fail = GoogleSignInExceptionCode.canceled;
+      expect(await id.ask(IdProvider.google), isNull);
+      for (final code in [GoogleSignInExceptionCode.interrupted, GoogleSignInExceptionCode.unknownError]) {
+        google.fail = code;
+        await expectLater(id.ask(IdProvider.google), throwsA(isA<Exception>()));
+      }
+      await id.signOut();
+      expect(google.signOuts, 1);
     });
 
     test('the iPhone build carries the right to sign in with Apple and Google\'s way back', () {
@@ -140,6 +184,36 @@ void main() {
         'identity': {'provider': 'google', 'idToken': 'google-token', 'nonce': 'n1'},
       });
       expect((rig.state.phase, rig.state.linking), (Phase.home, false));
+    });
+
+    test('a second press while the first works asks nothing', () async {
+      var sheets = 0;
+      final sheet = Completer<Proof?>();
+      final rig = Rig(
+        answer: server([(_) => opened()]),
+        identity: FakeIdentity(answer: (_) {
+          sheets++;
+          return sheet.future;
+        }),
+      );
+      final first = rig.state.continueWith(IdProvider.google);
+      await rig.state.continueWith(IdProvider.apple);
+      sheet.complete(await FakeIdentity.give(IdProvider.google));
+      await first;
+      expect((sheets, rig.paths.where((p) => p.endsWith('login/identity')).length), (1, 1));
+    });
+
+    test('from the signup form an existing desk opens without the price step, and a code step is a sign-in\'s', () async {
+      final form = {'name': 'Mari', 'services': const ['cleaning'], 'city': ''};
+      final old = Rig(answer: server([(_) => opened(existing: true)]), identity: FakeIdentity());
+      old.state.signup = true;
+      await old.state.continueWith(IdProvider.google, form: form);
+      expect((old.state.phase, old.state.desk!.pricingStep), (Phase.desk, false));
+
+      final code = Rig(answer: server([(_) => json(200, {'needCode': true, 'email': 'mari@mail.ee'})]), identity: FakeIdentity());
+      code.state.signup = true;
+      await code.state.continueWith(IdProvider.google, form: form);
+      expect((code.state.step, code.state.signup), (SignStep.code, false));
     });
 
     test('„Logi välja“ and an ended session sign out of Google\'s package too', () async {
@@ -324,6 +398,25 @@ void main() {
       await tapText(tester, t('desk.haveAccess'));
       expect(find.text(t('app.idLink')), findsOneWidget);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+    });
+
+    testWidgets('an account picked by mistake leaves no name for the next one\'s desk', (tester) async {
+      final rig = await signInScreen(tester, [(_) => unknown(email: 'jaan@gmail.com', name: 'Jaan Tamm'), (_) => opened(existing: false)]);
+      await tapText(tester, t('app.withGoogle'));
+      await tapText(tester, t('app.back'));
+      await openForm(tester);
+      await tapText(tester, t('app.withGoogle'));
+      final sent = jsonDecode(rig.calls.where((c) => c.url.path.endsWith('login/identity')).last.body) as Map<String, dynamic>;
+      expect((sent['signup'] as Map)['name'], '');
+    });
+
+    testWidgets('a failed button says why right under it: under the form\'s fields the line would be off the screen', (tester) async {
+      await signInScreen(tester, [(_) => json(429, {})]);
+      await openForm(tester);
+      await tapText(tester, t('app.withGoogle'));
+      final line = tester.getRect(find.text(t('shell.errMany')));
+      expect(line.top, greaterThan(tester.getRect(find.text(t('app.withGoogle'))).bottom));
+      expect(line.bottom, lessThan(tester.getRect(find.text(t('app.orEmail'))).top));
     });
 
     testWidgets('the signup\'s button sends the trades and what is written, and opens the desk', (tester) async {
