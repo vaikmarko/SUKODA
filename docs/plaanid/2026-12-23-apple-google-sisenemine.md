@@ -7,7 +7,7 @@ Mis puudub: praegu sisenetakse ainult koodiga. Kiri võib hilineda või rämpspo
 Mida teen: server kontrollib Apple'i või Google'i kinnitust ise, leiab selle aadressi järgi olemasoleva töölaua või kodu ja annab sama seansi, mille annab praegu kood. Uuele koduhoidjale avab ta töölaua samade andmetega, mis liitumisvorm.
 Visuaalne mõju: rakenduse sisenemise ja liitumise ekraanile tulevad valged nupud ja rida „või e-postiga“. iPhone'is on Apple ja Google, Androidis Google.
 Mida testida (lõik 2, aadressiga, millel ei ole kodu ega töölauda): vajuta „Uus spetsialist?“ → „Jätka Google'iga“ ja oled töölaual. Logi välja, vajuta sama nuppu ja jõuad samale töölauale. Sisene sama aadressiga koodi abil ja näed sama töölauda.
-🚨 Sinu otsus: tehtud 23.12.2026, vaata jaotist „Otsused“. Sinult ootan nüüd samme 1–6.
+🚨 Sinu otsus: tehtud 23.12.2026, vaata jaotist „Otsused“. Sammudest 1–6 on pooleli 4, 5 ja 6.
 
 **Seis 23.12.2026:** ainult plaan. Koodi hakkan kirjutama siis, kui `main`-is on USA lõigud (kliendi keel, dollarid ja naelad, 12 tunni kell) ja sessiooni „Apple arendaja konto seadistus“ töö, sest mõlemad muudavad samu faile.
 
@@ -119,12 +119,12 @@ Testid, mis loevad `signup`-i lähtekoodi (`kasv.test.js`, `haldus-core.test.js`
 Võtmeid ega nende sisu Claude ei loe. Firebase'i projekt on `sukoda-77b52`, konsoolis konto `/u/1/`.
 
 **Enne kui lõik 1 läheb `main`-i**
-1. developer.apple.com → Identifiers → `ee.sukoda.app` → linnuke „Sign in with Apple“ → Save.
-2. Samas → Keys → + → „Sign in with Apple“, Primary App ID `ee.sukoda.app` → lae `.p8` alla kausta `~/.sukoda`. Apple annab selle üks kord, tee varukoopia. Kirjuta üles Key ID.
-3. Samas → Services → „Sign in with Apple for Email Communication“ → lisa domeenid `sukoda.ee` ja `send.sukoda.ee`. Mõlemal on SPF-kirje olemas. Kui kirjad hakkavad minema `sukoda.app` domeenilt, lisa ka see, muidu peidetud aadressiga inimene kirju ei saa.
-4. console.cloud.google.com → Google Auth Platform → Branding: nimi SUKODA, tugi tere@sukoda.ee, avaleht `https://sukoda.ee`, privaatsus `https://sukoda.ee/privaatsus`, domeen `sukoda.ee`. Audience: External, avaldatud. Õigused ainult `openid`, `email`, `profile`. Siis Clients → neli klienti: Web (nimi „SUKODA server“), iOS (`ee.sukoda.app`, Team ID) ja kaks Androidi oma (`ee.sukoda.app`), ühel SHA-1 Play Console'ist (App integrity → App signing key), teisel Marko Maci arendusvõtme SHA-1, mille käsu annab Claude. Kliendi ID-d ei ole saladused, saada „SUKODA server“ ja iOS-i oma Claude'ile.
-5. Terminalis, faili nimega sammust 2: `firebase functions:secrets:set APPLE_SIGNIN_KEY --data-file ~/.sukoda/AuthKey_….p8`
-6. `functions/.env`: neli rida jaotisest „Seadistus“. `APPLE_CLIENT_IDS=ee.sukoda.app`, `GOOGLE_CLIENT_IDS` on „SUKODA server“ ja iOS-i kliendi ID, vahel koma.
+1. ✅ 23.12.2026: rakendusel `ee.sukoda.app` on „Sign in with Apple“ sees (primary App ID). Järgmine iPhone'i ehitus teeb profiili ise uuesti.
+2. ✅ 23.12.2026: võti „SUKODA sisenemine“, Key ID `5KC77QKZ66`, fail `~/.sukoda/SignInWithApple_5KC77QKZ66.p8`. Varukoopia teeb Marko: Apple annab faili ainult üks kord.
+3. ✅ 23.12.2026: Services → „Sign in with Apple for Email Communication“, domeenid `sukoda.ee` ja `send.sukoda.ee` on registreeritud. Kui kirjad hakkavad minema `sukoda.app` domeenilt, lisa ka see, muidu peidetud aadressiga inimene kirju ei saa.
+4. console.cloud.google.com → Google Auth Platform → Branding: nimi SUKODA, tugi hello@sukoda.app (Marko: rahvusvaheliselt ei sobi tere@sukoda.ee; selle aadressiga Google'i konto teeb Marko, sest Google lubab toeks ainult sisselogitud konto aadressi), avaleht `https://sukoda.ee`, privaatsus `https://sukoda.ee/privaatsus`, domeen `sukoda.ee`. Audience: External, avaldatud. Õigused ainult `openid`, `email`, `profile`. Siis Clients → neli klienti: Web (nimi „SUKODA server“), iOS (`ee.sukoda.app`, Team ID) ja kaks Androidi oma (`ee.sukoda.app`), ühel SHA-1 Play Console'ist (App signing → praegune võti, „Classical key“), teisel Marko Maci arendusvõtme SHA-1. Play Console'is on ka varasem allkirjavõti; kas seda on vaja, selgub Play kaudu paigaldatud rakendusega. Kliendid teeb Claude Chrome'is, Marko nõustus tingimustega 23.12.2026.
+5. Marko, terminalis: `firebase functions:secrets:set APPLE_SIGNIN_KEY --data-file ~/.sukoda/SignInWithApple_5KC77QKZ66.p8 --project sukoda-77b52`
+6. `functions/.env`: Apple'i kolm rida on lisatud 23.12.2026. Puudu on `GOOGLE_CLIENT_IDS`: „SUKODA server“ ja iOS-i kliendi ID, vahel koma (pärast sammu 4).
 
 **Enne lõigu 2 poodi saatmist**
 
