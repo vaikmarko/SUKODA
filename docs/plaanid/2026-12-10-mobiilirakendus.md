@@ -2081,13 +2081,13 @@ Päris kirjad ja teated on Marko käik demokontoga.
   - Piirid:
     - Serveril ei ole kordusvõtit. Kui POST jõuab serverisse alles pärast seda, kui ka järgmise vajutuse kontroll on lisad lugenud (rakenduse ooteaeg on 45 s), tuleb teine soov. Selle sulgeks ainult serveri kordusvõti, aga server selles lõigus ei muutu.
     - Kahtlus on seotud saadetava tekstiga, kuupäeva sildi keel kaasa arvatud. Kui keel vahetub kadunud vastuse ja kordamise vahel, kontrollita enne ei tehta. Kodu näitab siis aga juba ootel sõnumit.
-  - Kontrollis leitud soovi korral serveri `providerName`-i ei ole, nii et kinnitus nimetab kodu koduhoidja (`providerFace`), nagu veeb ilma selleta.
+  - Kontrollis leitud soovi korral serveri `providerName`-i ei ole, nii et kinnitus ütleb nimeta „Küsimus on kirjas. Vastus tuleb siia.“ (`questionIn`), nagu veeb.
   - Muidu tuleb `netFail` (võrguta või kontroll ei saanud lugeda) või `telliFailed` (5xx ja kontroll luges).
 
 **Puhas loogika** (`kodu.dart`, `HomeView`), mida `kodu_test.dart` võrdleb fikstuuriga:
 - `cleanerTo()`;
 - `recordDate(v)`;
-- `isOrderable('cleaning')`, `partnerNameFor('cleaning')`, `providerFace`;
+- `isOrderable('cleaning')`, `partnerNameFor('cleaning')`;
 - `feedbackTitle(visit)`, `feedbackDesc(visit)`;
 - `noteBody(visit, raw)`;
 - `noteDoneBody(providerName)`.
@@ -2841,7 +2841,7 @@ Osas on kaks commitit:
 **Päring** (`HomeState`):
 - `telliQuote(serviceId)`: `POST /api/me/requests/quote {serviceId, addonIds: [], pay: false}` vormi avamisel (mitte „Muu soov“). Hind on vormi oma ja avamisel tühi, nii et eelmise vormi hilinenud vastus uut vormi ei mõjuta.
 - **Keha** (`HomeView.telliBody`, `minu.html:1137–1155`): `serviceId` = `telliServiceId` (oma teenusel `other` ja `ownServiceId`), `preferredDate` kogumisel `null`, muidu päev (järgmise koristusega `nextCleanDay`), `timeWindow` järgmise koristusega `with-visit`, muidu valitud aeg; `note` serveri kujul (`serverCut`: trimmitud, 500 UTF-16 ühikut, lõigatud emoji pool jääb välja); `access` Juhiste sissepääs ainult koristuse ja lillede kategoorias, muidu `telliAccess` („Lepime eraldi kokku.“, sest „Telli“ sissepääsu ei küsi); `urgent: false`, `addonIds: []`.
-- `sendTelli`: üks korraga (`kontoBusy`). 200 `interest` → `noted`. 200 `checkoutUrl` → brauser avaneb ja vorm sulgub; järgmine naasmine taustalt laadib kodu kohe. Brauseri avanemise ajal on nupp ootel (`telliSending`), nii et teine vajutus ei tee teist soovi ega makset. Kui brauser ei avane, on rida `telliFailed` ja vorm jääb. 200 `request` → `addRequest`, rida `telliSentNamed` selle nimega, kes soovi sai (vastuse `providerName`), või `telliSent`, märkus tühjaks ja `reload()`, sest server võib visiidi kohe paigutada (`haldus.js:5918`).
+- `sendTelli`: üks korraga (`kontoBusy`). 200 `interest` → `noted`. 200 `checkoutUrl` → brauser avaneb ja vorm sulgub; järgmine naasmine taustalt laadib kodu kohe. Brauseri avanemise ajal on nupp ootel (`telliSending`), nii et teine vajutus ei tee teist soovi ega makset. Kui brauser ei avane, on rida `telliFailed` ja vorm jääb. 200 `request` → `addRequest`, rida `telliSentNamed` selle nimega, kes soovi sai (vastuse `providerName`; hinna sees oleval tööl `visitNamed`), või `telliSent`, kui vastab SUKODA, märkus tühjaks ja `reload()`, sest server võib visiidi kohe paigutada (`haldus.js:5918`).
 - **Kadunud vastus** (võrguviga või 500 ilma lauseta). Server ei ole idempotentne: kordus teeb uue soovi ja uued kirjad.
   - „Muu soov“ jagab 6d `_noteDoubt`-i, nii et Kodu „Kirjuta …“ ja Telli „Muu soov“ ei saada sama teksti kaks korda.
   - Remondimees ja lisateenus: lisaandmed peavad enne olemas olema. Võti on `serviceId`, `ownService.id`, `preferredDate`, `timeWindow`, märkus serveri kujul (oma teenusel `nimi. kirjeldus`, `haldus.js:6481`) ja `submittedBy.email` (vaataja e-post väiketähtedega, kui see on teada). Leitud on soov, mida enne polnud ja mille võti on sama, staatusest sõltumata. Leitud → nagu 200, ka kodu laadimine. Leidmata → `netFail` või `telliFailed`, ja võti jääb meelde. Järgmine sama võtmega vajutus loeb enne ega saada, kui soov on nüüd kohal; teise päeva, aja või tekstiga vajutus saadab kohe. Mälu kustub ainult selle soovi enda vajutusega (leitud kontroll või sama soovi 200) nagu 6d `_noteDoubt`. Laadimine mälu ei kustuta: vorm näitab veel viga ja selle vajutus on sama soov (7e-s on nimekiri samal ekraanil).

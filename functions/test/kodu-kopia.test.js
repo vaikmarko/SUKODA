@@ -50,7 +50,7 @@ const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingRes
   'threadMessages', 'canReplyTo', 'formatMsgTime', 'requestStatusLabel', 'shortName', 'partnerDot', 'errText', 'failText',
   'openPropose', 'minRequestDate',
   'openVisitFeedback', 'openRequest', 'serviceById', 'requestKind', 'requestNoun', 'requestNeedsNote', 'requestNoteTooShort',
-  'requestPlaceholder', 'resolveAccess', 'requestFootKey', 'isOrderable', 'partnerNameFor', 'providerFace', 'requestDoneBody',
+  'requestPlaceholder', 'resolveAccess', 'requestFootKey', 'isOrderable', 'partnerNameFor', 'requestDoneBody',
   'recordDate', 'cleanerTo', 'submitRequest',
   'nameIn', 'providerFirstName', 'maintenance', 'minePaneTitle', 'getPackageName', 'dealRhythm', 'dealPrice', 'notifyState',
   'partners', 'invitableRoles', 'langName', 'profileFields', 'profileFilled', 'homeTypeLabel',

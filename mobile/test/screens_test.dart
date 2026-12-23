@@ -5311,7 +5311,7 @@ void main() {
       await press(tester, find.widgetWithText(PGo, 'Saada sõnum'));
       await tester.pump();
       await tester.pump();
-      expect(find.text('Kristiina Tammekivi-Lepasaar vastab kirjalikult. Vastus tuleb siia.'), findsOneWidget, reason: 'the home\'s housekeeper');
+      expect(find.text('Küsimus on kirjas. Vastus tuleb siia.'), findsOneWidget, reason: 'the server names nobody: SUKODA answers');
       await tester.tap(find.widgetWithText(PGo2, 'Selge'));
       await tester.pumpAndSettle();
       expect(find.byType(NoteScreen), findsNothing);

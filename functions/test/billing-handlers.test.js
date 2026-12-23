@@ -2548,12 +2548,23 @@ test('a family\'s wish goes to its housekeeper and SUKODA gets no copy; a questi
     const b = boot({ services: ['cleaning'], ...desk }, { client: HOME, orders: { o1: cleanHome(home) }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock } });
     const r = await b.call('/api/me/requests', body, bearer(await ownerOf(b)), 'portalExtrasApi');
     assert.equal(r.status, 200, JSON.stringify(r.body));
+    named = r.body.providerName;
     return b.mails;
   };
+  let named;
   const to = (mails) => mails.map((m) => m.to).sort();
-  assert.deepEqual(to(await ask({}, { serviceId: 'extra-clean', preferredDate: '2026-12-29', timeWindow: 'morning' })), ['kati@example.com', 'mari@example.com']);
-  // Her desk is suspended: she cannot open it, so SUKODA answers
-  assert.deepEqual(to(await ask({}, { serviceId: 'extra-clean', preferredDate: '2026-12-29', timeWindow: 'morning' }, { status: 'disabled' })), ['kati@example.com', 'x@example.com']);
+  const toKati = (mails) => mails.find((m) => m.to === 'kati@example.com').html;
+  const clean = { serviceId: 'extra-clean', preferredDate: '2026-12-29', timeWindow: 'morning' };
+  const hers = await ask({}, clean);
+  assert.deepEqual([to(hers), named], [['kati@example.com', 'mari@example.com'], 'Mari']);
+  assert.match(toKati(hers), /Mari sai sinu soovi kätte/);
+  // Her desk is suspended, or has no address: she cannot answer, so SUKODA does, and the family is not promised her
+  for (const desk of [{ status: 'disabled' }, { email: '' }]) {
+    const mails = await ask({}, clean, desk);
+    assert.deepEqual([to(mails), named], [['kati@example.com', 'x@example.com'], null], JSON.stringify(desk));
+    assert.match(toKati(mails), /Sinu soov on kirjas/);
+    assert.doesNotMatch(toKati(mails), /Mari/);
+  }
   const alone = await ask({ providerId: null, lang: 'ru' }, { serviceId: 'cleaning-note', note: 'Kas keegi saab tulla?', access: 'Võti matt' });
   assert.deepEqual(to(alone), ['kati@example.com', 'x@example.com']);
   const ours = alone.find((m) => m.to === 'x@example.com');

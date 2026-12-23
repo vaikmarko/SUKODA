@@ -177,7 +177,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -209,7 +209,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -449,7 +449,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -481,7 +481,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -721,7 +721,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -753,7 +753,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -984,7 +984,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -1016,7 +1016,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -1261,7 +1261,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -1293,7 +1293,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -1527,7 +1527,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -1559,7 +1559,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -1793,7 +1793,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -1825,7 +1825,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -2049,7 +2049,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -2081,7 +2081,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -2301,7 +2301,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -2333,7 +2333,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -2599,7 +2599,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -2631,7 +2631,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -2849,7 +2849,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -2881,7 +2881,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -3137,7 +3137,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -3348,7 +3348,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -3607,7 +3607,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -3639,7 +3639,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -3857,7 +3857,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -3889,7 +3889,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -4144,7 +4144,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -4176,7 +4176,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -4378,7 +4378,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -4410,7 +4410,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -4670,7 +4670,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -4899,7 +4899,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -5128,7 +5128,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -5348,7 +5348,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -5580,7 +5580,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -5612,7 +5612,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -5869,7 +5869,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -6082,7 +6082,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -6355,7 +6355,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -6651,7 +6651,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -6683,7 +6683,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -6917,7 +6917,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -6949,7 +6949,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -7183,7 +7183,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -7215,7 +7215,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -7446,7 +7446,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -7478,7 +7478,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -7723,7 +7723,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -7755,7 +7755,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -8034,7 +8034,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -8253,7 +8253,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -8536,7 +8536,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -8747,7 +8747,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -9013,7 +9013,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -9240,7 +9240,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -9525,7 +9525,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -9557,7 +9557,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -9775,7 +9775,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -9807,7 +9807,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -10066,7 +10066,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -10277,7 +10277,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -10545,7 +10545,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -10773,7 +10773,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -11044,7 +11044,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -11255,7 +11255,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -11466,7 +11466,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -11666,7 +11666,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -11924,7 +11924,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -11956,7 +11956,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -12158,7 +12158,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -12190,7 +12190,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -12392,7 +12392,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -12424,7 +12424,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -12623,7 +12623,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -12655,7 +12655,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -12886,7 +12886,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -13077,7 +13077,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -13268,7 +13268,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -13456,7 +13456,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -13676,7 +13676,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -13866,7 +13866,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -14080,7 +14080,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -14295,7 +14295,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -14933,7 +14933,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -14965,7 +14965,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -15168,7 +15168,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -15200,7 +15200,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -15403,7 +15403,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -15435,7 +15435,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -15635,7 +15635,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -15667,7 +15667,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -15899,7 +15899,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -16133,7 +16133,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -16344,7 +16344,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -16567,7 +16567,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -16786,7 +16786,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -16981,7 +16981,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -17233,7 +17233,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -17265,7 +17265,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -17462,7 +17462,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -17494,7 +17494,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -17781,7 +17781,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -17813,7 +17813,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -18079,7 +18079,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -18111,7 +18111,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -18324,7 +18324,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -18356,7 +18356,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -18604,7 +18604,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -18858,7 +18858,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -19115,7 +19115,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -19321,7 +19321,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -19565,7 +19565,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -19597,7 +19597,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -19814,7 +19814,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -20028,7 +20028,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -20258,7 +20258,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -20492,7 +20492,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -20711,7 +20711,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -20743,7 +20743,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -20991,7 +20991,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -21226,7 +21226,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -21452,7 +21452,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -21702,7 +21702,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -21964,7 +21964,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -22220,7 +22220,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -22474,7 +22474,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -22683,7 +22683,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -22892,7 +22892,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -23098,7 +23098,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -23350,7 +23350,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -23598,7 +23598,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -23630,7 +23630,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -23824,7 +23824,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -23856,7 +23856,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -24050,7 +24050,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -24082,7 +24082,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -24273,7 +24273,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -24305,7 +24305,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -24556,7 +24556,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -24588,7 +24588,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -24798,7 +24798,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -24830,7 +24830,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -25066,7 +25066,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -25098,7 +25098,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -25292,7 +25292,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -25324,7 +25324,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -25561,7 +25561,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -25593,7 +25593,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -25787,7 +25787,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -25819,7 +25819,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -27053,7 +27053,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Peeter Tamm vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -27085,7 +27085,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Peeter Tamm vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -27300,7 +27300,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Peeter Tamm answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -27332,7 +27332,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Peeter Tamm answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -27547,7 +27547,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Peeter Tamm ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -27579,7 +27579,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Peeter Tamm ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -27794,7 +27794,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Peeter Tamm te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -27826,7 +27826,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Peeter Tamm te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -28116,7 +28116,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -28148,7 +28148,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -28366,7 +28366,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -28398,7 +28398,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -28616,7 +28616,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -28648,7 +28648,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -28855,7 +28855,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -28887,7 +28887,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -29949,7 +29949,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -30156,7 +30156,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -30396,7 +30396,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -30607,7 +30607,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -30862,7 +30862,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -31073,7 +31073,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -31311,7 +31311,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -31522,7 +31522,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -31791,7 +31791,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -32006,7 +32006,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -32221,7 +32221,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -32425,7 +32425,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -32683,7 +32683,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -32890,7 +32890,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -33146,7 +33146,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -33357,7 +33357,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -33597,7 +33597,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Aia OÜ vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -34064,7 +34064,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -34282,7 +34282,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -34556,7 +34556,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -34767,7 +34767,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -35021,7 +35021,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -35229,7 +35229,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -35682,7 +35682,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Peeter Tamm vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -35890,7 +35890,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Peeter Tamm te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -36460,7 +36460,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -36965,7 +36965,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -37470,7 +37470,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -37972,7 +37972,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -38495,7 +38495,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -38527,7 +38527,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -39397,7 +39397,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -39902,7 +39902,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -40452,7 +40452,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -40663,7 +40663,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -40874,7 +40874,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -41074,7 +41074,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -41328,7 +41328,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -41539,7 +41539,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -41777,7 +41777,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -42016,7 +42016,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -42235,7 +42235,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -42527,7 +42527,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -42758,7 +42758,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -42989,7 +42989,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -43212,7 +43212,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -43544,7 +43544,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -43775,7 +43775,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -44079,7 +44079,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -44294,7 +44294,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -44542,7 +44542,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -44831,7 +44831,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -45046,7 +45046,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -45301,7 +45301,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -45496,7 +45496,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -45717,7 +45717,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -45912,7 +45912,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -46141,7 +46141,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -46355,7 +46355,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -46704,7 +46704,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -46957,7 +46957,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -47210,7 +47210,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -47460,7 +47460,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -47758,7 +47758,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -47956,7 +47956,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -48189,7 +48189,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -48413,7 +48413,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -49172,7 +49172,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -49433,7 +49433,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -49631,7 +49631,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -49892,7 +49892,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -50511,7 +50511,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -50543,7 +50543,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -51200,7 +51200,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -51232,7 +51232,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -51889,7 +51889,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -51921,7 +51921,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -52572,7 +52572,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -52604,7 +52604,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -53278,7 +53278,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -53310,7 +53310,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Tagasiside koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               }
@@ -53950,7 +53950,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -53982,7 +53982,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Отзыв специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               }
@@ -54903,7 +54903,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -55372,7 +55372,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -56983,7 +56983,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -57815,7 +57815,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -58343,7 +58343,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -58901,7 +58901,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -59400,7 +59400,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -60180,7 +60180,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -60679,7 +60679,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -61478,7 +61478,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -62011,7 +62011,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -62835,7 +62835,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -65045,7 +65045,7 @@
                 "doneNoName": {
                   "title": "Sõnum on saadetud",
                   "name": "Sõnum koduhoidjale",
-                  "body": "Kristi Kask vastab kirjalikult. Vastus tuleb siia.",
+                  "body": "Küsimus on kirjas. Vastus tuleb siia.",
                   "open": true
                 }
               },
@@ -65621,7 +65621,7 @@
                 "doneNoName": {
                   "title": "Сообщение отправлено",
                   "name": "Сообщение специалисту по дому",
-                  "body": "Kristi Kask ответит письменно. Ответ придёт сюда.",
+                  "body": "Вопрос записан. Ответ придёт сюда.",
                   "open": true
                 }
               },
@@ -66290,7 +66290,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -66322,7 +66322,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Feedback for the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               }
@@ -66548,7 +66548,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -66580,7 +66580,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Comentarios para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               }
@@ -66859,7 +66859,7 @@
                 "doneNoName": {
                   "title": "Message sent",
                   "name": "Message to the housekeeper",
-                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "body": "Your question has been received. The reply comes here.",
                   "open": true
                 }
               },
@@ -67065,7 +67065,7 @@
                 "doneNoName": {
                   "title": "Mensaje enviado",
                   "name": "Mensaje para tu limpiadora",
-                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "body": "Hemos recibido tu pregunta. La respuesta te llega aquí.",
                   "open": true
                 }
               },
@@ -71567,7 +71567,7 @@
               "description": "Aknad seest, raamid ja aknalauad, rõdu põrand ja äravool.",
               "priceHint": "45 €",
               "durationMin": 60,
-              "priceLabel": {"text":"45 €"}
+              "priceLabel": {"text": "Incluido en el precio", "included": true}
             },
             {
               "id": "deep-clean",
@@ -71807,7 +71807,7 @@
           "access": "Võti postkastis",
           "addonIds": []
         },
-        "done": "Kristi Kask confirmará la hora y el precio y te enviará la factura.",
+        "done": "Kristi Kask confirma la hora. La confirmación te llega aquí.",
         "error": "",
         "open": "windows",
         "note": "",
@@ -71972,7 +71972,7 @@
             "leadDays": 3,
             "priceNote": "Hinnad sisaldavad tarvikuid.",
             "ownServices": [
-              {"id":"own-oven","name":"Ahju puhastus","price":"40 €"},
+              {"id": "own-oven", "name": "Ahju puhastus", "price": "", "priceLabel": {"text": "Hinnas sees", "included": true}},
               {"id":"own-closet","name":"Riidekapp korda","priceLabel":{"text":"alates 25 €"}}
             ],
             "inviteUrl": ""
@@ -72239,7 +72239,7 @@
           "addonIds": [],
           "ownServiceId": "own-oven"
         },
-        "done": "Kristi Kask kinnitab aja ja hinna. Arve tuleb temalt.",
+        "done": "Kristi Kask kinnitab aja. Kinnitus tuleb siia.",
         "error": "",
         "open": "own-oven",
         "note": "",

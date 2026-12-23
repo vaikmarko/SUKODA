@@ -4337,6 +4337,12 @@
     "ru": "{name} подтвердит время и цену. Счёт выставит специалист.",
     "es": "{name} confirmará la hora y el precio y te enviará la factura."
   },
+  "home.visitNamed": {
+    "et": "{name} kinnitab aja. Kinnitus tuleb siia.",
+    "en": "{name} confirms the time. The confirmation comes here.",
+    "ru": "{name} подтвердит время. Подтверждение придёт сюда.",
+    "es": "{name} confirma la hora. La confirmación te llega aquí."
+  },
   "home.wantIt": {
     "et": "Soovin",
     "en": "I would like this",
