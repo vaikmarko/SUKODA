@@ -40,7 +40,8 @@ function makeDb(seed) {
   const col = (name) => {
     if (!cols[name]) cols[name] = new Map();
     const m = cols[name];
-    const docRef = (id) => ({
+    const newId = () => crypto.randomBytes(15).toString('base64').replace(/[^A-Za-z0-9]/g, 'a').slice(0, 20);
+    const docRef = (id = newId()) => ({
       id,
       path: `${name}/${id}`,
       async get() { return { exists: m.has(id), id, ref: docRef(id), data: () => m.get(id) }; },
@@ -96,12 +97,12 @@ function makeDb(seed) {
         return { empty: !docs.length, size: docs.length, docs };
       },
     });
-    const add = async (v) => { const id = crypto.randomBytes(15).toString('base64').replace(/[^A-Za-z0-9]/g, 'a').slice(0, 20); m.set(id, v); return docRef(id); };
+    const add = async (v) => { const id = newId(); m.set(id, v); return docRef(id); };
     return { doc: docRef, where: (f, op, v) => query([[f, op, v]]), select: (...fields) => query([], { fields }), add };
   };
   // A transaction reads and writes straight through: one request at a time, so nothing interleaves here
-  const runTransaction = async (fn) => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v) => ref.set(v), delete: (ref) => ref.delete() });
-  const batch = () => { const ops = []; return { delete(ref) { ops.push(() => ref.delete()); }, async commit() { for (const op of ops) await op(); } }; };
+  const runTransaction = async (fn) => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v, opts) => ref.set(v, opts), delete: (ref) => ref.delete() });
+  const batch = () => { const ops = []; return { delete(ref) { ops.push(() => ref.delete()); }, update(ref, patch) { ops.push(() => ref.update(patch)); }, async commit() { for (const op of ops) await op(); } }; };
   return { collection: col, runTransaction, batch, _cols: cols };
 }
 
@@ -2410,4 +2411,316 @@ test('a dollar desk: no euro guide price, and the month adds up its dollar price
   };
   assert.deepEqual(await desk({ timeZone: 'America/Chicago', country: 'US' }), [false, 12000]);
   assert.deepEqual(await desk({}), [true, 0]);
+});
+
+// ── Apple's and Google's sign-in (docs/plaanid/2026-12-23-apple-google-sisenemine.md, lõik 1) ──
+const { press, appSignIn, NONCE } = require('./fixtures/identity.js');
+const withButtons = (provider, opts = {}) => {
+  const outside = appSignIn();
+  return Object.assign(boot(provider, { ...opts, deps: { identityLogin: outside.config, ...opts.deps } }), { outside });
+};
+const button = (b, body) => b.call('/api/haldus/login/identity', body, { authorization: '' });
+const identities = (b) => [...(b.db._cols.identities || new Map()).values()];
+const desks = (b) => [...b.db._cols.providers.values()];
+const HIDDEN = 'x7k2@privaterelay.appleid.com';
+const gmail = (email = 'mari@gmail.com', extra = {}) => ({ sub: 'g-' + email, email, email_verified: true, ...extra });
+const apple = (email = 'mari@example.com', extra = {}) => ({ sub: 'a-' + email, email, email_verified: 'true', ...extra });
+/** A code for this address, as login/code and signup write it */
+const codeFor = (b, email, audience) => b.db.collection('loginCodes').doc(sha256(email)).set({ codeHash: core.hashLoginCode(email, '123456'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience });
+const verifyWith = (b, email, identity) => b.call('/api/haldus/login/verify', { email, code: '123456', identity }, { authorization: '' });
+
+test('an Apple token opens the desk the same address already has, and no second desk', async () => {
+  const b = withButtons({});
+  const r = await button(b, press('apple', apple(), { code: 'once', signup: { name: 'Keegi Teine' } }));
+  assert.deepEqual([r.status, r.body.desk, r.body.existing, r.body.email], [200, true, true, 'mari@example.com'], JSON.stringify(r.body));
+  assert.equal(await signedIn(b, r.body.token), true);
+  assert.equal(await signedIn(b, TOKEN), true, 'the other device stays signed in');
+  assert.deepEqual([desks(b).length, desks(b)[0].name], [1, 'Mari'], 'the desk is not written');
+  assert.equal(b.mails.length, 0);
+  // Apple's lasting token is kept for giving it back when the account goes; the newest one, because the one before is
+  // dead for a person who removed SUKODA in Apple's settings and came back
+  assert.deepEqual(identities(b)[0].apple, { clientId: 'ee.sukoda.app', refreshToken: 'refresh-once' });
+  await button(b, press('apple', apple(), { code: 'twice' }));
+  assert.deepEqual([identities(b).length, identities(b)[0].apple.refreshToken], [1, 'refresh-twice']);
+});
+
+test('a token that fails its check signs nobody in, and a provider that is not set up is 404', async () => {
+  const b = withButtons({});
+  for (const bad of [press('apple', apple(), { nonce: 'x'.repeat(32) }), press('apple', apple('mari@example.com', { aud: 'com.other.app' })), { provider: 'apple', idToken: 'abc', nonce: NONCE }]) {
+    const r = await button(b, bad);
+    assert.equal(r.status, 401);
+    assert.deepEqual(Object.keys(r.body.error), core.LANGS);
+  }
+  assert.equal(identities(b).length, 0);
+  assert.equal((await button(b, { ...press('google', gmail()), provider: 'facebook' })).status, 404);
+  assert.equal((await button(boot({}), press('apple', apple()))).status, 404, 'no client ids: the button is off');
+});
+
+test('a home owner linked by code opens a desk on the same address, and the button still opens the home', async () => {
+  const b = withButtons({}, { client: HOME, orders: { o1: deskHome() } });
+  const id = press('apple', apple(HIDDEN));
+  assert.equal((await button(b, id)).body.unknown, true);
+  await codeFor(b, 'kati@example.com', 'home');
+  assert.equal((await verifyWith(b, 'kati@example.com', id)).status, 200);
+  const home = await button(b, id);
+  assert.deepEqual([home.body.desk, home.body.email], [false, 'kati@example.com']);
+  assert.deepEqual(await viewerOf(b, home.body.token), ownerView);
+  const desk = await button(b, { ...id, signup: { name: 'Kati' } });
+  assert.deepEqual([desk.body.desk, desk.body.existing, desk.body.email], [true, false, 'kati@example.com']);
+  assert.ok(providerByEmail(b, 'kati@example.com'));
+  assert.equal((await button(b, id)).body.desk, false, 'the home comes first, as with a code');
+  assert.equal((await button(b, { ...id, app: 'desk' })).body.desk, true);
+});
+
+test('a new housekeeper\'s desk carries the same fields as the form\'s signup', async () => {
+  const form = { name: 'Lucía', phone: '+34 600', businessName: 'Casa', city: 'Madrid', services: ['cleaning', 'flowers', 'garden'], lang: 'es', timeZone: 'Europe/Madrid', kolleeg: 'mari2345', source: 'fb-es' };
+  const stored = async (go) => {
+    const b = withButtons({ inviteCode: 'MARI2345' });
+    const r = await go(b);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const { createdAt, updatedAt, inviteCode, sessionTokenHash, sessionTokenExpiresAt, ...row } = providerByEmail(b, 'lucia@gmail.com');
+    assert.ok(createdAt && updatedAt && inviteCode);
+    return { row, b, r };
+  };
+  const viaForm = await stored((b) => b.call('/api/haldus/signup', { ...form, email: 'lucia@gmail.com' }, { authorization: '' }));
+  const viaButton = await stored((b) => button(b, press('google', gmail('lucia@gmail.com'), { signup: form })));
+  assert.deepEqual(viaButton.row, viaForm.row);
+  assert.deepEqual([viaButton.row.country, viaButton.row.referredBy, viaButton.row.services], ['ES', 'p1', ['cleaning', 'garden']]);
+  // In at once; one letter with a sign-in link in her language, and the operator's note
+  const { b, r } = viaButton;
+  assert.deepEqual([r.body.desk, r.body.existing], [true, false]);
+  assert.equal(await signedIn(b, r.body.token), true);
+  const hers = b.mails.filter((m) => m.to === 'lucia@gmail.com');
+  assert.equal(hers.length, 1);
+  assert.equal(await signedIn(b, hers[0].html.match(/token=([0-9a-f]{64})/)[1]), true);
+  assert.equal(b.mails.filter((m) => m.to === 'x@example.com').length, 1);
+});
+
+test('the name comes from the form, then from the token; with neither no desk opens', async () => {
+  const b = withButtons({});
+  const none = await button(b, press('apple', apple(HIDDEN), { signup: {} }));
+  assert.equal(none.status, 400);
+  assert.deepEqual(Object.keys(none.body.error), core.LANGS);
+  assert.deepEqual([desks(b).length, identities(b).length], [1, 0]);
+  await button(b, press('google', gmail('eve@gmail.com', { name: 'Eve Tamm' }), { signup: {} }));
+  assert.equal(providerByEmail(b, 'eve@gmail.com').name, 'Eve Tamm');
+});
+
+test('a desk opened with the button opens with the e-mail code too', async () => {
+  const b = withButtons({});
+  await button(b, press('google', gmail('eve@gmail.com'), { signup: { name: 'Eve' } }));
+  await b.call('/api/haldus/login/code', { email: 'eve@gmail.com' }, { authorization: '' });
+  const code = b.mails.at(-1).html.match(/>(\d{6})</)[1];
+  const r = await b.call('/api/haldus/login/verify', { email: 'eve@gmail.com', code }, { authorization: '' });
+  assert.deepEqual([r.status, r.body.desk], [200, true]);
+});
+
+test('pressing twice opens one desk', async () => {
+  const b = withButtons({});
+  const go = () => button(b, press('google', gmail('eve@gmail.com'), { signup: { name: 'Eve' } }));
+  const [first, second] = [await go(), await go()];
+  assert.deepEqual([first.body.existing, second.body.existing], [false, true]);
+  assert.equal(desks(b).length, 2, 'Mari and one Eve');
+  assert.equal(b.mails.filter((m) => m.to === 'eve@gmail.com').length, 1);
+});
+
+test('a suspended desk\'s address opens no new desk', async () => {
+  const b = withButtons({ email: 'mari@gmail.com', status: 'disabled' });
+  const r = await button(b, press('google', gmail(), { signup: { name: 'Mari' } }));
+  assert.deepEqual([r.status, Object.keys(r.body.error)], [401, core.LANGS]);
+  assert.deepEqual([desks(b).length, identities(b).length, b.mails.length], [1, 0, 0]);
+});
+
+test('an unknown person gets no desk, no session and no stored identity', async () => {
+  const b = withButtons({});
+  const before = sessions(b);
+  const r = await button(b, press('google', gmail('uus@gmail.com', { name: 'Uus Inimene' }), { code: 'x' }));
+  assert.deepEqual(r.body, { unknown: true, email: 'uus@gmail.com', name: 'Uus Inimene', trusted: true, hidden: false });
+  assert.deepEqual([desks(b).length, identities(b).length, sessions(b), b.mails.length], [1, 0, before, 0]);
+});
+
+test('a Google address outside Gmail and Workspace asks for the e-mail code once', async () => {
+  const b = withButtons({ email: 'mari@mail.ee' });
+  const id = press('google', gmail('mari@mail.ee'));
+  assert.deepEqual((await button(b, id)).body, { needCode: true, email: 'mari@mail.ee' });
+  assert.equal(identities(b).length, 0);
+  await codeFor(b, 'mari@mail.ee', 'desk');
+  assert.equal((await verifyWith(b, 'mari@mail.ee', id)).status, 200);
+  assert.equal((await button(b, id)).body.desk, true);
+});
+
+test('a new housekeeper with a non-Gmail Google address opens her desk through the form and its code, and the button works next time', async () => {
+  const b = withButtons({});
+  const id = press('google', gmail('uus@mail.ee'));
+  const r = await button(b, { ...id, signup: { name: 'Uus' } });
+  assert.deepEqual([r.body.unknown, r.body.trusted, desks(b).length], [true, false, 1], 'the address is not proven, so no desk opens');
+  await b.call('/api/haldus/signup', { email: 'uus@mail.ee', name: 'Uus' }, { authorization: '' });
+  const code = b.mails.at(-1).html.match(/>(\d{6})</)[1];
+  assert.equal((await b.call('/api/haldus/login/verify', { email: 'uus@mail.ee', code, identity: id }, { authorization: '' })).status, 200);
+  assert.deepEqual([(await button(b, id)).body.desk, desks(b).length], [true, 2]);
+});
+
+test('a hidden address linked by one code opens the same home next time; signing out everywhere asks for a code again', async () => {
+  const b = withButtons({}, { client: HOME, orders: { o1: deskHome() } });
+  const id = press('apple', apple(HIDDEN));
+  await codeFor(b, 'kati@example.com', 'home');
+  await verifyWith(b, 'kati@example.com', id);
+  assert.deepEqual([identities(b)[0].email, identities(b).length], ['kati@example.com', 1]);
+  assert.equal((await button(b, id)).body.desk, false);
+  await b.haldus.unlinkIdentities(core.homePeople(b.db._cols.orders.get('o1')));
+  assert.equal((await button(b, id)).body.unknown, true);
+  // The desk's „Logi välja kõigist seadmetest“ does the same
+  await codeFor(b, 'mari@example.com', 'desk');
+  await verifyWith(b, 'mari@example.com', id);
+  await b.call('/api/haldus/logout-all', {});
+  assert.equal((await button(b, id)).body.unknown, true);
+});
+
+test('an account linked by code needs a code again after 90 days without a press: the address may be someone else\'s by then', async () => {
+  const b = withButtons({}, { client: HOME, orders: { o1: deskHome() } });
+  const id = press('google', gmail('jaan@mail.ee'));
+  await codeFor(b, 'kati@example.com', 'home');
+  await verifyWith(b, 'kati@example.com', id);
+  const [ref] = [...b.db._cols.identities.keys()];
+  const pressed = async (days) => {
+    await b.db.collection('identities').doc(ref).update({ usedAt: new Date(Date.now() - days * 86400000) });
+    return (await button(b, id)).body;
+  };
+  assert.equal((await pressed(89)).desk, false);
+  assert.ok(identities(b)[0].usedAt.toDate() > new Date(Date.now() - 86400000), 'a press starts the 90 days anew');
+  assert.deepEqual([(await pressed(91)).unknown, (await pressed(91)).token], [true, undefined]);
+  // The account's own proven address needs no link, however long ago it was pressed
+  const own = withButtons({});
+  await button(own, press('apple', apple()));
+  await own.db.collection('identities').doc([...own.db._cols.identities.keys()][0]).update({ usedAt: new Date(0) });
+  assert.equal((await button(own, press('apple', apple()))).body.desk, true);
+});
+
+test('an account linked to a home opens the desk on its own address, and no second one', async () => {
+  const b = withButtons({ email: 'mari@gmail.com' }, { client: HOME, orders: { o1: deskHome() } });
+  const id = press('google', gmail());
+  await codeFor(b, 'kati@example.com', 'home');
+  await verifyWith(b, 'kati@example.com', id);
+  assert.equal((await button(b, id)).body.desk, false, 'the linked home');
+  const r = await button(b, { ...id, signup: { name: 'Mari' } });
+  assert.deepEqual([r.body.desk, r.body.existing, r.body.email, desks(b).length], [true, true, 'mari@gmail.com', 1]);
+});
+
+test('a broken identity in login/verify still signs in', async () => {
+  for (const identity of [{ provider: 'apple', idToken: 'abc', nonce: NONCE }, { provider: 'none' }, 'x', press('apple', apple(HIDDEN), { nonce: 'y'.repeat(32) })]) {
+    const b = withButtons({});
+    await codeFor(b, 'mari@example.com', 'desk');
+    const r = await verifyWith(b, 'mari@example.com', identity);
+    assert.deepEqual([r.status, await signedIn(b, r.body.token), identities(b).length], [200, true, 0]);
+  }
+});
+
+test('an Apple timeout keeps nobody out and loses no earlier token', async () => {
+  const b = withButtons({});
+  b.outside.fail = true;
+  assert.equal((await button(b, press('apple', apple(), { code: 'once' }))).status, 200);
+  assert.equal('apple' in identities(b)[0], false);
+  b.outside.fail = false;
+  await button(b, press('apple', apple(), { code: 'later' }));
+  b.outside.fail = true;
+  await button(b, press('apple', apple(), { code: 'again' }));
+  assert.equal(identities(b)[0].apple.refreshToken, 'refresh-later');
+});
+
+test('a removed household member\'s linked account opens nothing', async () => {
+  const b = withButtons({}, { client: HOME, orders: { o1: deskHome() } });
+  const id = press('google', gmail('jaan@mail.ee'));
+  await codeFor(b, 'jaan@example.com', 'home');
+  await verifyWith(b, 'jaan@example.com', id);
+  assert.equal((await button(b, id)).body.desk, false);
+  await b.db.collection('orders').doc('o1').update({ contacts: [], contactEmails: [] });
+  const r = await button(b, id);
+  assert.deepEqual([r.body.unknown, r.body.token, r.body.email], [true, undefined, 'jaan@mail.ee']);
+});
+
+test('families never see or reply to a hidden address', async () => {
+  const run = async (email) => {
+    const order = { ...deskHome(), contacts: [], contactEmails: [] };
+    const b = withButtons({ email, notifyEmail: email, services: ['cleaning'] }, { client: owner(order), orders: { o1: order } });
+    const seen = (await b.call('/api/me/extras', undefined, {}, 'portalExtrasApi', 'GET')).body;
+    assert.equal((await b.call('/api/haldus/customers/resend-portal', { orderId: 'o1' })).status, 200);
+    return [seen.provider.email, seen.partners[0].email, b.mails.find((m) => m.to === 'kati@example.com').replyTo];
+  };
+  assert.deepEqual(await run('mari@example.com'), ['mari@example.com', 'mari@example.com', 'mari@example.com']);
+  assert.deepEqual(await run(HIDDEN), ['', '', undefined]);
+  // An @icloud.com address Apple made up looks like any other: only the desk opened with it knows
+  const b = withButtons({});
+  await button(b, press('apple', apple('x7_k2@icloud.com', { is_private_email: 'true' }), { signup: { name: 'Eve' } }));
+  await button(b, press('apple', apple('eve@icloud.com'), { signup: { name: 'Eva' } }));
+  const made = ['x7_k2@icloud.com', 'eve@icloud.com'].map((e) => providerByEmail(b, e));
+  assert.deepEqual(made.map((p) => [p.emailHidden, core.hidesEmail(p, p.notifyEmail), core.hidesEmail(p, 'eve@example.com')]), [[true, true, false], [undefined, false, false]]);
+  // GET /api/me is in index.js; no other place there or here gives the desk's address to a family
+  const index = require('fs').readFileSync(path.join(TREE, 'index.js'), 'utf8');
+  assert.match(index, /provider: provider \? \{ name: provider\.name, .* email: haldusCore\.hidesEmail\(provider, provider\.email\) \? '' : provider\.email \} : null/);
+  const src = require('fs').readFileSync(path.join(TREE, 'haldus.js'), 'utf8');
+  assert.doesNotMatch(src, /replyTo: providerReplyTo\(/);
+});
+
+test('a hidden address still gets the new wish and the message, by mail', async () => {
+  const order = { ...deskHome(), contacts: [], contactEmails: [] };
+  const b = withButtons({ email: HIDDEN, notifyEmail: HIDDEN, services: ['cleaning'], lang: 'et' }, { client: owner(order), orders: { o1: order } });
+  const asked = await b.call('/api/me/requests', { serviceId: 'extra-clean', preferredDate: new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10), timeWindow: 'morning' }, {}, 'portalExtrasApi');
+  assert.equal(asked.status, 200, JSON.stringify(asked.body));
+  assert.equal(b.mails.filter((m) => m.to === HIDDEN).length, 1);
+  const [id] = [...b.db._cols.serviceRequests.keys()];
+  assert.equal((await b.call('/api/me/requests/message', { requestId: id, text: 'Tere' }, {}, 'portalExtrasApi')).status, 200);
+  assert.equal(b.mails.filter((m) => m.to === HIDDEN).length, 2);
+});
+
+const deleteDesk = async (b, email = 'mari@example.com') => {
+  await b.db.collection('loginCodes').doc(sha256(`delete:${email}`)).set({ codeHash: core.hashLoginCode(email, '654321'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience: 'delete' });
+  return b.call('/api/haldus/account/delete', { code: '654321' });
+};
+
+test('deleting the account revokes Apple and removes the identities; an Apple failure still deletes the account', async () => {
+  const b = withButtons({});
+  await button(b, press('apple', apple(), { code: 'once' }));
+  await codeFor(b, 'mari@example.com', 'desk');
+  await verifyWith(b, 'mari@example.com', press('google', gmail('mari@mail.ee')));
+  assert.equal(identities(b).length, 2);
+  assert.deepEqual((await deleteDesk(b)).body, { deleted: true });
+  assert.deepEqual(b.outside.revoked, ['refresh-once']);
+  assert.deepEqual([identities(b).length, desks(b).length], [0, 0]);
+  // Apple does not answer, or its token was never fetched: the person removes SUKODA in Apple's settings
+  for (const code of ['once', undefined]) {
+    const f = withButtons({});
+    await button(f, press('apple', apple(), { code }));
+    f.outside.fail = true;
+    assert.deepEqual((await deleteDesk(f)).body, { deleted: true, appleManual: true });
+    assert.deepEqual([identities(f).length, desks(f).length], [0, 0]);
+  }
+  // Signing out everywhere breaks the links, not the token: it is still given back
+  const o = withButtons({});
+  const { token } = (await button(o, press('apple', apple(), { code: 'once' }))).body;
+  await o.call('/api/haldus/logout-all', {}, bearer(token));
+  await codeFor(o, 'mari@example.com', 'desk');
+  const again = (await verifyWith(o, 'mari@example.com')).body.token;
+  await o.db.collection('loginCodes').doc(sha256('delete:mari@example.com')).set({ codeHash: core.hashLoginCode('mari@example.com', '654321'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience: 'delete' });
+  assert.deepEqual((await o.call('/api/haldus/account/delete', { code: '654321' }, bearer(again))).body, { deleted: true });
+  assert.deepEqual([o.outside.revoked, identities(o).length], [['refresh-once'], 0]);
+  // Google keeps nothing of ours to give back
+  const g = withButtons({ email: 'mari@gmail.com' });
+  await button(g, press('google', gmail()));
+  assert.deepEqual((await deleteDesk(g, 'mari@gmail.com')).body, { deleted: true });
+});
+
+test('deleting the desk keeps the button for a home on the same address', async () => {
+  const b = withButtons({}, { orders: { h1: { status: 'paid', type: 'subscription', customer: { email: 'mari@example.com', name: 'Mari' } } } });
+  await button(b, press('apple', apple(), { code: 'once', app: 'desk' }));
+  assert.deepEqual((await deleteDesk(b)).body, { deleted: true });
+  assert.deepEqual([b.outside.revoked, identities(b).length, desks(b).length], [[], 1, 0]);
+  assert.equal((await button(b, press('apple', apple()))).body.desk, false);
+});
+
+test('the Apple key is a secret of haldusApi alone', () => {
+  const secrets = {};
+  const recording = { runWith: (o) => ({ region: () => ({ ...onReq, https: { onRequest: (f) => Object.assign(f, { opts: o }) } }) }) };
+  const b = boot({}, { deps: { functions: recording } });
+  for (const [name, f] of Object.entries(b.haldus.functions)) if (f.opts?.secrets?.includes('APPLE_SIGNIN_KEY')) secrets[name] = true;
+  assert.deepEqual(Object.keys(secrets), ['haldusApi']);
 });

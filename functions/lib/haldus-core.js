@@ -645,6 +645,16 @@ function isValidEmail(email) {
   return e.length >= 5 && e.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 }
 
+/** Apple's „Hide My Email“ address: Apple passes on our letters only, so a family cannot write to it. */
+function isHiddenEmail(email) {
+  return /@(privaterelay\.appleid|private\.icloud)\.com$/.test(normalizeEmail(email));
+}
+
+/** The same for a desk's address; `emailHidden`: Apple said it of the one the desk was opened with. */
+function hidesEmail(provider, email) {
+  return isHiddenEmail(email) || Boolean(provider?.emailHidden && normalizeEmail(email) === normalizeEmail(provider.email));
+}
+
 // What the contact, schedule and upkeep checks answer, in every language of keeled.js: the handlers pass it on as it is,
 // and the desk and the family app's upkeep (errText) show the reader's own. One table, so a sentence reads the same in each check.
 const CHECK_ERR = {
@@ -3027,6 +3037,8 @@ module.exports = {
   providerBroughtHome,
   MAX_CONTACTS,
   normalizeEmail,
+  isHiddenEmail,
+  hidesEmail,
   isValidEmail,
   sanitizeContacts,
   resolveRecipients,

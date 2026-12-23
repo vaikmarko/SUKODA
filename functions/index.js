@@ -1243,7 +1243,7 @@ exports.getClientProfile = functions
             homeProfile: order.homeProfile || null,
             contacts: Array.isArray(order.contacts) ? order.contacts : [],
             schedule: order.schedule ? { ...order.schedule, updatedAt: order.schedule.updatedAt?.toDate?.()?.toISOString() || null } : null,
-            provider: provider ? { name: provider.name, businessName: provider.businessName || '', phone: provider.phone || '', email: provider.email } : null,
+            provider: provider ? { name: provider.name, businessName: provider.businessName || '', phone: provider.phone || '', email: haldusCore.hidesEmail(provider, provider.email) ? '' : provider.email } : null,
             // The app shows every time in the home's zone and marks holidays of the home's country
             timeZone: haldusCore.homeZone(order),
             country: haldusCore.homeCountry(order),
@@ -1584,7 +1584,7 @@ exports.logoutAllDevices = functions
         const auth = await authenticateClient(req);
         if (!auth) return res.status(401).json({ error: 'Unauthorized' });
 
-        const { orderId } = auth;
+        const { orderId, order } = auth;
         const crypto = require('crypto');
         const newToken = crypto.randomBytes(32).toString('hex');
         const tokenHash = crypto.createHash('sha256').update(newToken).digest('hex');
@@ -1600,6 +1600,7 @@ exports.logoutAllDevices = functions
         await Promise.all(sessions.docs.map((d) => d.ref.delete()));
         // After the sessions: a signed-out phone or browser gets no more notices, and none registers in between
         await db.collection('orders').doc(orderId).update({ pushTokens: [], pushSubscriptions: [] });
+        await haldus.unlinkIdentities(haldusCore.homePeople(order));
 
         res.status(200).json({ success: true });
       } catch (error) {
@@ -1634,6 +1635,12 @@ haldus = require('./haldus')({
   NOTIFICATION_EMAIL,
   // Store review sign-in (docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 2): functions/.env, not in git; unset → off
   reviewLogin: { emails: process.env.APP_REVIEW_EMAILS || '', code: process.env.APP_REVIEW_CODE || '' },
+  // Apple's and Google's sign-in (docs/plaanid/2026-12-23-apple-google-sisenemine.md): functions/.env; unset → off.
+  // The key is a secret of haldusApi alone and is read when Apple is called
+  identityLogin: {
+    clientIds: { apple: process.env.APPLE_CLIENT_IDS, google: process.env.GOOGLE_CLIENT_IDS },
+    apple: { teamId: process.env.APPLE_TEAM_ID, keyId: process.env.APPLE_SIGNIN_KEY_ID, privateKey: () => process.env.APPLE_SIGNIN_KEY || '' },
+  },
 });
 
 exports.haldusApi = haldus.functions.haldusApi;

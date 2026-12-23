@@ -2044,7 +2044,8 @@ test('a flower shop cannot become a provider: not at signup, by invite, by the r
   const src = fs.readFileSync(path.join(__dirname, '../haldus.js'), 'utf8');
   const handler = (key, len = 2500) => { const at = src.indexOf(`'${key}': async`); assert.ok(at > 0, key); return src.slice(at, at + len); };
   // Signup, profile and admin keep only services a provider can hold
-  assert.match(handler('POST /api/haldus/signup'), /\.filter\(\(s\) => core\.canHoldCategory\(s\)\)/);
+  const openDesk = src.slice(src.indexOf('async function openDesk('), src.indexOf('async function openDesk(') + 2500);
+  assert.match(openDesk, /\.filter\(\(s\) => core\.canHoldCategory\(s\)\)/);
   assert.match(handler('POST /api/haldus/profile', 4000), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) && s !== 'warranty' && s !== 'building'\)/);
   assert.match(handler('POST /api/admin/providers'), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) \|\| s === 'other'\)/);
   assert.match(handler('POST /api/admin/providers/update'), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) \|\| s === 'other'\)/);

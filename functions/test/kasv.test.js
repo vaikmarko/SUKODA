@@ -164,7 +164,7 @@ const read = (rel) => fs.readFileSync(path.join(__dirname, rel), 'utf8');
 
 test('signup writes the source on a new desk only, from the server-side facts and the link tag', () => {
   const haldus = read('../haldus.js');
-  const signup = haldus.slice(haldus.indexOf("'POST /api/haldus/signup'"), haldus.indexOf("'POST /api/haldus/signup'") + 6000);
+  const signup = haldus.slice(haldus.indexOf('async function openDesk('), haldus.indexOf('async function openDesk(') + 4000);
   assert.match(signup, /source: core\.providerSource\(\{ kutse: invited, referredBy, utm: b\.source \}\)/);
   assert.ok(signup.indexOf('core.providerSource(') > signup.indexOf('const referredBy'), 'the referrer is known before the source is decided');
 });

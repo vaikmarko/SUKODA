@@ -25,7 +25,7 @@ Markol on vaja Firebase'i konsoolis: Project settings → Cloud Messaging → Ap
 ## 3. Konto kustutamine
 
 1. `POST /api/haldus/account/delete-code` saadab konto e-postile 6-kohalise koodi. Vastus `{ sent: true, email }`.
-2. `POST /api/haldus/account/delete` kehaga `{ "code": "123456" }` kustutab kohe. Vastus `{ deleted: true }`; rakendus kustutab seejärel oma tokeni.
+2. `POST /api/haldus/account/delete` kehaga `{ "code": "123456" }` kustutab kohe. Vastus `{ deleted: true }`; rakendus kustutab seejärel oma tokeni. Kui inimene sisenes Apple'iga ja Apple luba tagasi ei võtnud, on vastuses ka `appleManual: true`: rakendus ütleb, kust ta SUKODA Apple'i seadetes ise eemaldab.
 
 Partnerilepinguga töölaud (Arco järelteenindus) saab 403 ja juhise kirjutada tere@sukoda.ee.
 
@@ -38,3 +38,8 @@ Partnerilepinguga töölaud (Arco järelteenindus) saab 403 ja juhise kirjutada 
 5. Ainult vastus 401 (ja `auth/validate` vastus 400) tähendab, et sessioon on läbi. Ajapiir, 429 ja serveri viga jätavad sessiooni alles ja rakendus pakub „Proovi uuesti“.
 6. „Logi välja“: nii töölaud kui ka kodu saadavad `POST /api/haldus/logout`, mis lõpetab ainult selle seadme sessiooni. Teised seadmed jäävad sisse, ka kodu omaniku omad: igal seadmel on oma sessioon. Token kustub telefonist ka siis, kui server ei vasta.
 7. Poe ülevaatus: failis `functions/.env` (see ei ole git'is) on `APP_REVIEW_EMAILS` ja `APP_REVIEW_CODE`. Loetletud aadressid saavad `login/code` ja `account/delete-code` peale kirja asemel selle kindla koodi. Kehtivat koodi ei kirjutata üle, nii et 5 vale katse järel on kood lukus, kuni see aegub (10 minutit). Kui väärtusi pole, ei muutu midagi. Funktsioonid pannakse välja põhikaustast, sest `.env` ei ole git'is.
+8. „Jätka Apple'iga“ ja „Jätka Google'iga“: `POST /api/haldus/login/identity` kehaga `{ "provider": "apple" | "google", "idToken": "…", "nonce": "…", "code": "…" }`. Rakendus teeb iga vajutuse jaoks juhusliku `nonce`-i, annab telefonile selle `sha256` ja serverile algse. `code` on Apple'i ühekordne kood, Google'il seda ei ole. Liitumisel lisandub `"signup": { … }` samade väljadega, mis `POST /api/haldus/signup` kehas. Vastused:
+   - `{ token, desk, existing, email }`: sees, nagu `login/verify` järel. `existing: false` tähendab, et töölaud avati praegu.
+   - `{ needCode: true, email }`: sellel aadressil on kodu või töölaud, aga Google ei vastuta aadressi eest. Rakendus küsib `login/code`-iga koodi ja saadab `login/verify` kehas kaasa `"identity": { provider, idToken, nonce, code }`. Järgmine kord piisab nupust.
+   - `{ unknown: true, email, name, trusted, hidden }`: kodu ega töölauda ei ole ja midagi ei loodud. Kui `trusted` on `false`, käib liitumine vormi ja koodiga.
+   - 401 ja 404 toovad ühe lause neljas keeles, 400 tähendab, et liitujal puudub nimi.

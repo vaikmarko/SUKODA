@@ -17,6 +17,7 @@ const ui = require('./lib/email-ui');
 const site = require('./lib/site');
 const push = require('./push');
 const { createSlack } = require('./lib/slack');
+const { createIdentity } = require('./lib/identiteet');
 
 module.exports = function createHaldus(deps) {
   const {
@@ -38,6 +39,7 @@ module.exports = function createHaldus(deps) {
     calService,
     NOTIFICATION_EMAIL,
     reviewLogin,
+    identityLogin,
   } = deps;
 
   const SITE = site.SITE_URL;
@@ -130,13 +132,16 @@ module.exports = function createHaldus(deps) {
     return contact || String(provider.name || '').trim();
   }
 
+  // Apple's and Google's sign-in; without client ids both are off
+  const identity = createIdentity(identityLogin);
+
   // Alerts and the morning counts (docs/plaanid/2026-12-10-kasvu-vundament.md, lõik 2); without a token it sends nothing
   const slack = createSlack({ db });
 
   // Route table helper: `${METHOD} ${path-after-/api}`
-  function router(handlers, { rateLimitName, rateLimitMax = 60, timeoutSeconds = 60 } = {}) {
+  function router(handlers, { rateLimitName, rateLimitMax = 60, timeoutSeconds = 60, secrets = [] } = {}) {
     return functions
-      .runWith({ secrets: SECRETS, timeoutSeconds }).region('europe-west1')
+      .runWith({ secrets: [...SECRETS, ...secrets], timeoutSeconds }).region('europe-west1')
       .https.onRequest((req, res) => {
         cors(req, res, async () => {
           if (rateLimitName && !checkRateLimit(req, res, rateLimitName, rateLimitMax, 60000)) return;
@@ -1681,6 +1686,13 @@ module.exports = function createHaldus(deps) {
     const e = core.normalizeEmail(provider?.notifyEmail || provider?.email);
     return core.isValidEmail(e) ? e : undefined;
   }
+  /** The desk's address for a family's answer; not a hidden one, because Apple passes on only the letters SUKODA sends. */
+  function familyReplyTo(provider) {
+    const e = providerReplyTo(provider);
+    return core.hidesEmail(provider, e) ? undefined : e;
+  }
+  /** The desk's address as a family sees it */
+  const familyEmail = (provider) => (core.hidesEmail(provider, provider.email) ? '' : provider.email || '');
   /** Request and visit mail is read in the portal; replies must not land in a partner inbox */
   const PORTAL_REPLY_TO = site.NO_REPLY_ADDRESS;
 
@@ -1767,6 +1779,7 @@ module.exports = function createHaldus(deps) {
     email: { et: 'E-posti aadress ei ole õige', en: 'The e-mail address is not valid.', ru: 'Адрес эл. почты указан неверно.', es: 'La dirección de correo no es válida.' },
     address: { et: 'Aadress on kohustuslik', en: 'Address is required.', ru: 'Укажите адрес.', es: 'Escribe la dirección.' },
     code: { et: 'Sisesta kood', en: 'Enter the code.', ru: 'Введите код.', es: 'Escribe el código.' },
+    signIn: { et: 'Sisenemine ei õnnestunud. Proovi uuesti.', en: 'Sign-in failed. Try again.', ru: 'Вход не удался. Попробуйте снова.', es: 'No se ha podido entrar. Inténtalo de nuevo.' },
   };
 
   // The desk's answers about a wish, in every language; the desk shows its own (haldus.html errText)
@@ -2180,7 +2193,7 @@ module.exports = function createHaldus(deps) {
 
     const lang = langOf(order);
     const providerName = provider?.name || order.providerName || null;
-    await notifyOrder(order, awayCustomerEmail({ order, period, cancelled: inRange, providerName, lang, by }), { replyTo: providerReplyTo(provider) });
+    await notifyOrder(order, awayCustomerEmail({ order, period, cancelled: inRange, providerName, lang, by }), { replyTo: familyReplyTo(provider) });
     if (by === 'customer' && provider) {
       await sendEmail({ to: providerReplyTo(provider) || provider.email, ...awayProviderEmail({ provider, order, period, cancelled: inRange }) });
     }
@@ -2229,7 +2242,7 @@ module.exports = function createHaldus(deps) {
     const mail = upcoming.length
       ? (() => { const m = scheduleEmail({ order: fresh, bookings: upcoming, providerName, lang }); return { subject: tt.subjAwayRemoved, html: m.html.replace(escapeHtml(tt.scheduleTitle), escapeHtml(tt.awayRemovedTitle)).replace(escapeHtml(tt.scheduleIntro(providerName)), escapeHtml(tt.awayRemovedIntro(providerName))) }; })()
       : { subject: tt.subjAwayRemoved, html: wrap(H2(tt.awayRemovedTitle) + P(`${tt.hello(escapeHtml(firstName(primaryName(order))))} ${escapeHtml(tt.awayRemovedIntro(providerName))}`) + portalBlock(lang), lang) };
-    await notifyOrder(fresh, mail, { replyTo: providerReplyTo(provider) });
+    await notifyOrder(fresh, mail, { replyTo: familyReplyTo(provider) });
     if (by === 'customer' && provider) {
       await sendEmail({ to: providerReplyTo(provider) || provider.email, ...awayProviderEmail({ provider, order, period, removed: true }) });
     }
@@ -3371,7 +3384,7 @@ module.exports = function createHaldus(deps) {
         const firstWhen = first
           ? `${formatWhen(first.scheduledAt, lang, zone)}, ${formatTime(first.scheduledAt, zone, core.homeCountry(orderData))}`
           : '';
-        await sendEmail({ to: email, ...welcomeEmail({ order: orderData, providerName: provider.name, portalUrl, lang, role, firstWhen }), replyTo: providerReplyTo(provider) });
+        await sendEmail({ to: email, ...welcomeEmail({ order: orderData, providerName: provider.name, portalUrl, lang, role, firstWhen }), replyTo: familyReplyTo(provider) });
         welcomeSent = true;
       } catch (e) {
         console.error('Welcome email failed (non-fatal):', e);
@@ -3988,6 +4001,147 @@ module.exports = function createHaldus(deps) {
   }
 
   // ============================================================
+  // Apple's and Google's sign-in (docs/plaanid/2026-12-23-apple-google-sisenemine.md). identities/{hash} says only whose
+  // address an Apple or Google account opens; sessions, rights and data stay where they are. It is written once the
+  // person got in, so nothing is kept of someone who has no home or desk.
+  // ============================================================
+
+  /** The person behind an Apple or Google token, or null. The log gets the reason, never the token or the address. */
+  async function readIdentity(b) {
+    if (!identity.on(b?.provider)) return null;
+    try {
+      const who = await identity.check(b);
+      if (who.ok) return who;
+      console.error('identity refused', b.provider, who.reason);
+    } catch (e) {
+      console.error('identity check failed', b.provider, e && e.message);
+      await slack.serverError('login identity', e);
+    }
+    return null;
+  }
+
+  const identityRef = (who) => db.collection('identities').doc(sha256(`${who.provider}:${who.sub}`));
+
+  /**
+   * The address a code linked this account to, or ''. As long as a session (TOKEN_DAYS): an address can
+   * change hands, so after 90 days without a press the account needs a code again.
+   */
+  const linkedEmail = (known) => (toDate(known?.usedAt) > new Date(Date.now() - TOKEN_DAYS * 24 * 60 * 60 * 1000) ? known.email : '');
+
+  /**
+   * What identities/{hash} keeps. A deleted account gives Apple's lasting token back (forgetIdentities). The newest one
+   * counts: the one before is dead when the person has removed SUKODA in Apple's settings and come back.
+   */
+  async function identityPatch(who, email, code, known) {
+    const patch = { provider: who.provider, email, usedAt: Timestamp.fromDate(new Date()), ...(known ? {} : { createdAt: FieldValue.serverTimestamp() }) };
+    if (who.provider === 'apple' && code) {
+      try {
+        const refreshToken = await identity.appleToken({ code: str(code, 1000), clientId: who.clientId });
+        if (refreshToken) patch.apple = { clientId: who.clientId, refreshToken };
+      } catch (e) { console.error('apple token failed', e && e.message); }
+    }
+    return patch;
+  }
+
+  /**
+   * „Logi välja kõigist seadmetest“: an account linked with a code asks for a code again, as every device does. The
+   * document stays, because it holds the Apple token a deletion gives back.
+   */
+  async function unlinkIdentities(emails) {
+    for (const email of emails) {
+      const snap = await db.collection('identities').where('email', '==', core.normalizeEmail(email)).get();
+      await commitPatches(snap.docs.map((d) => [d.ref, { usedAt: null }]));
+    }
+  }
+
+  /**
+   * After an account is deleted: Apple's permission is given back (Apple asks for it) and the links go, unless the
+   * address still has a home or a desk. True: Apple did not take it, so the person removes SUKODA in Apple's settings.
+   */
+  async function forgetIdentities(email) {
+    if (await findLoginTarget(email)) return false;
+    const snap = await db.collection('identities').where('email', '==', email).get();
+    let manual = false;
+    for (const d of snap.docs) {
+      const { provider, apple } = d.data();
+      if (provider === 'apple') {
+        try {
+          if (!apple) throw new Error('no token was kept');
+          await identity.revokeApple(apple);
+        } catch (e) {
+          manual = true;
+          console.error('apple revoke failed', e && e.message);
+        }
+      }
+      await d.ref.delete();
+    }
+    return manual;
+  }
+
+  /**
+   * A new desk, for the signup form and for the Apple and Google button. `b` is the form's fields; `link` also writes the
+   * button's identity ({ ref, patch }). One transaction: pressing twice finds the desk the first press opened.
+   */
+  async function openDesk(b, { name, email, link, hidden }) {
+    let inviteCode = null;
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const candidate = core.providerInviteCode(crypto.randomBytes(8));
+      if (candidate && !(await findProviderByInviteCode(candidate))) { inviteCode = candidate; break; }
+    }
+    // A colleague link counts only when a new desk is opened, never for an existing one
+    const referredBy = core.referralInviter(await findProviderByInviteCode(str(b.kolleeg, 40).toUpperCase()), email);
+    // A household invite counts as the source only when the server issued it; a made-up code falls back to the link tag
+    const kutse = inviteIdOf(b.kutse);
+    const invited = kutse ? (await db.collection('partnerInvites').doc(kutse).get()).exists : false;
+    const services = (Array.isArray(b.services) ? b.services : []).filter((s) => core.canHoldCategory(s));
+    const ref = db.collection('providers').doc();
+    const found = await db.runTransaction(async (tx) => {
+      if (link) await tx.get(link.ref);
+      const dup = await tx.get(db.collection('providers').where('email', '==', email).limit(1));
+      if (!dup.empty) return dup.docs[0];
+      tx.set(ref, {
+        name,
+        email,
+        notifyEmail: email,
+        // An address Apple made for us; one that ends in @icloud.com looks like any other (core.hidesEmail)
+        ...(hidden ? { emailHidden: true } : {}),
+        phone: str(b.phone, 40),
+        businessName: str(b.businessName, 160),
+        city: str(b.city, 80),
+        services: services.length ? services : ['cleaning'],
+        status: 'active',
+        lang: core.langOf(b.lang),
+        // The browser's own zone (Intl); a missing or unknown one writes nothing, and nothing means Tallinn and EE
+        ...(core.isPlaceZone(b.timeZone) ? { timeZone: b.timeZone, country: core.countryOfZone(b.timeZone) } : {}),
+        plan: 'free',
+        ...(inviteCode ? { inviteCode } : {}),
+        ...(referredBy ? { referredBy } : {}),
+        // Where the desk came from, for the nightly growth counts (docs/plaanid/2026-12-10-kasvu-vundament.md)
+        source: core.providerSource({ kutse: invited, referredBy, utm: b.source }),
+        createdBy: 'self',
+        createdAt: FieldValue.serverTimestamp(),
+        updatedAt: FieldValue.serverTimestamp(),
+      });
+      if (link) tx.set(link.ref, link.patch, { merge: true });
+      return null;
+    });
+    if (found) return { doc: found, created: false };
+    try {
+      await sendEmail({
+        to: NOTIFICATION_EMAIL,
+        subject: `SUKODA | Uus partner liitus — ${name}`,
+        html: wrap(H2('Uus teenusepakkuja') + P(`${escapeHtml(name)}${b.businessName ? ' · ' + escapeHtml(str(b.businessName, 160)) : ''} avas endale töölaua.`)
+          + `<div style="background:#FFFFFF;padding:24px;margin-bottom:24px;border: 1px solid #E6E0D8;border-radius: 20px;">${ROW('E-post', escapeHtml(email))}${b.phone ? ROW('Telefon', escapeHtml(str(b.phone, 40))) : ''}${ROW('Teenused', escapeHtml((services.length ? services : ['cleaning']).map((s) => core.SERVICE_CATEGORIES[s]?.et || s).join(', ')))}${b.city ? ROW('Piirkond', escapeHtml(str(b.city, 80))) : ''}</div>`
+          + P('Ta saab kohe kliente lisada.', 'font-size:12px;'), 'et'),
+      });
+    } catch (e) { console.error('signup operator mail failed', e); }
+    return { doc: await ref.get(), created: true };
+  }
+
+  /** A household's invite code as its link carries it, or '' */
+  const inviteIdOf = (v) => (/^[A-Za-z0-9]{20}$/.test(str(v, 40)) ? str(v, 40) : '');
+
+  // ============================================================
   // Account deletion: an e-mail code, then the person and their data go at once
   // ============================================================
 
@@ -4380,7 +4534,7 @@ module.exports = function createHaldus(deps) {
       } catch (e) {
         console.error('login verify failed', sha256(email));
         await slack.serverError('login verify', e);
-        return res.status(500).json({ error: { et: 'Sisenemine ei õnnestunud. Proovi uuesti.', en: 'Sign-in failed. Try again.', ru: 'Вход не удался. Попробуйте снова.', es: 'No se ha podido entrar. Inténtalo de nuevo.' } });
+        return res.status(500).json({ error: ERR.signIn });
       }
       if (!audience) return res.status(401).json(fail);
       if (audience.mismatch) {
@@ -4397,10 +4551,63 @@ module.exports = function createHaldus(deps) {
         await claimPartnerInvites(target.providerDoc);
       }
       const session = await issueLoginSession(target, email);
+      // The code proved the address, so the Apple or Google account that asked for it opens it next time. A failure keeps nobody out
+      const who = req.body?.identity ? await readIdentity(req.body.identity) : null;
+      if (who) {
+        try {
+          const ref = identityRef(who);
+          await ref.set(await identityPatch(who, email, req.body.identity.code, (await ref.get()).data()), { merge: true });
+        } catch (e) { console.error('identity link failed', e && e.message); }
+      }
       // The code is used up: signing out and in again, or on a second phone, gets a new one at once
       await db.collection('rateLimits').doc(`login_code_${sha256(email)}`).set({ lastSent: FieldValue.delete() }, { merge: true })
         .catch((e) => console.error('login wait not cleared', e)); // the session is made and the code used: she is in
       res.status(200).json({ token: session.token, desk: session.desk });
+    },
+
+    /**
+     * „Jätka Apple'iga“ and „Jätka Google'iga“: { provider, idToken, nonce, code?, app?, signup? }. The phone's proof opens
+     * what the e-mail code opens: { token, desk, existing, email }. `signup` (the form's fields) opens a new desk for an
+     * address that has none. needCode: the address has a home or a desk, but the provider does not vouch for it, so one
+     * code is asked (login/code, then login/verify with `identity`). unknown: no home and no desk; nothing was written.
+     */
+    'POST /api/haldus/login/identity': async (req, res) => {
+      if (!checkRateLimit(req, res, 'login-identity', 20, 300000)) return;
+      const b = req.body || {};
+      if (!identity.on(b.provider)) return res.status(404).json({ error: ERR.signIn });
+      const who = await readIdentity(b);
+      if (!who) return res.status(401).json({ error: ERR.signIn });
+      const ref = identityRef(who);
+      const known = (await ref.get()).data();
+      const door = b.app === 'desk' || b.signup ? 'desk' : '';
+      // The address a code linked this account to, while it still has a home or a desk; else the account's own
+      const linked = linkedEmail(known);
+      let email = linked && await findLoginTarget(linked) ? linked : who.email;
+      let target = email ? await findLoginTarget(email, door) : null;
+      // A home behind the link and a desk on the account's own address: the desk, not a second one
+      if (!target && who.email && email !== who.email) {
+        const own = await findLoginTarget(who.email, door);
+        if (own) { email = who.email; target = own; }
+      }
+      const proven = Boolean(email) && (email === linked || who.trusted);
+      if (target && !proven) return res.status(200).json({ needCode: true, email });
+      if (target) {
+        if (target.audience === 'desk') await claimPartnerInvites(target.providerDoc);
+        await ref.set(await identityPatch(who, email, b.code, known), { merge: true });
+        const session = await issueLoginSession(target, email);
+        return res.status(200).json({ token: session.token, desk: session.desk, existing: true, email });
+      }
+      if (!b.signup || !proven) return res.status(200).json({ unknown: true, email, name: who.name, trusted: proven, hidden: email === who.email && who.hidden });
+      const name = str(b.signup.name, 120) || who.name;
+      if (!name) return res.status(400).json({ error: ERR.name });
+      const { doc, created } = await openDesk(b.signup, { name, email, hidden: email === who.email && who.hidden, link: { ref, patch: await identityPatch(who, email, b.code, known) } });
+      if (doc.data().status === 'disabled') return res.status(401).json({ error: ERR.signIn });
+      // One letter with a sign-in link: with a hidden address it is the only way onto a computer
+      if (created) {
+        await claimPartnerInvites(doc);
+        await sendProviderMagicLink(doc);
+      }
+      res.status(200).json({ token: await issueProviderToken(doc.ref), desk: true, existing: !created, email });
     },
 
     /**
@@ -4498,7 +4705,12 @@ module.exports = function createHaldus(deps) {
       try {
         const done = acc.kind === 'desk' ? await deleteDeskAccount(acc.provider) : await deleteResidentAccount(acc.email, acc.auth);
         console.log('account deleted', acc.kind, sha256(acc.email), JSON.stringify(done));
-        res.status(200).json({ deleted: true });
+        let appleManual = false;
+        try { appleManual = await forgetIdentities(acc.email); } catch (e) {
+          console.error('identities kept after delete', sha256(acc.email), e && e.message);
+          await slack.serverError('account delete identities', e);
+        }
+        res.status(200).json({ deleted: true, ...(appleManual ? { appleManual } : {}) });
       } catch (e) {
         console.error('account delete failed', acc.kind, sha256(acc.email), e && e.message);
         await slack.serverError('account delete', e);
@@ -4548,10 +4760,9 @@ module.exports = function createHaldus(deps) {
         await giveReviewCode(email, review);
         return res.status(200).json({ sent: true, codeSent: true, existing: true });
       }
-      const services = (Array.isArray(b.services) ? b.services : []).filter((s) => core.canHoldCategory(s));
 
       // A household's invite code rides on the sign-in link; the signed-in desk claims it, so a typed e-mail never takes it
-      const kutse = /^[A-Za-z0-9]{20}$/.test(str(b.kutse, 40)) ? str(b.kutse, 40) : '';
+      const kutse = inviteIdOf(b.kutse);
       const rl = db.collection('rateLimits').doc(`signup_code_${sha256(email)}`);
       const rlDoc = await rl.get();
       const lastSent = toDate(rlDoc.data()?.lastSent) || new Date(0);
@@ -4560,7 +4771,6 @@ module.exports = function createHaldus(deps) {
       }
 
       const dup = await db.collection('providers').where('email', '==', email).limit(1).get();
-      let providerDoc = null;
       if (!dup.empty) {
         if (dup.docs[0].data().status === 'disabled') {
           return res.status(200).json({ sent: true, codeSent: true, existing: true });
@@ -4581,48 +4791,8 @@ module.exports = function createHaldus(deps) {
         if (await sendEmail({ to: email, ...loginCodeEmail(code, core.langOf(dup.docs[0].data())) }) === false) return res.status(500).json(MAIL_REFUSED);
         await rl.set({ lastSent: FieldValue.serverTimestamp(), count: FieldValue.increment(1) }, { merge: true });
         return res.status(200).json({ sent: true, codeSent: true, existing: true });
-      } else {
-        let inviteCode = null;
-        for (let attempt = 0; attempt < 4; attempt += 1) {
-          const candidate = core.providerInviteCode(crypto.randomBytes(8));
-          if (candidate && !(await findProviderByInviteCode(candidate))) { inviteCode = candidate; break; }
-        }
-        // A colleague link counts only when a new desk is opened, never for an existing one
-        const referredBy = core.referralInviter(await findProviderByInviteCode(str(b.kolleeg, 40).toUpperCase()), email);
-        // A household invite counts as the source only when the server issued it; a made-up code falls back to the link tag
-        const invited = kutse ? (await db.collection('partnerInvites').doc(kutse).get()).exists : false;
-        const ref = await db.collection('providers').add({
-          name,
-          email,
-          notifyEmail: email,
-          phone: str(b.phone, 40),
-          businessName: str(b.businessName, 160),
-          city: str(b.city, 80),
-          services: services.length ? services : ['cleaning'],
-          status: 'active',
-          lang,
-          // The browser's own zone (Intl); a missing or unknown one writes nothing, and nothing means Tallinn and EE
-          ...(core.isPlaceZone(b.timeZone) ? { timeZone: b.timeZone, country: core.countryOfZone(b.timeZone) } : {}),
-          plan: 'free',
-          ...(inviteCode ? { inviteCode } : {}),
-          ...(referredBy ? { referredBy } : {}),
-          // Where the desk came from, for the nightly growth counts (docs/plaanid/2026-12-10-kasvu-vundament.md)
-          source: core.providerSource({ kutse: invited, referredBy, utm: b.source }),
-          createdBy: 'self',
-          createdAt: FieldValue.serverTimestamp(),
-          updatedAt: FieldValue.serverTimestamp(),
-        });
-        providerDoc = await ref.get();
-        try {
-          await sendEmail({
-            to: NOTIFICATION_EMAIL,
-            subject: `SUKODA | Uus partner liitus — ${name}`,
-            html: wrap(H2('Uus teenusepakkuja') + P(`${escapeHtml(name)}${b.businessName ? ' · ' + escapeHtml(str(b.businessName, 160)) : ''} avas endale töölaua.`)
-              + `<div style="background:#FFFFFF;padding:24px;margin-bottom:24px;border: 1px solid #E6E0D8;border-radius: 20px;">${ROW('E-post', escapeHtml(email))}${b.phone ? ROW('Telefon', escapeHtml(str(b.phone, 40))) : ''}${ROW('Teenused', escapeHtml((services.length ? services : ['cleaning']).map((s) => core.SERVICE_CATEGORIES[s]?.et || s).join(', ')))}${b.city ? ROW('Piirkond', escapeHtml(str(b.city, 80))) : ''}</div>`
-              + P('Ta saab kohe kliente lisada.', 'font-size:12px;'), 'et'),
-          });
-        } catch (e) { console.error('signup operator mail failed', e); }
       }
+      const { doc: providerDoc } = await openDesk(b, { name, email });
 
       const rawToken = await issueProviderToken(providerDoc.ref);
       const url = `${HALDUS_URL}?token=${rawToken}${kutse ? `&kutse=${kutse}` : ''}`;
@@ -4729,6 +4899,7 @@ module.exports = function createHaldus(deps) {
         sessionTokenHash: FieldValue.delete(), sessionTokenExpiresAt: FieldValue.delete(),
       });
       await endProviderSessions(provider.id);
+      await unlinkIdentities([provider.email]);
       await db.collection('providers').doc(provider.id).update({ pushTokens: [], pushSubscriptions: [] });
       res.status(200).json({ success: true });
     },
@@ -5031,7 +5202,7 @@ module.exports = function createHaldus(deps) {
       if (r.error) return res.status(r.status || 400).json({ error: r.error });
       await ref.update({ maintenance: r.items, maintenanceNextDue: core.maintenanceNextDue(r.items), updatedAt: FieldValue.serverTimestamp() });
       if (r.done) {
-        try { await notifyOrder(order, maintenanceDoneEmail({ order, item: r.done, provider, lang: langOf(order) }), { replyTo: providerReplyTo(provider) }); } catch (e) { console.error('maintenance done mail failed', e); }
+        try { await notifyOrder(order, maintenanceDoneEmail({ order, item: r.done, provider, lang: langOf(order) }), { replyTo: familyReplyTo(provider) }); } catch (e) { console.error('maintenance done mail failed', e); }
       }
       res.status(200).json({ success: true, maintenance: serializeMaintenanceForProvider({ ...order, maintenance: r.items }), notified: !!r.done });
     },
@@ -5084,7 +5255,7 @@ module.exports = function createHaldus(deps) {
       const email = primaryEmail(acc.order);
       if (!core.isValidEmail(email)) return res.status(400).json({ error: { et: 'Kliendil ei ole e-posti aadressi', en: 'The client has no e-mail address.', ru: 'У клиента нет адреса эл. почты.', es: 'El cliente no tiene correo electrónico.' } });
       const portalUrl = await issueClientToken(acc.ref, TOKEN_DAYS, invitedByCleaner(acc.order, acc.role));
-      await sendCustomerMail(acc.order, welcomeEmail({ order: acc.order, providerName: provider.name, portalUrl, lang: langOf(acc.order), role: acc.role }), { to: email, replyTo: providerReplyTo(provider) });
+      await sendCustomerMail(acc.order, welcomeEmail({ order: acc.order, providerName: provider.name, portalUrl, lang: langOf(acc.order), role: acc.role }), { to: email, replyTo: familyReplyTo(provider) });
       res.status(200).json({ success: true, inviteUrl: portalUrl });
     },
 
@@ -6193,7 +6364,7 @@ module.exports = function createHaldus(deps) {
         contactName: p.contactName || '',
         businessName: p.businessName || '',
         phone: p.phone || '',
-        email: p.email || '',
+        email: familyEmail(p),
         canDisconnect: cat !== 'warranty' && cat !== 'building' && !(cat === 'cleaning' && order.stripeSubscriptionId && order.subscriptionStatus === 'active'),
       }));
       res.status(200).json({
@@ -6214,7 +6385,7 @@ module.exports = function createHaldus(deps) {
           name: provider.name,
           businessName: provider.businessName || '',
           phone: provider.phone || '',
-          email: provider.email,
+          email: familyEmail(provider),
           leadDays: avail ? avail.leadDays : 14,
           offeredExtras: avail ? avail.offeredExtras : core.CLEANER_EXTRA_IDS,
           // Her price line, her catalogue prices and the services she named, ordered as "other".
@@ -7168,7 +7339,7 @@ module.exports = function createHaldus(deps) {
         const order = { ...orderDoc.data(), id: orderRef.id, providerId: provider.id, providerName: provider.name, ...zonePatch };
         const lang = langOf(order);
         const portalUrl = await issueClientToken(orderRef);
-        await sendCustomerMail(order, welcomeEmail({ order, providerName: provider.name, portalUrl, lang, role }), { replyTo: providerReplyTo(provider) });
+        await sendCustomerMail(order, welcomeEmail({ order, providerName: provider.name, portalUrl, lang, role }), { replyTo: familyReplyTo(provider) });
         if (upcoming.length) {
           await notifyOrder(order, scheduleEmail({ order, bookings: upcoming.map((u) => ({ ...u, providerName: provider.name })), providerName: provider.name, lang }), { replyTo: PORTAL_REPLY_TO });
         }
@@ -7483,7 +7654,7 @@ module.exports = function createHaldus(deps) {
       requestCancelledProviderEmail, proposalAcceptedProviderEmail, providerMaintenanceReminderEmail },
     functions: {
       // Hosting answers after 60 s whatever happens; the longer limit lets a desk's holiday finish moving every visit
-      haldusApi: router(haldusHandlers, { rateLimitName: 'haldus', rateLimitMax: 120, timeoutSeconds: 300 }),
+      haldusApi: router(haldusHandlers, { rateLimitName: 'haldus', rateLimitMax: 120, timeoutSeconds: 300, secrets: ['APPLE_SIGNIN_KEY'] }),
       portalExtrasApi: router(portalHandlers, { rateLimitName: 'portal-extras', rateLimitMax: 60 }),
       adminProvidersApi: router(adminHandlers, { rateLimitName: 'admin-providers', rateLimitMax: 60 }),
       lunastaApi: router(lunastaHandlers, { rateLimitName: 'lunasta', rateLimitMax: 30 }),
@@ -7499,6 +7670,7 @@ module.exports = function createHaldus(deps) {
     findHomeSession,
     authenticateHome,
     issueOwnerSession,
+    unlinkIdentities,
     // Helpers reused by index.js
     sendVisitNotification,
     sendVisitReminders,
