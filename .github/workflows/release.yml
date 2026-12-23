@@ -52,7 +52,9 @@ jobs:
           bundler-cache: true
           working-directory: mobile
 
+      # Sending the texts sets up no Flutter
       - run: flutter pub get
+        if: ${{ !inputs.texts }}
 
       # The key goes to the runner's temp folder and never into the log. Without it the run stops here rather than
       # sign with the debug key, which Play refuses anyway. A backslash is doubled because key.properties reads it as
