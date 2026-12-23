@@ -41,6 +41,13 @@ class HomeState extends ChangeNotifier {
   /// again (plan osa 6a)
   String extrasError = '';
 
+  /// The tab was pulled down and an answer failed: the text key of the line above it, as the desk's loadError. Without it
+  /// the spinner came and went as if everything were new. A load nobody asked for stays silent.
+  String pullError = '';
+
+  /// Why the last GET of each answer failed, as a text key
+  String _meFail = '', _extrasFail = '';
+
   int _meSeq = 0;
   DateTime? _loadedAt;
   HomeView? _view;
@@ -104,14 +111,17 @@ class HomeState extends ChangeNotifier {
           extras = r.data;
           _view = null;
           _maintSeen();
-          extrasError = '';
+          extrasError = _extrasFail = '';
           _extrasRead = asked;
           typeChanged = false;
           _paidCheck();
-        } else if (r.status != 401 && (extras == null || typeChanged)) {
+        } else {
+          _extrasFail = r.status == 401 ? '' : _failKey(r);
+        }
+        if (!r.ok && r.status != 401 && (extras == null || typeChanged)) {
           // A 401 has already signed out through Api.onUnauthorized. After a change of the home's type the works held
           // are the old type's, so a failed load is said as when nothing loaded (osa 7d)
-          extrasError = r.offline ? t('shell.netFail') : t('app.loadFail');
+          extrasError = t(_extrasFail);
         }
         _changed();
       } while (_extrasAgain);
@@ -119,6 +129,15 @@ class HomeState extends ChangeNotifier {
       _extrasRun = null;
       notifyListeners();
     }
+  }
+
+  static String _failKey(ApiResult r) => r.offline ? 'shell.netFail' : 'app.loadFail';
+
+  /// The tab pulled down
+  Future<void> pull() async {
+    await reload();
+    pullError = _meFail.isNotEmpty ? _meFail : _extrasFail;
+    notifyListeners();
   }
 
   /// „Kontrolli uuesti“ (`asked`) and a return from the background: both answers again (the web's loadProfile). A failed
@@ -160,11 +179,14 @@ class HomeState extends ChangeNotifier {
           }
         }
         _loadedAt = clock();
-        checkError = '';
-      } else if (speak && r.status != 401) {
+        checkError = pullError = _meFail = '';
+      } else {
+        _meFail = r.status == 401 ? '' : _failKey(r);
+      }
+      if (!r.ok && speak && r.status != 401) {
         // The web only logs it (minu.html loadProfile); a button that greys and comes back has not said whether it checked.
         // The key, so the line follows a change of language
-        checkError = r.offline ? 'shell.netFail' : 'app.loadFail';
+        checkError = _meFail;
       }
       _changed();
       await loadExtras();
@@ -848,7 +870,7 @@ class HomeState extends ChangeNotifier {
     };
   }
 
-  // ---- osa 7d: Pere and Inimesed sinu kodu juures ----
+  // ---- osa 7d: Pere and Kes sinu kodu eest hoolitseb ----
 
   /// The list of the last 200 and the GET /api/me asked before it: an answer to that one gets it (7b's _savedProfile)
   List<Object?>? _savedContacts;
@@ -864,6 +886,9 @@ class HomeState extends ChangeNotifier {
   /// landed. A wrong address is the server's sentence, which names it; the web says contactsSaveFailed on every refusal.
   Future<String?> saveContacts(List<Map<String, dynamic>> cards) async {
     if (kontoBusy.isNotEmpty) return null;
+    // A person with a phone alone would be dropped without a word: the server keeps who has a name or an address
+    bool blank(Object? v) => '${v ?? ''}'.trim().isEmpty;
+    if (cards.any((c) => blank(c['name']) && blank(c['email']) && !blank(c['phone']))) return t('home.contactNeedsName');
     kontoBusy = 'contacts';
     notifyListeners();
     try {

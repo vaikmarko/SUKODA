@@ -113,7 +113,7 @@ extension Calendar on DeskView {
 
   /// The day's visits that are not cancelled, by time
   List<Map<String, dynamic>> dayVisits(String date) {
-    final rows = bookings.where((b) => b['status'] != 'cancelled' && dateOf(b['scheduledAt']) == date).indexed.toList()
+    final rows = (visitsByDay[date] ?? const <Map<String, dynamic>>[]).indexed.toList()
       ..sort((a, b) {
         final c = '${a.$2['scheduledAt']}'.compareTo('${b.$2['scheduledAt']}');
         return c != 0 ? c : a.$1 - b.$1;

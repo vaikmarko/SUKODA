@@ -59,6 +59,7 @@ class Rig {
     List<String> languages = const ['et-EE'],
     DateTime Function()? clock,
     FakeMessaging? messaging,
+    String platform = 'ios',
   })  : store = store ?? MemoryStore(session),
         prefs = MemoryPrefs(prefs) {
     api = Api(
@@ -67,7 +68,7 @@ class Rig {
         return answer(req);
       }),
       base: 'https://sukoda.test',
-      platform: 'ios',
+      platform: platform,
     );
     state = AppState(
       api: api,
@@ -253,7 +254,7 @@ Map<String, dynamic> deskCalendar() {
         'endTime': eve.add(Duration(hours: hours, minutes: minutes)).toIso8601String(),
         'kind': kind,
         'note': 'Võti on naabri juures, kolmas korrus vasakul',
-        'customerNote': 'Tulen seekord veidi hiljem, kui olime kokku leppinud',
+        'customerNote': 'nt tulen seekord veidi hiljem, kui olime kokku leppinud',
         'source': 'provider',
       };
   (me['bookings'] as List).addAll(<Map<String, dynamic>>[
@@ -354,6 +355,14 @@ class FakeMessaging implements Messaging {
     fresh = false;
     return yes;
   }
+
+  /// The system has a question of its own; Android 12 and older has none
+  bool question = true;
+  @override
+  Future<bool> asks() async => question;
+
+  @override
+  Future<void> openSettings() async => log.add('settings');
 
   @override
   Future<String?> token() async {

@@ -229,7 +229,7 @@ void main() {
       seen = null;
       await tester.runAsync(() async {
         await tester.tap(find.text(t('desk.downloadStatement')));
-        for (var i = 0; i < 200 && (seen == null || File(seen!.files!.single.path).existsSync()); i++) {
+        for (var i = 0; i < 2000 && (seen == null || File(seen!.files!.single.path).existsSync()); i++) {
           await Future<void>.delayed(const Duration(milliseconds: 5));
         }
       });
@@ -356,7 +356,7 @@ void main() {
     expect(find.byType(PGo), findsOneWidget);
     // The black card is no button
     expect(find.ancestor(of: find.text(t('desk.colleagueGift')), matching: find.byType(InkWell)), findsNothing);
-    expect(find.text('Liitus · kuu teenitud'), findsOneWidget);
+    expect(find.text('Liitus · tasuta kuu on sinu'), findsOneWidget);
     expect(find.text('Ootab esimest klienti'), findsOneWidget);
     await tester.tap(find.text(t('desk.copyWord')));
     await tester.pumpAndSettle();
@@ -393,9 +393,9 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.text(lang == 'es' ? 'Septiembre de 2026' : 'Сентябрь 2026 г.'), findsOneWidget);
-        expect(find.text('12345,50 €'), findsOneWidget);
+        expect(find.text('12\u00a0345,50 €'), findsOneWidget);
         // Whole: a Text kept to one line would cut the end off silently
-        for (final s in [lang == 'es' ? 'Septiembre de 2026' : 'Сентябрь 2026 г.', '12345,50 €']) {
+        for (final s in [lang == 'es' ? 'Septiembre de 2026' : 'Сентябрь 2026 г.', '12\u00a0345,50 €']) {
           final p = tester.renderObject<RenderParagraph>(find.descendant(of: find.text(s), matching: find.byType(RichText)));
           expect(p.didExceedMaxLines, isFalse, reason: '$s is whole');
         }

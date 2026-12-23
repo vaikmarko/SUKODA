@@ -294,7 +294,7 @@ void main() {
     }
 
     Future<void> openForm(WidgetTester tester) async {
-      await tester.tap(find.text('Uus spetsialist? Ava tasuta töölaud', findRichText: true));
+      await tester.tap(find.text('Oled koduhoidja? Ava tasuta töölaud', findRichText: true));
       await tester.pumpAndSettle();
     }
 
@@ -313,13 +313,13 @@ void main() {
       await tester.pumpAndSettle();
       await tapText(tester, 'Edasi: hinnad');
       expect(find.text('Sisesta kood'), findsOneWidget);
-      expect(find.text('Uus spetsialist? Ava tasuta töölaud', findRichText: true), findsNothing, reason: 'not on the code step');
+      expect(find.text('Oled koduhoidja? Ava tasuta töölaud', findRichText: true), findsNothing, reason: 'not on the code step');
       await tester.enterText(find.byType(TextField), '123456');
       await tester.runAsync(settle);
       await tester.pumpAndSettle();
     }
 
-    testWidgets('„Uus spetsialist?“ opens the form, and „Mul on juba ligipääs“ goes back with the fields kept', (tester) async {
+    testWidgets('„Oled koduhoidja?“ opens the form, and „Mul on juba ligipääs“ goes back with the fields kept', (tester) async {
       final rig = await signInScreen(tester);
       expect(find.text('Ava oma töölaud'), findsNothing);
       await tester.enterText(find.byType(TextField), 'mari@example.com');
@@ -329,7 +329,7 @@ void main() {
       await tester.enterText(field('Nimi'), 'Mari Maasikas');
       await tester.enterText(field('Piirkond'), 'Viimsi');
       rig.state.signError = 'x';
-      await tapText(tester, 'Mul on juba ligipääs. Logi sisse');
+      await tapText(tester, 'Mul on juba töölaud. Sisene');
       expect(rig.state.signError, '');
       expect(find.text('Saada kood'), findsOneWidget);
       await openForm(tester);
@@ -441,9 +441,9 @@ void main() {
     testWidgets('the entry line is one link with a 44 px place to tap', (tester) async {
       final handle = tester.ensureSemantics();
       await signInScreen(tester);
-      final line = find.text('Uus spetsialist? Ava tasuta töölaud', findRichText: true);
+      final line = find.text('Oled koduhoidja? Ava tasuta töölaud', findRichText: true);
       expect(tester.getSize(find.ancestor(of: line, matching: find.byType(GestureDetector)).first).height, greaterThanOrEqualTo(44));
-      expect(tester.getSemantics(line), matchesSemantics(label: 'Uus spetsialist? Ava tasuta töölaud', isLink: true, hasTapAction: true));
+      expect(tester.getSemantics(line), matchesSemantics(label: 'Oled koduhoidja? Ava tasuta töölaud', isLink: true, hasTapAction: true));
       handle.dispose();
     });
 
@@ -501,7 +501,7 @@ void main() {
     testWidgets('„Valmis“ saves the prices and closes on Tööd without „Salvestatud“', (tester) async {
       final rig = await signInScreen(tester);
       await signUpAndEnter(tester);
-      await tester.enterText(find.widgetWithText(TextField, 'alates 45 €'), '50 €');
+      await tester.enterText(find.widgetWithText(TextField, '45 €'), '50 €');
       await tapText(tester, 'Valmis');
       expect(rig.paths.last, 'POST /api/haldus/availability');
       expect((rig.body(rig.calls.length - 1)['extraPrices'] as Map)['windows'], '50 €');

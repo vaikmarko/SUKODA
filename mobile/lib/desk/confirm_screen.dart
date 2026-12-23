@@ -7,6 +7,7 @@ import '../widgets.dart';
 import 'desk_state.dart';
 import 'requests.dart';
 import 'today.dart';
+import 'visit_form_screen.dart' show pickVisitDate;
 
 /// „Kinnita aeg“ (haldus.html:1296–1325): the day, the hour, how long, the price where one is asked, a word to the
 /// client. A time that overlaps another visit comes back with the visits and „Kinnita siiski“.
@@ -42,16 +43,9 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
   }
 
   Future<void> _pickDate(DeskView v) async {
-    final first = DateTime.parse(v.todayStr);
-    final at = DateTime.parse(_date);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: at.isBefore(first) ? first : at,
-      firstDate: first,
-      lastDate: first.add(const Duration(days: 730)),
-    );
+    final picked = await pickVisitDate(context, v, _date, v.t('desk.dateLabel'), future: true);
     if (picked == null || !mounted) return;
-    _change(() => _date = '${picked.year}-${_two(picked.month)}-${_two(picked.day)}');
+    _change(() => _date = picked);
   }
 
   /// A new day, hour or length clears the overlap and „Kinnita siiski“, as the web's „Paku“ does: force goes only with
@@ -107,12 +101,13 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
       canPop: !_saving,
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(17, 16, 17, 40),
+            padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + MediaQuery.paddingOf(context).bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               PBack(label: t('desk.tabWishes')),
               const SizedBox(height: 8),
-              Semantics(header: true, child: Text(t('desk.confirmTime'), style: Txt.subTitle)),
+              Semantics(header: true, child: PTitle(t('desk.confirmTime'))),
               const SizedBox(height: 8),
               Text('${v.nameOf(r)} · ${r['customerName'] ?? ''}', style: Txt.lead),
               if (terms.isNotEmpty) ...[
@@ -126,9 +121,10 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                 ),
               ],
               const SizedBox(height: 12),
-              Text(t('desk.confirmLead'), style: sans(14, color: C.muted)),
+              Text(t(priced ? 'desk.confirmLead' : 'desk.confirmLeadTime'), style: sans(14, color: C.muted)),
               const SizedBox(height: 24),
               FieldPair(
+                texts: (formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone), _time),
                 left: Labelled(
                   label: t('desk.dateLabel'),
                   child: PSelect(
@@ -257,16 +253,34 @@ class Conflicts extends StatelessWidget {
 
 /// Two fields side by side, as the web's grid-cols-2
 class FieldPair extends StatelessWidget {
-  const FieldPair({super.key, required this.left, required this.right});
+  const FieldPair({super.key, required this.left, required this.right, this.texts});
   final Widget left;
   final Widget right;
 
+  /// What the two PSelects show. A long value would be drawn smaller than its neighbour: the wider one takes more of the
+  /// row, and where both do not fit they stand one under the other.
+  final (String, String)? texts;
+
   @override
-  Widget build(BuildContext context) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: left),
-        const SizedBox(width: 12),
-        Expanded(child: right),
-      ]);
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        const gap = 12.0;
+        final half = (box.maxWidth - gap) / 2;
+        final pair = texts;
+        var a = half;
+        if (pair != null) {
+          final needA = PSelect.widthOf(context, pair.$1), needB = PSelect.widthOf(context, pair.$2);
+          if (needA + needB + gap > box.maxWidth) {
+            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [left, const SizedBox(height: 20), right]);
+          }
+          if (needA > half) a = needA;
+          if (needB > half) a = box.maxWidth - gap - needB;
+        }
+        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(width: a, child: left),
+          const SizedBox(width: gap),
+          Expanded(child: right),
+        ]);
+      });
 }
 
 /// An eyebrow over its field (.eyebrow + .p-field's margin-top)
@@ -282,5 +296,3 @@ class Labelled extends StatelessWidget {
         child,
       ]);
 }
-
-String _two(int n) => n < 10 ? '0$n' : '$n';

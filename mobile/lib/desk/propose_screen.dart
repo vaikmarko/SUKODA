@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
@@ -87,18 +89,19 @@ class _ProposeScreenState extends State<ProposeScreen> {
       canPop: !_saving,
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(17, 16, 17, 40),
+            padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + MediaQuery.paddingOf(context).bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               PBack(label: t('desk.tabWishes')),
               const SizedBox(height: 8),
-              Semantics(header: true, child: Text(t('desk.proposeTitle'), style: Txt.subTitle)),
+              Semantics(header: true, child: PTitle(t('desk.proposeTitle'))),
               const SizedBox(height: 8),
               Text(v.proposeWished(r), style: Txt.lead),
               const SizedBox(height: 24),
               Eyebrow(t('desk.proposeDay')),
               const SizedBox(height: 10),
-              _Grid(columns: 5, children: [
+              _Grid(columns: _columns(context, 5, days.map((d) => math.max(drawnWord(context, '${d.day}', sans(20), whole: true), drawnWord(context, d.wd.toUpperCase(), sans(11, spacing: 11 * 0.08), whole: true)))), children: [
                 for (final d in days)
                   PChoice(
                     on: _date == d.date,
@@ -107,16 +110,16 @@ class _ProposeScreenState extends State<ProposeScreen> {
                     label: v.fmtDateLong(d.date),
                     onTap: _saving ? null : () => _choose(date: d.date),
                     builder: (fg) => Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text(d.wd.toUpperCase(), style: sans(11, weight: FontWeight.w500, color: fg, height: 1.2, spacing: 11 * 0.08), maxLines: 1),
+                      Text(d.wd.toUpperCase(), style: sans(11, color: fg, height: 1.2, spacing: 11 * 0.08), maxLines: 1),
                       const SizedBox(height: 2),
-                      Text('${d.day}', style: sans(20, weight: FontWeight.w500, color: fg, height: 1.2)),
+                      Text('${d.day}', style: sans(20, color: fg, height: 1.2)),
                     ]),
                   ),
               ]),
               const SizedBox(height: 24),
               Eyebrow(t('desk.proposeClock')),
               const SizedBox(height: 10),
-              _Grid(columns: 4, children: [
+              _Grid(columns: _columns(context, 4, [drawnWord(context, '00:00', sans(15), whole: true)]), children: [
                 for (final c in proposeClocks)
                   PChoice(
                     on: _time == c,
@@ -142,7 +145,12 @@ class _ProposeScreenState extends State<ProposeScreen> {
               if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
               const SizedBox(height: 24),
               PGo(
-                label: _saving ? t('desk.proposing') : t('desk.proposeSend', {'when': v.whenMid(_date, _time)}),
+                label: _saving
+                    ? t('desk.proposing')
+                    // „Paku:“ with nothing after it says nothing: the time comes in once both are chosen
+                    : _date.isEmpty || _time.isEmpty
+                        ? t('desk.proposeTime')
+                        : t('desk.proposeSend', {'when': v.whenMid(_date, _time)}),
                 onPressed: ready ? _send : null,
               ),
               const SizedBox(height: 10),
@@ -156,6 +164,16 @@ class _ProposeScreenState extends State<ProposeScreen> {
 }
 
 /// The web's grid-cols-N gap-2: equal cells, rows as many as needed
+/// How many cells a row takes so that none of `widths` breaks in two: fewer in the phone's larger text
+int _columns(BuildContext context, int most, Iterable<double> widths) {
+  final need = widths.fold(0.0, math.max), room = MediaQuery.sizeOf(context).width - 2 * pageSide;
+  var n = most;
+  while (n > 2 && need > (room - 8 * (n - 1)) / n - 10) {
+    n--;
+  }
+  return n;
+}
+
 class _Grid extends StatelessWidget {
   const _Grid({required this.columns, required this.children});
   final int columns;

@@ -213,7 +213,7 @@ extension Homes on DeskView {
   /// euroLabel: „120,00 €“
   String euroLabel(Object? cents) {
     final n = cents is num ? cents : num.tryParse('$cents') ?? 0;
-    return '${(n / 100).toStringAsFixed(2).replaceAll('.', ',')} €';
+    return '${groupThousands((n / 100).toStringAsFixed(2).replaceAll('.', ','))} €';
   }
 
   /// A month with no sum: „Hinnas sees“ when every line is in her price, otherwise the price is still to agree

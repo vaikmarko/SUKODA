@@ -115,7 +115,7 @@ class _MonthScreenState extends State<MonthScreen> {
           child: Semantics(
             header: true,
             liveRegion: true,
-            child: FittedBox(fit: BoxFit.scaleDown, child: Text(title, maxLines: 1, style: serif(32, height: 1.1))),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text(title, maxLines: 1, style: Txt.cardTitle)),
           ),
         ),
         const SizedBox(width: 12),
@@ -137,7 +137,6 @@ class _MonthScreenState extends State<MonthScreen> {
       children: [
         const SizedBox(height: 20),
         PSheet(
-          padding: const EdgeInsets.all(24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Eyebrow(t('desk.monthTotal')),
             const SizedBox(height: 8),
@@ -145,7 +144,7 @@ class _MonthScreenState extends State<MonthScreen> {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(v.euroShort((block['cents'] as num? ?? 0).round()), maxLines: 1, style: serif(56, height: 1)),
+              child: Text(v.euroShort((block['cents'] as num? ?? 0).round()), maxLines: 1, style: Txt.bigSum),
             ),
             if (homes.isNotEmpty) ...[const SizedBox(height: 8), Text(v.monthCountLine(block), style: sans(16, color: C.muted))],
           ]),
@@ -181,7 +180,8 @@ class _HomeLine extends StatelessWidget {
     final sent = v.homeSent(month, home);
     final toMark = v.homeToMark(month, home);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+      // The link brings its own room below: the row looks as deep under it as over the name
+      padding: EdgeInsets.fromLTRB(20, 14, 20, toMark ? 4 : 14),
       child: LayoutBuilder(builder: (context, box) {
         // .h-month-side is half the line. When the name's longest word and the side's fit together, neither breaks in
         // the middle („Отметить счёт отправленным“, „цена по договорённости“): the side grows or gives way from half
@@ -190,7 +190,7 @@ class _HomeLine extends StatelessWidget {
         double most(Iterable<double> ws) => ws.fold(0.0, math.max);
         final nameWord = most([drawnWord(context, name, Txt.rowName), drawnWord(context, meta, Txt.rowMeta)]);
         final sideWord = most([
-          drawnWord(context, sum, sans(16, weight: FontWeight.w500), whole: home['cents'] is num && home['cents'] != 0),
+          drawnWord(context, sum, sans(16), whole: home['cents'] is num && home['cents'] != 0),
           if (sent) drawnWord(context, t('desk.invoiceSentDone'), sans(14)),
           if (toMark) drawnWord(context, busy ? t('desk.saving') : t('desk.markInvoicedLong'), Txt.link),
         ]);
@@ -207,7 +207,7 @@ class _HomeLine extends StatelessWidget {
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: cap),
             child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(sum, style: sans(16, weight: FontWeight.w500), textAlign: TextAlign.right),
+              Text(sum, style: sans(16), textAlign: TextAlign.right),
               if (sent)
                 Padding(padding: const EdgeInsets.only(top: 2), child: Text(t('desk.invoiceSentDone'), style: sans(14, color: C.muted), textAlign: TextAlign.right)),
               if (toMark)
@@ -254,7 +254,7 @@ class PlanScreen extends StatelessWidget {
                       child: Row(children: [
                         Expanded(child: Text(v.invoiceRow(inv), style: sans(16))),
                         const SizedBox(width: 12),
-                        Text(v.invoiceAmount(inv), style: serif(16, weight: FontWeight.w400)),
+                        Text(v.invoiceAmount(inv), style: sans(16)),
                         if (v.invoicePdf(inv) case final pdf?) ...[
                           const SizedBox(width: 16),
                           // „PDF“ is narrower than a finger: the link keeps 44 px, its word on the right
@@ -295,7 +295,7 @@ class ColleagueScreen extends StatelessWidget {
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(color: C.black, borderRadius: BorderRadius.circular(20)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t('desk.colleagueSub'), style: serif(24, weight: FontWeight.w400, height: 1.33, color: C.paper)),
+                Text(t('desk.colleagueSub'), style: Txt.cardTitle.copyWith(color: C.paper)),
                 const SizedBox(height: 8),
                 Text(t('desk.colleagueGift'), style: sans(16, color: C.lineStrong)),
               ]),
@@ -316,7 +316,7 @@ class ColleagueScreen extends StatelessWidget {
             ),
             if (v.colleagues.isNotEmpty) ...[
               const SizedBox(height: 24),
-              PRows(children: [for (final c in v.colleagues) PSideLine(name: '${c['name'] ?? ''}', side: v.colleagueSide(c), nameStyle: sans(16))]),
+              PRows(children: [for (final c in v.colleagues) PSideLine(name: '${c['name'] ?? ''}', side: v.colleagueSide(c))]),
             ],
           ]);
         },

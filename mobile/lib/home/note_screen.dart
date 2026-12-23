@@ -96,7 +96,7 @@ class _NoteScreenState extends State<NoteScreen> {
             bottom: false,
             child: LayoutBuilder(
               builder: (context, box) {
-                final width = box.maxWidth - 48;
+                final width = box.maxWidth - 2 * pageSide;
                 final foot = _footStyle;
                 // „Saada“ stays above the keyboard. The field scrolls its caret into sight, so the room under it holds the
                 // field's three lines below the caret (16 px at 1.5, by the phone's text size) and its padding (14), an
@@ -106,11 +106,11 @@ class _NoteScreenState extends State<NoteScreen> {
                 final err = _error.isEmpty ? 0.0 : 24 + _height(context, _error, Txt.small, width);
                 final line = MediaQuery.textScalerOf(context).scale(16) * 1.5;
                 final room = math.min(
-                  3 * line + 14 + err + 24 + _height(context, v.noteFoot, foot, width) + 16 + 56 + 20,
+                  3 * line + 14 + err + 24 + (v.noteFoot.isEmpty ? 0 : _height(context, v.noteFoot, foot, width) + 16) + 56 + 20,
                   math.max(0.0, box.maxHeight - line - 24),
                 );
                 return SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(24, 16, 24, 40 + bottom),
+                  padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + bottom),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -134,7 +134,7 @@ class _NoteScreenState extends State<NoteScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Semantics(header: true, child: Text(v.noteTitle(visit), style: Txt.subTitle)),
+                        Semantics(header: true, child: PTitle(v.noteTitle(visit))),
                         // The web's header has mb-6 (minu.html:2424)
                         const SizedBox(height: 24),
                         Text(v.noteLead(visit), style: Txt.quiet),
@@ -147,6 +147,7 @@ class _NoteScreenState extends State<NoteScreen> {
                             decoration: BoxDecoration(
                               color: C.cream.withValues(alpha: 0.6),
                               border: Border.all(color: C.line),
+                              borderRadius: BorderRadius.circular(14),
                             ),
                             child: Text(t('home.notOrderable'), style: Txt.quiet),
                           ),
@@ -160,7 +161,7 @@ class _NoteScreenState extends State<NoteScreen> {
                             child: PArea(
                               controller: _note,
                               label: t('home.noteMessage'),
-                              hint: t('home.phCleaningNote'),
+                              hint: v.notePlaceholder(visit),
                               lines: 4,
                               onChanged: (_) => setState(() {}),
                               scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, room),
@@ -168,9 +169,8 @@ class _NoteScreenState extends State<NoteScreen> {
                           ),
                         ),
                         if (_error.isNotEmpty) ...[const SizedBox(height: 24), ErrLine(_error)],
-                        const SizedBox(height: 24),
-                        Text(v.noteFoot, style: foot),
-                        const SizedBox(height: 16),
+                        if (v.noteFoot.isNotEmpty) ...[const SizedBox(height: 24), Text(v.noteFoot, style: foot)],
+                        SizedBox(height: v.noteFoot.isEmpty ? 24 : 16),
                         // The web sends a note under five characters where the home has no housekeeper, and the server
                         // refuses it („Kirjuta oma küsimus“): here the button waits for five in every home
                         PGo(
@@ -213,32 +213,16 @@ class _NoteScreenState extends State<NoteScreen> {
       SizedBox(width: double.infinity, child: Text(v.noteDoneBody(done.providerName), style: Txt.quiet, textAlign: TextAlign.center)),
       const SizedBox(height: 32),
       if (open) ...[
-        Center(
-          child: SizedBox(
-            width: _own(context, openIt, _goStyle, width),
-            child: PGo(label: openIt, small: true, onPressed: () => _open(r)),
-          ),
-        ),
+        PGo(label: openIt, onPressed: () => _open(r)),
         const SizedBox(height: 12),
       ],
-      Center(
-        child: SizedBox(
-          width: _own(context, got, open ? _go2Style : _goStyle, width),
-          child: open
-              ? PGo2(label: got, small: true, onPressed: () => Navigator.of(context).maybePop())
-              : PGo(label: got, small: true, onPressed: () => Navigator.of(context).maybePop()),
-        ),
-      ),
+      open
+          ? SizedBox(width: double.infinity, child: PGo2(label: got, onPressed: () => Navigator.of(context).maybePop()))
+          : PGo(label: got, onPressed: () => Navigator.of(context).maybePop()),
     ];
   }
 
   static final _footStyle = Txt.small.copyWith(color: C.muted, height: 1.625);
-  static final _goStyle = Txt.go.copyWith(fontSize: 15, height: 1.2), _go2Style = Txt.go2.copyWith(height: 1.2);
-
-  /// A small button's own width: its label on one line, the padding (2 × 12) and PGo2's border (2 × 1), never wider
-  /// than the row
-  static double _own(BuildContext context, String label, TextStyle style, double max) =>
-      math.min(max, drawnWord(context, label, style, whole: true).ceilToDouble() + 26);
 }
 
 /// How tall `text` is drawn here in `width`: bold text and the phone's text size

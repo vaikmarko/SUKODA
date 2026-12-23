@@ -9,7 +9,7 @@ import 'theme.dart';
 import 'widgets.dart';
 
 /// Sisene: e-mail, then the six-digit code, as public/app.html and public/app.js. The view (desk or home) follows
-/// the server's answer, so one screen serves both. „Uus spetsialist?“ turns the e-mail step into Ava oma töölaud
+/// the server's answer, so one screen serves both. „Oled koduhoidja?“ turns the e-mail step into Ava oma töölaud
 /// (haldus.html:60–111, plan osa 5e), whose code step is this one.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.state});
@@ -57,7 +57,7 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   void _primary() => s.step == SignStep.code
-      ? s.verify(_code.text)
+      ? _verify(_code.text)
       : s.signup
           ? s.signUp(name: _name.text, value: _email.text, services: [..._services], city: _city.text)
           : s.sendCode(_email.text);
@@ -72,7 +72,13 @@ class _SignInScreenState extends State<SignInScreen> {
   /// The sixth digit sends the code: the code the phone fills in from the e-mail signs in without another tap
   void _codeChanged(String value) {
     setState(() {});
-    if (value.length == 6) s.verify(value);
+    if (value.length == 6) _verify(value);
+  }
+
+  Future<void> _verify(String value) async {
+    if (!await s.verify(value) || !mounted) return;
+    setState(_code.clear);
+    _codeFocus.requestFocus();
   }
 
   @override
@@ -87,13 +93,13 @@ class _SignInScreenState extends State<SignInScreen> {
         child: Column(children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
+              padding: const EdgeInsets.fromLTRB(pageSide, 24, pageSide, 24),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 const WLogo(),
                 const SizedBox(height: 24),
                 Semantics(
                   header: true,
-                  child: Text(t(code ? 'shell.codeTitle' : (signup ? 'desk.signupTitle' : 'shell.signTitle')), style: Txt.shellTitle),
+                  child: PTitle(t(code ? 'shell.codeTitle' : (signup ? 'desk.signupTitle' : 'shell.signTitle')), Txt.homeTitle),
                 ),
                 // The web's signup has no lead under its title
                 if (!signup) ...[
@@ -124,7 +130,9 @@ class _SignInScreenState extends State<SignInScreen> {
                   Semantics(liveRegion: true, child: Text(s.signError, style: Txt.small.copyWith(color: C.err))),
                 ],
                 if (code) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
+                  Text(t('app.codeHelp'), style: Txt.small.copyWith(color: C.muted)),
+                  const SizedBox(height: 4),
                   PLink(label: t('shell.newCode'), onPressed: s.busy ? null : _backToEmail),
                 ] else if (signup) ...[
                   // haldus.html:109–111: the way back, the fields kept
@@ -136,6 +144,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 ],
                 const SizedBox(height: 16),
                 _languages(),
+                if (!code) PLegal(t: t),
               ]),
             ),
           ),
@@ -143,7 +152,7 @@ class _SignInScreenState extends State<SignInScreen> {
           Container(
             width: double.infinity,
             decoration: const BoxDecoration(color: C.white, border: Border(top: BorderSide(color: C.line))),
-            padding: EdgeInsets.fromLTRB(24, 16, 24, bottom > 24 ? bottom : 24),
+            padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, bottom > 24 ? bottom : 24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               PGo(
                 label: s.busy
@@ -269,7 +278,7 @@ class _SignInScreenState extends State<SignInScreen> {
     ];
   }
 
-  /// .card-line (app.html): „Uus spetsialist? Ava tasuta töölaud“, the whole line one place to tap
+  /// .card-line (app.html): „Oled koduhoidja? Ava tasuta töölaud“, the whole line one place to tap
   Widget _signupLine() {
     final line = s.t('shell.deskSignupLine');
     final link = s.t('shell.deskSignupLink');

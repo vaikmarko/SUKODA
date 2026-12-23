@@ -540,9 +540,9 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
   },
   'paku, overlap': (tester, s) async {
     await _push(tester, ProposeScreen(state: s, desk: s.desk!, r: s.desk!.wish('w1')!));
-    await _tapText(tester, '11:00');
     await tester.tap(find.byType(PChoice).first);
     await tester.pumpAndSettle();
+    await _tapText(tester, '11:00');
     await _tapText(tester, s.t('desk.proposeSend', {'when': s.desk!.view.whenMid('2026-12-11', '11:00')}));
     expect(find.text(s.t('desk.proposeAnyway')), findsOneWidget);
   },
@@ -1198,7 +1198,7 @@ Future<void> _upkeepErr(WidgetTester tester, AppState s, {bool form = false}) as
   }
 
   if (form) {
-    await tap(s.t('home.addShort'));
+    await tap(s.t('home.fromList'));
     await tap(s.t('home.addOwn'));
     await tester.enterText(find.byType(TextField), 'Saunaahju kivide vahetus ja korstna puhastus');
     FocusManager.instance.primaryFocus?.unfocus();
@@ -1350,6 +1350,17 @@ Future<void> show(WidgetTester tester, Widget app, double width, {double height 
   await tester.pump();
 }
 
+/// „Muuda aega“: „Saada“ rests until the day or the hour differs from the visit's own, so the 20th is taken
+Future<void> pickAnotherDay(WidgetTester tester, AppState state) async {
+  await tester.ensureVisible(find.byType(PSelect).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.byType(PSelect).first);
+  await tester.pumpAndSettle();
+  await tester.tap(find.descendant(of: find.byType(DatePickerDialog), matching: find.text('20')).last);
+  await tester.tap(find.text(state.t('desk.doneClose')));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   for (final width in [320.0, 390.0]) {
     for (final lang in ['et', 'en', 'ru', 'es']) {
@@ -1446,6 +1457,8 @@ void main() {
     await tester.pumpWidget(SukodaApp(state: rig.state));
     await tester.pump();
     expect(tester.testTextInput.isVisible, isTrue, reason: 'the code field takes the keyboard');
+    await tester.ensureVisible(find.text('Eesti'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Eesti'));
     await tester.pumpAndSettle();
     expect(tester.testTextInput.isVisible, isFalse, reason: 'opening the list closes the keyboard');
@@ -1652,7 +1665,7 @@ void main() {
       expect(find.byType(TodayView), findsOneWidget, reason: 'never a blank screen');
     });
 
-    testWidgets('another visit opened while Tehtud saves: „Tagasi päeva juurde“ still goes to Tööd', (tester) async {
+    testWidgets('another visit opened while Tehtud saves: „Tagasi tööde juurde“ still goes to Tööd', (tester) async {
       final gate = Completer<void>();
       final rig = await signedIn(tester, unmarked: false, gate: gate);
       final v = rig.state.desk!.view;
@@ -1754,7 +1767,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Ava kalender on the empty day opens this month', (tester) async {
+    testWidgets('Vaata aegu on the empty day opens this month', (tester) async {
       final rig = await onDesk(tester, deskMe([visit('v3', deskMorning.add(const Duration(days: 1)))]));
       await _tapText(tester, rig.state.t('desk.openCalendar'));
       expect(find.byType(CalendarScreen), findsOneWidget);
@@ -1915,6 +1928,8 @@ void main() {
       final t = rig.state.t;
       await _tapText(tester, t('desk.tabCalendar'));
       await _tapText(tester, '9');
+      await tester.ensureVisible(find.widgetWithText(PLink, t('desk.done')));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(PLink, t('desk.done')));
       await tester.pumpAndSettle();
       expect(rig.state.desk!.error, isNotEmpty);
@@ -2132,12 +2147,12 @@ void main() {
         t('desk.sizeMed'),
         t('desk.clientActive'),
         'Kass Miisu, palun ära lase teda välja',
-        'Iga 2 nädala tagant, teisipäev kell 10:00 · 180 min · 65 €',
+        factsLine('Iga 2 nädala tagant, teisipäev kell 10:00 · 180 min · 65 €'),
         'Akende pesu mõlemalt poolt koos raamidega, Vaipade süvapuhastus',
         '13. detsember 2026 – 20. detsember 2026',
         'kristiina.tammekivi-lepasaar@example.test, Jaan-Eerik Tammekivi-Lepasaar',
         'Võti on naabri juures, kolmas korrus vasakul. Koer on rahulik.',
-        'november 2026',
+        'November 2026',
         '130,00 €',
         '10. november · Koristus · 65 €',
         'Täna',
@@ -2151,8 +2166,11 @@ void main() {
       expect(find.descendant(of: find.byType(DayRow), matching: find.textContaining('Kristiina')), findsNothing);
       // A fact sits in the middle of its row and a profile row at its top, as the web's p-line is-static and is-top
       const email = 'kristiina.tammekivi-lepasaar@example.test';
-      expect(tester.getCenter(find.text(t('desk.emailLabel'))).dy, closeTo(tester.getCenter(find.text(email)).dy, 0.5));
-      expect(tester.getTopLeft(find.text(t('desk.pets'))).dy, closeTo(tester.getTopLeft(find.text('Kass Miisu, palun ära lase teda välja')).dy, 0.5));
+      expect(tester.getCenter(find.text(t('desk.sizeLabel'))).dy, closeTo(tester.getCenter(find.text('3 tuba')).dy, 0.5));
+      // An address too long for its half goes under the label whole
+      expect(tester.getTopLeft(find.text(email)).dy, greaterThan(tester.getBottomLeft(find.text(t('desk.emailLabel'))).dy));
+      expect(tester.getTopLeft(find.text(email)).dx, closeTo(tester.getTopLeft(find.text(t('desk.emailLabel'))).dx, 0.5));
+      expect(tester.getTopLeft(find.text(t('desk.flowerPreference')).first).dy, closeTo(tester.getTopLeft(find.text('Valged tulbid')).dy, 0.5));
       // Lisa visiit and Kopeeri sit at the right edge of their lines, as the web's justify-between
       expect(tester.getTopRight(find.text(t('desk.addVisit'))).dx, closeTo(390 - 17, 0.5));
       await _tapText(tester, t('desk.sendAppLink'));
@@ -2359,7 +2377,7 @@ void main() {
       expect(find.byType(ScheduleScreen), findsOneWidget);
       // The back link is the home's name, and the preview says the saved rule
       expect(find.widgetWithText(PBack, 'Kristiina Tammekivi-Lepasaar'), findsOneWidget);
-      expect(find.text('Igal teisel teisipäeval kell 10:00, esimene visiit 8. detsember. Ajad tekivad 45 päeva ette.'), findsOneWidget);
+      expect(find.text('Üle nädala teisipäeval kell 10:00, esimene visiit 8. detsember. Ajad tekivad 45 päeva ette.'), findsOneWidget);
       expect(eyebrow(t('desk.cleanPriceOpt')), findsOneWidget);
       // How often, from which day, at what time, how long and the price
       await _tapText(tester, t('desk.schedTwo'));
@@ -2384,7 +2402,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(ScheduleScreen), findsNothing);
       expect(find.byType(HomeScreen), findsOneWidget);
-      expect(find.text('Graafik on salvestatud: 2 uut aega, 1 eemaldatud. Klient sai teate.'), findsOneWidget);
+      expect(find.text('Graafik on salvestatud. Uusi visiite: 2, eemaldatud: 1. Klient sai teate.'), findsOneWidget);
       final body = jsonDecode(rig.calls.lastWhere((c) => c.url.path == '/api/haldus/schedule').body);
       expect(body, {
         'orderId': 'o1',
@@ -2392,8 +2410,8 @@ void main() {
         'notify': true,
       });
       // The card says the rule the answer brought, at once
-      expect(find.text(rig.state.desk!.view.scheduleLabel(body['schedule'])), findsOneWidget);
-      expect(find.textContaining('240 min · 70 €'), findsOneWidget);
+      expect(find.text(factsLine(rig.state.desk!.view.scheduleLabel(body['schedule']))), findsOneWidget);
+      expect(find.textContaining(factsLine('240 min · 70 €')), findsOneWidget);
     });
 
     testWidgets('a home whose price is SUKODA\'s has no price field on its schedule', (tester) async {
@@ -2532,7 +2550,7 @@ void main() {
         if (c.url.path == '/api/haldus/customers/$path') jsonDecode(c.body) as Map<String, dynamic>,
     ];
 
-    testWidgets('Kodu rütm and Eemalolek open from the card with their arrows and say what the home holds', (tester) async {
+    testWidgets('Kodu hooldus and Eemalolek open from the card with their arrows and say what the home holds', (tester) async {
       final rig = await onHomes(tester, me: deskRhythm());
       final t = rig.state.t;
       await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
@@ -2603,12 +2621,11 @@ void main() {
       final t = rig.state.t;
       await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
       await _tapText(tester, t('desk.rhythmTitle'));
-      // The client's usual jobs are grey, hers are not; the boiler is on the list already
+      // The boiler is on the list already; every suggestion is written alike, hers first
       expect(find.text('Boileri ja veesüsteemi kontroll · iga 2 aasta tagant'), findsNothing);
-      final quiet = find.widgetWithText(PPill, 'Soojuspumba filtrid · iga 3 kuu tagant');
-      expect(tester.widget<PPill>(quiet).quiet, isTrue);
-      expect(tester.widget<Text>(find.descendant(of: quiet, matching: find.byType(Text))).style!.color, C.muted);
-      expect(tester.widget<PPill>(find.widgetWithText(PPill, 'Madratsi pööramine · iga 6 kuu tagant')).quiet, isFalse);
+      for (final name in ['Madratsi pööramine · iga 6 kuu tagant', 'Soojuspumba filtrid · iga 3 kuu tagant']) {
+        expect(tester.widget<Text>(find.descendant(of: find.widgetWithText(PPill, name), matching: find.byType(Text))).style!.color, C.black);
+      }
       await _tapText(tester, 'Madratsi pööramine · iga 6 kuu tagant');
       await tester.runAsync(settle);
       await tester.pumpAndSettle();
@@ -2670,13 +2687,13 @@ void main() {
       await tester.runAsync(settle);
       await tester.pumpAndSettle();
       expect(bodies(rig, 'away'), [{'orderId': 'o1', 'from': '2026-12-22', 'to': '2026-12-22', 'note': 'Maal'}]);
-      expect(find.text('Eemalolek on kirjas. 1 visiiti tühistatud, klient sai teate.'), findsOneWidget);
+      expect(find.text('Eemalolek on kirjas. Tühistatud visiite: 1. Klient sai teate.'), findsOneWidget);
       expect(find.text('22. detsember 2026'), findsOneWidget);
       expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
       expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
     });
 
-    testWidgets('a button of Kodu rütm locks back and every other button until its answer, and shows its word', (tester) async {
+    testWidgets('a button of Kodu hooldus locks back and every other button until its answer, and shows its word', (tester) async {
       final gate = Completer<void>();
       final rig = await onHomes(tester, me: deskRhythm(), gate: gate);
       final t = rig.state.t;
@@ -2715,13 +2732,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(bodies(rig, 'away/remove'), [{'orderId': 'o1', 'periodId': 'a1'}]);
       expect(find.text('13. detsember 2026 – 20. detsember 2026'), findsNothing);
-      expect(find.text('Eemalolek on eemaldatud. 1 aega tuli tagasi.'), findsOneWidget);
+      expect(find.text('Eemalolek on eemaldatud. Taastatud visiite: 1.'), findsOneWidget);
       await back(tester);
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.text('6. jaanuar 2027'), findsOneWidget);
     });
 
-    testWidgets('Kodu rütm keeps the last home seen when it leaves the list, and a button gets the server\'s answer', (tester) async {
+    testWidgets('Kodu hooldus keeps the last home seen when it leaves the list, and a button gets the server\'s answer', (tester) async {
       final me = deskRhythm();
       final rig = await onHomes(tester, me: me);
       final t = rig.state.t;
@@ -3256,6 +3273,7 @@ void main() {
       expect(go().onPressed, isNull);
       await _tapText(tester, '11:00');
       expect(go().onPressed, isNull, reason: 'no day yet');
+      await tester.ensureVisible(find.byType(PChoice).first);
       await tester.tap(find.byType(PChoice).first);
       await tester.pumpAndSettle();
       expect(go().onPressed, isNotNull);
@@ -3267,9 +3285,11 @@ void main() {
       await _tapText(tester, t('desk.proposeAnyway'));
       expect(go().onPressed, isNotNull);
       // Another day after „siiski“: its overlaps were never seen, so the tick goes with the old ones
+      await tester.ensureVisible(find.byType(PChoice).at(1));
       await tester.tap(find.byType(PChoice).at(1));
       await tester.pumpAndSettle();
       expect(find.text('Pühapäeval puhkan'), findsNothing);
+      await tester.ensureVisible(find.byType(PGo));
       await tester.tap(find.byType(PGo));
       await tester.pumpAndSettle();
       final sent = [for (final c in rig.calls) if (c.url.path.startsWith('/api/haldus/requests/')) jsonDecode(c.body) as Map<String, dynamic>];
@@ -3362,6 +3382,7 @@ void main() {
       expect(taps(find.byType(PSelect).first), isTrue);
       await _tapText(tester, t('desk.confirmNotify'));
       expect(taps(find.byType(PCheck)), isTrue);
+      await tester.ensureVisible(find.byType(PBack));
       await tester.tap(find.byType(PBack));
       await tester.pumpAndSettle();
       await tapIn(tester, 'Laupäev sobib, kell kümme või hiljem.', t('desk.proposeTime'));
@@ -3477,8 +3498,8 @@ void main() {
       await tester.pump();
       await pick(tester, 'Algus', '09:00');
       await pick(tester, 'Lõpp', '18:30');
-      await pick(tester, 'Kodusid päevas kuni', '6');
-      await pick(tester, 'Etteteatamine (päevi)', '16');
+      await pick(tester, 'Kuni mitu kodu päevas', '6');
+      await pick(tester, 'Mitu päeva ette peab tellima', '16');
       final fields = find.byType(TextField);
       await tester.enterText(fields.at(0), 'Kesklinn, Nõmme');
       await tester.enterText(fields.at(1), 'Tuba 40 €');
@@ -3539,7 +3560,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(rig.paths, ['POST /api/haldus/away', 'GET /api/haldus/me']);
       expect(rig.body(0), {'from': '2026-12-22', 'to': '2026-12-23'});
-      expect(find.text('Eemalolek on kirjas. Visiidid liikusid edasi ja kliendid said teate.'), findsOneWidget);
+      expect(find.text('Eemalolek on kirjas. Visiidid lükkusid edasi ja kliendid said teate.'), findsOneWidget);
       expect(button().onPressed, isNull, reason: 'the form is empty again');
       expect(find.text('22. dets – 23. dets'), findsOneWidget);
       rig.calls.clear();
@@ -3549,7 +3570,7 @@ void main() {
       expect(rig.paths, ['POST /api/haldus/away/remove', 'GET /api/haldus/me']);
       expect(find.text('14. dets – 16. dets'), findsNothing);
       expect(find.text('Eemalolek on eemaldatud.'), findsOneWidget);
-      expect(find.text('Eemalolek on kirjas. Visiidid liikusid edasi ja kliendid said teate.'), findsNothing);
+      expect(find.text('Eemalolek on kirjas. Visiidid lükkusid edasi ja kliendid said teate.'), findsNothing);
     });
 
     /// Teenused ja hinnad's controls by what a screen reader hears
@@ -3583,7 +3604,7 @@ void main() {
       expect(svc('Värsked lilled: Hinnas sees'), findsNothing);
       expect(tester.getTopLeft(find.text('Koristus')).dy, lessThan(tester.getTopLeft(find.text('Aknad ja rõdu')).dy));
       // A catalogue field's hint is its guide price, an own row's the web's placeholder
-      expect(tester.widget<TextField>(priceOf('Süvapuhastus')).decoration!.hintText, 'alates 89 €');
+      expect(tester.widget<TextField>(priceOf('Süvapuhastus')).decoration!.hintText, '89 €');
       expect(tester.widget<TextField>(priceOf('Kardinate pesemine ja triikimine kevadel')).decoration!.hintText, rig.state.t('desk.ownPricePh'));
       // Linens and Taimede kastmine are ticked: no price field; a typed price stays in the form
       expect(priceOf('Voodipesu vahetus'), findsNothing);
@@ -3773,7 +3794,7 @@ void main() {
         await show(tester, _desk(rig.state, deskServices()), 390, height: 900);
         await _push(tester, ServicesScreen(state: rig.state, desk: rig.state.desk!));
         final size = tester.getSize(priceOf('Aknad ja rõdu'));
-        expect(size.width, 104, reason: '$scale');
+        expect(size.width, closeTo(28 + 76 * scale, 0.1), reason: '$scale');
         // As the web's .h-price-in: 2.75 rem, which grows with the root text
         expect(size.height, tall ? greaterThan(44) : 44, reason: '$scale');
         // 390 px in Estonian: beside the name, level with it, not under „Hinnas sees“
@@ -3901,13 +3922,13 @@ void main() {
       // minu.html:2211 p-go-2 is-wide: the card's width, under the words
       expect(find.byType(PGo), findsNothing);
       expect(find.widgetWithText(PGo2, 'Muuda aega'), findsOneWidget);
-      // The sheet's border (2 × 1) and padding (2 × 24)
-      expect(tester.getSize(find.byType(PGo2)).width, tester.getSize(find.byType(PSheet).first).width - 50);
+      // The sheet's border (2 × 1) and padding (2 × 20)
+      expect(tester.getSize(find.byType(PGo2)).width, tester.getSize(find.byType(PSheet).first).width - 42);
       expect(tester.getTopLeft(find.byType(PGo2)).dy, greaterThan(tester.getBottomLeft(find.text('Visiidi päeval oled eemal.')).dy));
       // A button of its own, not a word of the card
       expect(tester.getSemantics(find.byType(PGo2)), isSemantics(isButton: true, isEnabled: true, hasTapAction: true, label: 'Muuda aega'));
       expect(find.bySemanticsLabel(RegExp(r'Kristiina.*Muuda aega', dotAll: true)), findsNothing);
-      expect(find.text('Ava kalender'), findsOneWidget);
+      expect(find.text('Vaata aegu'), findsOneWidget);
       expect(find.textContaining('Avarii'), findsNothing, reason: 'no emergency number in this home');
       // Read out as one card; the initial's circle is not a word of its own
       expect(find.bySemanticsLabel(RegExp(r'^Järgmine visiit.*10:00.*Teisipäev, 15\. detsember.*Kristiina', dotAll: true)), findsOneWidget);
@@ -3967,9 +3988,9 @@ void main() {
       await tester.pumpAndSettle();
       final line = find.text('See pakkumine ei kehti enam. Kirjuta soovi juurde, mis aeg sulle sobib.');
       expect(line, findsOneWidget);
-      expect(find.text('Uus aeg on kinnitamisel'), findsOneWidget, reason: 'Kodu shows what is true now');
-      expect(tester.getTopLeft(line).dy, lessThan(tester.getTopLeft(find.text('Uus aeg on kinnitamisel')).dy));
-      await press(tester, find.widgetWithText(PGo, 'Ava kalender'));
+      expect(find.text('Uus aeg ootab kinnitust'), findsOneWidget, reason: 'Kodu shows what is true now');
+      expect(tester.getTopLeft(line).dy, lessThan(tester.getTopLeft(find.text('Uus aeg ootab kinnitust')).dy));
+      await press(tester, find.widgetWithText(PGo, 'Vaata aegu'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Kodu').first);
       await tester.pumpAndSettle();
@@ -4017,7 +4038,7 @@ void main() {
       await actions['vestlus, confirmed with every fact']!(tester, rig.state);
       expect(find.text('KINNITATUD · KRISTIINA TAMMEKIVI-LEPASAAR'), findsOneWidget);
       expect(tester.getSemantics(find.text('Akende ja rõduklaaside põhjalik pesu')), matchesSemantics(isHeader: true, label: 'Akende ja rõduklaaside põhjalik pesu'));
-      for (final text in ['SAADETUD', '1. detsember 10:00', 'KINNITATUD AEG', 'R 18. detsember 14:00', 'HIND', '145,50 €', 'SISSEPÄÄS SEL KORRAL', 'Uksekood 4512, võti on valvelauas fuajees.']) {
+      for (final text in ['SAADETUD', '1. detsember 10:00', 'KINNITATUD AEG', 'R 18. detsember 14:00', 'HIND', '145,50 €', 'SISSEPÄÄS SEEKORD', 'Uksekood 4512, võti on valvelauas fuajees.']) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
       // Two facts a row or one: row_words_test.dart, with the phone's fonts
@@ -4067,7 +4088,7 @@ void main() {
       rig.calls.clear();
       await press(tester, find.widgetWithText(PGo2, 'Võta tagasi'));
       await tester.pumpAndSettle();
-      expect(find.text('Võtad soovi tagasi? Pärast tagasivõtmist vastust ei tule.'), findsOneWidget);
+      expect(find.text('Kas võtad soovi tagasi? Pärast tagasivõtmist vastust ei tule.'), findsOneWidget);
       await tester.tap(find.text('Loobu'));
       await tester.pumpAndSettle();
       expect(rig.calls, isEmpty);
@@ -4203,23 +4224,17 @@ void main() {
       expect(find.text('23:30'), findsOneWidget);
     });
 
-    testWidgets('the time picker is a 24-hour clock in English too', (tester) async {
+    testWidgets('the time is chosen from the desk\'s list, HH:MM in English too', (tester) async {
       final rig = Rig(prefs: {AppState.langKey: 'en'}, answer: (_) async => json(200, {}));
       await show(tester, _home(rig.state, extras: _homeExtras()), 390);
       await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: _homeVisit, back: 'home.tabCalendar'));
       await tester.tap(find.text('10:00'));
       await tester.pumpAndSettle();
-      expect(find.byType(TimePickerDialog), findsOneWidget);
-      expect(find.text('AM'), findsNothing);
-      expect(find.text('PM'), findsNothing);
-      expect(find.text('Time of day'), findsOneWidget);
-      expect(find.text('Done'), findsOneWidget);
-      // On the tokens: the chosen hour is cream, not Material's purple
-      final theme = Theme.of(tester.element(find.byType(TimePickerDialog))).timePickerTheme;
-      expect((theme.hourMinuteColor! as WidgetStateColor).resolve({WidgetState.selected}), C.cream);
-      expect(theme.backgroundColor, C.white);
-      await tester.tap(find.text('Cancel').last);
+      expect(find.text('TIME OF DAY'), findsNWidgets(2), reason: 'the field and the list');
+      await tester.tap(find.text('10:30'));
       await tester.pumpAndSettle();
+      expect(find.text('TIME OF DAY'), findsOneWidget, reason: 'one tap chooses and closes');
+      expect(find.text('10:30'), findsOneWidget);
       // The day in English as the app writes it, its week from Monday
       await tester.tap(find.text('15 December'));
       await tester.pumpAndSettle();
@@ -4236,12 +4251,15 @@ void main() {
       await press(tester, find.text('Muuda aega'));
       await tester.pumpAndSettle();
       expect(find.text('Ajad'), findsOneWidget, reason: 'back to Ajad');
+      await pickAnotherDay(tester, rig.state);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pump();
       expect(find.widgetWithText(PGo, 'Saadan…'), findsOneWidget);
       expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
       expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
       expect([for (final w in tester.widgetList<PSelect>(find.byType(PSelect))) w.onTap], [null, null]);
+      await tester.ensureVisible(find.byType(PBack));
+      await tester.pump();
       await tester.tap(find.byType(PBack));
       await tester.binding.handlePopRoute();
       await tester.pump();
@@ -4265,10 +4283,11 @@ void main() {
       await actions['ajad, every row']!(tester, rig.state);
       await press(tester, find.text('Muuda aega'));
       await tester.pumpAndSettle();
+      await pickAnotherDay(tester, rig.state);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pumpAndSettle();
       expect(find.text('Soov on saadetud'), findsOneWidget);
-      expect(find.text('Uus aeg on kinnitamisel. Senine aeg jääb ära.'), findsOneWidget);
+      expect(find.text('Uus aeg ootab kinnitust. Senine aeg jääb ära.'), findsOneWidget);
       expect(find.byType(DoneMark), findsOneWidget);
       expect(tester.getSize(find.byType(DoneMark)), const Size(64, 64));
       await tester.pump(const Duration(milliseconds: 2400));
@@ -4285,6 +4304,7 @@ void main() {
       await actions['ajad, every row']!(tester, rig.state);
       await press(tester, find.text('Muuda aega'));
       await tester.pumpAndSettle();
+      await pickAnotherDay(tester, rig.state);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 1));
@@ -4308,6 +4328,7 @@ void main() {
       await actions['ajad, every row']!(tester, rig.state);
       await press(tester, find.text('Muuda aega'));
       await tester.pumpAndSettle();
+      await pickAnotherDay(tester, rig.state);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pump();
       await tester.pump();
@@ -4325,6 +4346,7 @@ void main() {
       await press(tester, find.text('Muuda aega'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Pärastlõunal');
+      await pickAnotherDay(tester, rig.state);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pumpAndSettle();
       expect(find.text(alreadyAsked['et']!), findsOneWidget);
@@ -4352,6 +4374,7 @@ void main() {
         final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => req.method == 'POST' ? json(409, {'error': alreadyAsked}) : json(200, {}));
         await show(tester, _home(rig.state, extras: _homeExtras()), 320, height: 568);
         await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: _homeVisit, back: 'home.tabCalendar'));
+        await pickAnotherDay(tester, rig.state);
         await tester.ensureVisible(find.byType(PGo));
         await tester.pumpAndSettle();
         await tester.tap(find.byType(PGo));
@@ -4377,6 +4400,7 @@ void main() {
       await press(tester, find.text('Muuda aega'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Pärastlõunal');
+      await pickAnotherDay(tester, rig.state);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 3));
@@ -4396,6 +4420,7 @@ void main() {
       await actions['ajad, every row']!(tester, rig.state);
       await press(tester, find.text('Muuda aega'));
       await tester.pumpAndSettle();
+      await pickAnotherDay(tester, rig.state);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pump();
       await tester.pump();
@@ -4426,22 +4451,17 @@ void main() {
       await tester.tap(find.text('Valmis'));
       await tester.pumpAndSettle();
       expect(find.textContaining('7. jaanuar'), findsOneWidget);
-      // The time: 09:05, typed in the picker's input mode
+      // The time from the list, where the visit's own is in view
       await tester.tap(find.byType(PSelect).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byIcon(Icons.keyboard_outlined));
+      await tester.tap(find.text('09:00'));
       await tester.pumpAndSettle();
-      final fields = find.descendant(of: find.byType(TimePickerDialog), matching: find.byType(TextField));
-      await tester.enterText(fields.at(0), '9');
-      await tester.enterText(fields.at(1), '5');
-      await tester.tap(find.text('Valmis'));
-      await tester.pumpAndSettle();
-      expect(find.text('09:05'), findsOneWidget);
+      expect(find.text('09:00'), findsOneWidget);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pumpAndSettle();
       final post = rig.calls.lastWhere((c) => c.method == 'POST');
       expect(jsonDecode(post.body), containsPair('preferredDate', '2027-01-07'));
-      expect(jsonDecode(post.body), containsPair('preferredTime', '09:05'));
+      expect(jsonDecode(post.body), containsPair('preferredTime', '09:00'));
       await tester.pump(const Duration(seconds: 3));
       await tester.pumpAndSettle();
     });
@@ -4465,6 +4485,7 @@ void main() {
       await actions['ajad, every row']!(tester, rig.state);
       await press(tester, find.text('Muuda aega'));
       await tester.pumpAndSettle();
+      await pickAnotherDay(tester, rig.state);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pumpAndSettle();
       final mark = tester.widget<DoneMark>(find.byType(DoneMark));
@@ -4512,6 +4533,7 @@ void main() {
       await actions['ajad, every row']!(tester, rig.state);
       await press(tester, find.text('Muuda aega'));
       await tester.pumpAndSettle();
+      await pickAnotherDay(tester, rig.state);
       await press(tester, find.widgetWithText(PGo, 'Saada'));
       await tester.pump();
       await tester.pump();
@@ -4546,7 +4568,7 @@ void main() {
 
     testWidgets('with the keyboard open on a tall phone in Russian, the stacked „Отозвать“ stays above it too', (tester) async {
       final rig = Rig(prefs: {AppState.langKey: 'ru'}, answer: (_) async => json(200, _homeExtras(requests: [_offer])));
-      await show(tester, screens['vestlus, waiting with the form']!(rig.state), 390, height: 844);
+      await show(tester, screens['vestlus, waiting with the form']!(rig.state), 340, height: 844);
       await actions['vestlus, waiting with the form']!(tester, rig.state);
       tester.view.viewInsets = const FakeViewPadding(bottom: 336 * 3);
       await tester.showKeyboard(find.byType(TextField));
@@ -4626,16 +4648,16 @@ void main() {
     });
 
 
-    testWidgets('a new time waiting opens Ajad from its button, and „Ava kalender“ is not under it', (tester) async {
+    testWidgets('a new time waiting opens Ajad from its button, and „Vaata aegu“ is not under it', (tester) async {
       await open(tester, screens['kodu, a new time waiting']!);
-      expect(find.text('Uus aeg on kinnitamisel'), findsOneWidget);
-      expect(find.text('kolmapäev, 13. jaanuar 2027 12:00. Senine aeg jääb ära.'), findsOneWidget);
+      expect(find.text('Uus aeg ootab kinnitust'), findsOneWidget);
+      expect(find.text('Kolmapäev, 13. jaanuar 2027 12:00. Senine aeg jääb ära.'), findsOneWidget);
       expect(find.byType(PLink), findsNothing);
-      await press(tester, find.widgetWithText(PGo, 'Ava kalender'));
+      await press(tester, find.widgetWithText(PGo, 'Vaata aegu'));
       await tester.pumpAndSettle();
       expect(find.byType(TimesScreen), findsOneWidget);
-      expect(find.text('kolmapäev, 13. jaanuar 2027 12:00'), findsOneWidget);
-      expect(find.text('Uus aeg on kinnitamisel. Senine aeg jääb ära.'), findsOneWidget);
+      expect(find.text('Kolmapäev, 13. jaanuar 2027 12:00'), findsOneWidget);
+      expect(find.text('Uus aeg ootab kinnitust. Senine aeg jääb ära.'), findsOneWidget);
       expect(find.text('Akende ja rõduklaaside põhjalik pesu · 145,50 €'), findsNothing, reason: 'the visit waiting for its new time is not ahead');
       expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsNothing, reason: 'a time is waiting');
       await tester.tap(find.text('Kodu').first);
@@ -4647,7 +4669,7 @@ void main() {
       final reply = Completer<http.Response>();
       final rig = await open(tester, screens['kodu, unpaid with the next visit']!, answer: (req) => req.url.path == '/api/me' ? reply.future : Future.value(json(200, _homeExtras())));
       expect(find.text('Makse on veel tegemata'), findsOneWidget);
-      expect(find.text('Järgmine visiit on teisipäev, 15. detsember kell 10:00.'), findsOneWidget);
+      expect(find.text('Järgmine visiit: teisipäev, 15. detsember kell 10:00.'), findsOneWidget);
       await press(tester, find.widgetWithText(PGo, 'Kontrolli uuesti'));
       await tester.pump();
       expect(rig.paths, ['GET /api/me']);
@@ -4699,12 +4721,12 @@ void main() {
       expect(find.text('Vaatan, mis sind ootab'), findsNothing);
     });
 
-    testWidgets('calm: the card with „Telli teenus“, which opens Telli (minu.html:103); „Ava kalender“ for the visits done and the emergency number', (tester) async {
+    testWidgets('calm: the card with „Telli teenus“, which opens Telli (minu.html:103); „Vaata aegu“ for the visits done and the emergency number', (tester) async {
       await open(tester, screens['kodu, calm with the emergency line']!);
       expect(find.text('Järgmist visiiti ei ole plaanis'), findsOneWidget);
       expect(find.text(_calmBody), findsOneWidget);
       expect(find.text('Avarii 24h: +372 5555 0101'), findsOneWidget);
-      await press(tester, find.text('Ava kalender'));
+      await press(tester, find.text('Vaata aegu'));
       await tester.pumpAndSettle();
       expect(find.text('Tehtud visiidid'.toUpperCase()), findsOneWidget);
       expect(find.text('2. detsember'), findsOneWidget);
@@ -4765,18 +4787,17 @@ void main() {
       await actions['ajad, every row']!(tester, rig.state);
       expect(find.text('Ajad'), findsOneWidget);
       expect(find.text('Järgmised visiidid'), findsOneWidget);
-      expect(find.text('kolmapäev, 13. jaanuar 2027 12:00'), findsOneWidget);
+      expect(find.text('Kolmapäev, 13. jaanuar 2027 12:00'), findsOneWidget);
       expect(find.text('T 5. jaanuar 2027 10:00'), findsOneWidget);
       expect(find.text('Koristus · 60 €'), findsOneWidget);
       expect(find.text('2. detsember'), findsOneWidget);
       expect(find.text('Akende ja rõduklaaside põhjalik pesu · 145,50 €'), findsOneWidget);
-      // As the web's box: every line starts at the box's padding, never centred (screen 24 + border 1 + row 24)
-      for (final line in ['Järgmised visiidid', 'kolmapäev, 13. jaanuar 2027 12:00', 'T 5. jaanuar 2027 10:00', 'Koristus · 60 €']) {
-        expect(tester.getTopLeft(find.text(line)).dx, 49, reason: line);
+      // As the web's box: every line starts at the box's padding, never centred (the page's side, the border and the row's padding)
+      for (final line in ['Järgmised visiidid', 'Kolmapäev, 13. jaanuar 2027 12:00', 'T 5. jaanuar 2027 10:00', 'Koristus · 60 €']) {
+        expect(tester.getTopLeft(find.text(line)).dx, pageSide + 1 + 20, reason: line);
       }
-      // minu.html:2288: every visit ahead has „Muuda aega“; a time waiting has none
+      // minu.html:2288: every visit ahead has „Muuda aega“; a time waiting has none and opens its thread
       expect(find.text('Muuda aega'), findsOneWidget);
-      expect(find.ancestor(of: find.text('kolmapäev, 13. jaanuar 2027 12:00'), matching: find.byType(Row)), findsNothing);
       // Where it stands is measured with the phone's fonts (row_words_test.dart); the visit done has „Tagasiside“
       expect(find.text('Tagasiside'), findsOneWidget);
       expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsNothing);
@@ -4788,7 +4809,7 @@ void main() {
       expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsOneWidget);
       await rig.state.home!.loadExtras();
       await tester.pumpAndSettle();
-      expect(find.text('kolmapäev, 13. jaanuar 2027 12:00'), findsOneWidget);
+      expect(find.text('Kolmapäev, 13. jaanuar 2027 12:00'), findsOneWidget);
       expect(find.text('Kinnitatud aega veel ei ole. Telli koristus, kui soovid.'), findsNothing);
     });
 
@@ -4995,20 +5016,20 @@ void main() {
           _ => json(200, _homeExtras(requests: requests?.call() ?? const [])),
         };
 
-    testWidgets('Kodu: the last visit and „Kirjuta Kristiinale“ under the next visit, before „Ava kalender“, each one button', (tester) async {
+    testWidgets('Kodu: the last visit and „Kirjuta Kristiinale“ under the next visit, before „Vaata aegu“, each one button', (tester) async {
       final handle = tester.ensureSemantics();
       await open(tester, screens['kodu, the last visit and a message']!);
-      expect(find.text('VIIMANE VISIIT'), findsOneWidget);
+      expect(find.text('Viimane visiit'), findsOneWidget);
       expect(find.text('2. detsember · Jäta tagasiside'), findsOneWidget);
       expect(find.text('Vannituba ja köök said põhjalikult puhtaks, kraan tilgub endiselt ja vajab meistrit.'), findsOneWidget);
       expect(find.text('Kirjuta Kristiinale'), findsOneWidget);
       final card = tester.getBottomLeft(find.text('10:00')).dy;
-      final last = tester.getTopLeft(find.text('VIIMANE VISIIT')).dy, write = tester.getTopLeft(find.text('Kirjuta Kristiinale')).dy;
+      final last = tester.getTopLeft(find.text('Viimane visiit')).dy, write = tester.getTopLeft(find.text('Kirjuta Kristiinale')).dy;
       expect(card < last && last < write, isTrue, reason: 'under the visit card, the last visit first');
-      expect(write, lessThan(tester.getTopLeft(find.text('Ava kalender')).dy));
+      expect(write, lessThan(tester.getTopLeft(find.text('Vaata aegu')).dy));
       expect(tester.getSize(find.ancestor(of: find.text('Kirjuta Kristiinale'), matching: find.byType(InkWell))).height, greaterThanOrEqualTo(64));
       // One button each, its words read whole
-      expect(find.bySemanticsLabel(RegExp(r'^VIIMANE VISIIT\n2\. detsember · Jäta tagasiside\nVannituba')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp(r'^Viimane visiit\n2\. detsember · Jäta tagasiside\nVannituba')), findsOneWidget);
       for (final words in ['2. detsember · Jäta tagasiside', 'Kirjuta Kristiinale']) {
         final node = tester.getSemantics(find.text(words));
         expect(node.flagsCollection.isButton, isTrue, reason: words);
@@ -5021,7 +5042,8 @@ void main() {
       expect(find.byType(NoteScreen), findsOneWidget);
       expect(find.widgetWithText(PBack, 'Kodu'), findsOneWidget, reason: 'back to Kodu');
       expect(find.text('Sõnum koduhoidjale'), findsOneWidget);
-      expect(find.text('Kirjuta, mis läks hästi või mida järgmine kord tähele panna. Koduhoidja näeb sõnumit kohe ja vastab siia.'), findsOneWidget);
+      expect(find.text('Küsi või anna teada, mis on oluline. Koduhoidja näeb sõnumit kohe ja vastab siia.'), findsOneWidget);
+      expect(find.text('nt võti on nüüd naabri juures'), findsOneWidget);
       await tester.tap(find.byType(PBack));
       await tester.pumpAndSettle();
       await press(tester, find.text('2. detsember · Jäta tagasiside'));
@@ -5034,13 +5056,13 @@ void main() {
     testWidgets('the cards wait for what Kodu shows first; „Kirjuta“ needs a name and the last visit a visit that happened', (tester) async {
       // No visit ahead and no extras yet: Kodu waits, and so do they (a visit ahead shows at once, and they with it)
       await open(tester, (s) => _home(s, bookings: [_homeDone], extras: null));
-      expect(find.text('VIIMANE VISIIT'), findsNothing);
+      expect(find.text('Viimane visiit'), findsNothing);
       expect(find.textContaining('Kirjuta'), findsNothing);
       await open(tester, screens['kodu, a visit with no name']!);
       expect(find.textContaining('Kirjuta'), findsNothing);
-      expect(find.text('VIIMANE VISIIT'), findsNothing);
+      expect(find.text('Viimane visiit'), findsNothing);
       await open(tester, (s) => _home(s, bookings: [_homeVisit, {..._homeDone, 'status': 'cancelled'}], extras: _homeExtras()));
-      expect(find.text('VIIMANE VISIIT'), findsNothing, reason: 'a cancelled visit did not happen');
+      expect(find.text('Viimane visiit'), findsNothing, reason: 'a cancelled visit did not happen');
       expect(find.text('Kirjuta Kristiinale'), findsOneWidget);
     });
 
@@ -5051,7 +5073,7 @@ void main() {
       expect(find.text('Tagasiside koduhoidjale'), findsOneWidget);
       expect(find.text('SINU SÕNUM'), findsOneWidget);
       expect(find.text('nt eelmine kord jäi välisuks lukust lahti, palun vaata järgmine kord üle'), findsOneWidget);
-      expect(find.text('Koduhoidja vastab siia.'), findsOneWidget);
+      expect(find.text('Koduhoidja vastab siia.'), findsNothing, reason: 'the lead already says it');
       expect(find.text('Ajad'), findsOneWidget, reason: 'back to Ajad');
       expect(find.text('Selle teenuse jaoks ei ole sinu kodul veel spetsialisti.'), findsNothing, reason: 'the home has a housekeeper');
       expect(tester.widget<TextField>(find.byType(TextField)).maxLength, 500);
@@ -5107,7 +5129,7 @@ void main() {
       final rig = await open(tester, screens['sõnum, no housekeeper']!);
       await actions['sõnum, no housekeeper']!(tester, rig.state);
       expect(find.text('Selle teenuse jaoks ei ole sinu kodul veel spetsialisti.'), findsOneWidget);
-      expect(find.text('Ainult huvi, midagi ei tellita.'), findsOneWidget);
+      expect(find.text('See ei ole tellimus, paneme ainult sinu huvi kirja.'), findsOneWidget);
       expect(tester.widget<PGo>(find.widgetWithText(PGo, 'Soovin seda')).onPressed, isNull, reason: 'the server refuses under five');
       await tester.enterText(find.byType(TextField), 'Aitäh');
       await tester.pump();
@@ -5184,12 +5206,11 @@ void main() {
       expect(find.text('Kristiina Tammekivi-Lepasaar vastab kirjalikult. Vastus tuleb siia.'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       expect(find.byType(NoteScreen), findsOneWidget, reason: 'it does not close by itself');
-      // „Ava“ and „Selge“ under each other, each its own width, in the middle
+      // „Ava“ and „Selge“ under each other, as wide as the page's other buttons
       final ava = tester.getRect(find.widgetWithText(PGo, 'Ava')), selge = tester.getRect(find.widgetWithText(PGo2, 'Selge'));
       expect(ava.top, lessThan(selge.top));
-      expect(ava.width, lessThan(200));
-      expect(ava.center.dx, closeTo(195, 1));
-      expect(selge.center.dx, closeTo(195, 1));
+      expect(ava.width, 356);
+      expect(selge.width, 356);
       await tester.tap(find.widgetWithText(PGo, 'Ava'));
       await tester.tap(find.widgetWithText(PGo, 'Ava'), warnIfMissed: false);
       await tester.pumpAndSettle();
@@ -5255,12 +5276,13 @@ void main() {
     testWidgets('Konto has the family\'s card and, in the web\'s order, the rows whose screen the app has', (tester) async {
       final rig = await open(tester);
       await tapText(tester, 'Konto');
-      expect(find.text('K'), findsOneWidget);
+      // As the desk's Konto: the name and one line, no initial
+      expect(find.byType(PWho), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaar'), findsOneWidget);
       expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45, 10141 Tallinn'), findsOneWidget);
       // A viewer who is not the owner has no Anna kodu üle; one home has no Kodud card; Pere has nobody yet
       expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Pere', 'Olen eemal', 'Juhised koduhoidjale', 'Soovita Kristiinat', 'Teavitused', 'Keel',
-        'Inimesed sinu kodu juures', 'Hooldus', 'Kustuta konto']);
+        'Kes sinu kodu eest hoolitseb', 'Hooldus', 'Kustuta konto']);
       expect(find.byType(PRows), findsNWidgets(3));
       expect(tester.widget<PRow>(find.widgetWithText(PRow, 'Pere')).side, isNull, reason: 'nobody listed: no side');
       expect(find.widgetWithText(PRow, 'Lisa kuupäevad'), findsOneWidget);
@@ -5501,7 +5523,7 @@ void main() {
       await tapText(tester, 'Konto');
       rig.calls.clear(); // Konto's own homes load (osa 7h2)
       expect(rowNames(tester), containsAll(['Kokkulepe Kristiinaga', 'Soovita Kristiinat']));
-      await tapText(tester, 'Inimesed sinu kodu juures');
+      await tapText(tester, 'Kes sinu kodu eest hoolitseb');
       expect(find.text('KORISTUS'), findsOneWidget);
       expect(find.text('Toomas Tamm · Tamm OÜ'), findsOneWidget);
       // Beside „Eemalda“ on 390 px „phone · address“ does not fit: the phone has its own line, whole
@@ -5713,11 +5735,11 @@ void main() {
     testWidgets('Kokkulepe: the rhythm, the price and what is included; „Kirjuta …“ opens the note with no visit, back to Kokkulepe', (tester) async {
       final rig = await open(tester);
       await _push(tester, DealScreen(state: rig.state, home: rig.state.home!));
-      expect(find.widgetWithText(PLine, 'Üle nädala, Kolmapäev 10:00'), findsOneWidget);
+      expect(find.widgetWithText(PLine, 'Üle nädala, kolmapäev 10:00'), findsOneWidget);
       expect(find.widgetWithText(PLine, '145,50 € kord'), findsOneWidget);
       expect(find.text(rig.state.t('home.includedLabel')), findsOneWidget);
       expect(find.text('Kuni neli tundi korraga: köök, vannituba, magamistoad ja elutuba'), findsOneWidget);
-      // Lisaks iga korraga · Lilled is a row that leads to Telli (osa 7f)
+      // Igal visiidil lisaks · Lilled is a row that leads to Telli (osa 7f)
       expect(find.byType(PRow), findsNothing);
       await tapText(tester, 'Kirjuta Kristiinale, kui midagi muutub');
       expect(tester.widget<NoteScreen>(find.byType(NoteScreen)).visit, isNull);
@@ -6480,7 +6502,7 @@ void main() {
       };
     }
 
-    testWidgets('Hooldus: Konto\'s row opens it and opening reads the extras; the lead counts the rows waiting, Sina\'s rows have their date in its colour, the housekeeper\'s stand under her name, the suggestions fold under „Lisa“', (tester) async {
+    testWidgets('Hooldus: Konto\'s row opens it and opening reads the extras; the lead counts the rows waiting, Sina\'s rows have their date in its colour, the housekeeper\'s stand under her name, the suggestions fold under „Vali nimekirjast“', (tester) async {
       final rig = await open(tester, extras: _upkeepExtras(), answer: (req) async => json(200, _upkeepExtras()));
       final t = rig.state.t;
       await tapText(tester, 'Konto');
@@ -6500,7 +6522,7 @@ void main() {
       expect(find.text(v.intervalLabel(3)), findsOneWidget, reason: 'her row says its rhythm');
       expect(find.text(t('home.nothingYet')), findsNothing);
       expect(find.text('Vihmaveerennid'), findsNothing);
-      await tapText(tester, t('home.addShort'));
+      await tapText(tester, t('home.fromList'));
       expect(find.text('Vihmaveerennid'), findsOneWidget);
       expect(find.text('Garantiiülevaatus'), findsNothing, reason: 'the housekeeper sees to the warranty');
       expect(find.widgetWithText(PLink, t('home.hideIt')), findsOneWidget);
@@ -6638,7 +6660,7 @@ void main() {
       expect(find.text('Suitsuandur'), findsNothing);
     });
 
-    testWidgets('Hooldus: with no rows it says so and lists the suggestions open; one tap adds one, and they fold under „Lisa“ with the reminders', (tester) async {
+    testWidgets('Hooldus: with no rows it says so and lists the suggestions open; one tap adds one, and they fold under „Vali nimekirjast“ with the reminders', (tester) async {
       final rig = await open(tester, extras: _upkeepExtras(const []), answer: server((b, rows) => [
             ...rows,
             _mi('m9', 'Vihmaveerennid', {'catalogId': b['catalogId'], 'intervalMonths': 12}),
@@ -6647,17 +6669,17 @@ void main() {
       await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
       expect(find.text(t('home.nothingYet')), findsOneWidget);
       expect(find.text(t('home.upkeepLead')), findsOneWidget);
-      expect(find.widgetWithText(PLink, t('home.addShort')), findsNothing);
+      expect(find.widgetWithText(PLink, t('home.fromList')), findsNothing);
       expect(find.byType(PCheck), findsNothing, reason: 'no row to remind of');
       await tapText(tester, 'Vihmaveerennid');
       expect(jsonDecode(rig.calls.singleWhere((c) => c.method == 'POST').body), HomeView.maintAddSuggestion('gutters'));
       expect(find.text(t('home.nothingYet')), findsNothing);
       expect(top(tester, find.text(t('home.youShort'))), lessThan(top(tester, find.text('Vihmaveerennid'))));
-      expect(find.widgetWithText(PLink, t('home.addShort')), findsOneWidget);
+      expect(find.widgetWithText(PLink, t('home.fromList')), findsOneWidget);
       expect(find.byType(PCheck), findsOneWidget);
     });
 
-    testWidgets('Hooldus: „Lisa oma rida“ opens the form and hides; „Lisa“ rests with no name; „Loobu“ closes and empties it; a refusal keeps it, added it closes and empties; the reminders\' line stands under it too', (tester) async {
+    testWidgets('Hooldus: „Lisa oma töö“ opens the form and hides; „Lisa“ rests with no name; „Loobu“ closes and empties it; a refusal keeps it, added it closes and empties; the reminders\' line stands under it too', (tester) async {
       var own = 0;
       var held = [..._upkeepRows];
       final rig = await open(tester, extras: _upkeepExtras(), answer: (req) async {
@@ -6759,14 +6781,14 @@ void main() {
       expect(inView(find.byType(ErrLine)), isTrue);
     });
 
-    testWidgets('Hooldus for a screen reader: the own row\'s field is named by its label, „Muu kuupäev“ and the suggestions\' „Lisa“ say whether they are open', (tester) async {
+    testWidgets('Hooldus for a screen reader: the own row\'s field is named by its label, „Muu kuupäev“ and the suggestions\' „Vali nimekirjast“ say whether they are open', (tester) async {
       final rig = await open(tester, extras: _upkeepExtras(), answer: (req) async => json(200, _upkeepExtras()));
       final s = rig.state, t = s.t;
       final semantics = tester.ensureSemantics();
       await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
       bool expanded(String label) => tester.getSemantics(find.widgetWithText(PLink, label)).getSemanticsData().flagsCollection.isExpanded.toBoolOrNull() == true;
-      expect(expanded(t('home.addShort')), isFalse);
-      await tapText(tester, t('home.addShort'));
+      expect(expanded(t('home.fromList')), isFalse);
+      await tapText(tester, t('home.fromList'));
       expect(expanded(t('home.hideIt')), isTrue);
       await tapText(tester, 'Ventilatsiooni filtrid');
       expect(expanded(t('home.otherDate')), isFalse);
@@ -6797,7 +6819,7 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('Hooldus before the extras: the lead and „Lisa oma rida“; a failed load says it with „Proovi uuesti“', (tester) async {
+    testWidgets('Hooldus before the extras: the lead and „Lisa oma töö“; a failed load says it with „Proovi uuesti“', (tester) async {
       final rig = await open(tester, noExtras: true, answer: (_) async => json(500, {}));
       final s = rig.state, t = s.t;
       await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
@@ -7385,7 +7407,7 @@ void main() {
       expect(find.text('Aknad ja rõdu'), findsOneWidget);
     });
 
-    testWidgets('Telli: an extra goes with the next clean by default, the door code with it; the line says it went and the form stays', (tester) async {
+    testWidgets('Telli: an extra goes with the next clean by default, the door code with it; the check says it went and „Valmis“ closes the form', (tester) async {
       final rig = await open(tester, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'windows', 'serviceName': 'Aknad ja rõdu', 'status': 'requested'}, 'providerName': 'Kristi Kask'}));
       final s = rig.state, t = s.t;
       await tapText(tester, 'Aknad ja rõdu');
@@ -7410,8 +7432,10 @@ void main() {
         'addonIds': <Object>[],
       });
       expect(find.text(s.home!.view.telliDoneText('windows', {'providerName': 'Kristi Kask'})), findsOneWidget);
-      expect(find.byType(TelliForm), findsOneWidget, reason: 'as the web, the form stays');
-      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, '');
+      expect(find.byType(DoneMark), findsOneWidget);
+      expect(find.byType(TextField), findsNothing, reason: 'a second press would send a second wish');
+      await tapText(tester, t('desk.doneClose'));
+      expect(find.byType(TelliForm), findsNothing);
     });
 
     testWidgets('Telli: Remondimees needs five letters and a day; its wish says the family is home, not the door code', (tester) async {
@@ -7485,8 +7509,9 @@ void main() {
         await tapText(tester, t('home.otherDay'));
         final picker = tester.widget<DatePickerDialog>(find.byType(DatePickerDialog));
         expect((picker.firstDate, picker.lastDate, picker.initialEntryMode), (first, DateTime(2027, 4, 10), DatePickerEntryMode.calendarOnly), reason: row);
+        expect(find.text(t('home.whenWord').toUpperCase()).evaluate().length + find.text(t('home.whenWord')).evaluate().length, greaterThan(0), reason: 'the app\'s own title');
         await tester.tap(find.text('20'));
-        await tester.tap(find.text('OK'));
+        await tester.tap(find.text(t('desk.doneClose')));
         await tester.pumpAndSettle();
         expect(find.text(rig.state.home!.view.whenLine('2026-12-20', false)), findsWidgets, reason: 'the day off the row stands under it');
         await tester.binding.handlePopRoute();
@@ -7899,7 +7924,7 @@ void main() {
       // The housekeeper's own client: her row's price and who confirms it; no day yet, so the button rests
       expect(find.text('60 €'), findsOneWidget);
       expect(find.text(v.telliConfirms('clean')), findsOneWidget);
-      expect(go(tester).label, t('home.confirmTime'));
+      expect(go(tester).label, t('home.confirmOrder'));
       expect(go(tester).onPressed, isNull);
       await day(tester, v, 'clean');
       expect(go(tester).onPressed, isNotNull);
@@ -7927,7 +7952,9 @@ void main() {
       expect(b['addonIds'], ['flowers', 'windows']);
       expect(b['note'], 'Üks koristus. Lisad: Värsked lilled, Aknad ja rõdu. Lilled: Roosad tulbid.');
       expect(find.text(v.telliDoneText('clean', {'providerName': 'Kristi Kask'})), findsOneWidget);
-      // The add-ons went with the wish: the switches are off and the price is asked for the clean alone
+      // The add-ons went with the wish: the next clean opens with the switches off
+      await tapText(tester, t('desk.doneClose'));
+      await tapText(tester, v.telliScreenTitle('clean'));
       expect(switches(tester), [false, false, false, false]);
       expect(quotes(rig).last, {'serviceId': 'extra-clean', 'addonIds': <Object>[], 'pay': true});
     });
@@ -7950,7 +7977,7 @@ void main() {
       await tapText(tester, 'Aknad ja rõdu');
       expect(find.text('70 €'), findsNothing);
       expect(find.text(v.cleanShelfPrice), findsOneWidget, reason: 'the row\'s price until the sum comes');
-      expect(go(tester).label, t('home.confirmTime'));
+      expect(go(tester).label, t('home.confirmOrder'));
       await tapText(tester, 'Voodipesu vahetus');
       held[1].complete(json(200, q(11500)));
       await tester.pumpAndSettle();
@@ -8051,8 +8078,8 @@ void main() {
       final v = s.home!.view;
       expect((v.telliGathering('clean'), v.telliInvitable('clean')), (true, false));
       await _push(tester, TelliForm(state: s, home: s.home!, open: 'clean', when: s.home!.telliWhen));
-      // A short form: the bar follows it, as the web's sticky bar in its place, not at the screen's foot
-      expect(tester.getRect(find.byType(PGo).last).bottom, lessThan(500));
+      // A short form too: the bar is at the screen's foot, not a white band in the middle of the page
+      expect(tester.getRect(find.byType(PGo).last).bottom, greaterThan(tester.getSize(find.byType(Scaffold).last).height - 80));
       for (final key in ['home.rhythmLabel', 'home.addonsLabel', 'home.orderDay', 'home.bouquet']) {
         expect(eyebrow(t(key)), findsNothing, reason: key);
       }
@@ -8139,7 +8166,7 @@ void main() {
       expect(tester.testTextInput.isVisible, isTrue, reason: 'the field keeps its keyboard');
     });
 
-    testWidgets('Telli: a switch turns an add-on off again and asks the price without it; a switch after a sent clean clears the sent line (osa 7f2)', (tester) async {
+    testWidgets('Telli: a switch turns an add-on off again and asks the price without it (osa 7f2)', (tester) async {
       final rig = await open(tester, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'extra-clean', 'status': 'requested'}, 'providerName': 'Kristi Kask'}));
       final v = rig.state.home!.view;
       await tapText(tester, v.telliScreenTitle('clean'));
@@ -8152,8 +8179,6 @@ void main() {
       expect(sent(rig)['addonIds'], isEmpty);
       final done = v.telliDoneText('clean', {'providerName': 'Kristi Kask'});
       expect(find.text(done), findsOneWidget);
-      await tapText(tester, 'Voodipesu vahetus');
-      expect(find.text(done), findsNothing, reason: 'toggleTelliAddon clears telliDone (minu.html:684)');
     });
 
     testWidgets('Telli: while the clean goes its switches rest and read as resting; the screen reader hears each add-on\'s name and state, and the bouquet\'s sum as it turns (osa 7f2)', (tester) async {
@@ -8213,31 +8238,6 @@ void main() {
       await tapText(tester, rig.state.home!.view.telliScreenTitle('clean'));
       expect(eyebrow(t('home.rhythmLabel')), findsOneWidget);
       expect(find.text(t('home.giftCovers')), findsNothing);
-    });
-
-    testWidgets('Telli: after a clean goes in a SUKODA home, the bar does not keep the sum of the add-ons that went while the clean alone is asked (osa 7f2)', (tester) async {
-      final held = <Completer<http.Response>>[];
-      final rig = await open(tester, name: member, quoted: (_) {
-        held.add(Completer<http.Response>());
-        return held.last.future;
-      }, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'extra-clean', 'status': 'requested'}}));
-      final v = rig.state.home!.view;
-      Map<String, dynamic> q(int cents) => {'residentCents': cents, 'cardRequired': false, 'unpriced': false, 'lines': [{'covered': false, 'hint': '60 €'}]};
-      await tapText(tester, v.telliScreenTitle('clean'));
-      held[0].complete(json(200, q(7000)));
-      await tester.pumpAndSettle();
-      await tapText(tester, 'Aknad ja rõdu');
-      held[1].complete(json(200, q(11500)));
-      await tester.pumpAndSettle();
-      expect(find.text('115 €'), findsOneWidget);
-      await day(tester, v, 'clean');
-      await tapText(tester, go(tester).label);
-      expect(sent(rig)['addonIds'], ['windows']);
-      expect(held.length, 3, reason: 'the clean alone is asked');
-      expect(find.text('115 €'), findsNothing);
-      held[2].complete(json(200, q(7000)));
-      await tester.pumpAndSettle();
-      expect(find.text('70 €'), findsOneWidget);
     });
 
     testWidgets('Telli: the owner\'s clean with no housekeeper is the invite alone, no order bar (osa 7f2)', (tester) async {

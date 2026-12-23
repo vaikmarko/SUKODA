@@ -229,6 +229,12 @@ class HomeView {
     return (date: day.isNotEmpty && day.compareTo(min) >= 0 ? day : min, time: at == null ? '' : dates.formatTime(at, zone));
   }
 
+  /// The visit's own time is not a new time: asking for it would only cancel the visit
+  bool isOwnTime(Map<String, dynamic> b, String date, String time) {
+    final at = toDate(b['scheduledAt']);
+    return at != null && getDateString(at, zone) == date && dates.formatTime(at, zone) == time;
+  }
+
   /// The line over the fields (minu.html:2587): „Täna 16:00 jääb ära.“
   String newTimeLine(Map<String, dynamic> b) => whenLine(b['scheduledAt']) + t('home.dropsAway');
 
@@ -285,7 +291,7 @@ class HomeView {
     return {'from': from, 'to': to.isEmpty ? from : to, 'note': wholeText(text.length > 300 ? text.substring(0, 300) : text)};
   }
 
-  String askedLabel(Map<String, dynamic>? request) => _askedWhen(request);
+  String askedLabel(Map<String, dynamic>? request) => _capFirst(_askedWhen(request));
 
   // ---- minu.html markup ----
 
@@ -334,6 +340,8 @@ class HomeView {
     if (status == 'declined' && r != null && (r['outcome'] == 'not_covered' || (!_truthy(r['outcome']) && r['kind'] == 'issue'))) {
       return t('home.statusReviewed');
     }
+    // A new time that was confirmed is confirmed: the visit itself is still to come
+    if (status == 'completed' && r?['type'] == 'reschedule') return t('home.statusConfirmed');
     final key = _statusKeys[status];
     return key != null ? t(key) : _str(status);
   }
@@ -394,13 +402,17 @@ class HomeView {
 
   String noteLead(Map<String, dynamic>? visit) => _truthy(visit?['scheduledAt'])
       ? '${t('home.feedbackVisitRef', {'date': listDate(visit!['scheduledAt'])})}. ${t('home.feedbackLead')}'
-      : t('home.feedbackLead');
+      : t(visit != null ? 'home.feedbackLead' : 'home.msgLead');
+
+  /// The field's example: feedback on the visit, or something to pass on
+  String notePlaceholder(Map<String, dynamic>? visit) => t(visit != null ? 'home.phCleaningNote' : 'home.phMessage');
 
   /// „Saada sõnum“; with no housekeeper „Soovin seda“
   String get noteButton =>
       isOrderable('cleaning') ? t('home.sendNoun', {'noun': t('home.nounMessage').toLowerCase()}) : t('home.wantThis');
 
-  String get noteFoot => t(isOrderable('cleaning') ? 'home.footCleaner' : 'home.footInterest');
+  /// Empty where the lead already says who answers and where
+  String get noteFoot => isOrderable('cleaning') ? '' : t('home.footInterest');
 
   /// The note as the server keeps it (haldus.js `str(note, 500)`): the visit's day as a tag (minu.html:1454), the text
   /// trimmed, 500 UTF-16 units with no half emoji, and trimmed again, so the server's own trim leaves it as it is
@@ -435,7 +447,9 @@ class HomeView {
   String formatMsgTime(Object? iso) => _truthy(iso) ? formatRecord(iso, lang, year: 'auto', clock: true, now: now, zone: zone) : '';
 
   bool canReplyTo(Map<String, dynamic>? r) => r != null && r['status'] != 'cancelled';
-  bool canWithdraw(Map<String, dynamic>? r) => r?['status'] == 'requested';
+  /// A declined wish can be put away too („Peida“): it stood first on Kodu with no way off it. One paid by card stays
+  /// until it is agreed in the thread what happens to the money
+  bool canWithdraw(Map<String, dynamic>? r) => r?['status'] == 'requested' || (r?['status'] == 'declined' && r?['paid'] != true);
 
   /// The dialog's eyebrow: the status and, where the specialist is shown, her short name
   String threadEyebrow(Map<String, dynamic> r) =>
@@ -554,7 +568,7 @@ class HomeView {
         ? '${pendingReq!['targetBookingId']}'
         : _str(pendingRescheduleIds.firstOrNull);
     if (pendingReq != null || pendingId.isNotEmpty) {
-      final asked = pendingReq != null ? _askedWhen(pendingReq) : '';
+      final asked = pendingReq != null ? askedLabel(pendingReq) : '';
       return NextThing(
         kind: 'visit',
         refId: pendingId,
@@ -781,7 +795,7 @@ class HomeView {
 
   Map<String, dynamic>? get _cleaningCategory => _maps(extras?['categories']).where((c) => c['id'] == 'cleaning').firstOrNull;
 
-  /// Kokkulepe's rhythm: the schedule's frequency, its weekday with a capital and its time (minu.html:1948)
+  /// Kokkulepe's rhythm: the schedule's frequency, its weekday and its time (minu.html:1948)
   String get dealRhythm {
     final s = order['schedule'];
     if (s is! Map<String, dynamic> || s['active'] == false || !_truthy(s['frequency'])) return getPackageName(order['package']);
@@ -796,12 +810,11 @@ class HomeView {
     final wd = s['weekday'];
     if (wd is int) {
       // 4 January 2026 is a Sunday, the web's weekday 0
-      final label = weekdayName(DateTime.utc(2026, 1, 4 + wd).toIso8601String().substring(0, 10), lang);
-      day = label.isEmpty ? '' : label[0].toUpperCase() + label.substring(1);
+      day = weekdayName(DateTime.utc(2026, 1, 4 + wd).toIso8601String().substring(0, 10), lang);
     }
     final when = [day, _str(s['time'])].where((x) => x.isNotEmpty).join(' ');
     final out = [freq, when].where((x) => x.isNotEmpty).join(', ');
-    return out.isEmpty ? t('home.pkgAgreed') : out;
+    return out.isEmpty ? t('home.pkgAgreed') : out[0].toUpperCase() + out.substring(1);
   }
 
   /// The schedule's price a visit, else the cleaning price line the server gives
@@ -896,7 +909,7 @@ class HomeView {
 
   static String _cut(String text, int max) => text.length > max ? wholeText(text.substring(0, max)) : text;
 
-  // ---- osa 7d: Pere (minu.js:461–510) and Inimesed sinu kodu juures (:434–458) ----
+  // ---- osa 7d: Pere (minu.js:461–510) and Kes sinu kodu eest hoolitseb (:434–458) ----
 
   /// The household's contacts as GET /api/me gives them (minu.html:339)
   List<Map<String, dynamic>> get contacts => _maps(order['contacts']);
@@ -984,7 +997,7 @@ class HomeView {
   bool get upkeepNothing => maintItems.isEmpty && extrasLoaded;
 
   /// The suggestions' „Lisa“ / „Peida“ over them, where the home has rows; without rows they are listed open
-  String? suggestToggle(bool open) => maintItems.isEmpty ? null : t(open ? 'home.hideIt' : 'home.addShort');
+  String? suggestToggle(bool open) => maintItems.isEmpty ? null : t(open ? 'home.hideIt' : 'home.fromList');
   bool suggestionsListed(bool open) => open || maintItems.isEmpty;
 
   /// The pane's lead: „2 ootel“, or what the pane is for
@@ -1213,7 +1226,8 @@ class HomeView {
     if (telliGathering('clean')) return t('home.wantIt');
     final sum = telliSumAmount(quote);
     if (!showProvider && _truthy(quote?['cardRequired']) && sum.isNotEmpty) return t('home.confirmPay', {'amount': sum});
-    return t('home.confirmTime');
+    // „Telli“, as every other form: the housekeeper confirms the time, not the family
+    return t('home.confirmOrder');
   }
 
   /// giftCovers (telli.js:279): a priced clean the card does not pay
@@ -1340,7 +1354,8 @@ class HomeView {
       final name = cleanerTo();
       return name.isNotEmpty ? t('home.blurbOther', {'name': name}) : t('home.blurbOtherPlain');
     }
-    final key = const {'extra-clean': 'home.blurbClean', 'windows': 'home.blurbWindows', 'flowers': 'home.blurbFlowers'}[id];
+    // The app orders one clean at a time, so it does not promise the web's rhythm
+    final key = const {'extra-clean': 'app.blurbClean', 'windows': 'home.blurbWindows', 'flowers': 'home.blurbFlowers'}[id];
     if (key != null) return t(key);
     return _str(serviceById(id)?['description']);
   }
@@ -1371,15 +1386,23 @@ class HomeView {
   /// Sinu teenused (minu.html:1049): the next clean, the extras booked, the wishes still in play
   List<({String id, String name, String meta, String status, Map<String, dynamic>? request})> get serviceRows {
     final visit = nextCleanVisit;
+    // A confirmed wish and its visit are one row, and the row opens the wish's thread
+    final joined = <Object?>{};
+    Map<String, dynamic>? wishOf(Map<String, dynamic> b) {
+      final r = requests.where((r) => r['status'] == 'confirmed' && r['bookingId'] == b['id']).firstOrNull;
+      if (r != null) joined.add(r['id']);
+      return r;
+    }
+
     return [
       if (visit != null)
         (id: 'visit-${visit['id']}', name: _orStr(visitLabel(visit), t('home.orderClean')), meta: whenLine(visit['scheduledAt']),
-          status: t('home.statusConfirmed'), request: null),
+          status: t('home.statusConfirmed'), request: wishOf(visit)),
       for (final b in upcomingBookings)
         if (b['kind'] == 'extra' && !(visit != null && b['id'] == visit['id']))
-          (id: 'visit-${b['id']}', name: visitLabel(b), meta: whenLine(b['scheduledAt']), status: t('home.statusConfirmed'), request: null),
+          (id: 'visit-${b['id']}', name: visitLabel(b), meta: whenLine(b['scheduledAt']), status: t('home.statusConfirmed'), request: wishOf(b)),
       for (final r in requests)
-        if (const ['requested', 'confirmed', 'declined', 'answered'].contains(r['status']))
+        if (const ['requested', 'confirmed', 'declined', 'answered'].contains(r['status']) && !joined.contains(r['id']))
           (
             id: 'req-${r['id']}',
             name: _str(r['serviceName']),

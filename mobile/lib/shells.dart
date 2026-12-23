@@ -16,6 +16,7 @@ import 'home/konto_screen.dart';
 import 'home/thread_screen.dart';
 import 'languages.dart';
 import 'push.dart';
+import 'push_row.dart';
 import 'theme.dart';
 import 'widgets.dart';
 
@@ -75,22 +76,22 @@ class _DeskShellState extends State<DeskShell> {
   Widget _build(BuildContext context) {
     final s = widget.state;
     final waiting = _desk.view.pendingRequests.length;
+    final unread = _desk.view.handledRequests.where(_desk.view.hasNewClientMessage).length;
     return _DockScaffold(
       dockLabel: s.t('desk.deskWord'),
-      side: 17,
       // Pulling a tab down is the web's „Uuenda“ button (haldus.html:137)
       onRefresh: _desk.reload,
       toast: _desk.toast,
       items: [
         DockItem(Icons24.calendar, s.t('desk.tabToday')),
-        DockItem(Icons24.wishes, s.t('desk.tabWishes'), dot: waiting == 0 ? '' : s.t('app.wishesDot', {'n': '$waiting'})),
+        DockItem(Icons24.wishes, s.t('desk.tabWishes'), dot: waiting > 0 ? s.t('app.wishesDot', {'n': '$waiting'}) : unread > 0 ? s.t('app.messagesDot', {'n': '$unread'}) : ''),
         DockItem(Icons24.home, s.t('desk.tabHomes')),
       ],
       active: _tab,
       onTap: (i) => setState(() => _tab = i),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Expanded(child: Semantics(header: true, child: Text(s.t(_tabs[_tab]), style: Txt.homeTitle))),
+          Expanded(child: Semantics(header: true, child: PTitle(s.t(_tabs[_tab]), Txt.homeTitle))),
           const SizedBox(width: 12),
           PIconBtn(
             svg: Icons24.person,
@@ -173,12 +174,21 @@ class _HomeShellState extends State<HomeShell> {
         DockItem(Icons24.person, s.t('home.tabMine')),
       ],
       active: _tab,
+      onRefresh: home?.pull,
       onTap: (i) {
         setState(() => _tab = i);
         // Konto's Kodud (osa 7h2): the list as it is now, each time Konto opens
         if (i == 2) home?.kontoOpened();
       },
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        // The first load's own line stands on the tab (extrasError)
+        if (home != null)
+          ListenableBuilder(
+            listenable: home,
+            builder: (context, _) => home.pullError.isEmpty || home.extrasError.isNotEmpty
+                ? const SizedBox.shrink()
+                : Padding(padding: const EdgeInsets.only(bottom: 12), child: ErrLine(s.t(home.pullError))),
+          ),
         // Once a visit is coming (minu.html:400)
         if (home != null) ListenableBuilder(listenable: home, builder: (context, _) => home.extras != null && home.view.upcomingBookings.isNotEmpty ? PushCard(state: s, desk: false) : const SizedBox.shrink()),
         _tab == 0 && home != null
@@ -189,9 +199,9 @@ class _HomeShellState extends State<HomeShell> {
           : _tab == 2 && home != null
           ? KontoTab(state: s, home: home, langRow: _langRow(context, s, 'home', 'home.tabMine'))
           : _tab < 2
-          ? Semantics(header: true, child: Text(s.t(_tab == 0 ? 'home.tabKodu' : 'home.tabServices'), style: Txt.homeTitle))
+          ? Semantics(header: true, child: PTitle(s.t(_tab == 0 ? 'home.tabKodu' : 'home.tabServices'), Txt.homeTitle))
           : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Semantics(header: true, child: Text(s.t('home.tabMine'), style: Txt.homeTitle)),
+              Semantics(header: true, child: PTitle(s.t('home.tabMine'), Txt.homeTitle)),
               const SizedBox(height: 20),
               PRows(children: [_langRow(context, s, 'home', 'home.tabMine')]),
               const SizedBox(height: 12),
@@ -251,14 +261,7 @@ class _PushCardState extends State<PushCard> {
           const SizedBox(height: 8),
           Text(t(widget.desk ? 'push.deskLead' : 'push.homeLead'), style: sans(14, color: C.muted, height: 1.45)),
           const SizedBox(height: 16),
-          LayoutBuilder(builder: (context, box) {
-            // Beside each other as on the web while the longest word fits its half; 26: the button's padding and border
-            final room = (box.maxWidth - 10) / 2 - 26;
-            if (drawnWord(context, t('push.allow'), Txt.go.copyWith(fontSize: 15)) > room || drawnWord(context, t('push.later'), Txt.go2) > room) {
-              return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [allow, const SizedBox(height: 10), later]);
-            }
-            return Row(children: [Expanded(child: allow), const SizedBox(width: 10), Expanded(child: later)]);
-          }),
+          PPair(allow, later),
         ]),
       ),
     );
@@ -287,14 +290,9 @@ class DeskAccount extends StatelessWidget {
         final meta = v?.accountMeta ?? '';
         const chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
         void open(AccountPart part) => openAccountPart(context, s, desk!, part);
-        return _SubScreen(back: s.t(backKey), title: s.t('desk.tabAccount'), side: 17, children: [
+        return _SubScreen(back: s.t(backKey), title: s.t('desk.tabAccount'), children: [
           if (name.isNotEmpty) ...[
-            PSheet(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, style: Txt.rowName),
-                if (meta.isNotEmpty) Text(meta, style: Txt.rowMeta),
-              ]),
-            ),
+            PWho(name: name, meta: meta),
             const SizedBox(height: 12),
           ],
           if (v != null) ...[
@@ -315,6 +313,7 @@ class DeskAccount extends StatelessWidget {
               if (v.colleagueUrl != null) PRow(name: s.t('desk.colleagueTitle'), side: s.t('desk.colleagueSub'), trailing: chev, onTap: () => open(AccountPart.colleague)),
             ],
             _langRow(context, s, 'desk', 'desk.tabAccount'),
+            if (s.push != null) PushRow(push: s.push!, desk: true, t: s.t),
             if (v != null) ...[
               PRow(name: s.t('desk.awayTitle'), side: v.awaySide.isEmpty ? null : v.awaySide, trailing: chev, onTap: () => open(AccountPart.away)),
               PRow(name: s.t('desk.myDetails'), trailing: chev, onTap: () => open(AccountPart.profile)),
@@ -324,6 +323,8 @@ class DeskAccount extends StatelessWidget {
           ]),
           const SizedBox(height: 12),
           PLink(label: s.t('desk.logOut'), onPressed: s.signOut),
+          const SizedBox(height: 20),
+          PLegal(t: s.t),
         ]);
       },
     );
@@ -342,7 +343,7 @@ class LanguageScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: state,
-        builder: (context, _) => _SubScreen(back: state.t(backKey), title: state.t('$ns.langLabel'), side: ns == 'desk' ? 17 : 24, children: [
+        builder: (context, _) => _SubScreen(back: state.t(backKey), title: state.t('$ns.langLabel'), children: [
           PRows(children: [
             for (final l in languages)
               PRow(
@@ -375,12 +376,8 @@ class _DockScaffold extends StatelessWidget {
     required this.child,
     this.onRefresh,
     this.toast = '',
-    this.side = 24,
   });
   final String dockLabel;
-
-  /// The page's side: the desk's main is px-4 (haldus.html:185), 17 px at the portal's 17 px root
-  final double side;
   final List<DockItem> items;
   final int active;
   final ValueChanged<int> onTap;
@@ -395,11 +392,16 @@ class _DockScaffold extends StatelessWidget {
       // Each tab opens from its top, as the web's dock buttons scroll there (haldus.html:168)
       key: ValueKey(active),
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(side, 24, side, 104 + bottom),
+      padding: EdgeInsets.fromLTRB(pageSide, 24, pageSide, 104 + bottom),
       child: SizedBox(width: double.infinity, child: child),
     );
-    return Scaffold(
-      body: Stack(fit: StackFit.expand, children: [
+    return PopScope(
+      // Android's back returns to the first tab before it leaves the app
+      canPop: active == 0,
+      onPopInvokedWithResult: (left, _) {
+        if (!left) onTap(0);
+      },
+      child: Scaffold(body: Stack(fit: StackFit.expand, children: [
         SafeArea(
           bottom: false,
           child: onRefresh == null ? scroll : RefreshIndicator(onRefresh: onRefresh!, color: C.black, backgroundColor: C.white, child: scroll),
@@ -407,30 +409,28 @@ class _DockScaffold extends StatelessWidget {
         Positioned(left: 0, right: 0, bottom: 0, child: PDock(items: items, active: active, onTap: onTap, label: dockLabel)),
         // The toast lets taps through to what is under it, as the web's pointer-events-none
         if (toast.isNotEmpty) Positioned(left: 24, right: 24, bottom: 96 + bottom, child: IgnorePointer(child: Center(child: Toast(toast)))),
-      ]),
+      ])),
     );
   }
 }
 
 /// A sub-screen: .p-back naming where it returns, then .p-sub-title
 class _SubScreen extends StatelessWidget {
-  const _SubScreen({required this.back, required this.title, required this.children, this.side = 24});
+  const _SubScreen({required this.back, required this.title, required this.children});
   final String back;
   final String title;
   final List<Widget> children;
 
-  /// The page's sides: the desk's main.px-4 is 17 px (haldus.html:185), as its own screens
-  final double side;
-
   @override
   Widget build(BuildContext context) => Scaffold(
         body: SafeArea(
+          bottom: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(side, 16, side, 32),
+            padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 32 + MediaQuery.paddingOf(context).bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               PBack(label: back),
-              const SizedBox(height: 4),
-              Semantics(header: true, child: Text(title, style: Txt.subTitle)),
+              const SizedBox(height: 8),
+              Semantics(header: true, child: PTitle(title)),
               const SizedBox(height: 20),
               ...children,
             ]),

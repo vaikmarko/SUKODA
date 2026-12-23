@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../dates.dart';
 import '../desk/confirm_screen.dart' show Labelled;
+import '../desk/requests.dart' show timeOptions;
 import '../theme.dart';
 import '../widgets.dart';
 import 'home_state.dart';
@@ -41,7 +42,8 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
   /// The visit as last seen: a load that moved it shows its new time in the line
   late Map<String, dynamic> _last = widget.booking;
   late String _date = home.view.newTimeStart(widget.booking).date;
-  late String _time = home.view.newTimeStart(widget.booking).time;
+  late final String _own = home.view.newTimeStart(widget.booking).time;
+  late String _time = _own;
   final _note = TextEditingController();
   bool _busy = false;
   bool _done = false;
@@ -80,20 +82,13 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
 
   Locale? get _pickerLocale => widget.state.lang == 'en' ? const Locale('en', 'GB') : null;
 
+  /// The desk's own list of times: Android's round clock is hard to read, and both sides choose a time the same way. The
+  /// visit's own, 10:15 say, stays in it after another was chosen
   Future<void> _pickTime() async {
-    final parts = _time.split(':');
-    final t = widget.state.t;
-    final picked = await showTimePicker(
-      context: context,
-      helpText: t('home.orderTime'),
-      cancelText: t('home.docCancel'),
-      confirmText: t('desk.doneClose'),
-      initialTime: TimeOfDay(hour: int.tryParse(parts.first) ?? 10, minute: parts.length > 1 ? int.tryParse(parts[1]) ?? 0 : 0),
-      // HH:MM in every language (portal-html.mdc „Times“); the app's English would give AM/PM
-      builder: (context, child) => MediaQuery(data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true), child: child!),
-    );
+    final times = timeOptions.contains(_own) ? timeOptions : ([...timeOptions, _own]..sort());
+    final picked = await pickFromList(context, title: widget.state.t('home.orderTime'), options: times, selected: _time, label: (s) => s);
     if (picked == null || !mounted) return;
-    setState(() => _time = '${_two(picked.hour)}:${_two(picked.minute)}');
+    setState(() => _time = picked);
   }
 
   Future<void> _send() async {
@@ -143,16 +138,16 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
               builder: (context, box) {
                 final ts = MediaQuery.textScalerOf(context);
                 final button = math.max(48.0, ts.scale(15) * 1.2 + 16);
-                final stacked = _NewTimeButtons.stacks(context, box.maxWidth - 48, t);
+                final stacked = _NewTimeButtons.stacks(context, box.maxWidth - 2 * pageSide, t);
                 // The error line stands between the note and the buttons: its gap (24) and its lines count in the room
-                final err = _error.isEmpty ? 0.0 : 24 + _height(context, _error, Txt.small, box.maxWidth - 48);
+                final err = _error.isEmpty ? 0.0 : 24 + _height(context, _error, Txt.small, box.maxWidth - 2 * pageSide);
                 return SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(24, 16, 24, 40 + bottom),
+                  padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + bottom),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       PBack(label: t(widget.back)),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 8),
                       if (_done) ...[
                         // minu.html:2574–2580: the check, „Soov on saadetud“ and what happens now
                         const SizedBox(height: 24),
@@ -173,7 +168,7 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
                           child: Text(t('home.proposeQuiet'), style: Txt.quiet, textAlign: TextAlign.center),
                         ),
                       ] else ...[
-                        Semantics(header: true, child: Text(t('home.proposeTitle'), style: Txt.subTitle)),
+                        Semantics(header: true, child: PTitle(t('home.proposeTitle'))),
                         const SizedBox(height: 12),
                         Text.rich(
                           TextSpan(
@@ -215,7 +210,7 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
                         _NewTimeButtons(
                           t: t,
                           busy: _busy,
-                          onSend: _busy || _date.isEmpty || _time.isEmpty ? null : _send,
+                          onSend: _busy || _date.isEmpty || _time.isEmpty || v.isOwnTime(b, _date, _time) ? null : _send,
                           onCancel: _busy ? null : () => Navigator.of(context).maybePop(),
                         ),
                       ],

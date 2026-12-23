@@ -106,18 +106,19 @@ class _ThreadScreenState extends State<ThreadScreen> {
   Future<void> _withdraw(Map<String, dynamic> r) async {
     final t = widget.state.t;
     FocusManager.instance.primaryFocus?.unfocus();
-    final yes = await showAdaptiveDialog<bool>(
+    // A declined wish only moves under „Varasemad“. The visit a new time was asked for does not come back
+    final yes = r['status'] == 'declined' || await showAdaptiveDialog<bool>(
       context: context,
       builder: (context) => AlertDialog.adaptive(
         backgroundColor: C.paper,
-        content: Text(t('home.withdrawAsk')),
+        content: Text(t('home.withdrawAsk') + (r['type'] == 'reschedule' ? ' ${t('home.pendingDroppedShort')}' : '')),
         actions: [
           adaptiveAction(context, label: t('home.docCancel'), onPressed: () => Navigator.of(context).pop(false)),
           adaptiveAction(context, label: t('home.withdraw'), destructive: true, onPressed: () => Navigator.of(context).pop(true)),
         ],
       ),
-    );
-    if (yes != true || !mounted) return;
+    ) == true;
+    if (!yes || !mounted) return;
     setState(() => _error = '');
     final res = await home.cancelRequest(r);
     if (!mounted || res == null) return;
@@ -145,7 +146,7 @@ class _ThreadScreenState extends State<ThreadScreen> {
         if (v.threadPrice(r) case final price?) (t('home.priceLabel'), price),
       ];
       final access = v.threadAccess(r);
-      final sendWords = [t('home.sendWord'), t('home.telliSending')], withdrawWords = [t('home.withdraw'), t('app.withdrawing')];
+      final sendWords = [t('home.sendWord'), t('home.telliSending')], withdrawWords = [t('home.withdraw'), t('app.withdrawing'), t('home.hideIt'), t('app.hiding')];
       return PopScope(
         // The way out waits for a send or a withdrawal, as the desk's locks
         canPop: busy == null,
@@ -155,11 +156,11 @@ class _ThreadScreenState extends State<ThreadScreen> {
             // Measured under the Scaffold, in the text style and the width the buttons are drawn with
             child: LayoutBuilder(
               builder: (context, box) {
-                final stacked = _ThreadButtons.stacks(context, box.maxWidth - 48, sendWords, v.canWithdraw(r) ? withdrawWords : null);
+                final stacked = _ThreadButtons.stacks(context, box.maxWidth - 2 * pageSide, sendWords, v.canWithdraw(r) ? withdrawWords : null);
                 final ts = MediaQuery.textScalerOf(context);
                 final button = math.max(48.0, ts.scale(15) * 1.2 + 16);
                 return SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(24, 16, 24, 40 + bottom),
+                  padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + bottom),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -180,7 +181,7 @@ class _ThreadScreenState extends State<ThreadScreen> {
                       ),
                       const SizedBox(height: 8),
                       // A sub-screen's title, as Ajad: the web's dialog has text-2xl
-                      Semantics(header: true, child: Text(v.threadTitle(r), style: Txt.subTitle)),
+                      Semantics(header: true, child: PTitle(v.threadTitle(r))),
                       const SizedBox(height: 24),
                       _Facts(facts: facts),
                       if (access != null) ...[
@@ -226,7 +227,7 @@ class _ThreadScreenState extends State<ThreadScreen> {
                           send: busy == 'send' ? t('home.telliSending') : t('home.sendWord'),
                           sendWords: sendWords,
                           onSend: busy == null && _text.text.trim().isNotEmpty ? () => _send(r) : null,
-                          withdraw: v.canWithdraw(r) ? (busy == 'cancel' ? t('app.withdrawing') : t('home.withdraw')) : null,
+                          withdraw: !v.canWithdraw(r) ? null : r['status'] == 'declined' ? t(busy == 'cancel' ? 'app.hiding' : 'home.hideIt') : t(busy == 'cancel' ? 'app.withdrawing' : 'home.withdraw'),
                           withdrawWords: withdrawWords,
                           onWithdraw: busy == null ? () => _withdraw(r) : null,
                         ),
@@ -371,7 +372,7 @@ class _Fact extends StatelessWidget {
   /// The access note is `leading-relaxed`, the other facts text-sm's own line
   final bool relaxed;
 
-  static final valueStyle = sans(14, weight: FontWeight.w300, height: 1.43);
+  static final valueStyle = sans(14, height: 1.43);
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -394,7 +395,7 @@ class _Message extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final body = Text(text, style: sans(14, weight: FontWeight.w300, height: 1.625));
+    final body = Text(text, style: sans(14, height: 1.625));
     return MergeSemantics(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -408,6 +409,7 @@ class _Message extends StatelessWidget {
               decoration: BoxDecoration(
                 color: C.cream.withValues(alpha: 0.5),
                 border: Border.all(color: C.line),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: body,
             )

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The notification channel in the phone's settings, in the phone's language; Firebase says „Miscellaneous“ -->
-    <string name="fcm_fallback_notification_channel_label">Notifications</string>
+    <!-- The notification channel in the phone's settings, in the phone’s language (MainActivity) -->
+    <string name="notice_channel">Notifications</string>
 </resources>

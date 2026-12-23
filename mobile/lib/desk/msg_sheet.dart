@@ -109,7 +109,7 @@ class _MsgSheetState extends State<_MsgSheet> {
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Semantics(header: true, child: Text(widget.title, style: serif(20.8, weight: FontWeight.w400, height: 1.15))),
+              Semantics(header: true, child: Text(widget.title, style: Txt.sectionTitle)),
               if (widget.subtitle.isNotEmpty) ...[const SizedBox(height: 8), Text(widget.subtitle, style: sans(16, color: C.muted))],
               if (widget.hint.isNotEmpty) ...[const SizedBox(height: 4), Text(widget.hint, style: sans(14, color: C.muted))],
               const SizedBox(height: 8),
@@ -127,13 +127,10 @@ class _MsgSheetState extends State<_MsgSheet> {
               ),
               if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
               const SizedBox(height: 16),
-              // The action first, the way out second (docs/disain/ekraanid/Soovid.html); one height, as the web's grid
-              IntrinsicHeight(
-                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Expanded(child: PGo(label: _saving ? widget.busy : widget.button, small: true, onPressed: _ready ? _send : null)),
-                  const SizedBox(width: 10),
-                  Expanded(child: PGo2(label: widget.dismiss, small: true, onPressed: _saving ? null : () => Navigator.of(context).pop())),
-                ]),
+              // The action first, the way out second (docs/disain/ekraanid/Soovid.html)
+              PPair(
+                PGo(label: _saving ? widget.busy : widget.button, small: true, onPressed: _ready ? _send : null),
+                PGo2(label: widget.dismiss, small: true, onPressed: _saving ? null : () => Navigator.of(context).pop()),
               ),
             ]),
           ),

@@ -4,6 +4,9 @@ import '../dates.dart';
 /// A text by its app key with the prefix (t('desk.nowWord')), in the reader's language, {name} holes filled.
 typedef Tr = String Function(String key, [Map<String, String> vars]);
 
+/// „12 345,67“: a space that never breaks between the thousands, as every sum in the app is written
+String groupThousands(String number) => number.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '\u00a0');
+
 /// One row of the visit card (haldus.html visitRows): door code, job, what to bring, standing note, water, breaker.
 class VisitRow {
   const VisitRow(this.key, this.label, this.value);
@@ -124,8 +127,10 @@ class DeskView {
             (o) =>
                 o['id'] != b['id'] &&
                 o['orderId'] == b['orderId'] &&
-                o['kind'] != 'extra' &&
-                (b['serviceId'] == 'flowers' || (start != null && _ms(o['scheduledAt']) == start)),
+                (o['kind'] != 'extra'
+                    ? b['serviceId'] == 'flowers' || (start != null && _ms(o['scheduledAt']) == start)
+                    // flowers ordered with an extra clean (core.ridesWith)
+                    : b['serviceId'] == 'flowers' && o['serviceId'] != 'flowers' && b['requestId'] != null && b['requestId'] == o['requestId']),
           );
     }
 
@@ -135,6 +140,23 @@ class DeskView {
   late final List<Map<String, dynamic>> tomorrowVisits = _byTime(
     liveBookings.where((b) => dateOf(b['scheduledAt']) == shiftDateString(todayStr, 1)),
   );
+
+  /// Today had visits and each is done: „Täna sul visiite ei ole“ would be wrong
+  late final bool todayAllDone =
+      todayVisits.isEmpty && bookings.any((b) => b['status'] == 'completed' && dateOf(b['scheduledAt']) == todayStr);
+
+  /// The visits by day, counted once: the month asks for each of its days
+  late final Map<String, List<Map<String, dynamic>>> visitsByDay = () {
+    final days = <String, List<Map<String, dynamic>>>{};
+    for (final b in bookings) {
+      if (b['status'] != 'cancelled') (days[dateOf(b['scheduledAt'])] ??= []).add(b);
+    }
+    return days;
+  }();
+
+  /// „Ei saanud sisse“ moves the visit to the next day at the same hour (functions/haldus.js markNoEntry)
+  String noEntryWhen(Map<String, dynamic> b) =>
+      whenMid(shiftDateString(dateOf(b['scheduledAt']), 1), fmtTime('${b['scheduledAt']}'));
 
   /// Past-day visits still scheduled; Tööd shows the first [unmarkedShown]
   late final List<Map<String, dynamic>> unmarkedPast = _byTime(
@@ -288,9 +310,9 @@ class DeskView {
     return null;
   }
 
-  /// A repair's own words: the resident's note, hers and the wish's, each once. A cleaner's desk has none.
+  /// The visit's own words: the resident's note, hers and the wish's, each once. On a clean the first is her own message
+  /// to the client, so it stays out.
   String jobText(Map<String, dynamic> b) {
-    if (isCleaningProvider) return '';
     final req = jobRequest(b);
     final bits = <String>[];
     void add(Object? s) {
@@ -298,9 +320,9 @@ class DeskView {
       if (text.isNotEmpty && !bits.contains(text)) bits.add(text);
     }
 
-    add(b['customerNote']);
+    if (!isCleaningProvider) add(b['customerNote']);
     add(b['note']);
-    if (req != null) add(req['note']);
+    if (req != null && req['type'] != 'reschedule') add(req['note']); // why a visit was moved is not what to do there
     return bits.join(' · ');
   }
 
@@ -364,7 +386,7 @@ class DeskView {
   String standingNote(Map<String, dynamic> b) {
     final hp = _homeProfile(b);
     final bits = [hp['pets'], hp['specialRequests'], if (isCleaningProvider) hp['linens'], hp['allergies']];
-    return bits.map((s) => _str(s).trim()).where((s) => s.isNotEmpty).join(' · ');
+    return bits.map((s) => _str(s).trim().replaceFirst(RegExp(r'\.$'), '')).where((s) => s.isNotEmpty).join(' · ');
   }
 
   /// Only a bouquet the client asked for on this day, with its price and her wish; there are no standing flowers
@@ -434,7 +456,7 @@ class DeskView {
 
   String euroShort(int cents) {
     final n = cents / 100;
-    return '${cents % 100 == 0 ? '${cents ~/ 100}' : n.toStringAsFixed(2).replaceFirst('.', ',')} €';
+    return '${groupThousands(cents % 100 == 0 ? '${cents ~/ 100}' : n.toStringAsFixed(2).replaceFirst('.', ','))} €';
   }
 
   bool ownClientOrder(Object? orderId) {

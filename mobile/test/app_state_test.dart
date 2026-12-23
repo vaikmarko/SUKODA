@@ -37,14 +37,14 @@ void main() {
     );
     await rig.state.start();
     await rig.state.setLang('ru');
-    expect(rig.paths, ['POST /api/haldus/auth/validate', 'GET /api/haldus/me', 'POST /api/haldus/profile']);
+    expect(rig.paths, ['GET /api/haldus/me', 'POST /api/haldus/auth/validate', 'POST /api/haldus/profile']);
     for (final c in rig.calls) {
       expect(c.headers['X-Sukoda-App'], 'ios', reason: c.url.path);
       expect(c.headers['Authorization'], 'Bearer $session', reason: c.url.path);
       expect(c.url.host, 'sukoda.test');
     }
-    expect(rig.calls[0].headers['Content-Type'], startsWith('application/json'));
-    expect(rig.body(0), {'token': session});
+    expect(rig.calls[1].headers['Content-Type'], startsWith('application/json'));
+    expect(rig.body(1), {'token': session});
   });
 
   test('a sign-in request carries X-Sukoda-App and no bearer', () async {
@@ -151,7 +151,7 @@ void main() {
       final rig = Rig(answer: (_) async => json(500, {}));
       await rig.state.start();
       await rig.state.sendCode('kodu');
-      expect(rig.state.signError, 'Kirjuta e-post.');
+      expect(rig.state.signError, 'Kirjuta oma e-posti aadress.');
       rig.state.email = 'kodu@example.test';
       rig.state.step = SignStep.code;
       await rig.state.verify('12a456');
@@ -166,7 +166,7 @@ void main() {
       answer: (req) async => req.url.path == '/api/haldus/me' ? json(200, deskMe) : json(200, {'token': session}),
     );
     await rig.state.start();
-    expect(rig.paths, ['POST /api/haldus/auth/validate', 'GET /api/haldus/me']);
+    expect(rig.paths, ['GET /api/haldus/me', 'POST /api/haldus/auth/validate']);
     expect(rig.state.phase, Phase.desk);
     expect(rig.state.desk?.me['provider'], {'name': 'Mari Maasikas'});
   });
@@ -434,7 +434,7 @@ void main() {
     expect(rig.state.failText, 'Ühendust ei ole. Kontrolli võrku ja proovi uuesti.');
   });
 
-  test('a desk whose validate works and whose /me fails keeps the token and offers retry', () async {
+  test('a desk whose /me fails keeps the token, asks no renewal and offers retry; the return to the app tries by itself', () async {
     final answers = <Future<http.Response> Function()>[
       () => Future.error(TimeoutException('45 s')),
       () async => json(429, {'error': 'Too many requests'}),
@@ -446,10 +446,26 @@ void main() {
         answer: (req) => req.url.path == '/api/haldus/me' ? answer() : Future.value(json(200, {'ok': true})),
       );
       await rig.state.start();
-      expect(rig.paths, ['POST /api/haldus/auth/validate', 'GET /api/haldus/me'], reason: 'answer $i');
+      expect(rig.paths, ['GET /api/haldus/me'], reason: 'answer $i');
       expect(rig.state.phase, Phase.failed, reason: 'answer $i');
       expect(rig.store.session?.token, session, reason: 'answer $i');
+      await rig.state.resumed();
+      expect(rig.paths, ['GET /api/haldus/me', 'GET /api/haldus/me'], reason: 'answer $i');
     }
+  });
+
+  test('the desk shows before its session\'s renewal answers', () async {
+    final renewal = Completer<http.Response>();
+    final rig = Rig(
+      session: Session(session, desk: true),
+      answer: (req) => req.url.path == '/api/haldus/auth/validate' ? renewal.future : Future.value(json(200, deskMe)),
+    );
+    final started = rig.state.start();
+    await settle();
+    expect(rig.state.phase, Phase.desk);
+    renewal.complete(json(400, {'error': 'x'}));
+    await started;
+    expect(rig.state.phase, Phase.signedOut);
   });
 
   testWidgets('a server that never answers is a lost connection after 45 s', (tester) async {
@@ -508,7 +524,7 @@ void main() {
         expect(rig.calls.last.url.queryParameters['lang'], 'en');
       }
       expect(rig.prefs.values[AppState.langKey], 'en');
-      expect(rig.state.t('desk.logOut'), 'Log out');
+      expect(rig.state.t('desk.logOut'), 'Sign out');
     }
   });
 

@@ -89,10 +89,10 @@ class _HomeRow extends StatelessWidget {
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${c['name'] ?? ''}', style: Txt.rowName, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text('${c['name'] ?? ''}', style: Txt.rowName, maxLines: 2, overflow: TextOverflow.ellipsis),
                   if (address.isNotEmpty) ...[
                     const SizedBox(height: 2),
-                    Text(address, style: Txt.rowMeta, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(address, style: Txt.rowMeta, maxLines: 2, overflow: TextOverflow.ellipsis),
                   ],
                   if (when.isNotEmpty) ...[const SizedBox(height: 2), Text(when, style: Txt.rowMeta)],
                 ]),
@@ -209,12 +209,13 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: Stack(fit: StackFit.expand, children: [
         SafeArea(
+          bottom: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(17, 16, 17, 40 + bottom),
+            padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               PBack(label: t('desk.tabHomes'), onPressed: ending ? () {} : null),
               const SizedBox(height: 8),
-              Semantics(header: true, child: Text('${c['name'] ?? ''}', style: Txt.subTitle)),
+              Semantics(header: true, child: PTitle('${c['name'] ?? ''}')),
               const SizedBox(height: 6),
               Text('${c['address'] ?? ''}', style: sans(16, color: C.muted)),
               const SizedBox(height: 8),
@@ -239,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 14),
                 PRows(children: [
                   if (v.scheduleRows(c)) ...[
-                    _Part(name: t('desk.scheduleTitle'), meta: v.scheduleLabel(c['schedule']), arrow: live, onTap: open(HomePart.schedule)),
+                    _Part(name: t('desk.scheduleTitle'), meta: factsLine(v.scheduleLabel(c['schedule'])), arrow: live, onTap: open(HomePart.schedule)),
                     _Part(name: t('desk.rhythmTitle'), meta: v.rhythmLine(c), arrow: live, onTap: open(HomePart.rhythm)),
                     _Part(name: t('desk.clientAwayTitle'), meta: v.awayLine(c), arrow: live, onTap: open(HomePart.away)),
                   ],
@@ -259,9 +260,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding: const EdgeInsets.only(bottom: 16),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                        Expanded(child: Text(v.invoiceMonthLabel(b.month), style: sans(14))),
+                        Expanded(child: Text(capFirst(v.invoiceMonthLabel(b.month)), style: Txt.rowName)),
                         const SizedBox(width: 16),
-                        Text(v.invoiceSum(b), style: serif(16, weight: FontWeight.w400)),
+                        Text(v.invoiceSum(b), style: sans(16)),
                       ]),
                       for (final l in b.lines) ...[const SizedBox(height: 4), Text(v.invoiceLine(l), style: sans(14, color: C.muted))],
                     ]),
@@ -342,16 +343,25 @@ class _Fact extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-        // A label keeps at most half the line, as PLine: „Correo electrónico“ wraps and the value keeps its room
-        child: LayoutBuilder(
-          builder: (context, box) => Row(crossAxisAlignment: top ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
-            ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5), child: Text(label, style: sans(16, color: C.muted))),
+        // A label keeps at most half the line, as PLine: „Correo electrónico“ wraps and the value keeps its room. Where a
+        // word of the label does not fit its half, or an address or a number would break, the value goes under the label
+        child: LayoutBuilder(builder: (context, box) {
+          final name = Text(label, style: sans(16, color: C.muted));
+          final style = href == null ? sans(16, color: muted ? C.muted : C.black) : Txt.link.copyWith(fontSize: 16);
+          final half = box.maxWidth * 0.5;
+          final labelWidth = drawnWord(context, label, sans(16, color: C.muted), whole: true).clamp(0.0, half);
+          if (drawnWord(context, label, sans(16)) > half || drawnWord(context, value, style, whole: href != null) > box.maxWidth - 12 - labelWidth) {
+            return SizedBox(
+              width: box.maxWidth,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, const SizedBox(height: 4), Text(value, style: style)]),
+            );
+          }
+          return Row(crossAxisAlignment: top ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
+            ConstrainedBox(constraints: BoxConstraints(maxWidth: half), child: name),
             const SizedBox(width: 12),
-            Expanded(
-              child: Text(value, style: href == null ? sans(16, color: muted ? C.muted : C.black) : Txt.link, textAlign: TextAlign.right),
-            ),
-          ]),
-        ),
+            Expanded(child: Text(value, style: style, textAlign: TextAlign.right)),
+          ]);
+        }),
       ),
     );
     if (href == null) return row;
@@ -410,7 +420,7 @@ class LinkSheet extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(20, 6, 6, 6),
         // The button keeps its whole word, as the web's `shrink-0`; the link takes what is left
         child: Row(children: [
-          Expanded(child: SelectableText(desk.view.linkText(url), style: sans(16), maxLines: 1)),
+          Expanded(child: Text(desk.view.linkText(url), style: sans(16), maxLines: 1, overflow: TextOverflow.ellipsis)),
           const SizedBox(width: 12),
           PGo2(label: state.t('desk.copyWord'), onPressed: url.isEmpty ? null : () => copyLink(desk, url, key: copiedKey)),
         ]),
@@ -465,17 +475,17 @@ class InviteScreen extends StatelessWidget {
           return Scaffold(
             body: Stack(fit: StackFit.expand, children: [
               SafeArea(
+                bottom: false,
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(17, 16, 17, 40 + bottom),
+                  padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + bottom),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     PBack(label: t(backKey)),
                     const SizedBox(height: 8),
-                    Semantics(header: true, child: Text(t('desk.inviteTitle'), style: Txt.subTitle)),
+                    Semantics(header: true, child: PTitle(t('desk.inviteTitle'))),
                     const SizedBox(height: 8),
                     Text(t('desk.inviteLead'), style: sans(16, color: C.muted)),
                     const SizedBox(height: 20),
                     PSheet(
-                      padding: const EdgeInsets.all(24),
                       child: Column(children: [
                         if (url.isNotEmpty)
                           // Level M, as functions/lib/qr.js draws the web's code

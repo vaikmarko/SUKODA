@@ -268,7 +268,7 @@ void main() {
     testWidgets('„Luba teavitused“ asks the system, registers and goes', (tester) async {
       final m = FakeMessaging();
       final rig = await open(tester, Server(), m);
-      expect(find.textContaining('Luba tööpäeva teavitused.'), findsOneWidget);
+      expect(find.textContaining('Saad teate kohe, kui klient saadab soovi.'), findsOneWidget);
       await tester.tap(allow);
       await tester.pumpAndSettle();
       expect(allow, findsNothing);
@@ -287,7 +287,7 @@ void main() {
 
       final m = FakeMessaging()..yes = false;
       final home = await open(tester, Server(), m, desk: false, prefs: {...rig.prefs.values});
-      expect(find.text('Luba teavitused selle kohta, mis kodus toimub.'), findsOneWidget);
+      expect(find.text('Saad teate, kui sinu soovile vastatakse, ja meeldetuletuse päev enne visiiti.'), findsOneWidget);
       await tester.tap(allow);
       await tester.pumpAndSettle();
       expect(allow, findsNothing);

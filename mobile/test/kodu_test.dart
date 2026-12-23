@@ -169,17 +169,27 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
   };
 }
 
+// The web's form takes a rhythm too, the app's only one clean: this one line differs on purpose (app.blurbClean)
+const _webBlurbClean = {
+  'et': 'Üks kord või kindla rütmiga',
+  'en': 'One-off or regular',
+  'ru': 'Один раз или по графику',
+  'es': 'Una vez o con una frecuencia fija',
+};
+
+String? _blurb(HomeView v, String id) => id == 'extra-clean' ? _webBlurbClean[v.lang] : v.offerBlurb(id);
+
 /// Telli (osa 7f): the list, the offers, „Rohkem lisateenuseid“, „Varasemad“ and each form as it opens, in telliView's shape
 Map<String, dynamic> _telli(HomeView v) {
   Map<String, dynamic> offer(Map<String, dynamic> s) {
     final id = '${s['id']}';
-    return {'id': s['id'], 'name': s['name'], 'meta': v.offerBlurb(id), 'side': v.addonPrice(id)};
+    return {'id': s['id'], 'name': s['name'], 'meta': _blurb(v, id), 'side': v.addonPrice(id)};
   }
 
   final offers = [
     for (final s in [...v.telliPrimaryExtras, ...v.telliConnectedPartnerServices]) offer(s),
-    if (v.telliFixRow) {'id': 'fix', 'name': v.t('home.orderFix'), 'meta': v.offerBlurb('small-repairs'), 'side': v.addonPrice('small-repairs')},
-    if (v.hasCleaner) {'id': 'note', 'name': v.t('home.otherWish'), 'meta': v.offerBlurb('note'), 'side': ''},
+    if (v.telliFixRow) {'id': 'fix', 'name': v.t('home.orderFix'), 'meta': _blurb(v, 'small-repairs'), 'side': v.addonPrice('small-repairs')},
+    if (v.hasCleaner) {'id': 'note', 'name': v.t('home.otherWish'), 'meta': _blurb(v, 'note'), 'side': ''},
   ];
   final more = [for (final s in v.telliMoreExtras) offer(s)];
   Map<String, dynamic> form(String id) {
@@ -207,7 +217,7 @@ Map<String, dynamic> _telli(HomeView v) {
       }),
       'description': id == 'fix' || id == 'note' || description.isEmpty ? null : description,
       'field': v.t(id == 'fix' ? 'home.orderNote' : id == 'note' ? 'home.noteMessage' : id == 'other' ? 'home.noteWhatNeed' : 'home.detailsLabel'),
-      'placeholder': id == 'fix' ? v.t('home.orderNotePhFix') : id == 'note' ? v.t('home.phCleaningNote') : v.telliExtraPlaceholder(id),
+      'placeholder': id == 'fix' ? v.t('home.orderNotePhFix') : id == 'note' ? v.t('home.phOther') : v.telliExtraPlaceholder(id),
     };
   }
 
@@ -234,7 +244,7 @@ Map<String, dynamic> _clean(HomeView v) {
     'gift': !v.telliGathering('clean') && HomeView.telliGift(q),
   };
   return {
-    'row': {'name': v.telliScreenTitle('clean'), 'meta': v.offerBlurb('extra-clean'), 'side': v.cleanShelfPrice},
+    'row': {'name': v.telliScreenTitle('clean'), 'meta': _blurb(v, 'extra-clean'), 'side': v.cleanShelfPrice},
     'title': v.telliScreenTitle('clean'),
     'gathering': v.telliGathering('clean'),
     'invitable': v.telliInvitable('clean'),
@@ -332,7 +342,7 @@ Map<String, dynamic> _mine(HomeView v) => {
         'save': v.peopleButtons && open,
       },
   },
-  // Inimesed sinu kodu juures (osa 7d): 32 px over the invite after the list, 20 px without it
+  // Kes sinu kodu eest hoolitseb (osa 7d): 32 px over the invite after the list, 20 px without it
   'partners': {
     'list': [
       for (final p in v.partners)
@@ -406,7 +416,7 @@ Map<String, dynamic> _note(HomeView v, Map<String, dynamic>? visit) {
     'lead': v.noteLead(visit),
     'notOrderable': !v.isOrderable('cleaning'),
     'label': v.t('home.noteMessage'),
-    'placeholder': v.t('home.phCleaningNote'),
+    'placeholder': v.notePlaceholder(visit),
     'foot': v.noteFoot,
     'button': v.noteButton,
     'locked': [for (final x in ['', 'abcd', 'abcde', '   abcd   ']) v.isOrderable('cleaning') && HomeView.noteShort(x)],
@@ -483,7 +493,7 @@ void main() {
     final form = [
       {'id': 'k1', 'name': 'Jaan Maasikas', 'email': 'jaan@example.com', 'phone': '', 'notify': true, 'role': 'household'},
       {'name': 'Liis Lepp', 'email': 'liis@example.com', 'phone': '+372 5555 1234', 'notify': true, 'role': 'tenant'},
-      {'name': '', 'email': '', 'phone': '5555 4321', 'notify': true, 'role': 'household'},
+      {'name': '', 'email': '', 'phone': '', 'notify': true, 'role': 'household'},
     ];
     var shared = 0;
     for (final c in cases) {
@@ -689,7 +699,7 @@ void main() {
     expect(nameless.showProvider, isTrue);
     expect((nameless.telliConfirms('clean'), nameless.telliConfirms('flowers')), ('', ''));
     final member = telliView('telli: a SUKODA home that pays by card, a member');
-    expect(member.cleanButtonText(const {'cardRequired': true, 'unpriced': false}), t('home.confirmTime'));
+    expect(member.cleanButtonText(const {'cardRequired': true, 'unpriced': false}), t('home.confirmOrder'));
   });
 
   test('Hooldus\' „Telli“ is not there for a warranty defect, also where the home\'s catalogue has the claim (osa 7f2)', () {

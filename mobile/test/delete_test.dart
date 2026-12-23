@@ -199,14 +199,14 @@ void main() {
     // A key, so the language chosen there turns it; the next code takes it away
     await tester.runAsync(() => rig.state.setSignInLang('en'));
     await tester.pumpAndSettle();
-    expect(find.text('The account is deleted.'), findsOneWidget);
+    expect(find.text('Your account has been deleted.'), findsOneWidget);
     await tester.runAsync(() => rig.state.sendCode('mari@example.com'));
     await tester.pumpAndSettle();
-    expect(find.text('The account is deleted.'), findsNothing);
+    expect(find.text('Your account has been deleted.'), findsNothing);
     // Back to the address: the line stays gone
     rig.state.backToEmail();
     await tester.pumpAndSettle();
-    expect(find.text('The account is deleted.'), findsNothing);
+    expect(find.text('Your account has been deleted.'), findsNothing);
   });
 
   // The Keychain or Keystore clears over several frames: the sign-in screen, which reads the address once, is built

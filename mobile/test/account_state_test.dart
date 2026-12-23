@@ -297,7 +297,7 @@ void main() {
     expect((f.from, f.to), ('', ''));
     expect(desk.view.awaySide, '24. dets–27. dets, 10. jaan 2027–12. jaan 2027');
     // A visit moved, so its family was mailed: the web's line
-    expect(desk.myAwaySaid, 'Eemalolek on kirjas. Visiidid liikusid edasi ja kliendid said teate.');
+    expect(desk.myAwaySaid, 'Eemalolek on kirjas. Visiidid lükkusid edasi ja kliendid said teate.');
   });
 
   test('a period that moves no visit says Salvestatud: no family got a mail', () async {

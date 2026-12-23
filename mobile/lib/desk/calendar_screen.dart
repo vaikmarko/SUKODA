@@ -63,8 +63,9 @@ class _CalendarScreenState extends State<CalendarScreen> {
           return Scaffold(
             body: Stack(fit: StackFit.expand, children: [
               SafeArea(
+                bottom: false,
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(17, 16, 17, 40 + bottom),
+                  padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + bottom),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     PBack(label: t('desk.tabToday')),
                     const SizedBox(height: 8),
@@ -74,7 +75,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         child: Semantics(
                           header: true,
                           liveRegion: true,
-                          child: Text(v.calMonthLabel(_month), textAlign: TextAlign.center, style: serif(24, weight: FontWeight.w300, height: 1.33)),
+                          child: Text(v.calMonthLabel(_month), textAlign: TextAlign.center, style: Txt.cardTitle),
                         ),
                       ),
                       PStepper(svg: Icons24.chevRight, label: t('desk.nextMonth'), onTap: () => _step(1)),
@@ -172,7 +173,7 @@ class _Cell extends StatelessWidget {
                 Expanded(
                   child: Text(
                     '${c.day}',
-                    style: sans(12, height: 1.33, color: isToday ? C.accent : C.muted, weight: isToday ? FontWeight.w500 : FontWeight.w400),
+                    style: sans(12, height: 1.33, color: isToday ? C.accent : C.muted),
                   ),
                 ),
                 if (c.holiday != null)
@@ -214,7 +215,7 @@ class _Chip extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(4)),
-      child: Text(view.firstName(b['customerName']), maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: sans(12, height: 1.33, color: fg)),
+      child: Text(view.firstName(b['customerName']), maxLines: 1, overflow: TextOverflow.fade, softWrap: false, style: sans(12, height: 1.33, color: fg)),
     );
   }
 }
@@ -238,7 +239,7 @@ class _Day extends StatelessWidget {
           child: Semantics(
             header: true,
             child: Text.rich(TextSpan(children: [
-              TextSpan(text: capFirst(v.fmtDateLong(date)), style: serif(20.8, weight: FontWeight.w400, height: 1.15)),
+              TextSpan(text: capFirst(v.fmtDateLong(date)), style: Txt.sectionTitle),
               if (holiday != null) TextSpan(text: '   $holiday', style: sans(14, color: C.err)),
             ])),
           ),
@@ -288,15 +289,11 @@ class DayRow extends StatelessWidget {
     final free = desk.busyId.isEmpty;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        SizedBox(width: 64, child: Text(v.fmtTime('${b['scheduledAt']}'), style: serif(24, weight: FontWeight.w400, height: 1.33))),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-              Expanded(child: Text(onCard ? v.whenLine('${b['scheduledAt']}', false) : v.streetTitle(b), style: Txt.rowName)),
-              if (side.isNotEmpty) ...[const SizedBox(width: 12), Text(side, style: Txt.rowSide)],
-            ]),
+      child: LayoutBuilder(builder: (context, box) {
+        final name = onCard ? v.whenLine('${b['scheduledAt']}', false) : v.streetTitle(b);
+        final time = Text(v.fmtTime('${b['scheduledAt']}'), style: Txt.cardTitle, softWrap: false);
+        final body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            NameSide(name: name, side: side),
             if (meta.isNotEmpty) ...[const SizedBox(height: 2), Text(meta, style: Txt.rowMeta)],
             if (note.isNotEmpty) ...[const SizedBox(height: 2), Text(note, style: Txt.rowMeta)],
             if (toClient.isNotEmpty) ...[const SizedBox(height: 2), Text('${t('desk.toClientPrefix')} $toClient', style: Txt.rowMeta)],
@@ -312,9 +309,17 @@ class DayRow extends StatelessWidget {
                 ),
                 PLink(label: t('desk.cancelVisitShort'), onPressed: free ? () => askCancel(context, state, desk, b) : null),
               ]),
-          ]),
-        ),
-      ]),
+          ]);
+        // The phone's larger text: the time over the row, so the street keeps whole words
+        if (drawnWord(context, name, Txt.rowName) > box.maxWidth - 76) {
+          return SizedBox(width: box.maxWidth, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [time, body]));
+        }
+        return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          ConstrainedBox(constraints: const BoxConstraints(minWidth: 64), child: time),
+          const SizedBox(width: 12),
+          Expanded(child: body),
+        ]);
+      }),
     );
   }
 }

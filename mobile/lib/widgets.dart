@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'theme.dart';
 
@@ -62,6 +63,10 @@ TextScaler pxScaler(BuildContext context) {
 
 /// A button's label as drawn: the sum keeps its „€“, which the web's strings put after a plain space („Maksa 229,50 €“)
 String goLabel(String label) => label.replaceAll(' €', '\u00a0€');
+
+/// A grey line of facts as drawn: a sum and a length keep their unit („120 min“), and no line begins with the dot
+String factsLine(String line) =>
+    goLabel(line).replaceAll(' · ', '\u00a0· ').replaceAllMapped(RegExp(r'(\d) (?=min|мин)'), (m) => '${m[1]}\u00a0');
 
 /// .p-go: the one black button of a screen
 class PGo extends StatelessWidget {
@@ -147,6 +152,23 @@ class PLink extends StatelessWidget {
       );
 }
 
+/// Tingimused and Privaatsus as at the foot of minu.html, opened on the web, which picks the phone's language. The
+/// stores ask for the privacy page inside the app (Apple 5.1.1), before an account is made too.
+class PLegal extends StatelessWidget {
+  const PLegal({super.key, required this.t});
+  final String Function(String key, [Map<String, String> vars]) t;
+
+  @override
+  Widget build(BuildContext context) => Wrap(spacing: 24, children: [
+        for (final (key, page) in [('home.terms', 'tingimused'), ('home.privacy', 'privaatsus')])
+          // „Конфиденциальность“ is wider than a small phone at the largest text: smaller, never cut
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: PLink(label: t(key), onPressed: () => launchUrl(Uri.parse('https://sukoda.ee/$page'), mode: LaunchMode.externalApplication)),
+          ),
+      ]);
+}
+
 /// .p-back: names the screen it returns to
 class PBack extends StatelessWidget {
   const PBack({super.key, required this.label, this.onPressed});
@@ -213,7 +235,8 @@ class PRows extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         decoration: BoxDecoration(color: C.white, border: Border.all(color: C.line), borderRadius: BorderRadius.circular(20)),
         clipBehavior: Clip.antiAlias,
-        child: Column(children: [
+        // The whole width also where no row fills it (a name and an address alone)
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (var i = 0; i < children.length; i++) ...[
             if (i > 0) const Divider(height: 1, thickness: 1, color: C.line),
             children[i],
@@ -224,8 +247,11 @@ class PRows extends StatelessWidget {
 
 /// .p-row: a name on the left, a value or a mark on the right, at least 72 px tall
 class PRow extends StatelessWidget {
-  const PRow({super.key, required this.name, this.side, this.trailing, this.onTap, this.selected});
+  const PRow({super.key, required this.name, this.meta = const [], this.side, this.trailing, this.onTap, this.selected});
   final String name;
+
+  /// Grey lines under the name (.p-row-meta), on a row with no side
+  final List<String> meta;
   final String? side;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -273,7 +299,12 @@ class PRow extends StatelessWidget {
                   }
                 }
                 return Row(children: [
-                  Expanded(child: Text(name, style: Txt.rowName)),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      Text(name, style: Txt.rowName),
+                      for (final line in meta) ...[const SizedBox(height: 2), Text(line, style: Txt.rowMeta)],
+                    ]),
+                  ),
                   if (side != null || trailing != null) const SizedBox(width: 12),
                   if (side != null)
                     ConstrainedBox(
@@ -320,6 +351,75 @@ double drawnWord(BuildContext context, String text, TextStyle own, {bool whole =
 TextStyle drawnStyle(BuildContext context, TextStyle own) {
   final style = DefaultTextStyle.of(context).style.merge(own);
   return MediaQuery.boldTextOf(context) ? style.merge(const TextStyle(fontWeight: FontWeight.bold)) : style;
+}
+
+/// .p-sub-title. Where its longest word is wider than the screen („Порекомендовать“ on a 320 px phone) the letters get
+/// smaller until it fits, so no word is cut in two; the web lets that word spill past the edge
+class PTitle extends StatelessWidget {
+  const PTitle(this.text, [this.own, Key? key]) : super(key: key);
+  final String text;
+
+  /// The sub-title's by default; a tab's title is the home title
+  final TextStyle? own;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        var style = own ?? Txt.subTitle;
+        var size = style.fontSize!;
+        // Never under the body's 16, so the title stays a title; past that a word that long breaks
+        while (size > 16 && drawnWord(context, text, style) > box.maxWidth) {
+          size -= 1;
+          style = style.copyWith(fontSize: size);
+        }
+        return Text(text, style: style);
+      });
+}
+
+/// A row's name with its short side (a sum, a date) at the right. Where the phone's larger text leaves a word of the name
+/// no room, the side goes under it, so no name is cut inside a word
+class NameSide extends StatelessWidget {
+  const NameSide({super.key, required this.name, required this.side, this.sideStyle});
+  final String name, side;
+  final TextStyle? sideStyle;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        final style = sideStyle ?? Txt.rowSide;
+        final head = Text(name, style: Txt.rowName);
+        if (side.isEmpty) return head;
+        if (drawnWord(context, name, Txt.rowName) > box.maxWidth - 12 - drawnWord(context, side, style, whole: true)) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [head, Text(side, style: style)]);
+        }
+        return Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          Expanded(child: head),
+          const SizedBox(width: 12),
+          Text(side, style: style),
+        ]);
+      });
+}
+
+/// Two small buttons beside each other as on the web, one height; under each other where a word of either is wider than
+/// its half, so no label is cut inside a word
+class PPair extends StatelessWidget {
+  const PPair(this.first, this.second, {super.key});
+  final PGo first;
+  final PGo2 second;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
+        // 26: the button's padding and border
+        final room = (box.maxWidth - 10) / 2 - 26;
+        if (drawnWord(context, first.label, Txt.go.copyWith(fontSize: 15)) > room || drawnWord(context, second.label, Txt.go2) > room) {
+          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [first, const SizedBox(height: 10), second]);
+        }
+        return IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Expanded(child: first),
+            const SizedBox(width: 10),
+            Expanded(child: second),
+          ]),
+        );
+      });
 }
 
 /// .p-stepper-btn: a month back or forward, 48 px. With no onTap it rests at 0.35, as the web's :disabled
@@ -372,12 +472,9 @@ class PSwitch extends StatelessWidget {
 /// .p-line.h-pad with a .p-row-side: a line that does not open, the value grey on the right and wrapping inside 65 %.
 /// The name keeps its longest word as a PRow's does, the side giving way down to 30 %
 class PSideLine extends StatelessWidget {
-  const PSideLine({super.key, required this.name, required this.side, this.nameStyle});
+  const PSideLine({super.key, required this.name, required this.side});
   final String name;
   final String side;
-
-  /// .p-row-name unless given
-  final TextStyle? nameStyle;
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -386,17 +483,31 @@ class PSideLine extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
           child: LayoutBuilder(
             builder: (context, box) => Row(children: [
-              Expanded(child: Text(name, style: nameStyle ?? Txt.rowName)),
+              Expanded(child: Text(name, style: Txt.rowName)),
               const SizedBox(width: 12),
               ConstrainedBox(
                 constraints: BoxConstraints(
-                  maxWidth: (box.maxWidth - 12 - drawnWord(context, name, nameStyle ?? Txt.rowName)).clamp(box.maxWidth * 0.3, box.maxWidth * 0.65),
+                  maxWidth: (box.maxWidth - 12 - drawnWord(context, name, Txt.rowName)).clamp(box.maxWidth * 0.3, box.maxWidth * 0.65),
                 ),
                 child: Text(side, style: Txt.rowSide, textAlign: TextAlign.right),
               ),
             ]),
           ),
         ),
+      );
+}
+
+/// Whose account this is, first on both Kontos: the name and one grey line, one line each as the web's truncate
+class PWho extends StatelessWidget {
+  const PWho({super.key, required this.name, required this.meta});
+  final String name, meta;
+
+  @override
+  Widget build(BuildContext context) => PSheet(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (name.isNotEmpty) Text(name, style: Txt.rowName, maxLines: 2, overflow: TextOverflow.ellipsis),
+          if (meta.isNotEmpty) ...[const SizedBox(height: 2), Text(meta, style: Txt.rowMeta, maxLines: 2, overflow: TextOverflow.ellipsis)],
+        ]),
       );
 }
 
@@ -522,7 +633,7 @@ class PGo2 extends StatelessWidget {
                   padding: small ? const EdgeInsets.symmetric(horizontal: 12, vertical: 8) : const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   child: Center(
                     widthFactor: 1,
-                    child: Text(label, style: small ? Txt.go2.copyWith(height: 1.2) : Txt.go2, textAlign: TextAlign.center),
+                    child: Text(label, style: Txt.go2, textAlign: TextAlign.center),
                   ),
                 ),
               ),
@@ -532,20 +643,18 @@ class PGo2 extends StatelessWidget {
       );
 }
 
-/// .p-line.h-pad inside .p-rows: a label on the left, its value on the right
+/// .p-line.h-pad inside .p-rows: a grey label on the left, its value in black on the right; a line with no value says
+/// something itself and is black
 class PLine extends StatelessWidget {
-  const PLine({super.key, required this.label, this.value, this.trailing, this.mutedLabel = false});
+  const PLine({super.key, required this.label, this.value, this.trailing});
   final String label;
   final String? value;
   final Widget? trailing;
 
-  /// The visit card's rows read „Uks“ in grey and the code in black (haldus.html:294)
-  final bool mutedLabel;
-
   @override
   Widget build(BuildContext context) {
-    final labelStyle = sans(16, color: mutedLabel ? C.muted : C.black);
-    final valueStyle = sans(16, weight: FontWeight.w500);
+    final labelStyle = sans(16, color: value == null ? C.black : C.muted);
+    final valueStyle = sans(16);
     final left = Text(label, style: labelStyle);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
@@ -676,9 +785,10 @@ class Toast extends StatelessWidget {
         liveRegion: true,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: C.black,
-            boxShadow: [BoxShadow(color: Color(0x26141312), blurRadius: 15, offset: Offset(0, 10))],
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: const [BoxShadow(color: Color(0x26141312), blurRadius: 15, offset: Offset(0, 10))],
           ),
           child: Text(text, style: sans(12, color: C.paper, spacing: 0.3), textAlign: TextAlign.center),
         ),
@@ -751,6 +861,10 @@ class PField extends StatelessWidget {
           style: sans(16, spacing: spacing),
           decoration: InputDecoration(
             hintText: hint,
+            // A long example goes on two lines on a small phone or in larger text, so it is read whole; with the first
+            // letter typed the field is one line again
+            hintMaxLines: 2,
+            maintainHintSize: false,
             hintStyle: sans(16, color: C.muted),
             counterText: '',
             filled: true,
@@ -767,8 +881,11 @@ class PField extends StatelessWidget {
 
 /// The web's <select class="p-field"> and <input type="date">: the value in a field, a tap opens the choice
 class PSelect extends StatelessWidget {
-  const PSelect({super.key, required this.value, required this.label, required this.onTap, this.wrap = false});
+  const PSelect({super.key, required this.value, required this.label, required this.onTap, this.wrap = false, this.hint = ''});
   final String value;
+
+  /// In grey while nothing is chosen, so an empty field says what it takes
+  final String hint;
   final String label;
   final VoidCallback? onTap;
 
@@ -776,11 +893,17 @@ class PSelect extends StatelessWidget {
   /// nädalapäev)“ in Spanish at 320 px would be drawn at 12 px and no longer follow the phone's text size
   final bool wrap;
 
+  /// The width in which `value` stands at its full size: the padding, the gap and the arrow beside it
+  static double widthOf(BuildContext context, String value) => drawnWord(context, value, sans(16), whole: true).ceilToDouble() + 64;
+
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    final shown = value.isEmpty ? hint : value;
+    final style = sans(16, color: value.isEmpty ? C.muted : C.black);
+    return Semantics(
         button: true,
         label: label,
-        value: value,
+        value: shown,
         enabled: onTap != null,
         excludeSemantics: true,
         onTap: onTap,
@@ -793,13 +916,14 @@ class PSelect extends StatelessWidget {
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 52),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                // 20: where a PField's own text starts, its outline adds 4 to the 16
+                padding: const EdgeInsets.fromLTRB(20, 12, 16, 12),
                 child: Row(children: [
                   // One line in the field's height, as <input type="date"> and <select>: a long date gets smaller
                   Expanded(
                     child: wrap
-                        ? Text(value, style: sans(16))
-                        : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: sans(16), maxLines: 1)),
+                        ? Text(shown, style: style)
+                        : FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(shown, style: style, maxLines: 1)),
                   ),
                   const SizedBox(width: 8),
                   const Icon24(Icons24.chevDown, size: 18, color: C.muted),
@@ -809,6 +933,7 @@ class PSelect extends StatelessWidget {
           ),
         ),
       );
+  }
 }
 
 /// A choice from a list in a sheet from below: the web's <select> opened. Null when closed without a choice.
@@ -838,12 +963,12 @@ Future<T?> pickFromList<T>(BuildContext context, {required String title, require
                     selected: on,
                     child: InkWell(
                       onTap: () => Navigator.of(context).pop(options[i]),
-                      child: SizedBox(
-                        height: 56,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 56),
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
                           child: Row(children: [
-                            Expanded(child: Text(label(options[i]), style: sans(16, weight: on ? FontWeight.w500 : FontWeight.w400))),
+                            Expanded(child: Text(label(options[i]), style: sans(16))),
                             if (on) const Icon24(Icons24.tick, size: 20),
                           ]),
                         ),
@@ -937,12 +1062,9 @@ class PChip extends StatelessWidget {
 
 /// .p-chip: one of several short choices in a row that wraps, black when chosen (Lisa klient's size, day, clock, extras)
 class PPill extends StatelessWidget {
-  const PPill({super.key, required this.label, required this.on, required this.onTap, this.quiet = false});
+  const PPill({super.key, required this.label, required this.on, required this.onTap});
   final String label;
   final bool on;
-
-  /// .p-chip.is-quiet: a choice that is there but not the usual one, in grey
-  final bool quiet;
 
   /// Null while the screen saves
   final VoidCallback? onTap;
@@ -972,7 +1094,7 @@ class PPill extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 42),
                 child: Center(widthFactor: 1, child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: Text(label, style: sans(15, color: on ? C.paper : quiet ? C.muted : C.black)),
+                  child: Text(label, style: sans(15, color: on ? C.paper : C.black)),
                 )),
               ),
             ),

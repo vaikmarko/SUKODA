@@ -59,12 +59,13 @@ class _PartPage extends StatelessWidget {
       canPop: !saving,
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(17, 16, 17, 40 + MediaQuery.paddingOf(context).bottom),
+            padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + MediaQuery.paddingOf(context).bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               PBack(label: name.isEmpty ? t('desk.tabHomes') : name),
               const SizedBox(height: 8),
-              Semantics(header: true, child: Text(title, style: Txt.subTitle)),
+              Semantics(header: true, child: PTitle(title)),
               ...children,
               if (error.isNotEmpty) ...[const SizedBox(height: 16), ErrLine(error)],
               const SizedBox(height: 24),
@@ -176,11 +177,16 @@ class _ScheduleScreenState extends State<ScheduleScreen> with _Saves {
               onTap: lock
                   ? null
                   : () async {
-                      final picked = await pickVisitDate(context, v, _f.anchorDate);
+                      final picked = await pickVisitDate(context, v, _f.anchorDate, t('desk.scheduleFrom'));
                       if (picked != null && mounted) setState(() => _f.anchorDate = picked);
                     },
             ),
           ),
+          // The server leaves a public holiday out: said before the save, as in Lisa visiit
+          if (v.holidayName(_f.anchorDate) case final holiday?) ...[
+            const SizedBox(height: 8),
+            Text('${t('desk.isHoliday')} $holiday', style: sans(14, color: C.err)),
+          ],
           const SizedBox(height: 20),
           Labelled(
             label: t('desk.timeLabel'),
@@ -350,7 +356,7 @@ class _NotesScreenState extends State<NotesScreen> with _Saves {
             error: error,
             onSave: saving || widget.desk.busyId.isNotEmpty ? null : () => save(() => widget.desk.saveNotes(widget.home, _notes.text)),
             children: [
-              const SizedBox(height: 12),
+              const SizedBox(height: 20),
               // The server keeps 1000 characters of the notes
               PArea(controller: _notes, hint: t('desk.notesPh'), label: t('desk.notesTitle'), lines: 5, maxLength: 1000),
             ],
@@ -379,12 +385,13 @@ class _LivePage extends StatelessWidget {
       child: Scaffold(
         body: Stack(fit: StackFit.expand, children: [
           SafeArea(
+            bottom: false,
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(17, 16, 17, 40 + bottom),
+              padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + bottom),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 PBack(label: name.isEmpty ? t('desk.tabHomes') : name),
                 const SizedBox(height: 8),
-                Semantics(header: true, child: Text(title, style: Txt.subTitle)),
+                Semantics(header: true, child: PTitle(title)),
                 ...children,
               ]),
             ),
@@ -541,7 +548,6 @@ class _RhythmScreenState extends State<RhythmScreen> with _Live {
               key: ValueKey(m['id']),
               label: runs('add:${m['id']}') ? t('desk.adding') : v.maintChipLabel(m),
               on: false,
-              quiet: m['byProvider'] != true,
               onTap: free ? () => press(() => desk.rhythmAdd(c, m)) : null,
             ),
         ]),
@@ -625,7 +631,7 @@ class _AwayScreenState extends State<AwayScreen> with _Live {
     final periods = [for (final x in c['awayPeriods'] is List ? c['awayPeriods'] as List : const []) if (x is Map<String, dynamic>) x];
     String day(String d) => d.isEmpty ? '' : formatRecord(d, widget.state.lang, year: 'auto', now: v.now, zone: v.zone);
     Future<void> pick(String date, void Function(String) set, {bool future = false, String? from}) async {
-      final picked = await pickVisitDate(context, v, date, future: future, from: from);
+      final picked = await pickVisitDate(context, v, date, t(from == null ? 'desk.awayFrom' : 'desk.awayTo'), future: future, from: from);
       if (picked != null && mounted) setState(() => set(picked));
     }
 
@@ -651,7 +657,7 @@ class _AwayScreenState extends State<AwayScreen> with _Live {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(v.awayRange(p), style: sans(16)),
-                      Text(v.awayMeta(p), style: Txt.rowMeta, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(v.awayMeta(p), style: Txt.rowMeta), // the client's note is read nowhere else
                     ]),
                   ),
                   const SizedBox(width: 16),
@@ -669,12 +675,14 @@ class _AwayScreenState extends State<AwayScreen> with _Live {
         ],
         const SizedBox(height: 24),
         FieldPair(
+          texts: (_f.from.isEmpty ? t('app.pickDate') : day(_f.from), _f.to.isEmpty ? t('app.pickDate') : day(_f.to)),
           left: Labelled(
             label: t('desk.awayFrom'),
             // An end before the new start empties: the phone's calendar cannot clear it as the web's field can
             child: PSelect(
               label: t('desk.awayFrom'),
               value: day(_f.from),
+              hint: t('app.pickDate'),
               onTap: free
                   ? () => pick(start, (d) {
                         _f.from = d;
@@ -688,6 +696,7 @@ class _AwayScreenState extends State<AwayScreen> with _Live {
             child: PSelect(
               label: t('desk.awayTo'),
               value: day(_f.to),
+              hint: t('app.pickDate'),
               onTap: free ? () => pick(_f.to.isEmpty ? start : _f.to, (d) => _f.to = d, from: start) : null,
             ),
           ),

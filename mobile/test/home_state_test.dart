@@ -1948,12 +1948,19 @@ void main() {
     List<Object?> names(_Home h) => [for (final c in h.home.view.contacts) c['name']];
     List<Object?> partners(_Home h) => [for (final p in h.home.view.partners) p['category']];
 
+    test('a person with a phone alone is not dropped without a word: nothing goes and the line asks for the name', () async {
+      final h = await withHome();
+      expect(await h.home.saveContacts([jaan, {'name': ' ', 'email': '', 'phone': '5555', 'notify': true, 'role': 'household'}]), 'home.contactNeedsName');
+      expect(h.paths, isEmpty);
+      expect(h.home.kontoBusy, '');
+    });
+
     test('„Salvesta“ sends the cards with a name or an address, a new one without an id; the 200 is the list at once', () async {
       final h = await withHome();
       final done = h.home.saveContacts([
         jaan,
         {'name': 'Liis', 'email': 'liis@example.com', 'phone': '', 'notify': true, 'role': 'tenant'},
-        {'name': '', 'email': '', 'phone': '5555', 'notify': true, 'role': 'household'},
+        {'name': '', 'email': '', 'phone': '', 'notify': true, 'role': 'household'},
       ]);
       await settle();
       expect(h.paths, ['POST /api/me/contacts']);
@@ -2154,11 +2161,11 @@ void main() {
       final fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
       final cases = (fixture['people'] as List).cast<Map<String, dynamic>>();
       expect(cases.length, greaterThanOrEqualTo(16));
-      // The web case's form: a saved person, a new one (the web's „new-“ id, none in the app), a phone alone
+      // The web case's form: a saved person, a new one (the web's „new-“ id, none in the app), an empty card
       final form = [
         {'id': 'k1', 'name': 'Jaan Maasikas', 'email': 'jaan@example.com', 'phone': '', 'notify': true, 'role': 'household'},
         {'name': 'Liis Lepp', 'email': 'liis@example.com', 'phone': '+372 5555 1234', 'notify': true, 'role': 'tenant'},
-        {'name': '', 'email': '', 'phone': '5555 4321', 'notify': true, 'role': 'household'},
+        {'name': '', 'email': '', 'phone': '', 'notify': true, 'role': 'household'},
       ];
       for (final c in cases) {
         final lang = c['lang'] as String, kind = c['kind'] as String, status = c['status'] as int;

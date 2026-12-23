@@ -26,12 +26,12 @@ class DoneScreen extends StatelessWidget {
             body: SafeArea(
               bottom: false,
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+                padding: const EdgeInsets.fromLTRB(pageSide, 24, pageSide, 32),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   const SizedBox(height: 24),
                   const DoneMark(),
                   const SizedBox(height: 24),
-                  Semantics(header: true, child: Text(t('desk.done'), style: Txt.homeTitle)),
+                  Semantics(header: true, child: PTitle(t('desk.done'), Txt.homeTitle)),
                   if (d != null) ...[
                     const SizedBox(height: 8),
                     Text(v.doneSubtitle(d), style: sans(16, color: C.muted)),
@@ -54,7 +54,7 @@ class DoneScreen extends StatelessWidget {
             ),
             // .p-order-bar.is-stack: the next home under the thumb, the way back under it
             bottomNavigationBar: Container(
-              padding: EdgeInsets.fromLTRB(24, 16, 24, 20 + bottom),
+              padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 20 + bottom),
               decoration: const BoxDecoration(color: C.white, border: Border(top: BorderSide(color: C.line))),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 if (next != null)

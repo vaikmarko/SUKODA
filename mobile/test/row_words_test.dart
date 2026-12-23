@@ -13,6 +13,8 @@ import 'package:sukoda/desk/account_screen.dart';
 import 'package:sukoda/desk/calendar.dart' show Calendar;
 import 'package:sukoda/desk/desk_state.dart';
 import 'package:sukoda/desk/money_screen.dart';
+import 'package:sukoda/desk/propose_screen.dart';
+import 'package:sukoda/desk/requests.dart' show proposeClocks;
 import 'package:sukoda/home/konto_screen.dart';
 import 'package:sukoda/home/new_time_screen.dart';
 import 'package:sukoda/home/note_screen.dart';
@@ -23,7 +25,7 @@ import 'package:sukoda/theme.dart';
 import 'package:sukoda/widgets.dart';
 
 import 'fakes.dart';
-import 'screens_test.dart' show actions, answers, alreadyAsked, fiveOpen, deskInvoices, deskMoney, deskServices, expectWholeNames, screens, show, wordOf;
+import 'screens_test.dart' show pickAnotherDay, actions, answers, alreadyAsked, fiveOpen, deskInvoices, deskMoney, deskServices, expectWholeNames, screens, show, wordOf;
 
 /// The app's own fonts, so a word is as wide as on the phone. The other screen tests keep the test font, whose square
 /// letters are wider than Inter: there a word that fits fits on the phone too, but a row's name would break where the
@@ -55,7 +57,7 @@ void main() {
             tester.platformDispatcher.textScaleFactorTestValue = scale;
             addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
             final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}), messaging: FakeMessaging());
-            await show(tester, MaterialApp(home: Scaffold(body: Padding(padding: EdgeInsets.symmetric(horizontal: desk ? 17 : 24), child: PushCard(state: rig.state, desk: desk)))), width);
+            await show(tester, MaterialApp(home: Scaffold(body: Padding(padding: const EdgeInsets.symmetric(horizontal: pageSide), child: PushCard(state: rig.state, desk: desk)))), width);
             final texts = find.descendant(of: find.byType(PushCard), matching: find.byType(RichText)).evaluate();
             expect(texts, hasLength(4));
             for (final e in texts) {
@@ -71,6 +73,29 @@ void main() {
       }
     }
     expect(wrong, isEmpty);
+  });
+  testWidgets('„Paku teist aega“ keeps every day and clock whole in the largest text', (tester) async {
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (width, scale) in [(390.0, 1.0), (390.0, 2.0), (320.0, 1.0), (320.0, 1.3), (320.0, 2.0)]) {
+      for (final lang in ['et', 'en', 'ru', 'es']) {
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+        rig.state.phase = Phase.desk;
+        final desk = rig.state.desk = DeskState(api: rig.state.api, lang: () => rig.state.lang, t: rig.state.t, clock: () => deskMorning)..me = deskWishes();
+        await show(tester, SukodaApp(state: rig.state), width, height: 3000);
+        unawaited(tester.state<NavigatorState>(find.byType(Navigator).first).push(MaterialPageRoute<void>(builder: (_) => ProposeScreen(state: rig.state, desk: desk, r: desk.wish('w1')!))));
+        await tester.pumpAndSettle();
+        expect(find.byType(PChoice), findsNWidgets(10 + proposeClocks.length));
+        for (final e in find.descendant(of: find.byType(PChoice), matching: find.byType(RichText)).evaluate()) {
+          final p = e.renderObject! as RenderParagraph;
+          expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$width ×$scale $lang ${p.text.toPlainText()}');
+        }
+        if ((width, scale) == (390.0, 1.0)) {
+          expect({for (final c in proposeClocks.take(4)) tester.getTopLeft(find.text(c)).dy}, hasLength(1), reason: 'four a row, as on the web');
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
+    }
   });
   // .p-row (osa 5a): the name keeps its longest word whatever the side holds, five periods beside „Puhkus või eemalolek“ too,
   // and the failed payment beside „Pakett“ (osa 5c)
@@ -279,8 +304,8 @@ void main() {
       ('es', 390.0, true),
       ('et', 320.0, true),
       ('en', 320.0, false),
-      ('ru', 320.0, false),
-      ('es', 320.0, false),
+      ('ru', 320.0, true),
+      ('es', 320.0, true),
     ]) {
       {
         final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
@@ -296,12 +321,12 @@ void main() {
         final dayP = tester.renderObject<RenderParagraph>(find.descendant(of: day, matching: find.byType(RichText)));
         expect(dayP.size.height, lessThan(16 * 17 / 16 * 1.5 * 2.5), reason: '$lang $width „${dayP.text.toPlainText()}“ on two lines at most');
         if (!beside) {
-          expect(tester.getTopLeft(link).dx, 49, reason: '$lang $width under the words');
+          expect(tester.getTopLeft(link).dx, rowSide, reason: '$lang $width under the words');
           expect(tester.getTopLeft(link).dy, greaterThan(tester.getBottomLeft(find.text(v.bookingMeta(b))).dy - 1));
           await tester.pumpWidget(const SizedBox());
           continue;
         }
-        expect(tester.getBottomRight(link).dx, width - 49, reason: '$lang $width');
+        expect(tester.getBottomRight(link).dx, width - rowSide, reason: '$lang $width');
         // Their first lines share a baseline (items-baseline); the day may take two lines next to the link
         double baseline(Finder f) {
           final p = tester.renderObject<RenderParagraph>(find.descendant(of: f, matching: find.byType(RichText)));
@@ -335,7 +360,7 @@ void main() {
           RenderParagraph para(Finder f) => tester.renderObject<RenderParagraph>(find.descendant(of: f, matching: find.byType(RichText)));
           final meta = para(find.descendant(of: row(day), matching: find.text(v.bookingMeta(b))));
           final dayP = para(day);
-          final beside = placed[b['id'] as String] = tester.getTopLeft(link).dx > 49;
+          final beside = placed[b['id'] as String] = tester.getTopLeft(link).dx > rowSide;
           // Beside the link the price is whole; under it the line has the row's whole width and ends as the web's
           // `truncate` where even that is too narrow (320 px)
           if (beside) expect(meta.didExceedMaxLines, isFalse, reason: '$why the price whole');
@@ -448,6 +473,7 @@ void main() {
               expect(p.size.height, lessThan(15 * scale * 1.2 * 1.8), reason: '$lang $width ×$scale „${p.text.toPlainText()}“ on one line');
             }
           }
+          await pickAnotherDay(tester, rig2.state);
           await tester.ensureVisible(find.byType(PGo));
           await tester.pumpAndSettle();
           await tester.tap(find.byType(PGo));
@@ -503,6 +529,7 @@ void main() {
         }
 
         whole();
+        await pickAnotherDay(tester, rig.state);
         await tester.ensureVisible(find.byType(PGo));
         await tester.pumpAndSettle();
         final before = [tester.getRect(find.byType(PGo)), tester.getRect(find.byType(PGo2))];
@@ -591,9 +618,9 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }
   });
-  // „Kinnitan…“ counts too: at 320 px it would break by a fraction, and „Подтверждение…“ and „Confirmando…“ need more than half of 390
+  // „Kinnitan…“ counts too: at 320 px it would break by a fraction, and „Подтверждение…“ and „Confirmando…“ need more than half of 320
   testWidgets('the offer\'s buttons stand side by side where both labels fit, one under the other where one would break', (tester) async {
-    for (final (lang, width, stacked) in [('et', 390.0, false), ('en', 390.0, false), ('ru', 390.0, true), ('es', 390.0, true), ('et', 320.0, true), ('ru', 320.0, true)]) {
+    for (final (lang, width, stacked) in [('et', 390.0, false), ('en', 390.0, false), ('ru', 390.0, true), ('es', 390.0, false), ('et', 320.0, false), ('es', 320.0, true), ('ru', 320.0, true)]) {
       final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
       await show(tester, screens['kodu, an offer']!(rig.state), width);
       final yes = tester.getRect(find.byType(PGo)), other = tester.getRect(find.byType(PGo2));
@@ -792,14 +819,14 @@ void main() {
             expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
             if (tester.getTopLeft(link).dy > tester.getBottomLeft(meta).dy - 1) {
               under++;
-              expect(tester.getTopLeft(link).dx, 24, reason: '$why under the words');
+              expect(tester.getTopLeft(link).dx, rowSide, reason: '$why under the words');
               continue;
             }
             beside++;
             // Beside: the line is whole and the link ends at the row's edge
             final m = tester.renderObject<RenderParagraph>(find.descendant(of: meta, matching: find.byType(RichText)));
             expect(m.didExceedMaxLines, isFalse, reason: '$why „${m.text.toPlainText()}“');
-            expect(tester.getBottomRight(link).dx, width - 24, reason: why);
+            expect(tester.getBottomRight(link).dx, width - rowSide, reason: why);
           }
           await tester.pumpWidget(const SizedBox());
         }
@@ -1074,7 +1101,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     // The server's longest add-on name (es)
     const long = 'Mantenimiento de electrodomésticos';
-    var beside = 0, under = 0, limits = 0;
+    var beside = 0, under = 0;
     for (final (scale, bold) in [(1.0, false), (1.0, true), (1.3, false), (1.5, false), (1.94, false), (1.94, true)]) {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: bold);
@@ -1091,16 +1118,9 @@ void main() {
             await actions[key]!(tester, rig.state);
             await tester.pump();
             expect(tester.takeException(), isNull, reason: why);
-            final goText = find.descendant(of: find.byType(PGo).last, matching: find.byType(RichText)).evaluate().single.renderObject;
             for (final e in find.byType(RichText).evaluate()) {
               final p = e.renderObject! as RenderParagraph;
               if (p.maxLines == 1) continue;
-              // „Подтвердить“ at 320 px ×1.94 is wider than the whole width's button: a limit, as 7f1's „приглашение“
-              if (p == goText && wordOf(p) > width - 48 - 56) {
-                expect(tester.getSize(find.byType(PGo).last).width, closeTo(width - 48, 0.5), reason: why);
-                limits++;
-                continue;
-              }
               expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
             }
             // The sum on one line, drawn whole between − and +
@@ -1112,12 +1132,12 @@ void main() {
             expect((go.left >= 0, go.right <= width + 0.01), (true, true), reason: why);
             if (key.contains('clean')) {
               final price = tester.getRect(find.text('60 €').last);
-              if (go.top >= price.bottom) {
-                under++;
-                expect(go.width, closeTo(width - 48, 0.5), reason: why);
-              } else {
+              if (go.left > price.right) {
                 beside++;
-                expect(go.left, greaterThan(price.right), reason: why);
+              } else {
+                under++;
+                expect(go.top, greaterThan(price.bottom), reason: why);
+                expect(go.width, closeTo(width - 2 * pageSide, 0.5), reason: why);
               }
             }
             if (key.contains('clean') && lang == 'es') expect(find.text(long), findsOneWidget, reason: why);
@@ -1128,7 +1148,6 @@ void main() {
     }
     // Beside the sum where it fits: under it only on the narrow and the large
     expect((beside > 0, under > 0), (true, true));
-    expect(limits, inInclusiveRange(1, 4), reason: 'only ru at 320 px ×1.94');
   });
 
   testWidgets('Telli\'s times of day stand side by side at one height where one label takes two lines, as the web\'s grid (osa 7f)', (tester) async {
@@ -1199,8 +1218,8 @@ void main() {
             final p = e.renderObject! as RenderParagraph;
             expect(p.constraints.maxWidth, greaterThanOrEqualTo(wordOf(p) - 0.01), reason: '$why „${p.text.toPlainText()}“');
           }
-          // 320 ×1.3 in Spanish: „Frecuencia“ and „Miércoles“ would both be cut beside each other
-          if (lang == 'es' && width == 320 && scale == 1.3) {
+          // 320 ×1.65 in Spanish: „Frecuencia“ and „Miércoles“ would both be cut beside each other
+          if (lang == 'es' && width == 320 && scale == 1.65) {
             final label = tester.getRect(find.text(rig.state.t('home.rhythmWord')));
             final value = tester.getRect(find.text(rig.state.home!.view.dealRhythm));
             expect(value.top, greaterThan(label.bottom), reason: why);
@@ -1306,8 +1325,8 @@ void main() {
       for (final width in [320.0, 360.0]) {
         final why = '$width ×$scale';
         await show(tester, MaterialApp(theme: sukodaTheme(), home: const Scaffold(body: Padding(padding: EdgeInsets.all(20), child: PRows(children: [
-          PLine(label: 'Rütm', value: 'Kokkuleppel', mutedLabel: true),
-          PLine(label: 'Hind', value: '45 €', mutedLabel: true),
+          PLine(label: 'Rütm', value: 'Kokkuleppel'),
+          PLine(label: 'Hind', value: '45 €'),
         ])))), width);
         final label = tester.getRect(find.text('Rütm'));
         final value = tester.getRect(find.text('Kokkuleppel'));
@@ -1330,7 +1349,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('Juhised\' segments: side by side as the web at the phone\'s text size, under each other where „Apartamento“ or „Квартира“ would be cut, one height for the three', (tester) async {
+  testWidgets('Juhised\' segments: side by side as the web at the phone\'s text size, under each other where „Квартира“ would be cut, one height for the three', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     var stackedSeen = 0;
@@ -1346,9 +1365,8 @@ void main() {
           final rects = [for (var i = 0; i < 3; i++) tester.getRect(segs.at(i))];
           final stacked = rects[1].top >= rects[0].bottom;
           if (stacked) stackedSeen++;
-          // At the phone's text size: three in a row as the web, but „Apartamento“ (100 px) at 320 and 390 and
-          // „Квартира“ (76 px) at 320, where a third keeps 75 px inside; at 430 the Spanish ones stand side by side
-          if (scale == 1.0 && !bold) expect(stacked, lang == 'es' || (lang == 'ru' && width == 320), reason: why);
+          // At the phone's text size: three in a row as the web
+          if (scale == 1.0 && !bold) expect(stacked, isFalse, reason: why);
           if (stacked) {
             expect([for (final r in rects) r.width], everyElement(rects[0].width), reason: '$why: full width');
           } else {
@@ -1564,4 +1582,6 @@ void main() {
   });
 }
 
+/// Where a line in a card starts: the page's side, the card's border, the row's padding
+const rowSide = pageSide + 1 + 20;
 const _link ='https://sukoda.ee/lunasta?code=KRISTIINA-TAMMEKIVI-LEPASAAR-2026';

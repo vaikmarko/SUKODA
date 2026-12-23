@@ -51,28 +51,31 @@ TextStyle sans(double size, {FontWeight weight = FontWeight.w400, double height 
       letterSpacing: spacing,
     );
 
-/// The type scale of the portal classes (main.css, app-shell.css)
+/// One page side for every screen, the desk's and the family's (Marko 23.12.2026: one style in the whole app)
+const pageSide = 17.0;
+
+/// The app's one type scale (Marko 23.12.2026: the medium names stood out too black beside the rest). Words are regular,
+/// a name, a sum and a door code too; only a button and a screen's title are medium. The web's light weight, its medium row names and its 92 px
+/// clock are left out on purpose.
 abstract final class Txt {
   static final logo = serif(30, weight: FontWeight.w300, height: 1, spacing: 30 * 0.08); // .w-logo
-  static final shellTitle = serif(44); // .p-h in app-shell.css
-  static final homeTitle = serif(40); // .p-home-title
-  static final subTitle = serif(36); // .p-sub-title
+  static final homeTitle = serif(40); // .p-home-title: a tab, the sign-in
+  static final subTitle = serif(36); // .p-sub-title: a screen over a tab, the next visit's street or time
+  static final bigSum = serif(40, weight: FontWeight.w400, height: 1); // .h-big-sum: a month's sum, a bouquet's
   static final lead = sans(16, color: C.muted); // .lead
   static final eyebrow = sans(11, height: 1.4, color: C.muted, spacing: 11 * 0.16); // .eyebrow, upper case
-  static final rowName = sans(16, weight: FontWeight.w500, height: 1.3); // .p-row-name
+  static final rowName = sans(16, height: 1.3); // .p-row-name
   static final rowMeta = sans(14, height: 1.4, color: C.muted); // .p-row-meta
   static final rowSide = sans(15, color: C.muted); // .p-row-side.text-muted
-  static final link = sans(15).copyWith(decoration: TextDecoration.underline, decorationColor: C.black); // .p-link
+  static final link = sans(14).copyWith(decoration: TextDecoration.underline, decorationColor: C.black); // .p-link, under the 16 px name it often stands beside
   static final small = sans(14, height: 1.45); // .err, .card-line, .note
   static final codeCell = serif(32, weight: FontWeight.w400, height: 1); // .cells span
-  static final clock = serif(92, height: 1, spacing: 92 * -0.01); // .p-clock, the next visit's time on Kodu
-  static final cardTitle = serif(24, weight: FontWeight.w300, height: 1.33); // font-serif text-2xl font-light of a card
+  static final cardTitle = serif(24, weight: FontWeight.w400, height: 1.33); // a card's heading, a row's time, a month's name
   static final sectionTitle = serif(20.8, weight: FontWeight.w400, height: 1.15); // .p-h of a list
-  static final quiet = sans(14, weight: FontWeight.w300, height: 1.43, color: C.muted); // text-sm text-muted font-light
+  static final quiet = sans(14, height: 1.43, color: C.muted); // text-sm text-muted
   static final dock = sans(11, weight: FontWeight.w500, height: 1); // .p-dock-btn
-  // .p-go asks for Inter 600, which the web has no file for; the browser draws it bold from the 500 face
-  static final go = sans(16, weight: FontWeight.w600, height: 1, color: C.paper);
-  static final go2 = sans(15, weight: FontWeight.w500, height: 1); // .p-go-2
+  static final go = sans(15, weight: FontWeight.w500, height: 1.2, color: C.paper); // .p-go, as the button beside it
+  static final go2 = sans(15, weight: FontWeight.w500, height: 1.2); // .p-go-2
 }
 
 ThemeData sukodaTheme() {
@@ -96,15 +99,6 @@ ThemeData sukodaTheme() {
       surfaceTintColor: Colors.transparent,
       headerForegroundColor: C.black,
       dividerColor: C.line,
-    ),
-    timePickerTheme: TimePickerThemeData(
-      backgroundColor: C.white,
-      hourMinuteColor: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? C.cream : C.paper),
-      hourMinuteTextColor: C.black,
-      dialBackgroundColor: C.paper,
-      dialHandColor: C.black,
-      dialTextColor: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? C.paper : C.black),
-      entryModeIconColor: C.muted,
     ),
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,

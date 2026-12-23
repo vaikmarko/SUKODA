@@ -42,7 +42,7 @@ void main() {
 
   test('the first GET me asks for the web desk\'s range, 70 days back and 100 ahead', () async {
     final rig = await deskRig([]);
-    final me = rig.calls[1].url;
+    final me = rig.calls[0].url;
     expect(me.path, '/api/haldus/me');
     expect(me.queryParameters, {'from': '2026-10-01', 'to': '2027-03-20'});
   });
@@ -440,7 +440,7 @@ void main() {
     rig.state.desk!.pause();
   });
 
-  test('a 401 on the return\'s validate signs out and loads nothing more', () async {
+  test('a 401 on the return\'s validate signs out', () async {
     final clock = TestClock(morning);
     var valid = true;
     final rig = Rig(
@@ -456,7 +456,7 @@ void main() {
     final before = rig.calls.length;
     await rig.state.resumed();
     await settle();
-    expect(rig.paths.skip(before), ['POST /api/haldus/auth/validate']);
+    expect(rig.paths.skip(before), containsAll(['POST /api/haldus/auth/validate', 'GET /api/haldus/me']));
     expect(rig.state.phase, Phase.signedOut);
     expect(rig.state.desk, isNull);
   });

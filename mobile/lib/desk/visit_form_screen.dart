@@ -87,7 +87,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
   void _syncPrice() => _price.text = widget.desk.view.syncVisitPrice(_orderId, _serviceId, _price.text);
 
   Future<void> _pickDate(DeskView v) async {
-    final picked = await pickVisitDate(context, v, _date, future: _moves);
+    final picked = await pickVisitDate(context, v, _date, v.t('desk.dateLabel'), future: _moves);
     if (picked == null || !mounted) return;
     _change(() => _date = picked);
   }
@@ -154,12 +154,13 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
       canPop: !_saving,
       child: Scaffold(
         body: SafeArea(
+          bottom: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(17, 16, 17, 40),
+            padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + MediaQuery.paddingOf(context).bottom),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               PBack(label: widget.backLabel ?? t(widget.backKey)),
               const SizedBox(height: 8),
-              Semantics(header: true, child: Text(title, style: Txt.subTitle)),
+              Semantics(header: true, child: PTitle(title)),
               if (_moves) ...[const SizedBox(height: 8), Text(v.visitSubtitle(_d), style: Txt.lead)],
               if (!_moves) ...[
                 const SizedBox(height: 24),
@@ -195,6 +196,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
               ],
               const SizedBox(height: 24),
               FieldPair(
+                texts: (formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone), _time),
                 left: Labelled(
                   label: t('desk.dateLabel'),
                   child: PSelect(
@@ -223,6 +225,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
               ],
               const SizedBox(height: 24),
               FieldPair(
+                texts: ('$_duration ${t('desk.minutes')}', _moves ? '' : typeName(_serviceId)),
                 left: Labelled(
                   label: t('desk.durationLabel'),
                   child: PSelect(
@@ -337,8 +340,8 @@ String _two(int n) => n < 10 ? '0$n' : '$n';
 
 /// The date of a visit, as YYYY-MM-DD, or null when closed. Days are counted as dates: a local DateTime minus 70 days
 /// crosses a clock change and lands on the day before. A move goes to the future (`future`); a new visit, and Lisa
-/// klient's one-off visit, can be one already done, from 70 days back or the form's own day.
-Future<String?> pickVisitDate(BuildContext context, DeskView v, String date, {bool future = false, String? from}) async {
+/// klient's one-off visit, can be one already done, from 70 days back or the form's own day. `label` is the field's.
+Future<String?> pickVisitDate(BuildContext context, DeskView v, String date, String label, {bool future = false, String? from}) async {
   final today = DateTime.parse(v.todayStr);
   final at = DateTime.parse(date);
   // `from`: Eemalolek's end starts at its start, as the web's :min
@@ -346,7 +349,19 @@ Future<String?> pickVisitDate(BuildContext context, DeskView v, String date, {bo
   if (from == null && !future && at.isBefore(first)) first = at;
   var last = DateTime.parse(shiftDateString(v.todayStr, 730));
   if (at.isAfter(last)) last = at;
-  final picked = await showDatePicker(context: context, initialDate: at.isBefore(first) ? first : at, firstDate: first, lastDate: last);
+  final picked = await showDatePicker(
+    context: context,
+    // The app's own words and the calendar only, as the home's (home/new_time_screen.dart): typed in English, 05/02 was
+    // the 2nd of May
+    helpText: label,
+    cancelText: v.t('home.docCancel'),
+    confirmText: v.t('desk.doneClose'),
+    locale: v.lang == 'en' ? const Locale('en', 'GB') : null,
+    initialEntryMode: DatePickerEntryMode.calendarOnly,
+    initialDate: at.isBefore(first) ? first : at,
+    firstDate: first,
+    lastDate: last,
+  );
   if (picked == null) return null;
   return '${picked.year}-${_two(picked.month)}-${_two(picked.day)}';
 }

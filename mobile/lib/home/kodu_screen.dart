@@ -39,7 +39,7 @@ class KoduTab extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (v.titleShown || failed) Semantics(header: true, child: Text(v.homeTitle(), style: Txt.homeTitle)),
+          if (v.titleShown || failed) Semantics(header: true, child: PTitle(v.homeTitle(), Txt.homeTitle)),
           if (visit != null) ...[
             const SizedBox(height: 20),
             // minu.html:2211 runNext: „Muuda aega“ of the visit, which also clears the line of a failed „Sobib“
@@ -55,7 +55,6 @@ class KoduTab extends StatelessWidget {
           if (v.nextShown) ...[
             const SizedBox(height: 20),
             PSheet(
-              padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -91,41 +90,26 @@ class KoduTab extends StatelessWidget {
             ),
           ],
           // minu.html:2227–2242: the last visit, to leave feedback on, and a message to the housekeeper
-          if (v.showLastVisit) ...[
-            const SizedBox(height: 14),
-            _SheetButton(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-              onTap: () => openNote(context, state, home, v.lastVisit, back: 'home.tabKodu'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Eyebrow(t('home.lastVisitLabel')),
-                  const SizedBox(height: 6),
-                  Text(v.lastVisitLine(v.lastVisit!), style: sans(14)),
-                  if ('${v.lastVisit!['completedNote'] ?? ''}'.isNotEmpty) ...[
-                    const SizedBox(height: 4),
-                    Text('${v.lastVisit!['completedNote']}', style: Txt.quiet),
+          if (v.showLastVisit || v.showWriteTo) ...[
+            const SizedBox(height: 12),
+            PRows(children: [
+              if (v.showLastVisit)
+                PRow(
+                  name: t('home.lastVisitLabel'),
+                  meta: [
+                    v.lastVisitLine(v.lastVisit!),
+                    if ('${v.lastVisit!['completedNote'] ?? ''}'.isNotEmpty) '${v.lastVisit!['completedNote']}',
                   ],
-                ],
-              ),
-            ),
-          ],
-          if (v.showWriteTo) ...[
-            const SizedBox(height: 14),
-            _SheetButton(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              minHeight: 64,
-              onTap: () => openNote(context, state, home, null, back: 'home.tabKodu'),
-              child: Row(
-                children: [
-                  const ExcludeSemantics(child: Icon24(Icons24.wishes, size: 20, color: C.black)),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(t('home.writeTo', {'name': v.cleanerTo()}), style: sans(16, weight: FontWeight.w500)),
-                  ),
-                ],
-              ),
-            ),
+                  trailing: const Icon24(Icons24.chevRight, size: 18, color: C.muted),
+                  onTap: () => openNote(context, state, home, v.lastVisit, back: 'home.tabKodu'),
+                ),
+              if (v.showWriteTo)
+                PRow(
+                  name: t('home.writeTo', {'name': v.cleanerTo()}),
+                  trailing: const Icon24(Icons24.chevRight, size: 18, color: C.muted),
+                  onTap: () => openNote(context, state, home, null, back: 'home.tabKodu'),
+                ),
+            ]),
           ],
           if (failed) ...[
             const SizedBox(height: 20),
@@ -231,7 +215,7 @@ class KoduTab extends StatelessWidget {
   }
 }
 
-/// The confirmed next visit (minu.html 2198–2212): the clock, the day, who comes and what, read out as one card, and
+/// The confirmed next visit (minu.html 2198–2212): the time, the day, who comes and what, read out as one card, and
 /// „Muuda aega“ under it, heard as a button of its own.
 class _VisitCard extends StatelessWidget {
   const _VisitCard({required this.state, required this.view, required this.visit, required this.onChange});
@@ -246,7 +230,6 @@ class _VisitCard extends StatelessWidget {
     final who = view.cleanerFirst(visit);
     final n = view.nextThing;
     return PSheet(
-      padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -255,15 +238,11 @@ class _VisitCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Eyebrow(state.t('home.nextVisitEyebrow')),
-                const SizedBox(height: 10),
-                // Large text makes the 92 px clock smaller rather than cut
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(view.formatTime(at), style: Txt.clock),
-                ),
-                const SizedBox(height: 6),
-                Text(view.homeWeekdayDate(at), style: sans(18, height: 1.56)),
+                const SizedBox(height: 4),
+                // The size of the desk's next address, not the web's 92 px clock (Marko 23.12.2026)
+                Text(view.formatTime(at), style: Txt.subTitle),
+                const SizedBox(height: 4),
+                Text(view.homeWeekdayDate(at), style: sans(16)),
                 if (who.isNotEmpty) ...[
                   const SizedBox(height: 20),
                   const Divider(height: 1, thickness: 1, color: C.line),
@@ -288,7 +267,7 @@ class _VisitCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(who, style: sans(16, weight: FontWeight.w500)),
+                            Text(who, style: Txt.rowName),
                             Text(view.visitLabel(visit), style: Txt.quiet),
                           ],
                         ),
@@ -317,33 +296,6 @@ void openTimes(BuildContext context, AppState state, HomeState home) => Navigato
   ),
 );
 
-/// The web's box of the visits ahead (`bg-white border border-line`, minu.html:2264): square, its rows from the left
-class _Box extends StatelessWidget {
-  const _Box({required this.children});
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: C.white,
-      border: Border.all(color: C.line),
-    ),
-    // The border takes its pixel from the content, as in the browser's box model
-    child: Padding(
-      padding: const EdgeInsets.all(1),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) const Divider(height: 1, thickness: 1, color: C.line),
-            children[i],
-          ],
-        ],
-      ),
-    ),
-  );
-}
-
 /// Ajad (minu.html 2262–2306): the new times waiting, the visits ahead and the visits done with „Tagasiside“, as a
 /// screen over Kodu. The web's side column (standing clean, away, pause) comes in slice 7.
 class TimesScreen extends StatelessWidget {
@@ -358,40 +310,54 @@ class TimesScreen extends StatelessWidget {
       final t = state.t;
       final v = home.view;
       final bottom = MediaQuery.paddingOf(context).bottom;
-      const pad = EdgeInsets.symmetric(horizontal: 24, vertical: 16);
+      const pad = _rowPad;
       return Scaffold(
         body: SafeArea(
           bottom: false,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(24, 16, 24, 40 + bottom),
+            padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 40 + bottom),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 PBack(label: t('home.tabKodu')),
-                const SizedBox(height: 4),
-                Semantics(header: true, child: Text(t('home.tabCalendar'), style: Txt.subTitle)),
+                const SizedBox(height: 8),
+                Semantics(header: true, child: PTitle(t('home.tabCalendar'))),
                 const SizedBox(height: 20),
-                _Box(
+                PRows(
                   children: [
-                    Padding(
+                    Container(
+                      width: double.infinity,
                       padding: pad,
                       child: Semantics(header: true, child: Text(t('home.upcomingTitle'), style: Txt.sectionTitle)),
                     ),
                     for (final r in v.pendingReschedules)
-                      Padding(
-                        padding: pad,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(v.askedLabel(r), style: sans(16)),
-                            const SizedBox(height: 4),
-                            Text(v.pendingLine, style: Txt.quiet),
-                          ],
+                      Semantics(
+                        button: true,
+                        child: InkWell(
+                          onTap: () => openThread(context, state, home, r, back: 'home.tabCalendar'),
+                          child: Padding(
+                            padding: pad,
+                            child: Row(children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(v.askedLabel(r), style: Txt.rowName),
+                                    const SizedBox(height: 2),
+                                    Text(v.pendingLine, style: Txt.quiet),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Icon24(Icons24.chevRight, size: 18, color: C.muted),
+                            ]),
+                          ),
                         ),
                       ),
                     if (v.timesEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text(t('home.upcomingEmpty'), style: Txt.quiet),
                           // The web shows it to every home; here where the housekeeper takes a clean, as Telli's row. The form
@@ -407,21 +373,17 @@ class TimesScreen extends StatelessWidget {
                         ]),
                       ),
                     for (final b in v.upcomingBookings)
-                      Padding(padding: pad, child: _UpcomingRow(state: state, home: home, booking: b)),
+                      _UpcomingRow(state: state, home: home, booking: b),
                   ],
                 ),
                 if (v.pastBookings.isNotEmpty) ...[
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 24),
                   Eyebrow(t('home.pastTitle')),
-                  const SizedBox(height: 8),
-                  const Divider(height: 1, thickness: 1, color: C.line),
-                  for (final b in v.pastBookings) ...[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: _DoneRow(state: state, home: home, booking: b),
-                    ),
-                    const Divider(height: 1, thickness: 1, color: C.line),
-                  ],
+                  const SizedBox(height: 10),
+                  PRows(children: [
+                    for (final b in v.pastBookings)
+                      _DoneRow(state: state, home: home, booking: b),
+                  ]),
                 ],
               ],
             ),
@@ -481,16 +443,16 @@ class _UpcomingRow extends StatelessWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(when, style: sans(16)),
-        const SizedBox(height: 4),
-        Text(meta, style: Txt.quiet, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(when, style: Txt.rowName),
+        const SizedBox(height: 2),
+        Text(meta, style: Txt.quiet), // whole: its end is the price
       ],
     );
     final link = PLink(
       label: t('home.reschedule'),
       onPressed: () => openNewTime(context, state, home, booking, back: 'home.tabCalendar'),
     );
-    return _WithLink(day: when, dayStyle: sans(16), meta: meta, link: t('home.reschedule'), words: words, button: link);
+    return _WithLink(day: when, dayStyle: Txt.rowName, meta: meta, link: t('home.reschedule'), words: words, button: link);
   }
 }
 
@@ -510,28 +472,30 @@ class _DoneRow extends StatelessWidget {
     final words = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(day, style: sans(14)),
-        Text(meta, style: Txt.quiet, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(day, style: Txt.rowName),
+        const SizedBox(height: 2),
+        Text(meta, style: Txt.quiet), // whole: its end is the price
         if ('${b['completedNote'] ?? ''}'.isNotEmpty) ...[
-          const SizedBox(height: 4),
-          Text(
-            '${b['completedNote']}',
-            style: sans(12, weight: FontWeight.w300, color: C.muted),
-          ),
+          const SizedBox(height: 2),
+          Text('${b['completedNote']}', style: Txt.quiet),
         ],
       ],
     );
-    if (!v.canLeaveFeedback(b)) return words;
+    if (!v.canLeaveFeedback(b)) return Container(width: double.infinity, padding: _rowPad, child: words);
     final link = PLink(
       label: t('home.leaveFeedback'),
       onPressed: () => openNote(context, state, home, b, back: 'home.tabCalendar'),
     );
-    return _WithLink(day: day, dayStyle: sans(14), meta: meta, link: t('home.leaveFeedback'), words: words, button: link);
+    return _WithLink(day: day, dayStyle: Txt.rowName, meta: meta, link: t('home.leaveFeedback'), words: words, button: link);
   }
 }
 
+/// A row's padding in Ajad's cards
+const _rowPad = EdgeInsets.symmetric(horizontal: 20, vertical: 14);
+
 /// A row's words with its link beside them, its own width; where what is done with its price does not fit whole beside
-/// the link, or the day would take more than two lines, the link stands under the words
+/// the link, or the day would take more than two lines, the link stands under the words. The empty part of the link's
+/// 44 px touch area counts as the row's padding, so a row with a link is as tight as one without.
 class _WithLink extends StatelessWidget {
   const _WithLink({
     required this.day,
@@ -548,54 +512,25 @@ class _WithLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final room = box.maxWidth - 16 - drawnWord(context, link, Txt.link, whole: true);
+      final slack = math.max(0.0, (44 - MediaQuery.textScalerOf(context).scale(Txt.link.fontSize!) * Txt.link.height!) / 2);
+      final tight = math.max(0.0, _rowPad.top - slack);
+      final room = box.maxWidth - _rowPad.horizontal - 16 - drawnWord(context, link, Txt.link, whole: true);
       if (drawnWord(context, meta, Txt.quiet, whole: true) > room || _lines(context, day, dayStyle, room) > 2) {
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [words, button]);
+        return Container(
+          width: double.infinity,
+          padding: _rowPad.copyWith(bottom: tight),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [words, button]),
+        );
       }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.baseline,
-        textBaseline: TextBaseline.alphabetic,
-        children: [Expanded(child: words), const SizedBox(width: 16), button],
+      return Padding(
+        padding: _rowPad.copyWith(top: tight),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [Expanded(child: words), const SizedBox(width: 16), button],
+        ),
       );
     },
-  );
-}
-
-/// A Kodu card that is one button (the web's `<button class="p-sheet">`): what it says, and the arrow. A screen reader
-/// hears one button; the icon and the arrow are drawn only.
-class _SheetButton extends StatelessWidget {
-  const _SheetButton({required this.padding, required this.onTap, required this.child, this.minHeight = 0});
-  final EdgeInsets padding;
-  final VoidCallback onTap;
-  final Widget child;
-  final double minHeight;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: Semantics(
-      button: true,
-      child: Material(
-        color: C.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20), side: const BorderSide(color: C.line)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: minHeight, minWidth: double.infinity),
-            child: Padding(
-              padding: padding,
-              child: Row(
-                children: [
-                  Expanded(child: child),
-                  const SizedBox(width: 12),
-                  const ExcludeSemantics(child: Icon24(Icons24.chevRight, size: 20, color: C.muted)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
   );
 }
 

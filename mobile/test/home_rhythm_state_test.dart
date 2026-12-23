@@ -519,7 +519,7 @@ void main() {
     final start = rig.calls.length;
     expect(await desk.addAway(desk.view.customer('h1')!, f), isNull);
     expect([for (final p in desk.view.customer('h1')!['awayPeriods'] as List) p['id']], ['a1', 'p1', 'a2']);
-    expect(desk.toast, 'Eemalolek on kirjas. 2 visiiti tühistatud, klient sai teate.');
+    expect(desk.toast, 'Eemalolek on kirjas. Tühistatud visiite: 2. Klient sai teate.');
     expect(f.toJson(), {'from': '', 'to': '', 'note': ''});
     expect(s.bodies.single, {'orderId': 'h1', 'from': '2026-12-20', 'to': '2026-12-20', 'note': 'Maal'});
     expect([for (final id in ['t1', 'v1', 'v2']) desk.booking(id)!['status']], ['scheduled', 'cancelled', 'cancelled']);
@@ -535,7 +535,7 @@ void main() {
     final a1 = (desk.view.customer('h1')!['awayPeriods'] as List).first as Map<String, dynamic>;
     expect(await desk.removeAway(desk.view.customer('h1')!, a1), isNull);
     expect([for (final p in desk.view.customer('h1')!['awayPeriods'] as List) p['id']], ['a2']);
-    expect(desk.toast, 'Eemalolek on eemaldatud. 2 aega tuli tagasi.');
+    expect(desk.toast, 'Eemalolek on eemaldatud. Taastatud visiite: 2.');
     await settle();
     expect([for (final p in desk.view.customer('h1')!['awayPeriods'] as List) p['id']], ['a2']);
   });

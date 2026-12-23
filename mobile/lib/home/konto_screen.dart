@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app_state.dart';
 import '../dates.dart';
 import '../desk/homes_screen.dart' show adaptiveAction, shareSheet;
+import '../push_row.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import '../desk/confirm_screen.dart' show Labelled;
@@ -51,30 +52,11 @@ class KontoTab extends StatelessWidget {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Semantics(header: true, child: Text(t('home.tabMine'), style: Txt.homeTitle)),
+          Semantics(header: true, child: PTitle(t('home.tabMine'), Txt.homeTitle)),
           const SizedBox(height: 20),
-          PSheet(
-            child: Row(
-              children: [
-                _Initial(v.accountInitial),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // truncate: one line each, as the web's card
-                      if (v.accountName.isNotEmpty)
-                        Text(v.accountName, style: _cardName, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      if (v.accountAddress.isNotEmpty)
-                        Text(v.accountAddress, style: _muted14, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (first.isNotEmpty) ...[const SizedBox(height: 14), PRows(children: first)],
-          const SizedBox(height: 14),
+          PWho(name: v.accountName, meta: v.accountAddress),
+          if (first.isNotEmpty) ...[const SizedBox(height: 12), PRows(children: first)],
+          const SizedBox(height: 12),
           PRows(
             children: [
               PRow(name: t('home.notifyRow'), side: v.notifyState, trailing: _chev, onTap: () => open('notify')),
@@ -83,7 +65,7 @@ class KontoTab extends StatelessWidget {
           ),
           // The third group: Inimesed, Hooldus, Anna kodu üle (the owner) and Kustuta konto
           if (v.mineThird) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             PRows(children: [
               if (rows['partners']!) PRow(name: v.minePaneTitle('partners'), trailing: _chev, onTap: () => open('partners')),
               if (rows['upkeep']!) PRow(name: v.minePaneTitle('upkeep'), trailing: _chev, onTap: () => open('upkeep')),
@@ -93,7 +75,7 @@ class KontoTab extends StatelessWidget {
           ],
           // Kodud (minu.js:197–212), with more than one home: one card, the title's line is the web's border-b
           if (home.homes.length > 1) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             PRows(children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -108,6 +90,8 @@ class KontoTab extends StatelessWidget {
           ],
           const SizedBox(height: 12),
           PLink(label: t('home.logOut'), onPressed: state.signOut),
+          const SizedBox(height: 20),
+          PLegal(t: t),
         ],
       );
     },
@@ -131,7 +115,7 @@ class _HomeLine extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(address.isEmpty ? t('home.tabKodu') : address, style: sans(16), maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(address.isEmpty ? t('home.tabKodu') : address, style: Txt.rowName, maxLines: 1, overflow: TextOverflow.ellipsis),
         if (current) ...[const SizedBox(height: 4), Eyebrow(t('home.currentHome'))],
       ],
     );
@@ -158,7 +142,6 @@ class _HomeLine extends StatelessWidget {
   }
 }
 
-final _cardName = sans(18, weight: FontWeight.w500);
 final _muted14 = sans(14, color: C.muted);
 
 /// A Konto screen over the tab, „‹ Konto“ back (minu.html openMine); Kodu's „Täida“ opens Juhised as a form over Kodu
@@ -202,8 +185,8 @@ class _KontoFrame extends StatelessWidget {
   final List<Widget> children;
   final Widget? bar;
 
-  /// .p-order-bar.is-flow (Koristus, Lilled), sticky: right after a short form, at the bottom while the form is longer
-  /// than the screen (main.css:650). With the keyboard up it ends the scroll instead, as the web's under the iOS
+  /// .p-order-bar.is-flow (Koristus, Lilled), at the screen's foot as every bar in the app: the web's follows a short
+  /// form (main.css:650), and on a phone that is a white band in the middle of the page. With the keyboard up it ends the scroll instead, as the web's under the iOS
   /// keyboard: at 320 px ×1.94 the clean's bar is taller than the room above the keyboard
   final Widget? flowBar;
 
@@ -217,8 +200,8 @@ class _KontoFrame extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         PBack(label: state.t(back)),
-        const SizedBox(height: 4),
-        Semantics(header: true, child: _Title(title)),
+        const SizedBox(height: 8),
+        Semantics(header: true, child: PTitle(title)),
         ...children,
       ],
     );
@@ -228,13 +211,13 @@ class _KontoFrame extends StatelessWidget {
         body: SafeArea(
           bottom: false,
           child: flowBar == null
-              ? SingleChildScrollView(padding: EdgeInsets.fromLTRB(24, 16, 24, bar == null ? 40 + bottom : 24), child: column)
+              ? SingleChildScrollView(padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, bar == null ? 40 + bottom : 24), child: column)
               // The scroll stays the first child either way, so the field in it keeps its focus as the keyboard comes
               : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Flexible(
+                  Expanded(
                     child: SingleChildScrollView(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                        Padding(padding: const EdgeInsets.fromLTRB(24, 16, 24, 0), child: column),
+                        Padding(padding: const EdgeInsets.fromLTRB(pageSide, 16, pageSide, 0), child: column),
                         // .is-flow's mt-6
                         const SizedBox(height: 24),
                         if (keyboard) _flowBox(flowBar, 0),
@@ -248,7 +231,7 @@ class _KontoFrame extends StatelessWidget {
         bottomNavigationBar: bar == null
             ? null
             : Container(
-                padding: EdgeInsets.fromLTRB(24, 16, 24, 20 + bottom),
+                padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 20 + bottom),
                 decoration: const BoxDecoration(color: C.white, border: Border(top: BorderSide(color: C.line))),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [bar]),
               ),
@@ -258,12 +241,12 @@ class _KontoFrame extends StatelessWidget {
 }
 
 Widget _flowBox(Widget bar, double bottom) => Container(
-      padding: EdgeInsets.fromLTRB(24, 16, 24, 20 + bottom),
+      padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 20 + bottom),
       decoration: const BoxDecoration(color: C.white, border: Border(top: BorderSide(color: C.line))),
       child: bar,
     );
 
-/// Kokkulepe (minu.js:219–242): the rhythm, the price and what is included, „Lisaks iga korraga · Lilled“, then „Kirjuta
+/// Kokkulepe (minu.js:219–242): the rhythm, the price and what is included, „Igal visiidil lisaks · Lilled“, then „Kirjuta
 /// …, kui midagi muutub“. The flowers' row opens their Telli form over Kokkulepe (osa 7f2).
 class DealScreen extends StatelessWidget {
   const DealScreen({super.key, required this.state, required this.home});
@@ -284,8 +267,8 @@ class DealScreen extends StatelessWidget {
           const SizedBox(height: 20),
           PRows(
             children: [
-              PLine(label: t('home.rhythmWord'), value: v.dealRhythm, mutedLabel: true),
-              PLine(label: t('home.priceWord'), value: v.dealPrice, mutedLabel: true),
+              PLine(label: t('home.rhythmWord'), value: v.dealRhythm),
+              PLine(label: t('home.priceWord'), value: v.dealPrice),
               if (v.dealIncludes.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -389,7 +372,7 @@ class _ShareScreenState extends State<ShareScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (v.shareName.isNotEmpty) Text(v.shareName, style: _cardName),
+                      if (v.shareName.isNotEmpty) Text(v.shareName, style: Txt.rowName),
                       Text(t('home.cleaning'), style: _muted14),
                       if (v.recommendsLine.isNotEmpty) ...[
                         const SizedBox(height: 6),
@@ -489,6 +472,10 @@ class _NotifyScreenState extends State<NotifyScreen> {
         title: v.minePaneTitle('notify'),
         children: [
           const SizedBox(height: 20),
+          if (widget.state.push != null) ...[
+            PRows(children: [PushRow(push: widget.state.push!, desk: false, t: widget.state.t)]),
+            const SizedBox(height: 20),
+          ],
           PCheck(
             label: widget.state.t('home.reminderMail'),
             value: want is bool ? want : v.remindersOn,
@@ -688,12 +675,12 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
           const SizedBox(height: 16),
           Labelled(
             label: t('home.fromLabel'),
-            child: PSelect(label: t('home.fromLabel'), value: _from.isEmpty ? '' : v.pickedDay(_from), wrap: true, onTap: free ? () => _pick(true) : null),
+            child: PSelect(label: t('home.fromLabel'), value: _from.isEmpty ? '' : v.pickedDay(_from), hint: t('app.pickDate'), wrap: true, onTap: free ? () => _pick(true) : null),
           ),
           const SizedBox(height: 12),
           Labelled(
             label: t('home.untilLabel'),
-            child: PSelect(label: t('home.untilLabel'), value: _to.isEmpty ? '' : v.pickedDay(_to), wrap: true, onTap: free ? () => _pick(false) : null),
+            child: PSelect(label: t('home.untilLabel'), value: _to.isEmpty ? '' : v.pickedDay(_to), hint: t('app.pickDate'), wrap: true, onTap: free ? () => _pick(false) : null),
           ),
           const SizedBox(height: 8),
           // Neither a tap nor a hardware keyboard's Tab reaches the note while a request runs, as Juhised' fields; the
@@ -754,31 +741,9 @@ class _Initial extends StatelessWidget {
       height: 56,
       alignment: Alignment.center,
       decoration: const BoxDecoration(color: C.cream, shape: BoxShape.circle),
-      child: Text(letter, style: serif(24), maxLines: 1),
+      child: Text(letter, style: serif(24, weight: FontWeight.w400), maxLines: 1),
     ),
   );
-}
-
-/// .p-sub-title. Where its longest word is wider than the screen („Порекомендовать“ on a 320 px phone) the letters get
-/// smaller until it fits, so no word is cut in two; the web lets that word spill past the edge
-class _Title extends StatelessWidget {
-  const _Title(this.text, [this.own]);
-  final String text;
-
-  /// The sub-title's by default; Telli's tab title is the home title
-  final TextStyle? own;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        var style = own ?? Txt.subTitle;
-        var size = style.fontSize!;
-        // Never under the body's 16, so the title stays a title; past that a word that long breaks
-        while (size > 16 && drawnWord(context, text, style) > box.maxWidth) {
-          size -= 1;
-          style = style.copyWith(fontSize: size);
-        }
-        return Text(text, style: style);
-      });
 }
 
 /// Juhised koduhoidjale (minu.js:303–337; plan osa 7b): what the housekeeper should know. The read view first; „Muuda“,
@@ -1071,14 +1036,14 @@ class _Person extends StatelessWidget {
     );
     // truncate: one line each, as the web's card
     final lines = [
-      if (name.isNotEmpty) Text(name, style: sans(16), maxLines: 1, overflow: TextOverflow.ellipsis),
+      if (name.isNotEmpty) Text(name, style: Txt.rowName, maxLines: 1, overflow: TextOverflow.ellipsis),
       if (line.isNotEmpty) Text(line, style: _muted14, maxLines: 1, overflow: TextOverflow.ellipsis),
     ];
     return LayoutBuilder(builder: (context, box) {
       // The badge beside the lines, as the web's flex row. Where the name's longest word would then not fit (the phone's
       // larger text, a long badge such as „PROPIETARIO“), the badge stands under the lines and the name keeps the row
       final word = drawnWord(context, badge.toUpperCase(), Txt.eyebrow, whole: true);
-      if (drawnWord(context, name, sans(16)) > box.maxWidth - d - 24 - word) {
+      if (drawnWord(context, name, Txt.rowName) > box.maxWidth - d - 24 - word) {
         // Under the lines, or from the card's edge where even the lines' width would cut it („PROPIETARIO“ at ×1.94)
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1309,7 +1274,7 @@ class _HomePeopleScreenState extends State<HomePeopleScreen> {
   );
 }
 
-/// Inimesed sinu kodu juures (minu.js:434–458; plan osa 7d): the specialists who come to the home, „Eemalda“ for the
+/// Kes sinu kodu eest hoolitseb (minu.js:434–458; plan osa 7d): the specialists who come to the home, „Eemalda“ for the
 /// owner where the server allows it, and the invite link for work nobody holds yet, sent through the phone's share sheet
 class HomePartnersScreen extends StatefulWidget {
   const HomePartnersScreen({super.key, required this.state, required this.home});
@@ -1422,7 +1387,7 @@ class _HomePartnersScreenState extends State<HomePartnersScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (label.isNotEmpty) ...[Eyebrow(label), const SizedBox(height: 4)],
-                          Text(v.partnerLine(p), style: sans(16), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          Text(v.partnerLine(p), style: sans(16), maxLines: 2, overflow: TextOverflow.ellipsis),
                           if (contact.isNotEmpty) const SizedBox(height: 2),
                           if (contact.isNotEmpty && (phone.isEmpty || drawnWord(context, contact, _muted14, whole: true) <= width))
                             Text(contact, style: _muted14, maxLines: 1, overflow: TextOverflow.ellipsis)
@@ -1586,7 +1551,7 @@ class _HomeHandoverScreenState extends State<HomeHandoverScreen> {
               keyboardType: TextInputType.emailAddress,
               // „Anna üle“ and the gap above it; the button grows as its 16 px label (Android scales large sizes less) and
               // a long label wraps
-              scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.textScalerOf(context).scale(16) / 16 * 56 + 20),
+              scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.textScalerOf(context).scale(16) / 16 * 64 + 20),
               onChanged: (_) => setState(() {}),
             ),
           ),
@@ -1690,7 +1655,7 @@ class _HomeDeleteScreenState extends State<HomeDeleteScreen> {
                 spacing: 16 * 0.3,
                 // „Kustuta lõplikult“ and the gap above it; the button grows as its 16 px label (Android scales large
                 // sizes less) and „Удалить окончательно“ wraps at ×2
-                scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.textScalerOf(context).scale(16) / 16 * 56 + 20),
+                scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, 24 + MediaQuery.textScalerOf(context).scale(16) / 16 * 64 + 20),
                 onChanged: (_) => setState(() {}),
               ),
             ),

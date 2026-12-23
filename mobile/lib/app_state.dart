@@ -143,16 +143,10 @@ class AppState extends ChangeNotifier {
   }
 
   /// The desk renews this device's session once per start (auth/validate, 90 days): the web desk never does, so a
-  /// housekeeper who opens the app no longer has to sign in again every 90 days. The home renews on GET /api/me.
+  /// housekeeper who opens the app no longer has to sign in again every 90 days. Behind her day, not before it: two
+  /// requests in a row kept a slow phone on the logo twice as long. The home renews on GET /api/me.
   Future<void> _open(bool desk, {required bool validate}) async {
     if (desk) {
-      if (validate) {
-        final v = await api.post('/api/haldus/auth/validate', {'token': api.token});
-        // 400 is a token the server cannot read: as gone as a 401
-        if (v.status == 401 || v.status == 400) return _signedOut();
-        if (!v.ok) return _failed(v);
-        _validatedAt = clock();
-      }
       final d = DeskState(api: api, lang: () => lang, t: t, clock: clock);
       final me = await d.load();
       if (me.status == 401) return _signedOut();
@@ -179,6 +173,18 @@ class AppState extends ChangeNotifier {
     }
     notifyListeners();
     unawaited(push?.signedIn(desk: desk));
+    // After the desk is drawn: the renewal is not waited for on the screen
+    if (desk && validate) await _renew();
+  }
+
+  /// A 401 has already signed out through Api.onUnauthorized; 400 is a token the server cannot read, as gone as a 401.
+  /// Any other failure waits for the next return: the session still opens the desk.
+  Future<void> _renew() async {
+    final of = api.token;
+    final v = await api.post('/api/haldus/auth/validate', {'token': of});
+    if (api.token != of) return;
+    if (v.status == 400) return _signedOut();
+    if (v.ok) _validatedAt = clock();
   }
 
   /// Only a 401 ends the session. A timeout, a 429 or a server error keeps it and offers to try again.
@@ -213,6 +219,8 @@ class AppState extends ChangeNotifier {
     // A registration or, after a sign-out without a connection, a deletion that has not gone through
     if (phase == Phase.desk || phase == Phase.home) unawaited(push?.signedIn(desk: phase == Phase.desk));
     if (phase == Phase.signedOut) unawaited(push?.signedOut());
+    // „Proovi uuesti“ without the press: the connection is often back with the person
+    if (phase == Phase.failed) return start();
     final h = home;
     if (phase == Phase.home && h != null) return h.resumed();
     final d = desk;
@@ -220,13 +228,8 @@ class AppState extends ChangeNotifier {
     final at = _validatedAt;
     // During a deletion the server ends the sessions before it answers: the check is left to the next return, so
     // their 401 is heard only as the deletion (plan osa 5d)
-    if ((at == null || clock().difference(at) >= const Duration(days: 1)) && d.busyId != 'delete') {
-      final v = await api.post('/api/haldus/auth/validate', {'token': api.token});
-      // A 401 has already signed out through Api.onUnauthorized
-      if (v.status == 400) return _signedOut();
-      if (v.ok) _validatedAt = clock();
-      if (desk != d) return;
-    }
+    if ((at == null || clock().difference(at) >= const Duration(days: 1)) && d.busyId != 'delete') unawaited(_renew());
+    // Not after it: yesterday's list stood on the screen as today's until the renewal answered
     await d.resumed();
   }
 
@@ -269,14 +272,15 @@ class AppState extends ChangeNotifier {
 
   /// One verify at a time: the code filled in by the phone and a tap on „Sisene“ share this call. The server deletes
   /// a code when it is used, so a second request would only answer „Kood ei sobi“ over a sign-in that worked.
-  Future<void> verify(String value) async {
-    if (busy) return;
+  /// True: the server refused this code, so the cells empty for another; a lost connection keeps it for the next press.
+  Future<bool> verify(String value) async {
+    if (busy) return false;
     final code = value.trim();
     signError = '';
     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
       signError = t('shell.codeFail');
       notifyListeners();
-      return;
+      return false;
     }
     busy = true;
     notifyListeners();
@@ -286,7 +290,7 @@ class AppState extends ChangeNotifier {
       final token = r.data['token'];
       if (!r.ok || token is! String || token.isEmpty) {
         signError = errorText(r, t('shell.codeFail'));
-        return;
+        return r.status == 401;
       }
       final desk = r.data['desk'] == true;
       try {
@@ -304,13 +308,14 @@ class AppState extends ChangeNotifier {
       phase = Phase.loading;
       notifyListeners();
       await _open(desk, validate: false);
+      return false;
     } finally {
       busy = false;
       notifyListeners();
     }
   }
 
-  /// „Uus spetsialist? Ava tasuta töölaud“ and back: the fields stay, the error line goes, as the web's toggle
+  /// „Oled koduhoidja? Ava tasuta töölaud“ and back: the fields stay, the error line goes, as the web's toggle
   void openSignup(bool on) {
     if (busy) return;
     signError = '';

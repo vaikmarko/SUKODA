@@ -18,6 +18,8 @@ Otsused tegi Marko 10.12.2026, need on jaotises „Otsused“.
 
 ## Mida ülekanne nõuab
 
+**Muutus 23.12.2026:** Epic Ship OÜ sai oma Apple'i arendajakonto ja rakendus on sellel algusest peale. Ülekannet, sõbra kontot ega nõusoleku kirja ei ole vaja. Allpool on varasem kaalutlus.
+
 Ülekanne Epic Shipile saab toimuda alles pärast esimest avaldamist. Et see õnnestuks, peame kinni neljast reeglist:
 - **Bundle ID on algusest lõplik:** `ee.sukoda.app` iOS-is ja Androidis. Ülekandel see ei muutu.
 - **Rakendus ei kasuta midagi, mis on seotud sõbra meeskonnaga:** iCloud, App Groups, Apple Pay, Wallet ega Apple'iga sisselogimine. Kasutame ainult teateid (APNs) ja universaalseid linke.
@@ -1946,7 +1948,7 @@ Päris kirjad ja teated on Marko käik demokontoga.
 - kui veateade on ees, mahub 320×568 ekraanil vene keeles klaviatuuri kohale „Saada“, aga mitte „Loobu“: väli, neljarealine lause ja kaks üksteise all olevat nuppu on kõrgemad kui 308 px;
 - suure kirjaga (160 % ja üle) murdub alamekraanide pealkiri 320 px juures sõna sees („Предложи-ть“). See on kogu rakenduse muster (`Txt.subTitle`), mitte 6c oma;
 - Materiali 24 tunni kell joonistab valitud tunni keskele väikese täpi, kui osuti nurk jääb tema arvates kahe numbri vahele („1•7“). See on Flutteri oma ja on ka vaikimisi teemaga;
-- töölaua kuupäevadialoogides (`visit_form_screen.dart`, `confirm_screen.dart`) on endiselt Materiali „Tühista“ ja „Valige kuupäev“. See oli nii ka enne 6c-d; 6c muudab seal ainult värvid.
+- töölaua kuupäevadialoogides olid Materiali sõnad „Tühista“ ja „Valige kuupäev“. Parandatud 23.12.2026: kõik kuupäevad valitakse ühe dialoogiga (`pickVisitDate`) ja rakenduse enda sõnadega.
 
 **Veebi ja serveri vead, mida rakendus kaasa ei võta**, vaid näitab Markole (küsimused 1–2):
 - visiidile, mis on juba alanud, saab uut aega küsida, kui ekraan jäi lahti üle algusaja. `visitCanMove` vaatab ainult staatust (`haldus-core.js:543–547`);
@@ -3496,7 +3498,7 @@ Kaks commitit: kõigepealt 8c1 (server), siis 8c2 (rakendus). Nii on igal tokeni
 
 ### Lõik 9: poodi
 
-Seis 17.12.2026: ehitatud kõik, mis ei vaja Marko kontosid. Järjekord ja Marko sammud on failis `docs/POOD.md`.
+Seis 17.12.2026: ehitatud kõik, mis ei vaja Marko kontosid. Seis 23.12.2026: poodide kontod on olemas ja versioon 1.1.0 on Play sisemisel testrajal. Järjekord ja Marko sammud on failis `docs/POOD.md`.
 
 Eesmärk: kui Marko on poodide kontod ja võtmed andnud, jääb avaldamiseks ainult üleslaadimine, vormide täitmine ja „Esita ülevaatuseks“. Kõik, mis ei vaja Marko kontot, ehitatakse nüüd. Server ei muutu. Rakenduses on üks parandus: iga vaade avaneb algusest, nagu veebis. Enne avanes Soovid allakeritult, kui Tööd oli alla keritud.
 
@@ -3542,6 +3544,27 @@ Juba teada:
 - **Veebi vead, mida rakendus kaasa ei võta**, vaid näitab neid sulle: pere „Muuda aega“ vestluses ei ilmu kunagi (`/api/me` broneeringutel pole `requestId`), venekeelne pere võib näha teenuse nime inglise keeles (`kodu.js:131`).
 - CSV-kokkuvõte läheb telefoni jagamislehele, mitte allalaadimisse.
 - **Lõik 8:** kui rakendus saab teate peale taustal käivituda, võib iOS anda enne esimest avamist tühjad eelistused. Paigalduse märgi kontroll kustutaks siis võtmehoidja ja logiks inimese välja. Märk tuleb enne seda viia võtmehoidjasse või kontroll muuta. Käivituskuva katab ka laadimise. Veebis on selle koha peal keerlev ring, rakenduses praegu staatiline logo.
+
+### Viimane ülevaatus enne poode (23.12.2026)
+
+Marko palve: rakendus on lihtne, ühtlane ja arusaadav, ka poes, ja enne esitamist on see üle vaadatud mõlemas telefonis ja neljas keeles.
+
+- **Üks kiri kõikjal.** Nimed, ridade pealkirjad, summad ja koodid on tavalise paksusega (400). Poolpaks (500) on nuppudel ja oleku siltidel. Pere järgmise visiidi kellaaeg on sama suur kui teised pealkirjad (`Txt`, `mobile/lib/theme.dart`). Siin erineb rakendus veebist: veebi pere lehel on kellaaeg endiselt suur ja nimed poolpaksud.
+- **Tekst jääb terveks.** Pikk näidistekst väljal murdub, hind ja minutid jäävad arvuga samale reale ja rida ei alga punktiga (`factsLine`). Kolme punktiga lühenevad ainult pikad nimed, aadressid, lingid ja sõnumi eelvaade.
+- **Serveri read vestluses on lugeja keeles.** Pere näeb neid kodu keeles, koduhoidja töölaua keeles (`text` ja `deskText`). Enne selle muudatuse väljapanekut saadetud read jäävad ühte keelde.
+- **Sõnumita soovi kaardil ei ole tühja rida** ja alamvaated kerivad telefoni alumise riba alt läbi.
+- **Sõnad.** „Kodu rütm“ on ekraanidel ja kirjades „Kodu hooldus“.
+- **Poe pildid** on App Store'is 1320×2868 (6,9 tolli) ja Google Plays 1080×1920, sest Play ei võta pilti, mille üks külg on teisest üle kahe korra pikem. Igas keeles on kuus pilti: neli koduhoidja vaadet ja kaks pere vaadet.
+- **Proovitud:** kogu tee pere soovist koduhoidja kinnituseni iPhone'i ja Androidi vahel kahes keeles, sisenemine, vestlus, aja muutmine, „Ei saanud sisse“ ja uue ehituse paigaldamine vana peale (sessioon jäi alles).
+- **Kuupäeva valitakse ainult kalendrist.** Varem sai seda ka trükkida ja inglise keeles luges telefon 5. veebruari 2. maiks.
+- **Kellaaja nimekirjas on alati visiidi enda aeg**, ka 10:15, ja „Saada“ avaneb siis, kui päev või kell on muudetud.
+- **Teavitused vanemas Androidis (kuni 12).** Seal telefon luba ei küsi, nii et esimene vajutus viib kohe telefoni seadetesse.
+- **Ühenduseta värskendamine** ütleb, et ühendust ei ole, ja jätab senised andmed ekraanile.
+- **Lisatööd liiguvad koos koristusega** (server): kui koristus läheb teisele päevale või koduhoidja on ära, lähevad samal ajal olevad lilled ja lisatööd kaasa. Soovi aeg muutub koos visiidiga ja meeldetuletus läheb uue aja järgi.
+- **Kiri, mida postiteenus vastu ei võtnud** (server): sisenemisel, liitumisel ja konto kustutamisel ütleb rakendus kohe, et koodi ei saadetud, ja uue koodi saab küsida ootamata.
+- **Makstud ja tagasi lükatud soovi** ei saa pere peita, sest selle raha on veel tagastamata.
+- **Kontrollitud testidega:** kirja paksust valvab test („a name, a sum and a code are regular“), iga ekraani kõrgust ja laiust neljas keeles tavalise ja suure kirjaga teised.
+- **Proovimata:** päris teavitus iPhone'is. Selleks peab APNs-võti olema Firebase'is.
 
 ## Otsused
 

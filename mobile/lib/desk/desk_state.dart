@@ -313,11 +313,14 @@ class DeskState extends ChangeNotifier {
         }
         _unsure.remove(id);
         if (movedNow()) {
+          notes.remove(id); // it went with the move, not again with „Tehtud“ on the new day
           _say(t('app.noEntryMoved'));
           return true;
         }
       }
-      final r = await api.post('/api/haldus/visits/missed', {'bookingId': id});
+      // The note under the visit goes into the client's letter, as „Tehtud“ takes it
+      final note = (notes[id] ?? '').trim();
+      final r = await api.post('/api/haldus/visits/missed', {'bookingId': id, if (note.isNotEmpty) 'note': note});
       if (r.offline || r.status >= 500) {
         // The answer was lost, or broke after the move and the mail: the toast claims no mail either way
         if (!(await load()).ok) _unsure[id] = at;
@@ -325,6 +328,7 @@ class DeskState extends ChangeNotifier {
           error = r.offline ? t('desk.netFail') : _errOf(r, 'desk.saveFailed');
           return false;
         }
+        notes.remove(id);
         _say(t('app.noEntryMoved'));
         return true;
       }
@@ -332,6 +336,7 @@ class DeskState extends ChangeNotifier {
         if (r.status != 401) error = _errOf(r, 'desk.saveFailed');
         return false;
       }
+      notes.remove(id);
       await load();
       _say(t(r.data['mailed'] == true ? 'desk.noEntryDone' : 'app.noEntryQuiet'));
       return true;

@@ -76,12 +76,14 @@ extension Wishes on DeskView {
       }[s] ??
       'warn';
 
-  /// The portal's and the e-mails' words; a declined fault is „Vaadatud üle“, any other declined wish „Vajab uut aega“
+  /// The portal's and the e-mails' words; a declined fault is „Üle vaadatud“, any other declined wish „Vajab uut aega“
   String requestStatusLabel(Object? s, [Map? r]) {
     if (s == 'declined') {
       final reviewed = r != null && (r['outcome'] == 'not_covered' || (!_truthy(r['outcome']) && r['kind'] == 'issue'));
       return t(reviewed ? 'desk.statusReviewed' : 'desk.statusNewTime');
     }
+    // A new time she confirmed is confirmed: the visit itself is still to come
+    if (s == 'completed' && r?['type'] == 'reschedule') return t('desk.statusConfirmed');
     final key = const {
       'requested': 'desk.statusWaiting',
       'confirmed': 'desk.statusConfirmed',

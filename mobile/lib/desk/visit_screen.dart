@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'desk_state.dart';
+import 'homes_screen.dart';
 import 'today_screen.dart';
 
 /// One home today (haldus.html:279–312): who, where, the code in its window, the job and what stands, then
@@ -58,6 +59,21 @@ class _VisitScreenState extends State<VisitScreen> {
   }
 
   Future<void> _noEntry(Map<String, dynamic> b) async {
+    final t = widget.state.t;
+    FocusManager.instance.primaryFocus?.unfocus();
+    // One press moved the visit and mailed the client: the new time is asked first
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog.adaptive(
+        backgroundColor: C.paper,
+        content: Text(t('desk.noEntryAsk', {'when': widget.desk.view.noEntryWhen(b)})),
+        actions: [
+          adaptiveAction(context, label: t('desk.cancel'), onPressed: () => Navigator.of(context).pop(false)),
+          adaptiveAction(context, label: t('app.noEntryMove'), onPressed: () => Navigator.of(context).pop(true)),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
     _leaving = _acting = true;
     final nav = Navigator.of(context);
     final moved = await widget.desk.markNoEntry(b);
@@ -95,20 +111,21 @@ class _VisitScreenState extends State<VisitScreen> {
     final plan = v.floorPlanFor(b);
     return Scaffold(
       body: SafeArea(
+        bottom: false,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(17, 16, 17, 32),
+          padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, 32 + MediaQuery.paddingOf(context).bottom),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             PBack(label: t('desk.tabToday')),
             const SizedBox(height: 8),
             Eyebrow(v.visitEyebrow(b)),
             const SizedBox(height: 4),
-            Semantics(header: true, child: Text(v.streetTitle(b), style: Txt.subTitle)),
+            Semantics(header: true, child: PTitle(v.streetTitle(b))),
             const SizedBox(height: 12),
-            Text('${b['customerName'] ?? ''}', style: sans(16, weight: FontWeight.w500)),
+            Text('${b['customerName'] ?? ''}', style: Txt.rowName),
             const SizedBox(height: 12),
             CallAndGuide(state: widget.state, view: v, b: b),
-            const SizedBox(height: 12),
-            PRows(children: [for (final row in v.visitRows(b)) PLine(label: row.label, value: row.value, mutedLabel: true)]),
+            const SizedBox(height: 20),
+            PRows(children: [for (final row in v.visitRows(b)) PLine(label: row.label, value: row.value)]),
             if (photo != null || plan != null)
               Padding(
                 padding: const EdgeInsets.only(top: 4),

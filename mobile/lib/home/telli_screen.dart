@@ -106,7 +106,7 @@ class _TelliTabState extends State<TelliTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // „Servicios“ is wider than a 320 px phone at ×1.94: a size smaller, not a broken word
-          Semantics(header: true, child: _Title(t('home.tabServices'), Txt.homeTitle)),
+          Semantics(header: true, child: PTitle(t('home.tabServices'), Txt.homeTitle)),
           if ((!v.extrasLoaded || home.typeChanged) && home.extrasError.isNotEmpty && !home.extrasLoading) ...[
             const SizedBox(height: 16),
             ..._failed(widget.state, home),
@@ -390,7 +390,6 @@ class _TelliFormState extends State<TelliForm> {
     setState(() {
       if (!on.remove(id)) on.add(id);
       _quote = null;
-      _done = '';
     });
     _loadQuote();
   }
@@ -472,11 +471,6 @@ class _TelliFormState extends State<TelliForm> {
       _done = r.done;
       _note.clear();
     });
-    // The add-ons went with the wish (HomeState.sendTelli): the bar's sum is asked for the clean alone
-    if (_quoteFor != _addonIds.join(',')) {
-      setState(() => _quote = null);
-      _loadQuote();
-    }
     _reveal();
   }
 
@@ -517,6 +511,11 @@ class _TelliFormState extends State<TelliForm> {
     final start = when.date.isNotEmpty && v.telliDayAllowed(open, when.date) && when.date.compareTo(last) <= 0 ? when.date : first;
     final picked = await showDatePicker(
       context: context,
+      // As „Muuda aega“ (new_time_screen.dart): the app's own words, and English from Monday
+      helpText: widget.state.t('home.whenWord'),
+      cancelText: widget.state.t('home.docCancel'),
+      confirmText: widget.state.t('desk.doneClose'),
+      locale: widget.state.lang == 'en' ? const Locale('en', 'GB') : null,
       initialDate: day(start),
       firstDate: day(from),
       lastDate: day(last),
@@ -567,7 +566,9 @@ class _TelliFormState extends State<TelliForm> {
           ? t('home.wantIt')
           : v.telliButtonLabel(open, _quote);
       // The clean and the flowers end in .p-order-bar.is-flow, the others in their button
-      final form = !noted && !(gathering && invitable);
+      // A sent wish closes its form: left open, a second press would send a second wish
+      final sent = _done.isNotEmpty && !gathering;
+      final form = !noted && !sent && !(gathering && invitable);
       final barred = form && (open == 'clean' || open == 'flowers');
       return _KontoFrame(
         state: widget.state,
@@ -579,9 +580,13 @@ class _TelliFormState extends State<TelliForm> {
           // Both lines under one key: the press's line, whichever it is
           Column(key: _line, crossAxisAlignment: CrossAxisAlignment.start, children: [
             if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
-            if (_done.isNotEmpty && !gathering) ...[
-              const SizedBox(height: 12),
-              Semantics(liveRegion: true, child: Text(_done, style: Txt.small)),
+            if (sent) ...[
+              const SizedBox(height: 40),
+              const Center(child: DoneMark.home()),
+              const SizedBox(height: 24),
+              Semantics(liveRegion: true, child: SizedBox(width: double.infinity, child: Text(_done, style: sans(16), textAlign: TextAlign.center))),
+              const SizedBox(height: 32),
+              PGo(label: t('desk.doneClose'), onPressed: () => Navigator.of(context).pop()),
             ],
           ]),
           if (unpriced && !v.showProvider && !gathering && open != 'note') ...[
@@ -597,7 +602,7 @@ class _TelliFormState extends State<TelliForm> {
                 excluding: busy,
                 child: IgnorePointer(
                   ignoring: busy,
-                  child: PArea(controller: _note, label: t('home.noteMessage'), hint: t('home.phCleaningNote'), lines: 4, scrollPadding: _noteRoom(context)),
+                  child: PArea(controller: _note, label: t('home.noteMessage'), hint: t('home.phOther'), lines: 4, scrollPadding: _noteRoom(context)),
                 ),
               ),
             ),
@@ -664,7 +669,12 @@ class _TelliFormState extends State<TelliForm> {
       on: x.$2,
       label: x.$1,
       onTap: busy ? null : x.$3,
-      builder: (fg) => Text(x.$1, style: style.copyWith(color: fg), textAlign: TextAlign.center),
+      // „Järgmise koristusega · K 6. jaanuar“ on two lines breaks at its dot, and the dot goes: it would start the second line
+      builder: (fg) => Text(
+        drawnWord(context, x.$1, style, whole: true) > (stack ? box.maxWidth : part) - 10 ? x.$1.replaceFirst(' · ', '\n') : x.$1,
+        style: style.copyWith(color: fg),
+        textAlign: TextAlign.center,
+      ),
     );
     if (stack) {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -689,8 +699,8 @@ class _TelliFormState extends State<TelliForm> {
         const SizedBox(height: 20),
         Eyebrow(t('home.rhythmLabel')),
         const SizedBox(height: 10),
-        // The web's <p class="p-seg is-on">: the one rhythm the form takes, read as text; half the width, as its grid
-        Row(children: [Expanded(child: _OnSeg(t('home.rhythmOnce'))), const SizedBox(width: 8), const Spacer()]),
+        // The one rhythm the form takes, as text: the web's black <p class="p-seg is-on"> looks like a button here
+        Text(t('home.rhythmOnce'), style: sans(16)),
       ],
       // Once, where the web says it twice (telli.js:279, :301)
       if (HomeView.telliGift(_quote)) ...[const SizedBox(height: 12), Text(t('home.giftCovers'), style: _muted14)],
@@ -698,8 +708,11 @@ class _TelliFormState extends State<TelliForm> {
       if (v.telliAddonRows.isNotEmpty) ...[
         const SizedBox(height: 20),
         Eyebrow(t('home.addonsLabel')),
-        for (final id in v.telliAddonRows)
-          _AddonLine(key: ValueKey(id), name: v.addonName(id), on: on.contains(id), onTap: busy ? null : () => _toggle(id)),
+        const SizedBox(height: 10),
+        PRows(children: [
+          for (final id in v.telliAddonRows)
+            _AddonLine(key: ValueKey(id), name: v.addonName(id), on: on.contains(id), onTap: busy ? null : () => _toggle(id)),
+        ]),
       ],
       if (on.contains('flowers')) ...[const SizedBox(height: 16), ..._bouquetFields(busy)],
     ];
@@ -748,7 +761,7 @@ class _TelliFormState extends State<TelliForm> {
   Widget _cleanBar(HomeView v, String label, bool can) {
     final price = v.cleanShownPrice(_quote);
     final confirms = v.telliConfirms('clean');
-    final priceStyle = serif(34, height: 1);
+    final priceStyle = Txt.cardTitle;
     return LayoutBuilder(builder: (context, box) {
       final left = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (price.isNotEmpty) Text(price, style: priceStyle),
@@ -793,7 +806,8 @@ class _TelliFormState extends State<TelliForm> {
     Widget segs(List<(String, bool, VoidCallback)> items) => _segs(items, busy);
     return [
       if (attach) ...[
-        const SizedBox(height: 10),
+        // Under „Millal“ as under every label, else after the field
+        SizedBox(height: open == 'flowers' ? 10 : 20),
         segs([
           (t('home.withNextVisitBtn', {'date': v.nextCleanShort}), _timing == 'next', () => set(() => _timing = 'next')),
           (t('home.pickSeparateDay'), _timing == 'pick', () => set(() => _timing = 'pick')),
@@ -824,9 +838,9 @@ class _TelliFormState extends State<TelliForm> {
                   builder: (fg) => FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text(soon[i].letter.toUpperCase(), style: sans(11, weight: FontWeight.w500, color: fg, height: 1.2, spacing: 11 * 0.08)),
+                      Text(soon[i].letter.toUpperCase(), style: sans(11, color: fg, height: 1.2, spacing: 11 * 0.08)),
                       const SizedBox(height: 2),
-                      Text(soon[i].label, style: sans(20, weight: FontWeight.w500, color: fg, height: 1.2)),
+                      Text(soon[i].label, style: sans(20, color: fg, height: 1.2)),
                     ]),
                   ),
                 ),
@@ -851,22 +865,7 @@ class _TelliFormState extends State<TelliForm> {
   }
 }
 
-/// .p-seg.is-on as the web's <p>: the one choice there is, drawn as chosen and read as text
-class _OnSeg extends StatelessWidget {
-  const _OnSeg(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 48),
-    alignment: Alignment.center,
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(color: C.black, border: Border.all(color: C.black), borderRadius: BorderRadius.circular(14)),
-    child: Text(text, style: sans(15, color: C.paper), textAlign: TextAlign.center),
-  );
-}
-
-/// .p-line with a .p-switch (telli.js:286–291): an add-on's name and its switch, the whole line one button. A long name
+/// A row of .p-rows with a .p-switch (telli.js:286–291): an add-on's name and its switch, the whole line one button. A long name
 /// wraps and the switch keeps its place
 class _AddonLine extends StatelessWidget {
   const _AddonLine({super.key, required this.name, required this.on, required this.onTap});
@@ -887,15 +886,14 @@ class _AddonLine extends StatelessWidget {
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: 56),
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         child: Row(children: [
           // A word wider than the line („electrodomésticos“ ×1.5) is drawn a size smaller until it fits, as Telli's rows;
-          // down to 10, since the switch beside it leaves 212 px at 320 px ×1.94
+          // down to 9, since the switch beside it leaves 184 px at 320 px ×1.94
           Expanded(
             child: LayoutBuilder(builder: (context, box) {
-              var style = sans(16);
-              while (style.fontSize! > 10 && drawnWord(context, name, style) > box.maxWidth) {
+              var style = Txt.rowName;
+              while (style.fontSize! > 9 && drawnWord(context, name, style) > box.maxWidth) {
                 style = style.copyWith(fontSize: style.fontSize! - 1);
               }
               return Text(name, style: style);
@@ -926,7 +924,7 @@ class _Amount extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(color: C.white, border: Border.all(color: C.line), borderRadius: BorderRadius.circular(20)),
       child: LayoutBuilder(builder: (context, box) {
-        var style = serif(40, height: 1);
+        var style = Txt.bigSum;
         final room = box.maxWidth - 2 * 48 - 2 * 12;
         while (style.fontSize! > 12 && drawnWord(context, '500 €', style, whole: true) > room) {
           style = style.copyWith(fontSize: style.fontSize! - 1);

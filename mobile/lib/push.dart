@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'api.dart';
 import 'session.dart';
@@ -14,6 +16,12 @@ abstract class Messaging {
 
   /// The system's own question; at once the answer where it was asked before, or on Android 12 and older
   Future<bool> ask();
+
+  /// Whether this phone's system has such a question: Android has it from 13 on
+  Future<bool> asks();
+
+  /// This app's page of the phone's settings
+  Future<void> openSettings();
 
   /// This phone's address for notices, or null when the system gives none yet
   Future<String?> token();
@@ -69,6 +77,18 @@ class FirebaseNotices implements Messaging {
 
   @override
   Future<bool> ask() async => _yes(await _fm.requestPermission());
+
+  static const _phone = MethodChannel('sukoda/notices');
+
+  @override
+  Future<bool> asks() async => defaultTargetPlatform == TargetPlatform.iOS || await _phone.invokeMethod<bool>('asks') == true;
+
+  @override
+  Future<void> openSettings() async => defaultTargetPlatform == TargetPlatform.iOS
+      // UIApplication.openSettingsURLString
+      ? await launchUrl(Uri.parse('app-settings:'))
+      // MainActivity.kt
+      : await _phone.invokeMethod<void>('open');
 
   /// Off in AndroidManifest.xml and Info.plist until the person allows. On iOS this also asks Apple for the phone's
   /// address, which comes a moment after each start and without which the token can be neither asked nor deleted.
@@ -190,6 +210,35 @@ class Push extends ChangeNotifier {
     await prefs.setString(askedKey(desk), yes ? 'on' : 'no');
     // Not awaited: the card is answered, the phone's address may take seconds
     if (yes) unawaited(signedIn(desk: desk));
+  }
+
+  Future<bool?> _allowed() async {
+    try {
+      return await messaging.allowed();
+    } catch (e) {
+      debugPrint('notices: $e');
+      return false;
+    }
+  }
+
+  /// Whether this view's notices come to this phone: the same answers as [_register] goes by
+  Future<bool> on({required bool desk}) async =>
+      await _allowed() == true && const ['on', 'no'].contains(prefs.getString(askedKey(desk)));
+
+  /// Konto's row pressed. Where they are on, or the system answers no without asking the person, only the phone's
+  /// settings can change it. Android asks a second time after one refusal, iOS never.
+  Future<void> change({required bool desk}) async {
+    final refused = await _allowed() == false &&
+        (api.platform == 'ios' || prefs.getString(askedKey(desk)) == 'no' || !await messaging.asks().catchError((Object _) => true));
+    if (!await on(desk: desk)) {
+      await allow(desk: desk);
+      if (!refused || await _allowed() == true) return;
+    }
+    try {
+      await messaging.openSettings();
+    } catch (e) {
+      debugPrint('notices: $e');
+    }
   }
 
   /// A desk or a home is open: at sign-in, at every start and on a return from the background

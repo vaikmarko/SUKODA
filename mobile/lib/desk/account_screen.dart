@@ -65,20 +65,21 @@ class AccountPage extends StatelessWidget {
       child: Scaffold(
         body: Stack(fit: StackFit.expand, children: [
           SafeArea(
+            bottom: false,
             // Stretched: a page with no full-width row (Pakett with no invoices) stands at its edge, not in the middle
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Expanded(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(17, 16, 17, bar == null ? 40 + bottom : 24),
+                  padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, bar == null ? 40 + bottom : 24),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     if (back) PBack(label: state.t('desk.tabAccount')),
                     const SizedBox(height: 8),
-                    head ?? Semantics(header: true, child: Text(title, style: Txt.subTitle)),
+                    head ?? Semantics(header: true, child: PTitle(title)),
                     ...children,
                   ]),
                 ),
               ),
-              if (bar case final bar?) Padding(padding: const EdgeInsets.fromLTRB(17, 12, 17, 20), child: bar),
+              if (bar case final bar?) Padding(padding: EdgeInsets.fromLTRB(pageSide, 12, pageSide, 20 + bottom), child: bar),
             ]),
           ),
           // Above the bar, as Lisa klient's toast clears its button
@@ -162,7 +163,7 @@ class _WorkScreenState extends State<WorkScreen> with _Press {
               radius: 12,
               onTap: free ? () => setState(() => _f.toggleDay(d.n)) : null,
               // .p-day-sm b: 0.9375rem
-              builder: (fg) => Text(d.label, style: sans(15, weight: FontWeight.w500, color: fg)),
+              builder: (fg) => Text(d.label, style: sans(15, color: fg)),
             ),
           ),
         ],
@@ -261,7 +262,7 @@ class _MyAwayScreenState extends State<MyAwayScreen> with _Press {
     final periods = v.myAwayPeriods;
     String day(String d) => d.isEmpty ? '' : formatRecord(d, widget.state.lang, year: 'auto', now: v.now, zone: v.zone);
     Future<void> pick(String date, void Function(String) set, {bool future = false, String? from}) async {
-      final picked = await pickVisitDate(context, v, date, future: future, from: from);
+      final picked = await pickVisitDate(context, v, date, t(from == null ? 'desk.awayFrom' : 'desk.awayTo'), future: future, from: from);
       if (picked != null && mounted) setState(() => set(picked));
     }
 
@@ -301,12 +302,14 @@ class _MyAwayScreenState extends State<MyAwayScreen> with _Press {
       ],
       const SizedBox(height: 24),
       FieldPair(
+        texts: (_f.from.isEmpty ? t('app.pickDate') : day(_f.from), _f.to.isEmpty ? t('app.pickDate') : day(_f.to)),
         left: Labelled(
           label: t('desk.awayFrom'),
           // An end before the new start empties: the phone's calendar cannot clear it as the web's field can
           child: PSelect(
             label: t('desk.awayFrom'),
             value: day(_f.from),
+            hint: t('app.pickDate'),
             onTap: free
                 ? () => pick(start, (d) {
                       _f.from = d;
@@ -320,6 +323,7 @@ class _MyAwayScreenState extends State<MyAwayScreen> with _Press {
           child: PSelect(
             label: t('desk.awayTo'),
             value: day(_f.to),
+            hint: t('app.pickDate'),
             onTap: free ? () => pick(_f.to.isEmpty ? start : _f.to, (d) => _f.to = d, from: start) : null,
           ),
         ),
@@ -514,7 +518,7 @@ class _ServicesScreenState extends State<ServicesScreen> with _Press {
                   ? null
                   : _PriceIn(
                       controller: _field('price:${ex['id']}', _f.extraPrices[ex['id']]),
-                      hint: v.svcHint(ex).isEmpty ? t('desk.pricePh') : v.svcHint(ex),
+                      hint: v.svcSumHint(ex),
                       label: '${v.svcName(ex)} ${t('desk.priceLabel')}',
                       free: free,
                       onChanged: (s) => _f.extraPrices['${ex['id']}'] = s,
@@ -548,6 +552,7 @@ class _ServicesScreenState extends State<ServicesScreen> with _Press {
                     onChanged: (s) => setState(() => own['name'] = s),
                     decoration: InputDecoration(
                       hintText: t('desk.ownServicePh'),
+                      hintMaxLines: 2,
                       hintStyle: sans(16, color: C.muted),
                       counterText: '',
                       isDense: true,
@@ -645,8 +650,8 @@ class _ServiceLine extends StatelessWidget {
             words.isEmpty ? 0.0 : longestWord(words, drawn(sans(16)), scaler),
             check == null ? 0.0 : PCheck.labelInset + longestWord(check.label, drawn(check.style ?? sans(14)), scaler),
           );
-          // Beside the field the name keeps what the field (104), the cross (44) and two 12 px gaps leave
-          final below = price != null && need > box.maxWidth - 104 - 44 - 24;
+          // Beside the field the name keeps what the field, the cross (44) and two 12 px gaps leave
+          final below = price != null && need > box.maxWidth - _PriceIn.widthIn(context) - 44 - 24;
           final top = Row(children: [
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [name, ?included])),
             if (price != null && !below) ...[const SizedBox(width: 12), price!],
@@ -676,7 +681,8 @@ class _ServiceLine extends StatelessWidget {
           );
 }
 
-/// .h-price-in: 6.5 rem wide, 2.75 rem tall, the price on the right; the server keeps 40 characters of it
+/// .h-price-in: 6.5 rem wide, 2.75 rem tall, the price on the right; the server keeps 40 characters of it. In the phone's
+/// larger text the room for the sum grows with it, so „25 €/h“ stays whole.
 class _PriceIn extends StatelessWidget {
   const _PriceIn({required this.controller, required this.hint, required this.label, required this.free, required this.onChanged});
   final TextEditingController controller;
@@ -687,11 +693,13 @@ class _PriceIn extends StatelessWidget {
   final bool free;
   final ValueChanged<String> onChanged;
 
+  static double widthIn(BuildContext context) => 28 + 76 * math.max(1, MediaQuery.textScalerOf(context).scale(16) / (16 * PortalScale.factor));
+
   static final _border = OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: C.lineStrong));
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: 104,
+        width: widthIn(context),
         child: Semantics(
           label: label,
           child: TextField(

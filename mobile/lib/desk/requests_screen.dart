@@ -40,7 +40,7 @@ class _WishesViewState extends State<WishesView> {
       if (err.isNotEmpty) ...[ErrLine(err), const SizedBox(height: 12)],
       Eyebrow(t('desk.wishesWaiting')),
       const SizedBox(height: 16),
-      if (pending.isEmpty) PSheet(padding: const EdgeInsets.all(24), child: Text(t('desk.wishesNone'), style: sans(16, color: C.muted))),
+      if (pending.isEmpty) PSheet(child: Text(t('desk.wishesNone'), style: sans(16, color: C.muted))),
       for (final r in pending) ...[_Pending(state: widget.state, desk: desk, r: r), const SizedBox(height: 12)],
       // space-y-10 between the groups: 40 px with the card's own gap
       if (proposed.isNotEmpty) ...[
@@ -51,7 +51,7 @@ class _WishesViewState extends State<WishesView> {
           PSheet(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(v.nameOf(r), style: Txt.rowName),
-              Text(v.customerAddress(r), style: sans(14, color: C.muted, weight: FontWeight.w300), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(v.customerAddress(r), style: Txt.rowMeta, maxLines: 2, overflow: TextOverflow.ellipsis),
               const SizedBox(height: 12),
               Text(t('desk.proposedLine', {'when': v.whenMid('${(r['proposal'] as Map)['date']}', (r['proposal'] as Map)['time'])}), style: sans(14)),
               PLink(label: t('desk.proposeEdit'), onPressed: () => openPropose(context, widget.state, desk, r)),
@@ -99,23 +99,15 @@ class _Pending extends StatelessWidget {
     final free = desk.busyId.isEmpty;
     return PSheet(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(v.nameOf(r), style: Txt.rowName),
-              Text(v.customerAddress(r), style: sans(14, color: C.muted, weight: FontWeight.w300), maxLines: 1, overflow: TextOverflow.ellipsis),
-            ]),
-          ),
-          const SizedBox(width: 12),
-          Text(v.whenLine(_str(r['createdAt']), false), style: sans(12, color: C.muted)),
-        ]),
-        const SizedBox(height: 12),
-        Text(v.lastThreadText(r), style: sans(14, weight: FontWeight.w300, height: 1.625)),
-        if (moves) ...[const SizedBox(height: 8), Text(t('app.wishWas', {'when': v.whenMid(_str(r['targetScheduledAt']))}), style: sans(12, color: C.muted))],
-        if (meta.isNotEmpty) ...[const SizedBox(height: 8), Text(meta, style: sans(12, color: C.muted, weight: FontWeight.w300))],
+        NameSide(name: v.nameOf(r), side: v.whenLine(_str(r['createdAt']), false), sideStyle: Txt.rowMeta),
+        Text(v.customerAddress(r), style: Txt.rowMeta, maxLines: 2, overflow: TextOverflow.ellipsis),
+        // A wish without words (a new time picked from the list) has no empty line in their place
+        if (v.lastThreadText(r).isNotEmpty) ...[const SizedBox(height: 12), Text(v.lastThreadText(r), style: sans(14, height: 1.625))],
+        if (moves) ...[const SizedBox(height: 8), Text(t('app.wishWas', {'when': v.whenMid(_str(r['targetScheduledAt']))}), style: Txt.rowMeta)],
+        if (meta.isNotEmpty) ...[const SizedBox(height: 8), Text(factsLine(meta), style: Txt.rowMeta)],
         if (_str(r['access']).isNotEmpty) ...[
           const SizedBox(height: 4),
-          Text('${t('desk.access')}: ${r['access']}', style: sans(12, color: C.muted, weight: FontWeight.w300)),
+          Text('${t('desk.access')}: ${r['access']}', style: Txt.rowMeta),
         ],
         if (thread.length > 1) ...[
           const SizedBox(height: 12),
@@ -124,15 +116,12 @@ class _Pending extends StatelessWidget {
         const SizedBox(height: 16),
         if (question)
           PGo(label: t('desk.reply'), small: true, onPressed: free ? () => askReply(context, state, desk, r) : null)
+        else if (issue)
+          PGo(label: t('desk.confirmShort'), small: true, onPressed: free ? () => openConfirm(context, state, desk, r) : null)
         else
-          IntrinsicHeight(
-            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Expanded(child: PGo(label: t('desk.confirmShort'), small: true, onPressed: free ? () => openConfirm(context, state, desk, r) : null)),
-              if (!issue) ...[
-                const SizedBox(width: 10),
-                Expanded(child: PGo2(label: t('desk.proposeTime'), small: true, onPressed: free ? () => openPropose(context, state, desk, r) : null)),
-              ],
-            ]),
+          PPair(
+            PGo(label: t('desk.confirmShort'), small: true, onPressed: free ? () => openConfirm(context, state, desk, r) : null),
+            PGo2(label: t('desk.proposeTime'), small: true, onPressed: free ? () => openPropose(context, state, desk, r) : null),
           ),
         if (!question) ...[
           const SizedBox(height: 4),
@@ -162,7 +151,8 @@ class _Handled extends StatelessWidget {
     final status = r['status'];
     final canWrite = const ['confirmed', 'completed', 'answered', 'declined'].contains(status);
     return Container(
-      decoration: BoxDecoration(border: Border.all(color: C.line)),
+      decoration: BoxDecoration(color: C.white, border: Border.all(color: C.line), borderRadius: BorderRadius.circular(20)),
+      clipBehavior: Clip.antiAlias,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Semantics(
           button: true,
@@ -170,16 +160,16 @@ class _Handled extends StatelessWidget {
           child: InkWell(
             onTap: onToggle,
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(children: [
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
-                      Text('${v.nameOf(r)} · ${r['customerName'] ?? ''}', style: sans(14, weight: FontWeight.w300)),
+                      Text('${v.nameOf(r)} · ${r['customerName'] ?? ''}', style: Txt.rowName),
                       if (v.hasNewClientMessage(r)) PChip(t('desk.newMessage'), tone: 'accent'),
                     ]),
-                    Text(v.lastThreadText(r), style: sans(12, color: C.muted, weight: FontWeight.w300), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text(v.handledWhen(r), style: sans(12, color: C.muted, weight: FontWeight.w300)),
+                    if (v.lastThreadText(r).isNotEmpty) Text(v.lastThreadText(r), style: Txt.rowMeta, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(v.handledWhen(r), style: Txt.rowMeta),
                   ]),
                 ),
                 const SizedBox(width: 12),
@@ -196,12 +186,12 @@ class _Handled extends StatelessWidget {
           Container(
             width: double.infinity,
             decoration: const BoxDecoration(border: Border(top: BorderSide(color: C.line))),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (_str(r['access']).isNotEmpty) ...[
                 Text.rich(TextSpan(children: [
-                  TextSpan(text: '${t('desk.access')}: ', style: sans(12, color: C.muted)),
-                  TextSpan(text: '${r['access']}', style: sans(12)),
+                  TextSpan(text: '${t('desk.access')}: ', style: Txt.rowMeta),
+                  TextSpan(text: '${r['access']}', style: sans(14, height: 1.4)),
                 ])),
                 const SizedBox(height: 8),
               ],
@@ -231,11 +221,11 @@ class _Message extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         // bg-cream/60
-        color: C.cream.withValues(alpha: 0.6),
+        decoration: BoxDecoration(color: C.cream.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
         child: Text.rich(TextSpan(children: [
-          TextSpan(text: '${v.speakerOf(m, r)}: ', style: sans(12, color: C.muted, height: 1.625)),
-          TextSpan(text: _str(m['text']), style: sans(12, height: 1.625)),
-          if (withTime && _str(m['at']).isNotEmpty) TextSpan(text: '  ${v.whenMid(_str(m['at']))}', style: sans(12, color: C.muted.withValues(alpha: 0.7))),
+          TextSpan(text: '${v.speakerOf(m, r)}: ', style: sans(14, color: C.muted, height: 1.625)),
+          TextSpan(text: _str(m['text']), style: sans(14, height: 1.625)),
+          if (withTime && _str(m['at']).isNotEmpty) TextSpan(text: '  ${v.whenMid(_str(m['at']))}', style: sans(14, color: C.muted, height: 1.625)),
         ])),
       );
 }

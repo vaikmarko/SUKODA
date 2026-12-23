@@ -107,9 +107,10 @@ extension HomeParts on DeskView {
       return monthly ? t('desk.schedPreviewMonth', {'nth': ruWeekdayOrdinal(nth, jsDow), 'dow': dow, 'time': s.time}) : week(dow);
     }
     if (lang != 'et') {
-      // A language added after ru: the weekday and a bare day number, as its schedPreview texts are written
+      // A language added after ru: the weekday and a bare day number; Spanish says it in words before the weekday
       final dow = weekdayName(s.anchorDate, lang);
-      return monthly ? t('desk.schedPreviewMonth', {'nth': '$nth', 'dow': dow, 'time': s.time}) : week(dow);
+      final ord = lang == 'es' ? const ['primer', 'segundo', 'tercer', 'cuarto', 'quinto'][nth - 1] : '$nth';
+      return monthly ? t('desk.schedPreviewMonth', {'nth': ord, 'dow': dow, 'time': s.time}) : week(dow);
     }
     // haldus.html WEEKDAYS: the same words as dates.dart's Estonian weekdays
     final dow = weekdayName(s.anchorDate, 'et');

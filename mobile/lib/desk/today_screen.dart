@@ -33,14 +33,13 @@ class TodayView extends StatelessWidget {
     final tomorrow = v.tomorrowVisits;
     final err = desk.error.isNotEmpty ? desk.error : desk.loadError;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(capFirst(v.todayHeading), style: serif(20, weight: FontWeight.w300, height: 1.4)),
+      Text(capFirst(v.todayHeading), style: Txt.sectionTitle),
       const SizedBox(height: 16),
       if (err.isNotEmpty) ...[ErrLine(err), const SizedBox(height: 12)],
       if (!v.hasCustomers)
         PSheet(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('desk.firstClientTitle'), style: serif(30, weight: FontWeight.w400, height: 1.25)),
+            Text(t('desk.firstClientTitle'), style: Txt.cardTitle),
             const SizedBox(height: 12),
             Text(t('desk.firstClientLead'), style: sans(16, color: C.muted, height: 1.625)),
             const SizedBox(height: 24),
@@ -56,9 +55,8 @@ class TodayView extends StatelessWidget {
         )
       else if (today.isEmpty) ...[
         PSheet(
-          padding: const EdgeInsets.all(24),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('desk.todayEmpty'), style: sans(16, color: C.muted)),
+            Text(t(v.todayAllDone ? 'desk.todayAllDone' : 'desk.todayEmpty'), style: sans(16, color: C.muted)),
             const SizedBox(height: 16),
             PGo2(label: t('desk.openCalendar'), onPressed: () => openCalendar(context, state, desk)),
           ]),
@@ -118,7 +116,7 @@ class _Unmarked extends StatelessWidget {
         const SizedBox(height: 4),
         for (final b in list) ...[
           const SizedBox(height: 8),
-          Text(v.unmarkedLine(b), style: sans(14)),
+          Text(v.unmarkedLine(b), style: Txt.rowName),
           Wrap(spacing: 20, children: [
             PLink(
               label: desk.busyId == '${b['id']}' ? t('desk.saving') : t('desk.done'),
@@ -160,9 +158,9 @@ class _FirstCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Eyebrow(v.visitEyebrow(b)),
                 const SizedBox(height: 4),
-                Text(v.streetTitle(b), style: Txt.subTitle),
+                PTitle(v.streetTitle(b)),
                 const SizedBox(height: 12),
-                Text('${b['customerName'] ?? ''}', style: sans(16, weight: FontWeight.w500)),
+                Text('${b['customerName'] ?? ''}', style: Txt.rowName),
                 if (job.isNotEmpty) ...[const SizedBox(height: 2), Text(job, style: sans(14, color: C.muted))],
               ]),
             ),
@@ -173,7 +171,7 @@ class _FirstCard extends StatelessWidget {
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t('desk.access'), style: sans(16, color: C.muted)),
             const SizedBox(width: 12),
-            Expanded(child: Text(code, style: sans(16, weight: FontWeight.w500), textAlign: TextAlign.right)),
+            Expanded(child: Text(code, style: sans(16), textAlign: TextAlign.right)),
           ]),
         ],
         const SizedBox(height: 20),
@@ -238,7 +236,7 @@ class TimeRow extends StatelessWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               child: Row(children: [
-                SizedBox(width: 64, child: Text(time, style: serif(24, weight: FontWeight.w400, height: 1.33))),
+                ConstrainedBox(constraints: const BoxConstraints(minWidth: 64), child: Text(time, style: Txt.cardTitle, softWrap: false)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

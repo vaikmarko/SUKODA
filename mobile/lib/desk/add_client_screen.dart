@@ -60,7 +60,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
   }
 
   Future<void> _pickDate(DeskView v) async {
-    final picked = await pickVisitDate(context, v, _f.oneOffDate);
+    final picked = await pickVisitDate(context, v, _f.oneOffDate, v.t('desk.dateLabel'));
     if (picked == null || !mounted) return;
     setState(() => _f.oneOffDate = picked);
   }
@@ -114,11 +114,12 @@ class _AddClientScreenState extends State<AddClientScreen> {
         body: Stack(
           children: [
             SafeArea(
+              bottom: false,
               child: Column(
                 children: [
                   Expanded(
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(17, 16, 17, 24),
+                      padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, done != null ? 24 + bottom : 24),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -128,10 +129,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                             header: true,
                             // The web moves focus to the title once the client is in; a screen reader hears it here
                             liveRegion: done != null,
-                            child: Text(
-                              done != null ? t('desk.addedTitle', {'name': done.name}) : t('desk.addClientTitle'),
-                              style: Txt.subTitle,
-                            ),
+                            child: PTitle(done != null ? t('desk.addedTitle', {'name': done.name}) : t('desk.addClientTitle')),
                           ),
                           const SizedBox(height: 24),
                           if (done != null) ..._doneView(t, done) else ..._form(t, v),
@@ -142,7 +140,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
                   if (done == null)
                     // Always in reach, as the web's sticky bottom button: the form runs past the screen
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(17, 12, 17, 20),
+                      padding: EdgeInsets.fromLTRB(pageSide, 12, pageSide, 20 + bottom),
                       child: PGo(
                         label: _saving ? t('desk.adding') : t('desk.addClientTitle'),
                         // Another action running would make the add answer nothing: it waits for its end

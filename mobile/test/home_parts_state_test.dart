@@ -137,7 +137,7 @@ void main() {
     s.meDown = true;
     expect(await desk.saveSchedule(desk.view.customer('h1')!, f), isNull);
     await settle();
-    expect(desk.toast, 'Graafik on salvestatud: 2 uut aega, 3 eemaldatud. Klient sai teate.');
+    expect(desk.toast, 'Graafik on salvestatud. Uusi visiite: 2, eemaldatud: 3. Klient sai teate.');
     expect(desk.view.customer('h1')!['schedule']['time'], '14:00');
     expect(posts(rig), [schedule]);
     expect(desk.busyId, '');

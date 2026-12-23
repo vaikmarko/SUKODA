@@ -192,13 +192,36 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
       final free = !busy;
       final mine = v.maintHomeItems, hers = v.maintProviderItems, suggestions = v.upkeepSuggestions;
       final want = home.kontoBusy == 'reminders' ? home.kontoWant : null;
+      final offered = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (v.suggestToggle(_suggest) != null)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Semantics(
+              expanded: _suggest,
+              child: PLink(label: v.suggestToggle(_suggest)!, onPressed: free ? () => setState(() => _suggest = !_suggest) : null),
+            ),
+          ),
+        if (v.suggestionsListed(_suggest)) ...[
+          const SizedBox(height: 4),
+          PRows(children: [
+            for (final s in suggestions)
+              _UpkeepLine(
+                key: ValueKey('s-${s['id']}'),
+                name: _str(s['name']),
+                side: v.intervalLabel(s['intervalMonths']),
+                sideColor: C.muted,
+                onTap: free ? () => _send(HomeView.maintAddSuggestion('${s['id']}')) : null,
+              ),
+          ]),
+        ],
+      ]);
       final blocks = <Widget>[
         if (mine.isNotEmpty)
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Semantics(header: true, child: Text(t('home.youShort'), style: Txt.cardTitle)),
-            const SizedBox(height: 8),
-            for (final item in mine)
-              Column(key: ValueKey(item['id']), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const SizedBox(height: 10),
+            PRows(children: [
+              for (final item in mine) Column(key: ValueKey(item['id']), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 _UpkeepLine(
                   name: _str(item['name']),
                   side: v.dueLabel(item),
@@ -208,13 +231,14 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
                 ),
                 if (_open == item['id']) _homePanel(v, item, free),
               ]),
+            ]),
           ]),
         if (hers.isNotEmpty)
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Semantics(header: true, child: Text(v.upkeepProviderTitle, style: Txt.cardTitle)),
-            const SizedBox(height: 8),
-            for (final item in hers)
-              Column(key: ValueKey(item['id']), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            const SizedBox(height: 10),
+            PRows(children: [
+              for (final item in hers) Column(key: ValueKey(item['id']), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 _UpkeepLine(
                   name: _str(item['name']),
                   side: v.intervalLabel(item['intervalMonths']),
@@ -229,29 +253,15 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
                     PLink(label: t('home.iDoIt'), onPressed: free ? () => _sendOpen(HomeView.maintAssign('${item['id']}', 'home')) : null),
                   ]),
               ]),
+            ]),
           ]),
         if (v.upkeepNothing) Text(t('home.nothingYet'), style: _muted14),
-        if (suggestions.isNotEmpty)
-          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            if (v.suggestToggle(_suggest) != null)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Semantics(
-                  expanded: _suggest,
-                  child: PLink(label: v.suggestToggle(_suggest)!, onPressed: free ? () => setState(() => _suggest = !_suggest) : null),
-                ),
-              ),
-            if (v.suggestionsListed(_suggest))
-              for (final s in suggestions)
-                _UpkeepLine(
-                  key: ValueKey('s-${s['id']}'),
-                  name: _str(s['name']),
-                  side: v.intervalLabel(s['intervalMonths']),
-                  sideColor: C.muted,
-                  onTap: free ? () => _send(HomeView.maintAddSuggestion('${s['id']}')) : null,
-                ),
-          ]),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (suggestions.isNotEmpty) ...[
+            offered,
+            // „Vali nimekirjast“ and „Lisa oma töö“ are the two ways to add a job: one pair of links while both are closed
+            SizedBox(height: v.suggestionsListed(_suggest) || _adding ? 32 : 0),
+          ],
           if (!_adding)
             Align(alignment: Alignment.centerLeft, child: PLink(label: t('home.addOwn'), onPressed: free ? () => setState(() => _adding = true) : null))
           else ...[
@@ -284,6 +294,7 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
               child: PSelect(
                 label: t('home.lastDoneField'),
                 value: _lastDone.isEmpty ? '' : v.pickedDay(_lastDone),
+                hint: t('app.pickDate'),
                 wrap: true,
                 onTap: free
                     ? () async {
@@ -359,6 +370,7 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
           final day = PSelect(
             label: t('home.otherDate'),
             value: value,
+            hint: t('app.pickDate'),
             wrap: true,
             onTap: free
                 ? () async {
@@ -369,10 +381,10 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
           );
           final mark = PGo2(label: t('home.markIt'), small: true, onPressed: free ? () => _done(item, _doneDate) : null);
           // The day and „Märgi“ side by side as the web's flex row. Where the day's longest word would then break
-          // („декабря“ at 320 px and the phone's larger text), „Märgi“ stands under the day. 60: the field's padding,
+          // („декабря“ at 320 px and the phone's larger text), „Märgi“ stands under the day. 64: the field's padding,
           // border and chevron; 26: the button's
           final markWidth = drawnWord(context, t('home.markIt'), Txt.go2, whole: true) + 26;
-          if (drawnWord(context, value, sans(16)) + 60 > box.maxWidth - 8 - markWidth) {
+          if (drawnWord(context, value.isEmpty ? t('app.pickDate') : value, sans(16)) + 64 > box.maxWidth - 8 - markWidth) {
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [day, const SizedBox(height: 8), mark]);
           }
           return Row(crossAxisAlignment: CrossAxisAlignment.end, children: [Expanded(child: day), const SizedBox(width: 8), mark]);
@@ -411,7 +423,7 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
 String _str(Object? v) => v == null ? '' : '$v';
 bool _truthy(Object? v) => !(v == null || v == false || v == '' || v == 0);
 
-/// .p-line as a button: the name on the left, a short side on the right in its colour. Where the side would leave the
+/// A row of .p-rows as a button: the name on the left, a short side on the right in its colour. Where the side would leave the
 /// name's longest word no room (a long date in Russian at 320 px, the phone's larger text), it stands under the name.
 class _UpkeepLine extends StatelessWidget {
   const _UpkeepLine({super.key, required this.name, required this.side, required this.sideColor, this.onTap, this.open});
@@ -432,14 +444,18 @@ class _UpkeepLine extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))),
+          constraints: const BoxConstraints(minHeight: 72),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: LayoutBuilder(builder: (context, box) {
-            final left = Text(name, style: sans(16));
+            // A word wider than the line („Vihmaveerennid“ ×1.94 at 320 px) is drawn a size smaller until it fits
+            var style = Txt.rowName;
+            while (style.fontSize! > 10 && drawnWord(context, name, style) > box.maxWidth) {
+              style = style.copyWith(fontSize: style.fontSize! - 1);
+            }
+            final left = Text(name, style: style);
             final right = Text(side, style: sans(14, color: sideColor));
             final sideWidth = drawnWord(context, side, sans(14), whole: true);
-            if (drawnWord(context, name, sans(16)) > box.maxWidth - 12 - sideWidth) {
+            if (drawnWord(context, name, Txt.rowName) > box.maxWidth - 12 - sideWidth) {
               return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [left, const SizedBox(height: 2), right]);
             }
             return Row(children: [Expanded(child: left), const SizedBox(width: 12), right]);
@@ -450,15 +466,14 @@ class _UpkeepLine extends StatelessWidget {
   );
 }
 
-/// The opened row's panel: py-4 and the line under it
+/// The opened row's panel, in the same card under its row
 class _Panel extends StatelessWidget {
   const _Panel({super.key, required this.children});
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(vertical: 16),
-    decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: C.line))),
+    padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
   );
 }
