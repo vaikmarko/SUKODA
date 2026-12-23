@@ -2646,18 +2646,25 @@ function mailboxOf(email) {
 }
 
 /**
- * The home counts of the #hommik post, from the active orders ({ type, giftRedeemed, deskIds }). A printed gift card is an
- * order from the day it is made, so one nobody has used is counted apart, and so is a home held only by test desks.
+ * The home counts of the #hommik post, from the active orders ({ type, giftRedeemed, deskIds, createdAtMs, seenAtMs, own }).
+ * A home counts when a real desk holds it: the demo home and a gift card have no desk, and a test desk is the operator's.
+ * `own` is the operator's own household: a home like any other, but opening it is not a family opening theirs.
  */
-function homeTally(homes = [], testDeskIds = []) {
+function homeTally(homes = [], testDeskIds = [], { startMs, endMs } = {}) {
   const test = new Set(testDeskIds);
-  const t = { homesActive: 0, homesTest: 0, giftsUnused: 0 };
+  const onDay = (ms) => ms >= startMs && ms < endMs;
+  const desks = new Set();
+  const t = { homesActive: 0, homesNew: 0, desksActive: 0, familiesSeen: 0 };
   for (const h of homes) {
-    const desks = h.deskIds || [];
-    if (h.type === 'gift' && !h.giftRedeemed) t.giftsUnused += 1;
-    else if (desks.length && desks.every((id) => test.has(id))) t.homesTest += 1;
-    else t.homesActive += 1;
+    const real = (h.deskIds || []).filter((id) => !test.has(id));
+    // A printed card can name a desk before anybody has used it
+    if (!real.length || (h.type === 'gift' && !h.giftRedeemed)) continue;
+    t.homesActive += 1;
+    if (onDay(h.createdAtMs)) t.homesNew += 1;
+    if (onDay(h.seenAtMs) && !h.own) t.familiesSeen += 1;
+    real.forEach((id) => desks.add(id));
   }
+  t.desksActive = desks.size;
   return t;
 }
 
@@ -2757,17 +2764,17 @@ function staleJobs(heartbeats = {}, nowMs) {
   return out;
 }
 
-const ET_MONTHS = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
-const ET_MONTHS_GEN = ['jaanuari', 'veebruari', 'märtsi', 'aprilli', 'mai', 'juuni', 'juuli', 'augusti', 'septembri', 'oktoobri', 'novembri', 'detsembri'];
+const ET_MONTHS_ON = ['jaanuaril', 'veebruaril', 'märtsil', 'aprillil', 'mail', 'juunil', 'juulil', 'augustil', 'septembril', 'oktoobril', 'novembril', 'detsembril'];
 
-/** The #hommik post: day D's counts from stats/{D}. Only Marko reads it, so it is in Estonian alone. */
+/**
+ * The #hommik post: what happened on day D (stats/{D}) and the totals. A quiet day gives null and nothing is posted: the
+ * same numbers every morning teach to ignore the channel (Marko 23.12.2026). Monday's post, about Sunday, always comes,
+ * so a silent channel never hides a job that stopped. Only Marko reads it, so it is in Estonian alone.
+ */
 function morningStatsText(stats, day) {
-  const etDay = (s, months) => {
-    const d = parseDateStr(s);
-    return d ? `${d.getUTCDate()}. ${months[d.getUTCMonth()]}` : '?';
-  };
+  const d = parseDateStr(day);
   const n = (v) => (Number.isFinite(v) ? v : 0);
-  const title = `*Eilsed arvud, ${etDay(day, ET_MONTHS)}*`;
+  const title = `*Eile, ${d ? `${d.getUTCDate()}. ${ET_MONTHS_ON[d.getUTCMonth()]}` : '?'}*`;
   if (!stats) return `${title}\nArve pole: öine arvutus ei jõudnud lõpuni.`;
   // Sources are link tags a visitor chose: the five largest, each as code so Slack makes no link of `evil.example`,
   // and the rest as one number, so the post stays short
@@ -2775,20 +2782,21 @@ function morningStatsText(stats, day) {
   const shown = all.slice(0, 5).map(([src, c]) => `\`${src}\` ${c}`);
   if (all.length > 5) shown.push(`muud ${all.slice(5).reduce((sum, [, c]) => sum + c, 0)}`);
   const sources = shown.join(', ');
-  const cohort = (c) => `${n(c?.passed)}/${n(c?.total)} (${etDay(c?.cohortDay, ET_MONTHS_GEN)} töölauad)`;
-  const lines = [
-    title,
-    `Uusi töölaudu: ${n(stats.newProviders?.total)}${sources ? ` (${sources})` : ''}`,
-    `Alustas nädalaga: ${cohort(stats.activated7)}`,
-    `Läbis 28. päeva värava: ${cohort(stats.gate28)}`,
-    `Aktiivseid kodusid: ${n(stats.homesActive)}`,
-    ...(n(stats.homesTest) > 0 ? [`Testkodusid: ${stats.homesTest}`] : []),
-    ...(n(stats.giftsUnused) > 0 ? [`Lunastamata kinkekaarte: ${stats.giftsUnused}`] : []),
-    `Tehtud visiite: ${n(stats.visitsDone)}`,
-    `Kodusid, mille pere avas: ${n(stats.familiesSeen)}`,
-  ];
-  if (n(stats.errors) > 0) lines.push(`Lugemata töölaudu: ${stats.errors}`);
-  return lines.join('\n');
+  const news = [
+    [stats.newProviders?.total, (c) => `Uusi koduhoidjaid: ${c}${sources ? ` (${sources})` : ''}`],
+    [stats.homesNew, (c) => `Uusi kodusid: ${c}`],
+    [stats.visitsDone, (c) => `Tehtud visiite: ${c}`],
+    [stats.familiesSeen, (c) => `Peresid, kes avasid oma kodu lehe: ${c}`],
+    [stats.activated7?.total, (c) => `Nädal tagasi liitunud koduhoidjaid: ${c}, kodu ja visiidi lisas neist ${n(stats.activated7.passed)}`],
+    [stats.gate28?.total, (c) => `Neli nädalat tagasi liitunud koduhoidjaid: ${c}, päriselt kasutab neist ${n(stats.gate28.passed)}`],
+    [stats.errors, (c) => `Töölaudu, mille arvud jäid lugemata: ${c}`],
+  ].filter(([c]) => n(c) > 0).map(([c, line]) => line(c));
+  if (!news.length) {
+    if (d?.getUTCDay() !== 0) return null;
+    news.push('Uut ei olnud.');
+  }
+  const desks = n(stats.desksActive);
+  return [title, ...news, `Kokku: ${n(stats.homesActive)} kodu ja ${desks} ${desks === 1 ? 'koduhoidja' : 'koduhoidjat'}`].join('\n');
 }
 
 module.exports = {

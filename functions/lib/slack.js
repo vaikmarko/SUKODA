@@ -113,14 +113,15 @@ function createSlack({ db, fetchImpl = globalThis.fetch, env = process.env, now 
     return alert(what === 'process' ? `stripe:process:${eventType}` : `stripe:${what}`, text);
   }
 
-  /** 07:30: day D's counts to #hommik; every job that stopped, and Stripe events still failed, to #häired */
+  /** 07:30: what happened on day D to #hommik, nothing on a quiet day; every job that stopped, and Stripe events still failed, to #häired */
   async function morningReport(day) {
     const [statsSnap, beats, stripeFailed] = await Promise.all([
       db.collection('stats').doc(day).get(),
       db.collection('heartbeats').get(),
       db.collection('stripeWebhookEvents').where('status', '==', 'failed').count().get(),
     ]);
-    await post(CHANNELS.hommik, core.morningStatsText(statsSnap.exists ? statsSnap.data() : null, day));
+    const text = core.morningStatsText(statsSnap.exists ? statsSnap.data() : null, day);
+    if (text) await post(CHANNELS.hommik, text);
     const last = {};
     beats.forEach((d) => { last[d.id] = msOf(d.data().lastOkAt); });
     for (const { name, hours } of core.staleJobs(last, now())) {

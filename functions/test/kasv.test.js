@@ -68,20 +68,21 @@ test('growthWindows: the days are Tallinn days, also across the spring clock cha
   assert.equal(core.growthWindows('2026-02-30'), null);
 });
 
-test('homeTally: an unused gift card and a home on a test desk of the operator are not homes', () => {
+test('homeTally: a home counts when a real desk holds it, never a demo home, a gift card or a test desk\'s home', () => {
   assert.equal(core.mailboxOf(' Marko+Demo@Example.com '), 'marko@example.com');
   assert.equal(core.mailboxOf(''), '');
+  const day = { startMs: 1000, endMs: 2000 };
   const t = core.homeTally([
-    { type: 'subscription', deskIds: ['cris'] },
-    { type: 'subscription', deskIds: [] }, // a household with no desk yet
-    { type: 'gift', giftRedeemed: true, deskIds: [] },
-    { type: 'gift', deskIds: [] },
-    { type: 'gift', deskIds: ['cris'] }, // a card with a desk named but nobody behind it yet
-    { type: 'subscription', deskIds: ['demo'] },
-    { type: 'subscription', deskIds: ['cris', 'demo'] }, // a real desk holds it too
-  ], ['demo']);
-  assert.deepEqual(t, { homesActive: 4, homesTest: 1, giftsUnused: 2 });
-  assert.deepEqual(core.homeTally(), { homesActive: 0, homesTest: 0, giftsUnused: 0 });
+    { type: 'subscription', deskIds: ['cris'], createdAtMs: 999, seenAtMs: 1000 },
+    { type: 'subscription', deskIds: ['cris', 'demo'], createdAtMs: 1000, seenAtMs: 2000 }, // a real desk holds it too
+    { type: 'subscription', deskIds: ['liis'], createdAtMs: 1999, seenAtMs: 1500, own: true }, // the operator opened their own home
+    { type: 'subscription', deskIds: [], createdAtMs: 1500, seenAtMs: 1500 }, // the demo home: nobody tends it
+    { type: 'gift', giftRedeemed: true, deskIds: [], createdAtMs: 1500 },
+    { type: 'gift', deskIds: ['cris'], createdAtMs: 1500 }, // a card with a desk named but nobody behind it yet
+    { type: 'subscription', deskIds: ['demo'], createdAtMs: 1500, seenAtMs: 1500 },
+  ], ['demo'], day);
+  assert.deepEqual(t, { homesActive: 3, homesNew: 2, desksActive: 2, familiesSeen: 1 });
+  assert.deepEqual(core.homeTally(), { homesActive: 0, homesNew: 0, desksActive: 0, familiesSeen: 0 });
 });
 
 test('growthRow: only active homes count, and a family opening counts only after the desk was born', () => {

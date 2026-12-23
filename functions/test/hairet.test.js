@@ -56,30 +56,42 @@ test('staleJobs: each job against its own rhythm; a job without a heartbeat or u
   assert.deepEqual(core.staleJobs({ sendMaintenanceReminders: NOW - 191.5 * HOUR }, NOW), [{ name: 'sendMaintenanceReminders', hours: 191 }]);
 });
 
-test('morningStatsText: the day, the sources by size, both cohorts and the totals, in Estonian', () => {
-  const text = core.morningStatsText({
+test('morningStatsText: only what happened, then the totals, in Estonian', () => {
+  const full = {
     newProviders: { total: 3, bySource: { otse: 1, 'pere-kutse': 2, kolleeg: 0 } },
     activated7: { cohortDay: '2026-12-02', total: 4, passed: 1 },
     gate28: { cohortDay: '2026-11-11', total: 2, passed: 0 },
-    homesActive: 57, visitsDone: 6, familiesSeen: 3, errors: 0,
-  }, '2026-12-09');
-  assert.equal(text, [
-    '*Eilsed arvud, 9. detsember*',
-    'Uusi töölaudu: 3 (`pere-kutse` 2, `otse` 1)',
-    'Alustas nädalaga: 1/4 (2. detsembri töölauad)',
-    'Läbis 28. päeva värava: 0/2 (11. novembri töölauad)',
-    'Aktiivseid kodusid: 57',
+    homesActive: 57, homesNew: 2, desksActive: 12, visitsDone: 6, familiesSeen: 3, errors: 0,
+  };
+  assert.equal(core.morningStatsText(full, '2026-12-09'), [
+    '*Eile, 9. detsembril*',
+    'Uusi koduhoidjaid: 3 (`pere-kutse` 2, `otse` 1)',
+    'Uusi kodusid: 2',
     'Tehtud visiite: 6',
-    'Kodusid, mille pere avas: 3',
+    'Peresid, kes avasid oma kodu lehe: 3',
+    'Nädal tagasi liitunud koduhoidjaid: 4, kodu ja visiidi lisas neist 1',
+    'Neli nädalat tagasi liitunud koduhoidjaid: 2, päriselt kasutab neist 0',
+    'Kokku: 57 kodu ja 12 koduhoidjat',
   ].join('\n'));
-  // Test homes and unused gift cards have lines of their own, only when there are any
-  const split = core.morningStatsText({ homesActive: 4, homesTest: 12, giftsUnused: 49 }, '2026-12-09').split('\n');
-  assert.deepEqual(split.slice(4, 7), ['Aktiivseid kodusid: 4', 'Testkodusid: 12', 'Lunastamata kinkekaarte: 49']);
+  // A line with nothing in it is left out
+  assert.equal(core.morningStatsText({ homesActive: 2, desksActive: 1, visitsDone: 1 }, '2026-12-09'),
+    '*Eile, 9. detsembril*\nTehtud visiite: 1\nKokku: 2 kodu ja 1 koduhoidja');
   // Only the five largest link tags by name, the rest as one number
   const many = { a: 9, b: 8, c: 7, d: 6, e: 5, f: 2, g: 1 };
-  assert.match(core.morningStatsText({ newProviders: { total: 38, bySource: many } }, '2026-12-09'), /\nUusi töölaudu: 38 \(`a` 9, `b` 8, `c` 7, `d` 6, `e` 5, muud 3\)\n/);
-  assert.match(core.morningStatsText({ errors: 2 }, '2026-03-01'), /^\*Eilsed arvud, 1\. märts\*\nUusi töölaudu: 0\n[\s\S]*\nLugemata töölaudu: 2$/);
-  assert.equal(core.morningStatsText(null, '2026-09-30'), '*Eilsed arvud, 30. september*\nArve pole: öine arvutus ei jõudnud lõpuni.');
+  assert.match(core.morningStatsText({ newProviders: { total: 38, bySource: many } }, '2026-12-09'), /\nUusi koduhoidjaid: 38 \(`a` 9, `b` 8, `c` 7, `d` 6, `e` 5, muud 3\)\n/);
+  // Desks that failed to load and a night without numbers are always said
+  assert.match(core.morningStatsText({ errors: 2 }, '2026-03-02'), /^\*Eile, 2\. märtsil\*\nTöölaudu, mille arvud jäid lugemata: 2\n/);
+  assert.equal(core.morningStatsText(null, '2026-09-30'), '*Eile, 30. septembril*\nArve pole: öine arvutus ei jõudnud lõpuni.');
+});
+
+test('morningStatsText: a quiet day sends nothing, except on Monday, when the totals show the post still runs', () => {
+  const quiet = {
+    newProviders: { total: 0, bySource: {} }, activated7: { total: 0, passed: 0 }, gate28: { total: 0, passed: 0 },
+    homesActive: 2, homesNew: 0, desksActive: 1, visitsDone: 0, familiesSeen: 0, errors: 0,
+  };
+  // 21.12.2026 is a Monday: Tuesday to Sunday mornings report Monday to Saturday
+  for (const d of [21, 22, 23, 24, 25, 26]) assert.equal(core.morningStatsText(quiet, `2026-12-${d}`), null, `day ${d}`);
+  assert.equal(core.morningStatsText(quiet, '2026-12-27'), '*Eile, 27. detsembril*\nUut ei olnud.\nKokku: 2 kodu ja 1 koduhoidja');
 });
 
 // An in-memory Firestore with what slack.js uses: doc get/set/create, a collection read and a count
@@ -228,7 +240,7 @@ test('morningReport: the counts to #hommik, each stopped job to #häired once', 
   await slack.morningReport('2026-12-09');
   assert.equal(f.calls.length, 3);
   assert.equal(f.calls[0].body.channel, 'C0CR4NCEKJR');
-  assert.match(f.calls[0].body.text, /^\*Eilsed arvud, 9\. detsember\*\nUusi töölaudu: 1 \(`otse` 1\)/);
+  assert.match(f.calls[0].body.text, /^\*Eile, 9\. detsembril\*\nUusi koduhoidjaid: 1 \(`otse` 1\)/);
   assert.equal(f.calls[1].body.channel, 'C0CR9RNA5A6');
   assert.equal(f.calls[1].body.text.split('\n')[0], 'Töö generateScheduledVisits jõudis viimati lõpuni 5 tundi tagasi.');
   assert.equal(f.calls[2].body.text.split('\n')[0], 'Töötlemata Stripe\'i sündmusi: 2 (kogus stripeWebhookEvents olekuga failed).');
@@ -236,6 +248,14 @@ test('morningReport: the counts to #hommik, each stopped job to #häired once', 
   const g = fakeFetch();
   await createSlack({ db: makeDb(), fetchImpl: g, env: ENV, now: () => NOW }).morningReport('2026-12-09');
   assert.match(g.calls[0].body.text, /Arve pole/);
+  // A quiet day keeps #hommik silent, and a stopped job is still an alert
+  const q = fakeFetch();
+  const quietDb = makeDb({
+    stats: { '2026-12-09': { homesActive: 2, desksActive: 1 } },
+    heartbeats: { sendVisitReminders: { lastOkAt: stamp(NOW - 5 * HOUR) } },
+  });
+  await createSlack({ db: quietDb, fetchImpl: q, env: ENV, now: () => NOW }).morningReport('2026-12-09');
+  assert.deepEqual(q.calls.map((c) => c.body.channel), ['C0CR9RNA5A6']);
 });
 
 // The wiring, read from the files as haldus-core.test.js does

@@ -7230,12 +7230,18 @@ module.exports = function createHaldus(deps) {
 
   const msOf = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : NaN);
 
+  /** The operator's own test desks sit on plus-addresses of the operator's mail. Nothing of theirs is counted. */
+  const isOperators = (email) => {
+    const own = core.mailboxOf(NOTIFICATION_EMAIL);
+    return Boolean(own) && core.mailboxOf(email) === own;
+  };
+
   async function providersBornIn(span) {
     const snap = await db.collection('providers')
       .where('createdAt', '>=', Timestamp.fromMillis(span.startMs))
       .where('createdAt', '<', Timestamp.fromMillis(span.endMs))
       .get();
-    return snap.docs;
+    return snap.docs.filter((d) => !isOperators(d.data().email));
   }
 
   /** One desk's gate facts: its homes, and when each of its visits was added and marked done. A desk at most 28 days old has few */
@@ -7270,19 +7276,32 @@ module.exports = function createHaldus(deps) {
     return { tally: { cohortDay: span.day, ...core.cohortTally(rows, snapshot) }, failed: run.failed };
   }
 
-  /** Active orders sorted into homes, test homes and unused gift cards (core.homeTally). A test desk is one at the operator's own address */
-  async function homeCounts() {
+  /** The active homes real desks hold, and what happened to them on the day (core.homeTally) */
+  async function homeCounts(span, testDesks) {
     const fields = [...new Set(core.HELD_CATEGORIES.map(([, def]) => def.orderField))];
-    const [orders, desks] = await Promise.all([
-      db.collection('orders').where('status', 'in', ['paid', 'cancelling']).select('type', 'giftRedeemed', ...fields).get(),
-      db.collection('providers').select('email').get(),
-    ]);
-    const own = core.mailboxOf(NOTIFICATION_EMAIL);
-    const testDesks = own ? desks.docs.filter((d) => core.mailboxOf(d.data().email) === own).map((d) => d.id) : [];
+    const orders = await db.collection('orders').where('status', 'in', ['paid', 'cancelling'])
+      .select('type', 'giftRedeemed', 'createdAt', 'residentSeenAt', 'customer.email', ...fields).get();
     return core.homeTally(orders.docs.map((d) => {
       const o = d.data();
-      return { type: o.type, giftRedeemed: o.giftRedeemed, deskIds: [...new Set(fields.map((f) => o[f]).filter(Boolean))] };
-    }), testDesks);
+      return {
+        type: o.type,
+        giftRedeemed: o.giftRedeemed,
+        deskIds: [...new Set(fields.map((f) => o[f]).filter(Boolean))],
+        createdAtMs: msOf(o.createdAt),
+        // The field keeps only the last opening, so a later run can count fewer
+        seenAtMs: msOf(o.residentSeenAt),
+        own: isOperators(o.customer?.email),
+      };
+    }), testDesks, span);
+  }
+
+  /** Visits real desks marked done on the day */
+  async function visitsDoneOn(span, testDesks) {
+    const snap = await db.collection('bookings')
+      .where('completedAt', '>=', Timestamp.fromMillis(span.startMs))
+      .where('completedAt', '<', Timestamp.fromMillis(span.endMs))
+      .select('providerId').get();
+    return snap.docs.filter((v) => v.data().providerId && !testDesks.includes(v.data().providerId)).length;
   }
 
   async function growthStatsFor(day) {
@@ -7291,20 +7310,13 @@ module.exports = function createHaldus(deps) {
     const born = core.tallyBySource((await providersBornIn(w.day)).map((d) => ({ source: core.providerSourceGroup(d.data()) })));
     const fresh = { total: born.total, bySource: Object.fromEntries(Object.entries(born.bySource).map(([s, t]) => [s, t.total])) };
     const prev = (await db.collection('stats').doc(day).get()).data()?.newProviders || null;
-    const [a7, g28, homes, visitsDone, familiesSeen] = await Promise.all([
+    const testDesks = (await db.collection('providers').select('email').get()).docs
+      .filter((d) => isOperators(d.data().email)).map((d) => d.id);
+    const [a7, g28, homes, visitsDone] = await Promise.all([
       cohortCount(w.cohort7, core.activated),
       cohortCount(w.cohort28, core.gatePassed),
-      homeCounts(),
-      // Visits marked done on the day
-      db.collection('bookings')
-        .where('completedAt', '>=', Timestamp.fromMillis(w.day.startMs))
-        .where('completedAt', '<', Timestamp.fromMillis(w.day.endMs))
-        .count().get(),
-      // Homes last opened on the day: the field keeps only the last opening, so a later run can count fewer
-      db.collection('orders')
-        .where('residentSeenAt', '>=', Timestamp.fromMillis(w.day.startMs))
-        .where('residentSeenAt', '<', Timestamp.fromMillis(w.day.endMs))
-        .count().get(),
+      homeCounts(w.day, testDesks),
+      visitsDoneOn(w.day, testDesks),
     ]);
     const stats = {
       day,
@@ -7316,8 +7328,7 @@ module.exports = function createHaldus(deps) {
       activated7: a7.tally,
       gate28: g28.tally,
       ...homes,
-      visitsDone: visitsDone.data().count,
-      familiesSeen: familiesSeen.data().count,
+      visitsDone,
     };
     // set(): a repeat for the same day keeps the desk snapshot; the home counts are those at the time of the run
     await db.collection('stats').doc(day).set(stats);

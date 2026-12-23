@@ -63,13 +63,25 @@ function makeDb(seed) {
       if (RANGE[op]) { const a = ms(field(d, f)); return a != null && RANGE[op](a, ms(v)); }
       return op === 'in' ? v.includes(field(d, f)) : op === 'array-contains' ? (field(d, f) || []).includes(v) : field(d, f) === v;
     };
+    // select() hands back only the named paths, as Firestore does, so a field missing from the list shows in a test
+    const pickFields = (d, fields) => {
+      const out = {};
+      for (const f of fields) {
+        const v = field(d, f);
+        if (v === undefined) continue;
+        const keys = f.split('.');
+        const last = keys.pop();
+        keys.reduce((o, k) => (o[k] = o[k] || {}), out)[last] = v;
+      }
+      return out;
+    };
     // orderBy('__name__'), startAfter(doc) and limit(n) page as Firestore does; other orders keep the stored order
     const query = (preds, opts = {}) => ({
       where(f, op, v) { return query([...preds, [f, op, v]], opts); },
       limit(n) { return query(preds, { ...opts, limit: n }); },
       orderBy(f) { return f === '__name__' ? query(preds, { ...opts, byId: true }) : this; },
       startAfter(doc) { return query(preds, { ...opts, after: doc.id }); },
-      select() { return this; },
+      select(...fields) { return query(preds, { ...opts, fields }); },
       // count() as an aggregate query answers it: the number of matching documents (the growth counts read three)
       count() { const q = this; return { async get() { const snap = await q.get(); return { data: () => ({ count: snap.size }) }; } }; },
       async get() {
@@ -77,12 +89,12 @@ function makeDb(seed) {
         if (opts.byId) rows.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
         if (opts.after != null) rows = rows.filter(([id]) => id > opts.after);
         if (opts.limit != null) rows = rows.slice(0, opts.limit);
-        const docs = rows.map(([id, d]) => ({ id, data: () => d, get: (f) => field(d, f), ref: docRef(id) }));
+        const docs = rows.map(([id, d]) => ({ id, data: () => (opts.fields ? pickFields(d, opts.fields) : d), get: (f) => field(d, f), ref: docRef(id) }));
         return { empty: !docs.length, size: docs.length, docs };
       },
     });
     const add = async (v) => { const id = crypto.randomBytes(15).toString('base64').replace(/[^A-Za-z0-9]/g, 'a').slice(0, 20); m.set(id, v); return docRef(id); };
-    return { doc: docRef, where: (f, op, v) => query([[f, op, v]]), select: () => query([]), add };
+    return { doc: docRef, where: (f, op, v) => query([[f, op, v]]), select: (...fields) => query([], { fields }), add };
   };
   // A transaction reads and writes straight through: one request at a time, so nothing interleaves here
   const runTransaction = async (fn) => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v) => ref.set(v), delete: (ref) => ref.delete() });
@@ -1120,11 +1132,17 @@ test('the nightly growth counts: new desks by source, the 7-day and 28-day cohor
   O.set('h7', { providerId: 'a1', status: 'paid' });
   O.set('h8', { providerId: 'a2', status: 'cancelled', residentSeenAt: at('2026-12-09T13:00:00Z') });
   O.set('h9', { providerId: 'g2', status: 'paid', residentSeenAt: at('2026-12-09T22:30:00Z') }); // 10.12 00:30 in Tallinn
-  // Not homes: a printed gift card nobody has used, and a home on a desk at the operator's own address
+  O.set('h10', { providerId: 'g1', status: 'paid', createdAt: at('2026-12-09T09:00:00Z') });
+  // The operator's own home on a real desk is a home; opening it is not a family opening theirs
+  O.set('h11', { providerId: 'g1', status: 'paid', customer: { email: 'X@example.com' }, residentSeenAt: at('2026-12-09T10:00:00Z') });
+  // Not counted: gift cards and the demo home, which no desk holds, and all of the operator's test desks, born on D or before
   P.set('own', { email: 'X+demo@example.com', createdAt: at('2026-10-01T08:00:00Z') });
+  P.set('own2', { email: 'x+uus@example.com', source: 'otse', createdAt: at('2026-12-09T08:00:00Z') });
+  P.set('own3', { email: 'x+nadal@example.com', source: 'otse', createdAt: at('2026-12-02T08:00:00Z') });
   O.set('k1', { type: 'gift', status: 'paid' });
   O.set('k2', { type: 'gift', status: 'paid', giftRedeemed: true });
-  O.set('t1', { providerId: 'own', status: 'paid' });
+  O.set('k3', { type: 'subscription', status: 'paid', customer: { email: 'demo@example.org' }, createdAt: at('2026-12-09T09:00:00Z') });
+  O.set('t1', { providerId: 'own', status: 'paid', createdAt: at('2026-12-09T09:00:00Z'), residentSeenAt: at('2026-12-09T09:30:00Z') });
   b.db._cols.bookings = new Map(Object.entries({
     // g1 marks a visit done in week 4; g2 has one planned in week 4 and one marked done a day after the week
     v1: { providerId: 'g1', status: 'completed', createdAt: TS.fromMillis(g1At + DAYS(1)), scheduledAt: TS.fromMillis(g1At + DAYS(22)), completedAt: TS.fromMillis(g1At + DAYS(22.1)) },
@@ -1139,6 +1157,9 @@ test('the nightly growth counts: new desks by source, the 7-day and 28-day cohor
     v6: { providerId: 'x', status: 'completed', scheduledAt: at('2026-12-08T08:00:00Z'), completedAt: at('2026-12-08T10:00:00Z') },
     v7: { providerId: 'x', status: 'scheduled', scheduledAt: at('2026-12-09T09:00:00Z') },
     v8: { providerId: 'x', status: 'completed', scheduledAt: at('2026-12-09T15:00:00Z'), completedAt: at('2026-12-10T07:00:00Z') },
+    // On a test desk, and one from before desks existed
+    v9: { providerId: 'own', status: 'completed', completedAt: at('2026-12-09T10:00:00Z') },
+    v10: { status: 'completed', completedAt: at('2026-12-09T10:00:00Z') },
   }));
   const stats = await b.haldus.growthStatsFor('2026-12-09');
   const { computedAt, ...rest } = b.db._cols.stats.get('2026-12-09');
@@ -1149,7 +1170,7 @@ test('the nightly growth counts: new desks by source, the 7-day and 28-day cohor
     activated7: { cohortDay: '2026-12-02', total: 2, passed: 1, denominator: 'live', bySource: { otse: { total: 2, passed: 1 } } },
     gate28: { cohortDay: '2026-11-11', total: 3, passed: 1, denominator: 'snapshot', bySource: { kolleeg: { total: 3, passed: 1 } } },
     // v5, and g2's visit marked done on 9.12 just after its week 4 (too late for the gate, a visit done that day)
-    homesActive: 9, homesTest: 1, giftsUnused: 1, visitsDone: 2, familiesSeen: 2,
+    homesActive: 10, homesNew: 1, desksActive: 3, visitsDone: 2, familiesSeen: 1,
   });
   assert.equal(stats.gate28.passed, 1);
   // A repeat for the same day writes the same counts, also after a desk born that day was deleted

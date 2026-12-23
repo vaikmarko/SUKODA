@@ -15,7 +15,7 @@ Mida testida: (1) emulaatoris /haldus?alusta&utm_source=proov kaudu loodud töö
 1. **Allikas ja päeva arvud** (see lõik). Puudutab funktsioone ja kahte HTML-lehte, eelmisi lõike ei vaja. **Ehitatud ja üles läinud 10.12.2026.** Privaatsusleht ütleb nüüd, et töölaud hoiab oma allikat ja kodu viimase avamise aega ning et neist tehakse koondarve.
 2. **Slack: hommik ja häired.** Vajab lõigu 1 dokumenti `stats/{päev}` ja kolme kanali webhooki saladustena. **Tööruum SUKODA ja kanalid #hommik, #järjekord ja #häired on loodud 10.12.2026, tasuta paketis.** **Üles läinud 10.12.2026: kõik funktsioonid koos uue tööga `postMorningStats`. Esimene postitus jõudis #hommik kanalisse samal päeval kell 14:07.**
    - `functions/lib/slack.js` (üks fail iga välise süsteemi kohta, `functions.mdc`).
-   - Kell 07:30 postitab bot #hommik kanalisse eilsed arvud.
+   - Kell 07:30 postitab bot #hommik kanalisse, mis eile juhtus, ja lõppu kodude ja koduhoidjate koguarvu. Vaiksel päeval teadet ei tule. Esmaspäeval tuleb see alati, et vaikus ei varjaks seiskunud tööd (Marko 23.12.2026).
    - #häired saab nelja liiki teateid. Öise töö viga. Vahele jäänud käivitus: iga öine töö kirjutab südamelöögi ja valvur kontrollib, et see pole vana. API 5xx-viga, sama viga kuni korra tunnis. Stripe'i webhooki viga.
    - Privaatsusleht ei muutu: Slacki ei lähe isikuandmeid. Anthropic ja Slack nimetatakse töötlejana koos agentidega (Marko 10.12.2026).
 3. **Väljalase ühe käsuga ja Crashlytics.** Androidi väljalase tehakse kohe (Marko 10.12.2026), vt „Tehniline plaan (lõik 3: Android)“. **Androidi osa on valmis (10.12.2026). Rakendus SUKODA (`ee.sukoda.app`) on Play Console'is. Versioon 1.0.0 läks Console'i kaudu üles, 1.0.1 viis silt `app-v1.0.1` ise sisemisele testrajale (ehitusnumber 2). Väljalaske ehitus avaneb Androidi emulaatoris ja sisselogimine töötab. Play poe kaudu paigaldamist pole proovitud, sest Androidi telefoni pole.** iOS, poe tekstid ja Crashlytics tehakse mobiiliplaani (`docs/plaanid/2026-12-10-mobiilirakendus.md`) lõigu 9 sees, et kaks plaani ei muudaks korraga kausta `mobile/`. Nõuded:
@@ -81,10 +81,12 @@ Mida testida: (1) emulaatoris /haldus?alusta&utm_source=proov kaudu loodud töö
   - **Uued ja kohordi töölauad:** `providers`, `createdAt` päeva vahemikus.
   - **Kodud:** `loadProviderOrders`.
   - **Visiidid:** üks päring töölaua kohta, `providerId ==` koos `select('status', 'createdAt', 'completedAt')`. Kuni 28 päeva vanal töölaual on neid vähe. Indeksifaili ei muudeta.
-  - **Kokku `count()`-iga:**
-    - `homesActive`: `status in [paid, cancelling]`, ilma lunastamata kinkekaartide (`giftsUnused`) ja testkodudeta (`homesTest`: kodu, mida hoiavad ainult töölauad Marko enda aadressil). Marko 20.12.2026: Slackis oli 57 „kodu“, neist 49 kasutamata kinkekaardid;
-    - `visitsDone`: `completedAt` päeval D (ühe välja indeks);
-    - `familiesSeen`: `residentSeenAt` päeval D. Väli hoiab ainult viimast avamist, nii et hilisem jooks võib lugeda vähem.
+  - **Kodud ja visiidid** (Marko 23.12.2026: igal hommikul tulid samad arvud, „4 aktiivset kodu“ sisaldas näidiskodu ja kasutatud kinkekaarti):
+    - `homesActive`: `status in [paid, cancelling]` ja kodu hoiab vähemalt üks päris koduhoidja. Näidiskodul ja kinkekaardil koduhoidjat pole, seega neid ei loeta. Marko enda aadressiga töölauad on testtöölauad ja neist ei loeta midagi: ei uute töölaudade, kohortide, kodude ega visiitide hulka;
+    - `homesNew`: neist need, mille `createdAt` on päeval D;
+    - `desksActive`: mitu päris koduhoidjat neid kodusid hoiab;
+    - `familiesSeen`: neist need, mille `residentSeenAt` on päeval D. Marko enda kodu avamist ei loeta. Väli hoiab ainult viimast avamist, nii et hilisem jooks võib lugeda vähem;
+    - `visitsDone`: päris koduhoidja visiidid, mille `completedAt` on päeval D (ühe välja indeks). Teadaolev piir: Cal.com-i kaudu tulnud visiidil koduhoidjat kirjas pole ja seda ei loeta.
 - Töölaud loetakse `core.runGroups` abil (`concurrency` 5). Kui töölaua lugemine ebaõnnestub, logitakse selle id, töölaud jääb kohorti läbikukkununa ja läheb dokumendi välja `errors`. Nii ei tõsta viga kunagi määra.
 - Töö kirjutab `stats/{D}` käsuga `set()`. Kordus hoiab päeva töölaudade arvu (`core.keepCohortSnapshot`: allika kaupa suurem arv), nii et vahepeal kustutatud töölaud jääb nimetajasse. `homesActive` on jooksu hetke arv.
 - Kordusjooksu öö ise ei tee. Kui öö jääb vahele, saab päeva käsitsi uuesti käivitada (`growthStatsFor(päev)`); vahele jäänud öise töö häire tuleb lõigus 2.
@@ -97,7 +99,7 @@ stats/2026-12-10 {
   newProviders: { total, bySource: { otse: 2, 'pere-kutse': 1 } },
   activated7:   { cohortDay, total, passed, denominator, bySource: { otse: { total, passed } } },
   gate28:       { cohortDay, total, passed, denominator, bySource: { … } },
-  homesActive, visitsDone, familiesSeen
+  homesActive, homesNew, desksActive, visitsDone, familiesSeen
 }
 ```
 
@@ -162,7 +164,7 @@ Slacki lähevad ainult koondarvud, tööde ja aadresside nimed ning vea liik (`T
   - kui Firestore ise ei vasta, läheb teade ikkagi välja, aga sellest instantsist kuni korra tunnis;
   - see oodatakse ära enne vastust, sest 1. põlvkonna funktsioon pidurdatakse pärast vastust.
 - `watchJob(name, run)` ümbritseb ajastatud tööd: õnnestumisel kirjutab `heartbeats/{name}.lastOkAt`, veal saadab häire, logib ja viskab vea edasi.
-- `morningReport(day)` loeb `stats/{day}`, `heartbeats` ja töötlemata Stripe'i sündmuste arvu (`count()`). Arvud lähevad #hommik kanalisse, vanad südamelöögid ja töötlemata sündmused #häired kanalisse. Kui `stats/{day}` puudub, ütleb #hommik, et arve pole.
+- `morningReport(day)` loeb `stats/{day}`, `heartbeats` ja töötlemata Stripe'i sündmuste arvu (`count()`). Eilsed sündmused lähevad #hommik kanalisse (`core.morningStatsText`, vaiksel päeval `null` ja teadet ei saadeta), vanad südamelöögid ja töötlemata sündmused #häired kanalisse. Kui `stats/{day}` puudub, ütleb #hommik, et arve pole.
 
 ### Puhtad funktsioonid `haldus-core.js`-is
 
@@ -170,7 +172,7 @@ Slacki lähevad ainult koondarvud, tööde ja aadresside nimed ning vea liik (`T
 - `alertBucketId(key, nowMs)`: `alertDocId` ja kellatund UTC järgi (`…-2026121005`).
 - `errorKind(error)`: `name` ja `code` (või `statusCode`), ainult `A-Za-z0-9_./-`, kumbki kuni 40 märki. Veateksti (`message`) ei loe kunagi.
 - `JOB_MAX_AGE_HOURS` ja `staleJobs(heartbeats, nowMs)`: tunnised tööd 3 h, päevased 25 h (vahele jäänud öö on ka kevadisel kellakeeramisel vähemalt 26 h vana), nädalane 7 × 24 + 3 h (vahele jäänud esmaspäev paistab teisipäeval). Tööd, millel südamelööki veel pole, ei loeta vanaks (vt piirid).
-- `morningStatsText(stats, day)`: pealkiri „Eilsed arvud, 9. detsember“ ja read uute töölaudade, 7. päeva ja 28. päeva kohordi, aktiivsete kodude, tehtud visiitide ja pere avamiste kohta. Allikaid on kuni viis suurimat, ülejäänud on üks arv („muud 3“). Kui `errors > 0`, lisandub rida lugemata töölaudadega.
+- `morningStatsText(stats, day)`: pealkiri „Eile, 9. detsembril“, read ainult selle kohta, mida eile oli (uued koduhoidjad ja kodud, tehtud visiidid, pere avamised, 7. ja 28. päeva kohort, lugemata töölauad), ja lõpus „Kokku: 2 kodu ja 1 koduhoidja“. Nulliga rida jääb ära. Kui ühtegi rida pole, on vastus `null`, ainult pühapäeva kohta (esmaspäevane teade) „Uut ei olnud.“ koos koguarvuga. Allikaid on kuni viis suurimat, ülejäänud on üks arv („muud 3“).
 
 ### Mis saadab mida
 
@@ -194,7 +196,7 @@ Slacki lähevad ainult koondarvud, tööde ja aadresside nimed ning vea liik (`T
 - `alerts`-kogusse jääb üks väike dokument iga häire võtme ja tunni kohta. Neid on vähe ja neid ei kustutata.
 - Tund märgitakse enne saatmist. Kui Slack ise ei vasta või bot pole kanalis, jääb selle tunni teade saatmata ja alles on ainult logi. Nii ei oota iga veaga päring Slacki rikke ajal 3 sekundit.
 - #hommik näitab allika nimesid, mille valis lingi tegija (`utm_source`). Need on koodina, nii et Slack ei tee neist linke, ja `<`, `@` ning `!` ei pääse allikasse.
-- Kui `postMorningStats` ise ei käivitu, jääb hommikune teade tulemata ja see ongi märk.
+- Kui `postMorningStats` ise ei käivitu, jääb tulemata ka esmaspäevane teade ja see ongi märk. Nädala sees võib vaikus tähendada lihtsalt vaikset päeva.
 
 ### Kuidas tõestan
 
