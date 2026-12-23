@@ -404,7 +404,7 @@ void main() {
     expect(wrong, isEmpty);
   });
 
-  testWidgets('with bold text on the phone and a refusal\'s line shown, „Saada“ and „Loobu“ beside it stay above the keyboard', (tester) async {
+  testWidgets('with bold text on the phone and a refusal\'s line shown, „Saada“ stays above the keyboard', (tester) async {
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     tester.platformDispatcher.accessibilityFeaturesTestValue = FakeAccessibilityFeatures(boldText: true);
@@ -429,7 +429,6 @@ void main() {
           await tester.pumpAndSettle();
           await tester.enterText(find.byType(TextField), 'Tere');
           await tester.pumpAndSettle();
-          // „Saada“: beside it „Loobu“ ends on the same line; stacked, the second may be under the keyboard (the plan)
           final lowest = tester.getRect(find.byType(PGo)).bottom;
           if (lowest > 568 - 260 + 0.01) wrong.add('$lang ×$scale $width ${lowest - 308}');
           tester.view.resetViewInsets();
@@ -440,7 +439,7 @@ void main() {
     expect(wrong, isEmpty);
   });
 
-  testWidgets('„Muuda aega“ at the phone\'s larger text sizes: „Saada“ and „Loobu“ keep whole words on one line each, and the Ajad link no word cut', (tester) async {
+  testWidgets('„Muuda aega“ at the phone\'s larger text sizes: „Saada“ keeps whole words on one line, and the Ajad link no word cut', (tester) async {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     for (final lang in ['et', 'en', 'ru', 'es']) {
       for (final width in [320.0, 360.0, 390.0]) {
@@ -508,7 +507,7 @@ void main() {
     }
   });
 
-  testWidgets('„Muuda aega“: the title, the fields, „Saada“ and „Loobu“ and the check keep every word whole; „Saadan…“ keeps its width', (tester) async {
+  testWidgets('„Muuda aega“: the title, the fields, „Saada“ and the check keep every word whole; „Saadan…“ keeps its width', (tester) async {
     for (final lang in ['et', 'en', 'ru', 'es']) {
       for (final width in [320.0, 390.0]) {
         final reply = Completer<http.Response>();
@@ -532,12 +531,12 @@ void main() {
         await pickAnotherDay(tester, rig.state);
         await tester.ensureVisible(find.byType(PGo));
         await tester.pumpAndSettle();
-        final before = [tester.getRect(find.byType(PGo)), tester.getRect(find.byType(PGo2))];
-        expect(before[0].top, before[1].top, reason: '$lang $width: one row');
+        final before = tester.getRect(find.byType(PGo));
+        expect(before.width, width - 2 * pageSide, reason: '$lang $width: the row to itself');
         await tester.tap(find.byType(PGo));
         await tester.pump();
         expect(find.text(rig.state.t('home.telliSending')), findsOneWidget);
-        expect([tester.getRect(find.byType(PGo)), tester.getRect(find.byType(PGo2))], before, reason: '$lang $width');
+        expect(tester.getRect(find.byType(PGo)), before, reason: '$lang $width');
         for (final b in [find.byType(PGo), find.byType(PGo2)]) {
           for (final e in find.descendant(of: b, matching: find.byType(RichText)).evaluate()) {
             final p = e.renderObject! as RenderParagraph;

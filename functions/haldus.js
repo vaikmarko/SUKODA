@@ -357,6 +357,10 @@ module.exports = function createHaldus(deps) {
       pVisitOffTitle: 'Visiit tühistatud',
       pVisitOffIntro: (who, when, time) => `${who} tühistas visiidi: ${when}, ${time}.`,
       pVisitOffRest: 'Sul pole vaja midagi teha. Teised ajad jäävad samaks.',
+      pServiceOffSubj: (svc, who) => `SUKODA | Teenus tühistatud: ${svc} — ${who}`,
+      pServiceOffTitle: 'Teenus tühistatud',
+      pServiceOffIntro: (who, svc, when, time) => `${who} tühistas teenuse: ${svc}, ${when}, ${time}.`,
+      pCleanStays: 'Koristus jääb samaks.',
       pAccepted: (when, time) => `Aeg sobib: ${when}, ${time}. Visiit on sinu kalendris.`,
     },
     en: {
@@ -537,6 +541,10 @@ module.exports = function createHaldus(deps) {
       pVisitOffTitle: 'Visit cancelled',
       pVisitOffIntro: (who, when, time) => `${who} cancelled the visit: ${when}, ${time}.`,
       pVisitOffRest: 'There is nothing for you to do. The other visits stay as they are.',
+      pServiceOffSubj: (svc, who) => `SUKODA | Service cancelled: ${svc} — ${who}`,
+      pServiceOffTitle: 'Service cancelled',
+      pServiceOffIntro: (who, svc, when, time) => `${who} cancelled a service: ${svc}, ${when}, ${time}.`,
+      pCleanStays: 'The clean stays as planned.',
       pAccepted: (when, time) => `That works: ${when}, ${time}. The visit is in your calendar.`,
     },
     ru: {
@@ -717,6 +725,10 @@ module.exports = function createHaldus(deps) {
       pVisitOffTitle: 'Визит отменён',
       pVisitOffIntro: (who, when, time) => `${who}: визит отменён (${when}, ${time}).`,
       pVisitOffRest: 'Вам ничего делать не нужно. Остальные визиты остаются в силе.',
+      pServiceOffSubj: (svc, who) => `SUKODA | Услуга отменена: ${svc} — ${who}`,
+      pServiceOffTitle: 'Услуга отменена',
+      pServiceOffIntro: (who, svc, when, time) => `${who}: услуга «${svc}» отменена (${when}, ${time}).`,
+      pCleanStays: 'Уборка остаётся в силе.',
       pAccepted: (when, time) => `Подходит: ${when}, ${time}. Визит в вашем календаре.`,
     },
     es: {
@@ -897,6 +909,10 @@ module.exports = function createHaldus(deps) {
       pVisitOffTitle: 'Visita cancelada',
       pVisitOffIntro: (who, when, time) => `${who} ha cancelado la visita: ${when}, ${time}.`,
       pVisitOffRest: 'No tienes que hacer nada. Las demás visitas siguen igual.',
+      pServiceOffSubj: (svc, who) => `SUKODA | Servicio cancelado: ${svc} — ${who}`,
+      pServiceOffTitle: 'Servicio cancelado',
+      pServiceOffIntro: (who, svc, when, time) => `${who} ha cancelado un servicio: ${svc}, ${when}, ${time}.`,
+      pCleanStays: 'La limpieza sigue igual.',
       pAccepted: (when, time) => `Me viene bien: ${when}, ${time}. La visita ya está en tu calendario.`,
     },
   };
@@ -2324,6 +2340,18 @@ module.exports = function createHaldus(deps) {
     return { ...b, date: tallinnDateStr(start, zone), time: start.getTime() };
   }
 
+  /** Is a clean still booked for this home on the day of `booking`? Read after the booking itself is cancelled. */
+  async function cleanOn(orderId, booking, zone) {
+    const day = tallinnDateStr(toDate(booking.scheduledAt), zone);
+    const from = new Date(core.localDayStartIso(day, zone));
+    const snap = await db.collection('bookings')
+      .where('orderId', '==', orderId)
+      .where('scheduledAt', '>=', Timestamp.fromDate(from))
+      .where('scheduledAt', '<', Timestamp.fromDate(new Date(from.getTime() + 25 * 3600000)))
+      .get();
+    return snap.docs.some((d) => ['scheduled', 'confirmed'].includes(d.data().status) && core.standsForScheduled(d.data().serviceId, null) && tallinnDateStr(toDate(d.data().scheduledAt), zone) === day);
+  }
+
   /** The visit has moved: its extras keep their distance to it. The one letter about the visit covers them. */
   async function moveExtras(extras, { provider, booking, order, start }) {
     const by = start.getTime() - toDate(booking.scheduledAt).getTime();
@@ -2894,8 +2922,10 @@ module.exports = function createHaldus(deps) {
    * To the housekeeper: the family called off one visit themselves (Marko 23.12.2026). The desk no longer shows a
    * cancelled visit, so the letter and the push are the only place she learns of it. `extras`: what went with it,
    * each as its own line, so she does not buy the flowers. `lang`: providerMailLang(provider)
+   * Windows or flowers cancelled on their own are named, so she does not read it as the clean being off;
+   * `cleanStays`: a clean is still coming that day, and the letter says so.
    */
-  function visitCancelledProviderEmail({ order, booking, extras = [], note, lang, zone, country }) {
+  function visitCancelledProviderEmail({ order, booking, extras = [], note, lang, zone, country, cleanStays = false }) {
     const L = langOf(lang);
     const tt = t(L, country);
     const who = primaryName(order) || tt.pClient;
@@ -2906,11 +2936,15 @@ module.exports = function createHaldus(deps) {
       return ROW(escapeHtml(core.serviceName(x.serviceId, L, country)), escapeHtml(`${formatWhen(at, L, zone)}, ${formatTime(at, zone, country)}`));
     }).join('') + (note ? ROW(tt.note, escapeHtml(note)) : '');
     // The letter gets the name escaped, the push as it is
-    const intro = (name) => tt.pVisitOffIntro(name, inSentence(day, L), formatTime(start, zone, country));
+    const svc = core.standsForScheduled(booking.serviceId, null) ? '' : core.serviceName(booking.serviceId, L, country);
+    const title = svc ? tt.pServiceOffTitle : tt.pVisitOffTitle;
+    const intro = (name, service) => (svc
+      ? tt.pServiceOffIntro(name, service, inSentence(day, L), formatTime(start, zone, country)) + (cleanStays ? ` ${tt.pCleanStays}` : '')
+      : tt.pVisitOffIntro(name, inSentence(day, L), formatTime(start, zone, country)));
     return {
-      subject: tt.pVisitOffSubj(who),
-      push: push.message({ type: 'visit_time', lang: L, title: tt.pVisitOffTitle, body: intro(who), url: HALDUS_URL, audience: 'provider' }),
-      html: providerWrap(tt.pVisitOffTitle, intro(escapeHtml(who)),
+      subject: svc ? tt.pServiceOffSubj(svc, who) : tt.pVisitOffSubj(who),
+      push: push.message({ type: 'visit_time', lang: L, title, body: intro(who, svc), url: HALDUS_URL, audience: 'provider' }),
+      html: providerWrap(title, intro(escapeHtml(who), escapeHtml(svc)),
         timeBox({ label: tt.droppedTime, start, end: toDate(booking.endTime), address: booking.address || primaryAddress(order), lang: L, zone, country, extraRows: rows }) + P(tt.pVisitOffRest), undefined, L),
     };
   }
@@ -6694,7 +6728,7 @@ module.exports = function createHaldus(deps) {
     /**
      * „Tühista visiit“: the family calls off one visit without asking for a new time (Marko 23.12.2026). The extras
      * done with it go too, and the housekeeper alone is told: the family did it and its screen says so. Nothing marks
-     * the visit as held, superseded or away, and its scheduleOccurrence stays, so the nightly top-up leaves the day empty.
+     * the visit as held, superseded or away, and it keeps (or gets) its scheduleOccurrence, so the nightly top-up leaves the day empty.
      */
     'POST /api/me/requests/cancel-visit': async (req, res) => {
       if (!checkRateLimit(req, res, 'portal-requests', 10, 60000)) return;
@@ -6703,27 +6737,43 @@ module.exports = function createHaldus(deps) {
       const { orderId, order } = auth;
       const lang = langOf(order);
       const bookingRef = db.collection('bookings').doc(docId(req.body?.bookingId));
-      const bookingDoc = await bookingRef.get();
-      if (!bookingDoc.exists || bookingDoc.data().orderId !== orderId) return res.status(404).json({ error: 'Booking not found' });
-      const booking = bookingDoc.data();
-      if (!core.visitCanCancel(booking, new Date())) return res.status(400).json({ error: core.pick({ et: 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', en: 'This visit can no longer be changed. It is done or cancelled.', ru: 'Этот визит больше нельзя изменить: он выполнен или отменён.', es: 'Esta visita ya no se puede cambiar. Ya está hecha o cancelada.' }, lang, core.homeCountry(order)) });
-      const provider = await loadProvider(booking.providerId || order.providerId || null);
       const zone = core.homeZone(order);
-      // Read before the visit is cancelled: afterwards it would count as a day without a clean
-      const extras = await extrasWith(bookingRef, booking, zone);
       const gone = { status: 'cancelled', cancelledBy: 'client', cancelledAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() };
       const off = { ...gone, cancelReason: 'Pere tühistas visiidi' };
-      await bookingRef.update(off);
+      // Two presses can arrive together: the one that turns the visit off goes on to the extras and the letter
+      const booking = await db.runTransaction(async (tx) => {
+        const snap = await tx.get(bookingRef);
+        if (!snap.exists || snap.data().orderId !== orderId) return null;
+        const b = snap.data();
+        if (!core.visitCanCancel(b, new Date())) return false;
+        // A clean that stood in for a rhythm day carries no date of the rhythm. Without one the nightly
+        // top-up (syncSchedule) would find the day empty and write the clean again.
+        const day = tallinnDateStr(toDate(b.scheduledAt), zone);
+        const standIn = !b.scheduleOccurrence && core.standsForScheduled(b.serviceId, order.schedule?.serviceId) && core.generateOccurrences(order.schedule, day, day).length > 0;
+        tx.update(bookingRef, standIn ? { ...off, scheduleOccurrence: day } : off);
+        return b;
+      });
+      if (booking === null) return res.status(404).json({ error: 'Booking not found' });
+      if (!booking) return res.status(400).json({ error: core.pick({ et: 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', en: 'This visit can no longer be changed. It is done or cancelled.', ru: 'Этот визит больше нельзя изменить: он выполнен или отменён.', es: 'Esta visita ya no se puede cambiar. Ya está hecha o cancelada.' }, lang, core.homeCountry(order)) });
+      const provider = await loadProvider(booking.providerId || order.providerId || null);
+      // extrasWith reads what is still live that day and sets this visit aside by its id, so it may be cancelled already
+      const extras = await extrasWith(bookingRef, booking, zone);
       const wishes = new Set(booking.requestId ? [booking.requestId] : []);
       for (const x of extras) {
         try { await x.ref.update(off); if (x.data().requestId) wishes.add(x.data().requestId); } catch (e) { console.error('extra not cancelled with its visit', x.id, e); }
       }
       for (const id of wishes) {
-        await db.collection('serviceRequests').doc(id).update(gone).catch((e) => console.error('wish not cancelled with its visit', id, e));
+        try {
+          // Flowers ordered with an extra clean share its wish: the wish closes only when nothing of it is still coming
+          const rest = await db.collection('bookings').where('requestId', '==', id).get();
+          if (rest.docs.some((d) => ['scheduled', 'confirmed'].includes(d.data().status))) continue;
+          await db.collection('serviceRequests').doc(id).update(gone);
+        } catch (e) { console.error('wish not cancelled with its visit', id, e); }
       }
       // The visit is off whatever happens to the letter: a failed send must not read as a failed cancel
       try {
-        const mail = visitCancelledProviderEmail({ order, booking, extras: extras.map((x) => x.data()), note: str(req.body?.note, 500), lang: providerMailLang(provider), zone, country: core.countryOf(provider) });
+        const cleanStays = !core.standsForScheduled(booking.serviceId, null) && await cleanOn(orderId, booking, zone);
+        const mail = visitCancelledProviderEmail({ order, booking, extras: extras.map((x) => x.data()), note: str(req.body?.note, 500), lang: providerMailLang(provider), zone, country: core.countryOf(provider), cleanStays });
         await sendEmail({ to: providerReplyTo(provider) || NOTIFICATION_EMAIL, ...mail });
         if (provider) await deliverMailPush('providers', provider, mail);
       } catch (e) { console.error('cancel-visit notice to provider failed', bookingRef.id, e); }

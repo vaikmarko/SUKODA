@@ -2337,9 +2337,11 @@ test('a family cancels one clean itself: its extras and their wishes go with it,
   const schedule = { active: true, frequency: 'weekly', anchorDate: '2026-12-15', time: '10:00', durationMin: 120, providerId: 'p1' };
   const order = cleanHome({ schedule });
   const b = boot({ services: ['cleaning'] }, { client: owner(order), orders: { o1: order, o2: cleanHome() }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock } });
-  b.db._cols.bookings = new Map(Object.entries({ ...cleanDay(), past: cleanAt('2026-12-08T08:00:00Z'), theirs: { ...cleanAt('2026-12-15T08:00:00Z'), orderId: 'o2' } }));
+  b.db._cols.bookings = new Map(Object.entries({ ...cleanDay(), past: cleanAt('2026-12-08T08:00:00Z'), // Her other home's visit is on another day: at the same start it would hold 15.12 as taken and hide a visit written again
+    theirs: { ...cleanAt('2026-12-18T08:00:00Z'), orderId: 'o2' } }));
   b.db._cols.serviceRequests = cleanWishes();
   const cancel = (bookingId, note) => b.call('/api/me/requests/cancel-visit', { bookingId, note }, {}, 'portalExtrasApi');
+  assert.equal((await cancel(undefined)).status, 404, 'no visit named');
   assert.equal((await cancel('theirs')).status, 404, 'another home\'s visit');
   assert.equal((await cancel('past')).status, 400, 'a visit already behind');
   assert.equal(b.mails.length, 0);
@@ -2374,7 +2376,104 @@ test('a family cancels one clean itself: its extras and their wishes go with it,
   await b.haldus.functions.generateScheduledVisits();
   const live = [...b.db._cols.bookings.values()].filter((v) => v.orderId === 'o1' && v.source === 'schedule' && v.status !== 'cancelled').map((v) => v.scheduledAt.toDate().toISOString().slice(0, 10)).sort();
   assert.deepEqual(live.slice(0, 2), ['2026-12-22', '2026-12-29']);
+  assert.ok(!live.includes('2026-12-15'), 'the cancelled day is not written again');
   assert.equal(b.db._cols.bookings.get('clean').status, 'cancelled');
+});
+
+const cancelDesk = (t, { bookings, wishes = cleanWishes(), order = cleanHome(), deps = {} }) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
+  const pushed = [];
+  t.mock.method(require('../push.js'), 'deliver', async (note) => { pushed.push([note.title, note.body]); return { sent: true, dead: [] }; });
+  const b = boot({ services: ['cleaning'] }, { client: owner(order), orders: { o1: order }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock, ...deps } });
+  b.db._cols.bookings = new Map(Object.entries(bookings));
+  b.db._cols.serviceRequests = wishes;
+  return { b, pushed, cancel: (bookingId, note) => b.call('/api/me/requests/cancel-visit', { bookingId, note }, {}, 'portalExtrasApi') };
+};
+
+test('a family cancels only the windows: the clean stays, and her letter and push name the windows, not the visit', async (t) => {
+  const { b, pushed, cancel } = cancelDesk(t, { bookings: cleanDay() });
+  const r = await cancel('windows');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.cancelled, ['windows']);
+  assert.deepEqual(states(b, 'bookings', VISITS), { clean: 'scheduled', flowers: 'scheduled', windows: 'cancelled', evening: 'scheduled', other: 'scheduled' });
+  assert.deepEqual(states(b, 'serviceRequests', WISHES), { rf: 'confirmed', rw: 'cancelled', re: 'confirmed', ro: 'confirmed' });
+  assert.equal(b.mails[0].subject, 'SUKODA | Teenus tühistatud: Aknad ja rõdu — Kati');
+  const said = b.mails[0].html.replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(said, /Teenus tühistatud .*Kati tühistas teenuse: Aknad ja rõdu, teisipäev, 15\. detsember, 10:00\. Koristus jääb samaks\. .*Sul pole vaja midagi teha\. Teised ajad jäävad samaks\./);
+  assert.doesNotMatch(said + b.mails[0].subject, /[Vv]isii/, 'the visit itself is not off');
+  assert.deepEqual(pushed, [['Teenus tühistatud', 'Kati tühistas teenuse: Aknad ja rõdu, teisipäev, 15. detsember, 10:00. Koristus jääb samaks.']]);
+
+  // Flowers on a day without a clean: nothing is said about a clean
+  assert.equal((await cancel('other')).status, 200);
+  assert.deepEqual(pushed[1], ['Teenus tühistatud', 'Kati tühistas teenuse: Värsked lilled, kolmapäev, 16. detsember, 10:00.']);
+  assert.doesNotMatch(b.mails[1].html, /Koristus jääb samaks/);
+});
+
+test('her letter about a cancelled service names it in every language, and says the clean stays only when one does', () => {
+  const b = boot({});
+  const { visitCancelledProviderEmail } = b.haldus.emails;
+  const booking = cleanDay().windows;
+  for (const [lang, subject, body, stays] of [
+    ['et', 'SUKODA | Teenus tühistatud: Aknad ja rõdu — Kati', /^Kati tühistas teenuse: Aknad ja rõdu, /, ' Koristus jääb samaks.'],
+    ['en', 'SUKODA | Service cancelled: Windows and balcony — Kati', /^Kati cancelled a service: Windows and balcony, /, ' The clean stays as planned.'],
+    ['ru', 'SUKODA | Услуга отменена: Окна и балкон — Kati', /^Kati: услуга «Окна и балкон» отменена \(/, ' Уборка остаётся в силе.'],
+    ['es', 'SUKODA | Servicio cancelado: Ventanas y balcón — Kati', /^Kati ha cancelado un servicio: Ventanas y balcón, /, ' La limpieza sigue igual.'],
+  ]) {
+    const mail = visitCancelledProviderEmail({ order: cleanHome(), booking, lang, zone: 'Europe/Tallinn', cleanStays: true });
+    assert.equal(mail.subject, subject, lang);
+    assert.match(mail.push.body, body, lang);
+    assert.ok(mail.push.body.endsWith(stays), `${lang}: ${mail.push.body}`);
+    const alone = visitCancelledProviderEmail({ order: cleanHome(), booking, lang, zone: 'Europe/Tallinn' });
+    assert.ok(!alone.push.body.includes(stays.trim()), `${lang}: ${alone.push.body}`);
+  }
+});
+
+test('flowers cancelled off an ordered clean leave the wish they share with it; the clean cancelled after them closes it', async (t) => {
+  const { b, cancel } = cancelDesk(t, {
+    bookings: {
+      extra: cleanAt('2026-12-17T12:00:00Z', { kind: 'extra', serviceId: 'extra-clean', source: 'request', requestId: 'r1' }),
+      fl: cleanAt('2026-12-17T12:00:00Z', { kind: 'extra', serviceId: 'flowers', source: 'request', requestId: 'r1' }),
+    },
+    wishes: new Map([['r1', { orderId: 'o1', providerId: 'p1', status: 'confirmed', serviceId: 'extra-clean', addons: ['flowers'], customerName: 'Kati' }]]),
+  });
+  assert.deepEqual((await cancel('fl')).body.cancelled, ['fl']);
+  assert.deepEqual(states(b, 'bookings', ['extra', 'fl']), { extra: 'scheduled', fl: 'cancelled' });
+  assert.equal(b.db._cols.serviceRequests.get('r1').status, 'confirmed', 'the clean it was ordered for is still coming');
+  assert.equal((await cancel('extra')).status, 200);
+  assert.deepEqual([b.db._cols.serviceRequests.get('r1').status, b.db._cols.serviceRequests.get('r1').cancelledBy], ['cancelled', 'client']);
+});
+
+test('a clean that stood in for a rhythm day and was cancelled by the family is not written again by the nightly top-up', async (t) => {
+  const schedule = { active: true, frequency: 'weekly', anchorDate: '2026-12-15', time: '10:00', durationMin: 120, providerId: 'p1' };
+  const { b, cancel } = cancelDesk(t, {
+    order: cleanHome({ schedule }),
+    // Added by hand on a rhythm day, and one on a day the rhythm does not have
+    bookings: { hand: cleanAt('2026-12-22T10:00:00Z', { source: 'manual' }), off: cleanAt('2026-12-23T10:00:00Z', { source: 'manual' }) },
+  });
+  assert.equal((await cancel('hand')).status, 200);
+  assert.equal((await cancel('off')).status, 200);
+  assert.equal(b.db._cols.bookings.get('hand').scheduleOccurrence, '2026-12-22');
+  assert.equal(b.db._cols.bookings.get('off').scheduleOccurrence, undefined, 'not a day of the rhythm');
+  t.mock.timers.setTime(Date.parse('2026-12-11T05:00:00Z')); // 07:00 in Tallinn
+  await b.haldus.functions.generateScheduledVisits();
+  const live = [...b.db._cols.bookings.values()].filter((v) => v.orderId === 'o1' && v.status !== 'cancelled').map((v) => v.scheduledAt.toDate().toISOString().slice(0, 10)).sort();
+  assert.deepEqual(live.slice(0, 2), ['2026-12-15', '2026-12-29']);
+});
+
+test('two presses of „Tühista visiit“ at once: one cancels and tells her, the other hears the visit is already off', async (t) => {
+  const { b, cancel } = cancelDesk(t, { bookings: cleanDay() });
+  const both = await Promise.all([cancel('clean'), cancel('clean')]);
+  assert.deepEqual(both.map((r) => r.status).sort(), [200, 400]);
+  assert.equal(both.find((r) => r.status === 400).body.error, 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.');
+  assert.equal(b.mails.length, 1);
+});
+
+test('a letter that cannot be sent does not undo the cancel', async (t) => {
+  const { b, cancel } = cancelDesk(t, { bookings: cleanDay(), deps: { sendEmail: async () => { throw new Error('resend down'); } } });
+  t.mock.method(console, 'error', () => {});
+  const r = await cancel('clean');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(states(b, 'bookings', ['clean', 'flowers', 'windows']), { clean: 'cancelled', flowers: 'cancelled', windows: 'cancelled' });
 });
 
 test('a family that gives up on a new time leaves no flowers on the day of the released clean', async (t) => {
