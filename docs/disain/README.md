@@ -32,6 +32,7 @@ Kui lõuend ja see kaust lähevad lahku, kehtib lõuend. Kausta värskendamiseks
 | Põhinupp | must, kõrgus 56, nurk 16 |
 | Teisene nupp | valge, raamiga, kõrgus 48, nurk 14 |
 | Rida | kõrgus vähemalt 60, paremal hall väärtus ja nool |
+| Rühmapealkiri | Hall suurtähtedes silt ridade kaardi kohal: ütleb, mis read selles kaardis on. Veebis `.eyebrow` otse `.p-rows` kohal, pealkirja kohal 24 px (`mt-6`) ja ridadeni 10 px (`mt-2.5`); äpis `PGroup(title, children)` (`mobile/lib/widgets.dart`), mille kohale jätab ekraan 24. Värv on alati sildi hall, eraldi ei värvita. Kasuta igal ekraanil, kus ridu on rohkem kui ühes rühmas (Konto, Telli, Tööd). |
 
 Koodis on värvid `assets/css/main.css` muutujatena. `npm run lint:ui` keelab toorvärvid ja `text-[Npx]` klassid HTML-is.
 
@@ -46,7 +47,7 @@ Koodis on värvid `assets/css/main.css` muutujatena. `npm run lint:ui` keelab to
 | `TelliAinultKoristus` | Telli, kui koristaja pakub ainult koristust |
 | `Koristus` | Koristuse tellimine: aeg ja rütm |
 | `Lilled` | Lillede tellimine, vaikimisi 35 €, klient saab muuta |
-| `Minu` | Konto: kokkulepe, pere, eemalolek, juhised, soovita, teavitused, keel. Peaekraan. |
+| `Minu` | Konto, neli pealkirjaga rühma: „Koristus“ (kokkulepe, pere, eemalolek, juhised, soovita), „Rakendus“ (teavitused, keel), „Kodu“ (kes sinu kodu eest hoolitseb, hooldus), „Konto“ (anna kodu üle, kustuta konto). Peaekraan. |
 | `Kokkulepe` | Kokkulepe koristajaga: rütm, hind, mis on hinna sees |
 | `Soovita` | Soovita oma koristajat sõbrale (jagab koristaja kutselinki) |
 | `Kutse` | Kutse avamine, kui koristaja on kliendi kutsunud |
@@ -64,7 +65,7 @@ Koodis on värvid `assets/css/main.css` muutujatena. `npm run lint:ui` keelab to
 | `Kutselink` | Kutselink ja QR-kood |
 | `TegijaKodu` | Ühe kodu kokkulepe |
 | `TegijaKuu` | Kuu kokkuvõte arveldamiseks |
-| `TegijaKonto` | Konto: kuu kokkuvõte, teenused, tööajad, pakett, kutsu kolleeg |
+| `TegijaKonto` | Konto, kaks pealkirjaga rühma: „Töö“ (kuu kokkuvõte, teenused ja hinnad, tööaeg), „Konto“ (pakett, kutsu kolleeg, keel, puhkus või eemalolek, minu andmed, kustuta konto) |
 | `TegijaTeenused` | Teenused ja hinnad, saab lisada oma |
 | `KutsuKolleeg` | Kutsu kolleeg, kuu Standardit tasuta mõlemale |
 | `Alusta` | Töölaua avamine uuele koristajale |

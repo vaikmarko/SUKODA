@@ -268,7 +268,7 @@ class _PushCardState extends State<PushCard> {
   }
 }
 
-/// Konto of the desk (haldus.html 651–706): the provider's card, the rows in the web's order and Logi välja. The rows of
+/// Konto of the desk (haldus.html 651–706): the provider's card, the rows in the web's order under its two headings and Logi välja. The rows of
 /// later parts (the month, services, plan, colleague, deleting) come in their own place with them.
 class DeskAccount extends StatelessWidget {
   const DeskAccount({super.key, required this.state, required this.backKey});
@@ -293,19 +293,20 @@ class DeskAccount extends StatelessWidget {
         return _SubScreen(back: s.t(backKey), title: s.t('desk.tabAccount'), children: [
           if (name.isNotEmpty) ...[
             PWho(name: name, meta: meta),
-            const SizedBox(height: 12),
           ],
           if (v != null) ...[
-            PRows(children: [
+            const SizedBox(height: 24),
+            PGroup(title: s.t('desk.groupWork'), children: [
               // Kuu kokkuvõte (haldus.html, osa 5c)
               if (v.customers.isNotEmpty) PRow(name: v.monthRowLabel, side: v.sumShort(v.currentMonthCents), trailing: chev, onTap: () => open(AccountPart.month)),
               // Teenused ja hinnad: a cleaner's own prices (haldus.html:672, osa 5b)
               if (v.isCleaningProvider) PRow(name: s.t('desk.servicesTitle'), trailing: chev, onTap: () => open(AccountPart.services)),
               PRow(name: s.t('desk.workTitle'), side: v.workSide, trailing: chev, onTap: () => open(AccountPart.work)),
             ]),
-            const SizedBox(height: 12),
           ],
-          PRows(children: [
+          const SizedBox(height: 24),
+          // Also with no desk loaded yet, where it holds Keel and the notifications alone: both are the account's
+          PGroup(title: s.t('desk.groupAccount'), children: [
             // Pakett and Kutsu kolleeg (haldus.html 678–687, osa 5c)
             if (v != null) ...[
               PRow(name: s.t('desk.planLabel'), side: v.planRowText, trailing: chev, onTap: () => open(AccountPart.plan)),

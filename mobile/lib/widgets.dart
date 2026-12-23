@@ -245,6 +245,26 @@ class PRows extends StatelessWidget {
       );
 }
 
+/// A group of rows under its heading (docs/disain/README.md „Rühmapealkiri“): the web's .eyebrow with mt-2.5 to its
+/// .p-rows. The space above a group (24) is the caller's, as the web's mt-6 is the heading's own.
+class PGroup extends StatelessWidget {
+  const PGroup({super.key, required this.title, required this.children});
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // A screen reader steps from group to group by heading; the capitals alone say nothing to it
+          Semantics(header: true, child: Eyebrow(title)),
+          const SizedBox(height: 10),
+          PRows(children: children),
+        ],
+      );
+}
+
 /// .p-row: a name on the left, a value or a mark on the right, at least 72 px tall
 class PRow extends StatelessWidget {
   const PRow({super.key, required this.name, this.meta = const [], this.side, this.trailing, this.onTap, this.selected});

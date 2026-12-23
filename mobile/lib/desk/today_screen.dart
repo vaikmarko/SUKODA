@@ -69,18 +69,14 @@ class TodayView extends StatelessWidget {
       if (today.isNotEmpty) _FirstCard(state: state, desk: desk, b: today.first),
       if (today.length > 1) ...[
         const SizedBox(height: 32),
-        Eyebrow(t('desk.laterToday')),
-        const SizedBox(height: 10),
-        PRows(children: [
+        PGroup(title: t('desk.laterToday'), children: [
           for (final b in today.skip(1))
             TimeRow(time: v.fmtTime('${b['scheduledAt']}'), name: v.streetTitle(b), meta: v.laterMeta(b), onTap: () => openVisit(context, state, desk, b)),
         ]),
       ],
       if (tomorrow.isNotEmpty) ...[
         const SizedBox(height: 32),
-        Eyebrow(t('desk.tomorrowEyebrow')),
-        const SizedBox(height: 10),
-        PRows(children: [
+        PGroup(title: t('desk.tomorrowEyebrow'), children: [
           for (final b in tomorrow)
             TimeRow(
               time: v.fmtTime('${b['scheduledAt']}'),

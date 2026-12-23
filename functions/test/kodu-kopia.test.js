@@ -167,7 +167,7 @@ function mineExpr(part, re, what) {
 }
 const MINE = {
   rows: [...mineList.matchAll(/<button type="button" class="p-row" id="mine-row-(\w+)"(?: x-show="([^"]*)")?/g)].map((m) => [m[1], m[2] || 'true']),
-  third: mineExpr(mineList, /<div class="p-rows mt-3\.5" x-show="([^"]*)">/, 'the third group'),
+  third: mineExpr(mineList, /<div class="p-rows mt-2\.5" x-show="([^"]*)">/, 'the third group'),
   initial: mineExpr(mineList, /<span class="font-serif text-2xl w-14 h-14[^"]*" x-text="([^"]*)"/, 'the card\'s initial'),
   name: mineExpr(mineList, /<p class="text-lg font-medium truncate" x-text="([^"]*)"/, 'the card\'s name'),
   addressShown: mineExpr(mineList, /<p class="text-sm text-muted truncate" x-show="([^"]*)"/, 'the card\'s address'),

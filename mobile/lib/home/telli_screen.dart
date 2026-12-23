@@ -94,9 +94,7 @@ class _TelliTabState extends State<TelliTab> {
           if (v.extrasLoaded && v.telliHasOffers && rows.isEmpty) ...[const SizedBox(height: 16), Text(t('home.yoursEmpty'), style: _muted14)],
           if (rows.isNotEmpty) ...[
             const SizedBox(height: 24),
-            Eyebrow(t('home.inProgress')),
-            const SizedBox(height: 10),
-            PRows(children: [
+            PGroup(title: t('home.inProgress'), children: [
               for (final r in rows)
                 _TelliRow(
                   key: ValueKey(r.id),
@@ -658,9 +656,7 @@ class _TelliFormState extends State<TelliForm> {
       ..._whenFields(context, v, busy),
       if (v.telliAddonRows.isNotEmpty) ...[
         const SizedBox(height: 20),
-        Eyebrow(t('home.addonsLabel')),
-        const SizedBox(height: 10),
-        PRows(children: [
+        PGroup(title: t('home.addonsLabel'), children: [
           for (final id in v.telliAddonRows)
             _AddonLine(key: ValueKey(id), name: v.addonName(id), on: on.contains(id), onTap: busy ? null : () => _toggle(id)),
         ]),

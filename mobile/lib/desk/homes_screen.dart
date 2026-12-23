@@ -232,9 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
               // The web shows the heading over an empty list when the profile holds only the door code; the app does not
               if (v.hasHomeProfile(c) && profile.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                Eyebrow(t('desk.homeProfile')),
-                const SizedBox(height: 10),
-                PRows(children: [for (final r in profile) _Fact(label: r.$1, value: r.$2, top: true)]),
+                PGroup(title: t('desk.homeProfile'), children: [for (final r in profile) _Fact(label: r.$1, value: r.$2, top: true)]),
               ],
               if (v.homeRows(c)) ...[
                 const SizedBox(height: 14),
