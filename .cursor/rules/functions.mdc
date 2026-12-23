@@ -33,7 +33,7 @@ Never add Firebase or network calls to `haldus-core.js`. If a helper needs `db`,
 
 - Amounts in integer cents in Firestore (`*Cents`), formatted only at the edge.
 - Stripe calls live behind a helper; every webhook is deduplicated via `stripeWebhookEvents`.
-- Splits (sponsor / resident / provider / fee) are computed in **one** pure function in `haldus-core.js` with tests covering: fully sponsored, partly sponsored, extras only, zero. Handlers call it; they never re-derive the split.
+- Families do not pay in SUKODA (plan §3.3), so there is no split. If one returns, it is **one** pure function in `haldus-core.js` with tests; handlers call it and never re-derive it.
 - Any change to prices, splits, refunds or payouts is a stop condition (ask first).
 
 ## Scheduling
@@ -47,7 +47,7 @@ Never add Firebase or network calls to `haldus-core.js`. If a helper needs `db`,
 - All mail through `sendEmail` with templates in `haldus.js`; every template takes `lang` and produces ET and EN.
 - Recipients through `core.resolveRecipients(order)` — never `order.customer.email` directly (contacts with `notify` would be skipped).
 - A notification says *what* and links to the card in the portal. The content lives in the portal, not in the mail body (plan §0.5). Reply-to points to the provider only where a human reply is expected.
-- Push (when added): same five event types as the plan (§0.6), same payload builder as the e-mail so the two never disagree.
+- Push (when added): same six event types as the plan (§0.6), same payload builder as the e-mail so the two never disagree.
 
 ## Logging
 

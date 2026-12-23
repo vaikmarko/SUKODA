@@ -71,5 +71,5 @@ Kõigi ridade kohta: seotud inimesega, jälgimiseks ei kasutata, kolmandatele ei
 
 - **Vanusepiir:** vägivalda, hasartmänge ega täiskasvanute sisu ei ole. Küsimusele sõnumite kohta on vastus „jah“: koduhoidja ja pere kirjutavad omavahel. Avalikku sisu ega võõrastega suhtlemist ei ole.
 - **Krüpteerimine:** ainult tavaline HTTPS, `ITSAppUsesNonExemptEncryption = NO` on rakenduses kirjas.
-- **Ostud:** rakenduses ostetavat ei ole. Kui ülevaataja küsib Pro paketi kohta: rakendus on veebitööriista tasuta kaaslane (reegel 3.1.3(f)), pere tellitud töö tehakse päriselt kodus (3.1.3(e)).
+- **Ostud:** rakenduses ei osteta ega maksta midagi. Pere maksab koduhoidjale otse (Marko 23.12.2026). Kui ülevaataja küsib Pro paketi kohta: rakendus on veebitööriista tasuta kaaslane (reegel 3.1.3(f)).
 - **Link „Tingimused“:** sisselogimise vaates ja Kontos avaneb veebis tingimuste leht, kus on ka Pro paketi hind. Kui Apple peab seda viiteks ostule väljaspool rakendust (3.1.3(f)), võtame lingi rakendusest välja ja esitame uuesti.

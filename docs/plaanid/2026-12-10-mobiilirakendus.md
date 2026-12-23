@@ -3077,6 +3077,8 @@ Selle pärast ei pea pere enam veebi avama, et koristust või lilli tellida.
 
 ### Osa 7g: Tagasi rakendusse pärast kaardimakset
 
+**Tühistatud (Marko 23.12.2026): inimesed rakenduses ei maksa.** Kaardimakse, hinnapäring, SUKODA kaudu tulnud kodu ja Konto rida „Teenitud“ on serverist, veebist ja rakendusest eemaldatud. Osa jääb alles ainult ajaloona.
+
 **Mida pere näeb.** Pere maksab SUKODA kodus koristuse või lisateenuse eest brauseris ja tuleb rakendusse tagasi. Rakendus laadib kodu ja soovid kohe. Kui makstud soov on kohal ja koduhoidja kalender paigutas visiidi, ütleb Telli nimekirja all rida „Makse õnnestus. Aeg on näha Kodu vaates.“ (veebi `paidBack`) ja visiit on Kodus ja Aegades. Kui soov ootab koduhoidja kinnitust, on rida „Soov on saadetud. Kui aeg on kinnitatud, näed aega Sinu teenuste all.“ (`telliSent`) ja soov on Telli all.
 Selle pärast ei pea pere enam pärast makset veebi avama ega rakendust uuesti käivitama, et näha, kas tellimus jõudis kohale.
 

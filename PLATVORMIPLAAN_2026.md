@@ -41,7 +41,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 3. **Me ei ole ainus koht, kus asjad elavad.** Dokumendid jäävad Arco SharePointi (meil on peegel), rikked jäävad Hausingusse, raha on Stripe’is. Kui SUKODA kaob, kaob ainult graafik. See on müügiargument DoBu vastu, mitte tehniline detail.
 4. **Elanik ei maksa portaali eest.** Arco maksab ukse, elanik maksab töö, mille ta ise tellib. Cristelle’i enda kliendilt komisjoni ei võeta.
 5. **Kõik suhtlus toimub rakenduses, e-kiri ja push ainult teatavad.** Eilne probleem („vastad e-kirjale ja portaalis pole sisu“) lahendatakse lõplikult: iga teade viib rakenduse kaardile, vastamine käib seal.
-6. **Viis teavitust, mitte voog.** Hommikune päev (tegijale), uus soov (tegijale), homne visiit (elanikule), rütmi tähtaeg (kellele määratud), pöördumise staatus (elanikule). Kõik muu on rakenduses nähtav, mitte saadetav.
+6. **Kuus teavitust, mitte voog.** Hommikune päev (tegijale), uus soov (tegijale), homne visiit (elanikule), rütmi tähtaeg (kellele määratud), pöördumise staatus (elanikule) ja muutunud aeg (elanikule, kui tegija lisab, muudab või tühistab visiidi; Marko 23.12.2026). Kõik muu on rakenduses nähtav, mitte saadetav.
 7. **Üks hääl, üks kirjasuurus.** Disainisüsteem lukku (tüpograafia, värvid, kaardi kuju, nupp). Ükski uus ekraan ei too uut fonti ega uut lauset lehe äärde. Copy-reegel: iga lause vastab küsimusele „mida ma nüüd teen?“ — muidu maha.
 8. **Ei ehita seda, mida turult saab.** Ei oma juturobotit, ei Arco piletilauda, ei App Store’i äppi, ei CRM-i, ei React-ümberkirjutust. Progressiivne veebirakendus olemasoleva `minu.html` / `haldus.html` peale. **Muudetud 10.12.2026:** poerakendus on otsustatud (§10.5). See kasutab samu API-sid ega korda äriloogikat.
 
@@ -57,7 +57,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 | Graafik: korduvad visiidid, pühad, eemalolek, konfliktikontroll, cron iga tund (kodu kohalik 07:00) | Olemas | `haldus.js` `syncSchedule`, `generateScheduledVisits` |
 | Meeldetuletused (rütm esmaspäeviti e-kirjaga; iga päev 09:00 tuletab töö koduhoidjale meelde kimbu osta, kui elanik on visiidiks lilli soovinud) | Olemas, ainult e-kiri | `sendMaintenanceReminders`, `sendFlowerOrders` |
 | Tegija kutsekood → kodu (`/lunasta`). Trükitud kutse- ja kinkekaardid kadusid 8.12.2026, sest neid ei jagatud. Kui sisestatud aadressil on juba kodu, lisab kood tegija sinna alles pärast seda, kui omanik on kirjas olevast lingist kinnitanud (10.12.2026, `docs/plaanid/2026-12-10-lunasta-kinnitus.md`) | Olemas | `lunasta.html`, lunastaHandlers |
-| Stripe: tegija plaanid 0 € (kuni 5 kodu) ja Pro 9 € (piiramatult), kodu teenuse makse, kinkekaardid (vana pere püsitellimuse ostuvoog on arhiivis, silt `arhiiv/vana-tellimisvoog`) | Olemas | `functions/index.js`, billing |
+| Stripe: tegija plaanid 0 € (kuni 5 kodu) ja Pro 9 € (piiramatult), kinkekaardid (vana pere püsitellimuse ostuvoog on arhiivis, silt `arhiiv/vana-tellimisvoog`) | Olemas | `functions/index.js`, billing |
 | Arco demo: Kodulahe kodu, garantiimeeskond töölaual (`enterprise` plaan), PDF-id | Eemaldatud 23.11.2026 | |
 | Hausingu liides (Keycloak client-credentials, `POST /v1/general-tickets/ai-categorized`, staatuse pollimine) | Olemas teises projektis, TypeScript | `../the-list-services/functions/api/_hausing.ts` |
 | Magic-link sisenemine, token localStorage’is | Olemas; PWA-s iOS-il ei tööta (vt 3.1) | `minu.html`, `haldus.html`, `portalSessions` |
@@ -164,6 +164,8 @@ flowchart LR
 | `payouts` (uus) | providerId, periood, summa, Stripe transferId, read | Läbipaistvus Cristelle’ile |
 
 ### 3.3 Raha
+
+**Muudetud (Marko 23.12.2026): inimesed rakenduses ega pere veebis ei maksa.** Pere maksab koduhoidjale otse. Kaardimakse tee on koodist eemaldatud. Allpool kehtivad tabeli esimene rida ja lõik „Tegija plaanid“; SUKODA saadetud kliendi tee, Payment Element, kingituse arvutus ja „Teenitud“ jäävad alles ainult ajaloona.
 
 **Kaks teed, nagu eile kokku lepiti:**
 
