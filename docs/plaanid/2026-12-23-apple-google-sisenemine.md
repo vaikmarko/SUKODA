@@ -1,0 +1,147 @@
+# Koduhoidja ja pere sisenevad Apple'i või Google'i kontoga
+
+## TL;DR
+🎯 „Jätka Apple'iga“ ja „Jätka Google'iga“ sisenemisel ja liitumisel. E-posti kood jääb alles.
+Selle pärast ei pea koduhoidja enam nime ja e-posti trükkima ega kirjast koodi otsima: uus koduhoidja jõuab oma töölauale ühe nupu ja telefoni kinnitusega.
+Mis puudub: praegu sisenetakse ainult koodiga. Kiri võib hilineda või rämpsposti sattuda ja iga uus seade tähendab uut koodi.
+Mida teen: server kontrollib Apple'i või Google'i kinnitust ise, leiab selle aadressi järgi olemasoleva töölaua või kodu ja annab sama seansi, mille annab praegu kood. Uuele koduhoidjale avab ta töölaua samade andmetega, mis liitumisvorm.
+Visuaalne mõju: rakenduse sisenemise ja liitumise ekraanile tulevad valged nupud ja rida „või e-postiga“. iPhone'is on Apple ja Google, Androidis Google.
+Mida testida (lõik 2, aadressiga, millel ei ole kodu ega töölauda): vajuta „Uus spetsialist?“ → „Jätka Google'iga“ ja oled töölaual. Logi välja, vajuta sama nuppu ja jõuad samale töölauale. Sisene sama aadressiga koodi abil ja näed sama töölauda.
+🚨 Sinu otsus: tehtud 23.12.2026, vaata jaotist „Otsused“. Sinult ootan nüüd samme 1–6.
+
+**Seis 23.12.2026:** ainult plaan. Koodi hakkan kirjutama siis, kui `main`-is on USA lõigud (kliendi keel, dollarid ja naelad, 12 tunni kell) ja sessiooni „Apple arendaja konto seadistus“ töö, sest mõlemad muudavad samu faile.
+
+## Lähtekoht
+
+- 10.12.2026 otsus „alles pärast ülekannet“ tulenes sõbra Apple'i kontost. Alates 23.12.2026 on konto Epic Ship OÜ oma ja see põhjus on kadunud.
+- `PLATVORMIPLAAN_2026.md` §3.1: Apple ja Google on lisanupp, „ukse põhi neist ei sõltu“. See jääb kehtima.
+- Pere ise ei liitu. Kodu loob koduhoidja või avab kutsekood, seega saab pere nupuga ainult siseneda.
+- **Apple'i reegel 4.8** (loetud 23.12.2026): kui rakenduses saab siseneda Google'iga, peab kõrval olema teenus, mis küsib ainult nime ja e-posti, laseb aadressi peita ega kogu andmeid reklaami jaoks. Meie kood aadressi ei peida, seega on Google iPhone'is lubatud ainult koos Apple'iga. Apple üksi on lubatud.
+- **Google'i juhend:** Google vastutab aadressi eest ainult siis, kui see lõpeb `@gmail.com` või on Google Workspace'i oma (`hd`). Muu aadressi (näiteks `mail.ee`) omanik võib olla vahetunud, seega küsime sel juhul üks kord koodi.
+- **Apple'i kinnitatud aadressi** usaldame ilma koodita, ka töö- ja `mail.ee` aadressi, sest Apple kontrollib seda ise.
+- **Konto kustutamine Apple'i juhendis:** kustutamisel tühistame Apple'i loa. Selleks vahetame sisenemisel Apple'i ühekordse koodi (kehtib 5 minutit) püsiva loa vastu ja hoiame selle alles.
+
+## Lõigud
+
+| Lõik | Mis | Mida vajab |
+|---|---|---|
+| 1 | **Server.** Kinnituse kontroll, sisenemine, liitumine, sidumine, konto kustutamine. Ekraanil ei muutu midagi | USA lõigud ja Apple'i sessiooni töö `main`-is. Haru läheb `main`-i alles siis, kui Marko sammud 1–6 on tehtud |
+| 2 | **Rakendus.** iPhone'is Apple ja Google, Androidis Google. Sisenemise ekraan on üks, seega saavad nupud korraga koduhoidja ja pere. Privaatsusleht ja poe vormid | lõik 1 väljas, Marko samm 7 |
+| 3 | **Veeb.** `/too`, `/haldus?alusta` ja `/app`, mõlemad nupud. Oma plaan enne ehitamist | lõik 2 |
+
+Rakendus on enne veebi, sest telefon kinnitab seal ühe puutega. Facebooki sisemises brauseris, kust USA koduhoidjad lingi avavad, Google'i sisenemine eeldatavasti ei tööta, sest Google lubab ainult päris brauserit. See jääb lõigu 3 kontrollida.
+
+## Tehniline plaan
+
+### Lõik 1: server
+
+**Uus fail `functions/lib/identiteet.js`** (uut npm-i paketti ei tule, kõik käib Node'i `crypto`-ga). `fetch`, kell ja võtmed antakse ette, et test ei vajaks võrku.
+- `checkIdentity({ provider, idToken, nonce, keys, clientIds, now })` → `{ ok, reason }` või `{ ok, sub, email, trusted, hidden, name }`. Lubatud on ainult algoritm `RS256`. Kontrollid: allkiri võtmega, mille `kid` on tokeni päises; `iss` (`https://appleid.apple.com`; Google'il `accounts.google.com` või `https://accounts.google.com`); `aud` on meie nimekirjas; `exp` on tulevikus; `nonce` on `sha256(saadetud nonce)` kuueteistkümnendkujul; `sub` on olemas.
+- `email` läbib `core.normalizeEmail`-i. `trusted`: Apple'il `email_verified` (`true` või `"true"`), Google'il `email_verified` ja kas `@gmail.com` või `hd`. `hidden`: aadress lõpeb `@privaterelay.appleid.com`.
+- Avalikud võtmed: `https://appleid.apple.com/auth/keys` ja `https://www.googleapis.com/oauth2/v3/certs`, mälus üks tund. Tundmatu `kid` laadib need uuesti kõige rohkem kord minutis.
+- `appleSecret(...)` (ES256, kehtib 5 minutit), `exchangeAppleCode(...)` → püsiv luba, `revokeApple(...)`.
+- Server ei nõua, et `nonce` oleks ühekordne: Apple'i pakk teeb uue igal vajutusel, Google'i oma ühe rakenduse käivituse kohta.
+
+**Uus kogu `identities/{sha256("<provider>:<sub>")}`:** `{ provider, email, createdAt, apple?: { clientId, refreshToken } }`. See ei ole kasutaja: seansid, õigused ja andmed jäävad sinna, kus nad on. Dokument ütleb ainult, millise aadressiga see Apple'i või Google'i konto siseneb. Kirjutatakse `merge`-iga ja ainult siis, kui inimene sai sisse, seega ei jää tundmatutest inimestest midagi alles. Google'i lube ei hoita. Firestore'i reegleid ei muudeta: nimetamata kogu on klientidele suletud.
+
+**Uus handler `POST /api/haldus/login/identity`**, keha `{ provider, idToken, nonce, code?, app?, signup? }`:
+1. Piirang 20 päringut 5 minuti kohta. Kui teenuse kliendi ID puudub, vastus 404.
+2. `checkIdentity`. Vea korral 401 ühe lausega neljas keeles; põhjus läheb logisse ilma tokeni ja aadressita.
+3. Aadress: `identities` dokumendi oma, kui sellel on kodu **või** töölaud, ka siis, kui `door` on `desk`. Muidu tokeni aadress.
+4. `findLoginTarget(email, door)`, kus `door` on `'desk'`, kui `app` on `desk` või keha sisaldab `signup`. Leitud ja aadress on dokumendist või `trusted`: kirjuta `identities`, seo ootel kutsed (`claimPartnerInvites`, nagu `login/verify`), anna seanss (`issueLoginSession`) → `{ token, desk, existing: true, email }`.
+5. Leitud, kuid aadress ei ole `trusted`: `{ needCode: true, email }`. Rakendus küsib `login/code`-iga koodi ja aadress on ees.
+6. Ei leitud, `signup` ja aadress on dokumendist või `trusted`: ava töölaud samale aadressile → `{ token, desk: true, existing: false, email }`.
+7. Muidu `{ unknown: true, email, name, trusted, hidden }`. Midagi ei looda. Kui aadress ei ole `trusted`, läheb liitumine tavalise vormi kaudu: nimi ja e-post on ees, `signup` saadab koodi ja `login/verify` seob konto. `login/code` siia ei sobi, sest tundmatule aadressile vastab see „saadetud“, aga kirja ei saada.
+
+**Apple'i `code`** vahetatakse püsiva loa vastu sammudes 4 ja 6 ning `login/verify`-s, aga ainult siis, kui dokumendis luba veel ei ole. Vahetus on enne tehingut. Kui Apple ei vasta 5 sekundiga, pääseb inimene ikka sisse ja viga läheb logisse.
+
+**`POST /api/haldus/login/verify`** võtab juurde valikulise `identity`-välja sama kujuga. Kui kood oli õige ja kinnitus kehtib, kirjutatakse `identities` selle aadressiga. Nii piisab peidetud või `mail.ee` aadressi puhul koodist üks kord ja järgmine kord avab nupp õige koha. Vigane `identity` sisenemist ei takista.
+
+**Liitumine.** Töölaua loomine (kutsekood, kolleegi link, allikas, keel, ajavöönd, riik, teenused) tõstetakse `POST /api/haldus/signup` seest funktsiooni `openDesk(...)` ja mõlemad teed kasutavad seda. Väljad ei muutu.
+- Tehing loeb kõigepealt `identities` dokumendi, siis töölaua aadressi järgi, ja loob mõlemad koos. Topeltvajutus põrkub samal dokumendil ja annab ühe töölaua. Kiri `NOTIFICATION_EMAIL`-ile läheb pärast tehingut.
+- Uus koduhoidja saab ühe kirja sisenemislingiga (olemasolev `providerMagicLinkEmail`, uut teksti ei tule). Sealt avab ta töölaua arvutis, ka siis, kui aadress on peidetud.
+- Peatatud töölaua (`disabled`) aadress uut töölauda ei ava: vastus 401 sama lausega.
+- Nimi tuleb `signup.name`-ist, selle puudumisel tokenist. Kui kumbagi ei ole, vastus 400 „Nimi on kohustuslik“, sest pered näevad seda nime. Apple annab nime ainult esimesel korral ja rakendusele, mitte tokenis.
+
+**Peidetud aadress.** Apple'i vahendaja võtab kirju vastu ainult registreeritud saatjalt, seega pere vastus koduhoidjale jääks kohale jõudmata.
+- Uus `core.isHiddenEmail(email)` ja `familyReplyTo(provider)`, mis jätab peidetud aadressi ära. Seda kasutavad kuus kohta, kus koduhoidja on vastuse saaja: read 2145, 2194, 3269, 4933, 4986 ja 7054 failis `functions/haldus.js` (seis d130c7a).
+- `providerReplyTo` ei muutu. See on ka kirja saaja (uus soov, sõnum, vastu võetud pakkumine) ja ilma selleta jääks peidetud aadressiga koduhoidja teadetest ilma.
+- Pere vastustes on `email` tühi: `functions/haldus.js` `partners` ja `provider` ning `functions/index.js` `GET /api/me` `provider`. Telefon ja sõnumid jäävad.
+
+**Konto kustutamine** (`POST /api/haldus/account/delete`): pärast õnnestunud kustutamist kontrollitakse `findLoginTarget(email)`. Kui samal aadressil on veel kodu või töölaud, jäävad `identities` ja Apple'i luba alles, sest nupp avab selle edasi. Muidu tühistatakse Apple'i luba ja kustutatakse dokumendid. Kõik on omaette `try/catch`-is: viga läheb Slacki (`slack.serverError`) ja vastus on ikka `deleted: true`. Kui luba ei olnud või Apple ei vastanud, on vastuses `appleManual: true` ja ekraan ütleb, kust inimene seose Apple'i seadetes eemaldab.
+
+**Poe ülevaataja.** `login/code`, `signup` ja `account/delete-code` ülevaatuse haru ei muutu, kindel kood töötab edasi.
+
+**Seadistus.** `functions/.env`: `APPLE_CLIENT_IDS`, `GOOGLE_CLIENT_IDS` (komadega, serveri ja iPhone'i klient, sest kumb neist iPhone'i tokeni `aud`-is on, selgub esimesel sisenemisel simulaatoris), `APPLE_TEAM_ID`, `APPLE_SIGNIN_KEY_ID`; `functions/index.js` annab need `createHaldus`-ele. Kliendi ID-d ei ole saladused, need on igas rakenduses näha. Saladus `APPLE_SIGNIN_KEY` on ainult funktsioonil `haldusApi`, selleks saab `router()` lisasaladuste argumendi. Puuduv saladus peatab kogu `deploy:functions`-i, sellepärast on Marko sammud enne `main`-i.
+
+**Testid** (`functions/test/identiteet.test.js` oma RSA-võtmega ja `billing-handlers.test.js` handleritele):
+- `a token with a wrong signature, audience, issuer, nonce, algorithm or a past exp signs nobody in`
+- `a Google address outside Gmail and Workspace asks for the e-mail code once`
+- `a new housekeeper with a non-Gmail Google address opens her desk through the form and its code, and the button works next time`
+- `an Apple token opens the desk the same address already has, and no second desk`
+- `a home owner linked by code opens a desk on the same address, and the button still opens the home`
+- `a new housekeeper's desk carries the same fields as the form's signup` (keel, ajavöönd, riik, allikas, kolleeg)
+- `a desk opened with the button opens with the e-mail code too`
+- `pressing twice opens one desk` · `a suspended desk's address opens no new desk`
+- `an unknown person gets no desk, no session and no stored identity`
+- `a hidden address linked by one code opens the same home next time`
+- `a broken identity in login/verify still signs in` · `an Apple timeout keeps the earlier token`
+- `a removed household member's linked account opens nothing`
+- `families never see or reply to a hidden address`
+- `a hidden address still gets the new wish, the message and the accepted offer, by mail and push`
+- `deleting the account revokes Apple and removes the identities; an Apple failure still deletes the account`
+- `deleting the desk keeps the button for a home on the same address`
+- `the reviewer's fixed code still works` (olemasolevad testid, muutmata)
+
+Testid, mis loevad `signup`-i lähtekoodi (`kasv.test.js`, `haldus-core.test.js`), hakkavad lugema `openDesk`-i. `billing-handlers.test.js` võltsandmebaas saab juurde ilma ID-ta `doc()`, `set(…, { merge: true })` ja `batch.update`. Topeltvajutust kontrollib päris tehinguga `/verify` emulaatoris.
+
+**Failid:** `functions/lib/identiteet.js`, `functions/lib/haldus-core.js` (`isHiddenEmail`), `functions/haldus.js` (sisenemise, liitumise ja kustutamise plokk, `router()`, kuus vastuse aadressi, pere vastused), `functions/index.js` (seadistus ja `GET /api/me`), testid, `docs/NATIIVNE-RAKENDUS.md` (sisenemise leping), `PLATVORMIPLAAN_2026.md` §3.1 (üks lause: Google ja Apple ei ole enam „kui keegi küsib“).
+
+**Väljapanek** (Marko sõnaga): `haldusApi`, `portalExtrasApi`, `adminProvidersApi`, `lunastaApi`, `getClientProfile`, põhikaustast, sest `functions/.env` on seal.
+
+### Lõik 2: rakendus
+
+- Paketid `google_sign_in` 7.2 ja `sign_in_with_apple` 8.2, mõlemad võtavad vastu `nonce`-i. Uus `mobile/lib/identity.dart` liidese taga nagu `push.dart`, testis on võlts.
+- **Nupud** `sign_in.dart`-is: iPhone'is Apple ja selle all Google, Androidis Google. Ühesuurused, valged, äärejoonega, tootja logo muutmata, sama kõrged kui „Saada kood“. Must nupp jääb ekraani ainsaks põhinupuks. Kaks võrdset nuppu on erand reeglist „Never two equal buttons side by side“ (`portal-html.mdc`), sest Apple ega Google ei luba oma nuppu teisest väiksemaks teha.
+- Kui kliendi ID puudub, seda nuppu ei ole. iPhone'is ei ole Google'it ka siis, kui puudub Apple (reegel 4.8).
+- **Sisenemine:** nupp → telefoni kinnitus → töölaud või kodu. `needCode`: rakendus küsib koodi ise ja avab koodi sammu.
+- **Tundmatu konto:** ekraan ütleb, et selle kontoga ei ole veel kodu ega töölauda, ja küsib, kes inimene on. „Olen koduhoidja“ avab töölaua, ka peidetud aadressiga. „Mul on juba kodu või töölaud“ küsib e-posti ja koodi; koodiga läheb kaasa `identity` ja järgmine kord piisab nupust.
+- **Liitumine:** nupud on vormi alguses (Eestis valdkondade all, sest valik läheb kaasa), siis „või e-postiga“, nimi, e-post ja piirkond. Nupp avab töölaua kohe, piirkonna saab lisada hiljem. Kui `existing` on `false` ja valitud on koristus, kirjutab rakendus vastuse `email`-i `signupKey` alla enne töölaua avamist, et hinnasamm tuleks nagu praegu.
+- Kinnitus on ainult mälus ja kaob, kui rakendus suletakse. „Logi välja“ logib välja ka Google'i pakist, et järgmine kord saaks valida teise konto.
+- iOS: õigus `com.apple.developer.applesignin`, `Info.plist`-is `GIDClientID` ja Google'i tagasipöördumise skeem. `PrivacyInfo.xcprivacy` saab juurde `NSPrivacyCollectedDataTypeUserID`.
+- **Tekstid** et, en, ru, es võtmetega `app.*` (`shell.*` võti peab olema ka `public/app.js`-is; sinna lähevad tekstid lõigus 3). Apple'i nupul on lubatud ainult Apple'i enda kolm teksti ja nende tõlked, meie kasutame „Continue with Apple“. Kõik läbi `/keelekontroll`.
+- **`privaatsus.html`:** Apple ja Google sisenemisel, mida neilt saame (nimi, e-post, konto tunnus) ja mis konto kustutamisel juhtub. **`docs/POOD.md`** vormid: rida „Apple'i või Google'i konto tunnus“ (Apple: User ID; Play: User IDs; rakenduse töö), Play küsimuses konto loomise viiside kohta ka „OAuth“, ülevaatuse märkustes üks lause nuppude kohta.
+- Testid: nupud platvormi järgi, iPhone'is mitte kunagi Google ilma Apple'ita, sisenemine, liitumine, hinnasamm, `needCode`, tundmatu konto, katkestatud kinnitus (vaikus, viga ei näidata), ühenduseta, ülevoolu maatriks neljas keeles.
+- `/verify`: iPhone'i simulaator ja Androidi emulaator Google'i kontoga. Päris Apple'i kinnitust saab proovida TestFlightis Marko telefonis.
+
+## Marko sammud
+
+Võtmeid ega nende sisu Claude ei loe. Firebase'i projekt on `sukoda-77b52`, konsoolis konto `/u/1/`.
+
+**Enne kui lõik 1 läheb `main`-i**
+1. developer.apple.com → Identifiers → `ee.sukoda.app` → linnuke „Sign in with Apple“ → Save.
+2. Samas → Keys → + → „Sign in with Apple“, Primary App ID `ee.sukoda.app` → lae `.p8` alla kausta `~/.sukoda`. Apple annab selle üks kord, tee varukoopia. Kirjuta üles Key ID.
+3. Samas → Services → „Sign in with Apple for Email Communication“ → lisa domeenid `sukoda.ee` ja `send.sukoda.ee`. Mõlemal on SPF-kirje olemas. Kui kirjad hakkavad minema `sukoda.app` domeenilt, lisa ka see, muidu peidetud aadressiga inimene kirju ei saa.
+4. console.cloud.google.com → Google Auth Platform → Branding: nimi SUKODA, tugi tere@sukoda.ee, avaleht `https://sukoda.ee`, privaatsus `https://sukoda.ee/privaatsus`, domeen `sukoda.ee`. Audience: External, avaldatud. Õigused ainult `openid`, `email`, `profile`. Siis Clients → neli klienti: Web (nimi „SUKODA server“), iOS (`ee.sukoda.app`, Team ID) ja kaks Androidi oma (`ee.sukoda.app`), ühel SHA-1 Play Console'ist (App integrity → App signing key), teisel Marko Maci arendusvõtme SHA-1, mille käsu annab Claude. Kliendi ID-d ei ole saladused, saada „SUKODA server“ ja iOS-i oma Claude'ile.
+5. Terminalis, faili nimega sammust 2: `firebase functions:secrets:set APPLE_SIGNIN_KEY --data-file ~/.sukoda/AuthKey_….p8`
+6. `functions/.env`: neli rida jaotisest „Seadistus“. `APPLE_CLIENT_IDS=ee.sukoda.app`, `GOOGLE_CLIENT_IDS` on „SUKODA server“ ja iOS-i kliendi ID, vahel koma.
+
+**Enne lõigu 2 poodi saatmist**
+
+7. Play Console → „Data safety“ ja App Store Connect → „App Privacy“: uus rida failist `docs/POOD.md`.
+
+## Otsused
+
+Marko, 23.12.2026:
+1. **Kes ja kus:** kõigepealt rakendus, koduhoidja ja pere korraga. Sisenemise ekraan on üks, seega lisatööd ei ole. Liituda saab nupuga ainult koduhoidja. Veeb tuleb pärast oma plaaniga.
+2. **Nupud:** iPhone'is Apple ja Google, Androidis Google, e-posti kohal. Soovitus oli igas telefonis üks nupp; Marko valis iPhone'i mõlemad. Nii saab nupuga siseneda ka see, kelle töölaud või kodu on Gmaili aadressil, aga Apple'i konto teisel.
+3. **Tundmatu konto:** ekraan küsib, kes inimene on. Koduhoidja avab uue töölaua, ka peidetud aadressiga. Kellel on juba kodu või töölaud, kinnitab selle üks kord e-posti koodiga ja edaspidi piisab nupust.
+4. **Liitumine:** töölaud avaneb kohe ja piirkonna saab lisada hiljem. Meilile tuleb üks kiri sisenemislingiga, et töölaua saaks avada ka arvutis.
+
+## Väljaspool skoopi
+
+- Apple Androidis: vajab veebi suunamist. Kes vahetab iPhone'i Androidi vastu ja sisenes Apple'iga, siseneb e-posti koodiga; peidetud aadressiga koduhoidja näeb oma aadressi Konto lehel.
+- Veebi nupud: lõik 3 oma plaaniga.
+- Apple'i serveriteated (inimene tühistab loa Apple'i seadetes): Apple nõuab neid Lõuna-Koreas, mujal soovitab. SUKODA seanss kehtib kuni 90 päeva või „Logi välja“-ni.
+- Kahe olemasoleva konto ühendamine.
+- Töölaua sisenemise e-posti muutmine: seda ei saa ka praegu.
