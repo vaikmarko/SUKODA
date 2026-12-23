@@ -86,6 +86,8 @@ registered at user scope with `claude mcp add estonian --scope user`.)
 | Sa **ei pea** enam helistama · Asjaajamine **mitte** | Ajad tekivad ise · Õhtud on vabad | Marko 23.11.2026: landing and marketing copy uses no negation; say what the person gets, in the positive |
 | Aeg **on allpool** · **ühe puutega** | say the fact itself („Cristelle tuleb homme kell 10:00“) · „lisa kalendrisse“ | Marko 30.11.2026: calques of "is below" and "with one tap" make a letter read machine-written |
 | a letter about times that ends „Seal on ka kõik sinu ajad ja dokumendid“ | one closing sentence about this letter's own next step | Marko 30.11.2026: an add-on about something else reads as filler |
+| Luba **tööpäeva teavitused** | say which notice comes and when: „Homsed tööd õhtul enne, uus soov kohe“ | Marko 23.12.2026: two nouns glued with a genitive, a calque of "workday notifications", tells the reader nothing |
+| Kas **viid** visiidi **edasi**? | Kas **lükkad** visiidi edasi? | *edasi viima* is "carry on"; a time is *edasi lükatud* |
 
 ## Grammar and form
 

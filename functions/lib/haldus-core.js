@@ -797,7 +797,9 @@ function resolveRequestRecipients(order, request) {
   const out = resolveRecipients(order);
   const seen = new Set(out.map((r) => r.email));
   const extraEmail = normalizeEmail(request?.submittedBy?.email || request?.authorEmail || '');
-  if (extraEmail && isValidEmail(extraEmail) && !seen.has(extraEmail)) {
+  // Someone removed from the home since hears nothing more about it: the letters carry its address and times
+  const atHome = homePeople(order).includes(extraEmail) || (order?.contacts || []).some((c) => normalizeEmail(c?.email) === extraEmail);
+  if (extraEmail && isValidEmail(extraEmail) && atHome && !seen.has(extraEmail)) {
     out.push({ email: extraEmail, name: String(request?.submittedBy?.name || '').trim() });
   }
   return out;
@@ -1381,9 +1383,23 @@ function liveAwayPeriods(awayPeriods, todayStr) {
 }
 
 /**
+ * Does this extra go together with that visit, on one card with one „Tehtud“? On a clean: that day's flowers (the
+ * cleaner buys them) and any extra at the same start, e.g. windows. On an ordered extra: only the flowers ordered
+ * with it. `date` and `time` are the home's own calendar.
+ */
+function ridesWith(extra, visit) {
+  if (!extra || !visit || extra.id === visit.id || extra.kind !== 'extra') return false;
+  if (extra.orderId !== visit.orderId || extra.providerId !== visit.providerId || extra.date !== visit.date) return false;
+  const flowers = extra.serviceId === 'flowers';
+  if (visit.kind === 'extra') return flowers && visit.serviceId !== 'flowers' && Boolean(extra.requestId) && extra.requestId === visit.requestId;
+  return flowers || extra.time === visit.time;
+}
+
+/**
  * Move live visits that fall inside an away window to the first day after it.
- * Same clock time. Two homes at the same time land on different days.
- * visits: [{ id, orderId, date, time, status }]
+ * Same clock time. Two homes at the same time land on different days. An extra lands on the day of the visit it goes
+ * with (`with` names it), whatever is free.
+ * visits: [{ id, orderId, date, time, status, kind, serviceId, requestId, providerId }]
  */
 function postponeVisits(visits, from, to) {
   const end = parseDateStr(to);
@@ -1394,8 +1410,10 @@ function postponeVisits(visits, from, to) {
   const inside = (visits || [])
     .filter((v) => v && v.date >= from && v.date <= to && ['scheduled', 'confirmed'].includes(v.status || 'scheduled'))
     .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.time || '').localeCompare(String(b.time || ''))));
-  const moves = [];
-  for (const v of inside) {
+  // The clean before an ordered extra: flowers on a day with both go with the clean
+  const hostOf = (v) => inside.find((o) => o.kind !== 'extra' && ridesWith(v, o)) || inside.find((o) => ridesWith(v, o));
+  const dayOf = new Map();
+  for (const v of inside.filter((o) => !hostOf(o))) {
     const time = String(v.time || '');
     let date = firstBack;
     let guard = 0;
@@ -1404,15 +1422,19 @@ function postponeVisits(visits, from, to) {
       guard += 1;
     }
     taken.add(`${date}|${time}`);
-    moves.push({
+    dayOf.set(v, date);
+  }
+  return inside.map((v) => {
+    const host = hostOf(v);
+    return {
       id: String(v.id || ''),
       orderId: String(v.orderId || ''),
       from: v.date,
-      to: date,
-      time,
-    });
-  }
-  return moves;
+      to: dayOf.get(host || v),
+      time: String(v.time || ''),
+      ...(host ? { with: String(host.id || '') } : {}),
+    };
+  });
 }
 
 // ============================================================
@@ -2951,6 +2973,7 @@ module.exports = {
   isDateAway,
   liveAwayPeriods,
   postponeVisits,
+  ridesWith,
   SERVICE_CATALOGUE,
   SERVICE_CATEGORIES,
   canHoldCategory,

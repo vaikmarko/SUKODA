@@ -21,7 +21,7 @@
       var tabs = {
         tabKodu: { et: 'Kodu', en: 'Home', ru: 'Дом', es: 'Casa' },
         tabServices: { et: 'Teenused', en: 'Services', ru: 'Услуги', es: 'Servicios' },
-        tabMine: { et: 'Minu', en: 'Profile', ru: 'Профиль', es: 'Cuenta' }
+        tabMine: { et: 'Konto', en: 'Account', ru: 'Аккаунт', es: 'Cuenta' }
       };
       Object.keys(tabs).forEach(function (key) { if (!dict[key]) dict[key] = tabs[key]; });
       if (!('serviceWorker' in navigator)) return;
@@ -523,9 +523,11 @@
     },
     async saveContacts() {
         if (this.contactsSaving) return;
-        this.contactsSaving = true;
         this.contactsSaved = false;
         this.contactsError = '';
+        // A person with a phone alone would be dropped without a word: the server keeps who has a name or an address
+        if (this.contacts.some((c) => !String(c.name || '').trim() && !String(c.email || '').trim() && String(c.phone || '').trim())) { this.contactsError = this.t('contactNeedsName'); return; }
+        this.contactsSaving = true;
         try {
             const res = await fetch('/api/me/contacts', {
                 method: 'POST',
@@ -726,12 +728,12 @@
             kind: 'question',
             category: 'cleaning',
             name: this.t(visit ? 'feedbackTitle' : 'cleanerMsgTitle'),
-            description: this.t('feedbackLead'),
+            description: this.t(visit ? 'feedbackLead' : 'msgLead'),
         };
         const title = this.t(visit ? 'feedbackTitle' : 'cleanerMsgTitle');
         const desc = visit && visit.scheduledAt
             ? this.t('feedbackVisitRef', { date: this.listDate(visit.scheduledAt) }) + '. ' + this.t('feedbackLead')
-            : this.t('feedbackLead');
+            : this.t(visit ? 'feedbackLead' : 'msgLead');
         this.feedbackVisit = visit;
         this.openRequest({ ...base, name: title, description: desc });
     },
@@ -898,7 +900,8 @@
         if (this.telliBusy) return this.t('telliSending');
         if (this.telliGathering) return this.t('wantIt');
         if (!this.showProvider && this.telliQuote && this.telliQuote.cardRequired && this.telliSumAmount) return this.t('confirmPay', { amount: this.telliSumAmount });
-        return this.t('confirmTime');
+        // „Telli“, as every other form: the housekeeper confirms the time, not the family
+        return this.t('confirmOrder');
     },
     get flowerButtonText() {
         if (this.telliBusy) return this.t('telliSending');
@@ -1049,13 +1052,18 @@
     get serviceRows() {
         const rows = [];
         const visit = this.nextCleanVisit;
+        // A confirmed wish and its visit are one row, and the row opens the wish's thread
+        const wishOf = (booking) => {
+            const wish = (this.extras.requests || []).find((r) => r.status === 'confirmed' && r.bookingId === booking.id);
+            return wish ? { open: 'thread', requestId: wish.id } : { open: '' };
+        };
         if (visit) {
             rows.push({
                 id: 'visit-' + visit.id,
                 name: this.visitLabel(visit) || this.t('orderClean'),
                 meta: this.whenLine(visit.scheduledAt),
                 status: this.t('statusConfirmed'),
-                open: '',
+                ...wishOf(visit),
             });
         }
         (this.upcomingBookings || []).forEach((booking) => {
@@ -1066,10 +1074,11 @@
                 name: this.visitLabel(booking),
                 meta: this.whenLine(booking.scheduledAt),
                 status: this.t('statusConfirmed'),
-                open: '',
+                ...wishOf(booking),
             });
         });
         (this.extras.requests || []).forEach((request) => {
+            if (request.status === 'confirmed' && rows.some((row) => row.requestId === request.id)) return;
             if (!['requested', 'confirmed', 'declined', 'answered'].includes(request.status)) return;
             const day = request.preferredDate ? this.whenLine(String(request.preferredDate).slice(0, 10), false) : '';
             rows.push({
@@ -1272,7 +1281,8 @@
     get requestFootKey() {
         const s = this.requestService;
         if (!this.isOrderable(s)) return 'footInterest';
-        if (s?.id === 'cleaning-note') return 'footCleaner';
+        // Its lead already says who answers and where
+        if (s?.id === 'cleaning-note') return '';
         if (this.requestKind === 'question') return 'footQuestion';
         if (this.requestKind === 'issue') return 'footIssue';
         return s?.priceLabel?.included ? 'footVisitIncluded' : 'footVisit';
@@ -1419,7 +1429,7 @@
             'warranty-claim': 'phWarrantyClaim', 'home-manual': 'phHomeManual', 'building-question': 'phBuildingQuestion',
             flowers: 'phFlowers', 'extra-works': 'phExtraWorks', 'appliance-care': 'phApplianceCare', laundry: 'phLaundry',
             rugs: 'phRugs', curtains: 'phCurtains', lock: 'phLock', 'appliance-install': 'phApplianceInstall',
-            'away-care': 'phAwayCare', 'small-repairs': 'phSmallRepairs', 'cleaning-note': 'phCleaningNote', other: 'phOther',
+            'away-care': 'phAwayCare', 'small-repairs': 'phSmallRepairs', 'cleaning-note': this.feedbackVisit ? 'phCleaningNote' : 'phMessage', other: 'phOther',
         };
         return this.t(map[id] || 'phDefault');
     },
@@ -1481,14 +1491,17 @@
         if (!request || !request.preferredDate) return '';
         const raw = String(request.preferredDate);
         const iso = raw.length === 10 ? raw + 'T12:00:00' : raw;
-        return request.preferredTime ? this.formatDate(iso) + ' ' + request.preferredTime : this.formatDate(iso);
+        const day = this.formatDate(iso);
+        return day.charAt(0).toUpperCase() + day.slice(1) + (request.preferredTime ? ' ' + request.preferredTime : '');
     },
     get pendingReschedules() {
         return (this.extras.requests || []).filter((r) => r.type === 'reschedule' && r.status === 'requested');
     },
     /** Withdraw a request. Returns true only when it was actually withdrawn, so the caller knows whether to close the thread. */
     async cancelRequest(r) {
-        if (!confirm(this.t('withdrawAsk'))) return false;
+        // A declined wish only moves under „Varasemad“. The visit a new time was asked for does not come back
+        const ask = this.t('withdrawAsk') + (r.type === 'reschedule' ? ' ' + this.t('pendingDroppedShort') : '');
+        if (r.status !== 'declined' && !confirm(ask)) return false;
         try {
             const res = await fetch('/api/me/requests/cancel', {
                 method: 'POST',
@@ -1508,6 +1521,8 @@
     requestStatusLabel(status, r) {
         const keys = { requested: 'statusRequested', confirmed: 'statusConfirmed', completed: 'statusCompleted', answered: 'statusAnswered', declined: 'statusDeclined', cancelled: 'statusCancelled' };
         if (status === 'declined' && r && (r.outcome === 'not_covered' || (!r.outcome && r.kind === 'issue'))) return this.t('statusReviewed');
+        // A new time that was confirmed is confirmed: the visit itself is still to come
+        if (status === 'completed' && r && r.type === 'reschedule') return this.t('statusConfirmed');
         return keys[status] ? this.t(keys[status]) : (status || '');
     },
     isNotCovered(r) { return !!r && r.status === 'declined' && (r.outcome === 'not_covered' || (!r.outcome && r.kind === 'issue')); },
@@ -1535,8 +1550,13 @@
         this.proposeBooking = null;
         this.dialogClosed('propose');
     },
+    /** The visit's own time is not a new time: asking for it would only cancel the visit */
+    get proposeSame() {
+        const at = this.proposeBooking?.scheduledAt;
+        return !!at && window.SUKODA_TIME.getDateString(new Date(at)) === this.proposeDate && this.formatTime(at) === this.proposeTime;
+    },
     async submitPropose() {
-        if (!this.proposeBooking || !this.proposeDate || !this.proposeTime || this.proposeProcessing) return;
+        if (!this.proposeBooking || !this.proposeDate || !this.proposeTime || this.proposeSame || this.proposeProcessing) return;
         this.proposeProcessing = true;
         this.proposeError = '';
         try {
@@ -1951,11 +1971,11 @@
         const freq = { weekly: this.t('rhythmWeek'), biweekly: this.t('rhythmTwo'), monthly: this.t('rhythmMonth'), once: this.t('rhythmOnce') }[s.frequency] || '';
         let day = '';
         if (Number.isInteger(s.weekday)) {
-            const label = new Intl.DateTimeFormat(this.locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 4 + s.weekday)));
-            day = label ? label.charAt(0).toUpperCase() + label.slice(1) : '';
+            day = new Intl.DateTimeFormat(this.locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 4 + s.weekday)));
         }
         const when = [day, s.time].filter(Boolean).join(' ');
-        return [freq, when].filter(Boolean).join(', ') || this.t('pkgAgreed');
+        const out = [freq, when].filter(Boolean).join(', ') || this.t('pkgAgreed');
+        return out.charAt(0).toUpperCase() + out.slice(1);
     },
     get dealPrice() {
         const amount = this.order && this.order.schedule && this.order.schedule.price;
@@ -2504,7 +2524,7 @@
 
                             <p x-show="requestError" x-cloak class="text-sm text-err" x-text="requestError" role="alert"></p>
                             <div>
-                                <p class="text-sm text-muted leading-relaxed" x-text="t(requestFootKey)"></p>
+                                <p x-show="requestFootKey" class="text-sm text-muted leading-relaxed" x-text="requestFootKey ? t(requestFootKey) : ''"></p>
                                 <button type="submit" :disabled="requestProcessing || (isOrderable(requestService) && requestNoteTooShort) || (requestKind === 'visit' && isOrderable(requestService) && !requestDate)" class="p-go is-wide mt-4" x-text="requestProcessing ? t('telliSending') : (!isOrderable(requestService) ? t('wantThis') : requestKind === 'issue' ? t('reportProblem') : t('sendNoun', { noun: requestNoun.toLowerCase() }))"></button>
                             </div>
                         </form>
@@ -2562,7 +2582,7 @@
                         <p x-show="threadError" x-cloak class="text-sm text-err mt-2" x-text="threadError" role="alert"></p>
                         <div class="flex items-center justify-between gap-4 mt-3">
                             <button type="submit" :disabled="!threadText.trim() || threadSending" class="p-go is-sm" x-text="threadSending ? t('telliSending') : t('sendWord')"></button>
-                            <button type="button" x-show="viewRequest?.status === 'requested'" @click="cancelRequest(viewRequest).then((ok) => { if (ok) closeThread(); })" class="p-go-2 is-sm" x-text="t('withdraw')"></button>
+                            <button type="button" x-show="viewRequest?.status === 'requested' || (viewRequest?.status === 'declined' && !viewRequest?.paid)" @click="cancelRequest(viewRequest).then((ok) => { if (ok) closeThread(); })" class="p-go-2 is-sm" x-text="viewRequest?.status === 'declined' ? t('hideIt') : t('withdraw')"></button>
                         </div>
                     </form>
                 </div>
@@ -2601,7 +2621,7 @@
                             </div>
                             <p x-show="proposeError" x-cloak class="text-sm text-err" x-text="proposeError" role="alert"></p>
                             <div class="flex gap-3 pt-2">
-                                <button type="submit" :disabled="!proposeDate || !proposeTime || proposeProcessing" class="p-go is-sm flex-1" x-text="proposeProcessing ? t('telliSending') : t('sendWord')"></button>
+                                <button type="submit" :disabled="!proposeDate || !proposeTime || proposeSame || proposeProcessing" class="p-go is-sm flex-1" x-text="proposeProcessing ? t('telliSending') : t('sendWord')"></button>
                                 <button type="button" @click="closePropose()" class="p-go-2 is-sm" x-text="t('docCancel')"></button>
                             </div>
                         </form>

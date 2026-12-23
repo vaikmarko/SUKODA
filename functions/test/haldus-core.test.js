@@ -821,14 +821,14 @@ test('a letter Resend refused with 429 goes again after 1 and 3 seconds; a 5xx o
     };
     vm.createContext(sandbox);
     vm.runInContext(`${src.slice(from, to + 2)}\nthis.sendEmail = sendEmail;`, sandbox);
-    await sandbox.sendEmail({ to: 'kati@example.com', subject: 'Homme', html: '<p>Homme</p>' });
-    return { tries: tries.length, waits, kept };
+    const sent = await sandbox.sendEmail({ to: 'kati@example.com', subject: 'Homme', html: '<p>Homme</p>' });
+    return { sent, tries: tries.length, waits, kept };
   };
   const busy = { data: null, error: { statusCode: 429, name: 'rate_limit_exceeded', message: 'Too many requests' } };
-  assert.deepEqual(await run([busy, { data: { id: 'm1' }, error: null }]), { tries: 2, waits: [1000], kept: [] });
-  assert.deepEqual(await run([busy]), { tries: 3, waits: [1000, 3000], kept: [3] });
-  assert.deepEqual(await run([{ data: null, error: { statusCode: 500, name: 'internal_server_error', message: 'x' } }]), { tries: 1, waits: [], kept: [1] });
-  assert.deepEqual(await run([{ data: null, error: { statusCode: 422, name: 'validation_error', message: 'x' } }]), { tries: 1, waits: [], kept: [1] });
+  assert.deepEqual(await run([busy, { data: { id: 'm1' }, error: null }]), { sent: true, tries: 2, waits: [1000], kept: [] });
+  assert.deepEqual(await run([busy]), { sent: false, tries: 3, waits: [1000, 3000], kept: [3] });
+  assert.deepEqual(await run([{ data: null, error: { statusCode: 500, name: 'internal_server_error', message: 'x' } }]), { sent: false, tries: 1, waits: [], kept: [1] });
+  assert.deepEqual(await run([{ data: null, error: { statusCode: 422, name: 'validation_error', message: 'x' } }]), { sent: false, tries: 1, waits: [], kept: [1] });
 });
 
 // ------------------------------------------------------------
@@ -892,6 +892,28 @@ test('a provider away moves visits to the day after, and two homes at one time d
   assert.deepEqual(moves.map((m) => [m.id, m.to, m.time]), [
     ['a', '2026-10-04', '10:00'],
     ['b', '2026-10-05', '10:00'],
+  ]);
+});
+
+test('extras go with their clean out of an away window, and do not push another home a day on', () => {
+  const row = (id, orderId, extra = {}) => ({ id, orderId, date: '2026-10-02', time: '10:00', status: 'scheduled', kind: 'regular', providerId: 'p1', ...extra });
+  const moves = core.postponeVisits([
+    row('early-flowers', 'h1', { kind: 'extra', serviceId: 'flowers', time: '09:00' }),
+    row('clean', 'h1'),
+    row('windows', 'h1', { kind: 'extra', serviceId: 'windows' }),
+    row('afternoon', 'h1', { kind: 'extra', serviceId: 'handyman', time: '15:00' }),
+    row('neighbour', 'h2'),
+    row('extra-clean', 'h3', { kind: 'extra', serviceId: 'extra-clean', time: '12:00', requestId: 'r1' }),
+    row('its-flowers', 'h3', { kind: 'extra', serviceId: 'flowers', time: '12:00', requestId: 'r1' }),
+  ], '2026-10-01', '2026-10-03');
+  assert.deepEqual(moves.map((m) => [m.id, m.to, m.time, m.with]), [
+    ['early-flowers', '2026-10-04', '09:00', 'clean'],
+    ['clean', '2026-10-04', '10:00', undefined],
+    ['windows', '2026-10-04', '10:00', 'clean'],
+    ['neighbour', '2026-10-05', '10:00', undefined],
+    ['extra-clean', '2026-10-04', '12:00', undefined],
+    ['its-flowers', '2026-10-04', '12:00', 'extra-clean'],
+    ['afternoon', '2026-10-04', '15:00', undefined],
   ]);
 });
 
@@ -1504,6 +1526,9 @@ test('resolveRequestRecipients includes notifying household members and the subm
   };
   const recs = core.resolveRequestRecipients(order, { submittedBy: { email: 'vaikne@kodu.ee', name: 'Vaikne' } });
   assert.deepEqual(recs.map((r) => r.email), ['marko@kodu.ee', 'mari@kodu.ee', 'vaikne@kodu.ee']);
+  // Removed from the home since: the letters carry its address and times
+  const gone = core.resolveRequestRecipients({ ...order, contacts: [order.contacts[0]] }, { submittedBy: { email: 'vaikne@kodu.ee', name: 'Vaikne' } });
+  assert.deepEqual(gone.map((r) => r.email), ['marko@kodu.ee', 'mari@kodu.ee']);
 });
 
 test('primaryTrade, providerInviteCode and toggleInvoicedHome support all trades and self-serve invoicing', () => {
@@ -2131,7 +2156,7 @@ test('the old SUKODA-sells admin functions and the printed cards are gone, and a
   // The provider's mail about a new home uses the desk's words: the invite link, and the client under her homes
   assert.doesNotMatch(haldus, /kutsekaar/i);
   assert.match(haldus, /Uus kodu kutselingiga/);
-  assert.ok(desk.includes('ilmub sinu kodude alla') && haldus.includes('on nüüd sinu kodude all'));
+  assert.ok(desk.includes('tema kodu ilmub sinu kodude nimekirja') && haldus.includes('on nüüd sinu kodude nimekirjas'));
 });
 
 test('the limiter key is counted from the end of X-Forwarded-For, where a visitor cannot write', () => {

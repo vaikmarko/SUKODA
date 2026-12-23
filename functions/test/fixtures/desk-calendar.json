@@ -535,7 +535,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Mari Tamm · praegu 1. detsember 09:00"
+                  "subtitle": "Mari Tamm · senine aeg: 1. detsember 09:00"
                 }
               },
               "b2": {
@@ -559,7 +559,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Mari Tamm · praegu 3. detsember 09:00"
+                  "subtitle": "Mari Tamm · senine aeg: 3. detsember 09:00"
                 }
               },
               "b3": {
@@ -583,7 +583,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Jaan Kask · praegu täna 10:00"
+                  "subtitle": "Jaan Kask · senine aeg: täna 10:00"
                 }
               },
               "b4": {
@@ -607,7 +607,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Jaan Kask · praegu täna 10:00"
+                  "subtitle": "Jaan Kask · senine aeg: täna 10:00"
                 }
               },
               "b22": {
@@ -631,7 +631,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Mari Tamm · praegu täna 12:00"
+                  "subtitle": "Mari Tamm · senine aeg: täna 12:00"
                 }
               },
               "b5": {
@@ -655,7 +655,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Mari Tamm · praegu täna 14:00"
+                  "subtitle": "Mari Tamm · senine aeg: täna 14:00"
                 }
               },
               "b6": {
@@ -679,7 +679,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Liis Saar · praegu täna 16:00"
+                  "subtitle": "Liis Saar · senine aeg: täna 16:00"
                 }
               },
               "b7": {
@@ -703,7 +703,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Tiina · praegu täna 17:00"
+                  "subtitle": "Tiina · senine aeg: täna 17:00"
                 }
               },
               "b11": {
@@ -727,7 +727,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Mari Tamm · praegu homme 10:00"
+                  "subtitle": "Mari Tamm · senine aeg: homme 10:00"
                 }
               },
               "b12": {
@@ -751,7 +751,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Jaan Kask · praegu L 12. detsember 10:00"
+                  "subtitle": "Jaan Kask · senine aeg: L 12. detsember 10:00"
                 }
               },
               "b13": {
@@ -775,7 +775,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Liis Saar · praegu N 17. detsember 10:00"
+                  "subtitle": "Liis Saar · senine aeg: N 17. detsember 10:00"
                 }
               },
               "b14": {
@@ -799,7 +799,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Mari Tamm · praegu N 17. detsember 10:00"
+                  "subtitle": "Mari Tamm · senine aeg: N 17. detsember 10:00"
                 }
               },
               "b15": {
@@ -823,7 +823,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Mustamäe tee 5 · praegu R 18. detsember 10:00"
+                  "subtitle": "Mustamäe tee 5 · senine aeg: R 18. detsember 10:00"
                 }
               },
               "b8": {
@@ -847,7 +847,7 @@
                   "serviceId": "",
                   "note": "Jõulukuusk",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Mari Tamm · praegu N 24. detsember 10:00"
+                  "subtitle": "Mari Tamm · senine aeg: N 24. detsember 10:00"
                 }
               }
             },
@@ -1062,7 +1062,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Change the visit time",
-                  "subtitle": "Mari Tamm · now 2 November 09:00"
+                  "subtitle": "Mari Tamm · booked for 2 November 09:00"
                 }
               },
               "b17": {
@@ -1086,7 +1086,7 @@
                   "serviceId": "",
                   "note": "Võti postkastis",
                   "title": "Change the visit time",
-                  "subtitle": "Jaan Kask · now 29 November 10:00"
+                  "subtitle": "Jaan Kask · booked for 29 November 10:00"
                 }
               }
             },
@@ -1287,7 +1287,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Mari Tamm · сейчас пн 1 февраля 2027 09:00"
+                  "subtitle": "Mari Tamm · назначено: пн 1 февраля 2027 09:00"
                 }
               },
               "b19": {
@@ -1311,7 +1311,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Jaan Kask · сейчас ср 24 февраля 2027 10:00"
+                  "subtitle": "Jaan Kask · назначено: ср 24 февраля 2027 10:00"
                 }
               }
             },
@@ -1519,7 +1519,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Cambiar la hora de la visita",
-                  "subtitle": "Mari Tamm · hora actual: vie, 26 de marzo de 2027 09:00"
+                  "subtitle": "Mari Tamm · hora reservada: vie, 26 de marzo de 2027 09:00"
                 }
               },
               "b21": {
@@ -1543,7 +1543,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Cambiar la hora de la visita",
-                  "subtitle": "Liis Saar · hora actual: dom, 28 de marzo de 2027 10:00"
+                  "subtitle": "Liis Saar · hora reservada: dom, 28 de marzo de 2027 10:00"
                 }
               }
             },
@@ -1751,7 +1751,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Liis Saar · praegu R 1. jaanuar 2027 00:30"
+                  "subtitle": "Liis Saar · senine aeg: R 1. jaanuar 2027 00:30"
                 }
               }
             },
@@ -1959,7 +1959,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Mari Tamm · сейчас 1 декабря 09:00"
+                  "subtitle": "Mari Tamm · назначено: 1 декабря 09:00"
                 }
               },
               "b2": {
@@ -1983,7 +1983,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Mari Tamm · сейчас 3 декабря 09:00"
+                  "subtitle": "Mari Tamm · назначено: 3 декабря 09:00"
                 }
               },
               "b3": {
@@ -2007,7 +2007,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Jaan Kask · сейчас сегодня 10:00"
+                  "subtitle": "Jaan Kask · назначено: сегодня 10:00"
                 }
               },
               "b4": {
@@ -2031,7 +2031,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Jaan Kask · сейчас сегодня 10:00"
+                  "subtitle": "Jaan Kask · назначено: сегодня 10:00"
                 }
               },
               "b22": {
@@ -2055,7 +2055,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Mari Tamm · сейчас сегодня 12:00"
+                  "subtitle": "Mari Tamm · назначено: сегодня 12:00"
                 }
               },
               "b5": {
@@ -2079,7 +2079,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Mari Tamm · сейчас сегодня 14:00"
+                  "subtitle": "Mari Tamm · назначено: сегодня 14:00"
                 }
               },
               "b6": {
@@ -2103,7 +2103,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Liis Saar · сейчас сегодня 16:00"
+                  "subtitle": "Liis Saar · назначено: сегодня 16:00"
                 }
               },
               "b7": {
@@ -2127,7 +2127,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Tiina · сейчас сегодня 17:00"
+                  "subtitle": "Tiina · назначено: сегодня 17:00"
                 }
               },
               "b11": {
@@ -2151,7 +2151,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Mari Tamm · сейчас завтра 10:00"
+                  "subtitle": "Mari Tamm · назначено: завтра 10:00"
                 }
               },
               "b12": {
@@ -2175,7 +2175,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Jaan Kask · сейчас сб 12 декабря 10:00"
+                  "subtitle": "Jaan Kask · назначено: сб 12 декабря 10:00"
                 }
               },
               "b13": {
@@ -2199,7 +2199,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Liis Saar · сейчас чт 17 декабря 10:00"
+                  "subtitle": "Liis Saar · назначено: чт 17 декабря 10:00"
                 }
               },
               "b14": {
@@ -2223,7 +2223,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Mari Tamm · сейчас чт 17 декабря 10:00"
+                  "subtitle": "Mari Tamm · назначено: чт 17 декабря 10:00"
                 }
               },
               "b15": {
@@ -2247,7 +2247,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Mustamäe tee 5 · сейчас пт 18 декабря 10:00"
+                  "subtitle": "Mustamäe tee 5 · назначено: пт 18 декабря 10:00"
                 }
               },
               "b8": {
@@ -2271,7 +2271,7 @@
                   "serviceId": "",
                   "note": "Jõulukuusk",
                   "title": "Изменить время визита",
-                  "subtitle": "Mari Tamm · сейчас чт 24 декабря 10:00"
+                  "subtitle": "Mari Tamm · назначено: чт 24 декабря 10:00"
                 }
               }
             },
@@ -2599,7 +2599,7 @@
                   "serviceId": "small-repairs",
                   "note": "",
                   "title": "Change the visit time",
-                  "subtitle": "Anne Lepp · now 8 December 12:00"
+                  "subtitle": "Anne Lepp · booked for 8 December 12:00"
                 }
               },
               "k2": {
@@ -2623,7 +2623,7 @@
                   "serviceId": "small-repairs",
                   "note": "",
                   "title": "Change the visit time",
-                  "subtitle": "Urmas Kuusk · now Mon 14 December 14:00"
+                  "subtitle": "Urmas Kuusk · booked for Mon 14 December 14:00"
                 }
               },
               "k3": {
@@ -2647,7 +2647,7 @@
                   "serviceId": "small-repairs",
                   "note": "",
                   "title": "Change the visit time",
-                  "subtitle": "Anne Lepp · now Mon 21 December 11:00"
+                  "subtitle": "Anne Lepp · booked for Mon 21 December 11:00"
                 }
               }
             },
@@ -2771,7 +2771,7 @@
                   "serviceId": "small-repairs",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Anne Lepp · praegu 8. detsember 12:00"
+                  "subtitle": "Anne Lepp · senine aeg: 8. detsember 12:00"
                 }
               },
               "k2": {
@@ -2795,7 +2795,7 @@
                   "serviceId": "small-repairs",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Urmas Kuusk · praegu E 14. detsember 14:00"
+                  "subtitle": "Urmas Kuusk · senine aeg: E 14. detsember 14:00"
                 }
               },
               "k3": {
@@ -2819,7 +2819,7 @@
                   "serviceId": "small-repairs",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Anne Lepp · praegu E 21. detsember 11:00"
+                  "subtitle": "Anne Lepp · senine aeg: E 21. detsember 11:00"
                 }
               }
             },
@@ -2943,7 +2943,7 @@
                   "serviceId": "small-repairs",
                   "note": "",
                   "title": "Cambiar la hora de la visita",
-                  "subtitle": "Anne Lepp · hora actual: 8 de diciembre 12:00"
+                  "subtitle": "Anne Lepp · hora reservada: 8 de diciembre 12:00"
                 }
               },
               "k2": {
@@ -2967,7 +2967,7 @@
                   "serviceId": "small-repairs",
                   "note": "",
                   "title": "Cambiar la hora de la visita",
-                  "subtitle": "Urmas Kuusk · hora actual: 14 de diciembre 14:00"
+                  "subtitle": "Urmas Kuusk · hora reservada: 14 de diciembre 14:00"
                 }
               },
               "k3": {
@@ -2991,7 +2991,7 @@
                   "serviceId": "small-repairs",
                   "note": "",
                   "title": "Cambiar la hora de la visita",
-                  "subtitle": "Anne Lepp · hora actual: 21 de diciembre 11:00"
+                  "subtitle": "Anne Lepp · hora reservada: 21 de diciembre 11:00"
                 }
               }
             },
@@ -3208,7 +3208,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Cambiar la hora de la visita",
-                  "subtitle": "Carmen Ruiz · hora actual: 24 de diciembre 10:30"
+                  "subtitle": "Carmen Ruiz · hora reservada: 24 de diciembre 10:30"
                 }
               },
               "s3": {
@@ -3232,7 +3232,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Cambiar la hora de la visita",
-                  "subtitle": "Carmen Ruiz · hora actual: 25 de diciembre 23:30"
+                  "subtitle": "Carmen Ruiz · hora reservada: 25 de diciembre 23:30"
                 }
               }
             },
@@ -3325,7 +3325,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Change the visit time",
-                  "subtitle": "Carmen Ruiz · now Fri 1 January 2027 00:30"
+                  "subtitle": "Carmen Ruiz · booked for Fri 1 January 2027 00:30"
                 }
               }
             },
@@ -3457,7 +3457,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Muuda visiidi aega",
-                  "subtitle": "Kalle Kivi · praegu K 23. juuni 10:00"
+                  "subtitle": "Kalle Kivi · senine aeg: K 23. juuni 10:00"
                 }
               }
             },
@@ -3550,7 +3550,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Изменить время визита",
-                  "subtitle": "Kalle Kivi · сейчас сегодня 10:00"
+                  "subtitle": "Kalle Kivi · назначено: сегодня 10:00"
                 }
               }
             },
@@ -3696,7 +3696,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Change the visit time",
-                  "subtitle": "Tom Hill · now 24 February 09:00"
+                  "subtitle": "Tom Hill · booked for 24 February 09:00"
                 }
               },
               "x1": {
@@ -3720,7 +3720,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Change the visit time",
-                  "subtitle": "Tom Hill · now tomorrow 09:00"
+                  "subtitle": "Tom Hill · booked for tomorrow 09:00"
                 }
               }
             },

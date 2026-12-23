@@ -510,7 +510,7 @@ const PART_METHODS = ['openCustomerDetail', 'openDetailView', 'closeDetailView',
   'saveSchedule', 'saveContacts', 'saveNotes', 'okJson', 'caughtText', 'rowKey', 'maintIntervalLabel', 'maintDueLabel', 'maintSuggestionsFor',
   'maintAction', 'addCustomerAway', 'removeCustomerAway', 'maintName', 'ownField', 'svcName'];
 
-/** A button of Kodu rütm as the page has it: when it shows, what it posts, what it says */
+/** A button of Kodu hooldus as the page has it: when it shows, what it posts, what it says */
 function rhythmButton(re, what) {
   const m = html.match(re);
   assert.ok(m, what + ' is not found in haldus.html');
@@ -532,7 +532,7 @@ const PART_EXPR = {
   chip: rhythmButton(/<button type="button" @click="(?<click>maintAction\(\{ action: 'add', catalogId: m\.id \}\))" :disabled="detail\.saving" class="p-chip is-wrap" :class="(?<quiet>[^"]*)" :title="[^"]*" x-text="(?<text>[^"]*)"/, 'a rhythm suggestion'),
   own: rhythmButton(/<button type="button" @click="(?<click>maintAction\(\{ action: 'add', name: [^"]*)" :disabled="(?<off>[^"]*)"/, 'Lisa of an own row'),
   awayRange: `__text(${AWAY_RANGE[1]}) + ((${AWAY_RANGE[2]}) ? ' – ' + __text(${AWAY_RANGE[3]}) : '')`,
-  awayMeta: pageExpr(/<p class="text-sm text-muted truncate" x-text="([^"]*)"><\/p>/, 'an away row\'s second line'),
+  awayMeta: pageExpr(/recordDate\(p\.to\)[^\n]*\n\s*<p class="text-sm text-muted" x-text="([^"]*)"><\/p>/, 'an away row\'s second line'),
   awayOff: pageExpr(/@click="addCustomerAway\(\)" :disabled="([^"]*)"/, 'the away form\'s Salvesta'),
 };
 
@@ -660,7 +660,7 @@ const ACCOUNT_EXPR = {
   // A catalogue row's „Hinnas sees“ box (haldus.html:607): not on Koristus and flowers
   included: pageExpr(/<label x-show="([^"]*)" class="flex items-start gap-2 py-3 text-base text-muted"><input type="checkbox" class="mt-1 accent-black" :value="ex\.id" x-model="availForm\.includedExtras"/, 'a service row\'s „Hinnas sees“'),
   // The fields the steps type into, held to the page: what shows them and the model they write
-  priceShown: pageExpr(/<input x-show="([^"]*)" type="text" maxlength="40" class="h-price-in" :placeholder="svcHint\(ex\) \|\| t\('pricePh'\)" [^>]*x-model="availForm\.extraPrices\[ex\.id\]">/, 'a service row\'s price'),
+  priceShown: pageExpr(/<input x-show="([^"]*)" type="text" maxlength="40" class="h-price-in" :placeholder="svcSumHint\(ex\)" [^>]*x-model="availForm\.extraPrices\[ex\.id\]">/, 'a service row\'s price'),
   ownFields: pageExpr(/<template x-for="\(own, i\) in availForm\.ownServices" :key="own\.id">([\s\S]*?)<\/template>/, 'an own service\'s row'),
   awayLine: `__text(${ACCOUNT_AWAY[1]}) + ((${ACCOUNT_AWAY[2]}) ? __text(${ACCOUNT_AWAY[3]}) : '')`,
   // loadData fills Minu andmed from the answer `d`; the page's own literal

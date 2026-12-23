@@ -1275,7 +1275,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis: esmaspäev, 14. detsember, 08:15.",
-                "wishMeta": "Klient soovib esmaspäev, 14. detsember · 08:15 · Kiire",
+                "wishMeta": "Klient soovib: esmaspäev, 14. detsember · 08:15 · Kiire",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "esmaspäev, 14. detsember"
@@ -1305,7 +1305,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan soovis: reede, 11. detsember.",
-                "wishMeta": "Klient soovib reede, 11. detsember · koos koristusega · Lilled 45 €",
+                "wishMeta": "Klient soovib: reede, 11. detsember · koos koristusega · Lilled 45 €",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": "reede, 11. detsember"
@@ -1335,7 +1335,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
@@ -1372,7 +1372,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis: teisipäev, 1. detsember, 21:00.",
-                "wishMeta": "Klient soovib teisipäev, 1. detsember · 21:00 · Lilled 35 €",
+                "wishMeta": "Klient soovib: teisipäev, 1. detsember · 21:00 · Lilled 35 €",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "teisipäev, 1. detsember"
@@ -1409,7 +1409,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis: kolmapäev, 16. detsember.",
-                "wishMeta": "Klient soovib kolmapäev, 16. detsember",
+                "wishMeta": "Klient soovib: kolmapäev, 16. detsember",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "kolmapäev, 16. detsember"
@@ -1454,7 +1454,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": ""
@@ -1484,7 +1484,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Liis soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Liis Kuusk",
                 "wishDay": ""
@@ -1566,7 +1566,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis: teisipäev, 15. detsember.",
-                "wishMeta": "Klient soovib teisipäev, 15. detsember",
+                "wishMeta": "Klient soovib: teisipäev, 15. detsember",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "teisipäev, 15. detsember"
@@ -1596,7 +1596,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Liis soovis: laupäev, 19. detsember, 12:00.",
-                "wishMeta": "Klient soovib laupäev, 19. detsember · 12:00",
+                "wishMeta": "Klient soovib: laupäev, 19. detsember · 12:00",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Liis Kuusk",
                 "wishDay": "laupäev, 19. detsember"
@@ -1626,7 +1626,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Peeter soovis: laupäev, 12. detsember.",
-                "wishMeta": "Klient soovib laupäev, 12. detsember",
+                "wishMeta": "Klient soovib: laupäev, 12. detsember",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Peeter Mets · Tartu mnt 80, Tallinn",
                 "wishDay": "laupäev, 12. detsember"
@@ -1663,7 +1663,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis: esmaspäev, 14. detsember.",
-                "wishMeta": "Klient soovib esmaspäev, 14. detsember · koos koristusega",
+                "wishMeta": "Klient soovib: esmaspäev, 14. detsember · koos koristusega",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "esmaspäev, 14. detsember"
@@ -1700,7 +1700,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis: reede, 11. detsember.",
-                "wishMeta": "Klient soovib reede, 11. detsember",
+                "wishMeta": "Klient soovib: reede, 11. detsember",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "reede, 11. detsember"
@@ -1737,7 +1737,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis: teisipäev, 22. detsember.",
-                "wishMeta": "Klient soovib teisipäev, 22. detsember",
+                "wishMeta": "Klient soovib: teisipäev, 22. detsember",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "teisipäev, 22. detsember"
@@ -1783,7 +1783,7 @@
                 },
                 "propose": {"date":"2026-12-20","time":"13:00"},
                 "proposeWished": "Mari soovis: teisipäev, 15. detsember.",
-                "wishMeta": "Klient soovib teisipäev, 15. detsember",
+                "wishMeta": "Klient soovib: teisipäev, 15. detsember",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "teisipäev, 15. detsember"
@@ -1813,7 +1813,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "9. detsember",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
@@ -1853,7 +1853,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "K 16. detsember 10:00",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": ""
@@ -1905,7 +1905,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "3. detsember 10:00",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
@@ -1997,7 +1997,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "5. detsember",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": ""
@@ -2027,7 +2027,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "6. detsember",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
@@ -2057,7 +2057,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Liis soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "7. detsember",
                 "customerAddress": "Liis Kuusk",
                 "wishDay": ""
@@ -2133,7 +2133,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "1. mai",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
@@ -2170,7 +2170,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari soovis esimest vaba aega.",
-                "wishMeta": "Klient soovib esimesel võimalusel",
+                "wishMeta": "Klient soovib esimest vaba aega",
                 "handledWhen": "1. november",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": ""
@@ -2283,7 +2283,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит: понедельник, 14 декабря, 08:15.",
-                "wishMeta": "Клиент просит понедельник, 14 декабря · 08:15 · Срочно",
+                "wishMeta": "Клиент просит: понедельник, 14 декабря · 08:15 · Срочно",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "понедельник, 14 декабря"
@@ -2313,7 +2313,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan просит: пятница, 11 декабря.",
-                "wishMeta": "Клиент просит пятница, 11 декабря · вместе с уборкой · Цветы 45 €",
+                "wishMeta": "Клиент просит: пятница, 11 декабря · вместе с уборкой · Цветы 45 €",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": "пятница, 11 декабря"
@@ -2343,7 +2343,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
@@ -2380,7 +2380,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит: вторник, 1 декабря, 21:00.",
-                "wishMeta": "Клиент просит вторник, 1 декабря · 21:00 · Цветы 35 €",
+                "wishMeta": "Клиент просит: вторник, 1 декабря · 21:00 · Цветы 35 €",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "вторник, 1 декабря"
@@ -2417,7 +2417,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит: среда, 16 декабря.",
-                "wishMeta": "Клиент просит среда, 16 декабря",
+                "wishMeta": "Клиент просит: среда, 16 декабря",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "среда, 16 декабря"
@@ -2462,7 +2462,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": ""
@@ -2492,7 +2492,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Liis просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Liis Kuusk",
                 "wishDay": ""
@@ -2574,7 +2574,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит: вторник, 15 декабря.",
-                "wishMeta": "Клиент просит вторник, 15 декабря",
+                "wishMeta": "Клиент просит: вторник, 15 декабря",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "вторник, 15 декабря"
@@ -2604,7 +2604,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Liis просит: суббота, 19 декабря, 12:00.",
-                "wishMeta": "Клиент просит суббота, 19 декабря · 12:00",
+                "wishMeta": "Клиент просит: суббота, 19 декабря · 12:00",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Liis Kuusk",
                 "wishDay": "суббота, 19 декабря"
@@ -2634,7 +2634,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Peeter просит: суббота, 12 декабря.",
-                "wishMeta": "Клиент просит суббота, 12 декабря",
+                "wishMeta": "Клиент просит: суббота, 12 декабря",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Peeter Mets · Tartu mnt 80, Tallinn",
                 "wishDay": "суббота, 12 декабря"
@@ -2671,7 +2671,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит: понедельник, 14 декабря.",
-                "wishMeta": "Клиент просит понедельник, 14 декабря · вместе с уборкой",
+                "wishMeta": "Клиент просит: понедельник, 14 декабря · вместе с уборкой",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "понедельник, 14 декабря"
@@ -2708,7 +2708,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит: пятница, 11 декабря.",
-                "wishMeta": "Клиент просит пятница, 11 декабря",
+                "wishMeta": "Клиент просит: пятница, 11 декабря",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "пятница, 11 декабря"
@@ -2745,7 +2745,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит: вторник, 22 декабря.",
-                "wishMeta": "Клиент просит вторник, 22 декабря",
+                "wishMeta": "Клиент просит: вторник, 22 декабря",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "вторник, 22 декабря"
@@ -2791,7 +2791,7 @@
                 },
                 "propose": {"date":"2026-12-20","time":"13:00"},
                 "proposeWished": "Mari просит: вторник, 15 декабря.",
-                "wishMeta": "Клиент просит вторник, 15 декабря",
+                "wishMeta": "Клиент просит: вторник, 15 декабря",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": "вторник, 15 декабря"
@@ -2821,7 +2821,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
@@ -2861,7 +2861,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "Ср 16 декабря 10:00",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": ""
@@ -2913,13 +2913,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "3 декабря 10:00",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
               },
               "r32": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [
                   {
@@ -3005,7 +3005,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "5 декабря",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": ""
@@ -3035,7 +3035,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "6 декабря",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
@@ -3065,13 +3065,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Liis просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "7 декабря",
                 "customerAddress": "Liis Kuusk",
                 "wishDay": ""
               },
               "r38": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [
                   {
@@ -3141,7 +3141,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Jaan просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "1 мая",
                 "customerAddress": "Jaan Lepp · Narva mnt 5, Tallinn",
                 "wishDay": ""
@@ -3178,13 +3178,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mari просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "1 ноября",
                 "customerAddress": "Mari Tamm · Pärnu mnt 12-4, 10148 Tallinn",
                 "wishDay": ""
               },
               "r41": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [
                   {"id":"m41a","by":"provider","name":"Kati Kask","text":"Võtan","at":"2026-12-02T09:00:00.000Z"},
@@ -3766,8 +3766,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Anna asked for the first free time.",
-                "wishMeta": "The client asks for the earliest time · Urgent",
+                "proposeWished": "Anna asked for the first available time.",
+                "wishMeta": "The client asks for the first available time · Urgent",
                 "handledWhen": "9 December",
                 "customerAddress": "Anna Saar · Kalaranna 8-12, Tallinn",
                 "wishDay": ""
@@ -3797,7 +3797,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Mark asked for: Friday 18 December, 14:00.",
-                "wishMeta": "The client asks for Friday 18 December · 14:00",
+                "wishMeta": "The client asks for: Friday 18 December · 14:00",
                 "handledWhen": "9 December",
                 "customerAddress": "Mark Pikk · Kalaranna 8-3, Tallinn",
                 "wishDay": "Friday 18 December"
@@ -3826,8 +3826,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Eva asked for the first free time.",
-                "wishMeta": "The client asks for the earliest time",
+                "proposeWished": "Eva asked for the first available time.",
+                "wishMeta": "The client asks for the first available time",
                 "handledWhen": "9 December",
                 "customerAddress": "Eva Raud · Vabaduse pst 30, Tallinn",
                 "wishDay": ""
@@ -3857,7 +3857,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Anna asked for: Monday 21 December.",
-                "wishMeta": "The client asks for Monday 21 December",
+                "wishMeta": "The client asks for: Monday 21 December",
                 "handledWhen": "9 December",
                 "customerAddress": "Anna Saar · Kalaranna 8-12, Tallinn",
                 "wishDay": "Monday 21 December"
@@ -3887,7 +3887,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Kaido asked for: Saturday 12 December.",
-                "wishMeta": "The client asks for Saturday 12 December",
+                "wishMeta": "The client asks for: Saturday 12 December",
                 "handledWhen": "9 December",
                 "customerAddress": "Kaido Kask · Lõuna 4, Tartu",
                 "wishDay": "Saturday 12 December"
@@ -3931,8 +3931,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Anna asked for the first free time.",
-                "wishMeta": "The client asks for the earliest time",
+                "proposeWished": "Anna asked for the first available time.",
+                "wishMeta": "The client asks for the first available time",
                 "handledWhen": "4 December",
                 "customerAddress": "Anna Saar · Kalaranna 8-12, Tallinn",
                 "wishDay": ""
@@ -3964,8 +3964,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Mark asked for the first free time.",
-                "wishMeta": "The client asks for the earliest time",
+                "proposeWished": "Mark asked for the first available time.",
+                "wishMeta": "The client asks for the first available time",
                 "handledWhen": "20 November",
                 "customerAddress": "Mark Pikk · Kalaranna 8-3, Tallinn",
                 "wishDay": ""
@@ -3994,8 +3994,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Eva asked for the first free time.",
-                "wishMeta": "The client asks for the earliest time",
+                "proposeWished": "Eva asked for the first available time.",
+                "wishMeta": "The client asks for the first available time",
                 "handledWhen": "1 December",
                 "customerAddress": "Eva Raud · Vabaduse pst 30, Tallinn",
                 "wishDay": ""
@@ -4024,8 +4024,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Eva asked for the first free time.",
-                "wishMeta": "The client asks for the earliest time",
+                "proposeWished": "Eva asked for the first available time.",
+                "wishMeta": "The client asks for the first available time",
                 "handledWhen": "2 December",
                 "customerAddress": "Eva Raud · Vabaduse pst 30, Tallinn",
                 "wishDay": ""
@@ -4431,7 +4431,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Lucía pidió: viernes, 11 de diciembre.",
-                "wishMeta": "El cliente pide el viernes, 11 de diciembre · con la limpieza",
+                "wishMeta": "El cliente pide: viernes, 11 de diciembre · con la limpieza",
                 "handledWhen": "Hoy",
                 "customerAddress": "Lucía García · 350 W 42nd St, New York",
                 "wishDay": "viernes, 11 de diciembre"
@@ -4461,7 +4461,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Ana pidió: jueves, 10 de diciembre, 07:45.",
-                "wishMeta": "El cliente pide el jueves, 10 de diciembre · 07:45",
+                "wishMeta": "El cliente pide: jueves, 10 de diciembre · 07:45",
                 "handledWhen": "9 de diciembre",
                 "customerAddress": "Ana Ruiz",
                 "wishDay": "jueves, 10 de diciembre"
@@ -4490,8 +4490,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Lucía pidió la primera hora libre.",
-                "wishMeta": "El cliente pide lo antes posible",
+                "proposeWished": "Lucía pidió el primer hueco libre.",
+                "wishMeta": "El cliente pide el primer hueco libre",
                 "handledWhen": "9 de diciembre",
                 "customerAddress": "Lucía García · 350 W 42nd St, New York",
                 "wishDay": ""
@@ -4520,8 +4520,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"2026-12-20","time":"09:00"},
-                "proposeWished": "Ana pidió la primera hora libre.",
-                "wishMeta": "El cliente pide lo antes posible",
+                "proposeWished": "Ana pidió el primer hueco libre.",
+                "wishMeta": "El cliente pide el primer hueco libre",
                 "handledWhen": "9 de diciembre",
                 "customerAddress": "Ana Ruiz",
                 "wishDay": ""
@@ -4554,8 +4554,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Lucía pidió la primera hora libre.",
-                "wishMeta": "El cliente pide lo antes posible",
+                "proposeWished": "Lucía pidió el primer hueco libre.",
+                "wishMeta": "El cliente pide el primer hueco libre",
                 "handledWhen": "Mañana 09:15",
                 "customerAddress": "Lucía García · 350 W 42nd St, New York",
                 "wishDay": ""
@@ -4584,8 +4584,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Ana pidió la primera hora libre.",
-                "wishMeta": "El cliente pide lo antes posible",
+                "proposeWished": "Ana pidió el primer hueco libre.",
+                "wishMeta": "El cliente pide el primer hueco libre",
                 "handledWhen": "Hoy",
                 "customerAddress": "Ana Ruiz",
                 "wishDay": ""
@@ -5919,7 +5919,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит: суббота, 12 декабря.",
-                "wishMeta": "Клиент просит суббота, 12 декабря",
+                "wishMeta": "Клиент просит: суббота, 12 декабря",
                 "handledWhen": "9 декабря",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": "суббота, 12 декабря"
@@ -5949,13 +5949,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "28 ноября 11:00",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
               },
               "h02": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [],
                 "speakers": [],
@@ -5979,7 +5979,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "27 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6009,7 +6009,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "26 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6039,7 +6039,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "25 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6069,13 +6069,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "24 ноября 11:00",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
               },
               "h06": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [],
                 "speakers": [],
@@ -6099,7 +6099,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "23 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6129,7 +6129,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "22 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6159,7 +6159,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "21 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6189,13 +6189,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "20 ноября 11:00",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
               },
               "h10": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [],
                 "speakers": [],
@@ -6219,7 +6219,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "19 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6249,7 +6249,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "18 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6279,7 +6279,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "17 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6309,13 +6309,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "16 ноября 11:00",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
               },
               "h14": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [],
                 "speakers": [],
@@ -6339,7 +6339,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "15 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6369,7 +6369,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "14 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6399,7 +6399,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "13 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6429,13 +6429,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "12 ноября 11:00",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
               },
               "h18": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [],
                 "speakers": [],
@@ -6459,7 +6459,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "11 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6489,7 +6489,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "10 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6519,7 +6519,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "9 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6549,13 +6549,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "8 ноября 11:00",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
               },
               "h22": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [],
                 "speakers": [],
@@ -6579,7 +6579,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "7 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6609,7 +6609,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "6 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6639,7 +6639,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "5 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6669,13 +6669,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "4 ноября 11:00",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
               },
               "h26": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [],
                 "speakers": [],
@@ -6699,7 +6699,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "3 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6729,7 +6729,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "2 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6759,7 +6759,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "1 ноября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
@@ -6789,13 +6789,13 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "28 октября 11:00",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""
               },
               "h30": {
-                "statusLabel": "Ответ дан",
+                "statusLabel": "Отвечено",
                 "chip": "ok",
                 "thread": [],
                 "speakers": [],
@@ -6819,7 +6819,7 @@
                 },
                 "propose": {"date":"","time":""},
                 "proposeWished": "Irina просит ближайшее свободное время.",
-                "wishMeta": "Клиент просит как можно скорее",
+                "wishMeta": "Клиент просит ближайшее свободное время",
                 "handledWhen": "27 октября",
                 "customerAddress": "Irina Smirnova · Lasnamäe 10-5, Tallinn",
                 "wishDay": ""

@@ -172,7 +172,7 @@
                 <button type="button" class="p-dock-btn" :class="activeTab === 'requests' ? 'is-active' : ''" :aria-current="activeTab === 'requests' ? 'page' : null" @click="activeTab = 'requests'; window.scrollTo({ top: 0, behavior: 'smooth' })">
                     <span class="relative inline-flex">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5h14a1 1 0 011 1v9a1 1 0 01-1 1h-7l-4 4v-4H5a1 1 0 01-1-1V6a1 1 0 011-1z"/></svg>
-                        <span x-show="pendingRequests.length" class="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
+                        <span x-show="pendingRequests.length || handledRequests.some(hasNewClientMessage)" class="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true"></span>
                     </span>
                     <span x-text="t('tabWishes')"></span>
                 </button>
@@ -194,7 +194,7 @@
                 </section>
 
                 <p x-show="globalError" x-cloak class="mb-6 p-4 p-badge-err border border-line text-sm font-sans" x-text="globalError" role="alert"></p>
-                <p x-show="toast" x-cloak x-transition class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-black text-paper px-6 py-3 text-xs font-sans tracking-wide shadow-lg pointer-events-none" x-text="toast"></p>
+                <p x-show="toast" x-cloak x-transition class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[200] bg-black text-paper rounded-xl px-6 py-3 text-xs font-sans tracking-wide shadow-lg pointer-events-none" x-text="toast"></p>
 
                 <!-- ─────────── TÄNA ─────────── -->
                 <div x-show="activeTab === 'today'">
@@ -208,7 +208,7 @@
                             <button type="button" x-show="provider?.inviteUrl" @click="openView('invite')" class="p-go-2 is-wide mt-2.5" x-text="t('shareInviteBtn')"></button>
                         </div>
                         <div x-show="customers.length > 0 && todayVisits.length === 0" class="p-sheet p-6 mb-4">
-                            <p class="text-muted" x-text="t('todayEmpty')"></p>
+                            <p class="text-muted" x-text="bookings.some((b) => b.status === 'completed' && dateOf(b.scheduledAt) === todayStr) ? t('todayAllDone') : t('todayEmpty')"></p>
                             <button type="button" @click="activeTab = 'calendar'" class="p-go-2 mt-4" x-text="t('openCalendar')"></button>
                         </div>
                         <div x-show="unmarkedPast.length" class="p-sheet p-5 mb-4">
@@ -459,7 +459,7 @@
                                             </div>
                                             <p class="text-xs text-muted font-sans shrink-0" x-text="whenLine(r.createdAt, false)"></p>
                                         </div>
-                                        <p class="text-sm font-sans font-light mt-3 leading-relaxed" x-text="lastThreadText(r)"></p>
+                                        <p class="text-sm font-sans font-light mt-3 leading-relaxed" x-show="lastThreadText(r)" x-text="lastThreadText(r)"></p>
                                         <p class="text-xs text-muted font-sans font-light mt-2" x-show="r.kind !== 'question'">
                                             <span x-text="r.preferredDate ? t('wishDate', { date: fmtDateLong(r.preferredDate) }) : t('earliest')"></span><span x-show="r.preferredTime" x-text="' · ' + r.preferredTime"></span><span x-show="!r.preferredTime && r.timeWindow === 'with-visit'" x-text="' · ' + t('withVisitTag')"></span><span x-show="r.urgent" x-text="' · ' + t('urgent')"></span><span x-show="r.serviceId === 'flowers' && r.price" x-text="' · ' + t('flowersWord') + ' ' + r.price"></span><span x-show="r.flowerPrice" x-text="' · ' + t('flowersWord') + ' ' + r.flowerPrice"></span>
                                         </p>
@@ -506,7 +506,7 @@
                                         <button type="button" @click="handledOpen = handledOpen === r.id ? null : r.id" :aria-expanded="handledOpen === r.id" class="w-full text-left p-4 flex items-center justify-between gap-3 text-sm font-sans hover:bg-cream/40 transition-colors">
                                             <div class="min-w-0">
                                                 <p class="font-light truncate"><span x-text="nameOf(r)"></span> · <span x-text="r.customerName"></span> <span x-show="hasNewClientMessage(r)" class="h-chip bg-accent text-white ml-1 align-middle" x-text="t('newMessage')"></span></p>
-                                                <p class="text-xs text-muted font-light truncate" x-text="lastThreadText(r)"></p>
+                                                <p class="text-xs text-muted font-light truncate" x-show="lastThreadText(r)" x-text="lastThreadText(r)"></p>
                                                 <p class="text-xs text-muted font-light" x-text="r.scheduledAt ? whenLine(r.scheduledAt) : whenLine(r.answeredAt || r.completedAt || r.declinedAt || r.cancelledAt || r.createdAt, false)"></p>
                                             </div>
                                             <span class="h-chip shrink-0" :class="requestChip(r.status)" x-text="requestStatusLabel(r.status, r)"></span>
@@ -590,7 +590,7 @@
                             <label class="flex items-center gap-2 mt-3 min-h-11"><input type="checkbox" class="accent-black" x-model="propose.force"> <span x-text="t('proposeAnyway')"></span></label>
                         </div>
                         <p x-show="propose.error" x-cloak class="text-sm text-err mt-3" x-text="propose.error" role="alert"></p>
-                        <button type="submit" class="p-go is-wide mt-6" :disabled="propose.saving || !propose.date || !propose.time || (propose.conflicts.length > 0 && !propose.force)" x-text="propose.saving ? t('proposing') : t('proposeSend', { when: whenMid(propose.date, propose.time) })"></button>
+                        <button type="submit" class="p-go is-wide mt-6" :disabled="propose.saving || !propose.date || !propose.time || (propose.conflicts.length > 0 && !propose.force)" x-text="propose.saving ? t('proposing') : (propose.date && propose.time ? t('proposeSend', { when: whenMid(propose.date, propose.time) }) : t('proposeTime'))"></button>
                         <p class="text-sm text-muted text-center mt-2.5" x-text="t('proposeNote', { name: (propose.request?.customerName || '').split(' ')[0] })"></p>
                     </form>
                 </div>
@@ -607,7 +607,7 @@
                                         <!-- The clean is the visit itself and the client picks the flower amount: no "Hinnas sees" on those rows -->
                                         <label x-show="ex.id !== 'extra-clean' && ex.id !== 'flowers'" class="flex items-start gap-2 py-3 text-base text-muted"><input type="checkbox" class="mt-1 accent-black" :value="ex.id" x-model="availForm.includedExtras" :aria-label="svcName(ex) + ': ' + t('includedPrice')"> <span x-text="t('includedPrice')"></span></label>
                                     </div>
-                                    <input x-show="!availForm.includedExtras.includes(ex.id)" type="text" maxlength="40" class="h-price-in" :placeholder="svcHint(ex) || t('pricePh')" :aria-label="svcName(ex) + ' ' + t('priceLabel')" x-model="availForm.extraPrices[ex.id]">
+                                    <input x-show="!availForm.includedExtras.includes(ex.id)" type="text" maxlength="40" class="h-price-in" :placeholder="svcSumHint(ex)" :aria-label="svcName(ex) + ' ' + t('priceLabel')" x-model="availForm.extraPrices[ex.id]">
                                     <button type="button" class="w-11 h-11 flex items-center justify-center text-muted shrink-0" @click="toggleOfferedExtra(ex.id)" :aria-label="t('removeService', { name: svcName(ex) })"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                 </div>
                             </template>
@@ -1123,7 +1123,7 @@
                             <template x-for="block in homeInvoice(detail.customer?.id)" :key="block.month">
                                 <div class="mb-4">
                                     <div class="flex items-baseline justify-between gap-4">
-                                        <p class="text-sm" x-text="invoiceMonthLabel(block.month)"></p>
+                                        <p class="text-sm first-letter:uppercase" x-text="invoiceMonthLabel(block.month)"></p>
                                         <p class="font-serif" x-text="block.cents ? euroLabel(block.cents) : sumWord(block)"></p>
                                     </div>
                                     <template x-for="line in block.lines" :key="line.id">
@@ -1181,7 +1181,7 @@
                             <div><label class="eyebrow" for="sched-freq" x-text="t('rhythmLabel')"></label>
                                 <select id="sched-freq" x-model="detail.scheduleForm.frequency" class="p-field"><option value="weekly" x-text="t('schedWeek')"></option><option value="biweekly" x-text="t('schedTwo')"></option><option value="monthly" x-text="t('schedMonthSame')"></option></select>
                             </div>
-                            <div><label class="eyebrow" for="sched-anchor" x-text="t('scheduleFrom')"></label><input id="sched-anchor" type="date" x-model="detail.scheduleForm.anchorDate" class="p-field"></div>
+                            <div><label class="eyebrow" for="sched-anchor" x-text="t('scheduleFrom')"></label><input id="sched-anchor" type="date" x-model="detail.scheduleForm.anchorDate" class="p-field"><p x-show="holidayName(detail.scheduleForm.anchorDate)" class="text-sm text-err mt-2"><span x-text="t('isHoliday')"></span> <span x-text="holidayName(detail.scheduleForm.anchorDate)"></span></p></div>
                             <div><label class="eyebrow" for="sched-time" x-text="t('timeLabel')"></label>
                                 <select id="sched-time" x-model="detail.scheduleForm.time" class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select>
                             </div>
@@ -1245,7 +1245,7 @@
                                 <div class="p-line h-pad is-static">
                                     <div class="min-w-0">
                                         <p><span x-text="recordDate(p.from)"></span><span x-show="p.to !== p.from"> – <span x-text="recordDate(p.to)"></span></span></p>
-                                        <p class="text-sm text-muted truncate" x-text="[p.createdBy === 'provider' ? t('addedByYou') : t('addedByClient'), p.note].filter(Boolean).join(' · ')"></p>
+                                        <p class="text-sm text-muted" x-text="[p.createdBy === 'provider' ? t('addedByYou') : t('addedByClient'), p.note].filter(Boolean).join(' · ')"></p>
                                     </div>
                                     <button type="button" @click="removeCustomerAway(p)" :disabled="detail.saving" class="p-link shrink-0" x-text="detail.busy === 'away:' + p.id ? t('removing') : t('remove')"></button>
                                 </div>
@@ -1299,7 +1299,7 @@
                     <h3 id="confirm-title" tabindex="-1" class="p-sub-title" x-text="t('confirmTime')"></h3>
                     <p class="text-muted mt-2"><span x-text="nameOf(confirmModal.request)"></span> · <span x-text="confirmModal.request?.customerName"></span></p>
                     <p x-show="termsLine(confirmModal.request)" class="p-sheet px-4 py-3 mt-4 text-sm"><span class="text-muted" x-text="t('forClient') + ':'"></span> <span x-text="termsLine(confirmModal.request)"></span></p>
-                    <p class="text-sm text-muted mt-3" x-text="t('confirmLead')"></p>
+                    <p class="text-sm text-muted mt-3" x-text="t(confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request) && priceApplies(confirmModal.request, confirmModal.request?.serviceId) ? 'confirmLead' : 'confirmLeadTime')"></p>
                     <form @submit.prevent="confirmRequest()" class="font-sans">
                         <div class="grid grid-cols-2 gap-3 mt-6">
                             <div><label class="eyebrow" for="confirm-date" x-text="t('dateLabel')"></label><input id="confirm-date" type="date" x-model="confirmModal.date" :min="todayStr" required class="p-field"></div>
@@ -1369,7 +1369,7 @@
             langLabel: { et: 'Keel', en: 'Language' },
             footReg: { et: 'Registrikood 14713548', en: 'Registry code 14713548' },
             loginTitle: { et: 'Sisene töölauale', en: 'Sign in to the desk' },
-            loginLead: { et: 'Kirjuta oma e-post. Saadame sulle sisenemislingi.', en: 'Enter your e-mail. We send you a sign-in link.' },
+            loginLead: { et: 'Kirjuta oma e-posti aadress. Saadame sulle sisenemislingi.', en: 'Enter your e-mail address. We send you a sign-in link.' },
             sendLink: { et: 'Saada link', en: 'Send the link' },
             sending: { et: 'Saadan…', en: 'Sending…' },
             proposing: { et: 'Pakun…', en: 'Suggesting…' },
@@ -1404,10 +1404,10 @@
             signupPricing: { et: 'Kuni viis kodu on tasuta. Kuuendast kodust alates 9 € kuus.', en: 'Up to five homes are free. From the sixth home, 9 € a month.' },
             fullNamePh: { et: 'Ees- ja perekonnanimi', en: 'First and last name' },
             staySignedIn: { et: 'Jääd selles seadmes sisse logituks.', en: 'You stay signed in on this device.' },
-            linkSent: { et: 'Link on saadetud. Ava oma e-post.', en: 'The link is sent. Open your e-mail.' },
+            linkSent: { et: 'Link on saadetud. Ava oma e-post.', en: 'Link sent. Open your e-mail.' },
             linkIsHome: { et: 'See e-post kuulub kodule, mitte töölauale. Link avab sinu koduportaali.', en: 'This e-mail belongs to a home, not a desk. The link opens your home portal.' },
             linkMissing: { et: 'Kui kirja ei tule, vaata rämpsposti või kirjuta', en: 'If no e-mail arrives, check spam or write to' },
-            haveAccess: { et: 'Mul on juba ligipääs. Logi sisse', en: 'I already have access. Sign in' },
+            haveAccess: { et: 'Mul on juba töölaud. Sisene', en: 'I already have a desk. Sign in' },
             newHere: { et: 'Uus siin? Ava oma töölaud', en: 'New here? Open your desk' },
             linkFailed: { et: 'Linki ei õnnestunud saata. Kontrolli e-posti ja proovi uuesti.', en: 'The link could not be sent. Check the e-mail and try again.' },
             signupFailed: { et: 'Töölauda ei õnnestunud avada. Proovi uuesti.', en: 'The desk could not be opened. Try again.' },
@@ -1416,9 +1416,9 @@
             loadFailed: { et: 'Andmeid ei õnnestunud laadida. Vajuta Uuenda.', en: 'Could not load the data. Tap Refresh.' },
             refresh: { et: 'Uuenda', en: 'Refresh' },
             refreshing: { et: 'Uuendan…', en: 'Refreshing…' },
-            logOut: { et: 'Logi välja', en: 'Log out' },
+            logOut: { et: 'Logi välja', en: 'Sign out' },
             greet: { et: 'Tere, {name}', en: 'Hello, {name}' },
-            newWishes: { et: '{n} uut soovi', en: '{n} new wishes' },
+            newWishes: { et: '{n} uut soovi', en: '{n} new requests' },
             questions: { et: 'Küsimused:', en: 'Questions:' },
             terms: { et: 'Tingimused', en: 'Terms' },
             privacy: { et: 'Privaatsus', en: 'Privacy' },
@@ -1431,21 +1431,21 @@
             laterToday: { et: 'Hiljem täna', en: 'Later today' },
             rowBring: { et: 'Võta kaasa', en: 'Bring' },
             flowersWord: { et: 'Lilled', en: 'Flowers' },
-            accessLaterShort: { et: 'Näed 2 tundi enne', en: 'Shown 2 hours before' },
+            accessLaterShort: { et: 'Näed 2 tundi enne visiiti', en: 'Shown 2 hours before the visit' },
             noteForClient: { et: 'Märkus kliendile', en: 'Note for the client' },
-            doneNotified: { et: '{name} sai teate', en: '{name} got the notice' },
-            doneNoNotice: { et: 'Klient teadet ei saanud', en: 'The client got no notice' },
+            doneNotified: { et: '{name} sai teate', en: '{name} was notified' },
+            doneNoNotice: { et: 'Klient teadet ei saanud', en: 'The client was not notified' },
             nextTime: { et: 'Järgmine kord', en: 'Next time' },
-            toMonthSummary: { et: 'Kuu kokkuvõttesse', en: 'Into the month’s summary' },
+            toMonthSummary: { et: 'Kuu kokkuvõttesse', en: 'Added to the month’s summary' },
             nextHome: { et: 'Järgmine kodu: {street}', en: 'Next home: {street}' },
-            backToDay: { et: 'Tagasi päeva juurde', en: 'Back to the day' },
+            backToDay: { et: 'Tagasi tööde juurde', en: 'Back to jobs' },
             monthRow: { et: '{month} kokkuvõte', en: '{month} summary' },
             monthTotal: { et: 'Kokku teenitud', en: 'Earned in total' },
-            monthEmpty: { et: 'Selles kuus ei ole veel tehtud töid.', en: 'No work done this month yet.' },
+            monthEmpty: { et: 'Sel kuul ei ole veel ühtki tööd tehtud.', en: 'No work done this month yet.' },
             markInvoicedLong: { et: 'Märgi arve saadetuks', en: 'Mark as invoiced' },
             downloadStatement: { et: 'Laadi väljavõte alla', en: 'Download the statement' },
             servicesTitle: { et: 'Teenused ja hinnad', en: 'Services and prices' },
-            servicesLead: { et: 'Klient näeb neid oma äpis. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi see „Hinnas sees“. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.', en: 'Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”. Prices and “Included in the price” apply to your own clients.' },
+            servicesLead: { et: 'Klient näeb neid rakenduses. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi selle juurde „Hinnas sees“. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.', en: 'Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”. Prices and “Included in the price” apply to your own clients.' },
             servicesEmpty: { et: 'Lisa teenused, mida pakud. Sinu enda klient näeb neid koos hinnaga.', en: 'Add the services you offer. Your own clients see them with the price.' },
             addService: { et: 'Lisa teenus', en: 'Add a service' },
             ownServiceRow: { et: 'Oma teenus', en: 'Your own service' },
@@ -1458,36 +1458,39 @@
             phonePh: { et: '+372 5555 5555', en: 'Phone number' },
             guideThere: { et: 'Juhata kohale', en: 'Directions', ru: 'Маршрут', es: 'Cómo llegar' },
             tomorrowEyebrow: { et: 'Homme', en: 'Tomorrow', ru: 'Завтра', es: 'Mañana' },
-            todayEmpty: { et: 'Täna sul kodusid ei ole.', en: 'You have no homes today.' },
+            todayEmpty: { et: 'Täna sul visiite ei ole.', en: 'You have no visits today.' },
+            todayAllDone: { et: 'Tänased visiidid on tehtud.', en: 'Today’s visits are done.' },
             openCalendar: { et: 'Ava kalender', en: 'Open the calendar' },
             unmarkedTitle: { et: 'Märkimata visiidid', en: 'Visits not marked' },
             unmarkedLead: { et: 'Need visiidid on möödas, aga sa ei ole neid märkinud. Vajuta Tehtud või Jäi ära.', en: 'These visits have passed but you have not marked them. Tap Done or Did not happen.' },
             didNotHappen: { et: 'Jäi ära', en: 'Did not happen' },
             addVisit: { et: 'Lisa visiit', en: 'Add a visit' },
-            access: { et: 'Sissepääs', en: 'Entry' },
+            access: { et: 'Sissepääs', en: 'Access' },
             accessLater: { et: 'Sissepääsu kood tuleb nähtavale 2 tundi enne visiiti.', en: 'The entry code appears 2 hours before the visit.' },
             openMap: { et: 'Ava aadress kaardil', en: 'Open the address in maps' },
             call: { et: 'Helista', en: 'Call' },
             jobLabel: { et: 'Töö', en: 'Job' },
-            jobPhoto: { et: 'Vaata kliendi fotot', en: 'See the client’s photo' },
+            jobPhoto: { et: 'Vaata kliendi fotot', en: 'See the photo from the client' },
             floorPlan: { et: 'Ava korruseplaan', en: 'Open the floor plan' },
-            waterMain: { et: 'Vee peakraan', en: 'Water main tap' },
-            breaker: { et: 'Elektrikilp', en: 'Electrical panel' },
+            waterMain: { et: 'Vee peakraan', en: 'Stopcock' },
+            breaker: { et: 'Elektrikilp', en: 'Fuse box' },
             todayList: { et: 'Tänane nimekiri', en: 'Today’s list' },
             standing: { et: 'Pea meeles', en: 'Keep in mind' },
             bringFlowers: { et: 'Võta kaasa: lilled', en: 'Bring: flowers' },
             noteLabel: { et: 'Märkus kliendile (valikuline)', en: 'Note for the client (optional)' },
-            notePh: { et: 'Klient saab märkuse koos Tehtud-teatega', en: 'The client gets the note with the Done notice' },
+            notePh: { et: 'Klient saab märkuse koos teatega', en: 'The client gets this note with the notification' },
             done: { et: 'Tehtud', en: 'Done' },
             saving: { et: 'Märgin…', en: 'Marking…' },
             noEntry: { et: 'Ei saanud sisse', en: 'Could not get in' },
-            noEntryDone: { et: 'Uus aeg on homme samal kellaajal. Klient sai teate.', en: 'The new time is tomorrow at the same hour. The client was notified.' },
+            noEntryAsk: { et: 'Kas lükkad visiidi edasi? Uus aeg: {when}.', en: 'Move the visit? New time: {when}.' },
+            noEntryDone: { et: 'Uus aeg on homme samal kellaajal. Klient sai teate.', en: 'The visit moves to tomorrow at the same time. The client was notified.' },
+            noEntryQuiet: { et: 'Uus aeg on homme samal kellaajal. Klient teadet ei saanud.', en: 'The visit moves to tomorrow at the same time. The client was not notified.' },
             alreadyDone: { et: 'See visiit on juba märgitud tehtuks.', en: 'This visit is already marked done.' },
-            doneQuiet: { et: 'Tehtud. Klient ei saanud teadet, sest kliendil pole e-posti.', en: 'Done. The client got no notice because the client has no e-mail.' },
+            doneQuiet: { et: 'Tehtud. Klient ei saanud teadet, sest kliendil pole e-posti.', en: 'Done. The client was not notified because there is no e-mail address.' },
             markedDone: { et: 'Tehtud. Klient sai teate.', en: 'Done. The client was notified.' },
-            markedDoneRhythm: { et: 'Tehtud. Klient sai teate ja kodu rütmi järgmine kord on kirjas.', en: 'Done. The client was notified and the next home rhythm date is set.' },
+            markedDoneRhythm: { et: 'Tehtud. Klient sai teate ja järgmine kord on hoolduses kirjas.', en: 'Done. The client was notified and the next upkeep date is set.' },
             saveFailed: { et: 'Salvestamine ei õnnestunud. Proovi uuesti.', en: 'Saving did not work. Try again.' },
-            sendFailed: { et: 'Saatmine ei õnnestunud. Proovi uuesti.', en: 'Could not send. Try again.' },
+            sendFailed: { et: 'Saatmine ei õnnestunud. Proovi uuesti.', en: 'Sending did not work. Try again.' },
 
             // ---- Kalender ----
             tabCalendar: { et: 'Kalender', en: 'Calendar' },
@@ -1499,16 +1502,16 @@
             changeTime: { et: 'Muuda aega', en: 'Change the time' },
             cancelVisitShort: { et: 'Tühista', en: 'Cancel' },
             toClientPrefix: { et: 'Kliendile:', en: 'To the client:' },
-            visitMoved: { et: 'Aeg on muudetud. Klient sai teate.', en: 'The time is changed. The client was notified.' },
-            visitAddedDone: { et: 'Tehtud visiit on lisatud.', en: 'The completed visit is added.' },
-            visitAdded: { et: 'Visiit on lisatud. Klient sai kinnituse.', en: 'The visit is added. The client got a confirmation.' },
-            visitAddedQuiet: { et: 'Visiit on lisatud.', en: 'The visit is added.' },
+            visitMoved: { et: 'Aeg on muudetud. Klient sai teate.', en: 'Time changed. The client was notified.' },
+            visitAddedDone: { et: 'Tehtud visiit on lisatud.', en: 'Completed visit added.' },
+            visitAdded: { et: 'Visiit on lisatud. Klient sai kinnituse.', en: 'Visit added. The client got a confirmation.' },
+            visitAddedQuiet: { et: 'Visiit on lisatud.', en: 'Visit added.' },
             cancelVisitTitle: { et: 'Tühista visiit', en: 'Cancel visit' },
             keepVisit: { et: 'Loobu', en: 'Keep the visit' },
             cancellingVisit: { et: 'Tühistan…', en: 'Cancelling…' },
-            cancelVisitHint: { et: 'Kirjuta kliendile põhjus. Klient näeb põhjust äpis ja saab e-kirja.', en: 'Write the reason for the client. The client sees the reason in the app and gets an e-mail.' },
-            cancelVisitPh: { et: 'Olen haige. Pakun uue aja homme.', en: 'I am ill. I will suggest a new time tomorrow.' },
-            visitCancelled: { et: 'Visiit on tühistatud. Klient sai teate.', en: 'The visit is cancelled. The client was notified.' },
+            cancelVisitHint: { et: 'Kirjuta kliendile põhjus. Klient näeb põhjust rakenduses ja saab e-kirja.', en: 'Tell the client why. The client sees the reason in the app and gets an e-mail.' },
+            cancelVisitPh: { et: 'Olen haige. Pakun homme uut aega.', en: 'I am ill. I will suggest a new time tomorrow.' },
+            visitCancelled: { et: 'Visiit on tühistatud. Klient sai teate.', en: 'Visit cancelled. The client was notified.' },
             calWeekdays: { et: 'E,T,K,N,R,L,P', en: 'M,T,W,T,F,S,S' },
             calEmpty: { et: 'Sel päeval visiite pole.', en: 'No visits on this day.' },
 
@@ -1517,60 +1520,60 @@
             searchHomes: { et: 'Otsi nime või aadressi järgi', en: 'Search by name or address' },
             addClient: { et: 'Lisa klient', en: 'Add a client' },
             firstClientTitle: { et: 'Lisa oma esimene klient', en: 'Add your first client' },
-            firstClientLead: { et: 'Paned kirja nime, aadressi ja rütmi. Tema ajad tekivad siia ise.', en: 'You enter the name, address and rhythm. Their visits appear here by themselves.' },
+            firstClientLead: { et: 'Pane kirja nimi, aadress ja rütm. Kliendi ajad tekivad siia ise.', en: 'Enter the name, address and how often you visit. The client’s visits appear here automatically.' },
             addClientTitle: { et: 'Lisa klient', en: 'Add a client' },
             addClientLead: { et: 'Klient saab sisenemislingi ja kalendrikutsed automaatselt.', en: 'The client receives their portal link and calendar invites automatically.' },
             nameReq: { et: 'Nimi', en: 'Name' },
             emailReq: { et: 'E-post', en: 'E-mail' },
             phoneOpt: { et: 'Telefon (valikuline)', en: 'Phone (optional)' },
             addressReq: { et: 'Aadress', en: 'Address' },
-            addressPh: { et: 'Tänav, maja, korter, linn', en: 'Street, building, apartment, city' },
+            addressPh: { et: 'Tänav, maja, korter, linn', en: 'Street, building, flat, city' },
             sizeLabel: { et: 'Kodu suurus', en: 'Home size' },
             sizeSmall: { et: '1–2 tuba', en: '1–2 rooms' },
             sizeMed: { et: '3 tuba', en: '3 rooms' },
             sizeLarge: { et: '4+ tuba', en: '4+ rooms' },
             rhythmLabel: { et: 'Kui tihti', en: 'How often' },
             dayLabel: { et: 'Nädalapäev', en: 'Weekday' },
-            firstVisit: { et: 'Esimene kord on {when} kell {time}. Kestus {hours} tundi.', en: 'The first visit is {when} at {time}. It takes {hours} hours.' },
+            firstVisit: { et: 'Esimene kord: {when} kell {time}. Kestus {hours} tundi.', en: 'First visit: {when} at {time}. It takes {hours} hours.' },
             cleanPriceOpt: { et: 'Koristuse hind (valikuline)', en: 'Cleaning price (optional)' },
             visitPriceOpt: { et: 'Visiidi hind (valikuline)', en: 'Visit price (optional)' },
-            schedFlex: { et: 'Kokkuleppel (lisan ajad ise)', en: 'On request (add times manually)' },
+            schedFlex: { et: 'Kokkuleppel (lisan ajad ise)', en: 'As agreed (I add the times myself)' },
             shareInviteBtn: { et: 'Jaga kutselinki', en: 'Share invite link' },
             scanQrHint: { et: 'Näita seda kliendile telefoni ekraanilt.', en: 'Show this to the client on your phone screen.' },
             inviteRow: { et: 'Jaga kutselinki või QR-koodi', en: 'Share the invite link or QR code' },
             inviteTitle: { et: 'Kutselink', en: 'Invite link' },
-            inviteLead: { et: 'Klient avab lingi, kirjutab oma andmed ja ilmub sinu kodude alla.', en: 'The client opens the link, fills in their details and appears under your homes.' },
+            inviteLead: { et: 'Klient avab lingi, kirjutab oma andmed ja tema kodu ilmub sinu kodude nimekirja.', en: 'The client opens the link, fills in their details and their home appears on your list.' },
             adding: { et: 'Lisan…', en: 'Adding…' },
             clientExists: { et: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas. Kui see on uus klient, märgi „Jah, lisa uue kliendina“ ja vajuta uuesti „Lisa klient“.', en: 'A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again.' },
-            clientMine: { et: 'See klient on juba sinu kodude all.', en: 'This client is already under your homes.' },
+            clientMine: { et: 'See klient on sul juba olemas.', en: 'You already have this client.' },
             exportCsv: { et: 'Laadi tabel alla (CSV)', en: 'Download CSV' },
             markInvoiced: { et: 'Märgi saadetuks', en: 'Mark invoiced' },
             invoiceSentDone: { et: 'Arve saadetud', en: 'Invoiced' },
-            awayRemovedProvider: { et: 'Eemalolek on eemaldatud.', en: 'The away period is removed.' },
+            awayRemovedProvider: { et: 'Eemalolek on eemaldatud.', en: 'Away dates removed.' },
             roleChildcare: { et: 'Lapsehoid', en: 'Childcare' },
             rolePets: { et: 'Lemmikloomad', en: 'Pet care' },
             addFamilyMember: { et: '+ Lisa teine pereliige', en: '+ Add another household member' },
             familyMemberTitle: { et: 'Teine pereliige', en: 'Second household member' },
-            familyMemberHint: { et: 'Saab samad teated ja avab rakenduse oma e-postiga, et jätta tagasisidet ja tellida lisateenuseid.', en: 'Gets the same notices and opens the app with their own e-mail to leave feedback and order extras.' },
-            holidaySkip: { et: 'See päev on riigipüha. Esimene visiit liigub järgmisele korrale.', en: 'That day is a public holiday. The first visit moves to the next one.' },
+            familyMemberHint: { et: 'Saab samad teated ja avab rakenduse oma e-postiga, et jätta tagasisidet ja tellida lisateenuseid.', en: 'Gets the same notifications and opens the app with their own e-mail to leave feedback and order extras.' },
+            holidaySkip: { et: 'See päev on riigipüha. Esimene visiit liigub järgmisele korrale.', en: 'That day is a public holiday. The first visit moves to the next regular date.' },
             whatLabel: { et: 'Lisaks koristusele', en: 'Besides the clean' },
             whatLead: { et: 'Märgi, mida sa selles kodus veel teed. Tavakoristus on juba graafikus.', en: 'Mark what else you do at this home. The regular clean is already on the schedule.' },
             svcWindows: { et: 'Aknad', en: 'Windows' },
             svcDeep: { et: 'Süvapuhastus', en: 'Deep clean' },
-            svcLinens: { et: 'Voodipesu', en: 'Linens' },
-            svcHood: { et: 'Pliidikubu', en: 'Range hood' },
+            svcLinens: { et: 'Voodipesu', en: 'Bed linen' },
+            svcHood: { et: 'Pliidikubu', en: 'Cooker hood' },
             svcDish: { et: 'Nõudepesumasin', en: 'Dishwasher' },
             svcWasher: { et: 'Pesumasin', en: 'Washing machine' },
             forceNew: { et: 'Jah, lisa uue kliendina', en: 'Yes, add as a new client' },
             seePlans: { et: 'Vaata pakette', en: 'See the plans' },
-            addedTitle: { et: '{name} on lisatud', en: '{name} is added' },
-            addedWhen: { et: 'Esimene kord on {when}.', en: 'The first visit is {when}.' },
+            addedTitle: { et: '{name} on lisatud', en: '{name} added' },
+            addedWhen: { et: 'Esimene kord: {when}.', en: 'First visit: {when}.' },
             addedMail: { et: 'Link läks aadressile {email}. Kui klient kirja ei leia, kopeeri link ja saada kliendile sõnumiga.', en: 'The link went to {email}. If the client cannot find the e-mail, copy the link and send it to the client in a message.' },
             addedNoMail: { et: 'Kiri ei läinud välja. Kopeeri link ja saada kliendile sõnumiga.', en: 'The e-mail did not go out. Copy the link and send it to the client in a message.' },
             addedMissed: { et: 'Üks lisateenus ei salvestunud. Ava kodu ja märgi lisateenus uuesti.', en: 'One extra service did not save. Open the home and mark the extra service again.' },
             appLink: { et: 'Kliendi link', en: 'Client link' },
             copyWord: { et: 'Kopeeri', en: 'Copy' },
-            copied: { et: 'Link on kopeeritud. Saada link kliendile sõnumiga.', en: 'The link is copied. Send the link to the client in a message.' },
+            copied: { et: 'Link on kopeeritud. Saada link kliendile sõnumiga.', en: 'Link copied. Send it to the client in a message.' },
             copyFailed: { et: 'Kopeerimine ei õnnestunud. Hoia sõrme lingi peal ja vali Kopeeri.', en: 'Could not copy. Press and hold the link and choose Copy.' },
             doneClose: { et: 'Valmis', en: 'Done' },
             close: { et: 'Sulge', en: 'Close' },
@@ -1589,7 +1592,7 @@
             atTime: { et: 'kell', en: 'at' },
             minutes: { et: 'min', en: 'min' },
             roleHandyman: { et: 'Remondimees', en: 'Handyman' },
-            roleBuilding: { et: 'Haldur', en: 'Manager' },
+            roleBuilding: { et: 'Haldur', en: 'Property manager' },
             roleGarden: { et: 'Aed', en: 'Garden' },
             roleCleaning: { et: 'Koristus', en: 'Cleaning' },
             awayRange: { et: 'Eemal {range}', en: 'Away {range}' },
@@ -1602,40 +1605,40 @@
             pets: { et: 'Lemmikloomad', en: 'Pets' },
             allergies: { et: 'Allergiad', en: 'Allergies' },
             flowerPreference: { et: 'Lilled', en: 'Flowers' },
-            linens: { et: 'Voodipesu', en: 'Linens' },
+            linens: { et: 'Voodipesu', en: 'Bed linen' },
             towels: { et: 'Rätikud', en: 'Towels' },
             specialRequests: { et: 'Erisoovid', en: 'Special requests' },
             scheduleTitle: { et: 'Korduv graafik', en: 'Repeating schedule' },
-            scheduleActive: { et: 'Graafik on sees', en: 'The schedule is on' },
+            scheduleActive: { et: 'Graafik kehtib', en: 'The schedule is on' },
             scheduleFrom: { et: 'Esimene visiit', en: 'First visit' },
-            schedPreviewMonth: { et: 'Iga kuu {nth}. {dow} kell {time}. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.', en: 'Every month on the {nth} {dow} at {time}. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.' },
-            schedPreviewWeek: { et: 'Igal {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.', en: 'Every {dow} at {time}, from {from}. Times are created 45 days ahead.' },
-            schedPreviewTwo: { et: 'Igal teisel {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.', en: 'Every other {dow} at {time}, from {from}. Times are created 45 days ahead.' },
-            scheduleSavedN: { et: 'Graafik on salvestatud: {created} uut aega{removed}. Klient sai teate.', en: 'The schedule is saved: {created} new times{removed}. The client was notified.' },
-            scheduleSavedQuiet: { et: 'Graafik on salvestatud: {created} uut aega{removed}.', en: 'The schedule is saved: {created} new times{removed}.' },
-            scheduleRemovedN: { et: ', {n} eemaldatud', en: ', {n} removed' },
-            rhythmTitle: { et: 'Kodu rütm', en: 'Home rhythm' },
+            schedPreviewMonth: { et: 'Iga kuu {nth}. {dow} kell {time}. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.', en: 'Every month on the {nth} {dow} at {time}. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.' },
+            schedPreviewWeek: { et: 'Igal {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.', en: 'Every {dow} at {time}, from {from}. Visits are added 45 days ahead.' },
+            schedPreviewTwo: { et: 'Üle nädala {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.', en: 'Every other {dow} at {time}, from {from}. Visits are added 45 days ahead.' },
+            scheduleSavedN: { et: 'Graafik on salvestatud. Uusi visiite: {created}{removed}. Klient sai teate.', en: 'Schedule saved. New visits: {created}{removed}. The client was notified.' },
+            scheduleSavedQuiet: { et: 'Graafik on salvestatud. Uusi visiite: {created}{removed}.', en: 'Schedule saved. New visits: {created}{removed}.' },
+            scheduleRemovedN: { et: ', eemaldatud: {n}', en: ', removed: {n}' },
+            rhythmTitle: { et: 'Kodu hooldus', en: 'Upkeep' },
             addRow: { et: 'Lisa', en: 'Add' },
             add: { et: 'Lisa', en: 'Add' },
-            rhythmEmpty: { et: 'Rütmis pole veel midagi. Lisa tööd, mida sa selles kodus aeg-ajalt teed, näiteks ahi või aknad.', en: 'The rhythm is empty. Add the jobs you do at this home now and then, for example the oven or the windows.' },
-            rhythmPickLead: { et: 'Vali nimekirjast või kirjuta oma rida. Töö tuleb tänasesse nimekirja, kui tähtaeg on käes.', en: 'Pick from the list or write your own row. The job appears on today’s list when it is due.' },
+            rhythmEmpty: { et: 'Hooldustöid pole veel kirjas. Lisa tööd, mida sa selles kodus aeg-ajalt teed, näiteks ahi või aknad.', en: 'No upkeep jobs yet. Add the jobs you do at this home now and then, for example the oven or the windows.' },
+            rhythmPickLead: { et: 'Vali nimekirjast või kirjuta ise. Kui tähtaeg on käes, ilmub töö tänasesse nimekirja.', en: 'Pick from the list or write your own. When a job is due, it appears on today’s list.' },
             byMe: { et: 'teen mina', en: 'I do it' },
             byClient: { et: 'klient ise', en: 'the client does it' },
             lastDone: { et: 'viimati {date}', en: 'last done {date}' },
             doneToday: { et: 'Tehtud täna', en: 'Done today' },
-            giveToClient: { et: 'Klient teeb ise', en: 'The client does it' },
-            takeOver: { et: 'Teen mina', en: 'I do it' },
+            giveToClient: { et: 'Klient teeb ise', en: 'Client will do it' },
+            takeOver: { et: 'Teen mina', en: 'I will do it' },
             remove: { et: 'Eemalda', en: 'Remove' },
             removing: { et: 'Eemaldan…', en: 'Removing…' },
-            removeRowAsk: { et: 'Eemalda see rida kodu rütmist?', en: 'Remove this row from the home rhythm?' },
-            ownRowPh: { et: 'Oma rida, näiteks Vaipade pesu', en: 'Your own row, for example Carpet wash' },
+            removeRowAsk: { et: 'Kas eemaldad selle töö hooldusest?', en: 'Remove this job from the upkeep list?' },
+            ownRowPh: { et: 'Muu töö, näiteks vaipade pesu', en: 'Another job, for example carpet washing' },
             intMonthly: { et: 'iga kuu', en: 'every month' },
             intYearly: { et: 'kord aastas', en: 'once a year' },
             intTwoYears: { et: 'iga 2 aasta tagant', en: 'every 2 years' },
             intEvery: { et: 'iga {n} kuu tagant', en: 'every {n} months' },
             dueOverdue: { et: 'Tähtaeg möödas · {date}', en: 'Overdue · {date}' },
             dueSoon: { et: 'Peagi · {date}', en: 'Soon · {date}' },
-            dueNext: { et: 'Järgmine {date}', en: 'Next {date}' },
+            dueNext: { et: 'Järgmine {date}', en: 'Next due {date}' },
             rhythmDoneNotified: { et: 'Märgitud tehtuks. Klient sai teate.', en: 'Marked done. The client was notified.' },
             rhythmDone: { et: 'Märgitud tehtuks.', en: 'Marked done.' },
             clientAwayTitle: { et: 'Eemalolek', en: 'Away' },
@@ -1643,43 +1646,44 @@
             addedByYou: { et: 'sinu lisatud', en: 'added by you' },
             addedByClient: { et: 'kliendi lisatud', en: 'added by the client' },
             noteOpt: { et: 'Märkus (valikuline)', en: 'Note (optional)' },
-            clientAwayLead: { et: 'Visiidid sellel ajal tühistame ja klient saab teate.', en: 'We cancel the visits in this period and the client gets a notice.' },
-            awaySavedN: { et: 'Eemalolek on kirjas. {n} visiiti tühistatud, klient sai teate.', en: 'The away period is saved. {n} visits cancelled, the client was notified.' },
-            awaySavedNone: { et: 'Eemalolek on kirjas. Visiite neil päevadel ei olnud.', en: 'The away period is saved. No visits fell on those days.' },
-            removeAwayAsk: { et: 'Eemalda eemalolek? Tühistatud ajad tulevad tagasi ja klient saab teate.', en: 'Remove the away period? The cancelled times come back and the client gets a notice.' },
-            awayRemovedN: { et: 'Eemalolek on eemaldatud. {n} aega tuli tagasi.', en: 'The away period is removed. {n} times came back.' },
-            contactsTitle: { et: 'Kes saab teated', en: 'Who gets the notices' },
-            contactsLead: { et: 'Lisa pereliikmed, kes peavad visiitidest teada saama.', en: 'Add family members who need to know about the visits.' },
+            clientAwayLead: { et: 'Tühistame visiidid, mis jäävad eemaloleku aega, ja klient saab teate.', en: 'We will cancel the visits on these dates and the client will be notified.' },
+            awaySavedN: { et: 'Eemalolek on kirjas. Tühistatud visiite: {n}. Klient sai teate.', en: 'Away dates saved. Visits cancelled: {n}. The client was notified.' },
+            awaySavedNone: { et: 'Eemalolek on kirjas. Visiite neil päevadel ei olnud.', en: 'Away dates saved. There were no visits on those days.' },
+            removeAwayAsk: { et: 'Kas eemaldad eemaloleku? Tühistatud ajad tulevad tagasi ja klient saab teate.', en: 'Remove the away dates? The cancelled visits come back and the client is notified.' },
+            awayRemovedN: { et: 'Eemalolek on eemaldatud. Taastatud visiite: {n}.', en: 'Away dates removed. Visits restored: {n}.' },
+            contactsTitle: { et: 'Kes saab teated', en: 'Who gets notifications' },
+            contactsLead: { et: 'Lisa pereliikmed, kes peavad visiitidest teada saama.', en: 'Add household members who need to know about the visits.' },
             notifyWord: { et: 'Teavita', en: 'Notify' },
             upcomingTitle: { et: 'Järgmised visiidid', en: 'Upcoming visits' },
             noUpcoming: { et: 'Järgmisi visiite pole.', en: 'No upcoming visits.' },
             notesTitle: { et: 'Märkmed endale', en: 'Notes for yourself' },
             notesPh: { et: 'Klient märkmeid ei näe', en: 'The client does not see these notes' },
-            endClient: { et: 'Lõpeta koostöö', en: 'End the partnership' },
-            endClientAsk: { et: 'Lõpeta koostöö kliendiga {name}? Kõik järgmised visiidid tühistatakse. Klient automaatset kirja ei saa.', en: 'End the partnership with {name}? All upcoming visits are cancelled. The client gets no automatic e-mail.' },
-            clientEndedToast: { et: 'Koostöö on lõpetatud.', en: 'The partnership is ended.' },
+            endClient: { et: 'Lõpeta koostöö', en: 'Stop working with this client' },
+            endClientAsk: { et: 'Kas lõpetad koostöö kliendiga {name}? Kõik järgmised visiidid tühistatakse. Klient automaatset kirja ei saa.', en: 'Stop working with {name}? All upcoming visits will be cancelled. The client is not e-mailed automatically.' },
+            clientEndedToast: { et: 'Koostöö on lõpetatud.', en: 'You no longer work with this client.' },
             linkResent: { et: 'Link läks aadressile {email}.', en: 'The link went to {email}.' },
 
             // ---- Soovid ----
-            tabWishes: { et: 'Soovid', en: 'Wishes' },
+            tabWishes: { et: 'Soovid', en: 'Requests' },
             wishesWaiting: { et: 'Ootab sind', en: 'Waiting for you' },
-            wishesNone: { et: 'Uusi soove pole. Kliendi uus soov ilmub siia.', en: 'No new wishes. A client’s new wish appears here.' },
-            wishDate: { et: 'Klient soovib {date}', en: 'The client asks for {date}' },
+            wishesNone: { et: 'Uusi soove pole. Kliendi uus soov ilmub siia.', en: 'No new requests. A client’s new request appears here.' },
+            wishDate: { et: 'Klient soovib: {date}', en: 'The client asks for: {date}' },
             withVisitTag: { et: 'koos koristusega', en: 'with the clean' },
-            earliest: { et: 'Klient soovib esimesel võimalusel', en: 'The client asks for the earliest time' },
+            earliest: { et: 'Klient soovib esimest vaba aega', en: 'The client asks for the first available time' },
             urgent: { et: 'Kiire', en: 'Urgent' },
             confirmTime: { et: 'Kinnita aeg', en: 'Confirm a time' },
             confirmShort: { et: 'Kinnita', en: 'Confirm' },
-            confirmLead: { et: 'Sina määrad aja. Kui töö ei ole kokkuleppes, kirjuta hind.', en: 'You set the time. If the work is not in the agreement, write the price.' },
+            confirmLead: { et: 'Sina määrad aja. Kui töö ei ole kokkulepitud hinna sees, kirjuta hind.', en: 'You set the time. If the work is not covered by the agreed price, enter the price.' },
+            confirmLeadTime: { et: 'Sina määrad aja. Kui kinnitad, saab klient teate.', en: 'You set the time. The client is notified when you confirm.' },
             priceToInvoice: { et: 'Hind läheb kuu kokkuvõttesse, kui märgid töö tehtuks. Arve saadad ise.', en: 'The price goes into the month’s summary once you mark the work done. You send the invoice.' },
             invoiceTitle: { et: 'Klientidele arvele', en: 'To invoice to clients' },
             invoiceForClient: { et: 'Arvele', en: 'To invoice' },
-            invoiceOwn: { et: 'Need summad on sinu ja kliendi vahel. Saada arve ise.', en: 'These sums stay between you and the client. Send the invoice yourself.' },
+            invoiceOwn: { et: 'Need summad maksab klient otse sulle. Saada arve ise.', en: 'The client pays these sums directly to you. Send the invoice yourself.' },
             invoiceEmpty: { et: 'Kui kinnitad töö, kirjuta hind. Tehtud töö koguneb siia.', en: 'When you confirm the work, write the price. Finished work gathers here.' },
             agreedPrice: { et: 'hind kokkuleppel', en: 'price as agreed' },
             reply: { et: 'Vasta', en: 'Reply' },
             decline: { et: 'Ütle ära', en: 'Decline' },
-            notWarranty: { et: 'Ei kuulu garantiisse', en: 'Not under warranty' },
+            notWarranty: { et: 'Ei kuulu garantii alla', en: 'Not covered by warranty' },
             handled: { et: 'Vastatud', en: 'Answered' },
             newMessage: { et: 'uus sõnum', en: 'new message' },
             you: { et: 'Sina', en: 'You' },
@@ -1689,13 +1693,13 @@
             statusDone: { et: 'Tehtud', en: 'Done' },
             statusAnswered: { et: 'Vastatud', en: 'Answered' },
             statusNewTime: { et: 'Vajab uut aega', en: 'Needs a new time' },
-            statusReviewed: { et: 'Vaadatud üle', en: 'Reviewed' },
+            statusReviewed: { et: 'Üle vaadatud', en: 'Reviewed' },
             statusCancelled: { et: 'Tühistatud', en: 'Cancelled' },
             forClient: { et: 'Kliendi tingimused', en: 'Client’s terms' },
             termsWarrantyOk: { et: 'garantii korras', en: 'under warranty' },
             termsIncluded: { et: 'hinnas sees', en: 'included in the price' },
             termsUntil: { et: 'kuni {date}', en: 'until {date}' },
-            termsWarrantyEnded: { et: 'garantii lõppes {date}', en: 'warranty ended {date}' },
+            termsWarrantyEnded: { et: 'garantii kehtis kuni {date}', en: 'warranty ended {date}' },
             termsIncludedEnded: { et: 'oli hinnas sees kuni {date}', en: 'was included until {date}' },
             dateLabel: { et: 'Kuupäev', en: 'Date' },
             timeLabel: { et: 'Kell', en: 'Time' },
@@ -1708,71 +1712,71 @@
             cancel: { et: 'Loobu', en: 'Cancel' },
             confirmNotify: { et: 'Kinnita', en: 'Confirm' },
             confirming: { et: 'Kinnitan…', en: 'Confirming…' },
-            confirmedToast: { et: 'Aeg on kinnitatud. Klient sai teate.', en: 'The time is confirmed. The client was notified.' },
+            confirmedToast: { et: 'Aeg on kinnitatud. Klient sai teate.', en: 'Time confirmed. The client was notified.' },
             proposeTime: { et: 'Paku teist aega', en: 'Suggest another time' },
             proposeTitle: { et: 'Paku teist aega', en: 'Suggest another time' },
             proposeWished: { et: '{name} soovis: {when}.', en: '{name} asked for: {when}.' },
-            proposeWishedAny: { et: '{name} soovis esimest vaba aega.', en: '{name} asked for the first free time.' },
+            proposeWishedAny: { et: '{name} soovis esimest vaba aega.', en: '{name} asked for the first available time.' },
             proposeDay: { et: 'Päev', en: 'Day' },
             proposeClock: { et: 'Kellaaeg', en: 'Time' },
             proposeMsg: { et: 'Sõnum kliendile', en: 'Message to the client' },
             proposeSend: { et: 'Paku: {when}', en: 'Suggest: {when}' },
-            proposeNote: { et: '{name} kinnitab aja oma äpis.', en: '{name} confirms the time in the app.' },
+            proposeNote: { et: '{name} kinnitab aja rakenduses.', en: '{name} confirms the time in the app.' },
             proposeAnyway: { et: 'Paku siiski', en: 'Suggest anyway' },
-            proposedToast: { et: 'Pakkumine on saadetud. Klient sai teate.', en: 'The suggestion is sent. The client was notified.' },
-            proposedWaiting: { et: 'Ootab klienti', en: 'Waiting for the client' },
+            proposedToast: { et: 'Pakkumine on saadetud. Klient sai teate.', en: 'Suggestion sent. The client was notified.' },
+            proposedWaiting: { et: 'Ootab kliendi vastust', en: 'Waiting for the client’s reply' },
             proposedLine: { et: 'Pakutud: {when}', en: 'Suggested: {when}' },
             proposeEdit: { et: 'Muuda pakkumist', en: 'Change the suggestion' },
             overlap: { et: 'See aeg kattub teise visiidiga:', en: 'This time overlaps another visit:' },
             msgPhClean: { et: 'Toon lilled koristusega kaasa', en: 'I will bring the flowers with the clean' },
-            msgPhVisit: { et: 'Tuleme kahekesi, võtab umbes tunni', en: 'Two of us will come, about an hour' },
+            msgPhVisit: { et: 'Tuleme kahekesi, võtab umbes tunni', en: 'Two of us will come, it takes about an hour' },
             replyTitle: { et: 'Vasta kliendile', en: 'Reply to the client' },
-            msgHint: { et: 'Klient näeb vastust äpis ja saab e-kirja. Klient saab sulle samas kohas tagasi kirjutada.', en: 'The client sees the reply in the app and gets an e-mail. The client can write back in the same place.' },
-            replyPh: { et: 'Kirjuta vastus', en: 'Write the reply' },
+            msgHint: { et: 'Klient näeb vastust rakenduses ja saab e-kirja. Klient saab sulle samas kohas tagasi kirjutada.', en: 'The client sees the reply in the app and gets an e-mail. The client can write back in the same place.' },
+            replyPh: { et: 'Kirjuta vastus', en: 'Write a reply' },
             replySend: { et: 'Saada vastus', en: 'Send the reply' },
-            replySent: { et: 'Vastus on saadetud. Klient sai teate.', en: 'The reply is sent. The client was notified.' },
-            writeHint: { et: 'Klient näeb sõnumit äpis ja saab e-kirja. Sõnum jääb soovi juurde kirja, seis ei muutu.', en: 'The client sees the message in the app and gets an e-mail. The message stays with the wish, the status does not change.' },
-            writePh: { et: 'Kirjuta sõnum', en: 'Write the message' },
+            replySent: { et: 'Vastus on saadetud. Klient sai teate.', en: 'Reply sent. The client was notified.' },
+            writeHint: { et: 'Klient näeb sõnumit rakenduses ja saab e-kirja. Sõnum jääb soovi juurde alles ja soovi seis ei muutu.', en: 'The client sees the message in the app and gets an e-mail. The message stays with the request and its status does not change.' },
+            writePh: { et: 'Kirjuta sõnum', en: 'Write a message' },
             send: { et: 'Saada', en: 'Send' },
-            messageSent: { et: 'Sõnum on saadetud.', en: 'The message is sent.' },
-            declineHint: { et: 'Kirjuta kliendile põhjus. Klient näeb põhjust äpis ja saab pakkuda uue aja.', en: 'Write the reason for the client. The client sees the reason in the app and can suggest a new time.' },
-            declineIssueHint: { et: 'Kirjuta kliendile, miks see rike ei kuulu garantiisse. Klient näeb vastust äpis.', en: 'Tell the client why this fault is not under warranty. The client sees the reply in the app.' },
-            declinePhIssue: { et: 'Kraanide lupjumine tuleb kasutamisest ja ei kuulu garantiisse.', en: 'Limescale on taps comes from use and is not under warranty.' },
-            declinePhTime: { et: 'Sel nädalal olen täis. Järgmisel nädalal sobib iga hommik.', en: 'I am full this week. Any morning next week works.' },
+            messageSent: { et: 'Sõnum on saadetud.', en: 'Message sent.' },
+            declineHint: { et: 'Kirjuta kliendile põhjus. Klient näeb põhjust rakenduses ja saab pakkuda uut aega.', en: 'Tell the client why. The client sees the reason in the app and can suggest a new time.' },
+            declineIssueHint: { et: 'Kirjuta kliendile, miks see rike ei kuulu garantii alla. Klient näeb vastust rakenduses.', en: 'Tell the client why this fault is not covered by the warranty. The client sees the reply in the app.' },
+            declinePhIssue: { et: 'Kraanide lupjumine tuleb kasutamisest ega kuulu garantii alla.', en: 'Limescale on taps comes from use and is not covered by the warranty.' },
+            declinePhTime: { et: 'Sel nädalal on kõik ajad täis. Järgmisel nädalal sobib iga hommik.', en: 'I am fully booked this week. Any morning next week works.' },
             sendToClient: { et: 'Saada kliendile', en: 'Send to the client' },
             sentToClient: { et: 'Kliendile saadetud. Klient sai teate.', en: 'Sent to the client. The client was notified.' },
             visitChange: { et: 'Muuda visiidi aega', en: 'Change the visit time' },
             visitDoneAdd: { et: 'Lisa tehtud visiit', en: 'Add a completed visit' },
             pickClient: { et: 'Vali klient', en: 'Choose a client' },
             clientLabel: { et: 'Klient', en: 'Client' },
-            nowAt: { et: 'praegu', en: 'now' },
-            visitType: { et: 'Mis visiit', en: 'Visit type' },
+            nowAt: { et: 'senine aeg:', en: 'booked for' },
+            visitType: { et: 'Visiidi tüüp', en: 'Visit type' },
             regularClean: { et: 'Tavakoristus', en: 'Regular clean' },
             pickVisitType: { et: 'Vali visiidi tüüp', en: 'Choose the visit type' },
             priceClientOpt: { et: 'Hind kliendile (valikuline)', en: 'Price for the client (optional)' },
             noteSelf: { et: 'Märkus endale', en: 'Note for yourself' },
             noteSelfPh: { et: 'Võti on naabri käest', en: 'The key is with the neighbour' },
-            visitMsgPh: { et: 'Tulen seekord veidi hiljem', en: 'I will come a bit later this time' },
+            visitMsgPh: { et: 'nt tulen seekord veidi hiljem', en: 'e.g. I will come a bit later this time' },
             isHoliday: { et: 'See päev on riigipüha:', en: 'This day is a public holiday:' },
             clientAwayDay: { et: 'Klient on sel päeval eemal.', en: 'The client is away on this day.' },
             saveAnyway: { et: 'Salvesta siiski', en: 'Save anyway' },
-            notifyClient: { et: 'Saada kliendile ja pere kontaktidele kinnitus kalendrikutsega', en: 'Send the client and the family contacts a confirmation with a calendar invite' },
+            notifyClient: { et: 'Saada kliendile ja tema pereliikmetele kinnitus koos kalendrikutsega', en: 'Send the client and their family a confirmation with a calendar invite' },
 
             // ---- Konto ----
             tabAccount: { et: 'Konto', en: 'Account' },
             planLabel: { et: 'Pakett', en: 'Plan' },
             colleagueTitle: { et: 'Kutsu kolleeg', en: 'Invite a colleague' },
-            colleagueSub: { et: 'Kuu tasuta mõlemale', en: 'A free month for both of you' },
-            colleagueLead: { et: 'Tead koduhoidjat, kes peab aegu märkmikus? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.', en: 'Know a housekeeper who keeps times in a notebook? Send them the link. Their clients and prices stay their own.' },
-            colleagueGift: { et: 'Kui kolleeg lisab oma esimese kliendi, saate mõlemad ühe kuu Pro paketti tasuta.', en: 'When your colleague adds their first client, you both get a month of Pro free.' },
+            colleagueSub: { et: 'Kuu tasuta mõlemale', en: 'A free month each' },
+            colleagueLead: { et: 'Tead koduhoidjat, kes kirjutab oma ajad märkmikku? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.', en: 'Know a housekeeper who keeps their appointments in a notebook? Send them the link. Their clients and prices stay their own.' },
+            colleagueGift: { et: 'Kui kolleeg lisab oma esimese kliendi, saate mõlemad Pro-paketi kuuks ajaks tasuta.', en: 'When your colleague adds their first client, you both get a month of Pro free.' },
             shareLink: { et: 'Jaga linki', en: 'Share the link' },
-            colleagueCopied: { et: 'Link on kopeeritud. Saada see kolleegile.', en: 'The link is copied. Send it to your colleague.' },
+            colleagueCopied: { et: 'Link on kopeeritud. Saada see kolleegile.', en: 'Link copied. Send it to your colleague.' },
             colleagueWaiting: { et: 'Ootab esimest klienti', en: 'Waiting for a first client' },
-            colleagueRewarded: { et: 'Liitus · kuu teenitud', en: 'Joined · month earned' },
+            colleagueRewarded: { et: 'Liitus · tasuta kuu on sinu', en: 'Joined · the free month is yours' },
             freeUntil: { et: 'tasuta kuni {date}', en: 'free until {date}' },
             colleagueRewardToast: { et: '{name} lisas esimese kliendi. Teil mõlemal on nüüd kuu Pro paketti tasuta.', en: '{name} added a first client. You both have a free month of Pro now.' },
             freeMonthToast: { et: 'Sul on Pro tasuta kuni {date}.', en: 'You have Pro free until {date}.' },
-            inviteHomeAdded: { et: 'Uus kodu on sinu kodude all.', en: 'The new home is on your list.' },
+            inviteHomeAdded: { et: 'Uus kodu on sinu kodude nimekirjas.', en: 'The new home is on your list.' },
             currentPlan: { et: 'Praegune', en: 'Current' },
             perMonth: { et: '€/kuus', en: '€/month' },
             switchPlan: { et: 'Vaheta', en: 'Switch' },
@@ -1789,16 +1793,16 @@
             planEnds: { et: 'Pakett lõpeb perioodi lõpus.', en: 'The plan ends at the end of the period.' },
             planResumed: { et: 'Pakett jätkub.', en: 'The plan continues.' },
             deleteTitle: { et: 'Kustuta konto', en: 'Delete the account' },
-            deleteDeskBody: { et: 'Kustutame sinu konto, kliendinimekirja ja kalendri. Kodud jäävad peredele: tulevased visiidid tühistatakse ja iga pere saab ühe e-kirja. Pakett lõpeb kohe. Seda ei saa tagasi võtta.', en: 'We delete your account, client list and calendar. The homes stay with the families: upcoming visits are cancelled and each family gets one e-mail. The plan ends now. This cannot be undone.' },
+            deleteDeskBody: { et: 'Kustutame sinu konto, kliendinimekirja ja kalendri. Kodud jäävad peredele: tulevased visiidid tühistatakse ja iga pere saab ühe e-kirja. Pakett lõpeb kohe. Seda ei saa tagasi võtta.', en: 'We will delete your account, client list and calendar. The homes stay with the families: upcoming visits will be cancelled and each family will get one e-mail. Your plan ends immediately. This cannot be undone.' },
             deleteSendCode: { et: 'Saada kinnituskood', en: 'Send a confirmation code' },
             deleteCodeSent: { et: 'Saatsime koodi aadressile {email}.', en: 'We sent a code to {email}.' },
             deleteCodeLabel: { et: 'Kood', en: 'Code' },
             deleteGo: { et: 'Kustuta lõplikult', en: 'Delete for good' },
             deleting: { et: 'Kustutan…', en: 'Deleting…' },
             resendCode: { et: 'Saada uus kood', en: 'Send a new code' },
-            deleteDone: { et: 'Konto on kustutatud.', en: 'The account is deleted.' },
+            deleteDone: { et: 'Konto on kustutatud.', en: 'Your account has been deleted.' },
             deleteFail: { et: 'Kustutamine ei õnnestunud. Proovi uuesti.', en: 'Deleting did not work. Try again.' },
-            actionFailed: { et: 'Ei õnnestunud. Proovi uuesti.', en: 'Did not work. Try again.' },
+            actionFailed: { et: 'Ei õnnestunud. Proovi uuesti.', en: 'That did not work. Try again.' },
             renews: { et: 'Uueneb {date}', en: 'Renews {date}' },
             endsOn: { et: 'Lõpeb {date}', en: 'Ends {date}' },
             pastDue: { et: 'makse ei õnnestunud, proovime uuesti', en: 'payment failed, we will try again' },
@@ -1807,45 +1811,45 @@
             earned: { et: 'Teenitud', en: 'Earned' },
             earnedWait: { et: 'Summa tuleb tehtud visiitidest. Väljamakse pangakontole tuleb, kui Stripe’i ühendus on valmis.', en: 'The sum comes from visits marked done. The payout to your bank account comes once the Stripe link is ready.' },
             earnedNone: { et: 'Tehtud visiite veel pole.', en: 'No completed visits yet.' },
-            awayTitle: { et: 'Puhkus või eemalolek', en: 'Holiday or away days' },
-            awayBody: { et: 'Märgi päevad, kui sa ei tööta: visiidid liiguvad eemaloleku järgsetele päevadele ja iga klient saab teate.', en: 'Mark the days you do not work: visits move to the days after and each client gets a notice.' },
+            awayTitle: { et: 'Puhkus või eemalolek', en: 'Holiday or away dates' },
+            awayBody: { et: 'Märgi päevad, mil sa ei tööta. Nende päevade visiidid lükkuvad edasi ja iga klient saab teate.', en: 'Mark the days you do not work. Visits on those days move to a later date and each client is notified.' },
             awayFrom: { et: 'Alates', en: 'From' },
             awayTo: { et: 'Kuni', en: 'Until' },
-            awaySave: { et: 'Märgi eemalolek', en: 'Mark the away days' },
-            awaySaved: { et: 'Eemalolek on kirjas. Visiidid liikusid edasi ja kliendid said teate.', en: 'The away days are saved. The visits moved and the clients were notified.' },
-            workTitle: { et: 'Tööaeg', en: 'Working time' },
-            workLead: { et: 'Kliendid saavad aegu valida ainult siin märgitud päevadel ja kellaaegadel.', en: 'Clients can pick times only on the days and hours marked here.' },
+            awaySave: { et: 'Märgi eemalolek', en: 'Mark the away dates' },
+            awaySaved: { et: 'Eemalolek on kirjas. Visiidid lükkusid edasi ja kliendid said teate.', en: 'Away dates saved. The visits moved and the clients were notified.' },
+            workTitle: { et: 'Tööaeg', en: 'Working days and hours' },
+            workLead: { et: 'Kliendid saavad valida ainult siin märgitud päevi ja kellaaegu.', en: 'Clients can choose only the days and hours marked here.' },
             workDaysLabel: { et: 'Tööpäevad', en: 'Working days' },
             hoursLabel: { et: 'Tööajad', en: 'Working hours' },
             hoursFrom: { et: 'Algus', en: 'Start' },
             hoursTo: { et: 'Lõpp', en: 'End' },
-            maxPerDayLabel: { et: 'Kodusid päevas kuni', en: 'Homes per day, at most' },
-            leadLabel: { et: 'Etteteatamine (päevi)', en: 'Notice (days)' },
+            maxPerDayLabel: { et: 'Kuni mitu kodu päevas', en: 'Maximum homes per day' },
+            leadLabel: { et: 'Mitu päeva ette peab tellima', en: 'Minimum notice (days)' },
             districtsLabel: { et: 'Linnaosad', en: 'Districts' },
             districtsPh: { et: 'Kristiine, Kesklinn', en: 'Districts, separated by commas' },
-            priceNoteLabel: { et: 'Hinnad (sinu klient näeb)', en: 'Prices (your clients see)' },
+            priceNoteLabel: { et: 'Hinnad (sinu klient näeb)', en: 'Prices (your clients see this)' },
             priceNotePh: { et: '1–2 tuba 45 €, 3 tuba 60 €, aknad 25 €', en: '1–2 rooms 45 €, 3 rooms 60 €, windows 25 €' },
             // Sample prices in the dictionary, so a language added later can show its own
-            pricePh: { et: '45 €', en: '45 €' },
+            pricePh: { et: 'nt 45 €', en: 'e.g. 45 €' },
             cleanPricePh: { et: '65 €', en: '65 €' },
             ownPricePh: { et: '20 €', en: '20 €' },
             extrasOfferTitle: { et: 'Lisateenused ja hinnad', en: 'Extra services and prices' },
-            extrasOfferLead: { et: 'Märgi lisateenused, mida sinu kliendid saavad äpis tellida, ja kirjuta soovi korral oma hind.', en: 'Tick the extra services your clients can order in the app, and write your price if you wish.' },
+            extrasOfferLead: { et: 'Märgi lisateenused, mida sinu kliendid saavad rakenduses tellida, ja kirjuta soovi korral oma hind.', en: 'Tick the extra services your clients can order in the app, and write your price if you wish.' },
             nameLabel: { et: 'Nimi', en: 'Name' },
             emailLabel: { et: 'E-post', en: 'E-mail' },
-            routeWarranty: { et: 'Garantii teated lähevad', en: 'Warranty notices go to' },
+            routeWarranty: { et: 'Garantii', en: 'Warranty' },
             clientWord: { et: 'klient', en: 'client' },
             myDetails: { et: 'Minu andmed', en: 'My details' },
-            companyLabel: { et: 'Ettevõte (arvel ja kirjades)', en: 'Company (on invoices and e-mails)' },
+            companyLabel: { et: 'Ettevõte (arvel ja kirjades)', en: 'Company (on invoices and in e-mails)' },
             phoneLabel: { et: 'Telefon', en: 'Phone' },
-            notifyEmail: { et: 'Teavituste e-post', en: 'Notification e-mail' },
-            loginEmailNote: { et: 'Sisenemise e-post on {email}. Kliendid näevad sinu nime, ettevõtet ja telefoni oma äpis.', en: 'The sign-in e-mail is {email}. Clients see your name, company and phone in their app.' },
+            notifyEmail: { et: 'E-post teadete jaoks', en: 'Notification e-mail' },
+            loginEmailNote: { et: 'Sisened aadressiga {email}. Kliendid näevad rakenduses sinu nime, ettevõtet ja telefoni.', en: 'You sign in with {email}. Clients see your name, company and phone in the app.' },
             save: { et: 'Salvesta', en: 'Save' },
             savingProfile: { et: 'Salvestan…', en: 'Saving…' },
             saved: { et: 'Salvestatud', en: 'Saved' },
             schedOnce: { et: 'Ühekordne visiit', en: 'One-off visit' },
             addNoteBtn: { et: '+ Lisa märkus', en: '+ Add a note' },
-            moreOptions: { et: '+ Rohkem valikuid (telefon, pereliige, lisateenused)', en: '+ More options (phone, family member, extras)' },
+            moreOptions: { et: '+ Rohkem valikuid (pereliige, lisateenused)', en: '+ More options (household member, extras)' },
             lessOptions: { et: 'Peida lisavalikud', en: 'Hide extra options' },
         };
         const MONTHS = ['Jaanuar', 'Veebruar', 'Märts', 'Aprill', 'Mai', 'Juuni', 'Juuli', 'August', 'September', 'Oktoober', 'November', 'Detsember'];
@@ -2241,8 +2245,10 @@
                 const day = this.liveBookings.filter((b) => this.dateOf(b.scheduledAt) === this.todayStr);
                 // Extras booked onto the same home's clean (same start, or flowers that day) are part of that card:
                 // "Koristus · aknapesu", "Võta kaasa: lilled". One Tehtud closes them all, so they get no row of their own.
-                const ridesAlong = (b) => b.kind === 'extra' && day.some((o) => o.id !== b.id && o.orderId === b.orderId && o.kind !== 'extra'
-                    && (b.serviceId === 'flowers' || new Date(o.scheduledAt).getTime() === new Date(b.scheduledAt).getTime()));
+                const ridesAlong = (b) => b.kind === 'extra' && day.some((o) => o.id !== b.id && o.orderId === b.orderId && (o.kind !== 'extra'
+                    ? b.serviceId === 'flowers' || new Date(o.scheduledAt).getTime() === new Date(b.scheduledAt).getTime()
+                    // flowers ordered with an extra clean (core.ridesWith)
+                    : b.serviceId === 'flowers' && o.serviceId !== 'flowers' && b.requestId && b.requestId === o.requestId));
                 return day.filter((b) => !ridesAlong(b)).sort(this.byTime);
             },
             get tomorrowVisits() {
@@ -2270,6 +2276,8 @@
             /** A wish, a visit or a statement line names its catalogue service in the desk's language; a name she wrote stays */
             nameOf(x) { return (x && ((x.serviceNames || x.names || {})[this.lang] || x.serviceName || x.name)) || ''; },
             svcHint(s) { return this.ownField(s, 'priceHint'); },
+            /** The price field's example is the hint's sum alone („alates 35 €“ → „35 €“): the whole hint is cut in a field this narrow */
+            svcSumHint(s) { const m = this.svcHint(s).match(/\d+\s?€(\/[hч])?/); return m ? m[0] : this.t('pricePh'); },
             get calMonthLabel() {
                 const [y, m] = this.calMonth.split('-').map(Number);
                 if (this.lang !== 'et') {
@@ -2340,9 +2348,10 @@
                     return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.listDate(s.anchorDate) });
                 }
                 if (this.lang !== 'et') {
-                    // A language added after ru: Intl's weekday and a bare day number, as its schedPreview texts are written
+                    // A language added after ru: Intl's weekday and a bare day number; Spanish says it in words before the weekday
                     const dow = T().formatDate(`${s.anchorDate}T12:00:00`, this.deskLocale(), { weekday: 'long' });
-                    if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth, dow, time: s.time });
+                    const inWords = this.lang === 'es' && ['primer', 'segundo', 'tercer', 'cuarto', 'quinto'][nth - 1];
+                    if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: inWords || nth, dow, time: s.time });
                     return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.listDate(s.anchorDate) });
                 }
                 const dow = WEEKDAYS[jsDow];
@@ -2356,9 +2365,11 @@
             customerUpcoming(orderId) { const now = new Date().toISOString(); return this.liveBookings.filter((b) => b.orderId === orderId && b.scheduledAt > now).sort(this.byTime); },
             chipClass(b) { if (b.status === 'completed') return 'p-badge-ok'; if (b.kind === 'extra') return 'p-badge-warn'; return 'bg-accent/15 text-black'; },
             requestChip(s) { return { confirmed: 'p-badge-ok', completed: 'p-badge-ok', answered: 'p-badge-ok', declined: 'p-badge-neutral', cancelled: 'p-badge-neutral' }[s] || 'p-badge-warn'; },
-            // Same words as the portal and the e-mails: Ootab vastust · Kinnitatud · Vastatud · Tehtud · Vajab uut aega / Vaadatud üle · Tühistatud
+            // Same words as the portal and the e-mails (in Russian the family reads «Есть ответ», she «Отвечено»): Ootab vastust · Kinnitatud · Vastatud · Tehtud · Vajab uut aega / Üle vaadatud · Tühistatud
             requestStatusLabel(s, r) {
                 if (s === 'declined') return (r && (r.outcome === 'not_covered' || (!r.outcome && r.kind === 'issue'))) ? this.t('statusReviewed') : this.t('statusNewTime');
+                // A new time she confirmed is confirmed: the visit itself is still to come
+                if (s === 'completed' && r && r.type === 'reschedule') return this.t('statusConfirmed');
                 const keys = { requested: 'statusWaiting', confirmed: 'statusConfirmed', completed: 'statusDone', answered: 'statusAnswered', cancelled: 'statusCancelled' };
                 return keys[s] ? this.t(keys[s]) : (s || '');
             },
@@ -2659,18 +2670,24 @@
             },
             euroShort(cents) {
                 const n = (Number(cents) || 0) / 100;
-                return (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' €';
+                return (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + ' €';
             },
             async markNoEntry(b) {
                 if (!b || this.todaySavingId) return;
+                // One press moved the visit and mailed the client: the new time is asked first
+                const when = this.whenMid(T().shiftDateString(this.dateOf(b.scheduledAt), 1), this.fmtTime(b.scheduledAt));
+                if (!confirm(this.t('noEntryAsk', { when }))) return;
                 this.todaySavingId = b.id;
                 this.globalError = '';
                 try {
-                    const res = await this.api('/api/haldus/visits/missed', { method: 'POST', body: JSON.stringify({ bookingId: b.id }) });
+                    // The note under the visit goes into the client's letter, as „Tehtud“ takes it
+                    const note = (this.todayNotes[b.id] || '').trim();
+                    const res = await this.api('/api/haldus/visits/missed', { method: 'POST', body: JSON.stringify({ bookingId: b.id, note }) });
                     const d = await res.json().catch(() => ({}));
                     if (res.status === 401) { this.logout(); return; }
                     if (!res.ok) { this.globalError = this.failText(res, d); return; }
-                    this.showToast(this.t('noEntryDone'));
+                    this.todayNotes[b.id] = '';
+                    this.showToast(this.t(d.mailed ? 'noEntryDone' : 'noEntryQuiet'));
                     if (this.activeTab === 'visit') this.activeTab = 'today';
                     await this.loadData(this.range.from, this.range.to);
                 } catch (e) { this.globalError = this.caughtText(e); }
@@ -2817,13 +2834,13 @@
                 return this.requests.find((r) => (b.requestId && r.id === b.requestId) || (r.bookingId && r.bookingId === b.id)) || null;
             },
             jobText(b) {
-                if (this.isCleaningProvider) return '';
                 const req = this.jobRequest(b);
                 const bits = [];
                 const add = (s) => { const t = String(s || '').trim(); if (t && !bits.includes(t)) bits.push(t); };
-                add(b.customerNote);
+                // On a clean this is her own message to the client; hers to herself and the wish's words stay with the job
+                if (!this.isCleaningProvider) add(b.customerNote);
                 add(b.note);
-                if (req) add(req.note);
+                if (req && req.type !== 'reschedule') add(req.note); // why a visit was moved is not what to do there
                 return bits.join(' · ');
             },
             httpsUrl(v) {
@@ -2905,7 +2922,7 @@
                 const bits = [hp.pets, hp.specialRequests];
                 if (this.isCleaningProvider) bits.push(hp.linens);
                 bits.push(hp.allergies);
-                return bits.map((s) => String(s || '').trim()).filter(Boolean).join(' · ');
+                return bits.map((s) => String(s || '').trim().replace(/\.$/, '')).filter(Boolean).join(' · ');
             },
             bringLine(b) {
                 if (!this.isCleaningProvider) return '';
@@ -3298,7 +3315,7 @@
             },
             ownClientRequest(request) { return !!(request && this.ownClientOrder(request.orderId)); },
             euroLabel(cents) {
-                return ((Number(cents) || 0) / 100).toFixed(2).replace('.', ',') + ' €';
+                return ((Number(cents) || 0) / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + ' €';
             },
             invoiceMonthLabel(month) {
                 if (!month) return '';

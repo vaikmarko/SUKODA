@@ -27,8 +27,8 @@ test('request status, new request and upkeep repeat the e-mail subject', () => {
   assert.equal(push.text('request_status', 'en', { status: 'declined', service: 'Windows' }).title, 'SUKODA | "Windows" needs a new time');
   assert.equal(push.text('new_request', 'et', { service: 'Süvapuhastus', name: 'Anna' }).title, 'SUKODA | Uus soov: Süvapuhastus — Anna');
   assert.equal(push.text('new_request', 'et', { service: 'Süvapuhastus', name: 'Anna' }).body, 'Anna soovib teenust. Kinnita aeg või vasta töölaual.');
-  assert.equal(push.text('rhythm_due', 'ru', { count: 2 }).title, 'SUKODA | Уход за домом: 2 дела в этом месяце');
-  assert.equal(push.text('rhythm_due', 'ru', { count: 5 }).title, 'SUKODA | Уход за домом: 5 дел в этом месяце');
+  assert.equal(push.text('rhythm_due', 'ru', { count: 2 }).title, 'SUKODA | Уход за домом: 2 работы в ближайшие две недели');
+  assert.equal(push.text('rhythm_due', 'ru', { count: 5 }).title, 'SUKODA | Уход за домом: 5 работ в ближайшие две недели');
   assert.match(push.text('new_request', 'ru', { name: 'Anna', service: 'Уборка' }).body, /на рабочем столе/);
   assert.match(push.text('request_status', 'ru', { status: 'declined', service: 'Окна', providerName: 'Mari' }).body, /не может прийти в желаемое время/);
   assert.equal(push.text('rhythm_due', 'et', { count: 1, name: 'Aknad', home: 'Iili 8' }).body.startsWith('Iili 8 — need asjad on järgmise kahe nädala jooksul'), true);
@@ -249,4 +249,22 @@ test('a notice never wakes the app in the background: no contentAvailable (the a
   await push.deliver({ type: 'morning', title: 'x', body: 'y' }, { tokens: [TOKEN_A], messaging });
   assert.doesNotMatch(JSON.stringify(sent), /content-?available/i);
   assert.ok(sent.notification.title);
+});
+
+test('a notice that stops being true is dropped by the push services at that moment; the others wait as before', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T05:00:00Z') });
+  const web = []; const native = [];
+  const to = {
+    subscriptions: [{ endpoint: 'https://push.example/abc', keys: { p256dh: 'p256', auth: 'authkey' } }], tokens: [TOKEN_A], publicKey: 'pub', privateKey: 'priv',
+    webPush: async (item, body, opts) => { web.push([opts, JSON.parse(body)]); },
+    messaging: { async sendEachForMulticast(m) { native.push(m); return { successCount: 1, responses: [{ success: true }] }; } },
+  };
+  const until = Date.parse('2026-12-10T08:00:00Z');
+  await push.send('morning', { lang: 'et', vars: { count: 2 }, expiresAt: until, ...to });
+  assert.equal(native[0].android.ttl, 3 * 3600000);
+  assert.equal(native[0].apns.headers['apns-expiration'], String(until / 1000));
+  assert.deepEqual(web[0][0], { TTL: 3 * 3600 });
+  assert.equal(native[0].apns.payload.aps.sound, 'default');
+  await push.send('morning', { lang: 'et', vars: { count: 2 }, ...to });
+  assert.deepEqual([native[1].android.ttl, native[1].apns.headers, web[1][0]], [undefined, undefined, {}]);
 });

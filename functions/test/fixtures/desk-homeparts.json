@@ -135,8 +135,8 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Igal teisel reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette.","price":true},
-              {"preview":"Igal teisel pühapäeval kell 09:30, esimene visiit 13. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {"preview":"Üle nädala reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {"preview":"Üle nädala pühapäeval kell 09:30, esimene visiit 13. detsember. Ajad tekivad 45 päeva ette.","price":true},
               {"preview":"Igal reedel kell 09:30, esimene visiit 18. detsember. Ajad tekivad 45 päeva ette.","price":true},
               {"preview":"Igal esmaspäeval kell 09:30, esimene visiit 7. detsember. Ajad tekivad 45 päeva ette.","price":true},
               {"preview":"Igal kolmapäeval kell 09:30, esimene visiit 9. detsember. Ajad tekivad 45 päeva ette.","price":true},
@@ -155,7 +155,7 @@
                   }
                 ],
                 "reload": true,
-                "toasts": ["Graafik on salvestatud: 2 uut aega, 3 eemaldatud. Klient sai teate."],
+                "toasts": ["Graafik on salvestatud. Uusi visiite: 2, eemaldatud: 3. Klient sai teate."],
                 "error": "",
                 "view": "",
                 "card": {"schedule":"Kord kuus, teisipäev kell 14:00 · 120 min","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
@@ -215,7 +215,7 @@
                   }
                 ],
                 "reload": true,
-                "toasts": ["Graafik on salvestatud: 0 uut aega."],
+                "toasts": ["Graafik on salvestatud. Uusi visiite: 0."],
                 "error": "",
                 "view": "",
                 "card": {"schedule":"Iga nädal, reede kell 09:30 · 240 min · 55 €","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
@@ -277,7 +277,7 @@
                   }
                 ],
                 "reload": true,
-                "toasts": ["Graafik on salvestatud: 0 uut aega, 4 eemaldatud."],
+                "toasts": ["Graafik on salvestatud. Uusi visiite: 0, eemaldatud: 4."],
                 "error": "",
                 "view": "",
                 "card": {"schedule":"Graafikut pole. Lisa visiidid ükshaaval.","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
@@ -309,7 +309,7 @@
             ],
             "form": {"active":false,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
             "price": true,
-            "preview": "Igal teisel neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette."
+            "preview": "Üle nädala neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette."
           }
         },
         {
@@ -322,7 +322,7 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Igal teisel neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette.","price":false},
+              {"preview":"Üle nädala neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette.","price":false},
               {
                 "calls": [
                   {
@@ -343,7 +343,7 @@
             ],
             "form": {"active":false,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
             "price": false,
-            "preview": "Igal teisel neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette."
+            "preview": "Üle nädala neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette."
           }
         },
         {
@@ -423,28 +423,28 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Every other Thursday at 10:00, from 17 December. Times are created 45 days ahead.","price":false},
+              {"preview":"Every other Thursday at 10:00, from 17 December. Visits are added 45 days ahead.","price":false},
               {
-                "preview": "Every month on the 1st Friday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "preview": "Every month on the 1st Friday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
                 "price": false
               },
               {
-                "preview": "Every month on the 2nd Tuesday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "preview": "Every month on the 2nd Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
                 "price": false
               },
               {
-                "preview": "Every month on the 3rd Tuesday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "preview": "Every month on the 3rd Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
                 "price": false
               },
               {
-                "preview": "Every month on the 4th Tuesday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "preview": "Every month on the 4th Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
                 "price": false
               },
               {
-                "preview": "Every month on the 5th Tuesday at 10:00. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
+                "preview": "Every month on the 5th Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
                 "price": false
               },
-              {"preview":"Every Tuesday at 10:00, from 29 December. Times are created 45 days ahead.","price":false},
+              {"preview":"Every Tuesday at 10:00, from 29 December. Visits are added 45 days ahead.","price":false},
               {
                 "calls": [
                   {
@@ -457,7 +457,7 @@
                   }
                 ],
                 "reload": true,
-                "toasts": ["The schedule is saved: 1 new times, 1 removed. The client was notified."],
+                "toasts": ["Schedule saved. New visits: 1, removed: 1. The client was notified."],
                 "error": "",
                 "view": "",
                 "card": {"schedule":"Every week, Tuesday at 09:30 · 240 min · 55 €","contacts":"kati@example.test","notes":""}
@@ -465,7 +465,7 @@
             ],
             "form": {"active":false,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
             "price": false,
-            "preview": "Every other Thursday at 10:00, from 17 December. Times are created 45 days ahead."
+            "preview": "Every other Thursday at 10:00, from 17 December. Visits are added 45 days ahead."
           }
         },
         {
@@ -513,13 +513,13 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Каждый месяц, 1-е воскресенье в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
-              {"preview":"Каждый месяц, 1-й понедельник в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
-              {"preview":"Каждый месяц, 2-й вторник в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
-              {"preview":"Каждый месяц, 2-я среда в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
-              {"preview":"Каждый месяц, 2-й четверг в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
-              {"preview":"Каждый месяц, 2-я пятница в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
-              {"preview":"Каждый месяц, 2-я суббота в 09:30. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.","price":true},
+              {"preview":"Каждый месяц, 1-е воскресенье в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
+              {"preview":"Каждый месяц, 1-й понедельник в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
+              {"preview":"Каждый месяц, 2-й вторник в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
+              {"preview":"Каждый месяц, 2-я среда в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
+              {"preview":"Каждый месяц, 2-й четверг в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
+              {"preview":"Каждый месяц, 2-я пятница в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
+              {"preview":"Каждый месяц, 2-я суббота в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
               {"preview":"Раз в две недели (суббота) в 09:30, начиная с 12 декабря. Визиты создаются на 45 дней вперёд.","price":true},
               {
                 "calls": [
@@ -533,7 +533,7 @@
                   }
                 ],
                 "reload": true,
-                "toasts": ["График сохранён: новых визитов 1, удалено 2. Клиент получил уведомление."],
+                "toasts": ["График сохранён. Новых визитов: 1, удалено: 2. Клиент получил уведомление."],
                 "error": "",
                 "view": "",
                 "card": {"schedule":"Каждую неделю, пятница в 09:30 · 240 мин · 55 €","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
@@ -585,7 +585,7 @@
             "view": "schedule",
             "steps": [
               {
-                "preview": "Cada mes, el 3.º miércoles a las 09:30. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso.",
+                "preview": "El tercer miércoles de cada mes a las 09:30. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso.",
                 "price": true
               },
               {
@@ -992,7 +992,7 @@
                   }
                 ],
                 "reload": true,
-                "toasts": ["График сохранён: новых визитов 1. Клиент получил уведомление."],
+                "toasts": ["График сохранён. Новых визитов: 1. Клиент получил уведомление."],
                 "error": "",
                 "view": "",
                 "card": {"schedule":"Раз в 2 недели, пятница в 10:00 · 180 мин · 40 €","contacts":"kati@example.test","notes":""}
@@ -2396,7 +2396,7 @@
                     "meta": "Soon · 10 December · every 2 years",
                     "dot": "bg-accent",
                     "done": true,
-                    "switch": "The client does it",
+                    "switch": "Client will do it",
                     "remove": true
                   }
                 ],
@@ -2794,7 +2794,7 @@
               {
                 "calls": [{"url":"/api/haldus/customers/away","body":{"orderId":"r1","from":"2026-12-20","to":"2026-12-22","note":"Maal"}}],
                 "reload": true,
-                "toasts": ["Eemalolek on kirjas. 2 visiiti tühistatud, klient sai teate."],
+                "toasts": ["Eemalolek on kirjas. Tühistatud visiite: 2. Klient sai teate."],
                 "error": "",
                 "form": {"from":"","to":"","note":""},
                 "saveOff": true
@@ -2811,7 +2811,7 @@
               {
                 "calls": [{"url":"/api/haldus/customers/away/remove","body":{"orderId":"r1","periodId":"a1"}}],
                 "reload": true,
-                "toasts": ["Eemalolek on eemaldatud. 2 aega tuli tagasi."],
+                "toasts": ["Eemalolek on eemaldatud. Taastatud visiite: 2."],
                 "error": "",
                 "form": {"from":"","to":"","note":""},
                 "saveOff": true
@@ -2916,7 +2916,7 @@
               {
                 "calls": [{"url":"/api/haldus/customers/away/remove","body":{"orderId":"r1","periodId":"a2"}}],
                 "reload": true,
-                "toasts": ["The away period is removed. 0 times came back."],
+                "toasts": ["Away dates removed. Visits restored: 0."],
                 "error": "",
                 "form": {"from":"","to":"","note":""},
                 "saveOff": true

@@ -724,7 +724,7 @@
                 "end": false
               },
               "c10": {
-                "when": "Garantii teated lähevad",
+                "when": "Garantii",
                 "source": "SUKODA klient",
                 "size": "3 tuba",
                 "status": "Aktiivne",
@@ -785,7 +785,7 @@
                 "source": "Your client",
                 "size": "3 rooms",
                 "status": "Active",
-                "profile": [["Pets","Kass Miisu"],["Flowers","Roosid"],["Linens","Kapis vasakul"],["Special requests","Kingad jäävad koridori"]],
+                "profile": [["Pets","Kass Miisu"],["Flowers","Roosid"],["Bed linen","Kapis vasakul"],["Special requests","Kingad jäävad koridori"]],
                 "rows": true,
                 "schedule": "Every 2 weeks, Tuesday at 10:00 · 180 min · 60 €",
                 "rhythm": "Window cleaning, Carpet cleaning",
@@ -900,7 +900,7 @@
                 "source": "Your client",
                 "size": "3 rooms",
                 "status": "Active",
-                "profile": [["Linens","Sahtlis"],["Towels","Vannitoas"]],
+                "profile": [["Bed linen","Sahtlis"],["Towels","Vannitoas"]],
                 "rows": true,
                 "schedule": "No schedule. Add visits one by one.",
                 "rhythm": "",
@@ -947,7 +947,7 @@
                 "end": false
               },
               "c10": {
-                "when": "Warranty notices go to",
+                "when": "Warranty",
                 "source": "SUKODA client",
                 "size": "3 rooms",
                 "status": "Active",
@@ -998,7 +998,7 @@
               {"q":"  mets ","homes":["c3"],"empty":""},
               {"q":"tallinn","homes":["c1","c2","c3","c4","c5","c6","c8","c10","c11"],"empty":""},
               {"q":"Pärnu","homes":["c1"],"empty":""},
-              {"q":"zzz","homes":[],"empty":"Дома с таким именем или адресом не найдено"},
+              {"q":"zzz","homes":[],"empty":"Дом с таким именем или адресом не найден"},
               {"q":"jaan","homes":["c2"],"empty":""},
               {"q":"HELSINGI","homes":["c7"],"empty":""}
             ],
@@ -1170,7 +1170,7 @@
                 "end": false
               },
               "c10": {
-                "when": "Гарантийные обращения идут",
+                "when": "Гарантия",
                 "source": "Клиент SUKODA",
                 "size": "3 комн.",
                 "status": "Активен",
@@ -1393,7 +1393,7 @@
                 "end": false
               },
               "c10": {
-                "when": "Los avisos de garantía van a",
+                "when": "Garantía",
                 "source": "Cliente de SUKODA",
                 "size": "2 dormitorios",
                 "status": "Activo",
@@ -1610,7 +1610,7 @@
                 "end": false
               },
               "c10": {
-                "when": "Garantii teated lähevad",
+                "when": "Garantii",
                 "source": "SUKODA klient",
                 "size": "3 tuba",
                 "status": "Aktiivne",
@@ -1879,7 +1879,7 @@
             "search": false,
             "invite": true,
             "inviteUrl": "sukoda.app/k/UUS",
-            "searches": [{"q":"","homes":[],"empty":"У вас пока нет ни одного дома"},{"q":"x","homes":[],"empty":"Дома с таким именем или адресом не найдено"}],
+            "searches": [{"q":"","homes":[],"empty":"У вас пока нет ни одного дома"},{"q":"x","homes":[],"empty":"Дом с таким именем или адресом не найден"}],
             "homes": {}
           }
         }

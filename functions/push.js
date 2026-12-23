@@ -246,10 +246,10 @@ function rhythmDue(vars) {
   const home = vars.home || '';
   return {
     title: {
-      et: `SUKODA | Kodu hooldus: ${n === 1 ? one : `${n} asja sel kuul`}`,
-      en: `SUKODA | Home upkeep: ${n === 1 ? one : `${n} things this month`}`,
-      ru: `SUKODA | Уход за домом: ${n === 1 ? one : `${n} ${core.ruPlural(n, 'дело', 'дела', 'дел')} в этом месяце`}`,
-      es: `SUKODA | Mantenimiento: ${n === 1 ? one : `${n} tareas este mes`}`,
+      et: `SUKODA | Kodu hooldus: ${n === 1 ? one : `${n} tööd kahe nädala jooksul`}`,
+      en: `SUKODA | Home upkeep: ${n === 1 ? one : `${n} jobs in the next two weeks`}`,
+      ru: `SUKODA | Уход за домом: ${n === 1 ? one : `${n} ${core.ruPlural(n, 'работа', 'работы', 'работ')} в ближайшие две недели`}`,
+      es: `SUKODA | Mantenimiento: ${n === 1 ? one : `${n} tareas en las próximas dos semanas`}`,
     },
     body: {
       et: `${home || 'Sinu kodu'} — need asjad on järgmise kahe nädala jooksul aeg üle vaadata. Tee ise ja märgi rakenduses tehtuks või telli tegija sealt samast.`,
@@ -271,7 +271,7 @@ function morning(vars) {
     title: { et: 'Tänane päev', en: 'Today', ru: 'Сегодня', es: 'Tu día' },
     body: {
       et: `Täna ${n} kodu.${note}`,
-      en: `Today ${n} ${n === 1 ? 'home' : 'homes'}.${note}`,
+      en: `You have ${n} ${n === 1 ? 'home' : 'homes'} today.${note}`,
       ru: `Сегодня ${n} ${ruHomes(n)}.${note}`,
       es: `Hoy tienes ${n} ${n === 1 ? 'casa' : 'casas'}.${note}`,
     },
@@ -379,7 +379,8 @@ function dataOf(type, data) {
 }
 
 /** Payload for notifyOrder. Explicit title and body are the e-mail's own sentences. */
-function message({ type, lang, title, body, url, audience } = {}) {
+/** `expiresAt` (ms): after it the notice is untrue („homme“, „täna 3 kodu“), so a phone that was off never shows it */
+function message({ type, lang, title, body, url, audience, expiresAt } = {}) {
   const known = TYPES.includes(type);
   const built = title && body ? null : (known ? text(type, lang, {}) : null);
   return {
@@ -389,6 +390,7 @@ function message({ type, lang, title, body, url, audience } = {}) {
     body: body || (built && built.body) || '',
     url: url || '',
     audience: audience || '',
+    ...(expiresAt ? { expiresAt } : {}),
   };
 }
 
@@ -443,18 +445,26 @@ function pushBody(payload) {
   });
 }
 
+/** Seconds the push services may keep a notice for a phone that is off; null is their own four weeks */
+function secondsLeft(payload) {
+  const at = Number(payload && payload.expiresAt);
+  return at ? Math.max(0, Math.round((at - Date.now()) / 1000)) : null;
+}
+
 async function sendWeb(subs, payload, pair, webPush) {
   const body = pushBody(payload);
-  const sendOne = webPush || (async (sub, json) => {
+  const sendOne = webPush || (async (sub, json, opts) => {
     const lib = require('web-push');
     lib.setVapidDetails(`mailto:${MAIL_FROM_ADDRESS}`, pair.publicKey, pair.privateKey);
-    await lib.sendNotification(sub, json);
+    await lib.sendNotification(sub, json, opts);
   });
+  const left = secondsLeft(payload);
+  const opts = left == null ? {} : { TTL: left };
   let sent = 0;
   const gone = [];
   for (const sub of subs) {
     try {
-      await sendOne(sub, body);
+      await sendOne(sub, body, opts);
       sent += 1;
     } catch (err) {
       const code = err && (err.statusCode || err.status);
@@ -496,12 +506,16 @@ async function deliverNative(payload, options, tokens) {
     console.error('push: FCM client missing, skipped', payload && payload.type);
     return { sent: false, reason: 'no-client' };
   }
+  const left = secondsLeft(payload);
   const multicast = {
     tokens,
     notification: { title: payload.title, body: payload.body || '' },
     data: dataOf(payload.type, { ...(payload.data || {}), url: payload.url || '' }),
-    apns: { payload: { aps: { sound: 'default' } } },
-    android: { priority: 'high', notification: { sound: 'default' } },
+    apns: {
+      ...(left == null ? {} : { headers: { 'apns-expiration': String(Math.round(Number(payload.expiresAt) / 1000)) } }),
+      payload: { aps: { sound: 'default' } },
+    },
+    android: { priority: 'high', ...(left == null ? {} : { ttl: left * 1000 }), notification: { sound: 'default' } },
   };
   let result;
   try {
@@ -571,6 +585,7 @@ async function send(type, options = {}) {
     url: (options.data && options.data.url) || '',
     data: options.data,
     audience: options.audience || '',
+    expiresAt: options.expiresAt,
   }, options);
 }
 

@@ -113,7 +113,7 @@ async function main() {
     const n = i + 1, name = x.names[i], step = h.frequency === 'weekly' ? 7 : 14;
     const member = n === 1;
     const customer = { email: ownerOf(n), name, phone, address: h.address };
-    const schedule = { active: true, frequency: h.frequency, anchorDate: day(h.first), time: h.time, durationMin: 120, price: h.price, providerId: deskId };
+    const schedule = { active: true, frequency: h.frequency, anchorDate: day(h.first), weekday: new Date(`${day(h.first)}T00:00:00Z`).getUTCDay(), time: h.time, durationMin: 120, price: h.price, providerId: deskId };
     // The fields of createHome and createVisit in functions/haldus.js: the desk and the hourly schedule read them
     await db.collection('orders').doc(homeId(n)).set({
       status: 'paid', subscriptionStatus: 'active', type: 'subscription', source: 'manual', billing: 'provider', ownerKind: 'provider-invited',

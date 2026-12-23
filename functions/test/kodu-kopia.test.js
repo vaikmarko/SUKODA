@@ -69,8 +69,8 @@ const EXPR = {
   titleShown: pageExpr(/<h1 class="p-home-title" x-show="([^"]*)"/, 'the Kodu title'),
   visitShown: pageExpr(/<article class="p-sheet p-6 mt-5" x-show="(homeVisit\(\))"/, 'the visit card'),
   nextShown: pageExpr(/<article class="p-sheet p-6 mt-5" x-show="(!homeVisit\(\)[^"]*)"/, 'the next-thing card'),
-  calendarBox: pageExpr(/<div class="mt-6" x-show="([^"]*)" x-cloak>\s*<button type="button" class="p-link"/, 'the box of Ava kalender'),
-  calendarShown: pageExpr(/<button type="button" class="p-link" x-show="([^"]*)" @click="activeTab = 'visits'" x-text="t\('seeCalendar'\)"/, 'the Ava kalender link'),
+  calendarBox: pageExpr(/<div class="mt-6" x-show="([^"]*)" x-cloak>\s*<button type="button" class="p-link"/, 'the box of Vaata aegu'),
+  calendarShown: pageExpr(/<button type="button" class="p-link" x-show="([^"]*)" @click="activeTab = 'visits'" x-text="t\('seeCalendar'\)"/, 'the Vaata aegu link'),
   pendingLine: pageExpr(/x-for="request in pendingReschedules"[\s\S]*?<p class="text-sm[^"]*" x-text="([^"]*)"/, 'the pending row'),
   timesEmpty: pageExpr(/<div x-show="([^"]*)" class="px-6 py-10">/, 'the empty upcoming list'),
   upcomingMeta: pageExpr(/x-for="booking in upcomingBookings"[\s\S]*?<p class="text-sm[^"]*" x-text="([^"]*)"/, 'the upcoming row'),
@@ -139,7 +139,7 @@ const NOTE = {
   lead: requestExpr(/<p class="text-sm text-muted font-sans font-light mb-7 leading-relaxed" x-text="([^"]*)"/, 'the lead'),
   notOrderable: requestExpr(/<p x-show="([^"]*)" x-cloak class="bg-cream\/60[^"]*" x-text="t\('notOrderable'\)"/, 'the not-orderable line'),
   label: requestExpr(/<label class="eyebrow" for="request-note" x-text="([^"]*)"/, 'the note label'),
-  foot: requestExpr(/<p class="text-sm text-muted leading-relaxed" x-text="([^"]*)"><\/p>\s*<button type="submit"/, 'the foot line'),
+  foot: requestExpr(/<p x-show="requestFootKey" class="text-sm text-muted leading-relaxed" x-text="([^"]*)"><\/p>\s*<button type="submit"/, 'the foot line'),
   locked: requestExpr(/<button type="submit" :disabled="([^"]*)"/, 'the send lock'),
   button: requestExpr(/<button type="submit"[^>]*x-text="([^"]*)"/, 'the send button'),
   doneTitle: requestExpr(/<h3 class="font-serif text-2xl font-light mb-3" x-text="([^"]*)"/, 'the done title'),
@@ -157,7 +157,7 @@ const mineShare = minePart('<div x-show="minePane === \'share\'">', '<div x-show
 const mineAway = minePart('<div x-show="minePane === \'away\'">', '<div x-show="minePane === \'share\'">');
 const mineNotify = minePart('<div x-show="minePane === \'notify\'">', '<div x-show="minePane === \'lang\'"');
 const mineNotes = minePart('<div x-show="minePane === \'notes\'">', '<div id="hooldus"');
-// Pere and Inimesed sinu kodu juures (osa 7d); the invite box is a constant the pane puts in with ${inviteBox}
+// Pere and Kes sinu kodu eest hoolitseb (osa 7d); the invite box is a constant the pane puts in with ${inviteBox}
 const minePartners = minePart('<div x-show="minePane === \'partners\'" x-cloak>', '<!-- Pere: the household');
 const minePeople = minePart('<div x-show="minePane === \'people\'">', '<!-- Anna kodu üle');
 const mineInvite = minePart('const inviteBox = `', 'export const minuHtml');
@@ -233,7 +233,7 @@ const MINE = {
   addRests: mineExpr(minePeople, /@click="addContact\(\)" :disabled="([^"]*)"/, 'Lisa inimene resting'),
   editShown: mineExpr(minePeople, /<button type="button" class="p-link" x-show="([^"]*)" @click="contactsEditing = true"/, 'Muuda'),
   saveShown: mineExpr(minePeople, /<button type="button" class="p-go is-wide mt-4" x-show="([^"]*)" @click="saveContacts\(\)"/, 'Salvesta'),
-  // Inimesed sinu kodu juures (osa 7d)
+  // Kes sinu kodu eest hoolitseb (osa 7d)
   partnersShown: mineExpr(minePartners, /<div x-show="([^"]*)" class="p-rows mt-5">/, 'the partners'),
   partners: mineExpr(minePartners, /<template x-for="p in ([^"]*)" :key="p\.category">/, 'the partners'),
   pLabel: mineExpr(minePartners, /<p class="eyebrow" x-text="([^"]*)"/, 'a partner\'s work'),
@@ -279,7 +279,7 @@ for (const bit of ['<input type="text" x-model="c.name" :placeholder="t(\'namePh
 
 // Hooldus (osa 7e): every attribute of the pane in its order. HomeUpkeepScreen copies each, and upkeepView below runs
 // these very expressions: a change here is a change of the app's screen too
-const mineUpkeep = minePart('<div id="hooldus" x-show="minePane === \'upkeep\'">', '<!-- Inimesed sinu kodu juures');
+const mineUpkeep = minePart('<div id="hooldus" x-show="minePane === \'upkeep\'">', '<!-- Kes sinu kodu eest hoolitseb');
 assert.deepEqual([...mineUpkeep.matchAll(/(x-show|x-text|:class|:disabled|x-for|:checked|:max|x-model(?:\.number)?|@click|@change)="([^"]*)"/g)].map((m) => m[1] + ' ' + m[2]), [
   "x-show minePane === 'upkeep'", "x-text maintenanceDue ? (maintenanceDue + t('dueSuffix')) : t('upkeepLead')", 'x-show upkeepOpen',
   'x-show maintHomeItems.length', "x-text t('youShort')", 'x-for item in maintHomeItems',
@@ -300,7 +300,7 @@ assert.deepEqual([...mineUpkeep.matchAll(/(x-show|x-text|:class|:disabled|x-for|
   "x-text (item.lastDoneAt ? lastDoneLabel(item) + ' · ' : '') + (t('nextPrefix')) + nextLabel(item)", "@click assignMaintenance(item, 'home')", ':disabled !!maintBusy',
   "x-text t('iDoIt')", 'x-show !maintenance.items.length && extrasLoaded', "x-text t('nothingYet')",
   'x-show upkeepSuggestions.length', 'x-show maintenance.items.length', '@click maintShowSuggestions = !maintShowSuggestions',
-  "x-text maintShowSuggestions ? (t('hideIt')) : (t('addShort'))", 'x-show maintShowSuggestions || !maintenance.items.length', 'x-for s in upkeepSuggestions',
+  "x-text maintShowSuggestions ? (t('hideIt')) : (t('fromList'))", 'x-show maintShowSuggestions || !maintenance.items.length', 'x-for s in upkeepSuggestions',
   '@click addSuggestion(s)', ':disabled !!maintBusy', 'x-text s.name', 'x-text intervalLabel(s.intervalMonths)',
   'x-show !maintAdding', '@click maintAdding = true', "x-text t('addOwn')", 'x-show maintAdding', "x-text t('whatLabel')", 'x-model maintForm.name',
   "x-text t('howOften')", 'x-model.number maintForm.intervalMonths', 'x-for m in maintenance.intervals', 'x-text intervalLabel(m)',
@@ -324,7 +324,7 @@ function upkeepView(p) {
     p.maintShowSuggestions = open;
     const v = r('maintShowSuggestions || !maintenance.items.length')
       ? r('upkeepSuggestions').map((s) => ({ name: r('s.name', { s }), interval: r('intervalLabel(s.intervalMonths)', { s }) })) : [];
-    const toggle = r('maintenance.items.length') ? r("maintShowSuggestions ? (t('hideIt')) : (t('addShort'))") : null;
+    const toggle = r('maintenance.items.length') ? r("maintShowSuggestions ? (t('hideIt')) : (t('fromList'))") : null;
     p.maintShowSuggestions = false;
     return { toggle, list: v };
   };
@@ -409,7 +409,7 @@ assert.deepEqual(telliAttrs(telliPart('<form x-show="telliOpen === \'fix\'"', '<
   ":placeholder t('orderNotePhFix')",
   ":disabled telliBusy || (telliNote || '').trim().length < 5 || (!telliGathering && (!telliDate || (telliQuote && telliQuote.unpriced && !showProvider)))",
   "x-text telliBusy ? t('telliSending') : (telliGathering ? t('wantIt') : telliButtonLabel)", "x-show telliOpen === 'note'",
-  "x-text t('noteMessage')", 'x-model telliNote', ":placeholder t('phCleaningNote')", ":disabled telliBusy || (telliNote || '').trim().length < 5",
+  "x-text t('noteMessage')", 'x-model telliNote', ":placeholder t('phOther')", ":disabled telliBusy || (telliNote || '').trim().length < 5",
   "x-text telliBusy ? t('telliSending') : t('sendWord')", "x-show telliOpen && telliOpen !== 'clean' && telliOpen !== 'fix' && telliOpen !== 'note'",
   'x-show !telliNoted && !(telliGathering && telliInvitable)', "x-show telliOpen === 'flowers'", "x-text t('bouquet')", "x-text t('amountWord')",
   '@click flowerStep(-5)', ':disabled flowerSum <= 5', 'x-text flowerSumText', '@click flowerStep(5)', ':disabled flowerSum >= 500',
@@ -496,7 +496,7 @@ function telliView(p) {
       labelFloor: label({ residentCents: 4550, cardRequired: true, lines: [{ covered: false, hint: 'alates 30 €' }] }),
       description: id === 'fix' || id === 'note' ? null : (r('serviceById(telliOpen) && serviceById(telliOpen).description') || null),
       field: id === 'fix' ? r("t('orderNote')") : id === 'note' ? r("t('noteMessage')") : r("t(telliOpen === 'other' ? 'noteWhatNeed' : 'detailsLabel')"),
-      placeholder: id === 'fix' ? r("t('orderNotePhFix')") : id === 'note' ? r("t('phCleaningNote')") : r('telliExtraPlaceholder(telliOpen)'),
+      placeholder: id === 'fix' ? r("t('orderNotePhFix')") : id === 'note' ? r("t('phOther')") : r('telliExtraPlaceholder(telliOpen)'),
     };
     p.telliOpen = '';
     return out;
@@ -648,7 +648,7 @@ function peopleView(p) {
   };
 }
 
-/** Inimesed sinu kodu juures (osa 7d): the specialists, and the roles to invite with the room above them */
+/** Kes sinu kodu eest hoolitseb (osa 7d): the specialists, and the roles to invite with the room above them */
 function partnersView(p) {
   return {
     list: run(p, MINE.partnersShown)
@@ -666,7 +666,7 @@ async function peopleAnswer(c) {
   Object.assign(p, { token: '', contactsEditing: true, contactsSaved: false, contactsError: '', inviteError: '', inviteDidCopy: false, contacts: [
     { id: 'k1', name: 'Jaan Maasikas', email: 'jaan@example.com', phone: '', notify: true, role: 'household' },
     { id: 'new-ab12cd', name: 'Liis Lepp', email: 'liis@example.com', phone: '+372 5555 1234', notify: true, role: 'tenant' },
-    { id: 'new-ef34gh', name: '', email: '', phone: '5555 4321', notify: true },
+    { id: 'new-ef34gh', name: '', email: '', phone: '', notify: true },
   ] });
   let request = null;
   let reloaded = false;
@@ -1011,7 +1011,7 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   for (const c of FIXTURE.dates) assert.deepEqual(dateAnswer(c, setNow), c.want, `${c.lang} ${c.at} ${c.zone}`);
   // Osa 6b: a thread in every state, a specialist's message in its box, and the error sentences
   const threads = views.flatMap((v) => v.want.threads);
-  for (const s of ['Ootab vastust', 'Kinnitatud', 'Tehtud', 'Vastatud', 'Vajab uut aega', 'Vaadatud üle', 'Tühistatud']) {
+  for (const s of ['Ootab vastust', 'Kinnitatud', 'Tehtud', 'Vastatud', 'Vajab uut aega', 'Üle vaadatud', 'Tühistatud']) {
     assert.ok(threads.some((th) => th.eyebrow.startsWith(s)), `a thread „${s}“`);
   }
   assert.ok(threads.some((th) => th.messages.some((m) => m.boxed)) && threads.some((th) => th.messages.some((m) => m.name === 'SUKODA')));
@@ -1075,7 +1075,7 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.ok(mine.some((m) => m.lang === 'et' && m.names.deal === 'Kokkulepe Peetriga' && m.names.share === 'Soovita Peetrit' && m.share.lead.startsWith('Peetril ')));
   assert.ok(mine.some((m) => m.lang === 'et' && m.titles.share === 'Soovita Toomast' && m.deal.write === 'Kirjuta Toomasele, kui midagi muutub'), 'the order\'s name after a space first');
   assert.ok(mine.filter((m) => m.lang !== 'et').every((m) => !/Peetri|Kristi(ga|t|l|le)\b|Toomase/.test(JSON.stringify(m))), 'no Estonian case in another language');
-  assert.ok(mine.some((m) => m.lang === 'et' && m.deal.rhythm === 'Igal nädalal, Esmaspäev 10:00') && mine.some((m) => m.deal.rhythm === 'Kaks korda kuus')
+  assert.ok(mine.some((m) => m.lang === 'et' && m.deal.rhythm === 'Igal nädalal, esmaspäev 10:00') && mine.some((m) => m.deal.rhythm === 'Kaks korda kuus')
     && mine.some((m) => m.deal.rhythm === 'Kokkuleppel') && mine.some((m) => m.deal.rhythm === 'Kolmapäev 08:30'), 'the rhythm');
   assert.ok(mine.some((m) => m.deal.price === '45 € kord') && mine.some((m) => m.deal.price === 'Sisaldub paketis') && mine.some((m) => m.deal.price === ''), 'the price');
   assert.ok(mine.some((m) => m.deal.includes === '4 tundi korraga') && mine.some((m) => m.deal.includes === null));
@@ -1145,8 +1145,8 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.ok(upkeepOf('hooldus: no rows and nothing to suggest')[0].suggestions === null && !upkeepOf('hooldus: before the extras')[0].nothing);
   assert.ok(upkeepOf('hooldus: no housekeeper').every((u) => u.mine.length === 2 && u.mine.every((m) => m.give === null)));
   assert.equal(upkeepOf('hooldus: the reminders off')[0].reminders, false);
-  assert.equal(upkeepOf('hooldus: a month\'s first day in New York')[0].theirs.rows[0].line, 'Last 1 September 2026 · next March 2027');
-  assert.equal(upkeepOf('hooldus: a month\'s last day in Auckland')[0].theirs.rows[0].line, 'Next February 2027', 'the web\'s noon UTC in Auckland');
+  assert.equal(upkeepOf('hooldus: a month\'s first day in New York')[0].theirs.rows[0].line, 'Last done 1 September 2026 · next due March 2027');
+  assert.equal(upkeepOf('hooldus: a month\'s last day in Auckland')[0].theirs.rows[0].line, 'Next due February 2027', 'the web\'s noon UTC in Auckland');
   const presses = FIXTURE.upkeeps;
   for (const kind of ['suggest', 'own', 'ownNoDate', 'done', 'doneOn', 'interval', 'give', 'take', 'remove']) {
     assert.ok(presses.some((c) => c.kind === kind && c.status === 200), `${kind} 200`);

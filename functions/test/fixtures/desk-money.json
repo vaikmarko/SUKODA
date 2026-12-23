@@ -291,7 +291,7 @@
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
               "rows": [
-                {"name":"Liis Lepp","side":"Liitus · kuu teenitud"},
+                {"name":"Liis Lepp","side":"Liitus · tasuta kuu on sinu"},
                 {"name":"Pille Puhastus OÜ","side":"Ootab esimest klienti"}
               ]
             }
@@ -307,7 +307,7 @@
               "month": {"label":"December summary","side":"215,50 €"},
               "earned": null,
               "plan": "Free · 2 / 5 homes",
-              "colleague": "A free month for both of you"
+              "colleague": "A free month each"
             },
             "opens": 1,
             "months": [
@@ -354,7 +354,7 @@
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
               "rows": [
-                {"name":"Liis Lepp","side":"Joined · month earned"},
+                {"name":"Liis Lepp","side":"Joined · the free month is yours"},
                 {"name":"Pille Puhastus OÜ","side":"Waiting for a first client"}
               ]
             }
@@ -370,7 +370,7 @@
               "month": {"label":"Сводка за декабрь","side":"215,50 €"},
               "earned": null,
               "plan": "Бесплатно · 2 / 5 домов",
-              "colleague": "Месяц бесплатно вам обоим"
+              "colleague": "Обоим месяц бесплатно"
             },
             "opens": 1,
             "months": [
@@ -417,7 +417,7 @@
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
               "rows": [
-                {"name":"Liis Lepp","side":"Уже с нами · месяц получен"},
+                {"name":"Liis Lepp","side":"Уже с нами · бесплатный месяц ваш"},
                 {"name":"Pille Puhastus OÜ","side":"Ждём первого клиента"}
               ]
             }
@@ -433,7 +433,7 @@
               "month": {"label":"Resumen de diciembre","side":"215,50 €"},
               "earned": null,
               "plan": "Gratis · 2 / 5 casas",
-              "colleague": "Un mes gratis para ti y para tu colega"
+              "colleague": "Un mes gratis para ambos"
             },
             "opens": 1,
             "months": [
@@ -480,7 +480,7 @@
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
               "rows": [
-                {"name":"Liis Lepp","side":"Se unió · mes ganado"},
+                {"name":"Liis Lepp","side":"Se unió · el mes gratis es tuyo"},
                 {"name":"Pille Puhastus OÜ","side":"Esperando su primer cliente"}
               ]
             }
@@ -554,7 +554,7 @@
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-AB12CD34",
               "rows": [
-                {"name":"Liis Lepp","side":"Liitus · kuu teenitud"},
+                {"name":"Liis Lepp","side":"Liitus · tasuta kuu on sinu"},
                 {"name":"Pille Puhastus OÜ","side":"Ootab esimest klienti"}
               ]
             }
@@ -1880,7 +1880,7 @@
               "month": {"label":"Resumen de diciembre","side":"50 €"},
               "earned": null,
               "plan": "El pago ha fallado, lo volveremos a intentar",
-              "colleague": "Un mes gratis para ti y para tu colega"
+              "colleague": "Un mes gratis para ambos"
             },
             "opens": 0,
             "months": [
@@ -1961,7 +1961,7 @@
               "month": {"label":"December summary","side":"50 €"},
               "earned": null,
               "plan": "Payment failed, we will try again",
-              "colleague": "A free month for both of you"
+              "colleague": "A free month each"
             },
             "opens": 0,
             "months": [
@@ -1994,7 +1994,7 @@
               "month": {"label":"Сводка за декабрь","side":"50 €"},
               "earned": null,
               "plan": "Оплата не прошла, повторим попытку",
-              "colleague": "Месяц бесплатно вам обоим"
+              "colleague": "Обоим месяц бесплатно"
             },
             "opens": 0,
             "months": [
@@ -2070,7 +2070,7 @@
             "plan": {"line":"Pro · 1 kodu · tasuta kuni 10. jaan 2027","invoices":[]},
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
-              "rows": [{"name":"Mari Maasikas","side":"Liitus · kuu teenitud"}]
+              "rows": [{"name":"Mari Maasikas","side":"Liitus · tasuta kuu on sinu"}]
             }
           }
         },
@@ -2080,7 +2080,7 @@
           "now": "2026-12-15T10:00:00.000Z",
           "earned": 3999,
           "want": {
-            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 home","colleague":"A free month for both of you"},
+            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 home","colleague":"A free month each"},
             "opens": 0,
             "months": [
               {
@@ -2098,7 +2098,7 @@
             "plan": {"line":"Pro · 1 home · free until 10 Jan 2027","invoices":[]},
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
-              "rows": [{"name":"Mari Maasikas","side":"Joined · month earned"}]
+              "rows": [{"name":"Mari Maasikas","side":"Joined · the free month is yours"}]
             }
           }
         },
@@ -2108,7 +2108,7 @@
           "now": "2026-12-15T10:00:00.000Z",
           "earned": 3999,
           "want": {
-            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 дом","colleague":"Месяц бесплатно вам обоим"},
+            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 дом","colleague":"Обоим месяц бесплатно"},
             "opens": 0,
             "months": [
               {
@@ -2126,7 +2126,7 @@
             "plan": {"line":"Pro · 1 дом · бесплатно до 10 янв. 2027 г.","invoices":[]},
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
-              "rows": [{"name":"Mari Maasikas","side":"Уже с нами · месяц получен"}]
+              "rows": [{"name":"Mari Maasikas","side":"Уже с нами · бесплатный месяц ваш"}]
             }
           }
         },
@@ -2136,7 +2136,7 @@
           "now": "2026-12-15T10:00:00.000Z",
           "earned": 3999,
           "want": {
-            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 casa","colleague":"Un mes gratis para ti y para tu colega"},
+            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 casa","colleague":"Un mes gratis para ambos"},
             "opens": 0,
             "months": [
               {
@@ -2154,7 +2154,7 @@
             "plan": {"line":"Pro · 1 casa · gratis hasta el 10 ene 2027","invoices":[]},
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
-              "rows": [{"name":"Mari Maasikas","side":"Se unió · mes ganado"}]
+              "rows": [{"name":"Mari Maasikas","side":"Se unió · el mes gratis es tuyo"}]
             }
           }
         }
@@ -2215,7 +2215,7 @@
           "lang": "ru",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Бесплатно · 5 / 5 домов","colleague":"Месяц бесплатно вам обоим"},
+            "konto": {"month":null,"earned":null,"plan":"Бесплатно · 5 / 5 домов","colleague":"Обоим месяц бесплатно"},
             "opens": 0,
             "months": [
               {

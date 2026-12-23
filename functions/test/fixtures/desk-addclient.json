@@ -256,7 +256,7 @@
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 4 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"Esimene kord: teisipäev, 15. detsember kell 10:00. Kestus 4 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {"services":["windows"]},
               {"services":["windows","hood-filter"]},
               {"services":["hood-filter"]},
@@ -352,7 +352,7 @@
               ["biweekly","Every 2 weeks"],
               ["monthly","Once a month"],
               ["once","One-off visit"],
-              ["none","On request (add times manually)"]
+              ["none","As agreed (I add the times myself)"]
             ],
             "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
             "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
@@ -360,15 +360,15 @@
             "services": [
               ["windows","Windows"],
               ["deep-clean","Deep clean"],
-              ["mattress","Linens"],
-              ["hood-filter","Range hood"],
+              ["mattress","Bed linen"],
+              ["hood-filter","Cooker hood"],
               ["dishwasher-filter","Dishwasher"],
               ["washer-service","Washing machine"]
             ],
             "servicesShown": true,
             "steps": [
               {
-                "firstVisit": "The first visit is Thursday 24 December at 09:00. It takes 3 hours. That day is a public holiday. The first visit moves to the next one.",
+                "firstVisit": "First visit: Thursday 24 December at 09:00. It takes 3 hours. That day is a public holiday. The first visit moves to the next regular date.",
                 "shows": {"day":true,"date":false,"time":true,"price":true}
               },
               {
@@ -467,7 +467,7 @@
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"Esimene kord on neljapäev, 17. detsember kell 16:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"Esimene kord: neljapäev, 17. detsember kell 16:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -751,7 +751,7 @@
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"Esimene kord: teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -771,7 +771,7 @@
                 ],
                 "reload": true,
                 "done": null,
-                "error": "See klient on juba sinu kodude all.",
+                "error": "See klient on sul juba olemas.",
                 "existing": ""
               }
             ]
@@ -835,7 +835,7 @@
               ["biweekly","Every 2 weeks"],
               ["monthly","Once a month"],
               ["once","One-off visit"],
-              ["none","On request (add times manually)"]
+              ["none","As agreed (I add the times myself)"]
             ],
             "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
             "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
@@ -843,14 +843,14 @@
             "services": [
               ["windows","Windows"],
               ["deep-clean","Deep clean"],
-              ["mattress","Linens"],
-              ["hood-filter","Range hood"],
+              ["mattress","Bed linen"],
+              ["hood-filter","Cooker hood"],
               ["dishwasher-filter","Dishwasher"],
               ["washer-service","Washing machine"]
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"The first visit is Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"First visit: Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -873,7 +873,7 @@
                 "error": "",
                 "existing": "A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again."
               },
-              {"firstVisit":"The first visit is Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"First visit: Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -968,7 +968,7 @@
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"Esimene kord: teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -1041,7 +1041,7 @@
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"Esimene kord: teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -1215,7 +1215,7 @@
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"Esimene kord on pühapäev, 31. jaanuar kell 14:00. Kestus 3 tundi.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {"firstVisit":"Esimene kord: pühapäev, 31. jaanuar kell 14:00. Kestus 3 tundi.","shows":{"day":false,"date":true,"time":true,"price":true}},
               {"services":["deep-clean"]},
               {"services":["deep-clean","dishwasher-filter"]},
               {
@@ -1322,7 +1322,7 @@
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"Esimene kord on teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"Esimene kord: teisipäev, 15. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -1410,7 +1410,7 @@
               ["biweekly","Every 2 weeks"],
               ["monthly","Once a month"],
               ["once","One-off visit"],
-              ["none","On request (add times manually)"]
+              ["none","As agreed (I add the times myself)"]
             ],
             "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
             "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
@@ -1418,14 +1418,14 @@
             "services": [
               ["windows","Windows"],
               ["deep-clean","Deep clean"],
-              ["mattress","Linens"],
-              ["hood-filter","Range hood"],
+              ["mattress","Bed linen"],
+              ["hood-filter","Cooker hood"],
               ["dishwasher-filter","Dishwasher"],
               ["washer-service","Washing machine"]
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"The first visit is Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"First visit: Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -1513,7 +1513,7 @@
               ["biweekly","Every 2 weeks"],
               ["monthly","Once a month"],
               ["once","One-off visit"],
-              ["none","On request (add times manually)"]
+              ["none","As agreed (I add the times myself)"]
             ],
             "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
             "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
@@ -1521,14 +1521,14 @@
             "services": [
               ["windows","Windows"],
               ["deep-clean","Deep clean"],
-              ["mattress","Linens"],
-              ["hood-filter","Range hood"],
+              ["mattress","Bed linen"],
+              ["hood-filter","Cooker hood"],
               ["dishwasher-filter","Dishwasher"],
               ["washer-service","Washing machine"]
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"The first visit is Tuesday 1 December at 10:00. It takes 3 hours.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {"firstVisit":"First visit: Tuesday 1 December at 10:00. It takes 3 hours.","shows":{"day":false,"date":true,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -1631,7 +1631,7 @@
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"Esimene kord on neljapäev, 24. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {"firstVisit":"Esimene kord: neljapäev, 24. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":false,"date":true,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -1710,7 +1710,7 @@
               ["biweekly","Every 2 weeks"],
               ["monthly","Once a month"],
               ["once","One-off visit"],
-              ["none","On request (add times manually)"]
+              ["none","As agreed (I add the times myself)"]
             ],
             "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
             "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
@@ -1718,14 +1718,14 @@
             "services": [
               ["windows","Windows"],
               ["deep-clean","Deep clean"],
-              ["mattress","Linens"],
-              ["hood-filter","Range hood"],
+              ["mattress","Bed linen"],
+              ["hood-filter","Cooker hood"],
               ["dishwasher-filter","Dishwasher"],
               ["washer-service","Washing machine"]
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"The first visit is Friday 11 December at 10:00. It takes 3 hours.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {"firstVisit":"First visit: Friday 11 December at 10:00. It takes 3 hours.","shows":{"day":false,"date":true,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -2288,7 +2288,7 @@
             ],
             "servicesShown": false,
             "steps": [
-              {"firstVisit":"Esimene kord on reede, 11. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":false,"date":true,"time":true,"price":true}},
+              {"firstVisit":"Esimene kord: reede, 11. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":false,"date":true,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -2531,7 +2531,7 @@
               ["biweekly","Every 2 weeks"],
               ["monthly","Once a month"],
               ["once","One-off visit"],
-              ["none","On request (add times manually)"]
+              ["none","As agreed (I add the times myself)"]
             ],
             "sizes": [["small","1–2 rooms"],["medium","3 rooms"],["large","4+ rooms"]],
             "weekdays": [[1,"M"],[2,"T"],[3,"W"],[4,"T"],[5,"F"]],
@@ -2539,14 +2539,14 @@
             "services": [
               ["windows","Windows"],
               ["deep-clean","Deep clean"],
-              ["mattress","Linens"],
-              ["hood-filter","Range hood"],
+              ["mattress","Bed linen"],
+              ["hood-filter","Cooker hood"],
               ["dishwasher-filter","Dishwasher"],
               ["washer-service","Washing machine"]
             ],
             "servicesShown": true,
             "steps": [
-              {"firstVisit":"The first visit is Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
+              {"firstVisit":"First visit: Tuesday 15 December at 10:00. It takes 3 hours.","shows":{"day":true,"date":false,"time":true,"price":true}},
               {
                 "calls": [
                   {
@@ -2900,7 +2900,7 @@
               ["washer-service","Pesumasin"]
             ],
             "servicesShown": true,
-            "steps": [{"firstVisit":"Esimene kord on pühapäev, 20. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}}]
+            "steps": [{"firstVisit":"Esimene kord: pühapäev, 20. detsember kell 10:00. Kestus 3 tundi.","shows":{"day":true,"date":false,"time":true,"price":true}}]
           }
         }
       ]

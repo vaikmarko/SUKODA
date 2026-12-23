@@ -305,7 +305,7 @@ test('dates come from the page helpers, and no link starts with a plus', () => {
       for (const lang of ['et', 'en', 'ru', 'es']) assert.doesNotMatch(row[lang], /^\s*\+(?!\d)/, `${file} ${k}.${lang}`);
     }
   }
-  assert.deepEqual(minu.words.addOwn, { et: 'Lisa oma rida', en: 'Add your own item', ru: 'Добавить свой пункт', es: 'Añadir tu propia tarea' });
+  assert.deepEqual(minu.words.addOwn, { et: 'Lisa oma töö', en: 'Add your own job', ru: 'Добавить свою работу', es: 'Añadir tu propia tarea' });
   assert.deepEqual(minu.words.addPerson, { et: 'Lisa inimene', en: 'Add a person', ru: 'Добавить человека', es: 'Añadir persona' });
   assert.deepEqual(telli.words.moreExtrasShow, { et: 'Rohkem lisateenuseid', en: 'More extra services', ru: 'Ещё допуслуги', es: 'Más servicios extra' });
 });
@@ -344,7 +344,7 @@ test('two actions side by side are a black one first and a white one second, bot
   }
 });
 
-test('the invite for work nobody holds sits under „Inimesed sinu kodu juures“, reachable before anyone is connected (Marko 9.12.2026)', () => {
+test('the invite for work nobody holds sits under „Kes sinu kodu eest hoolitseb“, reachable before anyone is connected (Marko 9.12.2026)', () => {
   assert.match(pane('partners'), /sendHomeInvite\(c\.id\)/, 'the invite is on the people at home');
   assert.doesNotMatch(pane('people'), /sendHomeInvite|whoElseComes/, 'Pere is the household only');
   const row = tags(minu.html, 'button').find((t) => attr(t, 'id') === 'mine-row-partners');

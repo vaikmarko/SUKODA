@@ -318,7 +318,7 @@ test('her own service shows the server\'s „Hinnas sees“ label, else her pric
   assert.equal(vm.addonPrice('own-ab12cd'), 'Hinnas sees');
   assert.equal(vm.addonPrice('own-qq11qq'), '');
   // The wish dialog's last line: no „ja hind“ where the service is in the price
-  assert.match(markup, /x-text="t\(requestFootKey\)"/);
+  assert.match(markup, /x-show="requestFootKey" [^>]*x-text="requestFootKey \? t\(requestFootKey\) : ''"/);
   const foot = (requestService, kind = 'visit', orderable = true) => app({ requestService: { category: 'cleaning', kind, ...requestService }, extras: { categories: [{ id: 'cleaning', orderable }] } }).requestFootKey;
   assert.equal(foot({ id: 'linens', priceLabel: { text: 'Hinnas sees', included: true } }), 'footVisitIncluded');
   assert.equal(foot({ id: 'linens', priceLabel: { text: '20 €', included: false } }), 'footVisit');
@@ -326,7 +326,7 @@ test('her own service shows the server\'s „Hinnas sees“ label, else her pric
   // A question is „free“ and so marked included, but keeps its own sentence; so do an issue, a note and a service nobody offers yet
   assert.equal(foot({ id: 'home-manual', priceLabel: { text: 'Tasuta', included: true } }, 'question'), 'footQuestion');
   assert.equal(foot({ id: 'warranty-claim', priceLabel: { included: true } }, 'issue'), 'footIssue');
-  assert.equal(foot({ id: 'cleaning-note', priceLabel: { included: true } }), 'footCleaner');
+  assert.equal(foot({ id: 'cleaning-note', priceLabel: { included: true } }), '', 'her lead already says who answers');
   assert.equal(foot({ id: 'linens', priceLabel: { included: true } }, 'visit', false), 'footInterest');
   assert.equal(dict.footVisitIncluded.et, 'Lõplik aeg kinnitatakse vastuses. Vastus tuleb siia.');
   for (const lang of keeled.CODES) assert.doesNotMatch(dict.footVisitIncluded[lang], /hind|price|цена|precio/i, lang);
@@ -371,7 +371,7 @@ test('the housekeeper\'s own client is never told to pay by card: no „Maksa“
   // Plan §3.3: her own client settles with her directly. The quote still says cardRequired for a priced service.
   const quote = { priced: true, priceCents: 4500, residentCents: 4500, cardRequired: true, unpriced: false, lines: [{ id: 'extra-clean', cents: 4500, hint: '45 €' }] };
   const home = (showProvider) => app({ extras: { showProvider, catalogue: [], requests: [] }, telliQuote: quote, telliOpen: 'clean', telliPay: true });
-  assert.equal(home(true).cleanButtonText, dict.confirmTime.et);
+  assert.equal(home(true).cleanButtonText, dict.confirmOrder.et);
   assert.equal(home(true).telliButtonLabel, dict.confirmOrder.et);
   assert.equal(home(false).cleanButtonText, dict.confirmPay.et.replace('{amount}', '45 €'));
   for (const [showProvider, calls, line] of [[true, 0, ''], [false, 1, dict.payBefore.et.replace('{amount}', '45,00 €')]]) {

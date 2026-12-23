@@ -79,8 +79,8 @@ test('a pending new time opens the calendar', () => {
   const card = pickNextThing(portal({ upcomingBookings: [visit], pendingRescheduleIds: ['b1'] }));
   assert.equal(card.kind, 'visit');
   assert.equal(card.pending, true);
-  assert.equal(card.title, 'Uus aeg on kinnitamisel');
-  assert.equal(card.action, 'Ava kalender');
+  assert.equal(card.title, 'Uus aeg ootab kinnitust');
+  assert.equal(card.action, 'Vaata aegu');
 });
 
 test('a written reply is the card when there is no visit', () => {
@@ -90,7 +90,7 @@ test('a written reply is the card when there is no visit', () => {
   assert.equal(card.kind, 'request');
   assert.equal(card.refId, 'a1');
   assert.equal(card.title, 'Filtri mõõt');
-  assert.equal(card.body, 'Vastus on kirjas. Ava ja loe.');
+  assert.equal(card.body, 'Sulle on vastatud. Ava ja loe.');
   assert.equal(card.action, 'Ava vastus');
 });
 

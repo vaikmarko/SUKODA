@@ -12,14 +12,14 @@
     "es": "Iniciar sesión"
   },
   "shell.signLead": {
-    "et": "Kirjuta oma e-post. Saadame sulle kuuekohalise koodi.",
-    "en": "Enter your e-mail. We send you a six-digit code.",
+    "et": "Kirjuta oma e-posti aadress. Saadame sulle kuuekohalise koodi.",
+    "en": "Enter your e-mail address. We will send you a six-digit code.",
     "ru": "Укажите свою эл. почту. Мы отправим вам шестизначный код.",
     "es": "Escribe tu correo. Te enviamos un código de seis dígitos."
   },
   "shell.signReady": {
     "et": "Saadame kuuekohalise koodi aadressile {email}.",
-    "en": "We send a six-digit code to {email}.",
+    "en": "We will send a six-digit code to {email}.",
     "ru": "Мы отправим шестизначный код на {email}.",
     "es": "Te enviaremos un código de seis dígitos a {email}."
   },
@@ -46,6 +46,12 @@
     "en": "We sent the code to {email}.",
     "ru": "Мы отправили код на {email}.",
     "es": "Hemos enviado el código a {email}."
+  },
+  "app.codeHelp": {
+    "et": "Kui kirja ei ole, vaata rämpsposti kausta ja kontrolli, kas aadress on õige.",
+    "en": "If there is no e-mail, look in the spam folder and check that the address is right.",
+    "ru": "Если письма нет, загляните в папку «Спам» и проверьте адрес.",
+    "es": "Si no ves el correo, mira en la carpeta de spam y comprueba la dirección."
   },
   "shell.newCode": {
     "et": "Saada uus kood",
@@ -84,10 +90,10 @@
     "es": "Comprobando…"
   },
   "shell.emailFail": {
-    "et": "Kirjuta e-post.",
-    "en": "Enter an e-mail.",
-    "ru": "Укажите эл. почту.",
-    "es": "Escribe tu correo."
+    "et": "Kirjuta oma e-posti aadress.",
+    "en": "Enter your e-mail address.",
+    "ru": "Укажите адрес эл. почты.",
+    "es": "Escribe tu correo electrónico."
   },
   "shell.mailFail": {
     "et": "Kirja ei õnnestunud saata. Proovi uuesti.",
@@ -99,7 +105,7 @@
     "et": "Kood ei sobi. Kontrolli kirja või küsi uus.",
     "en": "That code does not work. Check the e-mail or ask for a new one.",
     "ru": "Код не подошёл. Проверьте письмо или запросите новый.",
-    "es": "El código no es válido. Revisa el correo o pide uno nuevo."
+    "es": "El código no es válido. Revisa el correo o pide otro código."
   },
   "shell.errMany": {
     "et": "Liiga palju katseid. Proovi mõne minuti pärast uuesti.",
@@ -114,16 +120,16 @@
     "es": "Sin conexión. Revisa la red e inténtalo de nuevo."
   },
   "shell.deskSignupLine": {
-    "et": "Uus spetsialist?",
-    "en": "New specialist?",
-    "ru": "Новый специалист?",
-    "es": "¿Primera vez en SUKODA?"
+    "et": "Oled koduhoidja?",
+    "en": "Are you a housekeeper?",
+    "ru": "Вы специалист по дому?",
+    "es": "¿Limpias casas?"
   },
   "shell.deskSignupLink": {
     "et": "Ava tasuta töölaud",
     "en": "Open a free desk",
-    "ru": "Открыть бесплатно",
-    "es": "Empieza gratis"
+    "ru": "Открыть рабочий стол бесплатно",
+    "es": "Abre tu agenda gratis"
   },
   "desk.deskWord": {
     "et": "Töölaud",
@@ -139,7 +145,7 @@
   },
   "desk.tabWishes": {
     "et": "Soovid",
-    "en": "Wishes",
+    "en": "Requests",
     "ru": "Заявки",
     "es": "Solicitudes"
   },
@@ -163,7 +169,7 @@
   },
   "desk.logOut": {
     "et": "Logi välja",
-    "en": "Log out",
+    "en": "Sign out",
     "ru": "Выйти",
     "es": "Cerrar sesión"
   },
@@ -188,7 +194,7 @@
   "home.tabMine": {
     "et": "Konto",
     "en": "Account",
-    "ru": "Профиль",
+    "ru": "Аккаунт",
     "es": "Cuenta"
   },
   "home.langLabel": {
@@ -199,9 +205,21 @@
   },
   "home.logOut": {
     "et": "Logi välja",
-    "en": "Log out",
+    "en": "Sign out",
     "ru": "Выйти",
     "es": "Cerrar sesión"
+  },
+  "home.terms": {
+    "et": "Tingimused",
+    "en": "Terms",
+    "ru": "Условия",
+    "es": "Condiciones"
+  },
+  "home.privacy": {
+    "et": "Privaatsus",
+    "en": "Privacy",
+    "ru": "Конфиденциальность",
+    "es": "Privacidad"
   },
   "home.hello": {
     "et": "Tere, ",
@@ -217,7 +235,7 @@
   },
   "home.unpaidPendingTitle": {
     "et": "Makse on veel tegemata",
-    "en": "The payment is not done yet",
+    "en": "The payment has not been made yet",
     "ru": "Оплата ещё не поступила",
     "es": "El pago aún está pendiente"
   },
@@ -246,16 +264,16 @@
     "es": "Volver a comprobar"
   },
   "home.notCoveredBody": {
-    "et": "Probleem ei kuulu garantiisse. Ava vastus ja otsusta, mida edasi teha.",
-    "en": "The problem is not under warranty. Open the reply and decide what to do next.",
-    "ru": "Проблема не входит в гарантию. Откройте ответ и решите, что делать дальше.",
+    "et": "Probleem ei kuulu garantii alla. Ava vastus ja otsusta, mida edasi teha.",
+    "en": "The problem is not covered by the warranty. Open the reply and decide what to do next.",
+    "ru": "Гарантия на эту проблему не распространяется. Откройте ответ и решите, что делать дальше.",
     "es": "El problema no entra en la garantía. Abre la respuesta y decide qué hacer."
   },
   "home.needsNewTime": {
     "et": "Pakutud aeg ei sobinud. Paku teist aega.",
     "en": "The suggested time did not work. Suggest another time.",
     "ru": "Предложенное время не подошло. Предложите другое время.",
-    "es": "La hora propuesta no venía bien. Propón otra hora."
+    "es": "La hora que pediste no está disponible. Propón otra."
   },
   "home.openReply": {
     "et": "Ava vastus",
@@ -283,7 +301,7 @@
   },
   "home.proposalEyebrowAny": {
     "et": "Sulle pakutakse aega",
-    "en": "A time is suggested for you",
+    "en": "A time has been suggested",
     "ru": "Вам предлагают время",
     "es": "Te proponen una hora"
   },
@@ -301,13 +319,13 @@
   },
   "home.waitingReply": {
     "et": "Vastus on veel tulemata. Kui tahad midagi lisada, ava ja kirjuta juurde.",
-    "en": "The reply has not come yet. To add something, open it and write below.",
-    "ru": "Ответ ещё не пришёл. Чтобы что-то добавить, откройте и напишите ниже.",
-    "es": "Aún no hay respuesta. Si quieres añadir algo, ábrelo y escribe debajo."
+    "en": "The reply has not come yet. To add something, open the request and send a message.",
+    "ru": "Ответ ещё не пришёл. Чтобы что-то добавить, откройте переписку и напишите.",
+    "es": "Aún no hay respuesta. Si quieres añadir algo, toca «Abrir» y escríbelo debajo."
   },
   "home.replyReadyBody": {
-    "et": "Vastus on kirjas. Ava ja loe.",
-    "en": "The reply is here. Open it and read.",
+    "et": "Sulle on vastatud. Ava ja loe.",
+    "en": "You have a reply. Open it to read it.",
     "ru": "Ответ пришёл. Откройте, чтобы прочитать.",
     "es": "Ya hay respuesta. Ábrela para leerla."
   },
@@ -318,7 +336,7 @@
     "es": "Aún sin respuesta: {name}."
   },
   "home.pendingTitle": {
-    "et": "Uus aeg on kinnitamisel",
+    "et": "Uus aeg ootab kinnitust",
     "en": "A new time is waiting for confirmation",
     "ru": "Новое время ждёт подтверждения",
     "es": "La nueva hora está pendiente de confirmación"
@@ -336,10 +354,10 @@
     "es": "La hora anterior se cancela."
   },
   "home.seeCalendar": {
-    "et": "Ava kalender",
-    "en": "Open the calendar",
-    "ru": "Открыть календарь",
-    "es": "Abrir calendario"
+    "et": "Vaata aegu",
+    "en": "See visits",
+    "ru": "Посмотреть визиты",
+    "es": "Ver visitas"
   },
   "home.reschedule": {
     "et": "Muuda aega",
@@ -355,15 +373,15 @@
   },
   "home.visitAway": {
     "et": "Visiidi päeval oled eemal.",
-    "en": "You are away on the visit day.",
-    "ru": "В день визита вас нет дома.",
+    "en": "You are away on the day of the visit.",
+    "ru": "В день визита вас не будет дома.",
     "es": "El día de la visita estás fuera."
   },
   "home.thenVisit": {
-    "et": "Järgmine visiit on {when} kell {time}.",
-    "en": "The next visit is {when} at {time}.",
-    "ru": "Следующий визит {when} в {time}.",
-    "es": "La próxima visita es el {when} a las {time}."
+    "et": "Järgmine visiit: {when} kell {time}.",
+    "en": "Next visit: {when} at {time}.",
+    "ru": "Следующий визит: {when} в {time}.",
+    "es": "Próxima visita: {when}, a las {time}."
   },
   "home.awayTitle": {
     "et": "Oled eemal",
@@ -397,13 +415,13 @@
   },
   "home.firstOpenBody": {
     "et": "Kirjuta, kus on voodipesu, milliseid lilli eelistad ja kuidas koduhoidja sisse saab. Koduhoidja näeb vastuseid igal visiidil.",
-    "en": "Write where the linens are, which flowers you prefer and how the housekeeper gets in. The housekeeper sees these answers on every visit.",
+    "en": "Write where the bed linen is, which flowers you prefer and how the housekeeper gets in. The housekeeper sees these answers on every visit.",
     "ru": "Напишите, где лежит постельное бельё, какие цветы вы предпочитаете и как специалист по дому попадёт внутрь. Он видит эти ответы при каждом визите.",
     "es": "Escribe dónde está la ropa de cama, qué flores prefieres y cómo entra tu limpiadora. Verá estas respuestas en cada visita."
   },
   "home.firstOpenBodyTwo": {
     "et": "Kirjuta, kus on voodipesu ja kuidas koduhoidja sisse saab. Koduhoidja näeb vastuseid igal visiidil.",
-    "en": "Write where the linens are and how the housekeeper gets in. The housekeeper sees these answers on every visit.",
+    "en": "Write where the bed linen is and how the housekeeper gets in. The housekeeper sees these answers on every visit.",
     "ru": "Напишите, где лежит постельное бельё и как специалист по дому попадёт внутрь. Он видит эти ответы при каждом визите.",
     "es": "Escribe dónde está la ropa de cama y cómo entra tu limpiadora. Verá estas respuestas en cada visita."
   },
@@ -421,7 +439,7 @@
   },
   "home.upcomingEmpty": {
     "et": "Kinnitatud aega veel ei ole. Telli koristus, kui soovid.",
-    "en": "No time is confirmed yet. Order a clean if you wish.",
+    "en": "No time is confirmed yet. Book a clean if you need one.",
     "ru": "Подтверждённого времени пока нет. Закажите уборку, если хотите.",
     "es": "Aún no hay ninguna hora confirmada. Solicita una limpieza si quieres."
   },
@@ -445,19 +463,19 @@
   },
   "home.allClearOrderBody": {
     "et": "Kui vajad koristust või remondimeest, ava Telli.",
-    "en": "If you need a clean or a handyman, open Book.",
+    "en": "If you need a clean or a handyman, open the Book tab.",
     "ru": "Если нужна уборка или мастер, откройте «Услуги».",
     "es": "Si necesitas una limpieza o una reparación, abre Servicios."
   },
   "home.orderService": {
     "et": "Telli teenus",
-    "en": "Order a service",
+    "en": "Book a service",
     "ru": "Заказать услугу",
     "es": "Solicitar servicio"
   },
   "home.loadingTitle": {
     "et": "Vaatan, mis sind ootab",
-    "en": "Checking what is waiting",
+    "en": "Checking what is waiting for you",
     "ru": "Проверяем, что вас ждёт",
     "es": "Comprobando qué te espera"
   },
@@ -487,19 +505,19 @@
   },
   "home.tabCalendar": {
     "et": "Ajad",
-    "en": "Times",
-    "ru": "Время",
-    "es": "Horarios"
+    "en": "Visits",
+    "ru": "Визиты",
+    "es": "Visitas"
   },
   "home.proposalFailed": {
     "et": "Aega ei saanud kinnitada. Proovi uuesti.",
     "en": "The time could not be confirmed. Try again.",
-    "ru": "Не удалось подтвердить время. Повторите попытку.",
+    "ru": "Не удалось подтвердить время. Попробуйте снова.",
     "es": "No se ha podido confirmar la hora. Inténtalo de nuevo."
   },
   "home.proposalOtherPh": {
     "et": "Kirjuta, mis päev ja kell sulle sobib",
-    "en": "Write which day and time suits you",
+    "en": "Write which day and time suit you",
     "ru": "Напишите, какой день и время вам подходят",
     "es": "Escribe qué día y a qué hora te viene bien"
   },
@@ -513,7 +531,7 @@
     "et": "Saadetud",
     "en": "Sent",
     "ru": "Отправлено",
-    "es": "Enviado"
+    "es": "Enviada"
   },
   "home.confirmedTime": {
     "et": "Kinnitatud aeg",
@@ -528,9 +546,9 @@
     "es": "Precio"
   },
   "home.accessThisTime": {
-    "et": "Sissepääs sel korral",
-    "en": "Access this time",
-    "ru": "Вход в этот раз",
+    "et": "Sissepääs seekord",
+    "en": "Access for this visit",
+    "ru": "Доступ в дом на этот визит",
     "es": "Acceso esta vez"
   },
   "home.youShort": {
@@ -576,8 +594,8 @@
     "es": "Retirar"
   },
   "home.withdrawAsk": {
-    "et": "Võtad soovi tagasi? Pärast tagasivõtmist vastust ei tule.",
-    "en": "Withdraw this request? After that no reply will come.",
+    "et": "Kas võtad soovi tagasi? Pärast tagasivõtmist vastust ei tule.",
+    "en": "Withdraw this request? You will not get a reply after that.",
     "ru": "Отозвать заявку? После этого ответ не придёт.",
     "es": "¿Retirar la solicitud? Después ya no recibirás respuesta."
   },
@@ -615,19 +633,19 @@
     "et": "Kinnitatud",
     "en": "Confirmed",
     "ru": "Подтверждено",
-    "es": "Confirmado"
+    "es": "Confirmada"
   },
   "home.statusCompleted": {
     "et": "Tehtud",
     "en": "Done",
     "ru": "Сделано",
-    "es": "Hecho"
+    "es": "Hecha"
   },
   "home.statusAnswered": {
     "et": "Vastatud",
     "en": "Answered",
-    "ru": "Ответ дан",
-    "es": "Respondido"
+    "ru": "Есть ответ",
+    "es": "Respondida"
   },
   "home.statusDeclined": {
     "et": "Vajab uut aega",
@@ -639,13 +657,13 @@
     "et": "Tühistatud",
     "en": "Cancelled",
     "ru": "Отменено",
-    "es": "Cancelado"
+    "es": "Cancelada"
   },
   "home.statusReviewed": {
-    "et": "Vaadatud üle",
+    "et": "Üle vaadatud",
     "en": "Reviewed",
-    "ru": "Просмотрено",
-    "es": "Revisado"
+    "ru": "Рассмотрено",
+    "es": "Revisada"
   },
   "app.loadFail": {
     "et": "Andmeid ei õnnestunud laadida. Proovi uuesti.",
@@ -661,15 +679,15 @@
   },
   "desk.access": {
     "et": "Sissepääs",
-    "en": "Entry",
-    "ru": "Вход",
+    "en": "Access",
+    "ru": "Доступ в дом",
     "es": "Acceso"
   },
   "desk.accessLaterShort": {
-    "et": "Näed 2 tundi enne",
-    "en": "Shown 2 hours before",
+    "et": "Näed 2 tundi enne visiiti",
+    "en": "Shown 2 hours before the visit",
     "ru": "Видно за 2 часа до визита",
-    "es": "Lo verás 2 horas antes"
+    "es": "Lo verás 2 horas antes de la visita"
   },
   "desk.alreadyDone": {
     "et": "See visiit on juba märgitud tehtuks.",
@@ -678,14 +696,14 @@
     "es": "Esta visita ya está marcada como hecha."
   },
   "desk.backToDay": {
-    "et": "Tagasi päeva juurde",
-    "en": "Back to the day",
-    "ru": "Вернуться к дню",
-    "es": "Volver a hoy"
+    "et": "Tagasi tööde juurde",
+    "en": "Back to jobs",
+    "ru": "Вернуться к работам",
+    "es": "Volver a los trabajos"
   },
   "desk.breaker": {
     "et": "Elektrikilp",
-    "en": "Electrical panel",
+    "en": "Fuse box",
     "ru": "Электрощит",
     "es": "Cuadro eléctrico"
   },
@@ -702,15 +720,15 @@
     "es": "Llamar"
   },
   "desk.cancelVisitHint": {
-    "et": "Kirjuta kliendile põhjus. Klient näeb põhjust äpis ja saab e-kirja.",
-    "en": "Write the reason for the client. The client sees the reason in the app and gets an e-mail.",
+    "et": "Kirjuta kliendile põhjus. Klient näeb põhjust rakenduses ja saab e-kirja.",
+    "en": "Tell the client why. The client sees the reason in the app and gets an e-mail.",
     "ru": "Напишите клиенту причину. Клиент увидит её в приложении и получит письмо.",
     "es": "Escribe el motivo para el cliente. Lo verá en la app y recibirá un correo."
   },
   "desk.cancelVisitPh": {
-    "et": "Olen haige. Pakun uue aja homme.",
+    "et": "Olen haige. Pakun homme uut aega.",
     "en": "I am ill. I will suggest a new time tomorrow.",
-    "ru": "Я приболел(а). Завтра предложу новое время.",
+    "ru": "Плохо себя чувствую. Завтра предложу новое время.",
     "es": "No me encuentro bien. Mañana te propongo otra hora."
   },
   "desk.cancelVisitTitle": {
@@ -739,19 +757,19 @@
   },
   "desk.doneNoNotice": {
     "et": "Klient teadet ei saanud",
-    "en": "The client got no notice",
+    "en": "The client was not notified",
     "ru": "Клиент не получил уведомление",
     "es": "El cliente no ha recibido ningún aviso"
   },
   "desk.doneNotified": {
     "et": "{name} sai teate",
-    "en": "{name} got the notice",
+    "en": "{name} was notified",
     "ru": "{name}: уведомление отправлено",
     "es": "{name} ha recibido el aviso"
   },
   "desk.doneQuiet": {
     "et": "Tehtud. Klient ei saanud teadet, sest kliendil pole e-posti.",
-    "en": "Done. The client got no notice because the client has no e-mail.",
+    "en": "Done. The client was not notified because there is no e-mail address.",
     "ru": "Сделано. У клиента не указана почта, уведомление не отправлено.",
     "es": "Hecho. El cliente no ha recibido ningún aviso porque no tiene correo."
   },
@@ -762,9 +780,9 @@
     "es": "Demasiados intentos. Inténtalo de nuevo en unos minutos."
   },
   "desk.firstClientLead": {
-    "et": "Paned kirja nime, aadressi ja rütmi. Tema ajad tekivad siia ise.",
-    "en": "You enter the name, address and rhythm. Their visits appear here by themselves.",
-    "ru": "Укажите имя, адрес и ритм. Визиты появятся здесь сами.",
+    "et": "Pane kirja nimi, aadress ja rütm. Kliendi ajad tekivad siia ise.",
+    "en": "Enter the name, address and how often you visit. The client’s visits appear here automatically.",
+    "ru": "Укажите имя, адрес и частоту визитов. Визиты появятся здесь сами.",
     "es": "Escribe el nombre, la dirección y cada cuánto vas. Sus visitas aparecerán aquí solas."
   },
   "desk.firstClientTitle": {
@@ -799,7 +817,7 @@
   },
   "desk.jobPhoto": {
     "et": "Vaata kliendi fotot",
-    "en": "See the client’s photo",
+    "en": "See the photo from the client",
     "ru": "Посмотреть фото от клиента",
     "es": "Ver la foto del cliente"
   },
@@ -822,9 +840,9 @@
     "es": "Hecho. El cliente ha recibido el aviso."
   },
   "desk.markedDoneRhythm": {
-    "et": "Tehtud. Klient sai teate ja kodu rütmi järgmine kord on kirjas.",
-    "en": "Done. The client was notified and the next home rhythm date is set.",
-    "ru": "Сделано. Клиент уведомлён, следующая дата в ритме дома записана.",
+    "et": "Tehtud. Klient sai teate ja järgmine kord on hoolduses kirjas.",
+    "en": "Done. The client was notified and the next upkeep date is set.",
+    "ru": "Сделано. Клиент получил уведомление, следующая дата записана.",
     "es": "Hecho. El cliente ha recibido el aviso y la próxima fecha del mantenimiento de la casa ya está apuntada."
   },
   "desk.netFail": {
@@ -842,18 +860,24 @@
   "desk.nextTime": {
     "et": "Järgmine kord",
     "en": "Next time",
-    "ru": "В следующий раз",
+    "ru": "Следующий визит",
     "es": "Próxima visita"
   },
   "desk.noEntry": {
     "et": "Ei saanud sisse",
     "en": "Could not get in",
     "ru": "Не удалось попасть в дом",
-    "es": "No pude entrar"
+    "es": "No he podido entrar"
+  },
+  "desk.noEntryAsk": {
+    "et": "Kas lükkad visiidi edasi? Uus aeg: {when}.",
+    "en": "Move the visit? New time: {when}.",
+    "ru": "Перенести визит? Новое время: {when}.",
+    "es": "¿Mover la visita? Nueva hora: {when}."
   },
   "desk.noEntryDone": {
     "et": "Uus aeg on homme samal kellaajal. Klient sai teate.",
-    "en": "The new time is tomorrow at the same hour. The client was notified.",
+    "en": "The visit moves to tomorrow at the same time. The client was notified.",
     "ru": "Новое время — завтра в тот же час. Клиент получил уведомление.",
     "es": "La visita pasa a mañana a la misma hora. El cliente ha recibido el aviso."
   },
@@ -864,10 +888,10 @@
     "es": "Nota para el cliente"
   },
   "desk.notePh": {
-    "et": "Klient saab märkuse koos Tehtud-teatega",
-    "en": "The client gets the note with the Done notice",
-    "ru": "Клиент увидит заметку вместе с уведомлением о выполнении",
-    "es": "El cliente recibe la nota con el aviso de «Hecho»"
+    "et": "Klient saab märkuse koos teatega",
+    "en": "The client gets this note with the notification",
+    "ru": "Клиент увидит заметку вместе с уведомлением",
+    "es": "El cliente recibe la nota con el aviso"
   },
   "desk.nowWord": {
     "et": "Praegu",
@@ -895,7 +919,7 @@
   },
   "desk.sendFailed": {
     "et": "Saatmine ei õnnestunud. Proovi uuesti.",
-    "en": "Could not send. Try again.",
+    "en": "Sending did not work. Try again.",
     "ru": "Не удалось отправить. Попробуйте снова.",
     "es": "No se ha podido enviar. Inténtalo de nuevo."
   },
@@ -913,15 +937,21 @@
   },
   "desk.toMonthSummary": {
     "et": "Kuu kokkuvõttesse",
-    "en": "Into the month’s summary",
+    "en": "Added to the month’s summary",
     "ru": "В сводку за месяц",
     "es": "Al resumen del mes"
   },
   "desk.todayEmpty": {
-    "et": "Täna sul kodusid ei ole.",
-    "en": "You have no homes today.",
+    "et": "Täna sul visiite ei ole.",
+    "en": "You have no visits today.",
     "ru": "На сегодня у вас нет визитов.",
-    "es": "Hoy no tienes ninguna casa en la agenda."
+    "es": "Hoy no tienes visitas."
+  },
+  "desk.todayAllDone": {
+    "et": "Tänased visiidid on tehtud.",
+    "en": "Today’s visits are done.",
+    "ru": "Сегодняшние визиты выполнены.",
+    "es": "Las visitas de hoy ya están hechas."
   },
   "desk.todayWord": {
     "et": "Täna",
@@ -949,14 +979,14 @@
   },
   "desk.visitCancelled": {
     "et": "Visiit on tühistatud. Klient sai teate.",
-    "en": "The visit is cancelled. The client was notified.",
+    "en": "Visit cancelled. The client was notified.",
     "ru": "Визит отменён. Клиент получил уведомление.",
     "es": "Visita cancelada. El cliente ha recibido el aviso."
   },
   "desk.waterMain": {
     "et": "Vee peakraan",
-    "en": "Water main tap",
-    "ru": "Главный кран воды",
+    "en": "Stopcock",
+    "ru": "Главный водопроводный кран",
     "es": "Llave de paso del agua"
   },
   "desk.wishesWaiting": {
@@ -967,21 +997,21 @@
   },
   "desk.wishesNone": {
     "et": "Uusi soove pole. Kliendi uus soov ilmub siia.",
-    "en": "No new wishes. A client’s new wish appears here.",
+    "en": "No new requests. A client’s new request appears here.",
     "ru": "Новых заявок нет. Новые заявки клиентов появятся здесь.",
     "es": "No hay solicitudes nuevas. Cuando un cliente envíe una, aparecerá aquí."
   },
   "desk.wishDate": {
-    "et": "Klient soovib {date}",
-    "en": "The client asks for {date}",
-    "ru": "Клиент просит {date}",
-    "es": "El cliente pide el {date}"
+    "et": "Klient soovib: {date}",
+    "en": "The client asks for: {date}",
+    "ru": "Клиент просит: {date}",
+    "es": "El cliente pide: {date}"
   },
   "desk.earliest": {
-    "et": "Klient soovib esimesel võimalusel",
-    "en": "The client asks for the earliest time",
-    "ru": "Клиент просит как можно скорее",
-    "es": "El cliente pide lo antes posible"
+    "et": "Klient soovib esimest vaba aega",
+    "en": "The client asks for the first available time",
+    "ru": "Клиент просит ближайшее свободное время",
+    "es": "El cliente pide el primer hueco libre"
   },
   "desk.withVisitTag": {
     "et": "koos koristusega",
@@ -1020,10 +1050,10 @@
     "es": "Responder"
   },
   "desk.notWarranty": {
-    "et": "Ei kuulu garantiisse",
-    "en": "Not under warranty",
+    "et": "Ei kuulu garantii alla",
+    "en": "Not covered by warranty",
     "ru": "Негарантийный случай",
-    "es": "Fuera de garantía"
+    "es": "No entra en la garantía"
   },
   "desk.decline": {
     "et": "Ütle ära",
@@ -1032,10 +1062,10 @@
     "es": "Rechazar"
   },
   "desk.proposedWaiting": {
-    "et": "Ootab klienti",
-    "en": "Waiting for the client",
-    "ru": "Ждёт клиента",
-    "es": "Esperando al cliente"
+    "et": "Ootab kliendi vastust",
+    "en": "Waiting for the client’s reply",
+    "ru": "Ждёт ответа клиента",
+    "es": "Esperando respuesta del cliente"
   },
   "desk.proposedLine": {
     "et": "Pakutud: {when}",
@@ -1068,9 +1098,9 @@
     "es": "Escribir al cliente"
   },
   "desk.statusReviewed": {
-    "et": "Vaadatud üle",
+    "et": "Üle vaadatud",
     "en": "Reviewed",
-    "ru": "Просмотрено",
+    "ru": "Рассмотрено",
     "es": "Revisada"
   },
   "desk.statusNewTime": {
@@ -1100,7 +1130,7 @@
   "desk.statusAnswered": {
     "et": "Vastatud",
     "en": "Answered",
-    "ru": "Ответ дан",
+    "ru": "Отвечено",
     "es": "Respondida"
   },
   "desk.statusCancelled": {
@@ -1128,7 +1158,7 @@
     "es": "hasta el {date}"
   },
   "desk.termsWarrantyEnded": {
-    "et": "garantii lõppes {date}",
+    "et": "garantii kehtis kuni {date}",
     "en": "warranty ended {date}",
     "ru": "гарантия закончилась {date}",
     "es": "la garantía terminó el {date}"
@@ -1152,10 +1182,16 @@
     "es": "Condiciones del cliente"
   },
   "desk.confirmLead": {
-    "et": "Sina määrad aja. Kui töö ei ole kokkuleppes, kirjuta hind.",
-    "en": "You set the time. If the work is not in the agreement, write the price.",
-    "ru": "Вы назначаете время. Если работа не входит в договорённость, укажите цену.",
-    "es": "Tú pones la hora. Si el trabajo no entra en lo acordado, escribe el precio."
+    "et": "Sina määrad aja. Kui töö ei ole kokkulepitud hinna sees, kirjuta hind.",
+    "en": "You set the time. If the work is not covered by the agreed price, enter the price.",
+    "ru": "Вы назначаете время. Если работа не входит в согласованную цену, укажите цену.",
+    "es": "Tú pones la hora. Si el trabajo no entra en el precio acordado, escribe el precio."
+  },
+  "desk.confirmLeadTime": {
+    "et": "Sina määrad aja. Kui kinnitad, saab klient teate.",
+    "en": "You set the time. The client is notified when you confirm.",
+    "ru": "Вы назначаете время. Когда вы подтвердите, клиент получит уведомление.",
+    "es": "Tú pones la hora. Cuando la confirmes, el cliente recibirá un aviso."
   },
   "desk.dateLabel": {
     "et": "Kuupäev",
@@ -1188,10 +1224,10 @@
     "es": "Precio"
   },
   "desk.pricePh": {
-    "et": "45 €",
-    "en": "45 €",
-    "ru": "45 €",
-    "es": "45 €"
+    "et": "nt 45 €",
+    "en": "e.g. 45 €",
+    "ru": "напр. 45 €",
+    "es": "p. ej., 45 €"
   },
   "desk.warrantyFree": {
     "et": "Garantii korras, kliendile tasuta",
@@ -1214,7 +1250,7 @@
   "desk.messageClient": {
     "et": "Sõnum kliendile (valikuline)",
     "en": "Message to the client (optional)",
-    "ru": "Сообщение клиенту (по желанию)",
+    "ru": "Сообщение клиенту (необязательно)",
     "es": "Mensaje para el cliente (opcional)"
   },
   "desk.msgPhClean": {
@@ -1225,7 +1261,7 @@
   },
   "desk.msgPhVisit": {
     "et": "Tuleme kahekesi, võtab umbes tunni",
-    "en": "Two of us will come, about an hour",
+    "en": "Two of us will come, it takes about an hour",
     "ru": "Придём вдвоём, займёт около часа",
     "es": "Vamos dos personas, tardamos más o menos una hora"
   },
@@ -1238,7 +1274,7 @@
   "desk.confirmAnyway": {
     "et": "Kinnita siiski",
     "en": "Confirm anyway",
-    "ru": "Подтвердить всё равно",
+    "ru": "Всё равно подтвердить",
     "es": "Confirmar de todos modos"
   },
   "desk.confirming": {
@@ -1255,13 +1291,13 @@
   },
   "desk.confirmedToast": {
     "et": "Aeg on kinnitatud. Klient sai teate.",
-    "en": "The time is confirmed. The client was notified.",
+    "en": "Time confirmed. The client was notified.",
     "ru": "Время подтверждено. Клиент получил уведомление.",
     "es": "Hora confirmada. El cliente ha recibido el aviso."
   },
   "desk.actionFailed": {
     "et": "Ei õnnestunud. Proovi uuesti.",
-    "en": "Did not work. Try again.",
+    "en": "That did not work. Try again.",
     "ru": "Не удалось выполнить. Попробуйте снова.",
     "es": "No se ha podido completar. Inténtalo de nuevo."
   },
@@ -1279,9 +1315,9 @@
   },
   "desk.proposeWishedAny": {
     "et": "{name} soovis esimest vaba aega.",
-    "en": "{name} asked for the first free time.",
+    "en": "{name} asked for the first available time.",
     "ru": "{name} просит ближайшее свободное время.",
-    "es": "{name} pidió la primera hora libre."
+    "es": "{name} pidió el primer hueco libre."
   },
   "desk.proposeDay": {
     "et": "Päev",
@@ -1320,14 +1356,14 @@
     "es": "Proponer: {when}"
   },
   "desk.proposeNote": {
-    "et": "{name} kinnitab aja oma äpis.",
+    "et": "{name} kinnitab aja rakenduses.",
     "en": "{name} confirms the time in the app.",
     "ru": "{name} подтвердит время в приложении.",
     "es": "{name} confirma la hora en su app."
   },
   "desk.proposedToast": {
     "et": "Pakkumine on saadetud. Klient sai teate.",
-    "en": "The suggestion is sent. The client was notified.",
+    "en": "Suggestion sent. The client was notified.",
     "ru": "Предложение отправлено. Клиент получил уведомление.",
     "es": "Propuesta enviada. El cliente ha recibido el aviso."
   },
@@ -1338,14 +1374,14 @@
     "es": "Responder al cliente"
   },
   "desk.msgHint": {
-    "et": "Klient näeb vastust äpis ja saab e-kirja. Klient saab sulle samas kohas tagasi kirjutada.",
+    "et": "Klient näeb vastust rakenduses ja saab e-kirja. Klient saab sulle samas kohas tagasi kirjutada.",
     "en": "The client sees the reply in the app and gets an e-mail. The client can write back in the same place.",
     "ru": "Клиент увидит ответ в приложении и получит письмо. Ответить вам он сможет там же.",
     "es": "El cliente ve la respuesta en la app y recibe un correo. Puede contestarte en el mismo sitio."
   },
   "desk.replyPh": {
     "et": "Kirjuta vastus",
-    "en": "Write the reply",
+    "en": "Write a reply",
     "ru": "Напишите ответ",
     "es": "Escribe la respuesta"
   },
@@ -1357,19 +1393,19 @@
   },
   "desk.replySent": {
     "et": "Vastus on saadetud. Klient sai teate.",
-    "en": "The reply is sent. The client was notified.",
+    "en": "Reply sent. The client was notified.",
     "ru": "Ответ отправлен. Клиент получил уведомление.",
     "es": "Respuesta enviada. El cliente ha recibido el aviso."
   },
   "desk.writeHint": {
-    "et": "Klient näeb sõnumit äpis ja saab e-kirja. Sõnum jääb soovi juurde kirja, seis ei muutu.",
-    "en": "The client sees the message in the app and gets an e-mail. The message stays with the wish, the status does not change.",
-    "ru": "Клиент увидит сообщение в приложении и получит письмо. Сообщение останется при заявке.",
+    "et": "Klient näeb sõnumit rakenduses ja saab e-kirja. Sõnum jääb soovi juurde alles ja soovi seis ei muutu.",
+    "en": "The client sees the message in the app and gets an e-mail. The message stays with the request and its status does not change.",
+    "ru": "Клиент увидит сообщение в приложении и получит письмо. Сообщение сохранится в заявке, а её статус не изменится.",
     "es": "El cliente ve el mensaje en la app y recibe un correo. El mensaje queda en la solicitud y su estado no cambia."
   },
   "desk.writePh": {
     "et": "Kirjuta sõnum",
-    "en": "Write the message",
+    "en": "Write a message",
     "ru": "Напишите сообщение",
     "es": "Escribe el mensaje"
   },
@@ -1381,31 +1417,31 @@
   },
   "desk.messageSent": {
     "et": "Sõnum on saadetud.",
-    "en": "The message is sent.",
+    "en": "Message sent.",
     "ru": "Сообщение отправлено.",
     "es": "Mensaje enviado."
   },
   "desk.declineIssueHint": {
-    "et": "Kirjuta kliendile, miks see rike ei kuulu garantiisse. Klient näeb vastust äpis.",
-    "en": "Tell the client why this fault is not under warranty. The client sees the reply in the app.",
-    "ru": "Объясните клиенту, почему этот случай не входит в гарантию. Клиент увидит ответ в приложении.",
+    "et": "Kirjuta kliendile, miks see rike ei kuulu garantii alla. Klient näeb vastust rakenduses.",
+    "en": "Tell the client why this fault is not covered by the warranty. The client sees the reply in the app.",
+    "ru": "Объясните клиенту, почему гарантия на этот случай не распространяется. Клиент увидит ответ в приложении.",
     "es": "Explica al cliente por qué esta avería no entra en la garantía. Verá la respuesta en la app."
   },
   "desk.declineHint": {
-    "et": "Kirjuta kliendile põhjus. Klient näeb põhjust äpis ja saab pakkuda uue aja.",
-    "en": "Write the reason for the client. The client sees the reason in the app and can suggest a new time.",
+    "et": "Kirjuta kliendile põhjus. Klient näeb põhjust rakenduses ja saab pakkuda uut aega.",
+    "en": "Tell the client why. The client sees the reason in the app and can suggest a new time.",
     "ru": "Укажите причину для клиента. Клиент увидит её в приложении и сможет предложить другое время.",
     "es": "Escribe el motivo para el cliente. Lo verá en la app y podrá proponer otra hora."
   },
   "desk.declinePhIssue": {
-    "et": "Kraanide lupjumine tuleb kasutamisest ja ei kuulu garantiisse.",
-    "en": "Limescale on taps comes from use and is not under warranty.",
-    "ru": "Известковый налёт возникает при использовании и не входит в гарантию.",
+    "et": "Kraanide lupjumine tuleb kasutamisest ega kuulu garantii alla.",
+    "en": "Limescale on taps comes from use and is not covered by the warranty.",
+    "ru": "Известковый налёт возникает при использовании, гарантия на него не распространяется.",
     "es": "La cal en los grifos viene del uso y no entra en la garantía."
   },
   "desk.declinePhTime": {
-    "et": "Sel nädalal olen täis. Järgmisel nädalal sobib iga hommik.",
-    "en": "I am full this week. Any morning next week works.",
+    "et": "Sel nädalal on kõik ajad täis. Järgmisel nädalal sobib iga hommik.",
+    "en": "I am fully booked this week. Any morning next week works.",
     "ru": "На этой неделе всё занято. На следующей неделе подойдёт любое утро.",
     "es": "Esta semana no me quedan horas libres. La semana que viene puedo cualquier mañana."
   },
@@ -1518,10 +1554,10 @@
     "es": "Cambiar la hora de la visita"
   },
   "desk.nowAt": {
-    "et": "praegu",
-    "en": "now",
-    "ru": "сейчас",
-    "es": "hora actual:"
+    "et": "senine aeg:",
+    "en": "booked for",
+    "ru": "назначено:",
+    "es": "hora reservada:"
   },
   "desk.clientLabel": {
     "et": "Klient",
@@ -1542,7 +1578,7 @@
     "es": "Este día es festivo:"
   },
   "desk.visitType": {
-    "et": "Mis visiit",
+    "et": "Visiidi tüüp",
     "en": "Visit type",
     "ru": "Тип визита",
     "es": "Tipo de visita"
@@ -1562,7 +1598,7 @@
   "desk.priceClientOpt": {
     "et": "Hind kliendile (valikuline)",
     "en": "Price for the client (optional)",
-    "ru": "Цена для клиента (по желанию)",
+    "ru": "Цена для клиента (необязательно)",
     "es": "Precio para el cliente (opcional)"
   },
   "desk.noteSelf": {
@@ -1578,10 +1614,10 @@
     "es": "La llave la tiene el vecino"
   },
   "desk.visitMsgPh": {
-    "et": "Tulen seekord veidi hiljem",
-    "en": "I will come a bit later this time",
-    "ru": "В этот раз приду чуть позже",
-    "es": "Esta vez llego un poco más tarde"
+    "et": "nt tulen seekord veidi hiljem",
+    "en": "e.g. I will come a bit later this time",
+    "ru": "напр. в этот раз приду чуть позже",
+    "es": "p. ej., esta vez llego un poco más tarde"
   },
   "desk.clientAwayDay": {
     "et": "Klient on sel päeval eemal.",
@@ -1592,12 +1628,12 @@
   "desk.saveAnyway": {
     "et": "Salvesta siiski",
     "en": "Save anyway",
-    "ru": "Сохранить всё равно",
+    "ru": "Всё равно сохранить",
     "es": "Guardar de todos modos"
   },
   "desk.notifyClient": {
-    "et": "Saada kliendile ja pere kontaktidele kinnitus kalendrikutsega",
-    "en": "Send the client and the family contacts a confirmation with a calendar invite",
+    "et": "Saada kliendile ja tema pereliikmetele kinnitus koos kalendrikutsega",
+    "en": "Send the client and their family a confirmation with a calendar invite",
     "ru": "Отправить клиенту и семье подтверждение с приглашением в календарь",
     "es": "Enviar al cliente y a su familia una confirmación con invitación de calendario"
   },
@@ -1615,25 +1651,25 @@
   },
   "desk.visitAdded": {
     "et": "Visiit on lisatud. Klient sai kinnituse.",
-    "en": "The visit is added. The client got a confirmation.",
+    "en": "Visit added. The client got a confirmation.",
     "ru": "Визит добавлен. Клиент получил подтверждение.",
     "es": "Visita añadida. El cliente ha recibido la confirmación."
   },
   "desk.visitAddedQuiet": {
     "et": "Visiit on lisatud.",
-    "en": "The visit is added.",
+    "en": "Visit added.",
     "ru": "Визит добавлен.",
     "es": "Visita añadida."
   },
   "desk.visitAddedDone": {
     "et": "Tehtud visiit on lisatud.",
-    "en": "The completed visit is added.",
+    "en": "Completed visit added.",
     "ru": "Выполненный визит добавлен.",
     "es": "Se ha añadido la visita hecha."
   },
   "desk.visitMoved": {
     "et": "Aeg on muudetud. Klient sai teate.",
-    "en": "The time is changed. The client was notified.",
+    "en": "Time changed. The client was notified.",
     "ru": "Время изменено. Клиент получил уведомление.",
     "es": "Hora cambiada. El cliente ha recibido el aviso."
   },
@@ -1652,7 +1688,7 @@
   "desk.homesNoMatch": {
     "et": "Sellise nime või aadressiga kodu ei ole",
     "en": "No home matches that name or address",
-    "ru": "Дома с таким именем или адресом не найдено",
+    "ru": "Дом с таким именем или адресом не найден",
     "es": "No hay ninguna casa con ese nombre o dirección"
   },
   "desk.homesEmpty": {
@@ -1664,14 +1700,14 @@
   "desk.inviteRow": {
     "et": "Jaga kutselinki või QR-koodi",
     "en": "Share the invite link or QR code",
-    "ru": "Поделиться ссылкой или QR-кодом",
+    "ru": "Пригласить по ссылке или QR-коду",
     "es": "Compartir el enlace o el código QR"
   },
   "desk.routeWarranty": {
-    "et": "Garantii teated lähevad",
-    "en": "Warranty notices go to",
-    "ru": "Гарантийные обращения идут",
-    "es": "Los avisos de garantía van a"
+    "et": "Garantii",
+    "en": "Warranty",
+    "ru": "Гарантия",
+    "es": "Garantía"
   },
   "desk.roleHandyman": {
     "et": "Remondimees",
@@ -1688,12 +1724,12 @@
   "desk.rolePets": {
     "et": "Lemmikloomad",
     "en": "Pet care",
-    "ru": "Питомцы",
+    "ru": "Животные",
     "es": "Mascotas"
   },
   "desk.roleBuilding": {
     "et": "Haldur",
-    "en": "Manager",
+    "en": "Property manager",
     "ru": "Управляющий",
     "es": "Administración"
   },
@@ -1849,7 +1885,7 @@
   },
   "desk.linens": {
     "et": "Voodipesu",
-    "en": "Linens",
+    "en": "Bed linen",
     "ru": "Постельное бельё",
     "es": "Ropa de cama"
   },
@@ -1884,9 +1920,9 @@
     "es": "a las"
   },
   "desk.rhythmTitle": {
-    "et": "Kodu rütm",
-    "en": "Home rhythm",
-    "ru": "Ритм дома",
+    "et": "Kodu hooldus",
+    "en": "Upkeep",
+    "ru": "Уход за домом",
     "es": "Mantenimiento de la casa"
   },
   "desk.clientAwayTitle": {
@@ -1903,7 +1939,7 @@
   },
   "desk.contactsTitle": {
     "et": "Kes saab teated",
-    "en": "Who gets the notices",
+    "en": "Who gets notifications",
     "ru": "Кто получает уведомления",
     "es": "Quién recibe los avisos"
   },
@@ -1916,14 +1952,14 @@
   "desk.invoiceForClient": {
     "et": "Arvele",
     "en": "To invoice",
-    "ru": "К счёту",
+    "ru": "Для счёта",
     "es": "Por facturar"
   },
   "desk.invoiceOwn": {
-    "et": "Need summad on sinu ja kliendi vahel. Saada arve ise.",
-    "en": "These sums stay between you and the client. Send the invoice yourself.",
-    "ru": "Эти суммы остаются между вами и клиентом. Счёт вы отправляете сами.",
-    "es": "Estos importes quedan entre tú y el cliente. La factura la envías tú."
+    "et": "Need summad maksab klient otse sulle. Saada arve ise.",
+    "en": "The client pays these sums directly to you. Send the invoice yourself.",
+    "ru": "Эти суммы клиент платит напрямую вам. Счёт вы отправляете сами.",
+    "es": "Estos importes te los paga el cliente directamente. La factura la envías tú."
   },
   "desk.agreedPrice": {
     "et": "hind kokkuleppel",
@@ -1963,7 +1999,7 @@
   },
   "desk.copied": {
     "et": "Link on kopeeritud. Saada link kliendile sõnumiga.",
-    "en": "The link is copied. Send the link to the client in a message.",
+    "en": "Link copied. Send it to the client in a message.",
     "ru": "Ссылка скопирована. Отправьте её клиенту в сообщении.",
     "es": "Enlace copiado. Envíaselo al cliente en un mensaje."
   },
@@ -1975,19 +2011,19 @@
   },
   "desk.endClient": {
     "et": "Lõpeta koostöö",
-    "en": "End the partnership",
+    "en": "Stop working with this client",
     "ru": "Завершить сотрудничество",
     "es": "Terminar la colaboración"
   },
   "desk.endClientAsk": {
-    "et": "Lõpeta koostöö kliendiga {name}? Kõik järgmised visiidid tühistatakse. Klient automaatset kirja ei saa.",
-    "en": "End the partnership with {name}? All upcoming visits are cancelled. The client gets no automatic e-mail.",
-    "ru": "Завершить сотрудничество с {name}? Все будущие визиты отменятся. Автоматическое письмо клиенту не отправляется.",
+    "et": "Kas lõpetad koostöö kliendiga {name}? Kõik järgmised visiidid tühistatakse. Klient automaatset kirja ei saa.",
+    "en": "Stop working with {name}? All upcoming visits will be cancelled. The client is not e-mailed automatically.",
+    "ru": "Завершить сотрудничество с клиентом ({name})? Все будущие визиты отменятся. Автоматическое письмо клиенту не отправляется.",
     "es": "¿Terminar la colaboración con {name}? Se cancelan todas las próximas visitas. El cliente no recibe ningún correo automático."
   },
   "desk.clientEndedToast": {
     "et": "Koostöö on lõpetatud.",
-    "en": "The partnership is ended.",
+    "en": "You no longer work with this client.",
     "ru": "Сотрудничество завершено.",
     "es": "Colaboración terminada."
   },
@@ -1998,10 +2034,10 @@
     "es": "Enlace de invitación"
   },
   "desk.inviteLead": {
-    "et": "Klient avab lingi, kirjutab oma andmed ja ilmub sinu kodude alla.",
-    "en": "The client opens the link, fills in their details and appears under your homes.",
-    "ru": "Клиент открывает ссылку, вводит свои данные и появляется в списке ваших домов.",
-    "es": "El cliente abre el enlace, escribe sus datos y aparece en tus casas."
+    "et": "Klient avab lingi, kirjutab oma andmed ja tema kodu ilmub sinu kodude nimekirja.",
+    "en": "The client opens the link, fills in their details and their home appears on your list.",
+    "ru": "Клиент открывает ссылку, вводит свои данные, и его дом появляется в вашем списке.",
+    "es": "El cliente abre el enlace, escribe sus datos y su casa aparece en tu lista."
   },
   "desk.scanQrHint": {
     "et": "Näita seda kliendile telefoni ekraanilt.",
@@ -2035,13 +2071,13 @@
   },
   "desk.addedTitle": {
     "et": "{name} on lisatud",
-    "en": "{name} is added",
-    "ru": "{name} добавлен(а)",
+    "en": "{name} added",
+    "ru": "Клиент добавлен: {name}",
     "es": "{name} ya está en tu agenda"
   },
   "desk.addedWhen": {
-    "et": "Esimene kord on {when}.",
-    "en": "The first visit is {when}.",
+    "et": "Esimene kord: {when}.",
+    "en": "First visit: {when}.",
     "ru": "Первый визит: {when}.",
     "es": "Primera visita: {when}."
   },
@@ -2113,7 +2149,7 @@
   },
   "desk.addressPh": {
     "et": "Tänav, maja, korter, linn",
-    "en": "Street, building, apartment, city",
+    "en": "Street, building, flat, city",
     "ru": "Улица, дом, квартира, город",
     "es": "Calle, número, piso, ciudad"
   },
@@ -2131,7 +2167,7 @@
   },
   "desk.schedFlex": {
     "et": "Kokkuleppel (lisan ajad ise)",
-    "en": "On request (add times manually)",
+    "en": "As agreed (I add the times myself)",
     "ru": "По договорённости (время добавлю вручную)",
     "es": "A convenir (añado yo las horas)"
   },
@@ -2144,7 +2180,7 @@
   "desk.visitPriceOpt": {
     "et": "Visiidi hind (valikuline)",
     "en": "Visit price (optional)",
-    "ru": "Цена визита (по желанию)",
+    "ru": "Цена визита (необязательно)",
     "es": "Precio de la visita (opcional)"
   },
   "desk.cleanPricePh": {
@@ -2154,22 +2190,22 @@
     "es": "65 €"
   },
   "desk.firstVisit": {
-    "et": "Esimene kord on {when} kell {time}. Kestus {hours} tundi.",
-    "en": "The first visit is {when} at {time}. It takes {hours} hours.",
+    "et": "Esimene kord: {when} kell {time}. Kestus {hours} tundi.",
+    "en": "First visit: {when} at {time}. It takes {hours} hours.",
     "ru": "Первый визит: {when} в {time}. Длительность {hours} ч.",
     "es": "Primera visita: {when}, a las {time}. Dura {hours} horas."
   },
   "desk.holidaySkip": {
     "et": "See päev on riigipüha. Esimene visiit liigub järgmisele korrale.",
-    "en": "That day is a public holiday. The first visit moves to the next one.",
+    "en": "That day is a public holiday. The first visit moves to the next regular date.",
     "ru": "Этот день — государственный праздник. Первый визит перенесётся на следующий раз.",
     "es": "Ese día es festivo. La primera visita pasa a la siguiente fecha."
   },
   "desk.moreOptions": {
-    "et": "+ Rohkem valikuid (telefon, pereliige, lisateenused)",
-    "en": "+ More options (phone, family member, extras)",
-    "ru": "+ Дополнительные поля (телефон, семья, допуслуги)",
-    "es": "+ Más opciones (teléfono, familia, servicios extra)"
+    "et": "+ Rohkem valikuid (pereliige, lisateenused)",
+    "en": "+ More options (household member, extras)",
+    "ru": "+ Дополнительные поля (семья, допуслуги)",
+    "es": "+ Más opciones (familia, servicios extra)"
   },
   "desk.lessOptions": {
     "et": "Peida lisavalikud",
@@ -2221,13 +2257,13 @@
   },
   "desk.svcLinens": {
     "et": "Voodipesu",
-    "en": "Linens",
+    "en": "Bed linen",
     "ru": "Бельё",
     "es": "Cambio de sábanas"
   },
   "desk.svcHood": {
     "et": "Pliidikubu",
-    "en": "Range hood",
+    "en": "Cooker hood",
     "ru": "Вытяжка",
     "es": "Campana extractora"
   },
@@ -2256,10 +2292,10 @@
     "es": "Sí, añadir como cliente nuevo"
   },
   "desk.clientMine": {
-    "et": "See klient on juba sinu kodude all.",
-    "en": "This client is already under your homes.",
+    "et": "See klient on sul juba olemas.",
+    "en": "You already have this client.",
     "ru": "Этот клиент уже есть в списке ваших домов.",
-    "es": "Este cliente ya está en tus casas."
+    "es": "Ya tienes este cliente."
   },
   "desk.adding": {
     "et": "Lisan…",
@@ -2268,7 +2304,7 @@
     "es": "Añadiendo…"
   },
   "desk.scheduleActive": {
-    "et": "Graafik on sees",
+    "et": "Graafik kehtib",
     "en": "The schedule is on",
     "ru": "График включён",
     "es": "Horario fijo activado"
@@ -2288,48 +2324,48 @@
   "desk.cleanPriceOpt": {
     "et": "Koristuse hind (valikuline)",
     "en": "Cleaning price (optional)",
-    "ru": "Цена уборки (по желанию)",
+    "ru": "Цена уборки (необязательно)",
     "es": "Precio de la limpieza (opcional)"
   },
   "desk.schedPreviewWeek": {
     "et": "Igal {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.",
-    "en": "Every {dow} at {time}, from {from}. Times are created 45 days ahead.",
+    "en": "Every {dow} at {time}, from {from}. Visits are added 45 days ahead.",
     "ru": "Каждую неделю ({dow}) в {time}, начиная с {from}. Визиты создаются на 45 дней вперёд.",
     "es": "Cada {dow} a las {time}, a partir del {from}. Las visitas se crean con 45 días de antelación."
   },
   "desk.schedPreviewTwo": {
-    "et": "Igal teisel {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.",
-    "en": "Every other {dow} at {time}, from {from}. Times are created 45 days ahead.",
+    "et": "Üle nädala {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.",
+    "en": "Every other {dow} at {time}, from {from}. Visits are added 45 days ahead.",
     "ru": "Раз в две недели ({dow}) в {time}, начиная с {from}. Визиты создаются на 45 дней вперёд.",
     "es": "Cada dos semanas, el {dow} a las {time}, a partir del {from}. Las visitas se crean con 45 días de antelación."
   },
   "desk.schedPreviewMonth": {
     "et": "Iga kuu {nth}. {dow} kell {time}. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.",
-    "en": "Every month on the {nth} {dow} at {time}. Times are created 45 days ahead. A time on a public holiday is skipped and you get a notice.",
-    "ru": "Каждый месяц, {nth} {dow} в {time}. Визиты создаются на 45 дней вперёд. Госпраздники пропускаются с уведомлением.",
-    "es": "Cada mes, el {nth}.º {dow} a las {time}. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso."
+    "en": "Every month on the {nth} {dow} at {time}. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
+    "ru": "Каждый месяц, {nth} {dow} в {time}. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.",
+    "es": "El {nth} {dow} de cada mes a las {time}. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso."
   },
   "desk.scheduleSavedN": {
-    "et": "Graafik on salvestatud: {created} uut aega{removed}. Klient sai teate.",
-    "en": "The schedule is saved: {created} new times{removed}. The client was notified.",
-    "ru": "График сохранён: новых визитов {created}{removed}. Клиент получил уведомление.",
+    "et": "Graafik on salvestatud. Uusi visiite: {created}{removed}. Klient sai teate.",
+    "en": "Schedule saved. New visits: {created}{removed}. The client was notified.",
+    "ru": "График сохранён. Новых визитов: {created}{removed}. Клиент получил уведомление.",
     "es": "Horario guardado. Visitas nuevas: {created}{removed}. El cliente ha recibido el aviso."
   },
   "desk.scheduleSavedQuiet": {
-    "et": "Graafik on salvestatud: {created} uut aega{removed}.",
-    "en": "The schedule is saved: {created} new times{removed}.",
-    "ru": "График сохранён: новых визитов {created}{removed}.",
+    "et": "Graafik on salvestatud. Uusi visiite: {created}{removed}.",
+    "en": "Schedule saved. New visits: {created}{removed}.",
+    "ru": "График сохранён. Новых визитов: {created}{removed}.",
     "es": "Horario guardado. Visitas nuevas: {created}{removed}."
   },
   "desk.scheduleRemovedN": {
-    "et": ", {n} eemaldatud",
-    "en": ", {n} removed",
-    "ru": ", удалено {n}",
+    "et": ", eemaldatud: {n}",
+    "en": ", removed: {n}",
+    "ru": ", удалено: {n}",
     "es": "; eliminadas: {n}"
   },
   "desk.contactsLead": {
     "et": "Lisa pereliikmed, kes peavad visiitidest teada saama.",
-    "en": "Add family members who need to know about the visits.",
+    "en": "Add household members who need to know about the visits.",
     "ru": "Добавьте членов семьи, которым нужно знать о визитах.",
     "es": "Añade a los miembros de la familia que deben estar al tanto de las visitas."
   },
@@ -2364,10 +2400,10 @@
     "es": "El cliente no ve estas notas"
   },
   "desk.rhythmEmpty": {
-    "et": "Rütmis pole veel midagi. Lisa tööd, mida sa selles kodus aeg-ajalt teed, näiteks ahi või aknad.",
-    "en": "The rhythm is empty. Add the jobs you do at this home now and then, for example the oven or the windows.",
-    "ru": "В ритме пока пусто. Добавьте работы, которые вы время от времени делаете в этом доме, например: духовка, окна.",
-    "es": "La lista está vacía. Añade los trabajos que haces de vez en cuando en esta casa, por ejemplo el horno o las ventanas."
+    "et": "Hooldustöid pole veel kirjas. Lisa tööd, mida sa selles kodus aeg-ajalt teed, näiteks ahi või aknad.",
+    "en": "No upkeep jobs yet. Add the jobs you do at this home now and then, for example the oven or the windows.",
+    "ru": "Работ по уходу пока нет. Добавьте то, что вы время от времени делаете в этом доме, например: духовка, окна.",
+    "es": "La lista está vacía. Añade las tareas que haces de vez en cuando en esta casa, por ejemplo el horno o las ventanas."
   },
   "desk.byMe": {
     "et": "teen mina",
@@ -2395,20 +2431,20 @@
   },
   "desk.giveToClient": {
     "et": "Klient teeb ise",
-    "en": "The client does it",
+    "en": "Client will do it",
     "ru": "Делает клиент",
     "es": "Lo hace el cliente"
   },
   "desk.takeOver": {
     "et": "Teen mina",
-    "en": "I do it",
+    "en": "I will do it",
     "ru": "Делаю я",
     "es": "Lo hago yo"
   },
   "desk.removeRowAsk": {
-    "et": "Eemalda see rida kodu rütmist?",
-    "en": "Remove this row from the home rhythm?",
-    "ru": "Удалить этот пункт из ритма дома?",
+    "et": "Kas eemaldad selle töö hooldusest?",
+    "en": "Remove this job from the upkeep list?",
+    "ru": "Удалить эту работу из списка?",
     "es": "¿Quitar esta tarea del mantenimiento de la casa?"
   },
   "desk.removing": {
@@ -2418,15 +2454,15 @@
     "es": "Quitando…"
   },
   "desk.rhythmPickLead": {
-    "et": "Vali nimekirjast või kirjuta oma rida. Töö tuleb tänasesse nimekirja, kui tähtaeg on käes.",
-    "en": "Pick from the list or write your own row. The job appears on today’s list when it is due.",
-    "ru": "Выберите из списка или впишите свой пункт. Пункт появится в списке на сегодня, когда подойдёт срок.",
+    "et": "Vali nimekirjast või kirjuta ise. Kui tähtaeg on käes, ilmub töö tänasesse nimekirja.",
+    "en": "Pick from the list or write your own. When a job is due, it appears on today’s list.",
+    "ru": "Выберите из списка или впишите свою работу. Она появится в списке на сегодня, когда подойдёт срок.",
     "es": "Elige de la lista o escribe tu propia tarea. Aparecerá en la lista de hoy cuando toque."
   },
   "desk.ownRowPh": {
-    "et": "Oma rida, näiteks Vaipade pesu",
-    "en": "Your own row, for example Carpet wash",
-    "ru": "Свой пункт, например: чистка ковров",
+    "et": "Muu töö, näiteks vaipade pesu",
+    "en": "Another job, for example carpet washing",
+    "ru": "Своя работа, например: чистка ковров",
     "es": "Tarea propia, por ejemplo: lavar alfombras"
   },
   "desk.add": {
@@ -2473,7 +2509,7 @@
   },
   "desk.dueNext": {
     "et": "Järgmine {date}",
-    "en": "Next {date}",
+    "en": "Next due {date}",
     "ru": "Следующий раз {date}",
     "es": "Próxima vez: {date}"
   },
@@ -2490,8 +2526,8 @@
     "es": "Marcado como hecho. El cliente ha recibido el aviso."
   },
   "desk.clientAwayLead": {
-    "et": "Visiidid sellel ajal tühistame ja klient saab teate.",
-    "en": "We cancel the visits in this period and the client gets a notice.",
+    "et": "Tühistame visiidid, mis jäävad eemaloleku aega, ja klient saab teate.",
+    "en": "We will cancel the visits on these dates and the client will be notified.",
     "ru": "Визиты в этот период отменяются, клиент получит уведомление.",
     "es": "Cancelamos las visitas de ese periodo y el cliente recibe un aviso."
   },
@@ -2522,42 +2558,42 @@
   "desk.noteOpt": {
     "et": "Märkus (valikuline)",
     "en": "Note (optional)",
-    "ru": "Заметка (по желанию)",
+    "ru": "Заметка (необязательно)",
     "es": "Nota (opcional)"
   },
   "desk.awaySavedN": {
-    "et": "Eemalolek on kirjas. {n} visiiti tühistatud, klient sai teate.",
-    "en": "The away period is saved. {n} visits cancelled, the client was notified.",
+    "et": "Eemalolek on kirjas. Tühistatud visiite: {n}. Klient sai teate.",
+    "en": "Away dates saved. Visits cancelled: {n}. The client was notified.",
     "ru": "Отъезд записан. Отменено визитов: {n}, клиент уведомлён.",
     "es": "Ausencia guardada. Visitas canceladas: {n}. El cliente ha recibido el aviso."
   },
   "desk.awaySavedNone": {
     "et": "Eemalolek on kirjas. Visiite neil päevadel ei olnud.",
-    "en": "The away period is saved. No visits fell on those days.",
+    "en": "Away dates saved. There were no visits on those days.",
     "ru": "Отъезд записан. Визитов на эти дни не было.",
     "es": "Ausencia guardada. No había visitas esos días."
   },
   "desk.removeAwayAsk": {
-    "et": "Eemalda eemalolek? Tühistatud ajad tulevad tagasi ja klient saab teate.",
-    "en": "Remove the away period? The cancelled times come back and the client gets a notice.",
+    "et": "Kas eemaldad eemaloleku? Tühistatud ajad tulevad tagasi ja klient saab teate.",
+    "en": "Remove the away dates? The cancelled visits come back and the client is notified.",
     "ru": "Удалить отъезд? Отменённые визиты вернутся в график, клиент получит уведомление.",
     "es": "¿Quitar la ausencia? Las visitas canceladas vuelven y el cliente recibe un aviso."
   },
   "desk.awayRemovedN": {
-    "et": "Eemalolek on eemaldatud. {n} aega tuli tagasi.",
-    "en": "The away period is removed. {n} times came back.",
+    "et": "Eemalolek on eemaldatud. Taastatud visiite: {n}.",
+    "en": "Away dates removed. Visits restored: {n}.",
     "ru": "Отъезд удалён. Возвращено визитов: {n}.",
     "es": "Ausencia eliminada. Visitas recuperadas: {n}."
   },
   "desk.workTitle": {
     "et": "Tööaeg",
-    "en": "Working time",
+    "en": "Working days and hours",
     "ru": "Рабочее время",
     "es": "Horario de trabajo"
   },
   "desk.workLead": {
-    "et": "Kliendid saavad aegu valida ainult siin märgitud päevadel ja kellaaegadel.",
-    "en": "Clients can pick times only on the days and hours marked here.",
+    "et": "Kliendid saavad valida ainult siin märgitud päevi ja kellaaegu.",
+    "en": "Clients can choose only the days and hours marked here.",
     "ru": "Клиенты могут выбирать время только в отмеченные здесь дни и часы.",
     "es": "Tus clientes solo pueden elegir horas en los días y horarios que marques aquí."
   },
@@ -2586,14 +2622,14 @@
     "es": "Fin"
   },
   "desk.maxPerDayLabel": {
-    "et": "Kodusid päevas kuni",
-    "en": "Homes per day, at most",
+    "et": "Kuni mitu kodu päevas",
+    "en": "Maximum homes per day",
     "ru": "Максимум домов в день",
     "es": "Máximo de casas al día"
   },
   "desk.leadLabel": {
-    "et": "Etteteatamine (päevi)",
-    "en": "Notice (days)",
+    "et": "Mitu päeva ette peab tellima",
+    "en": "Minimum notice (days)",
     "ru": "За сколько дней заказывать",
     "es": "Antelación mínima (días)"
   },
@@ -2611,7 +2647,7 @@
   },
   "desk.priceNoteLabel": {
     "et": "Hinnad (sinu klient näeb)",
-    "en": "Prices (your clients see)",
+    "en": "Prices (your clients see this)",
     "ru": "Цены (видят ваши клиенты)",
     "es": "Precios (los ven tus clientes)"
   },
@@ -2623,31 +2659,31 @@
   },
   "desk.awayTitle": {
     "et": "Puhkus või eemalolek",
-    "en": "Holiday or away days",
+    "en": "Holiday or away dates",
     "ru": "Отпуск или отсутствие",
     "es": "Vacaciones o ausencia"
   },
   "desk.awayBody": {
-    "et": "Märgi päevad, kui sa ei tööta: visiidid liiguvad eemaloleku järgsetele päevadele ja iga klient saab teate.",
-    "en": "Mark the days you do not work: visits move to the days after and each client gets a notice.",
+    "et": "Märgi päevad, mil sa ei tööta. Nende päevade visiidid lükkuvad edasi ja iga klient saab teate.",
+    "en": "Mark the days you do not work. Visits on those days move to a later date and each client is notified.",
     "ru": "Отметьте дни, когда вы не работаете: визиты перенесутся на следующие дни, и каждый клиент получит уведомление.",
     "es": "Marca los días que no trabajas: las visitas pasan a los días siguientes y cada cliente recibe un aviso."
   },
   "desk.awaySaved": {
-    "et": "Eemalolek on kirjas. Visiidid liikusid edasi ja kliendid said teate.",
-    "en": "The away days are saved. The visits moved and the clients were notified.",
+    "et": "Eemalolek on kirjas. Visiidid lükkusid edasi ja kliendid said teate.",
+    "en": "Away dates saved. The visits moved and the clients were notified.",
     "ru": "Отсутствие сохранено. Визиты перенесены, клиенты получили уведомление.",
-    "es": "Ausencia guardada. Las visitas se han movido y los clientes han recibido el aviso."
+    "es": "Ausencia guardada. Las visitas se han aplazado y los clientes han recibido el aviso."
   },
   "desk.awaySave": {
     "et": "Märgi eemalolek",
-    "en": "Mark the away days",
+    "en": "Mark the away dates",
     "ru": "Отметить отсутствие",
     "es": "Marcar ausencia"
   },
   "desk.awayRemovedProvider": {
     "et": "Eemalolek on eemaldatud.",
-    "en": "The away period is removed.",
+    "en": "Away dates removed.",
     "ru": "Отсутствие удалено.",
     "es": "Ausencia eliminada."
   },
@@ -2659,14 +2695,14 @@
   },
   "desk.companyLabel": {
     "et": "Ettevõte (arvel ja kirjades)",
-    "en": "Company (on invoices and e-mails)",
+    "en": "Company (on invoices and in e-mails)",
     "ru": "Компания (в счетах и письмах)",
     "es": "Empresa (en facturas y correos)"
   },
   "desk.areaLabel": {
     "et": "Piirkond",
     "en": "Area",
-    "ru": "Район",
+    "ru": "Регион",
     "es": "Zona"
   },
   "desk.areaPh": {
@@ -2676,7 +2712,7 @@
     "es": "Madrid, Chamberí"
   },
   "desk.notifyEmail": {
-    "et": "Teavituste e-post",
+    "et": "E-post teadete jaoks",
     "en": "Notification e-mail",
     "ru": "Эл. почта для уведомлений",
     "es": "Correo para avisos"
@@ -2688,10 +2724,10 @@
     "es": "A qué te dedicas"
   },
   "desk.loginEmailNote": {
-    "et": "Sisenemise e-post on {email}. Kliendid näevad sinu nime, ettevõtet ja telefoni oma äpis.",
-    "en": "The sign-in e-mail is {email}. Clients see your name, company and phone in their app.",
-    "ru": "Почта для входа: {email}. Клиенты видят ваше имя, компанию и телефон в приложении.",
-    "es": "Tu correo de acceso es {email}. Tus clientes ven tu nombre, tu empresa y tu teléfono en su app."
+    "et": "Sisened aadressiga {email}. Kliendid näevad rakenduses sinu nime, ettevõtet ja telefoni.",
+    "en": "You sign in with {email}. Clients see your name, company and phone in the app.",
+    "ru": "Вы входите с адресом {email}. Клиенты видят ваше имя, компанию и телефон в приложении.",
+    "es": "Entras con {email}. Tus clientes ven tu nombre, tu empresa y tu teléfono en la app."
   },
   "desk.svcSignHandyman": {
     "et": "Remondimees",
@@ -2714,7 +2750,7 @@
   "desk.svcSignPets": {
     "et": "Lemmikloomad",
     "en": "Pet care",
-    "ru": "Питомцы",
+    "ru": "Животные",
     "es": "Mascotas"
   },
   "desk.servicesTitle": {
@@ -2724,7 +2760,7 @@
     "es": "Servicios y precios"
   },
   "desk.servicesLead": {
-    "et": "Klient näeb neid oma äpis. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi see „Hinnas sees“. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.",
+    "et": "Klient näeb neid rakenduses. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi selle juurde „Hinnas sees“. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.",
     "en": "Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”. Prices and “Included in the price” apply to your own clients.",
     "ru": "Клиенты видят их в своём приложении. Сумму на цветы клиент может изменить при заказе. Если вы делаете что-то при каждом визите, отметьте «Включено в цену». Цены и «Включено в цену» действуют для ваших собственных клиентов.",
     "es": "El cliente los ve en su app. Al pedir flores, el cliente puede cambiar el importe. Si haces algo en cada visita, márcalo como «Incluido en el precio». Los precios y la opción «Incluido en el precio» se aplican a tus propios clientes."
@@ -2768,7 +2804,7 @@
   "desk.removeService": {
     "et": "Eemalda {name}",
     "en": "Remove {name}",
-    "ru": "Убрать: {name}",
+    "ru": "Удалить: {name}",
     "es": "Quitar {name}"
   },
   "desk.monthRow": {
@@ -2784,7 +2820,7 @@
     "es": "Total ganado"
   },
   "desk.monthEmpty": {
-    "et": "Selles kuus ei ole veel tehtud töid.",
+    "et": "Sel kuul ei ole veel ühtki tööd tehtud.",
     "en": "No work done this month yet.",
     "ru": "В этом месяце ещё нет выполненных работ.",
     "es": "Este mes todavía no hay trabajos hechos."
@@ -2857,25 +2893,25 @@
   },
   "desk.colleagueSub": {
     "et": "Kuu tasuta mõlemale",
-    "en": "A free month for both of you",
-    "ru": "Месяц бесплатно вам обоим",
-    "es": "Un mes gratis para ti y para tu colega"
+    "en": "A free month each",
+    "ru": "Обоим месяц бесплатно",
+    "es": "Un mes gratis para ambos"
   },
   "desk.colleagueLead": {
-    "et": "Tead koduhoidjat, kes peab aegu märkmikus? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.",
-    "en": "Know a housekeeper who keeps times in a notebook? Send them the link. Their clients and prices stay their own.",
+    "et": "Tead koduhoidjat, kes kirjutab oma ajad märkmikku? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.",
+    "en": "Know a housekeeper who keeps their appointments in a notebook? Send them the link. Their clients and prices stay their own.",
     "ru": "Знаете специалиста по дому, который ведёт записи в блокноте? Отправьте ему ссылку. Клиенты и цены останутся у коллеги.",
     "es": "¿Conoces a alguna limpiadora que apunte las horas en una libreta? Envíale el enlace. Sus clientes y sus precios siguen siendo suyos."
   },
   "desk.colleagueGift": {
-    "et": "Kui kolleeg lisab oma esimese kliendi, saate mõlemad ühe kuu Pro paketti tasuta.",
+    "et": "Kui kolleeg lisab oma esimese kliendi, saate mõlemad Pro-paketi kuuks ajaks tasuta.",
     "en": "When your colleague adds their first client, you both get a month of Pro free.",
     "ru": "Когда коллега добавит первого клиента, вы оба получите месяц тарифа Pro бесплатно.",
     "es": "Cuando tu colega añada su primer cliente, tendrás un mes de Pro gratis, y tu colega también."
   },
   "desk.colleagueCopied": {
     "et": "Link on kopeeritud. Saada see kolleegile.",
-    "en": "The link is copied. Send it to your colleague.",
+    "en": "Link copied. Send it to your colleague.",
     "ru": "Ссылка скопирована. Отправьте её коллеге.",
     "es": "Enlace copiado. Envíaselo a tu colega."
   },
@@ -2886,10 +2922,10 @@
     "es": "Esperando su primer cliente"
   },
   "desk.colleagueRewarded": {
-    "et": "Liitus · kuu teenitud",
-    "en": "Joined · month earned",
-    "ru": "Уже с нами · месяц получен",
-    "es": "Se unió · mes ganado"
+    "et": "Liitus · tasuta kuu on sinu",
+    "en": "Joined · the free month is yours",
+    "ru": "Уже с нами · бесплатный месяц ваш",
+    "es": "Se unió · el mes gratis es tuyo"
   },
   "desk.deleteTitle": {
     "et": "Kustuta konto",
@@ -2899,7 +2935,7 @@
   },
   "desk.deleteDeskBody": {
     "et": "Kustutame sinu konto, kliendinimekirja ja kalendri. Kodud jäävad peredele: tulevased visiidid tühistatakse ja iga pere saab ühe e-kirja. Pakett lõpeb kohe. Seda ei saa tagasi võtta.",
-    "en": "We delete your account, client list and calendar. The homes stay with the families: upcoming visits are cancelled and each family gets one e-mail. The plan ends now. This cannot be undone.",
+    "en": "We will delete your account, client list and calendar. The homes stay with the families: upcoming visits will be cancelled and each family will get one e-mail. Your plan ends immediately. This cannot be undone.",
     "ru": "Мы удалим ваш аккаунт, список клиентов и календарь. Дома останутся у семей: предстоящие визиты будут отменены, и каждая семья получит одно письмо. Тариф закончится сразу. Отменить это нельзя.",
     "es": "Eliminamos tu cuenta, tu lista de clientes y tu calendario. Las casas siguen con sus familias: las próximas visitas se cancelan y cada familia recibe un correo. El plan termina ahora. Esto no se puede deshacer."
   },
@@ -2941,7 +2977,7 @@
   },
   "desk.deleteDone": {
     "et": "Konto on kustutatud.",
-    "en": "The account is deleted.",
+    "en": "Your account has been deleted.",
     "ru": "Аккаунт удалён.",
     "es": "Cuenta eliminada."
   },
@@ -2976,10 +3012,10 @@
     "es": "Abriendo…"
   },
   "desk.haveAccess": {
-    "et": "Mul on juba ligipääs. Logi sisse",
-    "en": "I already have access. Sign in",
-    "ru": "У меня уже есть доступ. Войти",
-    "es": "Ya tengo acceso. Entrar"
+    "et": "Mul on juba töölaud. Sisene",
+    "en": "I already have a desk. Sign in",
+    "ru": "У меня уже есть рабочий стол. Войти",
+    "es": "Ya tengo mi agenda. Entrar"
   },
   "desk.signupFailed": {
     "et": "Töölauda ei õnnestunud avada. Proovi uuesti.",
@@ -3001,37 +3037,43 @@
   },
   "app.noEntryQuiet": {
     "et": "Uus aeg on homme samal kellaajal. Klient teadet ei saanud.",
-    "en": "The new time is tomorrow at the same hour. The client got no notice.",
+    "en": "The visit moves to tomorrow at the same time. The client was not notified.",
     "ru": "Новое время — завтра в тот же час. Клиент не получил уведомление.",
     "es": "La visita pasa a mañana a la misma hora. El cliente no ha recibido ningún aviso."
   },
   "app.noEntryMoved": {
     "et": "Uus aeg on homme samal kellaajal.",
-    "en": "The new time is tomorrow at the same hour.",
+    "en": "The visit moves to tomorrow at the same time.",
     "ru": "Новое время — завтра в тот же час.",
     "es": "La visita pasa a mañana a la misma hora."
   },
+  "app.noEntryMove": {
+    "et": "Lükka edasi",
+    "en": "Move",
+    "ru": "Перенести",
+    "es": "Mover"
+  },
   "app.wishWas": {
-    "et": "Eelmine aeg: {when}",
+    "et": "Senine aeg: {when}",
     "en": "Previous time: {when}",
     "ru": "Прежнее время: {when}",
     "es": "Hora anterior: {when}"
   },
   "app.confirmedQuiet": {
     "et": "Aeg on kinnitatud.",
-    "en": "The time is confirmed.",
+    "en": "Time confirmed.",
     "ru": "Время подтверждено.",
     "es": "Hora confirmada."
   },
   "app.proposedQuiet": {
     "et": "Pakkumine on saadetud.",
-    "en": "The suggestion is sent.",
+    "en": "Suggestion sent.",
     "ru": "Предложение отправлено.",
     "es": "Propuesta enviada."
   },
   "app.replyQuiet": {
     "et": "Vastus on saadetud.",
-    "en": "The reply is sent.",
+    "en": "Reply sent.",
     "ru": "Ответ отправлен.",
     "es": "Respuesta enviada."
   },
@@ -3043,13 +3085,25 @@
   },
   "app.wishesDot": {
     "et": "Uusi soove: {n}",
-    "en": "New wishes: {n}",
+    "en": "New requests: {n}",
     "ru": "Новых заявок: {n}",
     "es": "Solicitudes nuevas: {n}"
   },
+  "app.messagesDot": {
+    "et": "Uusi sõnumeid: {n}",
+    "en": "New messages: {n}",
+    "ru": "Новых сообщений: {n}",
+    "es": "Mensajes nuevos: {n}"
+  },
+  "app.phoneNotices": {
+    "et": "Teavitused telefonis",
+    "en": "Notifications on this phone",
+    "ru": "Уведомления на телефоне",
+    "es": "Avisos en el móvil"
+  },
   "app.movedQuiet": {
     "et": "Aeg on muudetud.",
-    "en": "The time is changed.",
+    "en": "Time changed.",
     "ru": "Время изменено.",
     "es": "Hora cambiada."
   },
@@ -3071,6 +3125,12 @@
     "ru": "Отзываю…",
     "es": "Retirando…"
   },
+  "app.hiding": {
+    "et": "Peidan…",
+    "en": "Hiding…",
+    "ru": "Скрываю…",
+    "es": "Ocultando…"
+  },
   "home.proposeTitle": {
     "et": "Paku teist aega",
     "en": "Suggest another time",
@@ -3080,7 +3140,7 @@
   "home.dropsAway": {
     "et": " jääb ära.",
     "en": " is cancelled.",
-    "ru": " отменяется.",
+    "ru": " — это время отменяется.",
     "es": " se cancela."
   },
   "home.newDay": {
@@ -3092,7 +3152,7 @@
   "home.orderTime": {
     "et": "Kellaaeg",
     "en": "Time of day",
-    "ru": "Время дня",
+    "ru": "Время",
     "es": "Hora"
   },
   "home.noteLabel": {
@@ -3103,18 +3163,18 @@
   },
   "home.proposeNotePh": {
     "et": "nt enne kella 10 ei sobi",
-    "en": "e.g. before 10:00 does not suit",
+    "en": "e.g. not before 10:00",
     "ru": "напр. до 10:00 не подходит",
     "es": "p. ej., antes de las 10:00 no me viene bien"
   },
   "home.doneRequest": {
     "et": "Soov on saadetud",
-    "en": "The request is sent",
+    "en": "Request sent",
     "ru": "Заявка отправлена",
     "es": "Solicitud enviada"
   },
   "home.proposeQuiet": {
-    "et": "Uus aeg on kinnitamisel. Senine aeg jääb ära.",
+    "et": "Uus aeg ootab kinnitust. Senine aeg jääb ära.",
     "en": "The new time is waiting for confirmation. The previous time is cancelled.",
     "ru": "Новое время ждёт подтверждения. Прежнее время отменяется.",
     "es": "La nueva hora está pendiente de confirmación. La hora anterior se cancela."
@@ -3131,9 +3191,15 @@
     "ru": "Сообщение специалисту по дому",
     "es": "Mensaje para tu limpiadora"
   },
+  "home.msgLead": {
+    "et": "Küsi või anna teada, mis on oluline. Koduhoidja näeb sõnumit kohe ja vastab siia.",
+    "en": "Ask a question or share anything important. The housekeeper sees your message right away and replies here.",
+    "ru": "Задайте вопрос или сообщите о чём-то важном. Специалист по дому сразу увидит сообщение и ответит здесь.",
+    "es": "Pregunta o avisa de lo que sea importante. Tu limpiadora ve el mensaje enseguida y te responde aquí."
+  },
   "home.feedbackLead": {
     "et": "Kirjuta, mis läks hästi või mida järgmine kord tähele panna. Koduhoidja näeb sõnumit kohe ja vastab siia.",
-    "en": "Write what went well or what to keep in mind next time. The housekeeper sees your note right away and replies here.",
+    "en": "Write what went well or what to keep in mind next time. The housekeeper sees your message right away and replies here.",
     "ru": "Напишите, что прошло хорошо или на что обратить внимание в следующий раз. Специалист по дому сразу увидит сообщение и ответит здесь.",
     "es": "Escribe qué ha ido bien o qué tener en cuenta la próxima vez. Tu limpiadora ve el mensaje enseguida y te responde aquí."
   },
@@ -3153,7 +3219,7 @@
     "et": "nt eelmine kord jäi välisuks lukust lahti, palun vaata järgmine kord üle",
     "en": "e.g. last time the front door was left unlocked, please check next time",
     "ru": "напр. в прошлый раз входная дверь осталась незапертой, проверьте в следующий раз",
-    "es": "p. ej., la última vez la puerta de entrada quedó sin llave, revísala la próxima vez, por favor"
+    "es": "p. ej., la última vez la puerta quedó sin cerrar con llave; revísala la próxima vez, por favor"
   },
   "home.noteMessage": {
     "et": "Sinu sõnum",
@@ -3179,12 +3245,6 @@
     "ru": "Отправить",
     "es": "Enviar {noun}"
   },
-  "home.footCleaner": {
-    "et": "Koduhoidja vastab siia.",
-    "en": "The housekeeper replies here.",
-    "ru": "Специалист по дому ответит здесь.",
-    "es": "Tu limpiadora responde aquí."
-  },
   "home.notOrderable": {
     "et": "Selle teenuse jaoks ei ole sinu kodul veel spetsialisti.",
     "en": "Your home does not have a specialist for this service yet.",
@@ -3198,9 +3258,9 @@
     "es": "Me interesa"
   },
   "home.footInterest": {
-    "et": "Ainult huvi, midagi ei tellita.",
-    "en": "Interest only, nothing is ordered.",
-    "ru": "Это не заказ, мы только отметим интерес.",
+    "et": "See ei ole tellimus, paneme ainult sinu huvi kirja.",
+    "en": "This is not a booking. We only note your interest.",
+    "ru": "Это не заказ: мы только отметим, что услуга вам интересна.",
     "es": "Solo anotamos tu interés, no es un pedido."
   },
   "home.lastVisitLabel": {
@@ -3218,7 +3278,7 @@
   "home.writeTo": {
     "et": "Kirjuta {name}",
     "en": "Message {name}",
-    "ru": "Написать {name}",
+    "ru": "Написать: {name}",
     "es": "Escribir a {name}"
   },
   "home.leaveFeedback": {
@@ -3235,14 +3295,14 @@
   },
   "home.questionIn": {
     "et": "Küsimus on kirjas. Vastus tuleb siia.",
-    "en": "The question is noted. The reply comes here.",
+    "en": "Your question has been received. The reply comes here.",
     "ru": "Вопрос записан. Ответ придёт сюда.",
-    "es": "Pregunta anotada. La respuesta te llega aquí."
+    "es": "Hemos recibido tu pregunta. La respuesta te llega aquí."
   },
   "home.dealWith": {
     "et": "Kokkulepe {name}",
     "en": "Agreement with {name}",
-    "ru": "Договорённость с {name}",
+    "ru": "Договорённость: {name}",
     "es": "Acuerdo con {name}"
   },
   "home.dealPlain": {
@@ -3254,7 +3314,7 @@
   "home.recommendName": {
     "et": "Soovita {name}",
     "en": "Recommend {name}",
-    "ru": "Порекомендовать {name}",
+    "ru": "Порекомендовать: {name}",
     "es": "Recomendar a {name}"
   },
   "home.recommendPlain": {
@@ -3265,7 +3325,7 @@
   },
   "home.notifyRow": {
     "et": "Teavitused",
-    "en": "Notices",
+    "en": "Notifications",
     "ru": "Уведомления",
     "es": "Avisos"
   },
@@ -3283,8 +3343,8 @@
   },
   "home.rhythmWord": {
     "et": "Rütm",
-    "en": "Rhythm",
-    "ru": "Ритм",
+    "en": "How often",
+    "ru": "Частота",
     "es": "Frecuencia"
   },
   "home.priceWord": {
@@ -3294,9 +3354,9 @@
     "es": "Precio"
   },
   "home.includedLabel": {
-    "et": "Hinna sees",
+    "et": "Hinnas sees",
     "en": "Included",
-    "ru": "Входит в цену",
+    "ru": "Включено в цену",
     "es": "Incluido en el precio"
   },
   "home.pricePerVisit": {
@@ -3355,21 +3415,27 @@
   },
   "home.writeIfChanges": {
     "et": "Kirjuta {name}, kui midagi muutub",
-    "en": "Write to {name} if something changes",
-    "ru": "Напишите {name}, если что-то изменится",
+    "en": "Message {name} if something changes",
+    "ru": "Написать об изменениях: {name}",
     "es": "Escribir a {name} si algo cambia"
   },
   "home.writeIfChangesPlain": {
     "et": "Kirjuta, kui midagi muutub",
-    "en": "Write if something changes",
-    "ru": "Напишите, если что-то изменится",
+    "en": "Send a message if something changes",
+    "ru": "Написать об изменениях",
     "es": "Escribir si algo cambia"
   },
+  "home.fromList": {
+    "et": "Vali nimekirjast",
+    "en": "Choose from the list",
+    "ru": "Выбрать из списка",
+    "es": "Elegir de la lista"
+  },
   "home.reminderMail": {
-    "et": "Saada mulle meeldetuletus e-postiga kaks nädalat enne tähtaega.",
-    "en": "Send me an e-mail reminder two weeks before the due date.",
-    "ru": "Присылать мне напоминание по почте за две недели до срока.",
-    "es": "Enviarme un recordatorio por correo dos semanas antes de la fecha."
+    "et": "Saada mulle e-postiga hooldustööde meeldetuletus kaks nädalat enne tähtaega.",
+    "en": "Send me an e-mail reminder about home upkeep two weeks before the due date.",
+    "ru": "Присылать мне на эл. почту напоминание об уходе за домом за две недели до срока.",
+    "es": "Enviarme por correo un recordatorio del mantenimiento dos semanas antes de la fecha."
   },
   "home.maintFailed": {
     "et": "Muudatus ei salvestunud. Proovi uuesti.",
@@ -3379,8 +3445,8 @@
   },
   "home.recommendLead": {
     "et": "{name} on vabu aegu. Saada link sõbrale või naabrile. Aja ja hinna lepivad nad omavahel kokku.",
-    "en": "{name} has open times. Send the link to a friend or a neighbour. They agree the time and the price between them.",
-    "ru": "У {name} есть свободное время. Отправьте ссылку другу или соседу. Время и цену они согласуют между собой.",
+    "en": "{name} has times available. Send the link to a friend or a neighbour. They agree the time and the price between them.",
+    "ru": "{name} может взять новых клиентов. Отправьте ссылку другу или соседу. Время и цену они согласуют между собой.",
     "es": "{name} tiene horas libres. Envía el enlace a un amigo o a un vecino. La hora y el precio los acuerdan entre ellos."
   },
   "home.recommendLeadPlain": {
@@ -3428,7 +3494,7 @@
   "home.profileTitle": {
     "et": "Juhised koduhoidjale",
     "en": "Notes for the housekeeper",
-    "ru": "Указания для специалиста по дому",
+    "ru": "Инструкции для специалиста по дому",
     "es": "Indicaciones para tu limpiadora"
   },
   "home.keeperSees": {
@@ -3439,8 +3505,8 @@
   },
   "home.accessSaved": {
     "et": "Juhis on kirjas",
-    "en": "The note is saved",
-    "ru": "Указание записано",
+    "en": "Note saved",
+    "ru": "Инструкция записана",
     "es": "Indicaciones guardadas"
   },
   "home.saved": {
@@ -3477,7 +3543,7 @@
     "et": "Korter",
     "en": "Flat",
     "ru": "Квартира",
-    "es": "Apartamento"
+    "es": "Piso"
   },
   "home.homeHouse": {
     "et": "Maja",
@@ -3494,14 +3560,14 @@
   "home.pfAccess": {
     "et": "Sissepääs",
     "en": "Access",
-    "ru": "Вход",
+    "ru": "Доступ в дом",
     "es": "Acceso"
   },
   "home.pfAccessHint": {
-    "et": "nt uksekood 8821#, võti on naabri käes. Seda juhist näeb ainult koduhoidja, remondimehelt ja garantiilt küsitakse eraldi.",
-    "en": "e.g. door code 8821#, the neighbour holds the key. Only the housekeeper sees this note, the handyman and the warranty team are asked separately.",
-    "ru": "напр. код двери 8821#, ключ у соседа. Это указание видит только специалист по дому, для мастера и гарантийной службы оно запрашивается отдельно.",
-    "es": "p. ej., código de la puerta 8821#, la llave la tiene el vecino. Solo tu limpiadora ve estas indicaciones; con el técnico y con la garantía se acuerda aparte."
+    "et": "nt uksekood 8821#, võti on naabri käes. Seda juhist näeb ainult koduhoidja. Remondimees ja garantiimeeskond seda ei näe.",
+    "en": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman and the warranty team do not.",
+    "ru": "напр. код двери 8821#, ключ у соседа. Эту инструкцию видит только специалист по дому. Мастер и гарантийная служба её не видят.",
+    "es": "p. ej., código de la puerta 8821#, la llave la tiene el vecino. Solo tu limpiadora ve estas indicaciones. El técnico y el equipo de garantía no las ven."
   },
   "home.pfPets": {
     "et": "Lemmikloomad",
@@ -3517,7 +3583,7 @@
   },
   "home.pfAllergies": {
     "et": "Allergiad ja vahendid",
-    "en": "Allergies & products",
+    "en": "Allergies and cleaning products",
     "ru": "Аллергии и средства",
     "es": "Alergias y productos"
   },
@@ -3534,14 +3600,14 @@
     "es": "Flores"
   },
   "home.pfFlowerHint": {
-    "et": "nt valged tulbid, mitte liiliaid",
+    "et": "nt valged tulbid, mitte liiliad",
     "en": "e.g. white tulips, no lilies",
     "ru": "напр. белые тюльпаны, без лилий",
     "es": "p. ej., tulipanes blancos, sin lirios"
   },
   "home.pfLinens": {
     "et": "Voodipesu",
-    "en": "Linens",
+    "en": "Bed linen",
     "ru": "Постельное бельё",
     "es": "Ropa de cama"
   },
@@ -3570,10 +3636,10 @@
     "es": "Peticiones especiales"
   },
   "home.pfSpecialHint": {
-    "et": "nt eritähelepanu köögile; kardinad pooleldi lahti; vannitoas ilma tugeva lõhnata",
-    "en": "e.g. extra attention to the kitchen; curtains half open; no strong scents in the bathroom",
-    "ru": "напр. особое внимание кухне; шторы наполовину открыты; в ванной без резких запахов",
-    "es": "p. ej., más atención a la cocina; cortinas medio abiertas; nada de olores fuertes en el baño"
+    "et": "nt köök eriti hoolega, kardinad pooleldi lahti, vannitoas lõhnatud vahendid",
+    "en": "e.g. extra care in the kitchen, curtains half open, unscented products in the bathroom",
+    "ru": "напр. особое внимание кухне; шторы наполовину открыты; в ванной средства без запаха",
+    "es": "p. ej., más atención a la cocina; cortinas medio abiertas; productos sin perfume en el baño"
   },
   "home.awayRow": {
     "et": "Olen eemal",
@@ -3589,7 +3655,7 @@
   },
   "home.awayLead": {
     "et": "Märgi päevad, kui sind kodus ei ole. Nendel päevadel jääb püsikoristus vahele ja koduhoidja saab teate.",
-    "en": "Mark the days you are not at home. The standing clean skips those days and the housekeeper is told.",
+    "en": "Mark the days you are not at home. Your regular clean is skipped on those days and the housekeeper is told.",
     "ru": "Отметьте дни, когда вас не будет дома. В эти дни регулярной уборки не будет, а специалист по дому получит уведомление.",
     "es": "Marca los días en que no estés en casa. Esos días no hay limpieza periódica y tu limpiadora recibe un aviso."
   },
@@ -3607,9 +3673,9 @@
   },
   "home.awayNotePh": {
     "et": "Märkus koduhoidjale, kui vaja",
-    "en": "A note for the housekeeper, if needed",
-    "ru": "Заметка для специалиста по дому, если нужно",
-    "es": "Una nota para tu limpiadora, si hace falta"
+    "en": "Note for the housekeeper, if needed",
+    "ru": "Заметка для специалиста, если нужно",
+    "es": "Nota para tu limpiadora (opcional)"
   },
   "home.awayNextMonth": {
     "et": "Terve järgmine kuu",
@@ -3642,38 +3708,38 @@
     "es": "No se ha podido guardar la ausencia. Inténtalo de nuevo."
   },
   "home.awaySavedNone": {
-    "et": "Eemalolek on kirjas. Nendele päevadele koristust ei olnud, koduhoidja sai teate.",
-    "en": "The away dates are saved. No clean fell on those days, the housekeeper has been told.",
+    "et": "Eemalolek on kirjas. Nendel päevadel koristust plaanis ei olnud, koduhoidja sai teate.",
+    "en": "Away dates saved. No clean was planned on those days. The housekeeper has been told.",
     "ru": "Отъезд записан. На эти дни уборок не было, специалист по дому получил уведомление.",
     "es": "Ausencia guardada. No había ninguna limpieza prevista esos días. Tu limpiadora ha recibido un aviso."
   },
   "home.awaySavedOne": {
     "et": "Eemalolek on kirjas. Üks koristus jäi ära, koduhoidja sai teate.",
-    "en": "The away dates are saved. One clean was cancelled, the housekeeper has been told.",
+    "en": "Away dates saved. One clean was cancelled. The housekeeper has been told.",
     "ru": "Отъезд записан. Одна уборка отменена, специалист по дому получил уведомление.",
     "es": "Ausencia guardada. Se ha cancelado una limpieza. Tu limpiadora ha recibido un aviso."
   },
   "home.awaySavedMany": {
     "et": "Eemalolek on kirjas. {n} koristust jäi ära, koduhoidja sai teate.",
-    "en": "The away dates are saved. {n} cleans were cancelled, the housekeeper has been told.",
+    "en": "Away dates saved. {n} cleans were cancelled. The housekeeper has been told.",
     "ru": "Отъезд записан. Отменено уборок: {n}, специалист по дому получил уведомление.",
     "es": "Ausencia guardada. Se han cancelado {n} limpiezas. Tu limpiadora ha recibido un aviso."
   },
   "home.awayKept": {
-    "et": "Järgmised ajad jäävad alles, muuda vajadusel eraldi: {list}.",
-    "en": "These times stay, change them separately if needed: {list}.",
-    "ru": "Эти визиты остаются, при необходимости измените их отдельно: {list}.",
-    "es": "Estas horas se mantienen; si hace falta, cámbialas por separado: {list}."
+    "et": "Alles jääb: {list}. Kui aeg ei sobi, muuda seda eraldi.",
+    "en": "Still planned: {list}. If a time does not suit you, change it separately.",
+    "ru": "Остаётся: {list}. Если время не подходит, измените его отдельно.",
+    "es": "Se mantiene: {list}. Si la hora no te va bien, cámbiala por separado."
   },
   "home.awayRemoveAsk": {
-    "et": "Kustutad eemaloleku? Ärajäänud koristused tulevad tagasi graafikusse ja koduhoidja saab teate.",
-    "en": "Delete the away dates? The cancelled cleans return to the schedule and the housekeeper is told.",
+    "et": "Kas eemaldad eemaloleku? Ärajäänud koristused tulevad tagasi graafikusse ja koduhoidja saab teate.",
+    "en": "Remove the away dates? The cancelled cleans return to the schedule and the housekeeper is told.",
     "ru": "Удалить отъезд? Отменённые уборки вернутся в график, а специалист по дому получит уведомление.",
-    "es": "¿Eliminar la ausencia? Las limpiezas canceladas vuelven al calendario y tu limpiadora recibe un aviso."
+    "es": "¿Quitar la ausencia? Las limpiezas canceladas vuelven al calendario y tu limpiadora recibe un aviso."
   },
   "home.awayRemoved": {
-    "et": "Eemalolek on kustutatud.",
-    "en": "The away dates are deleted.",
+    "et": "Eemalolek on eemaldatud.",
+    "en": "Away dates removed.",
     "ru": "Отъезд удалён.",
     "es": "Ausencia eliminada."
   },
@@ -3684,10 +3750,10 @@
     "es": "Las limpiezas canceladas vuelven a estar en el calendario."
   },
   "home.awayRemoveFail": {
-    "et": "Kustutamine ei õnnestunud. Proovi uuesti.",
-    "en": "Deleting did not work. Try again.",
+    "et": "Eemaldamine ei õnnestunud. Proovi uuesti.",
+    "en": "Removing did not work. Try again.",
     "ru": "Удалить не удалось. Попробуйте снова.",
-    "es": "No se ha podido eliminar. Inténtalo de nuevo."
+    "es": "No se ha podido quitar la ausencia. Inténtalo de nuevo."
   },
   "home.removing": {
     "et": "Eemaldan…",
@@ -3708,16 +3774,16 @@
     "es": "Familia"
   },
   "home.whoElse": {
-    "et": "Saavad samad kalendrikutsed ja pääsevad oma e-postiga rakendusse.",
-    "en": "Receive the same calendar invites and sign in with their own e-mail.",
-    "ru": "Получают те же приглашения в календарь и входят по своей эл. почте.",
-    "es": "Reciben las mismas invitaciones de calendario y entran en la app con su propio correo."
+    "et": "Pereliikmed saavad samad kalendrikutsed ja pääsevad oma e-postiga rakendusse.",
+    "en": "Family members get the same calendar invites and sign in with their own e-mail.",
+    "ru": "Члены семьи получают те же приглашения в календарь и входят в приложение по своей эл. почте.",
+    "es": "Tu familia recibe las mismas invitaciones de calendario y entra en la app con su propio correo."
   },
   "home.ownerBadge": {
     "et": "Omanik",
     "en": "Owner",
     "ru": "Владелец",
-    "es": "Propietario"
+    "es": "Propietario/a"
   },
   "home.newPerson": {
     "et": "Uus inimene",
@@ -3727,7 +3793,7 @@
   },
   "home.sameTimes": {
     "et": "Saab samad teated",
-    "en": "Gets the same notices",
+    "en": "Gets the same notifications",
     "ru": "Получает те же уведомления",
     "es": "Recibe los mismos avisos"
   },
@@ -3741,7 +3807,7 @@
     "et": "Üürnik",
     "en": "Tenant",
     "ru": "Арендатор",
-    "es": "Inquilino"
+    "es": "Inquilino/a"
   },
   "home.nameLabel": {
     "et": "Nimi",
@@ -3775,15 +3841,15 @@
   },
   "home.tenantHint": {
     "et": "Üürnik näeb aegu ja saab tellida. Omaniku dokumente ja kodu üleandmist üürnik ei näe.",
-    "en": "The tenant sees the times and can order. The tenant does not see the owner’s documents or the handover.",
-    "ru": "Арендатор видит время и может заказывать. Документы владельца и передачу дома арендатор не видит.",
+    "en": "The tenant sees the visits and can book. The tenant does not see the owner’s documents or the handover.",
+    "ru": "Арендатор видит время визитов и может заказывать услуги. Документы владельца и передачу дома арендатор не видит.",
     "es": "El inquilino ve las horas y puede hacer solicitudes. No ve los documentos del propietario ni el traspaso de la casa."
   },
   "home.makeTenant": {
     "et": "Märgi üürnikuks",
     "en": "Mark as tenant",
     "ru": "Отметить как арендатора",
-    "es": "Marcar como inquilino"
+    "es": "Marcar como inquilino/a"
   },
   "home.addPerson": {
     "et": "Lisa inimene",
@@ -3797,8 +3863,14 @@
     "ru": "Сохранить не удалось. Проверьте адреса электронной почты и попробуйте снова.",
     "es": "No se ha podido guardar. Revisa las direcciones de correo e inténtalo de nuevo."
   },
+  "home.contactNeedsName": {
+    "et": "Kirjuta inimese nimi või e-posti aadress.",
+    "en": "Enter the person’s name or e-mail address.",
+    "ru": "Укажите имя человека или его эл. почту.",
+    "es": "Escribe el nombre o el correo electrónico de la persona."
+  },
   "home.homePeopleTitle": {
-    "et": "Inimesed sinu kodu juures",
+    "et": "Kes sinu kodu eest hoolitseb",
     "en": "People caring for your home",
     "ru": "Кто заботится о вашем доме",
     "es": "Quién cuida tu casa"
@@ -3816,15 +3888,15 @@
     "es": "Elige el trabajo y envía una invitación a la persona que lo hace en tu casa."
   },
   "home.disconnectAsk": {
-    "et": "Eemaldad selle spetsialisti oma kodu juurest?",
-    "en": "Remove this specialist from your home?",
-    "ru": "Отключить этого специалиста от вашего дома?",
-    "es": "¿Desvincular a este profesional de tu casa?"
+    "et": "Kas lõpetad koostöö selle spetsialistiga? Kõik järgmised visiidid tühistatakse.",
+    "en": "Stop working with this specialist? All upcoming visits with them will be cancelled.",
+    "ru": "Завершить сотрудничество с этим специалистом? Все будущие визиты отменятся.",
+    "es": "¿Terminar la colaboración con este profesional? Se cancelan todas las próximas visitas."
   },
   "home.inviteShareText": {
-    "et": "Meie kodu on nüüd SUKODA-s. Seal on meie ajad ja soovid ühes kohas. Sulle on alustamine tasuta:",
-    "en": "Our home is on SUKODA now. Our times and requests are in one place there. Starting is free for you:",
-    "ru": "Наш дом теперь в SUKODA. Там все наши визиты и просьбы в одном месте. Начать можно бесплатно:",
+    "et": "Meie kodu on nüüd SUKODA-s. Seal on meie ajad ja soovid ühes kohas. Alustada saad tasuta:",
+    "en": "Our home is on SUKODA now, with our visits and requests in one place. You can start for free:",
+    "ru": "Наш дом теперь в SUKODA. Там все наши визиты и заявки в одном месте. Начать можно бесплатно:",
     "es": "Nuestra casa ya está en SUKODA. Allí tenemos las horas y las solicitudes en un solo lugar. Para ti, empezar es gratis:"
   },
   "home.upkeep": {
@@ -3842,19 +3914,19 @@
   "home.dueSuffix": {
     "et": " ootel",
     "en": " due",
-    "ru": " ждут",
+    "ru": " к выполнению",
     "es": " por hacer"
   },
   "home.nothingYet": {
-    "et": "Hooldusrida veel ei ole. Vali allpool, mida kodu vajab.",
-    "en": "There is no upkeep item yet. Choose below what the home needs.",
-    "ru": "Пунктов ухода пока нет. Выберите ниже, что нужно дому.",
+    "et": "Hooldustöid pole veel kirjas. Vali allpool, mida kodu vajab.",
+    "en": "No upkeep jobs yet. Choose below what the home needs.",
+    "ru": "Работ по уходу пока нет. Выберите ниже, что нужно дому.",
     "es": "Aún no hay ninguna tarea de mantenimiento. Elige abajo lo que necesita la casa."
   },
   "home.maintRemoveAsk": {
-    "et": "Eemaldad selle rea hooldusest?",
-    "en": "Remove this item from the upkeep?",
-    "ru": "Удалить этот пункт из ухода за домом?",
+    "et": "Kas eemaldad selle töö hooldusest?",
+    "en": "Remove this job from the upkeep list?",
+    "ru": "Удалить эту работу из списка?",
     "es": "¿Quitar esta tarea del mantenimiento?"
   },
   "home.howOften": {
@@ -3883,7 +3955,7 @@
   },
   "home.doneByPrefix": {
     "et": "Teeb ",
-    "en": "Done by ",
+    "en": "Give to ",
     "ru": "Делает ",
     "es": "Lo hace "
   },
@@ -3895,14 +3967,14 @@
   },
   "home.nextPrefix": {
     "et": "järgmine ",
-    "en": "next ",
-    "ru": "следующий раз ",
+    "en": "next due ",
+    "ru": "следующий раз: ",
     "es": "próxima vez: "
   },
   "home.iDoIt": {
     "et": "Teen ise",
     "en": "I do it myself",
-    "ru": "Сделаю сам(а)",
+    "ru": "Беру на себя",
     "es": "Lo hago yo"
   },
   "home.hideIt": {
@@ -3918,16 +3990,16 @@
     "es": "Añadir"
   },
   "home.addOwn": {
-    "et": "Lisa oma rida",
-    "en": "Add your own item",
-    "ru": "Добавить свой пункт",
+    "et": "Lisa oma töö",
+    "en": "Add your own job",
+    "ru": "Добавить свою работу",
     "es": "Añadir tu propia tarea"
   },
   "home.whatLabel": {
-    "et": "Mis",
-    "en": "What",
-    "ru": "Что",
-    "es": "Qué"
+    "et": "Töö",
+    "en": "Job",
+    "ru": "Работа",
+    "es": "Tarea"
   },
   "home.maintPh": {
     "et": "nt rõduukse tihendi kontroll",
@@ -3966,10 +4038,10 @@
     "es": "cada {n} meses"
   },
   "home.overdueOn": {
-    "et": "Aeg möödas · {date}",
+    "et": "Tähtaeg möödas · {date}",
     "en": "Overdue · {date}",
     "ru": "Срок прошёл · {date}",
-    "es": "Con retraso · {date}"
+    "es": "Plazo vencido · {date}"
   },
   "home.dueOn": {
     "et": "Peagi · {date}",
@@ -3979,15 +4051,9 @@
   },
   "home.lastDoneOn": {
     "et": "viimati {date}",
-    "en": "last {date}",
+    "en": "last done {date}",
     "ru": "в последний раз {date}",
     "es": "última vez: {date}"
-  },
-  "home.blurbClean": {
-    "et": "Üks kord või kindla rütmiga",
-    "en": "Once, or on a set rhythm",
-    "ru": "Один раз или по графику",
-    "es": "Una vez o con una frecuencia fija"
   },
   "home.blurbFlowers": {
     "et": "Hooajaline kimp või oma valik",
@@ -3997,8 +4063,8 @@
   },
   "home.blurbOther": {
     "et": "Kirjuta {name}, mida vajad",
-    "en": "Write to {name} what you need",
-    "ru": "Напишите {name}, что вам нужно",
+    "en": "Tell {name} what you need",
+    "ru": "Напишите специалисту ({name}), что вам нужно",
     "es": "Escribe a {name} lo que necesitas"
   },
   "home.blurbOtherPlain": {
@@ -4021,7 +4087,7 @@
   },
   "home.confirmOrder": {
     "et": "Telli",
-    "en": "Order",
+    "en": "Book",
     "ru": "Заказать",
     "es": "Solicitar"
   },
@@ -4045,8 +4111,8 @@
   },
   "home.gatherLead": {
     "et": "Seda teenust veel ei ole. Kui soovid, paneme huvi kirja.",
-    "en": "This service is not here yet. If you want it, we note your interest.",
-    "ru": "Этой услуги пока нет. Если она вам нужна, мы запишем интерес.",
+    "en": "This service is not here yet. If you want it, we will note your interest.",
+    "ru": "Этой услуги пока нет. Если она вам нужна, мы это отметим.",
     "es": "Este servicio aún no está disponible. Si quieres, anotamos tu interés."
   },
   "home.inProgress": {
@@ -4056,8 +4122,8 @@
     "es": "En curso"
   },
   "home.inviteLead": {
-    "et": "Saada kutse inimesele, kes seda sinu kodus teeb. Kui ta liitub, saad selle siin kohe tellida. Talle on alustamine tasuta.",
-    "en": "Send an invite to the person who does this in your home. Once they join, you can book it here right away. Starting is free for them.",
+    "et": "Saada kutse inimesele, kes seda sinu kodus teeb. Kui ta liitub, saad selle siin kohe tellida. Alustada saab tasuta.",
+    "en": "Send an invite to the person who does this in your home. Once they join, you can book it here right away. They can start for free.",
     "ru": "Отправьте приглашение человеку, который делает это у вас дома. Когда человек присоединится, это можно будет сразу заказать здесь. Начать можно бесплатно.",
     "es": "Envía una invitación a la persona que lo hace en tu casa. Cuando se una, podrás solicitarlo aquí mismo. Empezar no le cuesta nada."
   },
@@ -4081,15 +4147,15 @@
   },
   "home.noPrice": {
     "et": "Sellel teenusel ei ole veel hinda, seepärast ei saa seda praegu tellida.",
-    "en": "This service has no price yet, so it cannot be ordered right now.",
+    "en": "This service has no price yet, so it cannot be booked right now.",
     "ru": "У этой услуги пока нет цены, поэтому заказать её сейчас нельзя.",
     "es": "Este servicio aún no tiene precio, así que de momento no se puede solicitar."
   },
   "home.noteSentCleaner": {
-    "et": "Sõnum on saadetud. Vastus tuleb siia, Sinu teenuste alla.",
-    "en": "Your message is sent. The reply comes here, under Your services.",
-    "ru": "Сообщение отправлено. Ответ придёт сюда, в раздел «Ваши услуги».",
-    "es": "Hemos enviado el mensaje. La respuesta llegará aquí, en Servicios."
+    "et": "Sõnum on saadetud. Vastust näed Telli vaates.",
+    "en": "Your message has been sent. You will see the reply on the Book tab.",
+    "ru": "Сообщение отправлено. Ответ появится на вкладке «Услуги».",
+    "es": "Hemos enviado el mensaje. Verás la respuesta en la pestaña Servicios."
   },
   "home.noteWhatNeed": {
     "et": "Mida sa vajad?",
@@ -4098,9 +4164,9 @@
     "es": "¿Qué necesitas?"
   },
   "home.noted": {
-    "et": "Huvi on kirjas. Seda teenust veel ei ole. Anname teada, kui see avaneb.",
-    "en": "Your interest is noted. This service is not here yet. We will tell you when it opens.",
-    "ru": "Интерес записан. Этой услуги пока нет. Мы сообщим, когда она появится.",
+    "et": "Panime sinu huvi kirja. Seda teenust veel ei ole. Anname teada, kui seda tellida saab.",
+    "en": "We noted your interest. This service is not available yet. We will tell you when you can book it.",
+    "ru": "Мы отметили, что эта услуга вам нужна. Пока её нет. Мы сообщим, когда её можно будет заказать.",
     "es": "Hemos anotado tu interés. Este servicio aún no está disponible. Te avisaremos cuando lo esté."
   },
   "home.offersBy": {
@@ -4123,9 +4189,9 @@
   },
   "home.orderAny": {
     "et": "Kogu päev",
-    "en": "All day",
-    "ru": "Весь день",
-    "es": "Todo el día"
+    "en": "Any time",
+    "ru": "Любое время",
+    "es": "Cualquier hora"
   },
   "home.orderClean": {
     "et": "Koristus",
@@ -4177,13 +4243,13 @@
   },
   "home.otherWish": {
     "et": "Muu soov",
-    "en": "Another wish",
+    "en": "Something else",
     "ru": "Другое пожелание",
     "es": "Otra solicitud"
   },
   "home.phApplianceCare": {
     "et": "nt pesumasina filter ja pliidikubu, kohvimasin on kapis vasakul",
-    "en": "e.g. the washing-machine filter and the hood, the coffee machine is in the cupboard on the left",
+    "en": "e.g. the washing-machine filter and the cooker hood, the coffee machine is in the cupboard on the left",
     "ru": "напр. фильтр стиральной машины и вытяжка, кофемашина в шкафу слева",
     "es": "p. ej., el filtro de la lavadora y la campana; la cafetera está en el armario de la izquierda"
   },
@@ -4229,6 +4295,12 @@
     "ru": "напр. две загрузки постельного белья и полотенца",
     "es": "p. ej., dos lavadoras de ropa de cama y toallas"
   },
+  "home.phMessage": {
+    "et": "nt võti on nüüd naabri juures",
+    "en": "e.g. the key is now with the neighbour",
+    "ru": "напр. ключ теперь у соседей",
+    "es": "p. ej., la llave la tiene ahora el vecino"
+  },
   "home.phOther": {
     "et": "Kirjelda, mida vajad ja kus.",
     "en": "Describe what you need and where.",
@@ -4242,8 +4314,8 @@
     "es": "p. ej., la alfombra del salón, unos 2 × 3 m, de lana"
   },
   "home.phSmallRepairs": {
-    "et": "nt esiku lambipirn ja vannitoa äravool voolab aeglaselt",
-    "en": "e.g. the hall bulb and the bathroom drain runs slowly",
+    "et": "nt esiku lambipirn on läbi ja vannitoas läheb vesi aeglaselt alla",
+    "en": "e.g. the hall bulb is out and the bathroom drain runs slowly",
     "ru": "напр. заменить лампочку в прихожей, в ванной медленно уходит вода",
     "es": "p. ej., la bombilla de la entrada y el desagüe del baño, que va lento"
   },
@@ -4261,15 +4333,15 @@
   },
   "home.paidBack": {
     "et": "Makse õnnestus. Aeg on näha Kodu vaates.",
-    "en": "Payment done. The time is shown on the Home tab.",
+    "en": "Payment received. The time is shown on the Home tab.",
     "ru": "Оплата прошла. Время видно на вкладке «Главная».",
     "es": "El pago se ha completado. Verás la hora en la pestaña Casa."
   },
   "home.telliSent": {
-    "et": "Soov on saadetud. Kui aeg on kinnitatud, näed aega Sinu teenuste all.",
-    "en": "Your request is sent. Once the time is confirmed, you will see it under Your services.",
-    "ru": "Заявка отправлена. Когда время подтвердят, вы увидите его в разделе «Ваши услуги».",
-    "es": "Hemos enviado la solicitud. Cuando se confirme la hora, la verás aquí, en Servicios."
+    "et": "Soov on saadetud. Kui aeg on kinnitatud, näed aega Telli vaates.",
+    "en": "Your request has been sent. Once the time is confirmed, you will see it on the Book tab.",
+    "ru": "Заявка отправлена. Когда время подтвердят, вы увидите его на вкладке «Услуги».",
+    "es": "Hemos enviado la solicitud. Cuando se confirme la hora, la verás en la pestaña Servicios."
   },
   "home.telliSentNamed": {
     "et": "{name} kinnitab aja ja hinna. Arve tuleb temalt.",
@@ -4279,7 +4351,7 @@
   },
   "home.wantIt": {
     "et": "Soovin",
-    "en": "I want this",
+    "en": "I would like this",
     "ru": "Хочу",
     "es": "Me interesa"
   },
@@ -4332,7 +4404,7 @@
     "es": "Acordar una hora"
   },
   "home.alsoEach": {
-    "et": "Lisaks iga korraga",
+    "et": "Igal visiidil lisaks",
     "en": "With every visit",
     "ru": "К каждому визиту",
     "es": "Con cada visita"
@@ -4361,12 +4433,6 @@
     "ru": "Букет",
     "es": "Ramo"
   },
-  "home.confirmTime": {
-    "et": "Kinnita aeg",
-    "en": "Confirm the time",
-    "ru": "Подтвердить время",
-    "es": "Confirmar la hora"
-  },
   "home.confirmsFlowers": {
     "et": "{name} kinnitab ja toob kimbu kaasa.",
     "en": "{name} confirms and brings the bouquet.",
@@ -4386,7 +4452,7 @@
     "es": "Flores: {choice}."
   },
   "home.flowerTonePh": {
-    "et": "nt valged tulbid, mitte liiliaid",
+    "et": "nt valged tulbid, mitte liiliad",
     "en": "e.g. white tulips, no lilies",
     "ru": "напр. белые тюльпаны, без лилий",
     "es": "p. ej., tulipanes blancos, sin lirios"
@@ -4399,7 +4465,7 @@
   },
   "home.orderCleanBtn": {
     "et": "Telli koristus",
-    "en": "Order a clean",
+    "en": "Book a clean",
     "ru": "Заказать уборку",
     "es": "Solicitar limpieza"
   },
@@ -4411,7 +4477,7 @@
   },
   "home.orderVerb": {
     "et": "Telli",
-    "en": "Order",
+    "en": "Book",
     "ru": "Заказать",
     "es": "Solicitar"
   },
@@ -4435,7 +4501,7 @@
   },
   "home.wantDoer": {
     "et": "Soovin tellida",
-    "en": "I want to order this",
+    "en": "I would like to book this",
     "ru": "Хочу заказать",
     "es": "Quiero solicitarlo"
   },
@@ -4447,7 +4513,7 @@
   },
   "home.addonWindows": {
     "et": "Aknapesu",
-    "en": "Window washing",
+    "en": "Window cleaning",
     "ru": "Мытьё окон",
     "es": "Limpieza de ventanas"
   },
@@ -4459,8 +4525,8 @@
   },
   "home.handoverBody": {
     "et": "Uus omanik saab e-kirjaga lingi. Sinu kontaktid, sissepääsu juhis ja küsimused kustutatakse. Dokumendid, hooldus ja visiidid jäävad uuele omanikule.",
-    "en": "The new owner gets a link by e-mail. Your contacts, the access note and your questions are deleted. The documents, the upkeep and the visits stay with the new owner.",
-    "ru": "Новый владелец получит ссылку по электронной почте. Ваши контакты, указание для входа и вопросы будут удалены. Документы, уход за домом и визиты перейдут к новому владельцу.",
+    "en": "The new owner gets a link by e-mail. Your contacts, the access note and your questions are deleted. The documents, the upkeep and the visits pass to the new owner.",
+    "ru": "Новый владелец получит ссылку по электронной почте. Ваши контакты, инструкция по доступу в дом и вопросы будут удалены. Документы, уход за домом и визиты перейдут к новому владельцу.",
     "es": "El nuevo propietario recibe un enlace por correo. Se borran tus contactos, las indicaciones de acceso y tus preguntas. Los documentos, el mantenimiento y las visitas pasan al nuevo propietario."
   },
   "home.handoverGo": {
@@ -4477,7 +4543,7 @@
   },
   "home.handoverSent": {
     "et": "Link on saadetud. See kodu on nüüd uue omaniku käes.",
-    "en": "The link is sent. This home is now with the new owner.",
+    "en": "Link sent. This home is now with the new owner.",
     "ru": "Ссылка отправлена. Дом теперь у нового владельца.",
     "es": "Hemos enviado el enlace. Esta casa ya está en manos del nuevo propietario."
   },
@@ -4495,13 +4561,13 @@
   },
   "home.deleteOwnerBody": {
     "et": "Kustutame sinu konto ja kõik, mida oled lisanud: kontaktid, dokumendid, soovid ja pereliikmete ligipääsu. Tulevased visiidid tühistatakse ja kaarditellimus lõpeb. Tehtud visiidid jäävad spetsialisti arvestusse ilma nime ja aadressita. Seda ei saa tagasi võtta.",
-    "en": "We delete your account and everything you added: contacts, documents, requests and the household's access. Upcoming visits are cancelled and the card subscription ends. Done visits stay in the specialist's records without your name or address. This cannot be undone.",
-    "ru": "Мы удалим ваш аккаунт и всё, что вы добавили: контакты, документы, запросы и доступ членов семьи. Предстоящие визиты будут отменены, подписка по карте закончится. Выполненные визиты останутся в учёте специалиста без имени и адреса. Отменить это нельзя.",
+    "en": "We will delete your account and everything you added: contacts, documents, requests and the household’s access. Upcoming visits will be cancelled and the card subscription will end. Completed visits stay in the specialist’s records without your name or address. This cannot be undone.",
+    "ru": "Мы удалим ваш аккаунт и всё, что вы добавили: контакты, документы, заявки и доступ членов семьи. Предстоящие визиты будут отменены, подписка по карте закончится. Выполненные визиты останутся в учёте специалиста без имени и адреса. Отменить это нельзя.",
     "es": "Eliminamos tu cuenta y todo lo que has añadido: contactos, documentos, solicitudes y el acceso de tu familia. Las próximas visitas se cancelan y la suscripción con tarjeta termina. Las visitas realizadas se quedan en los registros del profesional, sin tu nombre ni tu dirección. No se puede deshacer."
   },
   "home.deleteMemberBody": {
     "et": "Kustutame sinu ligipääsu ja andmed. Kodu jääb teistele alles. Seda ei saa tagasi võtta.",
-    "en": "We delete your access and your data. The home stays for the others. This cannot be undone.",
+    "en": "We will delete your access and your data. The others keep their access to the home. This cannot be undone.",
     "ru": "Мы удалим ваш доступ и ваши данные. Дом останется у остальных. Отменить это нельзя.",
     "es": "Eliminamos tu acceso y tus datos. La casa sigue disponible para los demás. No se puede deshacer."
   },
@@ -4531,7 +4597,7 @@
   },
   "home.deleteDone": {
     "et": "Konto on kustutatud.",
-    "en": "The account is deleted.",
+    "en": "Your account has been deleted.",
     "ru": "Аккаунт удалён.",
     "es": "Hemos eliminado la cuenta."
   },
@@ -4577,6 +4643,18 @@
     "ru": "Не удалось открыть дом. Попробуйте снова.",
     "es": "No se ha podido abrir la casa. Inténtalo de nuevo."
   },
+  "app.pickDate": {
+    "et": "Vali kuupäev",
+    "en": "Pick a date",
+    "ru": "Выберите дату",
+    "es": "Elige fecha"
+  },
+  "app.blurbClean": {
+    "et": "Üks kord, sulle sobival päeval",
+    "en": "Once, on a day that suits you",
+    "ru": "Один раз, в удобный вам день",
+    "es": "Una vez, el día que te venga bien"
+  },
   "push.label": {
     "et": "Teavitused",
     "en": "Notifications",
@@ -4584,16 +4662,16 @@
     "es": "Avisos"
   },
   "push.homeLead": {
-    "et": "Luba teavitused selle kohta, mis kodus toimub.",
-    "en": "Allow notifications about what happens at your home.",
-    "ru": "Разрешите уведомления о том, что происходит дома.",
-    "es": "Activa los avisos de lo que pasa en casa."
+    "et": "Saad teate, kui sinu soovile vastatakse, ja meeldetuletuse päev enne visiiti.",
+    "en": "You are notified when your request is answered and reminded the day before a visit.",
+    "ru": "Сообщим, когда ответят на вашу заявку, и напомним за день до визита.",
+    "es": "Te avisaremos cuando respondan a tu solicitud y te recordaremos la visita el día antes."
   },
   "push.deskLead": {
-    "et": "Luba tööpäeva teavitused. Siis jõuavad uus soov ja hommikune nimekiri siia telefoni.",
-    "en": "Allow notifications for your working day so new requests and the morning list reach this phone.",
-    "ru": "Разрешите уведомления о рабочем дне. Тогда новые заявки и утренний список будут приходить на этот телефон.",
-    "es": "Activa los avisos de tu jornada. Así, las nuevas solicitudes y la lista de la mañana llegarán a este teléfono."
+    "et": "Saad teate kohe, kui klient saadab soovi. Hommikul saad teada, mitu kodu sind täna ootab.",
+    "en": "You are notified as soon as a client sends a request. In the morning you see how many homes you have that day.",
+    "ru": "Сообщим сразу, когда клиент отправит заявку. Утром напомним, сколько домов у вас сегодня.",
+    "es": "Te avisaremos en cuanto un cliente envíe una solicitud. Por la mañana sabrás cuántas casas tienes ese día."
   },
   "push.allow": {
     "et": "Luba teavitused",

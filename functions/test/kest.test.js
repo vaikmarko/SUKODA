@@ -287,7 +287,7 @@ test('both shells open with the wordmark, and the desk shell says under it what 
 test('a changed shell file comes with a new service worker cache name', () => {
   // The installed app keeps serving the old shell until the cache name changes. When a shell file changes, bump CACHE in
   // public/sw.js and write the new pair here.
-  const pinned = { cache: 'sukoda-shell-v20', hash: '679d1a1189b4cf09' };
+  const pinned = { cache: 'sukoda-shell-v21', hash: '7a1f5d025ee9194c' };
   const files = ['public/app.html', 'public/too.html', 'public/app.js', 'public/push.js', 'public/app-shell.css'];
   const hash = require('crypto').createHash('sha256').update(Buffer.concat(files.map((f) => fs.readFileSync(path.join(root, f))))).digest('hex').slice(0, 16);
   const cache = read('public/sw.js').match(/var CACHE = '([^']+)'/)[1];

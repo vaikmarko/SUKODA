@@ -431,7 +431,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Ventilatsiooni filtrid · kraanikausi sifoon · dušinurga tihendid",
                 "rows": [
-                  {"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},
+                  {"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},
                   {"key":"job","label":"Töö","value":"Ventilatsiooni filtrid · kraanikausi sifoon · dušinurga tihendid"},
                   {"key":"bring","label":"Võta kaasa","value":"Lilled · 35 € · Valged roosid"},
                   {"key":"standing","label":"Pea meeles","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -455,7 +455,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Koristus · ventilatsiooni filtrid · kraanikausi sifoon · dušinurga tihendid",
                 "rows": [
-                  {"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},
+                  {"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},
                   {"key":"job","label":"Töö","value":"Koristus · ventilatsiooni filtrid · kraanikausi sifoon · dušinurga tihendid"},
                   {"key":"bring","label":"Võta kaasa","value":"Lilled · 35 € · Valged roosid"},
                   {"key":"standing","label":"Pea meeles","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -514,7 +514,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Cleaning · windows and balcony · ventilation filters · sink trap · dušinurga tihendid",
                 "rows": [
-                  {"key":"access","label":"Entry","value":"Shown 2 hours before"},
+                  {"key":"access","label":"Access","value":"Shown 2 hours before the visit"},
                   {"key":"job","label":"Job","value":"Cleaning · windows and balcony · ventilation filters · sink trap · dušinurga tihendid"},
                   {"key":"bring","label":"Bring","value":"Flowers · 35 € · Valged roosid"},
                   {"key":"standing","label":"Keep in mind","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -576,7 +576,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Ventilation filters · sink trap · dušinurga tihendid",
                 "rows": [
-                  {"key":"access","label":"Entry","value":"Shown 2 hours before"},
+                  {"key":"access","label":"Access","value":"Shown 2 hours before the visit"},
                   {"key":"job","label":"Job","value":"Ventilation filters · sink trap · dušinurga tihendid"},
                   {"key":"bring","label":"Bring","value":"Flowers · 35 € · Valged roosid"},
                   {"key":"standing","label":"Keep in mind","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -600,7 +600,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Cleaning · ventilation filters · sink trap · dušinurga tihendid",
                 "rows": [
-                  {"key":"access","label":"Entry","value":"Shown 2 hours before"},
+                  {"key":"access","label":"Access","value":"Shown 2 hours before the visit"},
                   {"key":"job","label":"Job","value":"Cleaning · ventilation filters · sink trap · dušinurga tihendid"},
                   {"key":"bring","label":"Bring","value":"Flowers · 35 € · Valged roosid"},
                   {"key":"standing","label":"Keep in mind","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -659,7 +659,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Уборка · окна и балкон · фильтры вентиляции · kraanikausi sifoon · уплотнители душевой",
                 "rows": [
-                  {"key":"access","label":"Вход","value":"Kood 4512, võti postkastis"},
+                  {"key":"access","label":"Доступ в дом","value":"Kood 4512, võti postkastis"},
                   {"key":"job","label":"Работа","value":"Уборка · окна и балкон · фильтры вентиляции · kraanikausi sifoon · уплотнители душевой"},
                   {"key":"bring","label":"Взять с собой","value":"Цветы · 35 € · Valged roosid"},
                   {"key":"standing","label":"Важно помнить","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -721,7 +721,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Фильтры вентиляции · kraanikausi sifoon · уплотнители душевой",
                 "rows": [
-                  {"key":"access","label":"Вход","value":"Видно за 2 часа до визита"},
+                  {"key":"access","label":"Доступ в дом","value":"Видно за 2 часа до визита"},
                   {"key":"job","label":"Работа","value":"Фильтры вентиляции · kraanikausi sifoon · уплотнители душевой"},
                   {"key":"bring","label":"Взять с собой","value":"Цветы · 35 € · Valged roosid"},
                   {"key":"standing","label":"Важно помнить","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -745,7 +745,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Уборка · фильтры вентиляции · kraanikausi sifoon · уплотнители душевой",
                 "rows": [
-                  {"key":"access","label":"Вход","value":"Видно за 2 часа до визита"},
+                  {"key":"access","label":"Доступ в дом","value":"Видно за 2 часа до визита"},
                   {"key":"job","label":"Работа","value":"Уборка · фильтры вентиляции · kraanikausi sifoon · уплотнители душевой"},
                   {"key":"bring","label":"Взять с собой","value":"Цветы · 35 € · Valged roosid"},
                   {"key":"standing","label":"Важно помнить","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -866,7 +866,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Filtros de ventilación · kraanikausi sifoon · dušinurga tihendid",
                 "rows": [
-                  {"key":"access","label":"Acceso","value":"Lo verás 2 horas antes"},
+                  {"key":"access","label":"Acceso","value":"Lo verás 2 horas antes de la visita"},
                   {"key":"job","label":"Trabajo","value":"Filtros de ventilación · kraanikausi sifoon · dušinurga tihendid"},
                   {"key":"bring","label":"Llevar","value":"Flores · 35 € · Valged roosid"},
                   {"key":"standing","label":"Ten en cuenta","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -890,7 +890,7 @@
                 "street": "Pärnu mnt 12-4",
                 "jobLine": "Limpieza · filtros de ventilación · kraanikausi sifoon · dušinurga tihendid",
                 "rows": [
-                  {"key":"access","label":"Acceso","value":"Lo verás 2 horas antes"},
+                  {"key":"access","label":"Acceso","value":"Lo verás 2 horas antes de la visita"},
                   {"key":"job","label":"Trabajo","value":"Limpieza · filtros de ventilación · kraanikausi sifoon · dušinurga tihendid"},
                   {"key":"bring","label":"Llevar","value":"Flores · 35 € · Valged roosid"},
                   {"key":"standing","label":"Ten en cuenta","value":"Kass Miisu · Jalanõud jäävad uksele · Voodipesu vahetada · Lõhnaained"}
@@ -1658,7 +1658,7 @@
           "want": {
             "doneInfo": {"id":"b7","orderId":"o3","street":"Kadaka tee 3","name":"Liis Lepp","firstName":"Liis","cents":3980,"notified":false,"next":""},
             "subtitle": "Kadaka tee 3 · Liis Lepp",
-            "notice": "The client got no notice",
+            "notice": "The client was not notified",
             "cents": "+39,80 €",
             "nextHome": "b1",
             "nextHomeLabel": "Next home: Pärnu mnt 12-4"
@@ -2044,7 +2044,7 @@
                 "eyebrow": "Täna · 10:00–12:00",
                 "street": "Tartu mnt 52-14",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "10:00",
                 "when": "10:00–12:00",
@@ -2063,7 +2063,7 @@
                 "eyebrow": "Täna · 16:00",
                 "street": "Kadaka küla",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "16:00",
                 "when": "16:00",
@@ -2136,7 +2136,7 @@
                 "eyebrow": "Täna · 16:00",
                 "street": "Kadaka küla",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "16:00",
                 "when": "16:00",
@@ -2190,7 +2190,7 @@
                 "eyebrow": "Now · 10:00–12:00",
                 "street": "Tartu mnt 52-14",
                 "jobLine": "Cleaning",
-                "rows": [{"key":"access","label":"Entry","value":"B-2207"},{"key":"job","label":"Job","value":"Cleaning"}],
+                "rows": [{"key":"access","label":"Access","value":"B-2207"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "B-2207",
                 "time": "10:00",
                 "when": "10:00–12:00",
@@ -2209,7 +2209,7 @@
                 "eyebrow": "Today · 16:00",
                 "street": "Kadaka küla",
                 "jobLine": "Cleaning",
-                "rows": [{"key":"access","label":"Entry","value":"Shown 2 hours before"},{"key":"job","label":"Job","value":"Cleaning"}],
+                "rows": [{"key":"access","label":"Access","value":"Shown 2 hours before the visit"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "",
                 "time": "16:00",
                 "when": "16:00",
@@ -2336,7 +2336,7 @@
                 "eyebrow": "Сегодня · 10:00–12:00",
                 "street": "Tartu mnt 52-14",
                 "jobLine": "Уборка",
-                "rows": [{"key":"access","label":"Вход","value":"Видно за 2 часа до визита"},{"key":"job","label":"Работа","value":"Уборка"}],
+                "rows": [{"key":"access","label":"Доступ в дом","value":"Видно за 2 часа до визита"},{"key":"job","label":"Работа","value":"Уборка"}],
                 "code": "",
                 "time": "10:00",
                 "when": "10:00–12:00",
@@ -2355,7 +2355,7 @@
                 "eyebrow": "Сегодня · 16:00",
                 "street": "Kadaka küla",
                 "jobLine": "Уборка",
-                "rows": [{"key":"access","label":"Вход","value":"7788"},{"key":"job","label":"Работа","value":"Уборка"}],
+                "rows": [{"key":"access","label":"Доступ в дом","value":"7788"},{"key":"job","label":"Работа","value":"Уборка"}],
                 "code": "7788",
                 "time": "16:00",
                 "when": "16:00",
@@ -2409,7 +2409,7 @@
                 "eyebrow": "Täna · 10:00–12:00",
                 "street": "Tartu mnt 52-14",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "10:00",
                 "when": "10:00–12:00",
@@ -2482,7 +2482,7 @@
                 "eyebrow": "Hoy · 10:00–12:00",
                 "street": "Tartu mnt 52-14",
                 "jobLine": "Limpieza",
-                "rows": [{"key":"access","label":"Acceso","value":"Lo verás 2 horas antes"},{"key":"job","label":"Trabajo","value":"Limpieza"}],
+                "rows": [{"key":"access","label":"Acceso","value":"Lo verás 2 horas antes de la visita"},{"key":"job","label":"Trabajo","value":"Limpieza"}],
                 "code": "",
                 "time": "10:00",
                 "when": "10:00–12:00",
@@ -2555,7 +2555,7 @@
                 "eyebrow": "Täna · 10:00–12:00",
                 "street": "Tartu mnt 52-14",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "10:00",
                 "when": "10:00–12:00",
@@ -2574,7 +2574,7 @@
                 "eyebrow": "Täna · 16:00",
                 "street": "Kadaka küla",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "16:00",
                 "when": "16:00",
@@ -2647,7 +2647,7 @@
                 "eyebrow": "Täna · 16:00",
                 "street": "Kadaka küla",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "16:00",
                 "when": "16:00",
@@ -2898,7 +2898,7 @@
                 "rows": [
                   {"key":"job","label":"Работа","value":"Santehnikatöö · электромонтаж · Köögikraan tilgub · Võta tihendid kaasa"},
                   {"key":"standing","label":"Важно помнить","value":"Koer Muki · Helista enne"},
-                  {"key":"water","label":"Главный кран воды","value":"Keldris, sinine kraan"},
+                  {"key":"water","label":"Главный водопроводный кран","value":"Keldris, sinine kraan"},
                   {"key":"panel","label":"Электрощит","value":"Esikus, peegli taga"}
                 ],
                 "code": "",
@@ -2922,7 +2922,7 @@
                 "rows": [
                   {"key":"job","label":"Работа","value":"Электромонтаж · santehnikatöö"},
                   {"key":"standing","label":"Важно помнить","value":"Koer Muki · Helista enne"},
-                  {"key":"water","label":"Главный кран воды","value":"Keldris, sinine kraan"},
+                  {"key":"water","label":"Главный водопроводный кран","value":"Keldris, sinine kraan"},
                   {"key":"panel","label":"Электрощит","value":"Esikus, peegli taga"}
                 ],
                 "code": "",
@@ -3147,7 +3147,7 @@
                 "eyebrow": "Now · 09:00–12:00",
                 "street": "Sõpruse pst 200-15",
                 "jobLine": "Cleaning",
-                "rows": [{"key":"access","label":"Entry","value":"Kood 1999"},{"key":"job","label":"Job","value":"Cleaning"},{"key":"standing","label":"Keep in mind","value":"Kapis"}],
+                "rows": [{"key":"access","label":"Access","value":"Kood 1999"},{"key":"job","label":"Job","value":"Cleaning"},{"key":"standing","label":"Keep in mind","value":"Kapis"}],
                 "code": "Kood 1999",
                 "time": "09:00",
                 "when": "09:00–12:00",
@@ -3166,7 +3166,7 @@
                 "eyebrow": "Today · 13:00–14:00",
                 "street": "Kase 5-3",
                 "jobLine": "Santehnikatöö",
-                "rows": [{"key":"job","label":"Job","value":"Santehnikatöö"},{"key":"standing","label":"Keep in mind","value":"Koer Muki · Helista enne"}],
+                "rows": [{"key":"job","label":"Job","value":"Santehnikatöö · Võta tihendid kaasa · Köögikraan tilgub"},{"key":"standing","label":"Keep in mind","value":"Koer Muki · Helista enne"}],
                 "code": "",
                 "time": "13:00",
                 "when": "13:00–14:00",
@@ -3424,7 +3424,7 @@
                 "eyebrow": "9 December · 23:30–01:00",
                 "street": "Regati pst 1",
                 "jobLine": "Cleaning",
-                "rows": [{"key":"access","label":"Entry","value":"Shown 2 hours before"},{"key":"job","label":"Job","value":"Cleaning"}],
+                "rows": [{"key":"access","label":"Access","value":"Shown 2 hours before the visit"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "",
                 "time": "23:30",
                 "when": "23:30–01:00",
@@ -3443,7 +3443,7 @@
                 "eyebrow": "Today · 18:00–20:00",
                 "street": "Regati pst 1",
                 "jobLine": "Cleaning",
-                "rows": [{"key":"access","label":"Entry","value":"Shown 2 hours before"},{"key":"job","label":"Job","value":"Cleaning"}],
+                "rows": [{"key":"access","label":"Access","value":"Shown 2 hours before the visit"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "",
                 "time": "18:00",
                 "when": "18:00–20:00",
@@ -3462,7 +3462,7 @@
                 "eyebrow": "Tomorrow · 00:30–02:00",
                 "street": "Regati pst 1",
                 "jobLine": "Cleaning",
-                "rows": [{"key":"access","label":"Entry","value":"0000"},{"key":"job","label":"Job","value":"Cleaning"}],
+                "rows": [{"key":"access","label":"Access","value":"0000"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "0000",
                 "time": "00:30",
                 "when": "00:30–02:00",
@@ -3497,7 +3497,7 @@
                 "eyebrow": "9. detsember · 23:30–01:00",
                 "street": "Regati pst 1",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "23:30",
                 "when": "23:30–01:00",
@@ -3516,7 +3516,7 @@
                 "eyebrow": "Täna · 18:00–20:00",
                 "street": "Regati pst 1",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "18:00",
                 "when": "18:00–20:00",
@@ -3570,7 +3570,7 @@
                 "eyebrow": "9 de diciembre · 23:30–01:00",
                 "street": "Regati pst 1",
                 "jobLine": "Limpieza",
-                "rows": [{"key":"access","label":"Acceso","value":"Lo verás 2 horas antes"},{"key":"job","label":"Trabajo","value":"Limpieza"}],
+                "rows": [{"key":"access","label":"Acceso","value":"Lo verás 2 horas antes de la visita"},{"key":"job","label":"Trabajo","value":"Limpieza"}],
                 "code": "",
                 "time": "23:30",
                 "when": "23:30–01:00",
@@ -3589,7 +3589,7 @@
                 "eyebrow": "Hoy · 18:00–20:00",
                 "street": "Regati pst 1",
                 "jobLine": "Limpieza",
-                "rows": [{"key":"access","label":"Acceso","value":"Lo verás 2 horas antes"},{"key":"job","label":"Trabajo","value":"Limpieza"}],
+                "rows": [{"key":"access","label":"Acceso","value":"Lo verás 2 horas antes de la visita"},{"key":"job","label":"Trabajo","value":"Limpieza"}],
                 "code": "",
                 "time": "18:00",
                 "when": "18:00–20:00",
@@ -3786,7 +3786,7 @@
                 "eyebrow": "24. oktoober · 23:30",
                 "street": "Pirita tee 12",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "23:30",
                 "when": "23:30",
@@ -3805,7 +3805,7 @@
                 "eyebrow": "Täna · 00:30",
                 "street": "Pirita tee 12",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "00:30",
                 "when": "00:30",
@@ -3824,7 +3824,7 @@
                 "eyebrow": "Täna · 03:30–03:30",
                 "street": "Pirita tee 12",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "03:30",
                 "when": "03:30–03:30",
@@ -3843,7 +3843,7 @@
                 "eyebrow": "Täna · 03:30–05:00",
                 "street": "Pirita tee 12",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "03:30",
                 "when": "03:30–05:00",
@@ -3881,7 +3881,7 @@
                 "eyebrow": "Homme · 09:00–11:00",
                 "street": "Pirita tee 12",
                 "jobLine": "Koristus",
-                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne"},{"key":"job","label":"Töö","value":"Koristus"}],
+                "rows": [{"key":"access","label":"Sissepääs","value":"Näed 2 tundi enne visiiti"},{"key":"job","label":"Töö","value":"Koristus"}],
                 "code": "",
                 "time": "09:00",
                 "when": "09:00–11:00",
@@ -3996,7 +3996,7 @@
                 "eyebrow": "9 December · 23:30",
                 "street": "Fagatogo",
                 "jobLine": "Cleaning",
-                "rows": [{"key":"access","label":"Entry","value":"Shown 2 hours before"},{"key":"job","label":"Job","value":"Cleaning"}],
+                "rows": [{"key":"access","label":"Access","value":"Shown 2 hours before the visit"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "",
                 "time": "23:30",
                 "when": "23:30",
@@ -4015,7 +4015,7 @@
                 "eyebrow": "Today · 09:00–11:00",
                 "street": "Fagatogo",
                 "jobLine": "Cleaning",
-                "rows": [{"key":"access","label":"Entry","value":"Shown 2 hours before"},{"key":"job","label":"Job","value":"Cleaning"}],
+                "rows": [{"key":"access","label":"Access","value":"Shown 2 hours before the visit"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "",
                 "time": "09:00",
                 "when": "09:00–11:00",
@@ -4034,7 +4034,7 @@
                 "eyebrow": "Tomorrow · 00:30",
                 "street": "Fagatogo",
                 "jobLine": "Cleaning",
-                "rows": [{"key":"access","label":"Entry","value":"55"},{"key":"job","label":"Job","value":"Cleaning"}],
+                "rows": [{"key":"access","label":"Access","value":"55"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "55",
                 "time": "00:30",
                 "when": "00:30",
@@ -4149,7 +4149,7 @@
                 "eyebrow": "9 декабря · 23:30",
                 "street": "Rue de Sébastopol 12",
                 "jobLine": "Уборка",
-                "rows": [{"key":"access","label":"Вход","value":"Видно за 2 часа до визита"},{"key":"job","label":"Работа","value":"Уборка"}],
+                "rows": [{"key":"access","label":"Доступ в дом","value":"Видно за 2 часа до визита"},{"key":"job","label":"Работа","value":"Уборка"}],
                 "code": "",
                 "time": "23:30",
                 "when": "23:30",
@@ -4168,7 +4168,7 @@
                 "eyebrow": "Сегодня · 09:00–11:00",
                 "street": "Rue de Sébastopol 12",
                 "jobLine": "Уборка",
-                "rows": [{"key":"access","label":"Вход","value":"Видно за 2 часа до визита"},{"key":"job","label":"Работа","value":"Уборка"}],
+                "rows": [{"key":"access","label":"Доступ в дом","value":"Видно за 2 часа до визита"},{"key":"job","label":"Работа","value":"Уборка"}],
                 "code": "",
                 "time": "09:00",
                 "when": "09:00–11:00",
@@ -4187,7 +4187,7 @@
                 "eyebrow": "Завтра · 00:30",
                 "street": "Rue de Sébastopol 12",
                 "jobLine": "Уборка",
-                "rows": [{"key":"access","label":"Вход","value":"9090"},{"key":"job","label":"Работа","value":"Уборка"}],
+                "rows": [{"key":"access","label":"Доступ в дом","value":"9090"},{"key":"job","label":"Работа","value":"Уборка"}],
                 "code": "9090",
                 "time": "00:30",
                 "when": "00:30",
@@ -4826,6 +4826,178 @@
               }
             }
           }
+        }
+      ]
+    },
+    {
+      "name": "flowers ordered with an extra clean share its card; why a visit was moved is not its job",
+      "me": {
+        "provider": {
+          "id": "p1",
+          "name": "Kati Kask",
+          "services": [
+            "cleaning"
+          ],
+          "timeZone": "Europe/Tallinn",
+          "country": "EE"
+        },
+        "maintenanceCatalogue": [],
+        "requests": [
+          {
+            "id": "w1",
+            "type": "service",
+            "bookingId": "x1",
+            "note": "Köök põhjalikult"
+          },
+          {
+            "id": "w2",
+            "type": "reschedule",
+            "bookingId": "x3",
+            "note": "Meil on sel päeval külalised"
+          }
+        ],
+        "customers": [
+          {
+            "id": "u",
+            "role": "cleaning",
+            "name": "Ülle Uus",
+            "phone": "",
+            "address": "Mustamäe, 12618 Tallinn",
+            "status": "paid",
+            "ownHome": false,
+            "floorPlan": null,
+            "homeProfile": {
+              "access": "",
+              "pets": "",
+              "allergies": "",
+              "flowerPreference": "",
+              "linens": "",
+              "towels": "",
+              "specialRequests": ""
+            },
+            "maintenance": []
+          },
+          {
+            "id": "v1",
+            "role": "cleaning",
+            "name": "Vello Vaher",
+            "phone": "",
+            "address": "Kesklinn, 5-3",
+            "status": "paid",
+            "ownHome": false,
+            "floorPlan": null,
+            "homeProfile": {
+              "access": "",
+              "pets": "",
+              "allergies": "",
+              "flowerPreference": "",
+              "linens": "",
+              "towels": "",
+              "specialRequests": ""
+            },
+            "maintenance": []
+          }
+        ],
+        "bookings": [
+          {
+            "id": "x2",
+            "orderId": "u",
+            "customerName": "Ülle Uus",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-10T08:00:00.000Z",
+            "endTime": null,
+            "status": "scheduled",
+            "kind": "extra",
+            "serviceId": "flowers",
+            "serviceName": "Lilled",
+            "serviceNames": {
+              "et": "Lilled",
+              "en": "Flowers",
+              "ru": "Цветы",
+              "es": "Flores"
+            },
+            "price": "45 €",
+            "note": "",
+            "customerNote": "",
+            "requestId": "w1"
+          },
+          {
+            "id": "x1",
+            "orderId": "u",
+            "customerName": "Ülle Uus",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-10T08:00:00.000Z",
+            "endTime": null,
+            "status": "scheduled",
+            "kind": "extra",
+            "serviceId": "extra-clean",
+            "serviceName": "Lisakoristus",
+            "serviceNames": {
+              "et": "Lisakoristus",
+              "en": "Extra clean",
+              "ru": "Дополнительная уборка",
+              "es": "Limpieza extra"
+            },
+            "price": null,
+            "note": "",
+            "customerNote": "",
+            "requestId": "w1"
+          },
+          {
+            "id": "x3",
+            "orderId": "v1",
+            "customerName": "Vello Vaher",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-10T12:00:00.000Z",
+            "endTime": null,
+            "status": "scheduled",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "serviceNames": null,
+            "price": null,
+            "note": "",
+            "customerNote": "",
+            "requestId": null
+          },
+          {
+            "id": "x4",
+            "orderId": "v1x",
+            "customerName": "Vello Vaher",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-10T14:00:00.000Z",
+            "endTime": null,
+            "status": "scheduled",
+            "kind": "extra",
+            "serviceId": "flowers",
+            "serviceName": "Lilled",
+            "serviceNames": {
+              "et": "Lilled",
+              "en": "Flowers",
+              "ru": "Цветы",
+              "es": "Flores"
+            },
+            "price": null,
+            "note": "",
+            "customerNote": "",
+            "requestId": "w9"
+          }
+        ]
+      },
+      "views": [
+        {
+          "lang": "et",
+          "now": "2026-12-10T07:00:00Z",
+          "want": {"todayStr":"2026-12-10","todayHeading":"neljapäev, 10. detsember","hasCustomers":true,"isCleaningProvider":true,"todayVisits":["x1","x3","x4"],"tomorrowVisits":[],"unmarkedPast":[],"unmarkedShown":[],"visits":{"x1":{"eyebrow":"Täna · 10:00","street":"Mustamäe","jobLine":"Lisakoristus","rows":[{"key":"job","label":"Töö","value":"Lisakoristus · Köök põhjalikult"},{"key":"bring","label":"Võta kaasa","value":"Lilled · 45 €"}],"code":"","time":"10:00","when":"10:00","whenLine":"Täna 10:00","laterMeta":"Ülle Uus · lisakoristus","unmarkedLine":"Täna · Ülle Uus","canMark":true,"cancelSubtitle":"Täna 10:00 · Ülle Uus","phone":"","address":"Mustamäe, 12618 Tallinn","tel":"","photo":"","floorPlan":""},"x3":{"eyebrow":"Täna · 14:00","street":"Kesklinn, 5-3","jobLine":"Koristus","rows":[{"key":"job","label":"Töö","value":"Koristus"}],"code":"","time":"14:00","when":"14:00","whenLine":"Täna 14:00","laterMeta":"Vello Vaher · koristus","unmarkedLine":"Täna · Vello Vaher","canMark":true,"cancelSubtitle":"Täna 14:00 · Vello Vaher","phone":"","address":"Kesklinn, 5-3","tel":"","photo":"","floorPlan":""},"x4":{"eyebrow":"Täna · 16:00","street":"Vello Vaher","jobLine":"","rows":[{"key":"bring","label":"Võta kaasa","value":"Lilled"}],"code":"","time":"16:00","when":"16:00","whenLine":"Täna 16:00","laterMeta":"Vello Vaher","unmarkedLine":"Täna · Vello Vaher","canMark":true,"cancelSubtitle":"Täna 16:00 · Vello Vaher","phone":"","address":"","tel":"","photo":"","floorPlan":""}}}
+        },
+        {
+          "lang": "ru",
+          "now": "2026-12-10T07:00:00Z",
+          "want": {"todayStr":"2026-12-10","todayHeading":"четверг, 10 декабря","hasCustomers":true,"isCleaningProvider":true,"todayVisits":["x1","x3","x4"],"tomorrowVisits":[],"unmarkedPast":[],"unmarkedShown":[],"visits":{"x1":{"eyebrow":"Сегодня · 10:00","street":"Mustamäe","jobLine":"Дополнительная уборка","rows":[{"key":"job","label":"Работа","value":"Дополнительная уборка · Köök põhjalikult"},{"key":"bring","label":"Взять с собой","value":"Цветы · 45 €"}],"code":"","time":"10:00","when":"10:00","whenLine":"Сегодня 10:00","laterMeta":"Ülle Uus · дополнительная уборка","unmarkedLine":"Сегодня · Ülle Uus","canMark":true,"cancelSubtitle":"Сегодня 10:00 · Ülle Uus","phone":"","address":"Mustamäe, 12618 Tallinn","tel":"","photo":"","floorPlan":""},"x3":{"eyebrow":"Сегодня · 14:00","street":"Kesklinn, 5-3","jobLine":"Уборка","rows":[{"key":"job","label":"Работа","value":"Уборка"}],"code":"","time":"14:00","when":"14:00","whenLine":"Сегодня 14:00","laterMeta":"Vello Vaher · уборка","unmarkedLine":"Сегодня · Vello Vaher","canMark":true,"cancelSubtitle":"Сегодня 14:00 · Vello Vaher","phone":"","address":"Kesklinn, 5-3","tel":"","photo":"","floorPlan":""},"x4":{"eyebrow":"Сегодня · 16:00","street":"Vello Vaher","jobLine":"","rows":[{"key":"bring","label":"Взять с собой","value":"Цветы"}],"code":"","time":"16:00","when":"16:00","whenLine":"Сегодня 16:00","laterMeta":"Vello Vaher","unmarkedLine":"Сегодня · Vello Vaher","canMark":true,"cancelSubtitle":"Сегодня 16:00 · Vello Vaher","phone":"","address":"","tel":"","photo":"","floorPlan":""}}}
         }
       ]
     }

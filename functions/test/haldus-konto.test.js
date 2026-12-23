@@ -670,15 +670,35 @@ test('confirming a wish and suggesting a time say errMany on a 429', async () =>
 });
 
 test('„Tehtud“ and „Ei saanud sisse“ say netFail when the connection is lost, errMany on a 429', async () => {
-  for (const name of ['completeVisit', 'markNoEntry']) {
-    const lost = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: name === 'completeVisit' }, todaySavingId: '', globalError: '', todayNotes: {}, range: {}, async loadData() {}, async api() { throw new TypeError('Load failed'); } });
-    await deskMethod(name).call(lost, { id: 'b1' });
-    assert.deepEqual([name, lost.globalError, lost.todaySavingId], [name, T.netFail.et, '']);
-    // Pressed on the client card, the line is under the card: the same sentence is a toast
-    assert.deepEqual(lost.toasts, name === 'completeVisit' ? [T.netFail.et] : []);
-    const many = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: false }, todaySavingId: '', globalError: '', todayNotes: {}, range: {}, async loadData() {}, async api() { return { ok: false, status: 429, json: async () => ({ error: 'Too many requests' }) }; } });
-    await deskMethod(name).call(many, { id: 'b1' });
-    assert.equal(many.globalError, T.errMany.et, name);
+  const real = { T: globalThis.T, confirm: globalThis.confirm };
+  const asked = [];
+  globalThis.T = () => ({ shiftDateString: (d, n) => d + '+' + n });
+  globalThis.confirm = (q) => { asked.push(q); return true; };
+  try {
+    for (const name of ['completeVisit', 'markNoEntry']) {
+      const lost = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: name === 'completeVisit' }, todaySavingId: '', globalError: '', todayNotes: { b1: 'Uks oli lukus' }, whenMid: (d, h) => d + ' ' + h, dateOf: (v) => v.slice(0, 10), fmtTime: (v) => v.slice(11, 16), range: {}, async loadData() {}, async api() { throw new TypeError('Load failed'); } });
+      await deskMethod(name).call(lost, { id: 'b1', scheduledAt: '2026-12-10T08:00:00Z' });
+      assert.deepEqual([name, lost.globalError, lost.todaySavingId], [name, T.netFail.et, '']);
+      // Pressed on the client card, the line is under the card: the same sentence is a toast
+      assert.deepEqual(lost.toasts, name === 'completeVisit' ? [T.netFail.et] : []);
+      const many = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: false }, todaySavingId: '', globalError: '', todayNotes: { b1: 'Uks oli lukus' }, whenMid: (d, h) => d + ' ' + h, dateOf: (v) => v.slice(0, 10), fmtTime: (v) => v.slice(11, 16), range: {}, async loadData() {}, async api() { return { ok: false, status: 429, json: async () => ({ error: 'Too many requests' }) }; } });
+      await deskMethod(name).call(many, { id: 'b1', scheduledAt: '2026-12-10T08:00:00Z' });
+      assert.equal(many.globalError, T.errMany.et, name);
+    }
+    // The new time is named before anything goes, and „no“ sends nothing; the note goes with it
+    assert.deepEqual(asked, Array(2).fill(T.noEntryAsk.et.replace('{when}', '2026-12-10+1 08:00')));
+    const sent = [];
+    const b = { id: 'b1', scheduledAt: '2026-12-10T08:00:00Z' };
+    const d = desk({ todaySavingId: '', globalError: '', activeTab: 'visit', todayNotes: { b1: ' Uks oli lukus ' }, whenMid: () => 'x', dateOf: () => 'x', fmtTime: () => 'x', async loadData() {}, async api(url, init) { sent.push([url, JSON.parse(init.body)]); return { ok: true, status: 200, json: async () => ({ success: true, mailed: false }) }; } });
+    globalThis.confirm = () => false;
+    await deskMethod('markNoEntry').call(d, b);
+    assert.deepEqual([sent, d.todaySavingId], [[], '']);
+    globalThis.confirm = () => true;
+    await deskMethod('markNoEntry').call(d, b);
+    assert.deepEqual(sent, [['/api/haldus/visits/missed', { bookingId: 'b1', note: 'Uks oli lukus' }]]);
+    assert.deepEqual([d.toasts, d.todayNotes.b1, d.activeTab], [[T.noEntryQuiet.et], '', 'today']);
+  } finally {
+    Object.assign(globalThis, real);
   }
 });
 
@@ -715,7 +735,7 @@ test('the desk writes today and later as an upcoming time, the past as a short r
 
 test('„Paku aega“ says „Pakun…“ while it works, and writes the time as inside a sentence', () => {
   const form = html.slice(html.indexOf('@submit.prevent="sendProposal()"'), html.indexOf('</form>', html.indexOf('@submit.prevent="sendProposal()"')));
-  assert.match(form, /x-text="propose\.saving \? t\('proposing'\) : t\('proposeSend', \{ when: whenMid\(propose\.date, propose\.time\) \}\)"/);
+  assert.match(form, /x-text="propose\.saving \? t\('proposing'\) : \(propose\.date && propose\.time \? t\('proposeSend', \{ when: whenMid\(propose\.date, propose\.time\) \}\) : t\('proposeTime'\)\)"/);
   assert.deepEqual([T.proposing.et, T.proposing.en, T.proposing.ru], ['Pakun…', 'Suggesting…', 'Предлагаю…']);
 });
 
@@ -1328,7 +1348,7 @@ test('her own service row has the „Hinnas sees“ tick under its name, the pri
   const rows = html.slice(html.indexOf('x-for="(own, i) in availForm.ownServices"'), html.indexOf("x-show=\"!offeredRows.length && !(availForm.ownServices || []).length\""));
   assert.match(rows, /<input type="checkbox" class="mt-1 accent-black" x-model="own\.included" :aria-label="\(own\.name \|\| t\('ownServicePh'\)\) \+ ': ' \+ t\('includedPrice'\)">/);
   assert.match(rows, /<input x-show="!own\.included" type="text" maxlength="40" class="h-price-in"/);
-  assert.match(T.servicesLead.et, /märgi see „Hinnas sees“\. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele\.$/);
+  assert.match(T.servicesLead.et, /märgi selle juurde „Hinnas sees“\. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele\.$/);
   assert.match(T.servicesLead.en, /Prices and “Included in the price” apply to your own clients\.$/);
   // No text promises that every client sees her prices: a home that came through SUKODA sees SUKODA's
   assert.equal(T.servicesEmpty.et, 'Lisa teenused, mida pakud. Sinu enda klient näeb neid koos hinnaga.');
@@ -1515,7 +1535,7 @@ test('a Spanish desk previews a weekly and a monthly schedule in Spanish', async
     globalThis.T = () => time;
     for (const name of ['listDate', 'schedulePreview', 'deskLocale', 'ruWeekdayOrdinal']) d[name] = deskMethod(name);
     assert.match(d.schedulePreview({ frequency: 'weekly', anchorDate: '2026-12-10', time: '09:00' }), /^Cada jueves a las 09:00, a partir del 10 de diciembre\./);
-    assert.match(d.schedulePreview({ frequency: 'monthly', anchorDate: '2026-12-10', time: '09:00' }), /^Cada mes, el 2\.º jueves a las 09:00\./);
+    assert.match(d.schedulePreview({ frequency: 'monthly', anchorDate: '2026-12-10', time: '09:00' }), /^El segundo jueves de cada mes a las 09:00\./);
   } finally { globalThis.T = realT; }
 });
 

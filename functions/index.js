@@ -1204,14 +1204,8 @@ exports.getClientProfile = functions
           console.error('getClientProfile: residentSeenAt not written', orderId, e.message);
         }
 
-        const bookingsSnapshot = await db.collection('bookings')
-          .where('orderId', '==', orderId)
-          .orderBy('scheduledAt', 'desc')
-          .limit(20)
-          .get();
-
         const lang = haldusCore.langOf(order);
-        const bookings = bookingsSnapshot.docs.map(doc => {
+        const bookings = (await haldus.homeVisits(orderId)).map(doc => {
           const b = doc.data();
           const svc = b.serviceId ? haldusCore.getService(b.serviceId) : null;
           return {
