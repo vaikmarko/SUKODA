@@ -174,16 +174,12 @@ test('each Telli row that opens a form has the id the form gives the focus back 
   // minu.html: setTelliOpen(id) focuses #telli-title when a form opens and #telli-row-<id> when it closes
   const buttons = tags(telli.html, 'button');
   const literal = buttons.filter((b) => /setTelliOpen\('/.test(b));
-  assert.deepEqual(literal.map((b) => attr(b, '@click')).sort(), ["setTelliOpen('fix')", "setTelliOpen('note')"]);
+  assert.deepEqual(literal.map((b) => attr(b, '@click')).sort(), ["setTelliOpen('clean')", "setTelliOpen('fix')", "setTelliOpen('note')"]);
   for (const b of literal) assert.equal(attr(b, 'id'), 'telli-row-' + attr(b, '@click').match(/'(\w+)'/)[1]);
 
   const offers = buttons.filter((b) => attr(b, '@click') === 'setTelliOpen(svc.id)');
   assert.equal(offers.length, 3, 'offerRows is used for three lists');
   for (const b of offers) assert.equal(attr(b, ':id'), "'telli-row-' + svc.id");
-
-  const clean = buttons.filter((b) => /openPaidClean\(\)/.test(b));
-  assert.equal(clean.length, 1);
-  assert.equal(attr(clean[0], 'id'), 'telli-row-clean');
 
   const back = buttons.filter((b) => classes(b).includes('p-back'));
   assert.equal(back.length, 1);

@@ -1,5 +1,4 @@
 import '../dates.dart';
-import '../riik.dart';
 import 'account.dart';
 import 'homes.dart';
 import 'requests.dart';
@@ -14,7 +13,7 @@ int _cents(Object? v) => v is num ? v.round() : 0;
 /// The statement downloadInvoiceCsv makes: the file's name and its text, the byte-order mark in front
 typedef Statement = ({String name, String text});
 
-/// Kuu kokkuvõte, Teenitud, Pakett and Kutsu kolleeg (haldus.html 530–564, 661–687, 792–848; plan osa 5c): the page's
+/// Kuu kokkuvõte, Pakett and Kutsu kolleeg (haldus.html 530–564, 661–687, 792–848; plan osa 5c): the page's
 /// methods and template expressions with the same names, pinned to it by functions/test/fixtures/desk-money.json
 extension Money on DeskView {
   Map<String, dynamic> get billing => me['billing'] is Map<String, dynamic> ? me['billing'] as Map<String, dynamic> : const {};
@@ -131,9 +130,6 @@ extension Money on DeskView {
     }
     return (name: 'sukoda-$month.csv', text: '\uFEFF${rows.join('\r\n')}');
   }
-
-  /// Teenitud's side (3279): card money, which SUKODA takes in euros in every country, always with its cents
-  String earnedLabel(int cents) => moneyText(cents, 'EUR', withCents: true);
 
   /// „· 2 / 5 kodu“, the word agreeing with the last number
   String get planHomes {

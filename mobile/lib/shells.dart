@@ -97,7 +97,7 @@ class _DeskShellState extends State<DeskShell> {
             svg: Icons24.person,
             label: s.t('desk.tabAccount'),
             onPressed: () {
-              // Teenitud and Pakett's invoices are read as Konto opens, as the web's openView('account')
+              // Pakett's invoices are read as Konto opens, as the web's openView('account')
               unawaited(_desk.loadMoney());
               Navigator.of(context).push(_page((_) => DeskAccount(state: s, backKey: _tabs[_tab])));
             },
@@ -297,9 +297,8 @@ class DeskAccount extends StatelessWidget {
           ],
           if (v != null) ...[
             PRows(children: [
-              // Kuu kokkuvõte and Teenitud (haldus.html 661–668, osa 5c)
+              // Kuu kokkuvõte (haldus.html, osa 5c)
               if (v.hasOwnClients) PRow(name: v.monthRowLabel, side: v.sumShort(v.currentMonthCents), trailing: chev, onTap: () => open(AccountPart.month)),
-              if ((desk?.earnedCents ?? 0) > 0) PSideLine(name: s.t('desk.earned'), side: v.earnedLabel(desk!.earnedCents!)),
               // Teenused ja hinnad: a cleaner's own prices (haldus.html:672, osa 5b)
               if (v.isCleaningProvider) PRow(name: s.t('desk.servicesTitle'), trailing: chev, onTap: () => open(AccountPart.services)),
               PRow(name: s.t('desk.workTitle'), side: v.workSide, trailing: chev, onTap: () => open(AccountPart.work)),

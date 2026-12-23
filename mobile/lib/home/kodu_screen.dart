@@ -75,15 +75,7 @@ class KoduTab extends StatelessWidget {
                     ),
                   ] else if (action != null) ...[
                     const SizedBox(height: 24),
-                    // Only the pressed button rests and says its verb (portal-html.mdc Words); a quiet reload leaves it be
-                    PGo(
-                      label: n.kind == 'unpaid' && home.checking ? t('shell.checking') : n.action,
-                      onPressed: n.kind == 'unpaid' && home.checking ? null : action,
-                    ),
-                    if (n.kind == 'unpaid' && home.checkError.isNotEmpty) ...[
-                      const SizedBox(height: 12),
-                      ErrLine(t(home.checkError)),
-                    ],
+                    PGo(label: n.action, onPressed: action),
                   ],
                 ],
               ),
@@ -156,16 +148,10 @@ class KoduTab extends StatelessWidget {
   );
 
   /// minu.html runNext: a button whose screen exists; every card but the offer's clears the line of a failed „Sobib“.
-  /// An unpaid order loads again, a new time waiting opens Ajad, an offer and a wish open their thread (6b), a visit
+  /// A new time waiting opens Ajad, an offer and a wish open their thread (6b), a visit
   /// „Muuda aega“ (6c; the visit card stands in for this card, so it is drawn there), an away period Olen eemal (7c).
   VoidCallback? _action(BuildContext context, NextThing n) {
     if (n.action.isEmpty) return null;
-    if (n.kind == 'unpaid') {
-      return () {
-        home.clearProposalError();
-        home.reload(asked: true);
-      };
-    }
     if (n.kind == 'visit' && n.pending) {
       return () {
         home.clearProposalError();

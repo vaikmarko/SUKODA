@@ -329,36 +329,6 @@
     "ru": "Дальше",
     "es": "Lo siguiente"
   },
-  "home.unpaidPendingTitle": {
-    "et": "Makse on veel tegemata",
-    "en": "The payment has not been made yet",
-    "ru": "Оплата ещё не поступила",
-    "es": "El pago aún está pendiente"
-  },
-  "home.unpaidPendingBody": {
-    "et": "Koristuse aeg kinnitub pärast makset. Kui oled juba maksnud, kontrolli uuesti.",
-    "en": "The cleaning time is confirmed after payment. If you have already paid, check again.",
-    "ru": "Время уборки подтвердится после оплаты. Если вы уже оплатили, проверьте снова.",
-    "es": "La hora de la limpieza se confirma después del pago. Si ya has pagado, vuelve a comprobarlo."
-  },
-  "home.unpaidFailedTitle": {
-    "et": "Makse ei läinud läbi",
-    "en": "The payment did not go through",
-    "ru": "Оплата не прошла",
-    "es": "El pago no se ha completado"
-  },
-  "home.unpaidFailedBody": {
-    "et": "Pank ei kinnitanud makset. Kui oled makse uuesti teinud, kontrolli siin.",
-    "en": "The bank did not confirm the payment. If you have paid again, check here.",
-    "ru": "Банк не подтвердил оплату. Если вы оплатили снова, проверьте здесь.",
-    "es": "El banco no ha confirmado el pago. Si ya has vuelto a pagar, compruébalo aquí."
-  },
-  "home.checkAgain": {
-    "et": "Kontrolli uuesti",
-    "en": "Check again",
-    "ru": "Проверить снова",
-    "es": "Volver a comprobar"
-  },
   "home.notCoveredBody": {
     "et": "Probleem ei kuulu garantii alla. Ava vastus ja otsusta, mida edasi teha.",
     "en": "The problem is not covered by the warranty. Open the reply and decide what to do next.",
@@ -558,10 +528,10 @@
     "es": "No hay ninguna visita prevista"
   },
   "home.allClearOrderBody": {
-    "et": "Kui vajad koristust või remondimeest, ava Telli.",
-    "en": "If you need a clean or a handyman, open the Book tab.",
-    "ru": "Если нужна уборка или мастер, откройте «Услуги».",
-    "es": "Si necesitas una limpieza o una reparación, abre Servicios."
+    "et": "Kui soovid midagi tellida, ava Telli.",
+    "en": "If you would like to book something, open the Book tab.",
+    "ru": "Если хотите что-то заказать, откройте «Услуги».",
+    "es": "Si quieres pedir algo, abre Servicios."
   },
   "home.orderService": {
     "et": "Telli teenus",
@@ -797,12 +767,6 @@
     "ru": "Вернуться к работам",
     "es": "Volver a los trabajos"
   },
-  "desk.breaker": {
-    "et": "Elektrikilp",
-    "en": "Fuse box",
-    "ru": "Электрощит",
-    "es": "Cuadro eléctrico"
-  },
   "desk.bringFlowers": {
     "et": "Võta kaasa: lilled",
     "en": "Bring: flowers",
@@ -887,12 +851,6 @@
     "ru": "Добавьте первого клиента",
     "es": "Añade tu primer cliente"
   },
-  "desk.floorPlan": {
-    "et": "Ava korruseplaan",
-    "en": "Open the floor plan",
-    "ru": "Открыть планировку",
-    "es": "Abrir el plano"
-  },
   "desk.flowersWord": {
     "et": "Lilled",
     "en": "Flowers",
@@ -910,12 +868,6 @@
     "en": "Job",
     "ru": "Работа",
     "es": "Trabajo"
-  },
-  "desk.jobPhoto": {
-    "et": "Vaata kliendi fotot",
-    "en": "See the photo from the client",
-    "ru": "Посмотреть фото от клиента",
-    "es": "Ver la foto del cliente"
   },
   "desk.keepVisit": {
     "et": "Loobu",
@@ -1078,12 +1030,6 @@
     "en": "Visit cancelled. The client was notified.",
     "ru": "Визит отменён. Клиент получил уведомление.",
     "es": "Visita cancelada. El cliente ha recibido el aviso."
-  },
-  "desk.waterMain": {
-    "et": "Vee peakraan",
-    "en": "Stopcock",
-    "ru": "Главный водопроводный кран",
-    "es": "Llave de paso del agua"
   },
   "desk.wishesWaiting": {
     "et": "Ootab sind",
@@ -2862,16 +2808,16 @@
     "es": "Servicios y precios"
   },
   "desk.servicesLead": {
-    "et": "Klient näeb neid rakenduses. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi selle juurde „Hinnas sees“. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.",
-    "en": "Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”. Prices and “Included in the price” apply to your own clients.",
-    "ru": "Клиенты видят их в своём приложении. Сумму на цветы клиент может изменить при заказе. Если вы делаете что-то при каждом визите, отметьте «Включено в цену». Цены и «Включено в цену» действуют для ваших собственных клиентов.",
-    "es": "El cliente los ve en su app. Al pedir flores, el cliente puede cambiar el importe. Si haces algo en cada visita, márcalo como «Incluido en el precio». Los precios y la opción «Incluido en el precio» se aplican a tus propios clientes."
+    "et": "Klient näeb neid rakenduses. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi selle juurde „Hinnas sees“.",
+    "en": "Clients see these in their app. When ordering flowers, the client can change how much to spend. If you do something at every visit, mark it “Included in the price”.",
+    "ru": "Клиенты видят их в своём приложении. Сумму на цветы клиент может изменить при заказе. Если вы делаете что-то при каждом визите, отметьте «Включено в цену».",
+    "es": "El cliente los ve en su app. Al pedir flores, el cliente puede cambiar el importe. Si haces algo en cada visita, márcalo como «Incluido en el precio»."
   },
   "desk.servicesEmpty": {
-    "et": "Lisa teenused, mida pakud. Sinu enda klient näeb neid koos hinnaga.",
-    "en": "Add the services you offer. Your own clients see them with the price.",
-    "ru": "Добавьте услуги, которые вы предлагаете. Ваши собственные клиенты увидят их вместе с ценой.",
-    "es": "Añade los servicios que ofreces. Tus propios clientes los ven con su precio."
+    "et": "Lisa teenused, mida pakud. Klient näeb neid koos hinnaga.",
+    "en": "Add the services you offer. Clients see them with their prices.",
+    "ru": "Добавьте услуги, которые вы предлагаете. Клиенты увидят их вместе с ценой.",
+    "es": "Añade los servicios que ofreces. Tus clientes los ven con su precio."
   },
   "desk.addService": {
     "et": "Lisa teenus",
@@ -2938,12 +2884,6 @@
     "en": "Invoiced",
     "ru": "Счёт отправлен",
     "es": "Factura enviada"
-  },
-  "desk.earned": {
-    "et": "Teenitud",
-    "en": "Earned",
-    "ru": "Заработано",
-    "es": "Ganado"
   },
   "desk.planLabel": {
     "et": "Pakett",
@@ -3660,10 +3600,10 @@
     "es": "Acceso"
   },
   "home.pfAccessHint": {
-    "et": "nt uksekood 8821#, võti on naabri käes. Seda juhist näeb ainult koduhoidja. Remondimees ja garantiimeeskond seda ei näe.",
-    "en": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman and the warranty team do not.",
-    "ru": "напр. код двери 8821#, ключ у соседа. Эту инструкцию видит только специалист по дому. Мастер и гарантийная служба её не видят.",
-    "es": "p. ej., código de la puerta 8821#, la llave la tiene el vecino. Solo tu limpiadora ve estas indicaciones. El técnico y el equipo de garantía no las ven."
+    "et": "nt uksekood 8821#, võti on naabri käes. Seda juhist näeb ainult koduhoidja, remondimees seda ei näe.",
+    "en": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman does not.",
+    "ru": "напр. код двери 8821#, ключ у соседа. Эту инструкцию видит только специалист по дому, мастер её не видит.",
+    "es": "p. ej., código de la puerta 8821#, la llave la tiene el vecino. Solo tu limpiadora ve estas indicaciones; el técnico no las ve."
   },
   "home.pfPets": {
     "et": "Lemmikloomad",
@@ -3936,10 +3876,10 @@
     "es": "Correo electrónico"
   },
   "home.tenantHint": {
-    "et": "Üürnik näeb aegu ja saab tellida. Omaniku dokumente ja kodu üleandmist üürnik ei näe.",
-    "en": "The tenant sees the visits and can book. The tenant does not see the owner’s documents or the handover.",
-    "ru": "Арендатор видит время визитов и может заказывать услуги. Документы владельца и передачу дома арендатор не видит.",
-    "es": "El inquilino ve las horas y puede hacer solicitudes. No ve los documentos del propietario ni el traspaso de la casa."
+    "et": "Üürnik näeb aegu ja saab tellida. Kodu üle anda üürnik ei saa.",
+    "en": "The tenant sees the visits and can book. The tenant cannot hand the home over.",
+    "ru": "Арендатор видит время визитов и может заказывать услуги. Передать дом арендатор не может.",
+    "es": "El inquilino ve las visitas y puede hacer solicitudes. No puede traspasar la casa."
   },
   "home.makeTenant": {
     "et": "Märgi üürnikuks",
@@ -4169,6 +4109,12 @@
     "ru": "Напишите, что вам нужно",
     "es": "Escribe lo que necesitas"
   },
+  "home.blurbClean": {
+    "et": "Üks kord, sulle sobival päeval",
+    "en": "Once, on a day that suits you",
+    "ru": "Один раз, в удобный вам день",
+    "es": "Una vez, el día que te venga bien"
+  },
   "home.blurbWindows": {
     "et": "Koos koristusega või eraldi päeval",
     "en": "With a clean, or on its own day",
@@ -4186,12 +4132,6 @@
     "en": "Book",
     "ru": "Заказать",
     "es": "Solicitar"
-  },
-  "home.confirmPay": {
-    "et": "Maksa {amount}",
-    "en": "Pay {amount}",
-    "ru": "Оплатить {amount}",
-    "es": "Pagar {amount}"
   },
   "home.detailsLabel": {
     "et": "Täpsustus, kui vaja",
@@ -4240,12 +4180,6 @@
     "en": "More extra services",
     "ru": "Ещё допуслуги",
     "es": "Más servicios extra"
-  },
-  "home.noPrice": {
-    "et": "Sellel teenusel ei ole veel hinda, seepärast ei saa seda praegu tellida.",
-    "en": "This service has no price yet, so it cannot be booked right now.",
-    "ru": "У этой услуги пока нет цены, поэтому заказать её сейчас нельзя.",
-    "es": "Este servicio aún no tiene precio, así que de momento no se puede solicitar."
   },
   "home.noteSentCleaner": {
     "et": "Sõnum on saadetud. Vastust näed Telli vaates.",
@@ -4427,12 +4361,6 @@
     "ru": "Я буду дома.",
     "es": "Estaré en casa."
   },
-  "home.paidBack": {
-    "et": "Makse õnnestus. Aeg on näha Kodu vaates.",
-    "en": "Payment received. The time is shown on the Home tab.",
-    "ru": "Оплата прошла. Время видно на вкладке «Главная».",
-    "es": "El pago se ha completado. Verás la hora en la pestaña Casa."
-  },
   "home.telliSent": {
     "et": "Soov on saadetud. Kui aeg on kinnitatud, näed aega Telli vaates.",
     "en": "Your request has been sent. Once the time is confirmed, you will see it on the Book tab.",
@@ -4553,12 +4481,6 @@
     "ru": "напр. белые тюльпаны, без лилий",
     "es": "p. ej., tulipanes blancos, sin lirios"
   },
-  "home.giftCovers": {
-    "et": "Selle koristuse eest maksma ei pea.",
-    "en": "You do not pay for this clean.",
-    "ru": "За эту уборку платить не нужно.",
-    "es": "No tienes que pagar esta limpieza."
-  },
   "home.orderCleanBtn": {
     "et": "Telli koristus",
     "en": "Book a clean",
@@ -4576,12 +4498,6 @@
     "en": "Book",
     "ru": "Заказать",
     "es": "Solicitar"
-  },
-  "home.rhythmLabel": {
-    "et": "Kui tihti",
-    "en": "How often",
-    "ru": "Как часто",
-    "es": "Frecuencia"
   },
   "home.telliNoteExtras": {
     "et": "Lisad: {list}.",
@@ -4620,10 +4536,10 @@
     "es": "Traspasar la casa"
   },
   "home.handoverBody": {
-    "et": "Uus omanik saab e-kirjaga lingi. Sinu kontaktid, sissepääsu juhis ja küsimused kustutatakse. Dokumendid, hooldus ja visiidid jäävad uuele omanikule.",
-    "en": "The new owner gets a link by e-mail. Your contacts, the access note and your questions are deleted. The documents, the upkeep and the visits pass to the new owner.",
-    "ru": "Новый владелец получит ссылку по электронной почте. Ваши контакты, инструкция по доступу в дом и вопросы будут удалены. Документы, уход за домом и визиты перейдут к новому владельцу.",
-    "es": "El nuevo propietario recibe un enlace por correo. Se borran tus contactos, las indicaciones de acceso y tus preguntas. Los documentos, el mantenimiento y las visitas pasan al nuevo propietario."
+    "et": "Uus omanik saab e-kirjaga lingi. Sinu kontaktid, sissepääsu juhis, soovid ja küsimused kustutatakse. Hooldus ja visiidid jäävad uuele omanikule.",
+    "en": "The new owner gets a link by e-mail. Your contacts, the access note, your requests and your questions are deleted. The upkeep and the visits pass to the new owner.",
+    "ru": "Новый владелец получит ссылку по электронной почте. Ваши контакты, инструкция по доступу в дом, заявки и вопросы будут удалены. Уход за домом и визиты перейдут к новому владельцу.",
+    "es": "El nuevo propietario recibe un enlace por correo. Se borran tus contactos, las indicaciones de acceso, tus solicitudes y tus preguntas. El mantenimiento y las visitas pasan al nuevo propietario."
   },
   "home.handoverGo": {
     "et": "Anna üle",
@@ -4656,10 +4572,10 @@
     "es": "Eliminar la cuenta"
   },
   "home.deleteOwnerBody": {
-    "et": "Kustutame sinu konto ja kõik, mida oled lisanud: kontaktid, dokumendid, soovid ja pereliikmete ligipääsu. Tulevased visiidid tühistatakse ja kaarditellimus lõpeb. Tehtud visiidid jäävad spetsialisti arvestusse ilma nime ja aadressita. Seda ei saa tagasi võtta.",
-    "en": "We will delete your account and everything you added: contacts, documents, requests and the household’s access. Upcoming visits will be cancelled and the card subscription will end. Completed visits stay in the specialist’s records without your name or address. This cannot be undone.",
-    "ru": "Мы удалим ваш аккаунт и всё, что вы добавили: контакты, документы, заявки и доступ членов семьи. Предстоящие визиты будут отменены, подписка по карте закончится. Выполненные визиты останутся в учёте специалиста без имени и адреса. Отменить это нельзя.",
-    "es": "Eliminamos tu cuenta y todo lo que has añadido: contactos, documentos, solicitudes y el acceso de tu familia. Las próximas visitas se cancelan y la suscripción con tarjeta termina. Las visitas realizadas se quedan en los registros del profesional, sin tu nombre ni tu dirección. No se puede deshacer."
+    "et": "Kustutame sinu konto ja kõik, mida oled lisanud: kontaktid, soovid ja pereliikmete ligipääsu. Tulevased visiidid tühistatakse. Tehtud visiidid jäävad spetsialisti arvestusse ilma nime ja aadressita. Seda ei saa tagasi võtta.",
+    "en": "We will delete your account and everything you added: contacts, requests and the household’s access. Upcoming visits will be cancelled. Completed visits stay in the specialist’s records without your name or address. This cannot be undone.",
+    "ru": "Мы удалим ваш аккаунт и всё, что вы добавили: контакты, заявки и доступ членов семьи. Предстоящие визиты будут отменены. Выполненные визиты останутся в учёте специалиста без имени и адреса. Отменить это нельзя.",
+    "es": "Eliminamos tu cuenta y todo lo que has añadido: contactos, solicitudes y el acceso de tu familia. Las próximas visitas se cancelan. Las visitas realizadas se quedan en los registros del profesional, sin tu nombre ni tu dirección. No se puede deshacer."
   },
   "home.deleteMemberBody": {
     "et": "Kustutame sinu ligipääsu ja andmed. Kodu jääb teistele alles. Seda ei saa tagasi võtta.",
@@ -4744,12 +4660,6 @@
     "en": "Pick a date",
     "ru": "Выберите дату",
     "es": "Elige fecha"
-  },
-  "app.blurbClean": {
-    "et": "Üks kord, sulle sobival päeval",
-    "en": "Once, on a day that suits you",
-    "ru": "Один раз, в удобный вам день",
-    "es": "Una vez, el día que te venga bien"
   },
   "push.label": {
     "et": "Teavitused",

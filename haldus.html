@@ -296,10 +296,6 @@
                                     </div>
                                 </template>
                             </div>
-                            <div class="flex flex-wrap gap-x-5 mt-1">
-                                <a x-show="jobPhoto(openedVisit)" :href="jobPhoto(openedVisit)" target="_blank" rel="noopener" class="p-link" x-text="t('jobPhoto')"></a>
-                                <a x-show="floorPlanFor(openedVisit)" :href="floorPlanFor(openedVisit)" target="_blank" rel="noopener" class="p-link" x-text="t('floorPlan')"></a>
-                            </div>
                             <template x-if="dateOf(openedVisit.scheduledAt) <= todayStr">
                                 <div>
                                     <label class="eyebrow block mt-6" :for="'visit-note-' + openedVisit.id" x-text="t('noteForClient')"></label>
@@ -662,10 +658,6 @@
                                 <span class="p-row-name" x-text="capFirst(t('monthRow', { month: monthGenitive(currentMonthKey) }))"></span>
                                 <span class="p-row-side text-muted"><span x-text="sumShort(currentMonthCents)"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
                             </button>
-                            <div class="p-line h-pad" x-show="earnedCents > 0">
-                                <span class="p-row-name" x-text="t('earned')"></span>
-                                <span class="p-row-side text-muted" x-text="earnedLabel()"></span>
-                            </div>
                             <button type="button" class="p-row" id="acc-row-services" x-show="isCleaningProvider" @click="openView('services')">
                                 <span class="p-row-name" x-text="t('servicesTitle')"></span>
                                 <span class="p-row-side text-muted"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
@@ -1383,15 +1375,12 @@
             sending: { et: 'Saadan…', en: 'Sending…' },
             proposing: { et: 'Pakun…', en: 'Suggesting…' },
             signupTitle: { et: 'Ava oma töölaud', en: 'Open your desk' },
-            signupLead: { et: '6-kohaline sisenemiskood tuleb kohe e-postile.', en: 'Your 6-digit sign-in code arrives immediately.' },
             codeTitle: { et: 'Sisesta kood', en: 'Enter the code' },
             codeSentLead: { et: 'Saatsime koodi aadressile {email}. Kirjuta kood siia või vajuta kirjas olevat nuppu.', en: 'We sent a code to {email}. Enter it here or tap the button in the e-mail.' },
             codeLabel: { et: '6-kohaline kood', en: '6-digit code' },
             checkingCode: { et: 'Kontrollin…', en: 'Checking…' },
             enterDesk: { et: 'Ava töölaud', en: 'Open the desk' },
-            changeEmail: { et: 'Muuda e-posti', en: 'Change e-mail' },
             codeWrong: { et: 'Kood ei kehti. Kontrolli numbreid või saada uus.', en: 'The code is not valid. Check the digits or ask for a new one.' },
-            companyOpt: { et: 'Ettevõte (valikuline)', en: 'Company (optional)' },
             offerLabel: { et: 'Mida sa teed', en: 'What you do' },
             svcSignCleaning: { et: 'Koristus', en: 'Cleaning' },
             svcSignHandyman: { et: 'Remondimees', en: 'Handyman' },
@@ -1426,7 +1415,6 @@
             refresh: { et: 'Uuenda', en: 'Refresh' },
             refreshing: { et: 'Uuendan…', en: 'Refreshing…' },
             logOut: { et: 'Logi välja', en: 'Sign out' },
-            greet: { et: 'Tere, {name}', en: 'Hello, {name}' },
             newWishes: { et: '{n} uut soovi', en: '{n} new requests' },
             questions: { et: 'Küsimused:', en: 'Questions:' },
             terms: { et: 'Tingimused', en: 'Terms' },
@@ -1454,8 +1442,8 @@
             markInvoicedLong: { et: 'Märgi arve saadetuks', en: 'Mark as invoiced' },
             downloadStatement: { et: 'Laadi väljavõte alla', en: 'Download the statement' },
             servicesTitle: { et: 'Teenused ja hinnad', en: 'Services and prices' },
-            servicesLead: { et: 'Klient näeb neid rakenduses. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi selle juurde „Hinnas sees“. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele.', en: 'Clients see these in their app. The client can change the flower amount when ordering. If you do something at every visit, mark it “Included in the price”. Prices and “Included in the price” apply to your own clients.' },
-            servicesEmpty: { et: 'Lisa teenused, mida pakud. Sinu enda klient näeb neid koos hinnaga.', en: 'Add the services you offer. Your own clients see them with the price.' },
+            servicesLead: { et: 'Klient näeb neid rakenduses. Lillede summat saab klient tellides muuta. Kui teed midagi igal visiidil, märgi selle juurde „Hinnas sees“.', en: 'Clients see these in their app. When ordering flowers, the client can change how much to spend. If you do something at every visit, mark it “Included in the price”.' },
+            servicesEmpty: { et: 'Lisa teenused, mida pakud. Klient näeb neid koos hinnaga.', en: 'Add the services you offer. Clients see them with their prices.' },
             addService: { et: 'Lisa teenus', en: 'Add a service' },
             ownServiceRow: { et: 'Oma teenus', en: 'Your own service' },
             ownServiceHint: { et: 'nimi ja hind', en: 'name and price' },
@@ -1475,18 +1463,10 @@
             didNotHappen: { et: 'Jäi ära', en: 'Did not happen' },
             addVisit: { et: 'Lisa visiit', en: 'Add a visit' },
             access: { et: 'Sissepääs', en: 'Access' },
-            accessLater: { et: 'Sissepääsu kood tuleb nähtavale 2 tundi enne visiiti.', en: 'The entry code appears 2 hours before the visit.' },
-            openMap: { et: 'Ava aadress kaardil', en: 'Open the address in maps' },
             call: { et: 'Helista', en: 'Call' },
             jobLabel: { et: 'Töö', en: 'Job' },
-            jobPhoto: { et: 'Vaata kliendi fotot', en: 'See the photo from the client' },
-            floorPlan: { et: 'Ava korruseplaan', en: 'Open the floor plan' },
-            waterMain: { et: 'Vee peakraan', en: 'Stopcock' },
-            breaker: { et: 'Elektrikilp', en: 'Fuse box' },
-            todayList: { et: 'Tänane nimekiri', en: 'Today’s list' },
             standing: { et: 'Pea meeles', en: 'Keep in mind' },
             bringFlowers: { et: 'Võta kaasa: lilled', en: 'Bring: flowers' },
-            noteLabel: { et: 'Märkus kliendile (valikuline)', en: 'Note for the client (optional)' },
             notePh: { et: 'Klient saab märkuse koos teatega', en: 'The client gets this note with the notification' },
             done: { et: 'Tehtud', en: 'Done' },
             saving: { et: 'Märgin…', en: 'Marking…' },
@@ -1531,10 +1511,8 @@
             firstClientTitle: { et: 'Lisa oma esimene klient', en: 'Add your first client' },
             firstClientLead: { et: 'Pane kirja nimi, aadress ja rütm. Kliendi ajad tekivad siia ise.', en: 'Enter the name, address and how often you visit. The client’s visits appear here automatically.' },
             addClientTitle: { et: 'Lisa klient', en: 'Add a client' },
-            addClientLead: { et: 'Klient saab sisenemislingi ja kalendrikutsed automaatselt.', en: 'The client receives their portal link and calendar invites automatically.' },
             nameReq: { et: 'Nimi', en: 'Name' },
             emailReq: { et: 'E-post', en: 'E-mail' },
-            phoneOpt: { et: 'Telefon (valikuline)', en: 'Phone (optional)' },
             addressReq: { et: 'Aadress', en: 'Address' },
             addressPh: { et: 'Tänav, maja, korter, linn', en: 'Street, building, flat, city' },
             sizeLabel: { et: 'Kodu suurus', en: 'Home size' },
@@ -1556,18 +1534,14 @@
             adding: { et: 'Lisan…', en: 'Adding…' },
             clientExists: { et: 'Selle e-posti aadressiga kodu on SUKODA-s juba olemas. Kui see on uus klient, märgi „Jah, lisa uue kliendina“ ja vajuta uuesti „Lisa klient“.', en: 'A home with this e-mail address is already in SUKODA. If this is a new client, tick “Yes, add as a new client” and press “Add a client” again.' },
             clientMine: { et: 'See klient on sul juba olemas.', en: 'You already have this client.' },
-            exportCsv: { et: 'Laadi tabel alla (CSV)', en: 'Download CSV' },
-            markInvoiced: { et: 'Märgi saadetuks', en: 'Mark invoiced' },
             invoiceSentDone: { et: 'Arve saadetud', en: 'Invoiced' },
             awayRemovedProvider: { et: 'Eemalolek on eemaldatud.', en: 'Away dates removed.' },
             roleChildcare: { et: 'Lapsehoid', en: 'Childcare' },
             rolePets: { et: 'Lemmikloomad', en: 'Pet care' },
             addFamilyMember: { et: '+ Lisa teine pereliige', en: '+ Add another household member' },
             familyMemberTitle: { et: 'Teine pereliige', en: 'Second household member' },
-            familyMemberHint: { et: 'Saab samad teated ja avab rakenduse oma e-postiga, et jätta tagasisidet ja tellida lisateenuseid.', en: 'Gets the same notifications and opens the app with their own e-mail to leave feedback and order extras.' },
             holidaySkip: { et: 'See päev on riigipüha. Esimene visiit liigub järgmisele korrale.', en: 'That day is a public holiday. The first visit moves to the next regular date.' },
             whatLabel: { et: 'Lisaks koristusele', en: 'Besides the clean' },
-            whatLead: { et: 'Märgi, mida sa selles kodus veel teed. Tavakoristus on juba graafikus.', en: 'Mark what else you do at this home. The regular clean is already on the schedule.' },
             svcWindows: { et: 'Aknad', en: 'Windows' },
             svcDeep: { et: 'Süvapuhastus', en: 'Deep clean' },
             svcLinens: { et: 'Voodipesu', en: 'Bed linen' },
@@ -1686,10 +1660,8 @@
             confirmLead: { et: 'Sina määrad aja. Kui töö ei ole kokkulepitud hinna sees, kirjuta hind.', en: 'You set the time. If the work is not covered by the agreed price, enter the price.' },
             confirmLeadTime: { et: 'Sina määrad aja. Kui kinnitad, saab klient teate.', en: 'You set the time. The client is notified when you confirm.' },
             priceToInvoice: { et: 'Hind läheb kuu kokkuvõttesse, kui märgid töö tehtuks. Arve saadad ise.', en: 'The price goes into the month’s summary once you mark the work done. You send the invoice.' },
-            invoiceTitle: { et: 'Klientidele arvele', en: 'To invoice to clients' },
             invoiceForClient: { et: 'Arvele', en: 'To invoice' },
             invoiceOwn: { et: 'Need summad maksab klient otse sulle. Saada arve ise.', en: 'The client pays these sums directly to you. Send the invoice yourself.' },
-            invoiceEmpty: { et: 'Kui kinnitad töö, kirjuta hind. Tehtud töö koguneb siia.', en: 'When you confirm the work, write the price. Finished work gathers here.' },
             agreedPrice: { et: 'hind kokkuleppel', en: 'price as agreed' },
             reply: { et: 'Vasta', en: 'Reply' },
             decline: { et: 'Ütle ära', en: 'Decline' },
@@ -1774,7 +1746,6 @@
 
             // ---- Konto ----
             tabAccount: { et: 'Konto', en: 'Account' },
-            planLabel: { et: 'Pakett', en: 'Plan' },
             colleagueTitle: { et: 'Kutsu kolleeg', en: 'Invite a colleague' },
             colleagueSub: { et: 'Kuu tasuta mõlemale', en: 'A free month each' },
             colleagueLead: { et: 'Tead koduhoidjat, kes kirjutab oma ajad märkmikku? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.', en: 'Know a housekeeper who keeps their appointments in a notebook? Send them the link. Their clients and prices stay their own.' },
@@ -1817,10 +1788,6 @@
             endsOn: { et: 'Lõpeb {date}', en: 'Ends {date}' },
             pastDue: { et: 'makse ei õnnestunud, proovime uuesti', en: 'payment failed, we will try again' },
             invoices: { et: 'Arved', en: 'Invoices' },
-            noInvoices: { et: 'Arveid veel pole. Esimene arve tuleb pärast esimest makset.', en: 'No invoices yet. The first invoice comes after the first payment.' },
-            earned: { et: 'Teenitud', en: 'Earned' },
-            earnedWait: { et: 'Summa tuleb tehtud visiitidest. Väljamakse pangakontole tuleb, kui Stripe’i ühendus on valmis.', en: 'The sum comes from visits marked done. The payout to your bank account comes once the Stripe link is ready.' },
-            earnedNone: { et: 'Tehtud visiite veel pole.', en: 'No completed visits yet.' },
             awayTitle: { et: 'Puhkus või eemalolek', en: 'Holiday or away dates' },
             awayBody: { et: 'Märgi päevad, mil sa ei tööta. Nende päevade visiidid lükkuvad edasi ja iga klient saab teate.', en: 'Mark the days you do not work. Visits on those days move to a later date and each client is notified.' },
             awayFrom: { et: 'Alates', en: 'From' },
@@ -1842,8 +1809,6 @@
             // Sample prices in the dictionary, so a language added later can show its own
             pricePh: { et: 'nt {sum}', en: 'e.g. {sum}' },
             csvHead: { et: 'Kuu,Klient,Kuupäev,Teenus,Summa,Staatus', en: 'Month,Client,Date,Service,Amount,Status' },
-            extrasOfferTitle: { et: 'Lisateenused ja hinnad', en: 'Extra services and prices' },
-            extrasOfferLead: { et: 'Märgi lisateenused, mida sinu kliendid saavad rakenduses tellida, ja kirjuta soovi korral oma hind.', en: 'Tick the extra services your clients can order in the app, and write your price if you wish.' },
             nameLabel: { et: 'Nimi', en: 'Name' },
             emailLabel: { et: 'E-post', en: 'E-mail' },
             routeWarranty: { et: 'Garantii', en: 'Warranty' },
@@ -1857,7 +1822,6 @@
             savingProfile: { et: 'Salvestan…', en: 'Saving…' },
             saved: { et: 'Salvestatud', en: 'Saved' },
             schedOnce: { et: 'Ühekordne visiit', en: 'One-off visit' },
-            addNoteBtn: { et: '+ Lisa märkus', en: '+ Add a note' },
             moreOptions: { et: '+ Rohkem valikuid (pereliige, lisateenused)', en: '+ More options (household member, extras)' },
             lessOptions: { et: 'Peida lisavalikud', en: 'Hide extra options' },
         };
@@ -1891,7 +1855,6 @@
             provider: null, customers: [], bookings: [], requests: [], invoice: { months: [] }, catalogue: [], maintenanceCatalogue: [],
             colleagueUrl: '', colleagues: [],
             billing: { plan: 'free', planName: 'Tasuta', homes: 0, limit: 3, plans: [], hasSubscription: false, cancelAtPeriodEnd: false, periodEnd: null, status: null }, billingBusy: '', billingError: '', invoices: [],
-            earnedCents: null,
             availForm: {
                 leadDays: 14,
                 maxPerDay: 4,
@@ -2004,7 +1967,7 @@
                 const askedTab = params.get('tab') === 'summary' ? 'account' : (params.get('tab') === 'overview' ? 'today' : params.get('tab'));
                 if (this.tabs.some((t) => t.id === askedTab)) this.activeTab = askedTab;
                 if (params.get('billing') === 'success') { this.showToast(this.t('planPaid')); history.replaceState({}, '', '/haldus?tab=account'); }
-                this.$watch('activeTab', (t) => { if (t === 'account' && this.authenticated) { this.loadInvoices(); this.loadEarned(); } });
+                this.$watch('activeTab', (t) => { if (t === 'account' && this.authenticated) this.loadInvoices(); });
                 // Decision 8 (docs/plaanid/2026-12-03-uhtne-stiil.md): leaving Tööaeg or „Teenused ja hinnad“ drops the draft and its error
                 this.$watch('availFormOpen', (open) => { if (!open && !this.availSaving) this.availError = ''; this.resetAvailDraft(); });
                 if (urlToken) {
@@ -2053,7 +2016,7 @@
                     // Decision 8 (docs/plaanid/2026-12-03-uhtne-stiil.md) holds for a reload too: it leaves an open draft and a running
                     // save alone. The first load fills the form whatever is open
                     if (this.authenticated) this.resetAvailDraft(); else this.availForm = this.availFormFrom(d.provider.availability);
-                    if (this.activeTab === 'account') { this.loadInvoices(); this.loadEarned(); }
+                    if (this.activeTab === 'account') this.loadInvoices();
                     this.range = d.range; this.authenticated = true;
                     if (window.SUKODA_PUSH) window.SUKODA_PUSH.offer({ audience: 'desk', token: this.token, lang: this.lang, when: true });
                     if (this.detail.open && this.detail.customer) {
@@ -2439,8 +2402,8 @@
                 if (serviceId !== 'flowers' && !this.customerOf(b)?.ownHome) return '';
                 return this.availForm?.extraPrices?.[serviceId] || '';
             },
-            /** Whether a price she types counts in this home: her own client's, and flowers anywhere. A home that came through SUKODA
-                paid SUKODA's price by card, and the server drops a second one, so the field is not offered there. */
+            /** Whether a price she types counts in this home: her own client's, and flowers anywhere. The server drops
+                one typed elsewhere, so the field is not offered there. */
             priceApplies(b, serviceId) {
                 if (serviceId === 'flowers' || !b || !b.orderId) return true;
                 const c = this.customerOf(b);
@@ -2632,7 +2595,7 @@
                 // Captured before the reload: the Tehtud screen names the home and what goes into the month
                 const day = this.dateOf(b.scheduledAt);
                 const sameDay = this.bookings.filter((o) => o.orderId === b.orderId && o.status !== 'cancelled' && this.dateOf(o.scheduledAt) === day);
-                // Only her own client's prices go into her month; a SUKODA home's visit says what the card already took
+                // Only her own client's prices go into her month
                 const cents = this.ownClientOrder(b.orderId) ? sameDay.reduce((sum, o) => sum + (this.priceCents(o.price) || 0), 0) : 0;
                 const info = { id: b.id, orderId: b.orderId, street: this.streetTitle(b), name: b.customerName || '', firstName: String(b.customerName || '').trim().split(/\s+/)[0] || '', cents };
                 const d = await this.completeVisit(b, this.todayNotes[b.id], true);
@@ -2673,8 +2636,6 @@
                 add('job', this.t('jobLabel'), [this.visitJobLine(b), this.jobText(b)].filter(Boolean).join(' · '));
                 add('bring', this.t('rowBring'), this.bringValue(b));
                 add('standing', this.t('standing'), this.standingNote(b));
-                add('water', this.t('waterMain'), this.passFact(b, 'water'));
-                add('panel', this.t('breaker'), this.passFact(b, 'panel'));
                 return rows;
             },
             bringValue(b) {
@@ -2844,12 +2805,6 @@
                 if (!this.accessVisible(b)) return '';
                 return String(this.customerOf(b)?.homeProfile?.access || '').trim();
             },
-            floorPlanFor(b) {
-                const url = String(this.customerOf(b)?.floorPlan || '');
-                if (url.indexOf('https://') !== 0) return '';
-                if (this.isCleaningProvider && !this.accessVisible(b)) return '';
-                return url;
-            },
             jobRequest(b) {
                 return this.requests.find((r) => (b.requestId && r.id === b.requestId) || (r.bookingId && r.bookingId === b.id)) || null;
             },
@@ -2862,53 +2817,6 @@
                 add(b.note);
                 if (req && req.type !== 'reschedule') add(req.note); // why a visit was moved is not what to do there
                 return bits.join(' · ');
-            },
-            httpsUrl(v) {
-                if (v && typeof v === 'object') return this.httpsUrl(v.url || v.href);
-                const s = String(v || '').trim();
-                return s.indexOf('https://') === 0 ? s : '';
-            },
-            jobPhoto(b) {
-                if (this.isCleaningProvider) return '';
-                const req = this.jobRequest(b);
-                const c = this.customerOf(b) || {};
-                const singles = [b.photo, b.photoUrl, req && req.photo, req && req.photoUrl, c.photo, c.photoUrl];
-                for (const item of singles) { const url = this.httpsUrl(item); if (url) return url; }
-                const lists = [b.photos, req && req.photos, c.photos];
-                for (const list of lists) {
-                    if (!Array.isArray(list)) continue;
-                    for (const item of list) { const url = this.httpsUrl(item); if (url) return url; }
-                }
-                return '';
-            },
-            passFact(b, kind) {
-                if (this.isCleaningProvider) return '';
-                const keys = kind === 'water' ? ['water-main', 'watermain', 'peakraan', 'maintap'] : ['breaker', 'kilp', 'panel', 'electricpanel'];
-                const c = this.customerOf(b);
-                if (!c) return '';
-                const read = (v) => {
-                    if (v && typeof v === 'object') return String(v.value || v.et || '').trim();
-                    return String(v || '').trim();
-                };
-                const hp = c.homeProfile || {};
-                const passport = c.passport && typeof c.passport === 'object' ? c.passport : {};
-                const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-                const wanted = keys.map(norm);
-                for (const bag of [hp, passport]) {
-                    for (const [prop, val] of Object.entries(bag)) {
-                        if (!wanted.includes(norm(prop))) continue;
-                        const direct = read(val);
-                        if (direct) return direct;
-                    }
-                }
-                const facts = Array.isArray(c.facts) ? c.facts : (Array.isArray(passport.facts) ? passport.facts : []);
-                for (const fact of facts) {
-                    const key = norm(fact && fact.key);
-                    if (!wanted.includes(key)) continue;
-                    const value = read(fact.value);
-                    if (value) return value;
-                }
-                return '';
             },
             accessVisible(b) {
                 if (!b || !this.hasAccess(b)) return false;
@@ -3314,19 +3222,6 @@
             },
             async loadInvoices() {
                 try { const res = await this.api('/api/haldus/billing/invoices'); const d = await res.json(); if (res.ok) this.invoices = d.invoices || []; } catch (e) {}
-            },
-            earnedLabel() {
-                if (this.earnedCents == null) return '…';
-                if (!this.earnedCents) return this.t('earnedNone');
-                const euros = (this.earnedCents / 100).toFixed(2).replace('.', ',');
-                return euros + ' €';
-            },
-            async loadEarned() {
-                try {
-                    const res = await this.api('/api/haldus/earned');
-                    const d = await res.json();
-                    if (res.ok) this.earnedCents = Number(d.cents) || 0;
-                } catch (e) { this.earnedCents = 0; }
             },
             get hasOwnClients() {
                 return (this.customers || []).some((c) => c.ownHome);

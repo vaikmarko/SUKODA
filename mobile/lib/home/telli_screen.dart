@@ -2,7 +2,7 @@ part of 'konto_screen.dart';
 
 /// Telli of the home (telli.js `telliHtml`; plan osa 7f, 7f2): the wishes and visits in play, the housekeeper's offers
 /// with their prices, „Rohkem lisateenuseid“ and „Varasemad“. A row opens its form over the tab; „Muu soov“ sent closes
-/// its form, and the line under the list says it went. So does a card payment's wish found after the browser (osa 7g).
+/// its form, and the line under the list says it went.
 class TelliTab extends StatefulWidget {
   const TelliTab({super.key, required this.state, required this.home});
   final AppState state;
@@ -15,7 +15,7 @@ class TelliTab extends StatefulWidget {
 class _TelliTabState extends State<TelliTab> {
   bool _more = false, _past = false;
 
-  /// The line under the list after „Muu soov“ went or a paid wish came in (the web's telliDone with the form closed).
+  /// The line under the list after „Muu soov“ went (the web's telliDone with the form closed).
   /// The tab's own: it goes with a form, as the web's, and also when the person leaves Telli, which the web keeps
   String _done = '';
 
@@ -27,13 +27,6 @@ class _TelliTabState extends State<TelliTab> {
   void initState() {
     super.initState();
     final home = widget.home;
-    // A paid wish found while Telli was away waits for it
-    final paid = home.takePaidLine();
-    if (paid.isNotEmpty) {
-      _done = widget.state.t(paid);
-      _reveal();
-    }
-    home.addListener(_takePaid);
     if (home.typeChanged && !home.extrasLoading) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (home.typeChanged && !home.extrasLoading) home.loadExtras();
@@ -41,19 +34,6 @@ class _TelliTabState extends State<TelliTab> {
     } else {
       _loadExtras(home);
     }
-  }
-
-  @override
-  void dispose() {
-    widget.home.removeListener(_takePaid);
-    super.dispose();
-  }
-
-  void _takePaid() {
-    final paid = widget.home.takePaidLine();
-    if (paid.isEmpty || !mounted) return;
-    setState(() => _done = widget.state.t(paid));
-    _reveal();
   }
 
   Future<void> _open(String id) async {
@@ -312,10 +292,6 @@ class _TelliFormState extends State<TelliForm> {
   String _error = '', _done = '', _inviteError = '';
   bool _copied = false;
 
-  /// The browser opens for the card: the wish is made and the form rests until it goes, so a second press does not
-  /// make a second wish and a second payment
-  bool _paying = false;
-
   /// The web's inviteRole: the link box shows after „Saada kutse“ in this opening, not for a link kept from before
   /// (minu.html:942 setTelliOpen clears it, telli.js:151)
   bool _asked = false;
@@ -341,13 +317,6 @@ class _TelliFormState extends State<TelliForm> {
 
   /// selectTelliWithVisit / selectTelliSeparateDay: with the next clean where it can come, else a day of its own
   late String _timing = home.view.nextCleanDay.isNotEmpty ? 'next' : 'pick';
-  Map<String, dynamic>? _quote;
-
-  /// The add-ons the last quote was asked for: an answer for another set comes late and is left, so the bar never shows
-  /// the sum of add-ons no longer chosen (osa 7f2)
-  String _quoteFor = '';
-
-  List<String> get _addonIds => open == 'clean' ? HomeView.telliAddonIds(widget.when.addons) : const [];
 
   /// flowerSum (minu.html:909): turned, or the flowers' own price
   int get _sum => widget.when.flowerAmount ?? home.view.flowerSumStart;
@@ -366,7 +335,6 @@ class _TelliFormState extends State<TelliForm> {
     // Remondimees, is before a clean's lead, and the server would refuse it („Esimene vaba päev …“)
     final when = widget.when;
     if (when.date.isNotEmpty && !home.view.telliDayAllowed(open, when.date)) when.date = '';
-    if (open != 'note') _loadQuote();
   }
 
   @override
@@ -376,22 +344,12 @@ class _TelliFormState extends State<TelliForm> {
     super.dispose();
   }
 
-  Future<void> _loadQuote() async {
-    final ids = _addonIds;
-    final key = ids.join(',');
-    _quoteFor = key;
-    final q = await home.telliQuote(HomeView.telliServiceId(open), addonIds: ids, pay: open == 'clean');
-    if (mounted && q != null && key == _quoteFor) setState(() => _quote = q);
-  }
-
-  /// toggleTelliAddon (minu.html:682): the price is asked again, and until it comes the bar shows the row's price
+  /// toggleTelliAddon (minu.html)
   void _toggle(String id) {
     final on = widget.when.addons;
     setState(() {
       if (!on.remove(id)) on.add(id);
-      _quote = null;
     });
-    _loadQuote();
   }
 
   /// flowerStep (minu.html:920)
@@ -405,7 +363,6 @@ class _TelliFormState extends State<TelliForm> {
       note: _note.text,
       date: when.date,
       timing: _timing,
-      quote: _quote,
       addons: when.addons,
       flowerMode: when.flowerMode,
       flowerTone: when.flowerTone,
@@ -441,27 +398,6 @@ class _TelliFormState extends State<TelliForm> {
     );
     final r = await home.sendTelli(open, body);
     if (!mounted || r == null) return;
-    if (r.checkoutUrl.isNotEmpty) {
-      // The card payment opens in the browser as the web's location.assign, and the form goes: its „Maksa“ pressed
-      // again on the way back would make a second wish and a second payment. The return looks for the wish (osa 7g)
-      setState(() => _paying = true);
-      var opened = false;
-      try {
-        opened = await launchUrl(Uri.parse(r.checkoutUrl), mode: LaunchMode.externalApplication);
-      } catch (_) {}
-      if (!mounted) return;
-      if (opened) {
-        widget.when.reset();
-        Navigator.of(context).pop();
-      } else {
-        setState(() {
-          _paying = false;
-          _error = widget.state.t('home.telliFailed');
-        });
-        _reveal();
-      }
-      return;
-    }
     if (r.error.isNotEmpty) {
       setState(() => _error = r.error);
       _reveal();
@@ -533,11 +469,10 @@ class _TelliFormState extends State<TelliForm> {
       final t = widget.state.t;
       final v = home.view;
       // A send or an invite runs: the fields and buttons rest (kontoBusy), the button says which
-      final busy = home.kontoBusy.isNotEmpty || _paying;
+      final busy = home.kontoBusy.isNotEmpty;
       final gathering = v.telliGathering(open);
       final invitable = v.telliInvitable(open);
       final noted = v.telliNoted(open, _done);
-      final unpriced = _quote != null && _quote!['unpriced'] == true;
       final role = v.telliInviteRole(open);
       final url = home.inviteUrls[role] ?? '';
       final service = v.serviceById(open);
@@ -549,22 +484,21 @@ class _TelliFormState extends State<TelliForm> {
             note: _note.text,
             date: when.date,
             timing: _timing,
-            quote: _quote,
             addons: when.addons,
             flowerMode: when.flowerMode,
             flowerTone: when.flowerTone,
           );
-      final label = home.telliBusy || _paying
+      final label = home.telliBusy
           ? t('home.telliSending')
           : open == 'note'
           ? t('home.sendWord')
           : open == 'clean'
-          ? v.cleanButtonText(_quote)
+          ? v.cleanButtonText
           : open == 'flowers'
           ? v.flowerButtonText(_sum)
           : gathering
           ? t('home.wantIt')
-          : v.telliButtonLabel(open, _quote);
+          : v.telliButtonLabel(open);
       // The clean and the flowers end in .p-order-bar.is-flow, the others in their button
       // A sent wish closes its form: left open, a second press would send a second wish
       final sent = _done.isNotEmpty && !gathering;
@@ -589,10 +523,6 @@ class _TelliFormState extends State<TelliForm> {
               PGo(label: t('desk.doneClose'), onPressed: () => Navigator.of(context).pop()),
             ],
           ]),
-          if (unpriced && !v.showProvider && !gathering && open != 'note') ...[
-            const SizedBox(height: 12),
-            Text(t('home.noPrice'), style: _muted14),
-          ],
           if (open == 'note') ...[
             const SizedBox(height: 20),
             Labelled(
@@ -688,22 +618,13 @@ class _TelliFormState extends State<TelliForm> {
     );
   });
 
-  /// The clean (telli.js:263–309, openPaidClean): „Kui tihti · Üks kord“, the day and the time, the add-ons and the
+  /// The clean (telli.js): the day and the time, the add-ons and the
   /// bouquet. Gathering it keeps only gatherLead and the bar
   List<Widget> _cleanFields(BuildContext context, HomeView v, bool busy, bool gathering) {
     final t = widget.state.t;
     final on = widget.when.addons;
     if (gathering) return const [];
     return [
-      if (v.includedCleanLine.isEmpty) ...[
-        const SizedBox(height: 20),
-        Eyebrow(t('home.rhythmLabel')),
-        const SizedBox(height: 10),
-        // The one rhythm the form takes, as text: the web's black <p class="p-seg is-on"> looks like a button here
-        Text(t('home.rhythmOnce'), style: sans(16)),
-      ],
-      // Once, where the web says it twice (telli.js:279, :301)
-      if (HomeView.telliGift(_quote)) ...[const SizedBox(height: 12), Text(t('home.giftCovers'), style: _muted14)],
       ..._whenFields(context, v, busy),
       if (v.telliAddonRows.isNotEmpty) ...[
         const SizedBox(height: 20),
@@ -759,7 +680,7 @@ class _TelliFormState extends State<TelliForm> {
   /// The clean's bar: the sum with „{nimi} kinnitab aja“ under it, the button beside it. Where the button's longest
   /// word would not fit beside the sum (×1.94 at 320 px), the button goes under it the whole width
   Widget _cleanBar(HomeView v, String label, bool can) {
-    final price = v.cleanShownPrice(_quote);
+    final price = v.cleanShelfPrice;
     final confirms = v.telliConfirms('clean');
     final priceStyle = Txt.cardTitle;
     return LayoutBuilder(builder: (context, box) {

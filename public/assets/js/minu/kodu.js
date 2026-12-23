@@ -6,17 +6,10 @@ Object.assign(dict, {
   tabKodu: { et: 'Kodu', en: 'Home', ru: 'Главная', es: 'Casa' },
   tabServices: { et: 'Telli', en: 'Book', ru: 'Услуги', es: 'Servicios' },
   tabMine: { et: 'Konto', en: 'Account', ru: 'Аккаунт', es: 'Cuenta' },
-  tabHome: { et: 'Kaust', en: 'Folder', ru: 'Папка', es: 'Carpeta' },
   tabCalendar: { et: 'Ajad', en: 'Visits', ru: 'Визиты', es: 'Visitas' },
   hello: { et: 'Tere, ', en: 'Hello, ', ru: 'Здравствуйте, ', es: 'Hola, ' },
   logOut: { et: 'Logi välja', en: 'Sign out', ru: 'Выйти', es: 'Cerrar sesión' },
-  warrantyUntil: { et: 'Garantii kuni {date}', en: 'Warranty until {date}', ru: 'Гарантия до {date}', es: 'Garantía hasta el {date}' },
   nextEyebrow: { et: 'Järgmine', en: 'Next', ru: 'Дальше', es: 'Lo siguiente' },
-  unpaidPendingTitle: { et: 'Makse on veel tegemata', en: 'The payment has not been made yet', ru: 'Оплата ещё не поступила', es: 'El pago aún está pendiente' },
-  unpaidPendingBody: { et: 'Koristuse aeg kinnitub pärast makset. Kui oled juba maksnud, kontrolli uuesti.', en: 'The cleaning time is confirmed after payment. If you have already paid, check again.', ru: 'Время уборки подтвердится после оплаты. Если вы уже оплатили, проверьте снова.', es: 'La hora de la limpieza se confirma después del pago. Si ya has pagado, vuelve a comprobarlo.' },
-  unpaidFailedTitle: { et: 'Makse ei läinud läbi', en: 'The payment did not go through', ru: 'Оплата не прошла', es: 'El pago no se ha completado' },
-  unpaidFailedBody: { et: 'Pank ei kinnitanud makset. Kui oled makse uuesti teinud, kontrolli siin.', en: 'The bank did not confirm the payment. If you have paid again, check here.', ru: 'Банк не подтвердил оплату. Если вы оплатили снова, проверьте здесь.', es: 'El banco no ha confirmado el pago. Si ya has vuelto a pagar, compruébalo aquí.' },
-  checkAgain: { et: 'Kontrolli uuesti', en: 'Check again', ru: 'Проверить снова', es: 'Volver a comprobar' },
   notCoveredBody: { et: 'Probleem ei kuulu garantii alla. Ava vastus ja otsusta, mida edasi teha.', en: 'The problem is not covered by the warranty. Open the reply and decide what to do next.', ru: 'Гарантия на эту проблему не распространяется. Откройте ответ и решите, что делать дальше.', es: 'El problema no entra en la garantía. Abre la respuesta y decide qué hacer.' },
   needsNewTime: { et: 'Pakutud aeg ei sobinud. Paku teist aega.', en: 'The suggested time did not work. Suggest another time.', ru: 'Предложенное время не подошло. Предложите другое время.', es: 'La hora que pediste no está disponible. Propón otra.' },
   openReply: { et: 'Ava vastus', en: 'Open the reply', ru: 'Открыть ответ', es: 'Abrir respuesta' },
@@ -61,13 +54,10 @@ Object.assign(dict, {
   nextVisitEyebrow: { et: 'Järgmine visiit', en: 'Next visit', ru: 'Следующий визит', es: 'Próxima visita' },
   feedbackShort: { et: 'Jäta tagasiside', en: 'Leave feedback', ru: 'Оставить отзыв', es: 'Dejar comentario' },
   writeTo: { et: 'Kirjuta {name}', en: 'Message {name}', ru: 'Написать: {name}', es: 'Escribir a {name}' },
-  doneOn: { et: 'Tehtud {date}', en: 'Done {date}', ru: 'Сделано {date}', es: 'Hecho el {date}' },
-  feedbackAction: { et: 'Jäta tagasiside või märkus', en: 'Leave feedback or a note', ru: 'Оставить отзыв или заметку', es: 'Dejar un comentario o una nota' },
   leaveFeedback: { et: 'Tagasiside', en: 'Feedback', ru: 'Отзыв', es: 'Comentar' },
-  writeCleaner: { et: 'Kirjuta koduhoidjale', en: 'Write to the housekeeper', ru: 'Написать специалисту по дому', es: 'Escribir a tu limpiadora' },
   standingTitle: { et: 'Püsikoristus', en: 'Standing clean', ru: 'Регулярная уборка', es: 'Limpieza periódica' },
   allClearTitle: { et: 'Järgmist visiiti ei ole plaanis', en: 'No visit is planned', ru: 'Визитов пока не запланировано', es: 'No hay ninguna visita prevista' },
-  allClearOrderBody: { et: 'Kui vajad koristust või remondimeest, ava Telli.', en: 'If you need a clean or a handyman, open the Book tab.', ru: 'Если нужна уборка или мастер, откройте «Услуги».', es: 'Si necesitas una limpieza o una reparación, abre Servicios.' },
+  allClearOrderBody: { et: 'Kui soovid midagi tellida, ava Telli.', en: 'If you would like to book something, open the Book tab.', ru: 'Если хотите что-то заказать, откройте «Услуги».', es: 'Si quieres pedir algo, abre Servicios.' },
   orderService: { et: 'Telli teenus', en: 'Book a service', ru: 'Заказать услугу', es: 'Solicitar servicio' },
   reportProblem: { et: 'Teata probleemist', en: 'Report a problem', ru: 'Сообщить о проблеме', es: 'Comunicar una incidencia' },
   loadingTitle: { et: 'Vaatan, mis sind ootab', en: 'Checking what is waiting for you', ru: 'Проверяем, что вас ждёт', es: 'Comprobando qué te espera' },
@@ -76,14 +66,10 @@ Object.assign(dict, {
   cleaning: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка', es: 'Limpieza' },
   flowers: { et: 'Lilled', en: 'Flowers', ru: 'Цветы', es: 'Flores' },
   replyTitle: { et: 'Vastus', en: 'Reply', ru: 'Ответ', es: 'Respuesta' },
-  sentOn: { et: 'Saadetud {date}', en: 'Sent {date}', ru: 'Отправлено {date}', es: 'Enviado el {date}' },
-  newTimePending: { et: 'Uus aeg ootel: {what}', en: 'New time pending: {what}', ru: 'Новое время ждёт: {what}', es: 'Nueva hora pendiente: {what}' },
   pending: { et: 'Ootel', en: 'Pending', ru: 'Ждёт', es: 'Pendiente' },
   overdue: { et: 'Üle aja', en: 'Overdue', ru: 'Срок прошёл', es: 'Con retraso' },
-  dueSoon: { et: 'Peagi', en: 'Due', ru: 'Скоро', es: 'Pronto' },
   overdueOn: { et: 'Tähtaeg möödas · {date}', en: 'Overdue · {date}', ru: 'Срок прошёл · {date}', es: 'Plazo vencido · {date}' },
   dueOn: { et: 'Peagi · {date}', en: 'Soon · {date}', ru: 'Скоро · {date}', es: 'Pronto · {date}' },
-  orderDoer: { et: 'telli: {name}', en: 'order: {name}', ru: 'закажите: {name}', es: 'solicítalo a {name}' },
   statusRequested: { et: 'Ootab vastust', en: 'Awaiting reply', ru: 'Ждёт ответа', es: 'Esperando respuesta' },
   statusConfirmed: { et: 'Kinnitatud', en: 'Confirmed', ru: 'Подтверждено', es: 'Confirmada' },
   statusCompleted: { et: 'Tehtud', en: 'Done', ru: 'Сделано', es: 'Hecha' },
@@ -99,17 +85,7 @@ Object.assign(dict, {
   issueNamed: { et: '{name} vaatab probleemi üle. Vastus tuleb siia.', en: '{name} reviews the problem. The reply comes here.', ru: '{name} рассмотрит проблему. Ответ придёт сюда.', es: '{name} revisa el problema. La respuesta te llega aquí.' },
   visitNamed: { et: '{name} kinnitab aja. Kinnitus tuleb siia.', en: '{name} confirms the time. The confirmation comes here.', ru: '{name} подтвердит время. Подтверждение придёт сюда.', es: '{name} confirma la hora. La confirmación te llega aquí.' },
   proposeQuiet: { et: 'Uus aeg ootab kinnitust. Senine aeg jääb ära.', en: 'The new time is waiting for confirmation. The previous time is cancelled.', ru: 'Новое время ждёт подтверждения. Прежнее время отменяется.', es: 'La nueva hora está pendiente de confirmación. La hora anterior se cancela.' },
-  proposeNamed: { et: 'Uus aeg ootab kinnitust. Senine aeg jääb ära.', en: 'The new time is waiting for confirmation. The previous time is cancelled.', ru: 'Новое время ждёт подтверждения. Прежнее время отменяется.', es: 'La nueva hora está pendiente de confirmación. La hora anterior se cancela.' },
 });
-
-const FAILED_SUB = new Set(['past_due', 'unpaid', 'incomplete', 'incomplete_expired']);
-
-function unpaidKind(order) {
-  if (!order) return '';
-  if (FAILED_SUB.has(order.subscriptionStatus)) return 'failed';
-  if (order.status === 'pending') return 'pending';
-  return '';
-}
 
 function dayOf(iso) {
   return iso ? String(iso).slice(0, 10) : '';
@@ -152,29 +128,13 @@ function waitingQuestion(requests) {
 }
 
 /**
- * One card. Money first, then a reply the resident must act on,
+ * One card. First a reply the resident must act on,
  * then the next visit, then a question still waiting, then away, then calm.
  */
 function pickNextThing(vm) {
   const t = (key, vars) => vm.t(key, vars);
   const requests = (vm.extras && vm.extras.requests) || [];
   const upcoming = vm.upcomingBookings || [];
-  const pay = unpaidKind(vm.order);
-
-  if (pay) {
-    const failed = pay === 'failed';
-    return {
-      kind: 'unpaid',
-      refId: '',
-      pending: false,
-      eyebrow: t('nextEyebrow'),
-      title: t(failed ? 'unpaidFailedTitle' : 'unpaidPendingTitle'),
-      body: t(failed ? 'unpaidFailedBody' : 'unpaidPendingBody'),
-      action: t('checkAgain'),
-      action2: '',
-      thenLine: thenVisit(vm),
-    };
-  }
 
   // The specialist offered a time. It comes before a pending new time, because the offer may be the
   // answer to exactly that; an offer whose start has passed is no longer a card.
@@ -228,7 +188,7 @@ function pickNextThing(vm) {
 
   const visit = upcoming[0];
   if (visit) {
-    const whenBits = [vm.formatTime(visit.scheduledAt), vm.visitLabel(visit), vm.showProvider ? (visit.providerName || (vm.order && vm.order.provider && vm.order.provider.name) || '') : ''].filter(Boolean).join(' · ');
+    const whenBits = [vm.formatTime(visit.scheduledAt), vm.visitLabel(visit), visit.providerName || (vm.order && vm.order.provider && vm.order.provider.name) || ''].filter(Boolean).join(' · ');
     const away = awayCovers(vm.extras && vm.extras.away, dayOf(visit.scheduledAt));
     let body = whenBits ? whenBits + '. ' + t('visitDo') : t('visitDo');
     if (away) body += ' ' + t('visitAway');
@@ -301,7 +261,7 @@ function pickNextThing(vm) {
   }
 
   const hp = vm.homeProfile;
-  const wantsCleanSetup = vm.hasCleaner !== false && !(vm.showProvider && vm.order && vm.order.source === 'manual' && vm.order.schedule === null);
+  const wantsCleanSetup = vm.hasCleaner !== false && !(vm.order && vm.order.source === 'manual' && vm.order.schedule === null);
   if (hp && typeof hp === 'object' && wantsCleanSetup) {
     // A home outside Estonia has no flower field to fill (minu.html homeInEstonia, lõik 5.1), so it is not asked for
     const fields = vm.homeInEstonia === false ? ['linens', 'access'] : ['linens', 'flowerPreference', 'access'];

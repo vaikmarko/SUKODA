@@ -1,5 +1,5 @@
 {
-  "about": "Desks as GET /api/haldus/me gives them (invoice from core.invoiceSummary, billing as billingView with X-Sukoda-App) and what haldus.html shows on them at a moment in a language: Konto's month, earned, plan and colleague rows, every month of Kuu kokkuvõte with its statement file, Pakett's line and invoices, and Kutsu kolleeg; then the example prices in the desk's empty price fields and countWord. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/money_test.dart runs mobile/lib/desk/money.dart; when the web changes, write its new answer here and change the app until its test is green. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 5c.",
+  "about": "Desks as GET /api/haldus/me gives them (invoice from core.invoiceSummary, billing as billingView with X-Sukoda-App) and what haldus.html shows on them at a moment in a language: Konto's month, plan and colleague rows, every month of Kuu kokkuvõte with its statement file, Pakett's line and invoices, and Kutsu kolleeg; then the example prices in the desk's empty price fields and countWord. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/money_test.dart runs mobile/lib/desk/money.dart; when the web changes, write its new answer here and change the app until its test is green. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 5c.",
   "desks": [
     {
       "name": "Mari: own homes in two months, free plan, two colleagues",
@@ -238,11 +238,9 @@
           "name": "et in December",
           "lang": "et",
           "now": "2026-12-11T10:00:00.000Z",
-          "earned": 1250,
           "want": {
             "konto": {
               "month": {"label":"Detsembri kokkuvõte","side":"215,50 €"},
-              "earned": "12,50 €",
               "plan": "Tasuta · 2 / 5 kodu",
               "colleague": "Kuu tasuta mõlemale"
             },
@@ -301,11 +299,9 @@
           "name": "en in December",
           "lang": "en",
           "now": "2026-12-11T10:00:00.000Z",
-          "earned": 0,
           "want": {
             "konto": {
               "month": {"label":"December summary","side":"215,50 €"},
-              "earned": null,
               "plan": "Free · 2 / 5 homes",
               "colleague": "A free month each"
             },
@@ -364,11 +360,9 @@
           "name": "ru in December",
           "lang": "ru",
           "now": "2026-12-11T10:00:00.000Z",
-          "earned": null,
           "want": {
             "konto": {
               "month": {"label":"Сводка за декабрь","side":"215,50 €"},
-              "earned": null,
               "plan": "Бесплатно · 2 / 5 домов",
               "colleague": "Обоим месяц бесплатно"
             },
@@ -427,11 +421,9 @@
           "name": "es in December",
           "lang": "es",
           "now": "2026-12-11T10:00:00.000Z",
-          "earned": null,
           "want": {
             "konto": {
               "month": {"label":"Resumen de diciembre","side":"215,50 €"},
-              "earned": null,
               "plan": "Gratis · 2 / 5 casas",
               "colleague": "Un mes gratis para ambos"
             },
@@ -490,11 +482,9 @@
           "name": "et on 1 January in Tallinn: the new month has no work yet",
           "lang": "et",
           "now": "2026-12-31T22:30:00.000Z",
-          "earned": 4500,
           "want": {
             "konto": {
               "month": {"label":"Jaanuari kokkuvõte","side":"0 €"},
-              "earned": "45,00 €",
               "plan": "Tasuta · 2 / 5 kodu",
               "colleague": "Kuu tasuta mõlemale"
             },
@@ -1434,7 +1424,6 @@
           "name": "ru in March",
           "lang": "ru",
           "now": "2027-03-29T12:00:00.000Z",
-          "earned": 900,
           "invoices": [
             {
               "id": "in_1",
@@ -1465,7 +1454,7 @@
             }
           ],
           "want": {
-            "konto": {"month":{"label":"Сводка за март","side":"626 €"},"earned":"9,00 €","plan":"Pro · 21 дом","colleague":null},
+            "konto": {"month":{"label":"Сводка за март","side":"626 €"},"plan":"Pro · 21 дом","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -1525,7 +1514,6 @@
           "name": "et in March",
           "lang": "et",
           "now": "2027-03-29T12:00:00.000Z",
-          "earned": 900,
           "invoices": [
             {
               "id": "in_1",
@@ -1558,7 +1546,6 @@
           "want": {
             "konto": {
               "month": {"label":"Märtsi kokkuvõte","side":"626 €"},
-              "earned": "9,00 €",
               "plan": "Pro · 21 kodu",
               "colleague": null
             },
@@ -1625,7 +1612,6 @@
           "name": "en in March",
           "lang": "en",
           "now": "2027-03-29T12:00:00.000Z",
-          "earned": 900,
           "invoices": [
             {
               "id": "in_1",
@@ -1658,7 +1644,6 @@
           "want": {
             "konto": {
               "month": {"label":"March summary","side":"626 €"},
-              "earned": "9,00 €",
               "plan": "Pro · 21 homes",
               "colleague": null
             },
@@ -1721,7 +1706,6 @@
           "name": "es in March",
           "lang": "es",
           "now": "2027-03-29T12:00:00.000Z",
-          "earned": 900,
           "invoices": [
             {
               "id": "in_1",
@@ -1754,7 +1738,6 @@
           "want": {
             "konto": {
               "month": {"label":"Resumen de marzo","side":"626 €"},
-              "earned": "9,00 €",
               "plan": "Pro · 21 casas",
               "colleague": null
             },
@@ -1874,11 +1857,9 @@
           "name": "es on New Year's Eve in Madrid",
           "lang": "es",
           "now": "2026-12-31T22:45:00.000Z",
-          "earned": 0,
           "want": {
             "konto": {
               "month": {"label":"Resumen de diciembre","side":"50 €"},
-              "earned": null,
               "plan": "El pago ha fallado, lo volveremos a intentar",
               "colleague": "Un mes gratis para ambos"
             },
@@ -1911,11 +1892,9 @@
           "name": "et after the year turned",
           "lang": "et",
           "now": "2027-01-02T10:00:00.000Z",
-          "earned": 0,
           "want": {
             "konto": {
               "month": {"label":"Jaanuari kokkuvõte","side":"0 €"},
-              "earned": null,
               "plan": "Makse ei õnnestunud, proovime uuesti",
               "colleague": "Kuu tasuta mõlemale"
             },
@@ -1959,7 +1938,6 @@
           "want": {
             "konto": {
               "month": {"label":"December summary","side":"50 €"},
-              "earned": null,
               "plan": "Payment failed, we will try again",
               "colleague": "A free month each"
             },
@@ -1992,7 +1970,6 @@
           "want": {
             "konto": {
               "month": {"label":"Сводка за декабрь","side":"50 €"},
-              "earned": null,
               "plan": "Оплата не прошла, повторим попытку",
               "colleague": "Обоим месяц бесплатно"
             },
@@ -2050,9 +2027,8 @@
           "name": "et",
           "lang": "et",
           "now": "2026-12-15T10:00:00.000Z",
-          "earned": 3999,
           "want": {
-            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 kodu","colleague":"Kuu tasuta mõlemale"},
+            "konto": {"month":null,"plan":"Pro · 1 kodu","colleague":"Kuu tasuta mõlemale"},
             "opens": 0,
             "months": [
               {
@@ -2078,9 +2054,8 @@
           "name": "en",
           "lang": "en",
           "now": "2026-12-15T10:00:00.000Z",
-          "earned": 3999,
           "want": {
-            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 home","colleague":"A free month each"},
+            "konto": {"month":null,"plan":"Pro · 1 home","colleague":"A free month each"},
             "opens": 0,
             "months": [
               {
@@ -2106,9 +2081,8 @@
           "name": "ru",
           "lang": "ru",
           "now": "2026-12-15T10:00:00.000Z",
-          "earned": 3999,
           "want": {
-            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 дом","colleague":"Обоим месяц бесплатно"},
+            "konto": {"month":null,"plan":"Pro · 1 дом","colleague":"Обоим месяц бесплатно"},
             "opens": 0,
             "months": [
               {
@@ -2134,9 +2108,8 @@
           "name": "es",
           "lang": "es",
           "now": "2026-12-15T10:00:00.000Z",
-          "earned": 3999,
           "want": {
-            "konto": {"month":null,"earned":"39,99 €","plan":"Pro · 1 casa","colleague":"Un mes gratis para ambos"},
+            "konto": {"month":null,"plan":"Pro · 1 casa","colleague":"Un mes gratis para ambos"},
             "opens": 0,
             "months": [
               {
@@ -2191,7 +2164,7 @@
           "lang": "et",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Tasuta · 5 / 5 kodu","colleague":"Kuu tasuta mõlemale"},
+            "konto": {"month":null,"plan":"Tasuta · 5 / 5 kodu","colleague":"Kuu tasuta mõlemale"},
             "opens": 0,
             "months": [
               {
@@ -2215,7 +2188,7 @@
           "lang": "ru",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Бесплатно · 5 / 5 домов","colleague":"Обоим месяц бесплатно"},
+            "konto": {"month":null,"plan":"Бесплатно · 5 / 5 домов","colleague":"Обоим месяц бесплатно"},
             "opens": 0,
             "months": [
               {
@@ -2267,7 +2240,7 @@
           "lang": "et",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Pro · 3 kodu","colleague":null},
+            "konto": {"month":null,"plan":"Pro · 3 kodu","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2291,7 +2264,7 @@
           "lang": "en",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Pro · 3 homes","colleague":null},
+            "konto": {"month":null,"plan":"Pro · 3 homes","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2315,7 +2288,7 @@
           "lang": "ru",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Pro · 3 дома","colleague":null},
+            "konto": {"month":null,"plan":"Pro · 3 дома","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2339,7 +2312,7 @@
           "lang": "es",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Pro · 3 casas","colleague":null},
+            "konto": {"month":null,"plan":"Pro · 3 casas","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2391,7 +2364,7 @@
           "lang": "et",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Makse ei õnnestunud, proovime uuesti","colleague":null},
+            "konto": {"month":null,"plan":"Makse ei õnnestunud, proovime uuesti","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2415,7 +2388,7 @@
           "lang": "en",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Payment failed, we will try again","colleague":null},
+            "konto": {"month":null,"plan":"Payment failed, we will try again","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2439,7 +2412,7 @@
           "lang": "ru",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Оплата не прошла, повторим попытку","colleague":null},
+            "konto": {"month":null,"plan":"Оплата не прошла, повторим попытку","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2463,7 +2436,7 @@
           "lang": "es",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"El pago ha fallado, lo volveremos a intentar","colleague":null},
+            "konto": {"month":null,"plan":"El pago ha fallado, lo volveremos a intentar","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2518,7 +2491,7 @@
           "lang": "et",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Pro · 3 kodu","colleague":null},
+            "konto": {"month":null,"plan":"Pro · 3 kodu","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2542,7 +2515,7 @@
           "lang": "en",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Pro · 3 homes","colleague":null},
+            "konto": {"month":null,"plan":"Pro · 3 homes","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2566,7 +2539,7 @@
           "lang": "ru",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Pro · 3 дома","colleague":null},
+            "konto": {"month":null,"plan":"Pro · 3 дома","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2590,7 +2563,7 @@
           "lang": "es",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"earned":null,"plan":"Pro · 3 casas","colleague":null},
+            "konto": {"month":null,"plan":"Pro · 3 casas","colleague":null},
             "opens": 0,
             "months": [
               {
@@ -2612,7 +2585,7 @@
       ]
     },
     {
-      "name": "Rosa in Houston: her clients pay in dollars, card money stays in euros",
+      "name": "Rosa in Houston: her clients pay in dollars",
       "me": {
         "provider": {"id":"p-rosa","name":"Rosa Reyes","services":["cleaning"],"timeZone":"America/Chicago","country":"US","currency":"USD","clientLang":"en"},
         "maintenanceCatalogue": [],
@@ -2757,9 +2730,8 @@
           "name": "es",
           "lang": "es",
           "now": "2026-12-10T22:00:00.000Z",
-          "earned": 4550,
           "want": {
-            "konto": {"month":{"label":"Resumen de diciembre","side":"$1,500.50"},"earned":"45,50 €","plan":"Gratis · 2 / 5 casas","colleague":null},
+            "konto": {"month":{"label":"Resumen de diciembre","side":"$1,500.50"},"plan":"Gratis · 2 / 5 casas","colleague":null},
             "opens": 1,
             "months": [
               {
@@ -2805,7 +2777,7 @@
           "lang": "en",
           "now": "2026-12-10T22:00:00.000Z",
           "want": {
-            "konto": {"month":{"label":"December summary","side":"$1,500.50"},"earned":null,"plan":"Free · 2 / 5 homes","colleague":null},
+            "konto": {"month":{"label":"December summary","side":"$1,500.50"},"plan":"Free · 2 / 5 homes","colleague":null},
             "opens": 1,
             "months": [
               {
@@ -2851,7 +2823,7 @@
           "lang": "et",
           "now": "2026-12-10T22:00:00.000Z",
           "want": {
-            "konto": {"month":{"label":"Detsembri kokkuvõte","side":"$1,500.50"},"earned":null,"plan":"Tasuta · 2 / 5 kodu","colleague":null},
+            "konto": {"month":{"label":"Detsembri kokkuvõte","side":"$1,500.50"},"plan":"Tasuta · 2 / 5 kodu","colleague":null},
             "opens": 1,
             "months": [
               {
@@ -2897,7 +2869,7 @@
           "lang": "ru",
           "now": "2026-12-10T22:00:00.000Z",
           "want": {
-            "konto": {"month":{"label":"Сводка за декабрь","side":"$1,500.50"},"earned":null,"plan":"Бесплатный · 2 / 5 домов","colleague":null},
+            "konto": {"month":{"label":"Сводка за декабрь","side":"$1,500.50"},"plan":"Бесплатный · 2 / 5 домов","colleague":null},
             "opens": 1,
             "months": [
               {
@@ -3007,7 +2979,7 @@
           "lang": "en",
           "now": "2026-12-12T12:00:00.000Z",
           "want": {
-            "konto": {"month":{"label":"December summary","side":"£122.50"},"earned":null,"plan":"Free · 2 / 5 homes","colleague":null},
+            "konto": {"month":{"label":"December summary","side":"£122.50"},"plan":"Free · 2 / 5 homes","colleague":null},
             "opens": 0,
             "months": [
               {

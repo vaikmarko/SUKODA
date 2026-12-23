@@ -78,7 +78,6 @@
         const use = kind || (n && n.kind);
         if (!n || use === 'loading') return;
         if (n.kind !== 'proposal') this.proposalError = '';
-        if (use === 'unpaid') { this.loadProfile(); return; }
         if (n.kind === 'proposal') {
             const offer = (this.extras.requests || []).find((x) => x.id === n.refId);
             if (!offer) return;
@@ -187,7 +186,6 @@
     extrasLoaded: false,
     requestService: null,
     requestDate: '',
-    quoteLine: '',
     requestWindow: 'any',
     requestNote: '',
     requestUrgent: false,
@@ -209,7 +207,6 @@
     telliCalOpen: false,
     minePane: '',
     linkCopied: false,
-    telliPay: false,
     flowerMode: 'season',
     flowerTone: '',
     flowerAmount: null,
@@ -221,8 +218,6 @@
     ],
     telliDate: '',
     telliCursor: '',
-    telliRhythm: 'once',
-    telliQuote: null,
     telliBusy: false,
     inviteBusy: '',
     inviteRole: '',
@@ -242,7 +237,7 @@
     threadSending: false,
     threadError: '',
 
-    // Kodu hooldusrütm (recurring upkeep) + kodu dokumendid
+    // Kodu hooldusrütm (recurring upkeep)
     maintAdding: false,          // custom-item form open
     maintForm: { name: '', intervalMonths: 6, lastDoneAt: '' },
     maintDoneFor: null,          // item id whose tehtud-date picker is open
@@ -305,13 +300,6 @@
             if (!this.authenticated) return;
             // Kutse.html: the invitation link greets before the home opens. In memory only, so a reload goes straight in.
             if (urlToken && urlParams.get('kutse') === '1') this.greeting = true;
-            const paid = urlParams.get('makstud');
-            if (paid === '1' || paid === '0') {
-                this.activeTab = 'extras';
-                if (paid === '1') this.telliDone = this.t('paidBack');
-                else this.telliError = this.t('payCancelled');
-                window.history.replaceState({}, '', '/minu');
-            }
             // Deep link from an e-mail: /minu?request=<id> opens that request's thread
             const reqId = urlParams.get('request');
             if (reqId && this.authenticated) {
@@ -400,7 +388,6 @@
                 this.extras = { ...this.extras, ...data };
                 this.extrasLoaded = true;
                 if (window.SUKODA_PUSH) window.SUKODA_PUSH.offer({ audience: 'home', token: this.token, lang: this.lang, when: (this.upcomingBookings || []).length > 0 });
-                this.refreshTelliQuote();
                 this.loadHomes();
                 // White label: the tab reads as the developer's portal
                 if (this.brand?.name) document.title = `${this.brand.name} | ${this.t('tabKodu')}`;
@@ -649,21 +636,6 @@
         this.requestNote = '';
         this.requestError = '';
         this.requestDone = null;
-        this.quoteLine = '';
-        this.refreshQuote();
-    },
-    async refreshQuote() {
-        this.quoteLine = '';
-        const s = this.requestService;
-        // The housekeeper's own client settles with her directly (plan §3.3): no line about paying by card
-        if (!s || (s.kind || 'visit') !== 'visit' || this.showProvider) return;
-        try {
-            const res = await fetch('/api/me/requests/quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.token }, body: JSON.stringify({ serviceId: s.id }) });
-            const data = await res.json();
-            if (!res.ok || !data.priced || !data.priceCents) return;
-            if (!data.cardRequired) this.quoteLine = this.t('giftCovers');
-            else this.quoteLine = this.t('payBefore', { amount: (data.residentCents / 100).toFixed(2).replace('.', ',') + ' €' });
-        } catch (e) { /* the written price line stays */ }
     },
     serviceById(id) {
         return (this.extras.catalogue || []).find((s) => s.id === id) || this.ownServiceRows.find((s) => s.id === id) || null;
@@ -686,40 +658,13 @@
     toggleTelliAddon(id) {
         this.telliAddons = { ...this.telliAddons, [id]: !this.telliAddons[id] };
         this.telliDone = '';
-        this.refreshTelliQuote();
-    },
-    euro(cents) {
-        const n = Number(cents) / 100;
-        if (!Number.isFinite(n) || n < 0) return '';
-        const text = Math.round(n * 100) % 100 === 0 ? String(Math.round(n)) : n.toFixed(2).replace('.', ',');
-        return text + ' €';
     },
     get cleanShelfPrice() {
         const row = this.serviceById('extra-clean');
         return this.plainMoney((row && row.priceHint) || '');
     },
-    get cleanRowPrice() {
-        if (this.telliOpen === 'clean' && !this.telliPay) return '';
-        if (this.showProvider || this.quoteHasFloor) return this.cleanShelfPrice;
-        if (this.telliOpen === 'clean' && this.telliSumAmount) return this.telliSumAmount;
-        return this.cleanShelfPrice;
-    },
-    get telliSumAmount() {
-        const q = this.telliQuote;
-        if (!q || q.unpriced || !q.residentCents) return '';
-        return this.euro(q.residentCents);
-    },
-    isFloorPrice(text) {
-        return /^(alates|from|от)\b/i.test(String(text || '').trim());
-    },
-    get quoteHasFloor() {
-        const lines = (this.telliQuote && this.telliQuote.lines) || [];
-        return lines.some((line) => line && !line.covered && this.isFloorPrice(line.hint));
-    },
     get upkeepSuggestions() {
-        const list = this.maintenance.suggestions || [];
-        if (!this.showProvider) return list;
-        return list.filter((item) => item.id !== 'warranty-inspection' && item.id !== 'sealant-check');
+        return this.maintenance.suggestions || [];
     },
     get hasCleaner() {
         return Boolean(this.order?.provider || this.extras?.provider);
@@ -744,13 +689,11 @@
     },
     get telliPrimaryExtras() {
         const ids = ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'flowers'];
-        return ids.map((id) => this.serviceById(id)).filter((s) => s && (!this.showProvider || this.isOrderable(s))).concat(this.ownServiceRows);
+        return ids.map((id) => this.serviceById(id)).filter((s) => s && this.isOrderable(s)).concat(this.ownServiceRows);
     },
     get telliMoreExtras() {
         const ids = ['linens', 'ironing', 'laundry', 'rugs', 'away-care', 'other'];
-        // „Muu soov“ from the catalogue has no price, and a home that pays by card cannot send an unpriced wish:
-        // there the row „Muu soov“ to the cleaner (a written question) is the way, so this one is left out.
-        return ids.map((id) => this.serviceById(id)).filter((s) => s && (!this.showProvider || this.isOrderable(s)) && !(s.id === 'other' && !this.showProvider && this.hasCleaner));
+        return ids.map((id) => this.serviceById(id)).filter((s) => s && this.isOrderable(s));
     },
     get telliConnectedPartnerServices() {
         const ids = ['babysitting', 'after-school', 'dog-walk', 'pet-sitting', 'hang-mount', 'assembly', 'lawn', 'hedge', 'outdoor-wash', 'seasonal-garden'];
@@ -772,12 +715,12 @@
     },
     get canOrderCleanRow() {
         const s = this.serviceById('extra-clean');
-        return !!s && (!this.showProvider || this.isOrderable(s));
+        return !!s && this.isOrderable(s);
     },
     get canAttachToNextClean() {
         const s = this.serviceById(this.telliOpen);
         const cat = s ? s.category : '';
-        return Boolean(this.nextCleanDay && this.telliOpen && (cat === 'cleaning' || cat === 'flowers') && !['clean', 'fix', 'warranty', 'away-care', 'note'].includes(this.telliOpen));
+        return Boolean(this.nextCleanDay && this.telliOpen && (cat === 'cleaning' || cat === 'flowers') && !['clean', 'fix', 'away-care', 'note'].includes(this.telliOpen));
     },
     get nextCleanShort() {
         return this.nextCleanDay ? this.whenMid(this.nextCleanDay, false) : '';
@@ -808,13 +751,13 @@
     },
     get telliServiceId() {
         if (!this.telliOpen || this.telliOpen === 'clean') return 'extra-clean';
-        const mapped = { warranty: 'warranty-claim', fix: 'small-repairs', note: 'cleaning-note' }[this.telliOpen];
+        const mapped = { fix: 'small-repairs', note: 'cleaning-note' }[this.telliOpen];
         if (String(this.telliOpen).startsWith('own-')) return 'other';
         return mapped || this.telliOpen;
     },
     /** No partner for this service yet: the press records interest, it does not book a visit. */
     get telliGathering() {
-        if (!this.telliOpen || this.telliOpen === 'warranty' || this.telliOpen === 'note') return false;
+        if (!this.telliOpen || this.telliOpen === 'note') return false;
         const service = this.serviceById(this.telliServiceId);
         return !!service && !this.isOrderable(service);
     },
@@ -877,10 +820,6 @@
     },
     get telliButtonLabel() {
         if (this.telliOpen === 'note') return this.t('sendWord');
-        if (this.showProvider || this.quoteHasFloor) return this.t('confirmOrder');
-        if (this.telliSumAmount && this.telliQuote && this.telliQuote.cardRequired) {
-            return this.t('confirmPay', { amount: this.telliSumAmount });
-        }
         return this.t('confirmOrder');
     },
     get telliScreenTitle() {
@@ -890,20 +829,9 @@
         const row = this.serviceById(this.telliOpen);
         return (row && row.name) || this.t('tabServices');
     },
-    get cleanShownPrice() {
-        // Her own client pays her, so the sum is hers or none: the quote is SUKODA's guide price
-        if (this.showProvider) return this.cleanShelfPrice;
-        if (this.telliSumAmount && !this.quoteHasFloor) return this.telliSumAmount;
-        return this.cleanShelfPrice || '';
-    },
-    get flowerShownPrice() {
-        if (this.telliSumAmount && !this.quoteHasFloor) return this.telliSumAmount;
-        return this.addonPrice('flowers') || '';
-    },
     get cleanButtonText() {
         if (this.telliBusy) return this.t('telliSending');
         if (this.telliGathering) return this.t('wantIt');
-        if (!this.showProvider && this.telliQuote && this.telliQuote.cardRequired && this.telliSumAmount) return this.t('confirmPay', { amount: this.telliSumAmount });
         // „Telli“, as every other form: the housekeeper confirms the time, not the family
         return this.t('confirmOrder');
     },
@@ -913,10 +841,10 @@
         return this.t('orderFlowersPriced', { amount: this.flowerSumText });
     },
     // The cleaner's own flower price starts the amount, 35 € when she has none (decided Nov 2026).
-    // The resident turns it; the cleaner buys the bouquet and bills it, there is no card payment.
+    // The resident turns it; the cleaner buys the bouquet and bills it.
     get flowerSum() {
         if (this.flowerAmount != null) return this.flowerAmount;
-        const m = String(this.flowerShownPrice || '').match(/\d+/);
+        const m = this.addonPrice('flowers').match(/\d+/);
         const n = m ? Number(m[0]) : 35;
         return n >= 5 && n <= 500 ? n : 35;
     },
@@ -927,18 +855,7 @@
         this.flowerAmount = Math.min(500, Math.max(5, this.flowerSum + delta));
     },
     openTelli(id) {
-        if (id === 'clean') this.telliPay = false;
-        if (this.telliOpen === id) {
-            if (id === 'clean') this.refreshTelliQuote();
-            return;
-        }
-        this.setTelliOpen(id);
-    },
-    openPaidClean() {
-        this.telliPay = true;
-        this.telliRhythm = 'once';
-        if (this.telliOpen !== 'clean') this.setTelliOpen('clean');
-        else this.refreshTelliQuote();
+        if (this.telliOpen !== id) this.setTelliOpen(id);
     },
     setTelliOpen(id) {
         const was = this.telliOpen;
@@ -954,8 +871,6 @@
         this.telliNote = '';
         this.telliTiming = this.nextCleanDay ? 'next' : 'pick';
         if (!this.flowerTone) this.flowerTone = (this.homeProfile && this.homeProfile.flowerPreference) || '';
-        if (this.telliOpen === 'clean' && (this.includedCleanLine || this.telliPay)) this.telliRhythm = 'once';
-        if (this.telliOpen && this.telliOpen !== 'warranty' && this.telliOpen !== 'note') this.refreshTelliQuote();
         this.telliCalOpen = false;
         if (this.telliOpen) {
             const svc = this.serviceById(this.telliServiceId);
@@ -1101,49 +1016,25 @@
         const request = (this.extras.requests || []).find((item) => item.id === row.requestId);
         if (request) this.openThread(request);
     },
-    /** A home whose terms include cleans by a spoken quota orders one clean at a time: no rhythm picker, no card. */
-    get includedCleanLine() {
-        const row = (this.extras.categories || []).find((c) => c.id === 'cleaning');
-        const quota = row && row.terms && row.terms.quota;
-        return quota ? String(quota) : '';
-    },
     get nextCleanVisit() {
         return (this.upcomingBookings || []).find((b) => b.kind !== 'extra') || null;
-    },
-    async refreshTelliQuote() {
-        if (!this.token) return;
-        const panel = this.telliOpen || this.telliPanel;
-        if (panel === 'note' || panel === 'warranty') { this.telliQuote = null; return; }
-        const serviceId = this.telliServiceId;
-        try {
-            const res = await fetch('/api/me/requests/quote', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + this.token },
-                body: JSON.stringify({ serviceId, addonIds: panel === 'clean' ? this.telliAddonIds() : [], pay: panel === 'clean' && this.telliPay }),
-            });
-            const data = await res.json();
-            if (res.ok) this.telliQuote = data;
-        } catch (e) { /* the price lines stay as written */ }
     },
     async submitTelli() {
         const panel = this.telliOpen || this.telliPanel;
         const isNote = panel === 'note';
-        const effectiveDate = isNote ? null : ((panel === 'clean' || panel === 'fix' || panel === 'warranty') ? this.telliDate : this.telliEffectiveDate);
+        const effectiveDate = isNote ? null : ((panel === 'clean' || panel === 'fix') ? this.telliDate : this.telliEffectiveDate);
         if (this.telliBusy || (!isNote && !this.telliGathering && !effectiveDate)) return;
         const words = (this.telliNote || '').trim();
-        if ((isNote || panel === 'other' || panel === 'fix' || panel === 'warranty') && words.length < 5) return;
+        if ((isNote || panel === 'other' || panel === 'fix') && words.length < 5) return;
         if (panel === 'flowers' && this.flowerMode === 'tone' && this.flowerChoice().length < 2) return;
         this.telliBusy = true;
         this.telliError = '';
         this.telliDone = '';
-        let payRedirect = false;
         const ids = panel === 'clean' ? this.telliAddonIds() : [];
         const names = ids.map((id) => this.serviceById(id)?.name).filter(Boolean);
         const flowerBit = (panel === 'flowers' || (panel === 'clean' && this.telliAddons.flowers)) ? this.t('flowerLine', { choice: this.flowerChoice() }) : '';
-        const rhythmName = { weekly: 'rhythmWeek', biweekly: 'rhythmTwo', monthly: 'rhythmMonth' }[this.telliRhythm];
-        const rhythmBit = panel === 'clean' && rhythmName ? this.t('rhythmNote', { rhythm: this.t(rhythmName).toLowerCase() }) : '';
         const note = panel === 'clean'
-            ? [rhythmBit, this.t('telliNoteOnce'), names.length ? this.t('telliNoteExtras', { list: names.join(', ') }) : '', flowerBit].filter(Boolean).join(' ')
+            ? [this.t('telliNoteOnce'), names.length ? this.t('telliNoteExtras', { list: names.join(', ') }) : '', flowerBit].filter(Boolean).join(' ')
             : panel === 'flowers'
                 ? [flowerBit, words].filter(Boolean).join(' ')
                 : words;
@@ -1161,24 +1052,17 @@
                     access: isNote ? '' : ((this.homeProfile.access || '').trim() || this.t('telliHome')),
                     urgent: false,
                     addonIds: ids,
-                    ...(panel === 'clean' && !this.telliPay && this.telliRhythm && this.telliRhythm !== 'once' ? { rhythm: this.telliRhythm } : {}),
-                    ...(panel === 'clean' && this.telliPay ? { pay: true } : {}),
                     ...(panel === 'flowers' || (panel === 'clean' && this.telliAddons.flowers) ? { flowerAmount: this.flowerSum } : {}),
                     ...(String(panel).startsWith('own-') ? { ownServiceId: panel } : {}),
                 }),
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(this.failText(res, data, this.t('telliFailed')));
-            if (data.checkoutUrl) {
-                payRedirect = true;
-                window.location.assign(data.checkoutUrl);
-                return;
-            }
             this.telliDone = data.interest
                 ? this.t('noted')
                 : (isNote
                     ? this.t('noteSentCleaner')
-                    : (this.showProvider && this.providerFace ? this.t('telliSentNamed', { name: this.providerFace }) : this.t('telliSent')));
+                    : (this.providerFace ? this.t('telliSentNamed', { name: this.providerFace }) : this.t('telliSent')));
             this.telliAddons = { flowers: false, windows: false, linens: false, 'appliance-care': false };
             this.telliNote = '';
             if (isNote) this.telliOpen = '';
@@ -1186,7 +1070,7 @@
         } catch (e) {
             this.telliError = this.caughtText(e, this.t('telliFailed'));
         } finally {
-            if (!payRedirect) this.telliBusy = false;
+            this.telliBusy = false;
         }
     },
     closeRequest() {
@@ -1335,11 +1219,10 @@
     get maintenanceDue() { return this.maintenance.items.filter((i) => i.state !== 'ok' && i.doneBy !== 'provider').length; },
     get maintHomeItems() { return this.maintenance.items.filter((i) => i.doneBy !== 'provider'); },
     get maintProviderItems() { return this.maintenance.items.filter((i) => i.doneBy === 'provider'); },
-    get showProvider() { return this.extras?.showProvider === true; },
     get providerFace() { return this.shortName(this.extras?.provider?.name || this.order?.provider?.name || this.extras?.partners?.[0]?.name || ''); },
     get providerFirstName() { return (this.maintenance.provider?.name || this.extras.provider?.name || '').split(' ')[0]; },
     get requestDoneBody() {
-        const name = this.showProvider ? (this.shortName(this.requestDone?.providerName) || this.providerFace) : '';
+        const name = this.shortName(this.requestDone?.providerName) || this.providerFace;
         if (this.requestDone?.interest) return this.t('notedOpen');
         if (this.requestKind === 'question') return name ? this.t('questionNamed', { name }) : this.t('questionIn');
         if (this.requestKind === 'issue') return name ? this.t('issueNamed', { name }) : this.t('issueIn');
@@ -1459,7 +1342,6 @@
         return out;
     },
 
-    // ---- Dokumendid ----
     async submitRequest() {
         if (!this.requestService || this.requestProcessing) return;
         this.requestProcessing = true;
@@ -2307,7 +2189,7 @@
                                 </template>
                                 <div x-show="upcomingBookings.length === 0 && pendingReschedules.length === 0" class="px-6 py-10">
                                     <p class="text-sm text-muted font-sans font-light" x-text="t('upcomingEmpty')"></p>
-                                    <button type="button" class="p-go mt-5" @click="activeTab = 'extras'; openPaidClean()" x-text="t('orderCleanBtn')"></button>
+                                    <button type="button" class="p-go mt-5" @click="activeTab = 'extras'; openTelli('clean')" x-text="t('orderCleanBtn')"></button>
                                 </div>
                                 <template x-for="booking in upcomingBookings" :key="booking.id">
                                     <div class="px-6 py-4 border-b border-line last:border-b-0 flex items-baseline justify-between gap-4">
@@ -2346,7 +2228,7 @@
                                 </div>
                                 <div class="p-6">
                                     <p class="font-serif text-3xl font-light" x-text="getPackageName(order?.package)"></p>
-                                    <p class="text-sm text-muted font-sans font-light mt-1" x-show="showProvider && order?.provider?.name" x-text="order?.provider?.name"></p>
+                                    <p class="text-sm text-muted font-sans font-light mt-1" x-show="order?.provider?.name" x-text="order?.provider?.name"></p>
                                 </div>
                             </div>
 
@@ -2456,7 +2338,7 @@
                                 <!-- The row is the flex box: .eyebrow is its own display and would ignore the utilities -->
                                 <div class="flex items-center gap-2 mb-2">
                                     <span class="w-2 h-2 rounded-full shrink-0" :class="partnerDot(requestService?.category)"></span>
-                                    <span class="eyebrow" x-text="requestNoun + (showProvider && partnerNameFor(requestService) ? ' · ' + shortName(partnerNameFor(requestService)) : '')"></span>
+                                    <span class="eyebrow" x-text="requestNoun + (partnerNameFor(requestService) ? ' · ' + shortName(partnerNameFor(requestService)) : '')"></span>
                                 </div>
                                 <h3 id="request-modal-title" tabindex="-1" class="font-serif text-2xl font-light leading-tight" x-text="requestService?.name"></h3>
                             </div>
@@ -2466,7 +2348,6 @@
                         <div x-show="requestService?.id !== 'other' && requestService?.id !== 'cleaning-note' && (requestPriceLine || requestPriceBlurb)" class="mb-7 bg-cream/40 border border-line p-4">
                             <p class="eyebrow" x-text="t('priceLabel')"></p>
                             <p x-show="requestPriceLine" class="font-sans text-sm mt-1.5" x-text="requestPriceLine"></p>
-                            <p x-show="quoteLine" class="font-sans text-sm mt-2" x-text="quoteLine"></p>
                             <p x-show="requestPriceBlurb" class="text-sm text-muted font-sans font-light mt-2 leading-relaxed" x-text="requestPriceBlurb"></p>
                         </div>
 
@@ -2549,7 +2430,7 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 mb-2">
                                 <span class="w-2 h-2 rounded-full shrink-0" :class="partnerDot(viewRequest?.category)"></span>
-                                <span class="eyebrow truncate" x-text="(viewRequest ? requestStatusLabel(viewRequest.status, viewRequest) : '') + (showProvider && viewRequest?.providerName ? ' · ' + shortName(viewRequest?.providerName) : '')"></span>
+                                <span class="eyebrow truncate" x-text="(viewRequest ? requestStatusLabel(viewRequest.status, viewRequest) : '') + (viewRequest?.providerName ? ' · ' + shortName(viewRequest?.providerName) : '')"></span>
                             </div>
                             <h3 id="thread-modal-title" tabindex="-1" class="font-serif text-2xl font-light leading-tight" x-text="viewRequest?.serviceName"></h3>
                         </div>
@@ -2579,7 +2460,7 @@
                         <template x-for="m in threadMessages" :key="m.id">
                             <div>
                                 <p class="eyebrow mb-1">
-                                    <span x-text="m.by === 'client' ? (m.name || t('youShort')) : (showProvider ? (m.name || viewRequest?.providerName || '') : 'SUKODA')"></span>
+                                    <span x-text="m.by === 'client' ? (m.name || t('youShort')) : (m.name || viewRequest?.providerName || '')"></span>
                                     <span x-show="m.at" x-text="' · ' + formatMsgTime(m.at)"></span>
                                 </p>
                                 <p class="text-sm font-sans font-light leading-relaxed whitespace-pre-line" :class="m.by === 'provider' ? 'bg-cream/50 border border-line p-3' : ''" x-text="m.text"></p>
@@ -2592,7 +2473,7 @@
                         <p x-show="threadError" x-cloak class="text-sm text-err mt-2" x-text="threadError" role="alert"></p>
                         <div class="flex items-center justify-between gap-4 mt-3">
                             <button type="submit" :disabled="!threadText.trim() || threadSending" class="p-go is-sm" x-text="threadSending ? t('telliSending') : t('sendWord')"></button>
-                            <button type="button" x-show="viewRequest?.status === 'requested' || (viewRequest?.status === 'declined' && !viewRequest?.paid)" @click="cancelRequest(viewRequest).then((ok) => { if (ok) closeThread(); })" class="p-go-2 is-sm" x-text="viewRequest?.status === 'declined' ? t('hideIt') : t('withdraw')"></button>
+                            <button type="button" x-show="viewRequest?.status === 'requested' || viewRequest?.status === 'declined'" @click="cancelRequest(viewRequest).then((ok) => { if (ok) closeThread(); })" class="p-go-2 is-sm" x-text="viewRequest?.status === 'declined' ? t('hideIt') : t('withdraw')"></button>
                         </div>
                     </form>
                 </div>

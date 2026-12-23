@@ -78,7 +78,6 @@ final screens = <String, Widget Function(AppState s)>{
   'kodu, the visit card': (s) => _home(s, extras: _homeExtras(away: [{'from': '2026-12-14', 'to': '2026-12-16'}], requests: [_waitingIssue])),
   'kodu, an offer': (s) => _home(s, bookings: const [], extras: _homeExtras(requests: [_offer])),
   'kodu, a new time waiting': (s) => _home(s, extras: _homeExtras(requests: [_newTime])),
-  'kodu, unpaid with the next visit': (s) => _home(s, order: {'status': 'pending'}, extras: _homeExtras()),
   'kodu, the extras failed': (s) => _home(s, bookings: const [], extras: null, error: s.t('app.loadFail')),
   'kodu, a visit with no name': (s) => _home(s, order: {'provider': null}, bookings: [{..._homeVisit, 'providerName': null}], extras: {..._homeExtras(), 'provider': null}),
   'kodu, calm with the emergency line': (s) => _home(s, bookings: [_homeDone], extras: _homeExtras(brand: {'emergencyPhone': '+372 5555 0101'})),
@@ -354,7 +353,7 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await tester.enterText(find.byType(TextField), 'Kuus akent teisel korrusel, rõduuks ja klaasid mõlemalt poolt');
     FocusManager.instance.primaryFocus?.unfocus();
     await tester.pumpAndSettle();
-    await _telli(tester, s, [s.home!.view.telliButtonLabel('windows', null)], tab: false);
+    await _telli(tester, s, [s.home!.view.telliButtonLabel('windows')], tab: false);
     expect(find.text(s.t('home.errMany')), findsOneWidget);
   },
   'telli, the clean with everything and the error': (tester, s) async {
@@ -387,7 +386,9 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     final was = shareSheet;
     shareSheet = (text, origin) async => true;
     addTearDown(() => shareSheet = was);
-    await _telli(tester, s, [s.t('home.orderFix'), s.t('home.inviteSend')]);
+    // As Hooldus opens it where no one does the work yet
+    await _push(tester, TelliForm(state: s, home: s.home!, open: 'fix', when: s.home!.telliWhen));
+    await _telli(tester, s, [s.t('home.inviteSend')], tab: false);
     expect(find.textContaining('kutse=AB12CD34EF56'), findsOneWidget);
   },
   'visit card': (tester, s) => _push(tester, VisitScreen(state: s, desk: s.desk!, id: 'v1')),
@@ -593,8 +594,6 @@ final answers = <String, http.Response? Function(http.Request req)>{
       req.body.contains('"signup"') ? json(429, {}) : json(200, {'unknown': true, 'email': _longEmail, 'name': 'Kristiina Tammekivi-Lepasaar', 'trusted': true, 'hidden': true}),
   'sign-in, an account to link and the error': (req) => json(200, {'unknown': true, 'email': _longEmail, 'name': '', 'trusted': true, 'hidden': false}),
   'sign-up, an account without a name': (req) => json(200, {'unknown': true, 'email': _longEmail, 'name': '', 'trusted': true, 'hidden': false}),
-  // Teenitud, read as Konto opens: a sum with thousands
-  'konto, every row': (req) => req.url.path == '/api/haldus/earned' ? json(200, {'cents': 1234567}) : null,
   'kinnita, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
   'paku, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
   'graafik, monthly and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : null,
@@ -615,11 +614,11 @@ final answers = <String, http.Response? Function(http.Request req)>{
   'hooldus, a row open and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : json(200, _upkeepExtras()),
   'hooldus, the form and the error': (req) => req.method == 'POST' ? json(429, {'error': 'Too many requests'}) : json(200, _upkeepExtras()),
   'telli, a form and the error': (req) =>
-      req.url.path == '/api/me/requests' ? json(429, {'error': 'Too many requests'}) : json(200, {'total': '45 €', 'unpriced': false}),
-  'telli, the clean with everything and the error': (req) => req.url.path == '/api/me/requests' ? json(429, {'error': 'Too many requests'}) : json(200, {'unpriced': false}),
-  'telli, the flowers on a day and the error': (req) => req.url.path == '/api/me/requests' ? json(429, {'error': 'Too many requests'}) : json(200, {'unpriced': false}),
+      req.url.path == '/api/me/requests' ? json(429, {'error': 'Too many requests'}) : null,
+  'telli, the clean with everything and the error': (req) => req.url.path == '/api/me/requests' ? json(429, {'error': 'Too many requests'}) : null,
+  'telli, the flowers on a day and the error': (req) => req.url.path == '/api/me/requests' ? json(429, {'error': 'Too many requests'}) : null,
   'telli, the owner\'s invite': (req) =>
-      req.method == 'POST' && req.url.path != '/api/me/requests/quote' ? json(200, {'url': 'https://sukoda.ee/haldus?alusta&kutse=AB12CD34EF56&role=handyman&lang=et'}) : null,
+      req.method == 'POST' ? json(200, {'url': 'https://sukoda.ee/haldus?alusta&kutse=AB12CD34EF56&role=handyman&lang=et'}) : null,
   'olen eemal, saved with kept visits': (req) => req.method == 'POST'
       ? json(200, {
           'success': true,
@@ -701,7 +700,6 @@ const _spanish = {
   'kodu, the visit card',
   'kodu, an offer',
   'kodu, a new time waiting',
-  'kodu, unpaid with the next visit',
   'kodu, the extras failed',
   'kodu, a visit with no name',
   'kodu, calm with the emergency line',
@@ -977,7 +975,7 @@ Widget _home(
 }
 
 Map<String, dynamic> _homeExtras({List<Map<String, dynamic>> requests = const [], List<Map<String, dynamic>> away = const [], Map<String, dynamic>? brand}) =>
-    {'requests': requests, 'away': away, 'showProvider': true, 'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}, 'brand': brand};
+    {'requests': requests, 'away': away, 'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}, 'brand': brand};
 
 /// The server's 200 to „Muuda aega“ of the next visit (functions/haldus.js:6722)
 const _newTimeAsked = {
@@ -1030,7 +1028,6 @@ const _homeDone = {
 final _noCleaner = {
   ..._homeExtras(),
   'provider': null,
-  'showProvider': false,
   'categories': [
     {'id': 'cleaning', 'orderable': false},
   ],
@@ -1184,7 +1181,6 @@ final _upkeepRows = [
 ];
 const _upkeepSuggestions = [
   {'id': 'gutters', 'name': 'Vihmaveerennid', 'hint': '', 'intervalMonths': 12},
-  {'id': 'warranty-inspection', 'name': 'Garantiiülevaatus', 'hint': '', 'intervalMonths': 12},
 ];
 Map<String, dynamic> _upkeep([List<Map<String, dynamic>>? items, List<Map<String, dynamic>> suggestions = _upkeepSuggestions]) => {
   'homeType': 'house',
@@ -1203,7 +1199,7 @@ Map<String, dynamic> _upkeepExtras([List<Map<String, dynamic>>? items, List<Map<
 /// name the longest a screen gets; `hidden`: the housekeeper out of sight, a handyman wanted
 Map<String, dynamic> _telliExtras({bool hidden = false}) {
   final fixture = jsonDecode(File('../functions/test/fixtures/kodu-next.json').readAsStringSync()) as Map<String, dynamic>;
-  final name = hidden ? 'telli: the housekeeper hidden, a lead in half days' : 'telli: every kind of offer, wish and day';
+  final name = hidden ? 'telli: a lead in half days' : 'telli: every kind of offer, wish and day';
   final e = (fixture['homes'] as List).cast<Map<String, dynamic>>().firstWhere((h) => h['name'] == name)['extras'] as Map<String, dynamic>;
   e['provider'] = {...e['provider'] as Map<String, dynamic>, 'name': 'Kristiina Tammekivi-Lepasaar'};
   final wishes = (e['requests'] as List).cast<Map<String, dynamic>>();
@@ -1301,7 +1297,7 @@ const _offer = {
   ],
 };
 /// The calm card's body (home.allClearOrderBody)
-const _calmBody = 'Kui vajad koristust või remondimeest, ava Telli.';
+const _calmBody = 'Kui soovid midagi tellida, ava Telli.';
 const _confirmedWish = {
   'id': 'r4',
   'type': 'visit',
@@ -4719,36 +4715,6 @@ void main() {
       expect(find.byType(TimesScreen), findsNothing);
     });
 
-    testWidgets('„Kontrolli uuesti“ loads the home and its extras again, and rests while it runs', (tester) async {
-      final reply = Completer<http.Response>();
-      final rig = await open(tester, screens['kodu, unpaid with the next visit']!, answer: (req) => req.url.path == '/api/me' ? reply.future : Future.value(json(200, _homeExtras())));
-      expect(find.text('Makse on veel tegemata'), findsOneWidget);
-      expect(find.text('Järgmine visiit: teisipäev, 15. detsember kell 10:00.'), findsOneWidget);
-      await press(tester, find.widgetWithText(PGo, 'Kontrolli uuesti'));
-      await tester.pump();
-      expect(rig.paths, ['GET /api/me']);
-      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
-      expect(find.text('Kontrollin…'), findsOneWidget, reason: 'the busy button says its verb');
-      reply.complete(json(200, {'order': {'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': [_homeVisit]}));
-      await tester.pumpAndSettle();
-      expect(rig.paths, ['GET /api/me', 'GET /api/me/extras']);
-      expect(find.text('Makse on veel tegemata'), findsNothing);
-      expect(find.text('10:00'), findsOneWidget, reason: 'paid, the visit card comes');
-    });
-
-    testWidgets('„Kontrolli uuesti“ that does not reach the server says so under the button', (tester) async {
-      final rig = await open(tester, screens['kodu, unpaid with the next visit']!, answer: (req) async => req.url.path == '/api/me' ? json(503, {}) : json(200, _homeExtras()));
-      await press(tester, find.widgetWithText(PGo, 'Kontrolli uuesti'));
-      await tester.pumpAndSettle();
-      expect(find.text('Makse on veel tegemata'), findsOneWidget);
-      expect(find.text('Andmeid ei õnnestunud laadida. Proovi uuesti.'), findsOneWidget);
-      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNotNull);
-      // The line follows the language it is read in
-      await rig.state.setLang('en');
-      await tester.pumpAndSettle();
-      expect(find.text('Could not load the data. Try again.'), findsOneWidget);
-    });
-
     testWidgets('extras that failed say so with „Proovi uuesti“, which loads them and rests while it does', (tester) async {
       final reply = Completer<http.Response>();
       final rig = await open(tester, screens['kodu, the extras failed']!, answer: (_) => reply.future);
@@ -5028,21 +4994,6 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('the unpaid card\'s button clears the line of a failed „Sobib“', (tester) async {
-      final rig = await open(tester, (s) => _home(s, order: {'status': 'pending'}, extras: _homeExtras()), answer: (req) async => switch (req.url.path) {
-        '/api/me/requests/accept-proposal' => json(409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}}),
-        '/api/me' => json(200, {'order': {'status': 'pending', 'timeZone': 'Europe/Tallinn'}, 'bookings': const <Object>[]}),
-        _ => json(200, _homeExtras()),
-      });
-      await rig.state.home!.acceptProposal(_offer);
-      await tester.pumpAndSettle();
-      final line = find.text('Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.');
-      expect(line, findsOneWidget);
-      await press(tester, find.byType(PGo));
-      await tester.pump();
-      expect(line, findsNothing);
-    });
-
     testWidgets('a withdrawal refused because another member withdrew it first: the load shows it, the thread closes without a line', (tester) async {
       var gone = false;
       final rig = await open(tester, screens['vestlus, waiting with the form']!, answer: (req) async {
@@ -5149,18 +5100,6 @@ void main() {
       await _push(tester, NoteScreen(state: rig.state, home: rig.state.home!, visit: null, back: 'home.tabKodu'));
       expect(find.text('SÕNUM · PUHAS KODU'), findsOneWidget);
       expect(find.text('Sõnum koduhoidjale'), findsOneWidget);
-    });
-
-    testWidgets('a home that does not see its partner has „Sõnum“ alone in the eyebrow, as the web (minu.html:2429)', (tester) async {
-      final rig = await open(tester, (s) => _home(s, bookings: [_homeDone], extras: {
-            ..._homeExtras(),
-            'showProvider': false,
-            'categories': [
-              {'id': 'cleaning', 'orderable': true, 'partnerName': 'Puhas Kodu OÜ · koristus'},
-            ],
-          }));
-      await _push(tester, NoteScreen(state: rig.state, home: rig.state.home!, visit: null, back: 'home.tabKodu'));
-      expect(find.text('SÕNUM'), findsOneWidget);
     });
 
     testWidgets('a second tap on „Saada sõnum“ in the same frame sends one note', (tester) async {
@@ -6578,7 +6517,6 @@ void main() {
       expect(find.text('Vihmaveerennid'), findsNothing);
       await tapText(tester, t('home.fromList'));
       expect(find.text('Vihmaveerennid'), findsOneWidget);
-      expect(find.text('Garantiiülevaatus'), findsNothing, reason: 'the housekeeper sees to the warranty');
       expect(find.widgetWithText(PLink, t('home.hideIt')), findsOneWidget);
       expect(find.widgetWithText(PCheck, t('home.reminderMail')), findsOneWidget);
     });
@@ -7356,10 +7294,10 @@ void main() {
     Map<String, dynamic> telliHome(String name) =>
         jsonDecode(jsonEncode((fixture['homes'] as List).cast<Map<String, dynamic>>().firstWhere((h) => h['name'] == name))) as Map<String, dynamic>;
     const every = 'telli: every kind of offer, wish and day';
-    const member = 'telli: a SUKODA home that pays by card, a member';
-    const hidden = 'telli: the housekeeper hidden, a lead in half days';
+    const member = 'telli: a member';
+    const hidden = 'telli: a lead in half days';
 
-    /// The family on Telli: the home's me and extras from kodu-next.json, the server answering the extras and the quote
+    /// The family on Telli: the home's me and extras from kodu-next.json, the server answering the extras
     Future<Rig> open(
       WidgetTester tester, {
       String name = every,
@@ -7368,8 +7306,6 @@ void main() {
       Future<http.Response> Function(http.Request req)? extras,
       bool handyman = false,
       double width = 390,
-      Map<String, dynamic> quote = const {'total': '45 €', 'unpriced': false},
-      Future<http.Response> Function(http.Request req)? quoted,
       void Function(Map<String, dynamic> home)? edit,
     }) async {
       final home = telliHome(name);
@@ -7385,7 +7321,6 @@ void main() {
         answer: (req) async {
           final path = req.url.path;
           if (path == '/api/me/extras') return extras != null ? extras(req) : json(200, home['extras']);
-          if (path == '/api/me/requests/quote') return quoted != null ? quoted(req) : json(200, quote);
           if (path == '/api/me/requests' && post != null) return post(req);
           if (path == '/api/me') return json(200, home['me']);
           return json(200, {});
@@ -7467,9 +7402,6 @@ void main() {
       await tapText(tester, 'Aknad ja rõdu');
       expect(find.byType(TelliForm), findsOneWidget);
       expect(find.widgetWithText(PBack, t('home.tabServices')), findsOneWidget);
-      expect(rig.calls.where((c) => c.url.path == '/api/me/requests/quote').map((c) => jsonDecode(c.body)), [
-        {'serviceId': 'windows', 'addonIds': <Object>[], 'pay': false},
-      ]);
       final v = s.home!.view;
       expect(chosen(tester), [t('home.withNextVisitBtn', {'date': v.nextCleanShort})]);
       expect(eyebrow(t('home.orderDay')), findsNothing);
@@ -7575,8 +7507,8 @@ void main() {
 
     testWidgets('Telli: a member asks for a service with no one („Soovin“) with five letters and no day', (tester) async {
       final rig = await open(tester, name: member, post: (req) async => json(200, {'success': true, 'interest': true, 'serviceId': 'small-repairs'}));
-      final t = rig.state.t;
-      await tapText(tester, t('home.orderFix'));
+      final s = rig.state, t = s.t;
+      await _push(tester, TelliForm(state: s, home: s.home!, open: 'fix', when: s.home!.telliWhen));
       expect(rig.state.home!.view.telliGathering('fix'), isTrue);
       expect(find.text(t('home.gatherLead')), findsOneWidget);
       expect(find.text(t('home.inviteSend')), findsNothing, reason: 'a member does not invite');
@@ -7601,7 +7533,7 @@ void main() {
       shareSheet = (text, origin) async => true;
       addTearDown(() => shareSheet = was);
       owner.state.home!.inviteUrls[owner.state.home!.view.telliInviteRole('fix')] = 'https://sukoda.test/k/1';
-      await tapText(tester, owner.state.t('home.orderFix'));
+      await _push(tester, TelliForm(state: owner.state, home: owner.state.home!, open: 'fix', when: owner.state.home!.telliWhen));
       expect(find.text(owner.state.t('home.inviteLead')), findsOneWidget);
       expect(go(tester).label, owner.state.t('home.inviteSend'));
       expect(find.byType(TextField), findsNothing, reason: 'the owner brings their own person');
@@ -7614,7 +7546,6 @@ void main() {
       final rig = await open(tester, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'cleaning-note', 'status': 'requested'}}));
       final t = rig.state.t;
       await tapText(tester, t('home.otherWish'));
-      expect(rig.calls.where((c) => c.url.path == '/api/me/requests/quote'), isEmpty);
       await tester.enterText(find.byType(TextField), 'Palu');
       await tester.pump();
       expect(go(tester).onPressed, isNull);
@@ -7627,143 +7558,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getRect(find.text(t('home.noteSentCleaner'))).bottom, lessThanOrEqualTo(tester.getRect(find.byType(PDock)).top),
           reason: 'the line is brought into view above the dock, not left behind it');
-    });
-
-    testWidgets('Telli: the card payment opens the browser and the form closes; a browser that does not open says so', (tester) async {
-      final was = UrlLauncherPlatform.instance;
-      final opened = _Launcher();
-      UrlLauncherPlatform.instance = opened;
-      addTearDown(() => UrlLauncherPlatform.instance = was);
-      final rig = await open(tester, name: member, post: (req) async => json(200, {'checkoutUrl': 'https://checkout.stripe.test/c/1'}));
-      final t = rig.state.t;
-      final v = rig.state.home!.view;
-      Future<void> pay() async {
-        await tapText(tester, 'Aknad ja rõdu');
-        expect(go(tester).label, v.telliButtonLabel('windows', {'total': '45 €', 'unpriced': false}));
-        await tester.tap(find.byType(PChoice).first);
-        await tester.pump();
-        await tapText(tester, go(tester).label);
-      }
-
-      // While the browser opens, the wish is made: the button rests and says so
-      final when = rig.state.home!.telliWhen
-        ..addons.add('linens')
-        ..flowerMode = 'own'
-        ..flowerTone = 'Tulbid'
-        ..flowerAmount = 40;
-      opened.hold = Completer<bool>();
-      await pay();
-      expect(opened.urls, ['https://checkout.stripe.test/c/1']);
-      expect(go(tester).onPressed, isNull, reason: 'a second press would make a second wish and a second payment');
-      expect(go(tester).label, t('home.telliSending'));
-      opened.hold!.complete(true);
-      await tester.pumpAndSettle();
-      opened.hold = null;
-      expect(find.byType(TelliForm), findsNothing, reason: 'its button pressed again on the way back would pay twice');
-      expect((when.date, when.window, when.flowerMode, when.flowerTone, when.flowerAmount), ('', 'morning', 'season', '', null),
-          reason: "the web's page comes back from the payment anew");
-      expect(when.addons, isEmpty, reason: 'not with the paid add-ons on');
-      opened.refuse = true;
-      when.addons.add('linens');
-      await pay();
-      expect(find.byType(TelliForm), findsOneWidget);
-      expect(find.text(t('home.telliFailed')), findsOneWidget);
-      expect(when.date, isNotEmpty, reason: 'a browser that did not open keeps the wish for its retry');
-      expect(when.addons, {'linens'});
-    });
-
-    testWidgets('Telli: back from the card payment, the paid wish\'s line waits for Telli, stands under the list and goes with a form or another tab (osa 7g)', (tester) async {
-      final was = UrlLauncherPlatform.instance;
-      UrlLauncherPlatform.instance = _Launcher();
-      addTearDown(() => UrlLauncherPlatform.instance = was);
-      Map<String, dynamic>? paid;
-      late Rig rig;
-      rig = await open(
-        tester,
-        name: member,
-        post: (req) async => json(200, {'checkoutUrl': 'https://checkout.stripe.test/c/1'}),
-        extras: (req) async {
-          final e = jsonDecode(jsonEncode(telliHome(member)['extras'])) as Map<String, dynamic>;
-          if (paid != null) e['requests'] = [paid, ...e['requests'] as List];
-          return json(200, e);
-        },
-      );
-      final t = rig.state.t;
-      final home = rig.state.home!;
-      Future<Map<String, dynamic>> pay() async {
-        await tapText(tester, 'Aknad ja rõdu');
-        await tester.tap(find.byType(PChoice).first);
-        await tester.pump();
-        await tapText(tester, go(tester).label);
-        expect(find.byType(TelliForm), findsNothing);
-        final b = sent(rig);
-        // What the webhook brings into the extras (haldus.js completeHomePayment, serializeRequest)
-        return {
-          'id': 'paid-${rig.calls.length}',
-          'serviceId': b['serviceId'],
-          'serviceName': 'Aknad ja rõdu',
-          'preferredDate': b['preferredDate'],
-          'timeWindow': b['timeWindow'],
-          'note': b['note'],
-          'addons': b['addonIds'],
-          'submittedBy': {'name': '', 'email': '${home.view.viewer['email'] ?? ''}'},
-          'status': 'confirmed',
-          'bookingId': 'bk1',
-          'messages': <Object>[],
-        };
-      }
-
-      // Paid, then on Kodu when the app comes back: the line waits for Telli
-      final first = await pay();
-      await tester.tap(find.text(t('home.tabKodu')));
-      await tester.pumpAndSettle();
-      paid = first;
-      await rig.state.resumed();
-      await tester.pumpAndSettle();
-      expect(find.text(t('home.paidBack')), findsNothing);
-      await tester.tap(find.text(t('home.tabServices')).last);
-      await tester.pumpAndSettle();
-      expect(find.text(t('home.paidBack')), findsOneWidget);
-      expect(tester.getRect(find.text(t('home.paidBack'))).bottom, lessThanOrEqualTo(tester.getRect(find.byType(PDock)).top),
-          reason: 'under the list, above the dock');
-      expect(tester.getSemantics(find.text(t('home.paidBack'))).getSemanticsData().flagsCollection.isLiveRegion, isTrue,
-          reason: 'a screen reader hears it, as the web\'s role="status"');
-      // Another tab: the tab's line goes (the web keeps telliDone across its tabs)
-      await tester.tap(find.text(t('home.tabKodu')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t('home.tabServices')).last);
-      await tester.pumpAndSettle();
-      expect(find.text(t('home.paidBack')), findsNothing);
-
-      // Paid again and back while Telli is on the screen: the line comes there, and a form opened takes it away
-      final second = await pay();
-      paid = second;
-      await rig.state.resumed();
-      await tester.pumpAndSettle();
-      expect(find.text(t('home.paidBack')), findsOneWidget);
-      expect(tester.getRect(find.text(t('home.paidBack'))).bottom, lessThanOrEqualTo(tester.getRect(find.byType(PDock)).top),
-          reason: 'a line that comes while Telli is on the screen scrolls above the dock too');
-      await tapText(tester, 'Aknad ja rõdu');
-      await tester.tap(find.byType(PBack));
-      await tester.pumpAndSettle();
-      expect(find.byType(TelliForm), findsNothing);
-      expect(find.text(t('home.paidBack')), findsNothing);
-
-      // A form opened from another screen (Ajad, Kokkulepe, Hooldus) keeps a line Telli has not shown yet: the person
-      // who came back there has not read it
-      final third = await pay();
-      await tester.tap(find.text(t('home.tabKodu')));
-      await tester.pumpAndSettle();
-      paid = third;
-      await rig.state.resumed();
-      await tester.pumpAndSettle();
-      unawaited(openTelli(tester.element(find.byType(KoduTab)), rig.state, home, 'windows', back: 'home.tabKodu'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byType(PBack));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(t('home.tabServices')).last);
-      await tester.pumpAndSettle();
-      expect(find.text(t('home.paidBack')), findsOneWidget);
     });
 
     testWidgets('Telli: while a wish goes, its button says so and the way back, the field, the days and the time rest', (tester) async {
@@ -7871,12 +7665,6 @@ void main() {
       expect(find.text(t('home.noteSentCleaner')), findsNothing);
     });
 
-    testWidgets('Telli: Remondimees asks the price of small-repairs', (tester) async {
-      final rig = await open(tester, handyman: true);
-      await tapText(tester, rig.state.t('home.orderFix'));
-      expect(rig.calls.where((c) => c.url.path == '/api/me/requests/quote').map((c) => jsonDecode(c.body)['serviceId']), ['small-repairs']);
-    });
-
     testWidgets('Telli: a refused wish says why and keeps what was written', (tester) async {
       final rig = await open(tester, post: (req) async => json(429, {'error': 'Too many requests'}));
       final t = rig.state.t;
@@ -7925,25 +7713,8 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('Telli: an unpriced service waits in a SUKODA home and says so', (tester) async {
-      final rig = await open(tester, name: member, quote: const {'unpriced': true});
-      await tapText(tester, 'Aknad ja rõdu');
-      await tester.tap(find.byType(PChoice).first);
-      await tester.pump();
-      expect(find.text(rig.state.t('home.noPrice')), findsOneWidget);
-      expect(go(tester).onPressed, isNull);
-    });
-
-    testWidgets('Telli: an unpriced service goes in the housekeeper\'s own home, without the line', (tester) async {
-      final rig = await open(tester, quote: const {'unpriced': true});
-      await tapText(tester, 'Aknad ja rõdu');
-      expect(find.text(rig.state.t('home.noPrice')), findsNothing);
-      expect(go(tester).onPressed, isNotNull);
-    });
-
     // Osa 7f2: the clean and the flowers
     List<bool> switches(WidgetTester tester) => [for (final w in tester.widgetList<PSwitch>(find.byType(PSwitch))) w.on];
-    List<Object?> quotes(Rig rig) => [for (final c in rig.calls.where((c) => c.url.path == '/api/me/requests/quote')) jsonDecode(c.body)];
     PStepper stepper(WidgetTester tester, String label) => tester.widget<PStepper>(find.byWidgetPredicate((w) => w is PStepper && w.label == label));
     Future<void> step(WidgetTester tester, String label) async {
       final f = find.byWidgetPredicate((w) => w is PStepper && w.label == label);
@@ -7959,16 +7730,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Telli: the clean opens first on the list; a switch asks its price again with the add-ons, the bouquet comes with the flowers, and the wish goes with them', (tester) async {
+    testWidgets('Telli: the clean opens first on the list; the bouquet comes with the flowers, and the wish goes with them', (tester) async {
       final rig = await open(tester, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'extra-clean', 'status': 'requested'}, 'providerName': 'Kristi Kask'}));
       final s = rig.state, t = s.t;
       final v = s.home!.view;
       await tapText(tester, v.telliScreenTitle('clean'));
       expect(find.byType(TelliForm), findsOneWidget);
       expect(find.widgetWithText(PBack, t('home.tabServices')), findsOneWidget);
-      expect(quotes(rig), [{'serviceId': 'extra-clean', 'addonIds': <Object>[], 'pay': true}]);
-      expect(eyebrow(t('home.rhythmLabel')), findsOneWidget);
-      expect(find.text(t('home.rhythmOnce')), findsOneWidget);
       expect(eyebrow(t('home.addonsLabel')), findsOneWidget);
       for (final name in ['Värsked lilled', 'Aknad ja rõdu', 'Voodipesu vahetus', 'Kodumasinate hooldus']) {
         expect(find.text(name), findsOneWidget, reason: name);
@@ -7985,10 +7753,6 @@ void main() {
       await tapText(tester, 'Aknad ja rõdu');
       await tapText(tester, 'Värsked lilled');
       expect(switches(tester), [true, true, false, false]);
-      expect(quotes(rig).skip(1), [
-        {'serviceId': 'extra-clean', 'addonIds': ['windows'], 'pay': true},
-        {'serviceId': 'extra-clean', 'addonIds': ['flowers', 'windows'], 'pay': true},
-      ]);
       expect(eyebrow(t('home.bouquet')), findsOneWidget);
       expect(find.text('35 €'), findsOneWidget, reason: 'the flowers\' own price');
       // „Oma valik“ takes two letters
@@ -8002,7 +7766,7 @@ void main() {
       expect(find.text('40 €'), findsOneWidget);
       await tapText(tester, go(tester).label);
       final b = sent(rig);
-      expect((b['serviceId'], b['pay'], b['flowerAmount']), ('extra-clean', true, 40));
+      expect((b['serviceId'], b.containsKey('pay'), b['flowerAmount']), ('extra-clean', false, 40));
       expect(b['addonIds'], ['flowers', 'windows']);
       expect(b['note'], 'Üks koristus. Lisad: Värsked lilled, Aknad ja rõdu. Lilled: Roosad tulbid.');
       expect(find.text(v.telliDoneText('clean', {'providerName': 'Kristi Kask'})), findsOneWidget);
@@ -8010,49 +7774,21 @@ void main() {
       await tapText(tester, t('desk.doneClose'));
       await tapText(tester, v.telliScreenTitle('clean'));
       expect(switches(tester), [false, false, false, false]);
-      expect(quotes(rig).last, {'serviceId': 'extra-clean', 'addonIds': <Object>[], 'pay': true});
-    });
-
-    testWidgets('Telli: in a SUKODA home the clean\'s bar shows the price of the add-ons on, and an answer for the add-ons before is left', (tester) async {
-      final held = <Completer<http.Response>>[];
-      final rig = await open(tester, name: member, quoted: (_) {
-        held.add(Completer<http.Response>());
-        return held.last.future;
-      });
-      final s = rig.state, t = s.t;
-      final v = s.home!.view;
-      Map<String, dynamic> q(int cents) => {'residentCents': cents, 'cardRequired': true, 'unpriced': false, 'lines': [{'covered': false, 'hint': '60 €'}]};
-      await tapText(tester, v.telliScreenTitle('clean'));
-      expect(find.text(v.telliConfirms('clean')), findsNothing, reason: 'SUKODA confirms, not a name');
-      held[0].complete(json(200, q(7000)));
-      await tester.pumpAndSettle();
-      expect(find.text('70 €'), findsOneWidget);
-      expect(go(tester).label, v.cleanButtonText(q(7000)));
-      await tapText(tester, 'Aknad ja rõdu');
-      expect(find.text('70 €'), findsNothing);
-      expect(find.text(v.cleanShelfPrice), findsOneWidget, reason: 'the row\'s price until the sum comes');
-      expect(go(tester).label, t('home.confirmOrder'));
-      await tapText(tester, 'Voodipesu vahetus');
-      held[1].complete(json(200, q(11500)));
-      await tester.pumpAndSettle();
-      expect(find.text('115 €'), findsNothing, reason: 'that sum was for the windows alone');
-      held[2].complete(json(200, q(13000)));
-      await tester.pumpAndSettle();
-      expect(find.text('130 €'), findsOneWidget);
-      expect(go(tester).label, v.cleanButtonText(q(13000)));
     });
 
     testWidgets('Telli: the bar keeps „€“ on its sum\'s line, stays at the bottom of a form longer than the screen, and ends the scroll with the keyboard up, as the web\'s sticky .is-flow', (tester) async {
-      const q = {'residentCents': 22950, 'cardRequired': true, 'unpriced': false, 'lines': [{'covered': false, 'hint': '60 €'}]};
-      final rig = await open(tester, name: member, width: 320, quote: q);
+      final rig = await open(tester, width: 320);
       final v = rig.state.home!.view;
-      await tapText(tester, v.telliScreenTitle('clean'));
-      expect(go(tester).label, v.cleanButtonText(q));
+      await tapText(tester, 'Värsked lilled');
       final p = tester.renderObject<RenderParagraph>(find.descendant(of: find.byType(PGo).last, matching: find.byType(RichText)));
       final plain = p.text.toPlainText();
       double top(int i) => p.getBoxesForSelection(TextSelection(baseOffset: i, extentOffset: i + 1)).first.top;
       final euro = plain.indexOf('€');
       expect(top(euro), top(euro - 2), reason: '„$plain“: no „€“ on a line of its own');
+      await tester.tap(find.byType(PBack));
+      await tester.pumpAndSettle();
+      await tapText(tester, v.telliScreenTitle('clean'));
+      expect(go(tester).label, v.cleanButtonText);
       // Longer than the screen: the button at its bottom without a scroll
       final form = find.descendant(of: find.byType(TelliForm), matching: find.byType(Scrollable));
       expect(tester.state<ScrollableState>(form).position.maxScrollExtent, greaterThan(0));
@@ -8070,7 +7806,6 @@ void main() {
       final v = s.home!.view;
       await tapText(tester, 'Värsked lilled');
       expect(find.byType(TelliForm), findsOneWidget);
-      expect(quotes(rig), [{'serviceId': 'flowers', 'addonIds': <Object>[], 'pay': false}]);
       expect(eyebrow(t('home.bouquet')), findsOneWidget);
       expect(eyebrow(t('home.whenWord')), findsOneWidget);
       expect(chosen(tester), [t('home.addonSeason'), t('home.withNextVisitBtn', {'date': v.nextCleanShort})]);
@@ -8121,7 +7856,7 @@ void main() {
       expect(find.text(t('home.noted')), findsOneWidget);
     });
 
-    testWidgets('Telli: a member\'s clean with no housekeeper gathers: no rhythm, day or add-ons, „Soovin“ at once', (tester) async {
+    testWidgets('Telli: a member\'s clean with no housekeeper gathers: no day or add-ons, „Soovin“ at once', (tester) async {
       final rig = await open(
         tester,
         name: 'telli: a home without a housekeeper',
@@ -8134,14 +7869,14 @@ void main() {
       await _push(tester, TelliForm(state: s, home: s.home!, open: 'clean', when: s.home!.telliWhen));
       // A short form too: the bar is at the screen's foot, not a white band in the middle of the page
       expect(tester.getRect(find.byType(PGo).last).bottom, greaterThan(tester.getSize(find.byType(Scaffold).last).height - 80));
-      for (final key in ['home.rhythmLabel', 'home.addonsLabel', 'home.orderDay', 'home.bouquet']) {
+      for (final key in ['home.addonsLabel', 'home.orderDay', 'home.bouquet']) {
         expect(eyebrow(t(key)), findsNothing, reason: key);
       }
       expect(find.byType(PSwitch), findsNothing);
       expect((go(tester).label, go(tester).onPressed != null), (t('home.wantIt'), true));
       await tapText(tester, go(tester).label);
       final b = sent(rig);
-      expect((b['serviceId'], b['preferredDate'], b['pay']), ('extra-clean', null, true));
+      expect((b['serviceId'], b['preferredDate']), ('extra-clean', null));
       expect(b['addonIds'], isEmpty);
       expect(find.text(t('home.noted')), findsOneWidget);
     });
@@ -8171,7 +7906,6 @@ void main() {
       expect(tester.getSize(find.widgetWithText(PGo, t('home.orderCleanBtn'))).width, lessThanOrEqualTo(label + 56 + 1));
       await tapText(tester, t('home.orderCleanBtn'));
       expect(find.text(s.home!.view.telliScreenTitle('clean')), findsOneWidget);
-      expect(quotes(rig).last, {'serviceId': 'extra-clean', 'addonIds': <Object>[], 'pay': true});
       await tapText(tester, t('home.tabCalendar'));
       expect(find.byType(TimesScreen), findsOneWidget);
     });
@@ -8228,7 +7962,6 @@ void main() {
       await tapText(tester, 'Aknad ja rõdu');
       await tapText(tester, 'Aknad ja rõdu');
       expect(switches(tester), [false, false, false, false]);
-      expect(quotes(rig).last, {'serviceId': 'extra-clean', 'addonIds': <Object>[], 'pay': true});
       await tapText(tester, go(tester).label);
       expect(sent(rig)['addonIds'], isEmpty);
       final done = v.telliDoneText('clean', {'providerName': 'Kristi Kask'});
@@ -8276,22 +8009,6 @@ void main() {
       await tapText(tester, 'Värsked lilled');
       expect(chosen(tester), contains(t('home.addonTone')));
       expect(field().controller!.text, 'Valged roosid');
-    });
-
-    testWidgets('Telli: under a quota the clean has no „Kui tihti“, and a priced clean the card does not pay says it is not paid for (osa 7f2)', (tester) async {
-      final rig = await open(tester, name: 'telli: a SUKODA home with a quota of cleans', quote: const {'residentCents': 6000, 'cardRequired': false, 'unpriced': false, 'lines': []});
-      final t = rig.state.t;
-      await tapText(tester, rig.state.home!.view.telliScreenTitle('clean'));
-      expect(eyebrow(t('home.rhythmLabel')), findsNothing);
-      expect(find.text(t('home.giftCovers')), findsOneWidget);
-    });
-
-    testWidgets('Telli: where the card pays the clean, „Kui tihti · Üks kord“ and no „not paid for“ line (osa 7f2)', (tester) async {
-      final rig = await open(tester, name: member, quote: const {'residentCents': 14000, 'cardRequired': true, 'unpriced': false, 'lines': []});
-      final t = rig.state.t;
-      await tapText(tester, rig.state.home!.view.telliScreenTitle('clean'));
-      expect(eyebrow(t('home.rhythmLabel')), findsOneWidget);
-      expect(find.text(t('home.giftCovers')), findsNothing);
     });
 
     testWidgets('Telli: the owner\'s clean with no housekeeper is the invite alone, no order bar (osa 7f2)', (tester) async {

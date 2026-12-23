@@ -16,9 +16,7 @@ class HomeState extends ChangeNotifier {
     required this.t,
     required this.me,
     DateTime Function()? clock,
-    Timer Function(Duration, void Function())? after,
-  }) : clock = clock ?? DateTime.now,
-       after = after ?? Timer.new {
+  }) : clock = clock ?? DateTime.now {
     _loadedAt = this.clock();
   }
 
@@ -26,9 +24,6 @@ class HomeState extends ChangeNotifier {
   final String Function() lang;
   final Tr t;
   final DateTime Function() clock;
-
-  /// A timer: the tests run the retries of a payment's return (osa 7g) themselves
-  final Timer Function(Duration, void Function()) after;
 
   /// GET /api/me, which AppState loaded before the home was drawn
   Map<String, dynamic> me;
@@ -114,7 +109,6 @@ class HomeState extends ChangeNotifier {
           extrasError = _extrasFail = '';
           _extrasRead = asked;
           typeChanged = false;
-          _paidCheck();
         } else {
           _extrasFail = r.status == 401 ? '' : _failKey(r);
         }
@@ -140,158 +134,58 @@ class HomeState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// „Kontrolli uuesti“ (`asked`) and a return from the background: both answers again (the web's loadProfile). A failed
-  /// GET /api/me keeps what is on the screen; the button says why, the background load says nothing. Every GET /api/me
-  /// renews the home's session on the server (haldus.findHomeSession). False when a newer reload took over before the
-  /// extras: they are that one's.
-  Future<bool> reload({bool asked = false}) async {
+  /// Both answers again (the web's loadProfile). A failed GET /api/me keeps what is on the screen; the pulled tab says
+  /// why, the background load says nothing. Every GET /api/me renews the home's session on the server
+  /// (haldus.findHomeSession). False when a newer reload took over before the extras: they are that one's.
+  Future<bool> reload() async {
     final seq = ++_meSeq;
-    // A return from the background that takes over a pressed check answers for it
-    final speak = asked || checking;
-    if (asked) {
-      checking = true;
-      checkError = '';
-      notifyListeners();
-    }
-    try {
-      if (_closed) return false;
-      final r = await api.get('/api/me');
-      if (seq != _meSeq) return false;
-      if (r.ok) {
-        me = r.data;
-        // An answer asked before a saved profile's 200 brings the old one back: the saved one goes over it. The first
-        // load asked after the 200 has it from the server (plan osa 7b)
-        final saved = _savedProfile;
-        if (saved != null) {
-          if (seq <= _savedSeq) {
-            me = _withProfile(me, saved);
-          } else {
-            _savedProfile = null;
-          }
+    if (_closed) return false;
+    final r = await api.get('/api/me');
+    if (seq != _meSeq) return false;
+    if (r.ok) {
+      me = r.data;
+      // An answer asked before a saved profile's 200 brings the old one back: the saved one goes over it. The first
+      // load asked after the 200 has it from the server (plan osa 7b)
+      final saved = _savedProfile;
+      if (saved != null) {
+        if (seq <= _savedSeq) {
+          me = _withProfile(me, saved);
+        } else {
+          _savedProfile = null;
         }
-        // The same for Pere's list (osa 7d)
-        final people = _savedContacts;
-        if (people != null) {
-          if (seq <= _contactsSeq) {
-            me = _withContacts(me, people);
-          } else {
-            _savedContacts = null;
-          }
+      }
+      // The same for Pere's list (osa 7d)
+      final people = _savedContacts;
+      if (people != null) {
+        if (seq <= _contactsSeq) {
+          me = _withContacts(me, people);
+        } else {
+          _savedContacts = null;
         }
-        _loadedAt = clock();
-        checkError = pullError = _meFail = '';
-      } else {
-        _meFail = r.status == 401 ? '' : _failKey(r);
       }
-      if (!r.ok && speak && r.status != 401) {
-        // The web only logs it (minu.html loadProfile); a button that greys and comes back has not said whether it checked.
-        // The key, so the line follows a change of language
-        checkError = _meFail;
-      }
-      _changed();
-      await loadExtras();
-      return true;
-    } finally {
-      if (seq == _meSeq && checking) {
-        checking = false;
-        notifyListeners();
-      }
+      _loadedAt = clock();
+      pullError = _meFail = '';
+    } else {
+      _meFail = r.status == 401 ? '' : _failKey(r);
     }
+    _changed();
+    await loadExtras();
+    return true;
   }
 
-  /// „Kontrolli uuesti“ runs: the button says „Kontrollin…“ and rests
-  bool checking = false;
-
-  /// „Kontrolli uuesti“ did not reach the server: the text key of the line under it
-  String checkError = '';
-
-  /// Back from the background: the clock at once, the data at most once a minute, as the desk. While a card payment
-  /// is looked for, every return loads at once and, the paid wish not yet in, again 3 s and 7 s more after (osa 7g)
+  /// Back from the background: the clock at once, the data at most once a minute, as the desk
   Future<void> resumed() async {
     _changed();
-    final gen = ++_payGen;
-    _payRetry?.cancel();
     final at = _loadedAt;
-    final paying = _paying;
-    if (paying || at == null || clock().difference(at) >= const Duration(minutes: 1)) await reload();
-    if (paying) _payAgain(const [Duration(seconds: 3), Duration(seconds: 7)], gen);
-  }
-
-  /// To the background or signed out (AppState): no retry runs behind it
-  void pause() {
-    _payGen++;
-    _payRetry?.cancel();
+    if (at == null || clock().difference(at) >= const Duration(minutes: 1)) await reload();
   }
 
   /// „Ava see kodu“ opened another home (osa 7h2): this one sends nothing more. A reload or an extras round still
   /// running would ask with the new home's session beside the new home's own load, and GET /api/me/extras can mail
   /// the specialist (haldus.js releaseOpenReschedules)
-  void close() {
-    _closed = true;
-    pause();
-  }
+  void close() => _closed = true;
 
   bool _closed = false;
-
-  // ---- osa 7g: back from the card payment ----
-
-  /// The wish whose card payment opened, until when it is looked for, and the session it was sent in. The webhook
-  /// (haldus.js completeHomePayment) is the only writer that brings it out of awaiting_payment into the extras, with an
-  /// id new since the press: the browser's link does not reach the app before slice 8, so only that makes the line
-  ({_TelliWish wish, DateTime until, String? token})? _payWait;
-  Timer? _payRetry;
-  int _payGen = 0;
-
-  /// The text key of the line Telli shows once the paid wish is in (the web's telliDone after makstud=1)
-  String _paidLine = '';
-
-  /// The line for Telli, taken once: it waits while Telli is away, and a new card payment drops it
-  String takePaidLine() {
-    final key = _paidLine;
-    _paidLine = '';
-    return key;
-  }
-
-  /// Looked for an hour, longer than a payment takes and shorter than Stripe's 24 h session, and only in the session
-  /// it was sent in: a sign-out or another home ends it, and a later payment's wish comes with a load, without a line
-  bool get _paying {
-    final w = _payWait;
-    return w != null && !clock().isAfter(w.until) && w.token == api.token;
-  }
-
-  /// After every extras answer: the paid wish found by what the server keeps (_telliIn, as a lost answer's check).
-  /// „Aeg on näha Kodu vaates“ only when the housekeeper's calendar placed it; a wish that waits for her says it was sent.
-  /// telliSentNamed says the invoice comes from her, which a card payment is not. A wish cancelled meanwhile says
-  /// nothing: a housekeeper who deletes her account or a desk that ends the home cancels it unpaid too (haldus.js:4044,
-  /// :6907)
-  void _paidCheck() {
-    final w = _payWait;
-    if (w == null) return;
-    final r = _paying ? _telliIn(w.wish) : null;
-    if (_paying && r == null) return;
-    _payWait = null;
-    _payRetry?.cancel();
-    if (r == null) return;
-    final booking = '${r['bookingId'] ?? ''}';
-    if (r['status'] == 'confirmed' && booking.isNotEmpty) {
-      _paidLine = 'home.paidBack';
-      // The webhook books the visit before it confirms the wish (haldus.js finishRequest), and GET /api/me went before
-      // the extras: a webhook between the two leaves Kodu without the visit the line points at, so Kodu loads once more
-      if (!view.bookings.any((b) => b['id'] == booking)) unawaited(reload());
-    } else if (const {'requested', 'confirmed', 'answered'}.contains(r['status'])) {
-      _paidLine = 'home.telliSent';
-    }
-  }
-
-  /// One retry at a time, the next counted from the end of the load before; a newer return or a pause ends the chain
-  void _payAgain(List<Duration> waits, int gen) {
-    if (waits.isEmpty || gen != _payGen || !_paying) return;
-    _payRetry = after(waits.first, () async {
-      if (gen != _payGen || !_paying) return;
-      await reload();
-      _payAgain(waits.sublist(1), gen);
-    });
-  }
 
   // ---- osa 6b: the offer, the thread and withdrawing ----
 
@@ -1074,13 +968,6 @@ class HomeState extends ChangeNotifier {
   /// A Telli form's send runs: its button, the invite and the way back rest until it answers (kontoBusy)
   bool get telliBusy => kontoBusy == 'telli';
 
-  /// refreshTelliQuote (minu.html:1102) for a form other than „Muu soov“: the quote, or null where it failed. The clean
-  /// asks with its add-ons and the card (openPaidClean). It writes nothing (haldus.js:6436)
-  Future<Map<String, dynamic>?> telliQuote(String serviceId, {List<String> addonIds = const [], bool pay = false}) async {
-    final res = await api.post('/api/me/requests/quote', {'serviceId': serviceId, 'addonIds': addonIds, 'pay': pay});
-    return res.ok ? res.data : null;
-  }
-
   /// A wish whose answer was lost: what the server keeps of it (haldus.js:6537–6580), and the wishes there before it.
   /// Only its own press, finding it or sending it, lets it go, as 6d's _noteDoubt: a load does not, since the form
   /// still shows the failed line and its press is the same wish (unlike 7e, where the list stands on the screen)
@@ -1145,31 +1032,29 @@ class HomeState extends ChangeNotifier {
   }
 
   /// submitTelli (minu.html:1115–1175) for Remondimees and an extra: `done` the line after a wish that is in, `error`
-  /// the line when it is not, `checkoutUrl` the card payment to open; null when one runs or signed out. The server is
+  /// the line when it is not; null when one runs or signed out. The server is
   /// not idempotent: a repeat makes a second wish and mails again (haldus.js:6594, :5960). So a lost answer reads the
   /// extras and looks for the wish (_telliIn); not found, the next press of the same wish reads them first, and a
   /// press of another day, time or text sends. An interest needs no memory: the server keeps one per service and mails
-  /// only a new note (haldus.js:6499). A wish that waits for the card is not among the extras (haldus.js:6114): after
-  /// a lost answer it says so, and a repeat opens a new payment.
-  Future<({String done, String error, String checkoutUrl})?> sendTelli(String open, Map<String, dynamic> body) async {
+  /// only a new note (haldus.js:6499).
+  Future<({String done, String error})?> sendTelli(String open, Map<String, dynamic> body) async {
     if (kontoBusy.isNotEmpty) return null;
     kontoBusy = 'telli';
     notifyListeners();
     try {
       // Unread extras leave the wishes already there unknown: a lost answer could not be told apart
-      if (!view.extrasLoaded && !await _extrasFresh()) return (done: '', error: t('home.netFail'), checkoutUrl: '');
+      if (!view.extrasLoaded && !await _extrasFresh()) return (done: '', error: t('home.netFail'));
       final interest = view.telliGathering(open);
       var mark = _telliMark(open, body);
       final doubt = _telliDoubt;
       if (!interest && doubt != null && _sameWish(doubt, mark)) {
         // The same wish after a lost answer that was not found: it may have reached the server after the check
-        if (!await _extrasFresh()) return (done: '', error: t('home.netFail'), checkoutUrl: '');
+        if (!await _extrasFresh()) return (done: '', error: t('home.netFail'));
         if (_telliIn(doubt) != null) {
           _telliDoubt = null;
           telliWhen.addons.clear();
-          // As the 200: the server may have placed the visit at once (haldus.js:5918)
           unawaited(reload());
-          return (done: view.telliDoneText(open, const {}), error: '', checkoutUrl: '');
+          return (done: view.telliDoneText(open, const {}), error: '');
         }
         mark = _telliMark(open, body);
       }
@@ -1179,44 +1064,32 @@ class HomeState extends ChangeNotifier {
         // Only its own doubt goes: an earlier lost wish, pressed again, is still checked first
         final left = _telliDoubt;
         if (left != null && _sameWish(left, mark)) _telliDoubt = null;
-        final url = res.data['checkoutUrl'];
-        if (url is String && url.isNotEmpty) {
-          // The paid wish comes with the webhook: every return from the browser loads the home at once and looks for it
-          // (osa 7g). A page that did not open leaves a wish nobody can pay, which is never found
-          _payWait = (wish: mark, until: clock().add(const Duration(hours: 1)), token: api.token);
-          _paidLine = '';
-          return (done: '', error: '', checkoutUrl: url);
-        }
         // The add-ons go once a wish or an interest is in (minu.html:1169)
         telliWhen.addons.clear();
         final fresh = res.data['request'];
         if (fresh is Map<String, dynamic>) addRequest(fresh);
         final done = view.telliDoneText(open, res.data);
-        // The server may place the visit at once (haldus.js:5918): Kodu and Ajad have it with the load
+        // Kodu and Ajad have the wish with the load
         unawaited(reload());
-        return (done: done, error: '', checkoutUrl: '');
+        return (done: done, error: '');
       }
-      // The card that did not open: the server took the wish back and says so in the asked language, a string
-      // (haldus.js:6634 core.pick). The router's own 500 is 'Server error', technical, so a lost answer
-      final said = res.offline ? '' : homeErrText(res.data, res.status, lang(), t, '');
-      if (res.status >= 500 && said.isNotEmpty) return (done: '', error: said, checkoutUrl: '');
       if (res.offline || res.status >= 500) {
         final read = await _extrasFresh();
         if (interest) {
           final list = extras?['interests'];
-          if (read && list is List && list.contains(mark.serviceId)) return (done: t('home.noted'), error: '', checkoutUrl: '');
+          if (read && list is List && list.contains(mark.serviceId)) return (done: t('home.noted'), error: '');
         } else {
           if (read && _telliIn(mark) != null) {
             telliWhen.addons.clear();
             unawaited(reload());
-            return (done: view.telliDoneText(open, const {}), error: '', checkoutUrl: '');
+            return (done: view.telliDoneText(open, const {}), error: '');
           }
           // Kept until its own press finds it or sends it: the wish may still reach the server after the read that missed it
           _telliDoubt = mark;
         }
-        return (done: '', error: res.offline || !read ? t('home.netFail') : t('home.telliFailed'), checkoutUrl: '');
+        return (done: '', error: res.offline || !read ? t('home.netFail') : t('home.telliFailed'));
       }
-      return (done: '', error: homeErrText(res.data, res.status, lang(), t, t('home.telliFailed')), checkoutUrl: '');
+      return (done: '', error: homeErrText(res.data, res.status, lang(), t, t('home.telliFailed')));
     } finally {
       kontoBusy = '';
       _changed();

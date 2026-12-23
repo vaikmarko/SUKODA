@@ -107,8 +107,6 @@ class _VisitScreenState extends State<VisitScreen> {
     final desk = widget.desk;
     final v = desk.view;
     final busy = desk.busyId == widget.id;
-    final photo = v.jobPhoto(b);
-    final plan = v.floorPlanFor(b);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -126,14 +124,6 @@ class _VisitScreenState extends State<VisitScreen> {
             CallAndGuide(state: widget.state, view: v, b: b),
             const SizedBox(height: 20),
             PRows(children: [for (final row in v.visitRows(b)) PLine(label: row.label, value: row.value)]),
-            if (photo != null || plan != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Wrap(spacing: 20, children: [
-                  if (photo != null) PLink(label: t('desk.jobPhoto'), onPressed: () => openLink(photo)),
-                  if (plan != null) PLink(label: t('desk.floorPlan'), onPressed: () => openLink(plan)),
-                ]),
-              ),
             if (live && v.canMark(b)) ...[
               const SizedBox(height: 24),
               Eyebrow(t('desk.noteForClient')),

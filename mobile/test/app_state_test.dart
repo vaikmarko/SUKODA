@@ -16,17 +16,6 @@ const homeMe = {'order': {'id': 'o1'}};
 /// Answers /api/me with 401 once set: the session ended on the server
 var endedOnServer = false;
 
-/// A home that counts its pauses (osa 7g)
-class _PausedHome extends HomeState {
-  _PausedHome(AppState s) : super(api: s.api, lang: () => s.lang, t: s.t, me: homeMe);
-  int pauses = 0;
-
-  @override
-  void pause() {
-    pauses++;
-    super.pause();
-  }
-}
 final session = 'a' * 40;
 
 void main() {
@@ -210,24 +199,6 @@ void main() {
     expect(loads(), 2);
   });
 
-  test('to the background or signed out, the home stops what it runs behind the person (a payment\'s retries, osa 7g)', () async {
-    final rig = Rig(
-      session: Session(session, desk: false),
-      answer: (req) async => req.url.path == '/api/me' && endedOnServer ? json(401, {'error': 'Unauthorized'}) : json(200, req.url.path == '/api/me/extras' ? {'requests': []} : homeMe),
-    );
-    await rig.state.start();
-    await settle();
-    final home = _PausedHome(rig.state);
-    rig.state.home = home;
-    rig.state.paused();
-    expect(home.pauses, 1);
-    endedOnServer = true;
-    await home.reload();
-    await settle();
-    expect(rig.state.phase, Phase.signedOut);
-    expect(home.pauses, 2, reason: 'the sign-out pauses the home it drops');
-  });
-
   test('a 401 or a validate 400 removes the token and shows sign-in', () async {
     for (final (desk, path, status) in [(true, '/api/haldus/auth/validate', 400), (true, '/api/haldus/auth/validate', 401), (true, '/api/haldus/me', 401), (false, '/api/me', 401)]) {
       final rig = Rig(
@@ -340,14 +311,11 @@ void main() {
     await plain.state.home!.reload();
     await settle();
     expect([plain.state.phase, plain.state.signNote], [Phase.signedOut, '']);
-    // The end from the screen's 200 pauses the home it drops: a 7g wait sends nothing after it
+    // The end from the screen's 200 says its line
     final ended = Rig(session: Session(session, desk: false), answer: (req) async => json(200, req.url.path == '/api/me/extras' ? {'requests': []} : homeMe));
     await ended.state.start();
     await settle();
-    final home = _PausedHome(ended.state);
-    ended.state.home = home;
     await ended.state.accountDeleted('home.handoverSent');
-    expect(home.pauses, 1);
     expect([ended.state.phase, ended.state.signNote], [Phase.signedOut, 'home.handoverSent']);
   });
 

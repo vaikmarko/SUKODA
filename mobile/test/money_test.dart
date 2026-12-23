@@ -18,13 +18,11 @@ Tr _tr(String lang) => (key, [vars = const {}]) => _texts.get(key, lang, vars);
 /// Everything the page answered, in the fixture's shape
 Map<String, dynamic> _view(Map<String, dynamic> me, Map<String, dynamic> k) {
   final v = DeskView(me: me, lang: k['lang'] as String, now: DateTime.parse(k['now'] as String), t: _tr(k['lang'] as String));
-  final earned = k['earned'] as int?;
   final invoices = [for (final x in (k['invoices'] as List?) ?? const []) x as Map<String, dynamic>];
   final n = v.monthChoices.length;
   return {
     'konto': {
       'month': v.hasOwnClients ? {'label': v.monthRowLabel, 'side': v.sumShort(v.currentMonthCents)} : null,
-      'earned': earned != null && earned > 0 ? v.earnedLabel(earned) : null,
       'plan': v.planRowText,
       'colleague': v.colleagueUrl != null ? v.t('desk.colleagueSub') : null,
     },

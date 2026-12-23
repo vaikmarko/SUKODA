@@ -5,7 +5,7 @@ import '../riik.dart';
 /// A text by its app key with the prefix (t('desk.nowWord')), in the reader's language, {name} holes filled.
 typedef Tr = String Function(String key, [Map<String, String> vars]);
 
-/// One row of the visit card (haldus.html visitRows): door code, job, what to bring, standing note, water, breaker.
+/// One row of the visit card (haldus.html visitRows): door code, job, what to bring, standing note.
 class VisitRow {
   const VisitRow(this.key, this.label, this.value);
   final String key, label, value;
@@ -300,14 +300,6 @@ class DeskView {
   /// '' outside the code's window
   String entranceCode(Map<String, dynamic> b) => accessVisible(b) ? _str(_homeProfile(b)['access']).trim() : '';
 
-  /// https only; a cleaner sees it inside the code's window, every other trade always
-  String? floorPlanFor(Map<String, dynamic> b) {
-    final url = _str(customerOf(b)?['floorPlan']);
-    if (!url.startsWith('https://')) return null;
-    if (isCleaningProvider && !accessVisible(b)) return null;
-    return url;
-  }
-
   Map<String, dynamic>? jobRequest(Map<String, dynamic> b) {
     for (final r in requests) {
       final byRequest = _truthy(b['requestId']) && r['id'] == b['requestId'];
@@ -330,63 +322,6 @@ class DeskView {
     add(b['note']);
     if (req != null && req['type'] != 'reschedule') add(req['note']); // why a visit was moved is not what to do there
     return bits.join(' · ');
-  }
-
-  String httpsUrl(Object? v) {
-    if (v is Map) return httpsUrl(_or(v['url'], v['href']));
-    if (v is List) return '';
-    final s = _str(v).trim();
-    return s.startsWith('https://') ? s : '';
-  }
-
-  /// The first https photo of the visit, its wish or the home; a cleaner's desk has none
-  String? jobPhoto(Map<String, dynamic> b) {
-    if (isCleaningProvider) return null;
-    final req = jobRequest(b);
-    final c = customerOf(b) ?? const <String, dynamic>{};
-    for (final item in [b['photo'], b['photoUrl'], req?['photo'], req?['photoUrl'], c['photo'], c['photoUrl']]) {
-      final url = httpsUrl(item);
-      if (url.isNotEmpty) return url;
-    }
-    for (final list in [b['photos'], req?['photos'], c['photos']]) {
-      if (list is! List) continue;
-      for (final item in list) {
-        final url = httpsUrl(item);
-        if (url.isNotEmpty) return url;
-      }
-    }
-    return null;
-  }
-
-  /// The water main or the breaker from the home's profile, passport or facts; a cleaner's desk has none
-  String passFact(Map<String, dynamic> b, String kind) {
-    if (isCleaningProvider) return '';
-    final keys = kind == 'water'
-        ? const ['water-main', 'watermain', 'peakraan', 'maintap']
-        : const ['breaker', 'kilp', 'panel', 'electricpanel'];
-    final c = customerOf(b);
-    if (c == null) return '';
-    String read(Object? v) => v is Map ? _str(_or(v['value'], v['et'])).trim() : (v is List ? '' : _str(v).trim());
-    final hp = (c['homeProfile'] as Map?) ?? const {};
-    final passport = c['passport'] is Map ? c['passport'] as Map : const {};
-    String norm(Object? s) => _str(s).toLowerCase().replaceAll(RegExp('[^a-z0-9]'), '');
-    final wanted = keys.map(norm).toList();
-    for (final bag in [hp, passport]) {
-      for (final e in bag.entries) {
-        if (!wanted.contains(norm(e.key))) continue;
-        final direct = read(e.value);
-        if (direct.isNotEmpty) return direct;
-      }
-    }
-    final facts = c['facts'] is List
-        ? c['facts'] as List
-        : (passport['facts'] is List ? passport['facts'] as List : const []);
-    for (final fact in facts) {
-      if (!wanted.contains(norm(fact is Map ? fact['key'] : null))) continue;
-      final value = read(fact is Map ? fact['value'] : null);
-      if (value.isNotEmpty) return value;
-    }
-    return '';
   }
 
   String standingNote(Map<String, dynamic> b) {
@@ -428,8 +363,6 @@ class DeskView {
     add('job', t('desk.jobLabel'), [visitJobLine(b), jobText(b)].where((s) => s.isNotEmpty).join(' · '));
     add('bring', t('desk.rowBring'), bringValue(b));
     add('standing', t('desk.standing'), standingNote(b));
-    add('water', t('desk.waterMain'), passFact(b, 'water'));
-    add('panel', t('desk.breaker'), passFact(b, 'panel'));
     return rows;
   }
 
@@ -484,7 +417,7 @@ class DeskView {
     final sameDay = bookings.where(
       (o) => o['orderId'] == b['orderId'] && o['status'] != 'cancelled' && dateOf(o['scheduledAt']) == day,
     );
-    // Only her own client's prices go into her month; a SUKODA home's visit says what the card already took
+    // Only her own client's prices go into her month
     final cents = ownClientOrder(b['orderId']) ? sameDay.fold(0, (sum, o) => sum + priceCents(o['price'])) : 0;
     final name = _str(b['customerName']);
     final n = after.now.millisecondsSinceEpoch;

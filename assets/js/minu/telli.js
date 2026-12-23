@@ -24,22 +24,17 @@ add({
   addonTone: { et: 'Oma valik', en: 'Your choice', ru: 'Свой выбор', es: 'A tu gusto' },
   flowerTonePh: { et: 'nt valged tulbid, mitte liiliad', en: 'e.g. white tulips, no lilies', ru: 'напр. белые тюльпаны, без лилий', es: 'p. ej., tulipanes blancos, sin lirios' },
   flowerLine: { et: 'Lilled: {choice}.', en: 'Flowers: {choice}.', ru: 'Цветы: {choice}.', es: 'Flores: {choice}.' },
-  rhythmLabel: { et: 'Kui tihti', en: 'How often', ru: 'Как часто', es: 'Frecuencia' },
   rhythmOnce: { et: 'Üks kord', en: 'Once', ru: 'Один раз', es: 'Una vez' },
   rhythmWeek: { et: 'Igal nädalal', en: 'Every week', ru: 'Каждую неделю', es: 'Cada semana' },
   rhythmTwo: { et: 'Üle nädala', en: 'Every other week', ru: 'Раз в две недели', es: 'Cada dos semanas' },
   rhythmMonth: { et: 'Kord kuus', en: 'Once a month', ru: 'Раз в месяц', es: 'Una vez al mes' },
-  rhythmHint: { et: 'Esimene koristus on valitud päeval. Edasi käib koristus sama rütmiga.', en: 'The first clean is on the day you pick. After that the cleans follow the same rhythm.', ru: 'Первая уборка — в выбранный день. Дальше уборки идут в том же ритме.', es: 'La primera limpieza es el día que elijas. Después, las limpiezas siguen la misma frecuencia.' },
-  rhythmNote: { et: 'Edaspidi {rhythm}.', en: 'After that, {rhythm}.', ru: 'Дальше — {rhythm}.', es: 'Después, {rhythm}.' },
   monthPrev: { et: 'Eelmine', en: 'Previous', ru: 'Назад', es: 'Anterior' },
   monthNext: { et: 'Järgmine', en: 'Next', ru: 'Вперёд', es: 'Siguiente' },
   weekDays: { et: 'E T K N R L P', en: 'Mo Tu We Th Fr Sa Su', ru: 'Пн Вт Ср Чт Пт Сб Вс', es: 'Lu Ma Mi Ju Vi Sá Do' },
   cleanOnce: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка', es: 'Limpieza' },
   orderNote: { et: 'Kirjeldus', en: 'Description', ru: 'Описание', es: 'Descripción' },
   orderNotePhFix: { et: 'nt köögi kraan tilgub ja esiku lamp ei põle', en: 'e.g. the kitchen tap drips and the hall light does not work', ru: 'напр. капает кран на кухне и не горит лампа в прихожей', es: 'p. ej., gotea el grifo de la cocina y no se enciende la luz de la entrada' },
-  confirmPay: { et: 'Maksa {amount}', en: 'Pay {amount}', ru: 'Оплатить {amount}', es: 'Pagar {amount}' },
   confirmOrder: { et: 'Telli', en: 'Book', ru: 'Заказать', es: 'Solicitar' },
-  giftCovers: { et: 'Selle koristuse eest maksma ei pea.', en: 'You do not pay for this clean.', ru: 'За эту уборку платить не нужно.', es: 'No tienes que pagar esta limpieza.' },
   telliSent: { et: 'Soov on saadetud. Kui aeg on kinnitatud, näed aega Telli vaates.', en: 'Your request has been sent. Once the time is confirmed, you will see it on the Book tab.', ru: 'Заявка отправлена. Когда время подтвердят, вы увидите его на вкладке «Услуги».', es: 'Hemos enviado la solicitud. Cuando se confirme la hora, la verás en la pestaña Servicios.' },
   telliSentNamed: { et: '{name} kinnitab aja ja hinna. Arve tuleb temalt.', en: '{name} confirms the time and the price. The invoice comes from them.', ru: '{name} подтвердит время и цену. Счёт выставит специалист.', es: '{name} confirmará la hora y el precio y te enviará la factura.' },
   telliSending: { et: 'Saadan…', en: 'Sending…', ru: 'Отправка…', es: 'Enviando…' },
@@ -54,19 +49,10 @@ add({
   inviteLead: { et: 'Saada kutse inimesele, kes seda sinu kodus teeb. Kui ta liitub, saad selle siin kohe tellida. Alustada saab tasuta.', en: 'Send an invite to the person who does this in your home. Once they join, you can book it here right away. They can start for free.', ru: 'Отправьте приглашение человеку, который делает это у вас дома. Когда человек присоединится, это можно будет сразу заказать здесь. Начать можно бесплатно.', es: 'Envía una invitación a la persona que lo hace en tu casa. Cuando se una, podrás solicitarlo aquí mismo. Empezar no le cuesta nada.' },
   inviteSend: { et: 'Saada kutse', en: 'Send the invite', ru: 'Отправить приглашение', es: 'Enviar invitación' },
   inviteShareText: { et: 'Meie kodu on nüüd SUKODA-s. Seal on meie ajad ja soovid ühes kohas. Alustada saad tasuta:', en: 'Our home is on SUKODA now, with our visits and requests in one place. You can start for free:', ru: 'Наш дом теперь в SUKODA. Там все наши визиты и заявки в одном месте. Начать можно бесплатно:', es: 'Nuestra casa ya está en SUKODA. Allí tenemos las horas y las solicitudes en un solo lugar. Para ti, empezar es gratis:' },
-  noPrice: { et: 'Sellel teenusel ei ole veel hinda, seepärast ei saa seda praegu tellida.', en: 'This service has no price yet, so it cannot be booked right now.', ru: 'У этой услуги пока нет цены, поэтому заказать её сейчас нельзя.', es: 'Este servicio aún no tiene precio, así que de momento no se puede solicitar.' },
-  paidBack: { et: 'Makse õnnestus. Aeg on näha Kodu vaates.', en: 'Payment received. The time is shown on the Home tab.', ru: 'Оплата прошла. Время видно на вкладке «Главная».', es: 'El pago se ha completado. Verás la hora en la pestaña Casa.' },
-  payCancelled: { et: 'Makse jäi pooleli. Koristust ei tellitud, proovi uuesti.', en: 'The payment was not completed. The clean was not ordered, try again.', ru: 'Оплата не завершена. Уборка не заказана, попробуйте снова.', es: 'El pago no se ha completado. La limpieza no se ha solicitado; inténtalo de nuevo.' },
-  includedShort: {
-    et: 'Voodipesu, rätikud ja masinate hooldus on sees.',
-    en: 'Bed linen, towels and appliance care are included.',
-    ru: 'Постельное бельё, полотенца и уход за техникой входят в стоимость.',
-    es: 'El precio incluye el cambio de sábanas, las toallas y el mantenimiento de los electrodomésticos.',
-  },
   inProgress: { et: 'Töös', en: 'In progress', ru: 'В работе', es: 'En curso' },
   offersBy: { et: '{name} pakub', en: '{name} offers', ru: '{name} предлагает', es: '{name} ofrece' },
   offersPlain: { et: 'Saad tellida', en: 'You can book', ru: 'Можно заказать', es: 'Puedes solicitar' },
-  blurbClean: { et: 'Üks kord või kindla rütmiga', en: 'One-off or regular', ru: 'Один раз или по графику', es: 'Una vez o con una frecuencia fija' },
+  blurbClean: { et: 'Üks kord, sulle sobival päeval', en: 'Once, on a day that suits you', ru: 'Один раз, в удобный вам день', es: 'Una vez, el día que te venga bien' },
   blurbWindows: { et: 'Koos koristusega või eraldi päeval', en: 'With a clean, or on its own day', ru: 'Вместе с уборкой или в другой день', es: 'Con una limpieza o un día aparte' },
   blurbFlowers: { et: 'Hooajaline kimp või oma valik', en: 'A seasonal bouquet, or your own choice', ru: 'Сезонный букет или свой выбор', es: 'Ramo de temporada o a tu gusto' },
   blurbOther: { et: 'Kirjuta {name}, mida vajad', en: 'Tell {name} what you need', ru: 'Напишите специалисту ({name}), что вам нужно', es: 'Escribe a {name} lo que necesitas' },
@@ -200,17 +186,17 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
             <p x-show="extras.provider && extras.provider.priceNote" x-cloak class="text-sm text-muted mt-2" x-text="extras.provider && extras.provider.priceNote"></p>
             <div class="p-rows mt-2.5">
                 <template x-if="canOrderCleanRow">
-                    <button type="button" class="p-row" id="telli-row-clean" @click="openPaidClean()">
+                    <button type="button" class="p-row" id="telli-row-clean" @click="setTelliOpen('clean')">
                         <span class="min-w-0">
                             <span class="p-row-name" x-text="nextCleanVisit ? t('extraCleanRow') : t('cleanOnce')"></span>
                             <span class="p-row-meta" x-text="offerBlurb('extra-clean')"></span>
                         </span>
-                        <span class="p-row-side"><span x-show="cleanRowPrice" x-text="cleanRowPrice"></span>${chev}</span>
+                        <span class="p-row-side"><span x-show="cleanShelfPrice" x-text="cleanShelfPrice"></span>${chev}</span>
                     </button>
                 </template>
                 ${offerRows('telliPrimaryExtras')}
                 ${offerRows('telliConnectedPartnerServices')}
-                <template x-if="!showProvider || isOrderable(serviceById('small-repairs'))">
+                <template x-if="isOrderable(serviceById('small-repairs'))">
                     <button type="button" class="p-row" id="telli-row-fix" @click="setTelliOpen('fix')">
                         <span class="min-w-0">
                             <span class="p-row-name" x-text="t('orderFix')"></span>
@@ -257,26 +243,9 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
             <h1 class="p-sub-title" id="telli-title" tabindex="-1" x-text="telliScreenTitle"></h1>
             <p x-show="telliError" x-cloak class="text-sm text-err mt-3" role="alert" x-text="telliError"></p>
             <p x-show="telliDone && !telliGathering" x-cloak class="text-sm mt-3" role="status" x-text="telliDone"></p>
-            <p x-show="telliQuote && telliQuote.unpriced && !showProvider && !telliGathering && telliOpen !== 'note'" x-cloak class="text-sm text-muted mt-3" x-text="t('noPrice')"></p>
-
             <form x-show="telliOpen === 'clean'" x-cloak @submit.prevent="submitTelli()">
                 ${gatherLead}
                 <div x-show="!telliNoted && !(telliGathering && telliInvitable)">
-                    <div class="mt-5" x-show="!telliGathering && telliPay && !includedCleanLine">
-                        <p class="eyebrow" x-text="t('rhythmLabel')"></p>
-                        <div class="grid grid-cols-2 gap-2 mt-2.5">
-                            <p class="p-seg is-on" x-text="t('rhythmOnce')"></p>
-                        </div>
-                    </div>
-                    <p class="eyebrow mt-5" x-show="!telliGathering && !includedCleanLine && !telliPay" x-text="t('rhythmLabel')"></p>
-                    <div class="grid grid-cols-2 gap-2 mt-2.5" x-show="!telliGathering && !includedCleanLine && !telliPay">
-                        <button type="button" @click="telliRhythm = 'once'" :class="telliRhythm === 'once' ? 'is-on' : ''" :aria-pressed="telliRhythm === 'once'" class="p-seg" x-text="t('rhythmOnce')"></button>
-                        <button type="button" @click="telliRhythm = 'weekly'" :class="telliRhythm === 'weekly' ? 'is-on' : ''" :aria-pressed="telliRhythm === 'weekly'" class="p-seg" x-text="t('rhythmWeek')"></button>
-                        <button type="button" @click="telliRhythm = 'biweekly'" :class="telliRhythm === 'biweekly' ? 'is-on' : ''" :aria-pressed="telliRhythm === 'biweekly'" class="p-seg" x-text="t('rhythmTwo')"></button>
-                        <button type="button" @click="telliRhythm = 'monthly'" :class="telliRhythm === 'monthly' ? 'is-on' : ''" :aria-pressed="telliRhythm === 'monthly'" class="p-seg" x-text="t('rhythmMonth')"></button>
-                    </div>
-                    <p x-show="!telliGathering && telliQuote && !telliQuote.unpriced && !telliQuote.cardRequired && telliRhythm === 'once'" class="text-sm text-muted mt-3" x-text="t('giftCovers')"></p>
-                    <p x-show="!telliGathering && telliRhythm !== 'once' && !telliPay && !includedCleanLine" x-cloak class="text-sm text-muted mt-3" x-text="t('rhythmHint')"></p>
                     ${whenFields}
                     <div class="mt-5" x-show="!telliGathering && visibleTelliAddonRows.length">
                         <p class="eyebrow" x-text="t('addonsLabel')"></p>
@@ -297,13 +266,12 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                             <button type="button" class="p-stepper-btn" @click="flowerStep(5)" :disabled="flowerSum >= 500" :aria-label="t('amountMore')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" d="M6 12h12M12 6v12"/></svg></button>
                         </div>
                     </div>
-                    <p x-show="!telliGathering && telliQuote && !telliQuote.unpriced && !telliQuote.cardRequired" x-cloak class="text-sm text-muted mt-3" x-text="t('giftCovers')"></p>
                     <div class="p-order-bar is-flow">
                         <div class="min-w-0">
-                            <p class="p-order-price" x-show="cleanShownPrice" x-text="cleanShownPrice"></p>
-                            <p class="text-sm text-muted mt-1" x-show="showProvider && providerFirstName" x-text="t('confirmsTime', { name: providerFirstName })"></p>
+                            <p class="p-order-price" x-show="cleanShelfPrice" x-text="cleanShelfPrice"></p>
+                            <p class="text-sm text-muted mt-1" x-show="providerFirstName" x-text="t('confirmsTime', { name: providerFirstName })"></p>
                         </div>
-                        <button type="submit" class="p-go shrink-0" :disabled="telliBusy || (!telliGathering && (!telliDate || (telliQuote && telliQuote.unpriced && !showProvider) || (telliAddons.flowers && flowerMode === 'tone' && (flowerTone || '').trim().length < 2)))" x-text="cleanButtonText"></button>
+                        <button type="submit" class="p-go shrink-0" :disabled="telliBusy || (!telliGathering && (!telliDate || (telliAddons.flowers && flowerMode === 'tone' && (flowerTone || '').trim().length < 2)))" x-text="cleanButtonText"></button>
                     </div>
                 </div>
                 ${gatherDone}
@@ -316,7 +284,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                     <textarea id="telli-note-fix" x-model="telliNote" rows="4" maxlength="500" :placeholder="t('orderNotePhFix')" class="p-area"></textarea>
                     ${whenFields}
                     <div class="mt-6">
-                        <button type="submit" class="p-go is-wide" :disabled="telliBusy || (telliNote || '').trim().length < 5 || (!telliGathering && (!telliDate || (telliQuote && telliQuote.unpriced && !showProvider)))" x-text="telliBusy ? t('telliSending') : (telliGathering ? t('wantIt') : telliButtonLabel)"></button>
+                        <button type="submit" class="p-go is-wide" :disabled="telliBusy || (telliNote || '').trim().length < 5 || (!telliGathering && !telliDate)" x-text="telliBusy ? t('telliSending') : (telliGathering ? t('wantIt') : telliButtonLabel)"></button>
                     </div>
                 </div>
                 ${gatherDone}
@@ -353,8 +321,8 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                     </div>
                     <!-- Lilled keeps the design's bottom bar, sticky because the tone field shares the screen; the other services end in their button -->
                     <div :class="telliOpen === 'flowers' ? 'p-order-bar is-stack is-flow' : 'mt-6'">
-                        <button type="submit" class="p-go is-wide" :disabled="telliBusy || (!telliGathering && (!telliEffectiveDate || (telliOpen === 'other' && (telliNote || '').trim().length < 5) || (telliOpen === 'flowers' && flowerMode === 'tone' && (flowerTone || '').trim().length < 2) || (telliQuote && telliQuote.unpriced && !showProvider)))" x-text="telliOpen === 'flowers' ? flowerButtonText : (telliBusy ? t('telliSending') : (telliGathering ? t('wantIt') : telliButtonLabel))"></button>
-                        <p class="text-sm text-muted text-center mt-2.5" x-show="telliOpen === 'flowers' && showProvider && providerFirstName" x-text="t('confirmsFlowers', { name: providerFirstName })"></p>
+                        <button type="submit" class="p-go is-wide" :disabled="telliBusy || (!telliGathering && (!telliEffectiveDate || (telliOpen === 'other' && (telliNote || '').trim().length < 5) || (telliOpen === 'flowers' && flowerMode === 'tone' && (flowerTone || '').trim().length < 2)))" x-text="telliOpen === 'flowers' ? flowerButtonText : (telliBusy ? t('telliSending') : (telliGathering ? t('wantIt') : telliButtonLabel))"></button>
+                        <p class="text-sm text-muted text-center mt-2.5" x-show="telliOpen === 'flowers' && providerFirstName" x-text="t('confirmsFlowers', { name: providerFirstName })"></p>
                     </div>
                 </div>
                 ${gatherDone}

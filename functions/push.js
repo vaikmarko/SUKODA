@@ -1,5 +1,5 @@
 /**
- * Five push notifications. Title and body are the same sentences as the
+ * Six push notifications. Title and body are the same sentences as the
  * resident or desk e-mail for that event. Missing language falls back to et.
  *
  * Two channels to the same people: web subscriptions (PWA) go out with VAPID,
@@ -11,7 +11,7 @@
 const core = require('./lib/haldus-core');
 const { MAIL_FROM_ADDRESS } = require('./lib/site');
 
-const TYPES = ['morning', 'new_request', 'visit_tomorrow', 'rhythm_due', 'request_status'];
+const TYPES = ['morning', 'new_request', 'visit_tomorrow', 'rhythm_due', 'request_status', 'visit_time'];
 
 function ruHomes(n) {
   return core.ruPlural(n, 'дом', 'дома', 'домов');
@@ -20,244 +20,6 @@ function ruHomes(n) {
 function line(lang, text) {
   const value = core.pick(text, core.langOf(lang));
   return typeof value === 'function' ? value() : value;
-}
-
-/** Same subject and first sentence as the visit reminder e-mail. */
-function visitTomorrow(vars) {
-  const p = vars.providerName || '';
-  const category = vars.category || 'cleaning';
-  const time = vars.time || '';
-  const intro = {
-    et: `${p ? `${p} tuleb homme` : 'Visiit on homme'}${time ? ` kell ${time}` : ''}.`,
-    en: `${p ? `${p} is coming tomorrow` : 'Your visit is tomorrow'}${time ? ` at ${time}` : ''}.`,
-    ru: p ? `${p} придёт завтра${time ? ` в ${time}` : ''}.` : `Завтра${time ? ` в ${time}` : ''} у вас визит.`,
-    es: `${p ? `${p} viene mañana` : 'Tu visita es mañana'}${time ? ` ${core.esHour(time)}` : ''}.`,
-  };
-  if (category === 'warranty') {
-    return {
-      title: { et: 'SUKODA | Homme on garantiivisiit', en: 'SUKODA | Warranty visit tomorrow', ru: 'SUKODA | Завтра гарантийный визит', es: 'SUKODA | Mañana hay visita de garantía' },
-      body: intro,
-    };
-  }
-  if (category !== 'cleaning') {
-    return {
-      title: {
-        et: p ? `SUKODA | Homme tuleb ${p}` : 'SUKODA | Homme on visiit',
-        en: p ? `SUKODA | ${p} comes tomorrow` : 'SUKODA | Visit tomorrow',
-        ru: p ? `SUKODA | Завтра придёт ${p}` : 'SUKODA | Завтра визит',
-        es: p ? `SUKODA | Mañana viene ${p}` : 'SUKODA | Mañana hay visita',
-      },
-      body: intro,
-    };
-  }
-  return {
-    title: { et: 'SUKODA | Homme on koristus', en: 'SUKODA | Cleaning tomorrow', ru: 'SUKODA | Завтра уборка', es: 'SUKODA | Mañana hay limpieza' },
-    body: intro,
-  };
-}
-
-/** Same subject and opening line as the desk's new-request e-mail. et is that letter; en and ru say the same thing. */
-function newRequest(vars) {
-  const name = vars.name || '';
-  const service = vars.service || '';
-  const kind = vars.kind || 'request';
-  if (kind === 'reschedule') {
-    return {
-      title: {
-        et: `SUKODA | Aja muutmise soov — ${name}`,
-        en: `SUKODA | Reschedule request — ${name}`,
-        ru: `SUKODA | Просьба перенести время — ${name}`,
-        es: `SUKODA | Solicitud de cambio — ${name}`,
-      },
-      body: {
-        et: `${name} soovib visiidi aega muuta. Kinnita uus aeg töölaual. Pere saab uue kalendrikutse kohe.`,
-        en: `${name} wants to change the visit time. Confirm the new time on the desk. The household gets a new calendar invite right away.`,
-        ru: `${name} хочет перенести визит. Подтвердите новое время на рабочем столе. Семья сразу получит новое приглашение в календарь.`,
-        es: `${name} quiere cambiar la hora de la visita. Confirma la nueva hora en tu agenda. El cliente recibirá enseguida una nueva invitación de calendario.`,
-      },
-    };
-  }
-  if (kind === 'question') {
-    return {
-      title: { et: `SUKODA | Küsimus — ${name}`, en: `SUKODA | Question — ${name}`, ru: `SUKODA | Вопрос — ${name}`, es: `SUKODA | Pregunta — ${name}` },
-      body: {
-        et: `${name} saatis küsimuse. Vasta töölaual, klient näeb vastust rakenduses.`,
-        en: `${name} has a question. Reply on the desk. The client sees the reply in the app.`,
-        ru: `${name} задаёт вопрос. Ответьте на рабочем столе. Клиент увидит ответ в приложении.`,
-        es: `${name} te ha enviado una pregunta. Responde en tu agenda; tu cliente verá la respuesta en la app.`,
-      },
-    };
-  }
-  if (kind === 'issue') {
-    const lead = /pöördumin/i.test(service) ? service : `Teade: ${service}`;
-    return {
-      title: {
-        et: `SUKODA | ${lead} — ${name}`,
-        en: `SUKODA | Report: ${service} — ${name}`,
-        ru: `SUKODA | Обращение: ${service} — ${name}`,
-        es: `SUKODA | Incidencia: ${service} — ${name}`,
-      },
-      body: {
-        et: `${name} teatas puudusest. Paku töölaual ülevaatuseks aeg või vasta talle kirjalikult.`,
-        en: `${name} described a defect. Suggest an inspection time on the desk or reply in writing.`,
-        ru: `${name} описал(а) недостаток. Предложите на рабочем столе время осмотра или ответьте письменно.`,
-        es: `${name} ha comunicado un defecto. Propón en tu agenda una hora para revisarlo o responde por escrito.`,
-      },
-    };
-  }
-  return {
-    title: {
-      et: `SUKODA | Uus soov: ${service} — ${name}`,
-      en: `SUKODA | New request: ${service} — ${name}`,
-      ru: `SUKODA | Новая заявка: ${service} — ${name}`,
-      es: `SUKODA | Nueva solicitud: ${service} — ${name}`,
-    },
-    body: {
-      et: `${name} soovib teenust. Kinnita aeg või vasta töölaual.`,
-      en: `${name} wants a service. Confirm a time or reply on the desk.`,
-      ru: `${name} хочет заказать услугу. Подтвердите время или ответьте на рабочем столе.`,
-      es: `${name} ha pedido un servicio. Confirma una hora o responde en tu agenda.`,
-    },
-  };
-}
-
-/** Same subject and heading as the request e-mails (received, declined, reviewed, answered, completed). */
-function requestStatus(vars) {
-  const service = vars.service || '';
-  const who = vars.providerName || '';
-  const status = vars.status || 'received';
-  if (status === 'declined') {
-    return {
-      title: {
-        et: `SUKODA | Soov „${service}“ vajab uut aega`,
-        en: `SUKODA | "${service}" needs a new time`,
-        ru: `SUKODA | «${service}»: нужно новое время`,
-        es: `SUKODA | «${service}» necesita otra hora`,
-      },
-      body: {
-        et: who ? `${who} ei saa kahjuks soovitud ajal tulla. Paku rakenduses teist aega.` : 'Soovitud aeg kahjuks ei sobi. Paku rakenduses teist aega.',
-        en: who ? `Unfortunately ${who} cannot come at the requested time. Suggest another time in the app.` : 'Unfortunately the requested time does not work. Suggest another time in the app.',
-        ru: who ? `К сожалению, ${who} не может прийти в желаемое время. Предложите в приложении другое время.` : 'К сожалению, желаемое время не подходит. Предложите в приложении другое время.',
-        es: who ? `Lamentablemente, ${who} no puede venir a la hora solicitada. Propón otra hora en la app.` : 'Lamentablemente, la hora solicitada no viene bien. Propón otra hora en la app.',
-      },
-    };
-  }
-  if (status === 'reviewed') {
-    return {
-      title: {
-        et: `SUKODA | Pöördumine vaadatud üle: ${service}`,
-        en: `SUKODA | Report reviewed: ${service}`,
-        ru: `SUKODA | Обращение рассмотрено: ${service}`,
-        es: `SUKODA | Incidencia revisada: ${service}`,
-      },
-      body: {
-        et: who ? `${who} vaatas sinu pöördumise üle. Kirjeldatud puudus ei kuulu kahjuks garantii alla — selgitus on allpool.` : 'Vaatasime sinu pöördumise üle. Kirjeldatud puudus ei kuulu kahjuks garantii alla — selgitus on allpool.',
-        en: who ? `${who} reviewed your report. Unfortunately the described defect is not covered by the warranty — the explanation is below.` : 'We reviewed your report. Unfortunately the described defect is not covered by the warranty — the explanation is below.',
-        ru: who ? `Ваше обращение рассмотрено (${who}). Описанный недостаток, к сожалению, не входит в гарантию — пояснение ниже.` : 'Мы рассмотрели ваше обращение. Описанный недостаток, к сожалению, не входит в гарантию — пояснение ниже.',
-        es: who ? `${who} ha revisado tu incidencia. Lamentablemente, el defecto que describes no está cubierto por la garantía. Abajo tienes la explicación.` : 'Hemos revisado tu incidencia. Lamentablemente, el defecto que describes no está cubierto por la garantía. Abajo tienes la explicación.',
-      },
-    };
-  }
-  if (status === 'answered') {
-    return {
-      title: { et: `SUKODA | Vastus: ${service}`, en: `SUKODA | Answer: ${service}`, ru: `SUKODA | Ответ: ${service}`, es: `SUKODA | Respuesta: ${service}` },
-      body: {
-        et: `${who || 'Partner'} vastas.`,
-        en: `${who || 'Partner'} replied.`,
-        ru: `Ответ от ${who || 'партнёра'}.`,
-        es: `${who || 'El profesional'} te ha respondido.`,
-      },
-    };
-  }
-  if (status === 'question') {
-    return {
-      title: {
-        et: `SUKODA | Küsimus saadetud: ${service}`,
-        en: `SUKODA | Question sent: ${service}`,
-        ru: `SUKODA | Вопрос отправлен: ${service}`,
-        es: `SUKODA | Pregunta enviada: ${service}`,
-      },
-      body: {
-        et: who ? `Sinu küsimus on nüüd meeskonnal ${who}. Vastus tuleb kirjalikult, tavaliselt sama tööpäeva jooksul.` : 'Sinu küsimus on vastu võetud. Vastus tuleb kirjalikult, tavaliselt sama tööpäeva jooksul.',
-        en: who ? `Your question is now with ${who}. The answer comes in writing, usually the same working day.` : 'Your question has been received. The answer comes in writing, usually the same working day.',
-        ru: who ? `Ваш вопрос теперь у команды ${who}. Ответ придёт письменно, обычно в тот же рабочий день.` : 'Ваш вопрос принят. Ответ придёт письменно, обычно в тот же рабочий день.',
-        es: who ? `Tu pregunta ya la tiene el equipo de ${who}. Te responderán por escrito, normalmente el mismo día laborable.` : 'Hemos recibido tu pregunta. Te responderán por escrito, normalmente el mismo día laborable.',
-      },
-    };
-  }
-  if (status === 'issue') {
-    return {
-      title: {
-        et: `SUKODA | Pöördumine saadetud: ${service}`,
-        en: `SUKODA | Report sent: ${service}`,
-        ru: `SUKODA | Обращение отправлено: ${service}`,
-        es: `SUKODA | Incidencia enviada: ${service}`,
-      },
-      body: {
-        et: `Edastasime sinu pöördumise partnerile ${who || 'Partner'}. Garantiimeeskond kinnitab ülevaatuse aja tavaliselt 2 tööpäeva jooksul.`,
-        en: who ? `We passed your report to ${who}. The warranty team reviews the description and usually confirms an inspection time within 2 working days — or replies in writing.` : 'Your report has been received. We review the description and usually confirm an inspection time within 2 working days — or reply in writing.',
-        ru: `Мы передали ваше обращение партнёру ${who || 'Партнёр'}. Гарантийная команда обычно подтверждает время осмотра в течение 2 рабочих дней.`,
-        es: who ? `Hemos enviado tu incidencia a ${who}. El equipo de garantía suele confirmar la hora de la revisión en un plazo de 2 días laborables.` : 'Hemos recibido tu incidencia. El equipo de garantía suele confirmar la hora de la revisión en un plazo de 2 días laborables.',
-      },
-    };
-  }
-  if (status === 'message') {
-    return {
-      title: { et: `SUKODA | Sõnum: ${service}`, en: `SUKODA | Message: ${service}`, ru: `SUKODA | Сообщение: ${service}`, es: `SUKODA | Mensaje: ${service}` },
-      body: {
-        et: `${who || 'Meeskond'} kirjutas sinu pöördumisele.`,
-        en: `${who || 'The team'} wrote on your request.`,
-        ru: `${who || 'Команда'} пишет по вашему обращению.`,
-        es: `${who || 'El equipo'} te ha escrito sobre tu solicitud.`,
-      },
-    };
-  }
-  if (status === 'completed') {
-    return {
-      title: { et: `SUKODA | Tehtud: ${service}`, en: `SUKODA | Done: ${service}`, ru: `SUKODA | Сделано: ${service}`, es: `SUKODA | Hecho: ${service}` },
-      body: {
-        et: who ? `${who} sai töö „${service}“ tehtud.` : `Töö „${service}“ on tehtud.`,
-        en: who ? `${who} marked "${service}" as done.` : `"${service}" is done.`,
-        ru: who ? `${who} отмечает работу «${service}» выполненной.` : `Работа «${service}» выполнена.`,
-        es: who ? `${who} ha completado «${service}».` : `Se ha completado «${service}».`,
-      },
-    };
-  }
-  return {
-    title: {
-      et: `SUKODA | Soov vastu võetud: ${service}`,
-      en: `SUKODA | Request received: ${service}`,
-      ru: `SUKODA | Заявка принята: ${service}`,
-      es: `SUKODA | Solicitud recibida: ${service}`,
-    },
-    body: {
-      et: who ? `Edastasime sinu soovi partnerile ${who}. Tavaliselt kinnitab ta aja sama päeva jooksul.` : 'Edastasime sinu soovi. Kinnitame aja tavaliselt sama päeva jooksul.',
-      en: who ? `We passed your request to ${who}. A time is usually confirmed the same day.` : 'We received your request and will usually confirm a time the same day.',
-      ru: who ? `Мы передали вашу заявку партнёру ${who}. Обычно время подтверждают в тот же день.` : 'Мы передали вашу заявку. Обычно время подтверждаем в тот же день.',
-      es: who ? `Hemos enviado tu solicitud a ${who}. Normalmente confirma la hora el mismo día.` : 'Hemos recibido tu solicitud. Normalmente confirmamos la hora el mismo día.',
-    },
-  };
-}
-
-/** Same subject and opening line as the home upkeep reminder. */
-function rhythmDue(vars) {
-  const n = Number(vars.count) || 1;
-  const one = vars.name || '';
-  const home = vars.home || '';
-  return {
-    title: {
-      et: `SUKODA | Kodu hooldus: ${n === 1 ? one : `${n} tööd kahe nädala jooksul`}`,
-      en: `SUKODA | Home upkeep: ${n === 1 ? one : `${n} jobs in the next two weeks`}`,
-      ru: `SUKODA | Уход за домом: ${n === 1 ? one : `${n} ${core.ruPlural(n, 'работа', 'работы', 'работ')} в ближайшие две недели`}`,
-      es: `SUKODA | Mantenimiento: ${n === 1 ? one : `${n} tareas en las próximas dos semanas`}`,
-    },
-    body: {
-      et: `${home || 'Sinu kodu'} — need asjad on järgmise kahe nädala jooksul aeg üle vaadata. Tee ise ja märgi rakenduses tehtuks või telli tegija sealt samast.`,
-      en: `${home || 'Your home'} — these are due within the next two weeks. Do them yourself and tick them off in the app, or book someone to do them there.`,
-      ru: `${home || 'Ваш дом'} — эти дела нужно проверить в ближайшие две недели. Сделайте сами и отметьте в приложении или закажите работу там же.`,
-      es: `${home || 'Tu casa'}: hay que revisar estas tareas en las próximas dos semanas. Hazlas tú y márcalas como hechas en la app, o encárgalas a un profesional desde allí mismo.`,
-    },
-  };
 }
 
 /**
@@ -278,18 +40,10 @@ function morning(vars) {
   };
 }
 
-const BUILDERS = {
-  morning,
-  new_request: newRequest,
-  visit_tomorrow: visitTomorrow,
-  rhythm_due: rhythmDue,
-  request_status: requestStatus,
-};
-
+/** The one notice with no letter of its own: every other one carries its letter's sentences (haldus.js notifyOrder) */
 function text(type, lang, vars = {}) {
-  const build = BUILDERS[type];
-  if (!build) return null;
-  const copy = build(vars || {});
+  if (type !== 'morning') return null;
+  const copy = morning(vars || {});
   return { title: line(lang, copy.title), body: line(lang, copy.body) };
 }
 
@@ -571,7 +325,7 @@ async function deliver(payload, options = {}) {
   return { sent: true, count, gone, dead };
 }
 
-/** Send one of the five types in the record's language. */
+/** Send one of the types that have their own text here in the record's language. */
 async function send(type, options = {}) {
   const note = text(type, options.lang, options.vars);
   if (!note) {

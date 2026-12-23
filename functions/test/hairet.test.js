@@ -290,7 +290,7 @@ test('a 500 waits for its alert before the answer, keyed by function or handler 
   for (const [, i] of answers) assert.match(lines[i - 1], /^\s+await slack\.(serverError\('[A-Za-z]+', (error|calErr)\)|stripeAlert\('(secret|queue)'(, \{ error \})?\));$/, lines[i]);
   assert.match(index, /console\.error\('Cal\.com booking creation failed:', calErr\);\n\s+await slack\.serverError\('clientReschedule', calErr\);\n\s+return res\.status\(500\)/);
   // The explicit 500s of haldus.js that are not a letter (a letter alerts in sendEmail)
-  for (const where of ['login verify', 'account delete', 'handover mail', 'home checkout']) {
+  for (const where of ['login verify', 'account delete', 'handover mail']) {
     assert.match(haldus, new RegExp(`\\n\\s+await slack\\.serverError\\('${where}', (e|err)\\);\\n`), where);
   }
   // The Stripe webhook: no secret, a wrong signature from a request that has the header, the queue, a first failure

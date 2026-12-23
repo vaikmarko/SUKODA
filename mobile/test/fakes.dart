@@ -164,7 +164,6 @@ Map<String, dynamic> deskDay() {
   final o1 = (me['customers'] as List)[0] as Map<String, dynamic>;
   o1['name'] = 'Kristiina Tammekivi-Lepasaar';
   o1['address'] = 'Vana-Kalamaja tänav 112-45, Põhja-Tallinna linnaosa, Tallinn';
-  o1['floorPlan'] = 'https://sukoda.test/plaan.pdf';
   o1['homeProfile'] = {
     'access': 'Võti postkastis, kood 4512#',
     'pets': 'Kass Miisu, palun ära lase teda välja',

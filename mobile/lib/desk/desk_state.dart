@@ -1395,31 +1395,20 @@ class DeskState extends ChangeNotifier {
         _say(t('desk.awayRemovedProvider'));
       });
 
-  // ---------- Konto: Kuu kokkuvõte, Teenitud and Pakett (osa 5c) ----------
-
-  /// Teenitud (haldus.html loadEarned): money paid in the app. None until the first answer, 0 when it does not come
-  int? earnedCents;
+  // ---------- Konto: Kuu kokkuvõte and Pakett (osa 5c) ----------
 
   /// Pakett's paid invoices (loadInvoices): a refused load keeps the list
   List<Map<String, dynamic>> invoices = const [];
 
   int _moneySeq = 0;
 
-  /// Konto opened from the header (haldus.html:1994): both reads at once and with no lock, as they only read. Neither
-  /// says an error, as on the web, and an older answer never overwrites a newer one. The web reads them on every return
-  /// to Konto; the app on its opening only (plan osa 5c, Veebist erineb).
+  /// Konto opened from the header (haldus.html loadInvoices): with no lock, as it only reads. It says no error, as on the
+  /// web, and an older answer never overwrites a newer one. The web reads it on every return to Konto; the app on its
+  /// opening only (plan osa 5c, Veebist erineb).
   Future<void> loadMoney() async {
     final seq = ++_moneySeq;
-    final rs = await Future.wait([api.get('/api/haldus/earned'), api.get('/api/haldus/billing/invoices')]);
+    final paid = await api.get('/api/haldus/billing/invoices');
     if (seq != _moneySeq) return;
-    final earned = rs[0], paid = rs[1];
-    // Number(d.cents) || 0 on an answer; 0 when none came or it was no JSON (Hosting's error page: the web's res.json()
-    // throws into its catch); a refusal with the server's JSON keeps what was there
-    if (earned.ok) {
-      earnedCents = earned.data['cents'] is num ? (earned.data['cents'] as num).round() : 0;
-    } else if (earned.offline || earned.data.isEmpty) {
-      earnedCents = 0;
-    }
     if (paid.ok) invoices = [for (final x in (paid.data['invoices'] as List?) ?? const []) if (x is Map<String, dynamic>) x];
     notifyListeners();
   }

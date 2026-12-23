@@ -39,8 +39,6 @@ Map<String, dynamic> _visit(DeskView v, Map<String, dynamic> b) => {
   'phone': v.residentPhone(b) ?? '',
   'address': v.addressFor(b) ?? '',
   'tel': v.telHref(v.residentPhone(b)),
-  'photo': v.jobPhoto(b) ?? '',
-  'floorPlan': v.floorPlanFor(b) ?? '',
 };
 
 List<String> _ids(List<Map<String, dynamic>> list) => [for (final b in list) '${b['id']}'];

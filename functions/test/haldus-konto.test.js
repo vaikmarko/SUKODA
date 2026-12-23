@@ -441,7 +441,7 @@ test('a reload leaves an open draft alone; the first load fills the form whateve
   try {
     const d = withForm(desk({
       authenticated: false, token: 'x', todayStr: '2026-12-03', activeTab: 'account', accountOpen: 'work', availSaving: false, availForm: {},
-      detail: { open: false }, maintenanceIntervals: [], globalError: '', noticeFreeMonth() {}, loadInvoices() {}, loadEarned() {}, async api() { return me(); },
+      detail: { open: false }, maintenanceIntervals: [], globalError: '', noticeFreeMonth() {}, loadInvoices() {}, async api() { return me(); },
     }));
     const load = deskMethod('loadData');
     await load.call(d);
@@ -1345,17 +1345,13 @@ test('the price field is offered only where her price counts: her own client\'s 
   assert.doesNotMatch(html.slice(html.indexOf('get hasOwnClients()'), html.indexOf('sumLabel(cents)')), /billing|source/);
 });
 
-test('her own service row has the „Hinnas sees“ tick under its name, the price field hides when ticked and the lead says whom it is for', async () => {
+test('her own service row has the „Hinnas sees“ tick under its name, the price field hides when ticked and the lead explains the tick', async () => {
   const rows = html.slice(html.indexOf('x-for="(own, i) in availForm.ownServices"'), html.indexOf("x-show=\"!offeredRows.length && !(availForm.ownServices || []).length\""));
   assert.match(rows, /<input type="checkbox" class="mt-1 accent-black" x-model="own\.included" :aria-label="\(own\.name \|\| t\('ownServicePh'\)\) \+ ': ' \+ t\('includedPrice'\)">/);
   assert.match(rows, /<input x-show="!own\.included" type="text" maxlength="40" class="h-price-in"/);
-  assert.match(T.servicesLead.et, /märgi selle juurde „Hinnas sees“\. Hinnad ja „Hinnas sees“ kehtivad sinu enda klientidele\.$/);
-  assert.match(T.servicesLead.en, /Prices and “Included in the price” apply to your own clients\.$/);
-  // No text promises that every client sees her prices: a home that came through SUKODA sees SUKODA's
-  assert.equal(T.servicesEmpty.et, 'Lisa teenused, mida pakud. Sinu enda klient näeb neid koos hinnaga.');
+  assert.match(T.servicesLead.et, /märgi selle juurde „Hinnas sees“\.$/);
+  assert.match(T.servicesLead.en, /mark it “Included in the price”\.$/);
   assert.equal(T.priceNoteLabel.et, 'Hinnad (sinu klient näeb)');
-  for (const key of ['servicesEmpty', 'priceNoteLabel']) for (const l of ['en', 'ru']) assert.match(T[key][l], /[Yy]our|[Вв]аши/, `${key}.${l}`);
-  assert.match(T.servicesLead.ru, /Цены и «Включено в цену» действуют для ваших собственных клиентов\.$/);
   // The save sends the row with its tick, and a saved row comes back into the form with it
   const d = desk({ provider: { availability: { ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }] } } });
   assert.deepEqual(d.availFormFrom(d.provider.availability).ownServices, [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }]);
@@ -1434,7 +1430,7 @@ test('the desk counts today in its own zone once the answer names it, and marks 
     const load = deskMethod('loadData');
     const make = (timeZone) => withForm(desk({
       authenticated: false, token: 'x', todayStr: '2026-12-01', calMonth: '2026-12', activeTab: 'today', accountOpen: '', availSaving: false, availForm: {},
-      detail: { open: false }, maintenanceIntervals: [], globalError: '', noticeFreeMonth() {}, loadInvoices() {}, loadEarned() {}, async api() { return me(timeZone); },
+      detail: { open: false }, maintenanceIntervals: [], globalError: '', noticeFreeMonth() {}, loadInvoices() {}, async api() { return me(timeZone); },
     }));
     const madrid = make('Europe/Madrid');
     await load.call(madrid);

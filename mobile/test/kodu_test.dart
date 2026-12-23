@@ -33,20 +33,13 @@ HomeView _home(Map<String, dynamic> home, String lang, String now) => HomeView(
 /// closed fields are turned; [turned] counts them, so the case cannot fall out of the fixture unseen
 var _turned = 0;
 
-/// The differences of osa 7f2 (plan, Veebist erineb), each counted: the bouquet on the clean starts from the flowers' price, where the
-/// web's starts from the clean's sum (140 €); Hooldus' „Telli“ is not there for a warranty defect or a service the
+/// The difference of osa 7f2 (plan, Veebist erineb), counted: Hooldus' „Telli“ is not there for a warranty defect or a service the
 /// home's catalogue lacks, where the web's link does nothing
-var _bouquet = 0, _noOrder = 0;
+var _noOrder = 0;
 
 Map<String, dynamic> _onPurpose(Map<String, dynamic> home, Map<String, dynamic> want) {
   final extras = home['extras'] as Map<String, dynamic>?;
   final catalogue = {for (final s in (extras?['catalogue'] as List?) ?? const []) (s as Map)['id']};
-  final telli = want['telli'] as Map<String, dynamic>?;
-  final clean = telli?['clean'] as Map<String, dynamic>?;
-  if (clean != null) {
-    if (clean['sumCard'] != clean['sum']) _bouquet++;
-    want = {...want, 'telli': {...telli!, 'clean': {...clean, 'sumCard': clean['sum']}}};
-  }
   final mine = want['mine'] as Map<String, dynamic>?;
   final upkeep = mine?['upkeep'] as Map<String, dynamic>?;
   if (upkeep != null) {
@@ -159,27 +152,17 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
   };
 }
 
-// The web's form takes a rhythm too, the app's only one clean: this one line differs on purpose (app.blurbClean)
-const _webBlurbClean = {
-  'et': 'Üks kord või kindla rütmiga',
-  'en': 'One-off or regular',
-  'ru': 'Один раз или по графику',
-  'es': 'Una vez o con una frecuencia fija',
-};
-
-String? _blurb(HomeView v, String id) => id == 'extra-clean' ? _webBlurbClean[v.lang] : v.offerBlurb(id);
-
 /// Telli (osa 7f): the list, the offers, „Rohkem lisateenuseid“, „Varasemad“ and each form as it opens, in telliView's shape
 Map<String, dynamic> _telli(HomeView v) {
   Map<String, dynamic> offer(Map<String, dynamic> s) {
     final id = '${s['id']}';
-    return {'id': s['id'], 'name': s['name'], 'meta': _blurb(v, id), 'side': v.addonPrice(id)};
+    return {'id': s['id'], 'name': s['name'], 'meta': v.offerBlurb(id), 'side': v.addonPrice(id)};
   }
 
   final offers = [
     for (final s in [...v.telliPrimaryExtras, ...v.telliConnectedPartnerServices]) offer(s),
-    if (v.telliFixRow) {'id': 'fix', 'name': v.t('home.orderFix'), 'meta': _blurb(v, 'small-repairs'), 'side': v.addonPrice('small-repairs')},
-    if (v.hasCleaner) {'id': 'note', 'name': v.t('home.otherWish'), 'meta': _blurb(v, 'note'), 'side': ''},
+    if (v.telliFixRow) {'id': 'fix', 'name': v.t('home.orderFix'), 'meta': v.offerBlurb('small-repairs'), 'side': v.addonPrice('small-repairs')},
+    if (v.hasCleaner) {'id': 'note', 'name': v.t('home.otherWish'), 'meta': v.offerBlurb('note'), 'side': ''},
   ];
   final more = [for (final s in v.telliMoreExtras) offer(s)];
   Map<String, dynamic> form(String id) {
@@ -196,15 +179,7 @@ Map<String, dynamic> _telli(HomeView v) {
       'timing': v.nextCleanDay.isNotEmpty ? 'next' : 'pick',
       'nextShort': v.nextCleanShort,
       'soon': [for (final d in v.telliSoonDays(id)) '${d.letter} ${d.label} ${d.iso}'],
-      'label': v.telliButtonLabel(id, null),
-      'labelPay': v.telliButtonLabel(id, const {'residentCents': 4550, 'cardRequired': true, 'lines': []}),
-      'labelFloor': v.telliButtonLabel(id, const {
-        'residentCents': 4550,
-        'cardRequired': true,
-        'lines': [
-          {'covered': false, 'hint': 'alates 30 €'},
-        ],
-      }),
+      'label': v.telliButtonLabel(id),
       'description': id == 'fix' || id == 'note' || description.isEmpty ? null : description,
       'field': v.t(id == 'fix' ? 'home.orderNote' : id == 'note' ? 'home.noteMessage' : id == 'other' ? 'home.noteWhatNeed' : 'home.detailsLabel'),
       'placeholder': id == 'fix' ? v.t('home.orderNotePhFix') : id == 'note' ? v.t('home.phOther') : v.telliExtraPlaceholder(id),
@@ -220,44 +195,25 @@ Map<String, dynamic> _telli(HomeView v) {
     'offers': offers,
     'more': more.isEmpty ? null : {'closed': v.t('home.moreExtrasShow'), 'open': v.t('home.moreExtrasHide'), 'rows': more},
     'past': [for (final r in v.pastRequests) {'name': r['serviceName'], 'pill': v.requestStatusLabel(r)}],
-    'forms': v.catalogue.isEmpty ? null : [for (final o in [...offers, ...more]) form('${o['id']}')],
+    'forms': v.catalogue.isEmpty ? null : [for (final id in {for (final o in [...offers, ...more]) '${o['id']}', 'fix', 'windows'}) form(id)],
     'clean': v.canOrderCleanRow ? _clean(v) : null,
     'flowers': v.serviceById('flowers') == null ? null : _flowers(v),
   };
 }
 
-/// The clean (osa 7f2) in telliView's shape: its row, the form as it opens, the bar at each kind of quote, the bouquet
-Map<String, dynamic> _clean(HomeView v) {
-  Map<String, dynamic> at(Map<String, dynamic>? q) => {
-    'shown': v.cleanShownPrice(q),
-    'button': v.cleanButtonText(q),
-    'gift': !v.telliGathering('clean') && HomeView.telliGift(q),
-  };
-  return {
-    'row': {'name': v.telliScreenTitle('clean'), 'meta': _blurb(v, 'extra-clean'), 'side': v.cleanShelfPrice},
-    'title': v.telliScreenTitle('clean'),
-    'gathering': v.telliGathering('clean'),
-    'invitable': v.telliInvitable('clean'),
-    'rhythm': !v.telliGathering('clean') && v.includedCleanLine.isEmpty,
-    'min': v.telliMinDay('clean'),
-    'addons': v.telliGathering('clean') ? [] : [for (final id in v.telliAddonRows) [id, v.addonName(id)]],
-    'confirms': v.telliConfirms('clean').isEmpty ? null : v.telliConfirms('clean'),
-    'quotes': {
-      'none': at(null),
-      'card': at(const {'residentCents': 14000, 'cardRequired': true, 'unpriced': false, 'lines': [{'covered': false, 'hint': '60 €'}]}),
-      'gift': at(const {'residentCents': 6000, 'cardRequired': false, 'unpriced': false, 'lines': [{'covered': true, 'hint': '60 €'}]}),
-      'floor': at(const {
-        'residentCents': 18500,
-        'cardRequired': true,
-        'unpriced': false,
-        'lines': [{'covered': false, 'hint': '60 €'}, {'covered': false, 'hint': 'alates 120 €'}],
-      }),
-      'unpriced': at(const {'unpriced': true, 'lines': []}),
-    },
-    'sum': v.flowerSumStart,
-    'sumCard': v.flowerSumStart,
-  };
-}
+/// The clean (osa 7f2) in telliView's shape: its row, the form as it opens, the bar, the bouquet
+Map<String, dynamic> _clean(HomeView v) => {
+  'row': {'name': v.telliScreenTitle('clean'), 'meta': v.offerBlurb('extra-clean'), 'side': v.cleanShelfPrice},
+  'title': v.telliScreenTitle('clean'),
+  'gathering': v.telliGathering('clean'),
+  'invitable': v.telliInvitable('clean'),
+  'min': v.telliMinDay('clean'),
+  'addons': v.telliGathering('clean') ? [] : [for (final id in v.telliAddonRows) [id, v.addonName(id)]],
+  'confirms': v.telliConfirms('clean').isEmpty ? null : v.telliConfirms('clean'),
+  'shown': v.cleanShelfPrice,
+  'button': v.cleanButtonText,
+  'sum': v.flowerSumStart,
+};
 
 /// Lilled (osa 7f2) in telliView's shape: the sum, the button, the steps at the ends, who brings it, Kokkulepe's row
 Map<String, dynamic> _flowers(HomeView v) => {
@@ -438,7 +394,7 @@ void main() {
     expect(n, greaterThanOrEqualTo(40));
     expect(_turned, greaterThanOrEqualTo(2), reason: 'the web\'s „new-“ card is in the fixture');
     // The differences of osa 7f2 are in the fixture
-    for (final n in [_bouquet, _noOrder]) {
+    for (final n in [_noOrder]) {
       expect(n, greaterThanOrEqualTo(4));
     }
   });
@@ -510,7 +466,7 @@ void main() {
     expect(shared, greaterThanOrEqualTo(2));
   });
 
-  // ---- lens 4 (mutation round): Telli's pure rules that the fixture's short notes and quotes leave open ----
+  // ---- lens 4 (mutation round): Telli's pure rules that the fixture's short notes leave open ----
 
   HomeView telliView(String name, {void Function(Map<String, dynamic> extras)? change}) {
     final home = jsonDecode(jsonEncode((_fixture['homes'] as List).firstWhere((h) => h['name'] == name))) as Map<String, dynamic>;
@@ -526,18 +482,14 @@ void main() {
     expect(v.telliNoteKept('own-oven', 'c' * 700), 'Ahju puhastus. ${'c' * 400}');
   });
 
-  test('Telli waits for five letters without the spaces, a price in a SUKODA home, and a day only where it books one (osa 7f)', () {
+  test('Telli waits for five letters without the spaces, and a day only where it books one (osa 7f)', () {
     final every = telliView('telli: every kind of offer, wish and day');
     expect(every.telliCanSend(open: 'note', note: '   abcd   ', date: '', timing: 'pick'), isFalse);
     expect(every.telliCanSend(open: 'note', note: ' abcde ', date: '', timing: 'pick'), isTrue);
-    // An unpriced service waits in a SUKODA home; in the housekeeper's own home she prices it
-    const unpriced = {'unpriced': true};
-    expect(every.telliCanSend(open: 'windows', note: '', date: '2026-12-20', timing: 'pick', quote: unpriced), isTrue);
-    final member = telliView('telli: a SUKODA home that pays by card, a member');
-    expect(member.telliCanSend(open: 'windows', note: '', date: '2026-12-20', timing: 'pick', quote: unpriced), isFalse);
-    expect(member.telliCanSend(open: 'windows', note: '', date: '2026-12-20', timing: 'pick', quote: const {'unpriced': false}), isTrue);
+    expect(every.telliCanSend(open: 'windows', note: '', date: '2026-12-20', timing: 'pick'), isTrue);
+    expect(every.telliCanSend(open: 'windows', note: '', date: '', timing: 'pick'), isFalse);
     // An extra with no one for it gathers interest: the form has no day, so it does not wait for one
-    final gathering = telliView('telli: a SUKODA home that pays by card, a member', change: (e) {
+    final gathering = telliView('telli: a member', change: (e) {
       for (final c in e['categories'] as List) {
         if (c['id'] == 'cleaning') c['orderable'] = false;
       }
@@ -546,17 +498,8 @@ void main() {
     expect(gathering.telliCanSend(open: 'windows', note: '', date: '', timing: 'pick'), isTrue);
   });
 
-  test('Telli\'s button pays only where the card is required, and „from“ is a floor price too (osa 7f)', () {
-    final t = _tr('et');
-    final member = telliView('telli: a SUKODA home that pays by card, a member');
-    expect(member.telliButtonLabel('windows', const {'residentCents': 4500, 'cardRequired': false}), t('home.confirmOrder'));
-    expect(member.telliButtonLabel('windows', const {'residentCents': 4500, 'cardRequired': true}), t('home.confirmPay', {'amount': '45 €'}));
-    expect(HomeView.isFloorPrice('from 30 €'), isTrue);
-    expect(HomeView.isFloorPrice('30 €'), isFalse);
-  });
-
   test('Telli\'s calendar takes the next clean\'s day before the housekeeper\'s lead, and not the days between (osa 7f)', () {
-    final v = telliView('telli: the housekeeper hidden, a lead in half days');
+    final v = telliView('telli: a lead in half days');
     expect((v.telliMinDay('windows'), v.nextCleanDay), ('2026-12-25', '2026-12-15'));
     expect([for (final d in ['2026-12-15', '2026-12-16', '2026-12-24', '2026-12-25']) v.telliDayAllowed('windows', d)], [true, false, false, true]);
   });
@@ -564,7 +507,7 @@ void main() {
   test('each Telli button sends what minu.html sends, and says what it says after the answer (osa 7f); HomeState\'s lost answer is held in home_state_test', () {
     final cases = [for (final c in _fixture['tellis'] as List) c as Map<String, dynamic>];
     expect(cases.length, greaterThanOrEqualTo(20));
-    var paid = 0, withoutCode = 0, early = 0;
+    var withoutCode = 0, early = 0;
     for (final c in cases) {
       final lang = c['lang'] as String, open = c['open'] as String, status = c['status'] as int;
       final t = _tr(lang);
@@ -619,14 +562,6 @@ void main() {
         expect({'url': '/api/me/requests', ...body}, request, reason: why);
       }
       final data = c['data'] as Map<String, dynamic>?;
-      if (status == 200 && data!['checkoutUrl'] != null) {
-        // The page goes to the payment and keeps the form as it was
-        expect((want['paid'], want['done'], want['error'], want['note']), (data['checkoutUrl'], '', '', c['note']), reason: why);
-        // The add-ons stay until the page leaves; the app's form starts anew once the browser opens (TelliWhen.reset)
-        expect(want['addons'], [for (final id in HomeView.telliAddonOrder) if (addons.contains(id)) id], reason: why);
-        paid++;
-        continue;
-      }
       final done = status == 200 ? v.telliDoneText(open, data!) : '';
       final said = status == 200 ? '' : status == 0 ? t('home.netFail') : homeErrText(data, status, lang, t, t('home.telliFailed'));
       expect((done, said), (want['done'], want['error']), reason: why);
@@ -636,7 +571,7 @@ void main() {
       // The add-ons go once a wish or an interest is in (minu.html:1169): HomeState.sendTelli clears them
       expect(want['addons'], status == 200 ? [] : [for (final id in HomeView.telliAddonOrder) if (addons.contains(id)) id], reason: why);
     }
-    expect((paid, early), (2, 1));
+    expect(early, 1);
     expect(cases.where((c) => c['open'] == 'clean' || c['open'] == 'flowers').length, greaterThanOrEqualTo(10));
     expect(withoutCode, greaterThanOrEqualTo(4));
   });
@@ -665,31 +600,24 @@ void main() {
     }
   });
 
-  test('the clean and the flowers wait for a day of their own, a priced quote where SUKODA prices, and two letters of „Oma valik“ only where the bouquet goes (osa 7f2)', () {
+  test('the clean and the flowers wait for a day of their own, and two letters of „Oma valik“ only where the bouquet goes (osa 7f2)', () {
     final own = telliView('telli: every kind of offer, wish and day');
-    final member = telliView('telli: a SUKODA home that pays by card, a member');
-    const day = '2026-12-20', unpriced = {'unpriced': true};
+    const day = '2026-12-20';
     // „Eraldi päeval“ with no day picked: the server would keep a bouquet with no day (haldus.js:6463)
     expect(own.telliCanSend(open: 'flowers', note: '', date: '', timing: 'pick'), isFalse);
     expect(own.telliCanSend(open: 'flowers', note: '', date: '', timing: 'next'), isTrue, reason: 'with the next clean');
-    expect(member.telliCanSend(open: 'clean', note: '', date: day, timing: 'pick', quote: unpriced), isFalse);
-    expect(member.telliCanSend(open: 'flowers', note: '', date: day, timing: 'pick', quote: unpriced), isFalse);
-    expect(own.telliCanSend(open: 'clean', note: '', date: day, timing: 'pick', quote: unpriced), isTrue, reason: 'she prices it herself');
+    expect(own.telliCanSend(open: 'clean', note: '', date: day, timing: 'pick'), isTrue);
     expect(own.telliCanSend(open: 'clean', note: '', date: day, timing: 'pick', addons: {'windows'}, flowerMode: 'tone', flowerTone: ''), isTrue);
     expect(own.telliCanSend(open: 'clean', note: '', date: day, timing: 'pick', addons: {'flowers'}, flowerMode: 'tone', flowerTone: 'Ro'), isTrue);
     expect(own.telliCanSend(open: 'flowers', note: '', date: day, timing: 'pick', flowerMode: 'tone', flowerTone: ' Ro '), isTrue);
   });
 
-  test('„{nimi} kinnitab aja“ and „toob kimbu“ only with the housekeeper\'s name; a card quote without a sum is „Kinnita aeg“ (osa 7f2)', () {
-    final t = _tr('et');
+  test('„{nimi} kinnitab aja“ and „toob kimbu“ only with the housekeeper\'s name (osa 7f2)', () {
     final nameless = telliView('telli: every kind of offer, wish and day', change: (e) {
       e['provider'] = {'name': ''};
       (e['maintenance'] as Map<String, dynamic>?)?.remove('provider');
     });
-    expect(nameless.showProvider, isTrue);
     expect((nameless.telliConfirms('clean'), nameless.telliConfirms('flowers')), ('', ''));
-    final member = telliView('telli: a SUKODA home that pays by card, a member');
-    expect(member.cleanButtonText(const {'cardRequired': true, 'unpriced': false}), t('home.confirmOrder'));
   });
 
   test('Hooldus\' „Telli“ is not there for a warranty defect, also where the home\'s catalogue has the claim (osa 7f2)', () {
@@ -700,12 +628,12 @@ void main() {
     final claim = v.maintHomeItems.firstWhere((i) => i['serviceId'] == 'warranty-claim');
     expect(v.upkeepOrderLabel(claim), isNull);
   });
-  test('Telli\'s button waits for five letters of „Muu soov“ also when it gathers, and for a priced quote where SUKODA prices (osa 7f)', () {
+  test('Telli\'s button waits for five letters of „Muu soov“ also when it gathers (osa 7f)', () {
     Map<String, dynamic> home(String name) =>
         jsonDecode(jsonEncode((_fixture['homes'] as List).cast<Map<String, dynamic>>().firstWhere((h) => h['name'] == name))) as Map<String, dynamic>;
     HomeView view(Map<String, dynamic> h) =>
         HomeView(me: h['me'] as Map<String, dynamic>, extras: h['extras'] as Map<String, dynamic>, lang: 'et', now: DateTime.parse('2026-12-11T10:00:00Z'), t: _tr('et'));
-    const hidden = 'telli: the housekeeper hidden, a lead in half days';
+    const hidden = 'telli: a lead in half days';
     // The catalogue's „Muu soov“ where no one does cleaning is an interest: still five letters, the server's rule
     final h = home(hidden);
     for (final c in ((h['extras'] as Map<String, dynamic>)['categories'] as List).cast<Map<String, dynamic>>()) {
@@ -715,15 +643,6 @@ void main() {
     expect(g.telliGathering('other'), isTrue);
     expect(g.telliCanSend(open: 'other', note: 'Kraa', date: '', timing: 'pick'), isFalse);
     expect(g.telliCanSend(open: 'other', note: 'Kraan', date: '', timing: 'pick'), isTrue);
-    // An unpriced quote where the housekeeper is not shown: SUKODA has no price, so the button waits (minu.html:1146)
-    final p = view(home(hidden));
-    final day = p.telliSoonDays('windows').first.iso;
-    expect(p.telliCanSend(open: 'windows', note: '', date: day, timing: 'pick', quote: const {'unpriced': false}), isTrue);
-    expect(p.telliCanSend(open: 'windows', note: '', date: day, timing: 'pick', quote: const {'unpriced': true}), isFalse);
-    // Where she is shown she prices it herself: the button goes
-    final shown = view(home('telli: every kind of offer, wish and day'));
-    final first = shown.telliSoonDays('windows').first.iso;
-    expect(shown.telliCanSend(open: 'windows', note: '', date: first, timing: 'pick', quote: const {'unpriced': true}), isTrue);
   });
 
   test('each Hooldus press sends what minu.html sends, and says what it says when the press did not land (osa 7e); HomeState\'s lines are held against the same cases in home_state_test', () {

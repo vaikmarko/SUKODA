@@ -37,23 +37,6 @@ function portal(over) {
 
 const visit = { id: 'b1', scheduledAt: '2026-03-24T12:00:00.000Z', providerName: 'Kristi', kind: 'regular' };
 
-test('unpaid line comes before a visit', () => {
-  const card = pickNextThing(portal({
-    order: { status: 'paid', subscriptionStatus: 'past_due' },
-    upcomingBookings: [visit],
-  }));
-  assert.equal(card.kind, 'unpaid');
-  assert.equal(card.title, 'Makse ei läinud läbi');
-  assert.match(card.thenLine, /14:00/);
-  assert.equal(card.action, 'Kontrolli uuesti');
-});
-
-test('pending order is an unpaid line', () => {
-  const card = pickNextThing(portal({ order: { status: 'pending', subscriptionStatus: null } }));
-  assert.equal(card.kind, 'unpaid');
-  assert.equal(card.title, 'Makse on veel tegemata');
-});
-
 test('a reply the resident must act on comes before the visit', () => {
   const card = pickNextThing(portal({
     upcomingBookings: [visit],
@@ -180,13 +163,6 @@ test('away is the card only when nothing else is waiting', () => {
   const card = pickNextThing(portal({ extras: { requests: [], away: [{ from: '2026-04-01', to: '2026-04-12' }] } }));
   assert.equal(card.kind, 'away');
   assert.equal(card.action, 'Muuda eemalolekut');
-});
-
-test('an unpaid order is the first card', () => {
-  const card = pickNextThing(portal({
-    order: { status: 'pending', subscriptionStatus: null },
-  }));
-  assert.equal(card.kind, 'unpaid');
 });
 
 

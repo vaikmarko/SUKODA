@@ -15,13 +15,11 @@ function read(rel) {
   return fs.readFileSync(path.join(root, rel), 'utf8');
 }
 
-test('last visit and done-on copy are in the served kodu script', () => {
+test('last visit copy is in the served kodu script', () => {
   const served = read('public/assets/js/minu/kodu.js');
   const source = read('assets/js/minu/kodu.js');
   assert.equal(served, source, 'public/assets/js/minu/kodu.js and assets/js/minu/kodu.js must stay identical');
   assert.match(served, /lastVisitLabel: \{ et: 'Viimane visiit'/);
-  assert.match(served, /doneOn: \{ et: 'Tehtud \{date\}'/);
-  assert.match(served, /feedbackAction: \{ et: 'Jäta tagasiside või märkus'/);
 });
 
 test('the home actions open the screen they name', () => {

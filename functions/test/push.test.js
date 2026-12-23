@@ -6,32 +6,10 @@ const assert = require('node:assert/strict');
 const push = require('../push');
 const core = require('../lib/haldus-core');
 
-test('five notification types, missing language is Estonian', () => {
-  assert.deepEqual(push.TYPES, ['morning', 'new_request', 'visit_tomorrow', 'rhythm_due', 'request_status']);
-  const tomorrow = push.text('visit_tomorrow', undefined, {});
-  assert.equal(tomorrow.title, 'SUKODA | Homme on koristus');
-  assert.equal(tomorrow.body, 'Visiit on homme.');
-  assert.equal(push.text('visit_tomorrow', 'de', {}).title, 'SUKODA | Homme on koristus');
-});
-
-test('visit tomorrow uses the reminder e-mail subject and opening line', () => {
-  assert.equal(push.text('visit_tomorrow', 'en', { providerName: 'Mari' }).title, 'SUKODA | Cleaning tomorrow');
-  assert.equal(push.text('visit_tomorrow', 'en', { providerName: 'Mari', time: '10:00' }).body, 'Mari is coming tomorrow at 10:00.');
-  assert.equal(push.text('visit_tomorrow', 'ru', { category: 'warranty' }).title, 'SUKODA | Завтра гарантийный визит');
-  assert.equal(push.text('visit_tomorrow', 'et', { category: 'handyman', providerName: 'Kalle' }).title, 'SUKODA | Homme tuleb Kalle');
-});
-
-test('request status, new request and upkeep repeat the e-mail subject', () => {
-  assert.equal(push.text('request_status', 'et', { status: 'completed', service: 'Aknad', providerName: 'Mari' }).title, 'SUKODA | Tehtud: Aknad');
-  assert.equal(push.text('request_status', 'et', { status: 'completed', service: 'Aknad', providerName: 'Mari' }).body, 'Mari sai töö „Aknad“ tehtud.');
-  assert.equal(push.text('request_status', 'en', { status: 'declined', service: 'Windows' }).title, 'SUKODA | "Windows" needs a new time');
-  assert.equal(push.text('new_request', 'et', { service: 'Süvapuhastus', name: 'Anna' }).title, 'SUKODA | Uus soov: Süvapuhastus — Anna');
-  assert.equal(push.text('new_request', 'et', { service: 'Süvapuhastus', name: 'Anna' }).body, 'Anna soovib teenust. Kinnita aeg või vasta töölaual.');
-  assert.equal(push.text('rhythm_due', 'ru', { count: 2 }).title, 'SUKODA | Уход за домом: 2 работы в ближайшие две недели');
-  assert.equal(push.text('rhythm_due', 'ru', { count: 5 }).title, 'SUKODA | Уход за домом: 5 работ в ближайшие две недели');
-  assert.match(push.text('new_request', 'ru', { name: 'Anna', service: 'Уборка' }).body, /на рабочем столе/);
-  assert.match(push.text('request_status', 'ru', { status: 'declined', service: 'Окна', providerName: 'Mari' }).body, /не может прийти в желаемое время/);
-  assert.equal(push.text('rhythm_due', 'et', { count: 1, name: 'Aknad', home: 'Iili 8' }).body.startsWith('Iili 8 — need asjad on järgmise kahe nädala jooksul'), true);
+test('six notification types; only the morning line has its own text here, the rest carry their letter\'s', () => {
+  assert.deepEqual(push.TYPES, ['morning', 'new_request', 'visit_tomorrow', 'rhythm_due', 'request_status', 'visit_time']);
+  for (const type of push.TYPES) assert.equal(push.text(type, 'et', { count: 1 }) !== null, type === 'morning', type);
+  assert.equal(push.message({ type: 'visit_tomorrow', lang: 'et' }).title, '');
 });
 
 test('morning line is the plan sentence; a missing language stays Estonian', () => {
@@ -82,7 +60,7 @@ test('no devices and no FCM client both return quietly, so the cron still sends 
   const orig = console.error;
   console.error = (...args) => lines.push(args.map(String).join(' '));
   try {
-    const result = await push.send('visit_tomorrow', { lang: 'ru', tokens: [TOKEN_A], messaging: null });
+    const result = await push.send('morning', { lang: 'ru', vars: { count: 1 }, tokens: [TOKEN_A], messaging: null });
     assert.equal(result.sent, false);
     assert.equal(result.reason, 'no-client');
     assert.match(lines.join('\n'), /FCM client missing/);
@@ -91,17 +69,17 @@ test('no devices and no FCM client both return quietly, so the cron still sends 
   }
 });
 
-test('a native phone gets the e-mail sentence with a sound on iOS and high priority on Android', async () => {
+test('a native phone gets the notice with a sound on iOS and high priority on Android', async () => {
   const seen = [];
   const messaging = {
     async sendEachForMulticast(m) { seen.push(m); return { successCount: m.tokens.length, responses: m.tokens.map(() => ({ success: true })) }; },
   };
-  const result = await push.send('visit_tomorrow', { lang: 'et', tokens: [{ token: TOKEN_A, platform: 'ios' }], data: { url: 'https://sukoda.ee/minu', orderId: 'home-1' }, messaging });
+  const result = await push.send('morning', { lang: 'et', vars: { count: 1 }, tokens: [{ token: TOKEN_A, platform: 'ios' }], data: { url: 'https://sukoda.ee/minu', orderId: 'home-1' }, messaging });
   assert.equal(result.sent, true);
   assert.equal(result.count, 1);
-  assert.equal(seen[0].notification.title, 'SUKODA | Homme on koristus');
+  assert.equal(seen[0].notification.title, 'Tänane päev');
   assert.deepEqual(seen[0].tokens, [TOKEN_A]);
-  assert.equal(seen[0].data.type, 'visit_tomorrow');
+  assert.equal(seen[0].data.type, 'morning');
   assert.equal(seen[0].data.orderId, 'home-1');
   assert.equal(seen[0].data.url, 'https://sukoda.ee/minu');
   assert.equal(seen[0].apns.payload.aps.sound, 'default');

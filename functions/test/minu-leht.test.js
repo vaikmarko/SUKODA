@@ -60,13 +60,9 @@ test('the resident object defines every field and method once: a second definiti
   assert.deepEqual(Object.keys(seen).filter((k) => seen[k] > 1), []);
 });
 
-test('a housekeeper\'s own client reads her price for a clean or none, never SUKODA\'s guide price from the quote', () => {
-  const quote = { residentCents: 14000, cardRequired: true, unpriced: false, lines: [{ covered: false, hint: '140 €' }] };
-  const shown = (extras) => app({ extras: { catalogue: [{ id: 'extra-clean', priceHint: extras.priceHint }], ...extras }, telliQuote: quote }).cleanShownPrice;
-  assert.equal(shown({ showProvider: true, priceHint: '60 €' }), '60 €');
-  assert.equal(shown({ showProvider: true, priceHint: '$120' }), '$120');
-  assert.equal(shown({ showProvider: true, priceHint: null }), '');
-  assert.equal(shown({ showProvider: false, priceHint: '140 €' }), '140 €', 'a SUKODA home still sees what its card pays');
+test('the clean shows the price the server sends, or none', () => {
+  const shown = (priceHint) => app({ extras: { catalogue: [{ id: 'extra-clean', priceHint }] } }).cleanShelfPrice;
+  assert.deepEqual([shown('60 €'), shown('$120'), shown(null)], ['60 €', '$120', '']);
 });
 
 test('the language of a mailed link stays after a reload, unless the device has chosen its own', async () => {
@@ -358,19 +354,6 @@ test('her own service shows the server\'s „Hinnas sees“ label, else her pric
   for (const lang of keeled.CODES) assert.doesNotMatch(dict.footVisitIncluded[lang], /hind|price|цена|precio/i, lang);
 });
 
-test('„Muu soov“ from the catalogue is left out where it cannot be sent: a card-paying home that has a cleaner', () => {
-  const catalogue = [{ id: 'linens', category: 'cleaning' }, { id: 'other', category: 'cleaning' }];
-  const ids = (extras, over = {}) => app({ extras: { catalogue, categories: [], ...extras }, isOrderable: () => true, ...over }).telliMoreExtras.map((s) => s.id);
-  // A home that came through SUKODA and has a cleaner: an unpriced wish is refused there, the written „Muu soov“ row is the way
-  assert.deepEqual(ids({ showProvider: false, provider: { name: 'Liis' } }), ['linens']);
-  // No cleaner yet: the wish is kept as interest, so the row stays
-  assert.deepEqual(ids({ showProvider: false }, { order: {} }), ['linens', 'other']);
-  // Her own client: she prices it herself
-  assert.deepEqual(ids({ showProvider: true, provider: { name: 'Liis' } }), ['linens', 'other']);
-  // And her named services never reach a home that is not hers (the server sends none)
-  assert.deepEqual(app({ extras: { catalogue, provider: { ownServices: [] } } }).ownServiceRows, []);
-});
-
 test('the server\'s English default refusals never reach the screen: the screen says its own sentence instead', () => {
   const vm = app({ lang: 'ru' });
   for (const raw of ['Inactive home', 'Invalid category', 'Unknown service', 'Invalid preferredDate', 'Unknown action']) {
@@ -393,22 +376,12 @@ test('a busy button says its own verb, and the same action carries the same word
   assert.match(markup, /@click="resumeSubscription\(\)" :disabled="resumeProcessing" class="p-go-2 is-wide"/);
 });
 
-test('the housekeeper\'s own client is never told to pay by card: no „Maksa“ button, no line about paying before the work', async () => {
-  // Plan §3.3: her own client settles with her directly. The quote still says cardRequired for a priced service.
-  const quote = { priced: true, priceCents: 4500, residentCents: 4500, cardRequired: true, unpriced: false, lines: [{ id: 'extra-clean', cents: 4500, hint: '45 €' }] };
-  const home = (showProvider) => app({ extras: { showProvider, catalogue: [], requests: [] }, telliQuote: quote, telliOpen: 'clean', telliPay: true });
-  assert.equal(home(true).cleanButtonText, dict.confirmOrder.et);
-  assert.equal(home(true).telliButtonLabel, dict.confirmOrder.et);
-  assert.equal(home(false).cleanButtonText, dict.confirmPay.et.replace('{amount}', '45 €'));
-  for (const [showProvider, calls, line] of [[true, 0, ''], [false, 1, dict.payBefore.et.replace('{amount}', '45,00 €')]]) {
-    const vm = home(showProvider);
-    vm.requestService = { id: 'windows', kind: 'visit' };
-    await withFetch(reply(200, quote), async (sent) => {
-      await vm.refreshQuote();
-      assert.equal(sent.length, calls, 'showProvider ' + showProvider);
-      assert.equal(vm.quoteLine, line);
-    });
-  }
+test('no home is told to pay by card: „Telli“ on the button and her own price on the bar, no price from SUKODA', () => {
+  const vm = app({ extras: { catalogue: [{ id: 'extra-clean', category: 'cleaning', priceHint: '65 €' }], categories: [], requests: [] }, isOrderable: () => true, telliOpen: 'clean' });
+  assert.equal(vm.cleanButtonText, dict.confirmOrder.et);
+  assert.equal(vm.telliButtonLabel, dict.confirmOrder.et);
+  assert.equal(vm.cleanShelfPrice, '65 €');
+  assert.doesNotMatch(source + markup, /requests\/quote|telliQuote|140/);
 });
 
 test('Telli has no directory of other specialists and no page code that nothing calls', () => {

@@ -184,10 +184,6 @@ test('serviceKind defaults to visit; question/issue kinds are explicit', () => {
   assert.equal(core.serviceName('flowers', 'xx'), 'Värsked lilled', 'unknown lang falls back to et');
   assert.equal(core.categoryLabel('cleaning', 'ru'), 'Уборка');
   assert.equal(core.timeWindowLabel('morning', 'ru'), 'Утро (9–12)');
-  assert.equal(core.windowStartTime('morning'), '09:00');
-  assert.equal(core.windowStartTime('afternoon'), '12:00');
-  assert.equal(core.windowStartTime('any'), '09:00');
-  assert.equal(core.windowStartTime('with-visit'), '');
   assert.equal(core.parseClock('15:00'), '15:00');
   assert.equal(core.parseClock('9:00'), '');
   assert.equal(core.parseClock('15:00–17:00'), '');
@@ -246,13 +242,12 @@ test('a month in dollars or pounds adds up her typed prices; a euro desk reads p
   assert.deepEqual([sum('EUR').cents, sum('EUR').homes[0].unpriced], [13550 + 4500, 3]);
 });
 
-test('invoiceSummary groups finished own-client work and keeps app payments out', () => {
+test('invoiceSummary groups finished work by month and home', () => {
   const summary = core.invoiceSummary([
     { id: 'a', orderId: 'home-1', customerName: 'Mari', serviceName: 'Aknad ja rõdu', kind: 'extra', price: '45 €', status: 'completed', scheduledAt: '2026-10-14T07:00:00.000Z' },
     { id: 'b', orderId: 'home-1', customerName: 'Mari', serviceName: '', kind: 'regular', price: null, status: 'completed', scheduledAt: '2026-10-20T07:00:00.000Z' },
     { id: 'c', orderId: 'home-2', customerName: 'Jaan', serviceName: 'Pisiremont', kind: 'extra', price: '60 €', status: 'completed', scheduledAt: '2026-11-02T08:00:00.000Z' },
     { id: 'd', orderId: 'home-2', customerName: 'Jaan', serviceName: 'Aknad', kind: 'extra', price: '25 €', status: 'scheduled', scheduledAt: '2026-11-03T08:00:00.000Z' },
-    { id: 'e', orderId: 'home-3', customerName: 'Stripe', serviceName: 'Koristus', kind: 'extra', price: '80 €', status: 'completed', scheduledAt: '2026-10-10T07:00:00.000Z', paymentCents: 5600 },
   ], { months: ['2026-10', '2026-11'] });
   assert.equal(summary.months.length, 2);
   assert.equal(summary.months[0].month, '2026-10');
@@ -450,10 +445,6 @@ test('an Estonian holiday is skipped only in an Estonian home', () => {
   assert.equal(core.holidayName('2026-12-24', 'EE'), 'Jõululaupäev');
   assert.equal(core.holidayName('2026-12-24', core.homeCountry(es)), null);
   assert.equal(core.holidayName('2026-12-24', ''), null, 'a country we do not know has no holidays we know');
-  const base = { preferredDate: '2026-12-24', timeWindow: 'morning', todayStr: '2026-12-01', availability: { days: [1, 2, 3, 4, 5], hours: { start: '08:00', end: '18:00' }, leadDays: 0 }, awayPeriods: [] };
-  assert.equal(core.canAutoPlaceVisit(base), false, 'Estonia when no country is given');
-  assert.equal(core.canAutoPlaceVisit({ ...base, country: 'EE' }), false);
-  assert.equal(core.canAutoPlaceVisit({ ...base, country: 'ES' }), true);
 });
 
 test('a time zone is an IANA name Intl knows, and a country follows the stored field, else the zone, else Estonia', () => {
@@ -1250,111 +1241,14 @@ test('the plan limit mail is due once a day', () => {
   assert.equal(core.planCapMailDue(new Date(now - 24 * 3600e3), now), true);
 });
 
-test('visit split never charges and keeps sponsor, resident and provider in balance', () => {
-  const gift = core.splitVisitPayment({ priceCents: 4500, sponsorCentsAvailable: 4500, ownerKind: 'developer' });
-  assert.equal(gift.charged, false);
-  assert.equal(gift.cardRequired, false);
-  assert.equal(gift.residentCents, 0);
-  assert.equal(gift.sponsorCents, 4500);
-  assert.equal(gift.feeCents, 1350);
-  assert.equal(gift.providerCents, 3150);
-  assert.equal(gift.stripeCents, 0);
-
-  const part = core.splitVisitPayment({ priceCents: 8000, sponsorCentsAvailable: 3000, ownerKind: 'sukoda' });
-  assert.equal(part.sponsorCents + part.residentCents, 8000);
-  assert.equal(part.cardRequired, true);
-  assert.equal(part.charged, false);
-  assert.ok(part.stripeCents <= part.feeCents);
-  assert.equal(part.providerCents, 8000 - part.feeCents);
-
-  const own = core.splitVisitPayment({ priceCents: 4500, sponsorCentsAvailable: 0, ownerKind: 'provider-invited' });
-  assert.equal(own.feeCents, 0);
-  assert.equal(own.providerCents, 4500 - own.stripeCents);
-  assert.equal(own.charged, false);
-
-  assert.equal(core.sponsorRemainingCents({ budgetCents: 10000, usedCents: 2500, validUntil: '2026-12-01' }, '2026-09-23'), 7500);
-  assert.equal(core.sponsorRemainingCents({ budgetCents: 10000, usedCents: 0, validUntil: '2026-01-01' }, '2026-09-23'), 0);
-  assert.equal(core.earnedCents([{ providerCents: 3150 }, { providerCents: 1000 }, {}]), 4150);
+test('booking notice, warranty end, the days she works, a handover code and the visit window', () => {
   assert.equal(core.earliestBookableDate('2026-09-23', 14), '2026-10-07');
   assert.equal(core.warrantyUntilDate('2026-11-01'), '2028-11-01');
+  assert.equal(core.weekdayOfDateStr('2026-10-13'), 2);
   const avail = core.sanitizeAvailability({ days: [1, 1, 8], leadDays: 14, maxPerDay: 3, districts: ['Kristiine'] });
   assert.deepEqual(avail.days, [1]);
   assert.equal(avail.leadDays, 14);
   assert.equal(avail.districts[0], 'Kristiine');
-  assert.equal(core.guidePriceCents('alates 89 €'), 8900);
-  assert.equal(core.guidePriceCents('hind kokkuleppel'), null);
-  assert.equal(core.guidePriceCents('Garantii korras'), null);
-  const wish = core.orderQuote({
-    serviceId: 'extra-clean',
-    addonIds: ['flowers', 'linens', 'nope', 'flowers'],
-    sponsorCentsAvailable: 0,
-    ownerKind: 'sukoda',
-    today: '2026-09-23',
-    leadDays: 14,
-    lang: 'et',
-  });
-  assert.deepEqual(wish.lines.map((l) => l.id), ['extra-clean', 'flowers', 'linens']);
-  assert.equal(wish.unpriced, false);
-  assert.equal(wish.charged, false);
-  assert.equal(wish.payLater, true);
-  assert.equal(wish.earliest, '2026-10-07');
-  assert.equal(wish.lines.find((l) => l.id === 'extra-clean').cents, 14000);
-  assert.equal(wish.lines.find((l) => l.id === 'flowers').cents, 3500);
-  // Flowers stay with the cleaner: shown with their guide price, not in the card payment
-  assert.equal(wish.lines.find((l) => l.id === 'flowers').withCleaner, true);
-  assert.equal(wish.residentCents, 16000);
-  const once = core.orderQuote({
-    serviceId: 'extra-clean', addonIds: [], sponsorCentsAvailable: 0, ownerKind: 'developer',
-    today: '2026-09-23', leadDays: 14, lang: 'et',
-  });
-  assert.equal(once.unpriced, false);
-  assert.equal(once.cardRequired, true);
-  assert.equal(once.residentCents, 14000);
-  const gifted = core.orderQuote({
-    serviceId: 'extra-clean',
-    addonIds: ['flowers'],
-    coveredIds: ['extra-clean'],
-    sponsorCentsAvailable: 0,
-    ownerKind: 'developer',
-    today: '2026-09-23',
-    leadDays: 14,
-    lang: 'et',
-  });
-  assert.equal(gifted.unpriced, false);
-  // A gifted clean with flowers asks for no card: the flowers are settled with the cleaner
-  assert.equal(gifted.cardRequired, false);
-  assert.equal(gifted.residentCents, 0);
-  assert.equal(gifted.lines.find((l) => l.id === 'extra-clean').covered, true);
-  assert.equal(core.giftSpent('extra-clean', []), false);
-  assert.equal(core.giftSpent('extra-clean', ['extra-clean']), true);
-  assert.equal(core.giftSpent('regular', ['extra-clean']), true);
-  assert.equal(core.giftSpent('windows', ['extra-clean']), false);
-  assert.equal(core.giftSpent('small-repairs', []), false);
-  assert.equal(core.giftSpent('small-repairs', ['hang-mount']), true);
-  assert.equal(core.giftSpent('flowers', ['extra-clean']), false);
-  assert.equal(core.chargeBeforeDispatch({ ownClient: false, kind: 'visit', unpriced: false, cardRequired: true, residentCents: 3500 }), true);
-  assert.equal(core.chargeBeforeDispatch({ ownClient: false, kind: 'visit', unpriced: false, cardRequired: false, residentCents: 0 }), false);
-  assert.equal(core.chargeBeforeDispatch({ ownClient: true, kind: 'visit', unpriced: false, cardRequired: true, residentCents: 3500 }), false);
-  assert.equal(core.chargeBeforeDispatch({ ownClient: false, kind: 'issue', unpriced: true, cardRequired: false, residentCents: 0 }), false);
-  assert.equal(core.chargeBeforeDispatch({ ownClient: false, kind: 'visit', unpriced: true, cardRequired: true, residentCents: 3500 }), false);
-  assert.equal(core.homePaymentReady({ payment_status: 'paid', currency: 'eur', amount_total: 3500 }, { residentCents: 3500 }), true);
-  assert.equal(core.homePaymentReady({ payment_status: 'unpaid', currency: 'eur', amount_total: 3500 }, { residentCents: 3500 }), false);
-  assert.equal(core.homePaymentReady({ payment_status: 'no_payment_required', currency: 'eur', amount_total: 0 }, { residentCents: 3500 }), false);
-  assert.equal(core.homePaymentReady({ payment_status: 'paid', currency: 'eur', amount_total: 1000 }, { residentCents: 3500 }), false);
-  assert.equal(core.homePaymentReady({ currency: 'eur', amount_total: 3500 }, { residentCents: 3500 }), false);
-  assert.equal(core.homePaymentReady({ payment_status: 'paid', currency: 'usd', amount_total: 3500 }, { residentCents: 3500 }), false);
-  const covered = core.orderQuote({
-    serviceId: 'windows',
-    addonIds: [],
-    sponsorCentsAvailable: 4500,
-    ownerKind: 'developer',
-    today: '2026-09-23',
-    leadDays: 14,
-  });
-  assert.equal(covered.unpriced, false);
-  assert.equal(covered.cardRequired, false);
-  assert.equal(covered.payLater, false);
-  assert.equal(covered.residentCents, 0);
   const code = core.handoverCode(Buffer.from([0, 1, 2, 3, 4, 5, 6, 7]));
   assert.equal(code.length, 8);
   assert.equal(/[01OI]/.test(code), false);
@@ -1363,62 +1257,15 @@ test('visit split never charges and keeps sponsor, resident and provider in bala
   assert.equal(core.visitWindowOpen(start, '2026-09-23T12:00:00.000Z', '2026-09-23T06:00:00.000Z'), false);
 });
 
-test('auto-place only on a free working day inside notice and hours', () => {
-  const base = {
-    preferredDate: '2026-10-13', // Tuesday
-    timeWindow: 'morning',
-    todayStr: '2026-09-25',
-    availability: { days: [1, 2, 3, 4, 5], hours: { start: '08:00', end: '17:00' }, leadDays: 14 },
-    awayPeriods: [],
-  };
-  assert.equal(core.canAutoPlaceVisit(base), true);
-  assert.equal(core.canAutoPlaceVisit({ ...base, preferredDate: '2026-10-10' }), false); // Saturday
-  assert.equal(core.canAutoPlaceVisit({ ...base, preferredDate: '2026-10-06' }), false); // inside 14-day notice
-  assert.equal(core.canAutoPlaceVisit({ ...base, awayPeriods: [{ from: '2026-10-12', to: '2026-10-16' }] }), false);
-  assert.equal(core.canAutoPlaceVisit({ ...base, timeWindow: 'with-visit' }), false);
-  assert.equal(core.weekdayOfDateStr('2026-10-13'), 2);
-});
-
-test('122 home previews stay balanced and uncharged', () => {
-  for (let i = 0; i < 122; i++) {
-    const split = core.splitVisitPayment({
-      priceCents: 4500 + i,
-      sponsorCentsAvailable: i % 5 === 0 ? 4500 : 0,
-      ownerKind: i % 2 ? 'developer' : 'provider-invited',
-    });
-    assert.equal(split.charged, false);
-    assert.equal(split.sponsorCents + split.residentCents, split.priceCents);
-    assert.ok(split.providerCents >= 0);
-    assert.ok(split.providerCents <= split.priceCents);
-  }
-});
-
-test('a priced visit tells the cleaner only after Stripe has taken the money', () => {
+test('a family pays nothing in the app: no wish waits for a card (Marko 23.12.2026)', () => {
   const fs = require('node:fs');
   const path = require('node:path');
-  const src = fs.readFileSync(path.join(__dirname, '../haldus.js'), 'utf8');
-  const chargeAt = src.indexOf('if (charge) {');
-  const freeFinish = src.indexOf("await finishRequest({ order, orderId, provider, svc, kind, ref, request, lang, price: svc.id === 'flowers' ? flowerPrice : null })");
-  assert.ok(chargeAt > 0 && freeFinish > chargeAt);
-  const chargeBlock = src.slice(chargeAt, freeFinish);
-  assert.match(chargeBlock, /capture_method: 'automatic'/);
-  assert.match(chargeBlock, /checkoutUrl: session\.url/);
-  assert.doesNotMatch(chargeBlock, /finishRequest|createVisit|sendEmail/);
-  const pay = src.slice(src.indexOf('async function completeHomePayment'), src.indexOf('const portalHandlers'));
-  assert.match(pay, /homePaymentReady/);
-  assert.match(pay, /finishRequest/);
-  assert.doesNotMatch(pay, /no_payment_required/);
-  const copy = fs.readFileSync(path.join(__dirname, '../../assets/js/minu/telli.js'), 'utf8');
-  for (const key of ['confirmPay', 'paidBack', 'payCancelled', 'noPrice']) {
-    const at = copy.indexOf(`${key}:`);
-    assert.ok(at > 0, key);
-    const block = copy.slice(at, at + 420);
-    assert.match(block, /et:/);
-    assert.match(block, /en:/);
-    assert.match(block, /ru:/);
+  const read = (file) => fs.readFileSync(path.join(__dirname, '../..', file), 'utf8');
+  for (const file of ['functions/haldus.js', 'functions/index.js', 'functions/lib/haldus-core.js', 'minu.html', 'assets/js/minu/telli.js', 'assets/js/minu/kodu.js', 'assets/js/minu/dict.js']) {
+    assert.doesNotMatch(read(file), /awaiting_payment|home_service|makstud=|confirmPay|payBefore|requests\/quote|cardRequired|sponsorCents|telliPay/, file);
   }
-  assert.equal(copy.includes('cardLater'), false);
-  assert.doesNotMatch(copy, /praegu raha ei liigu|kaart ühendatakse|kaardilt kohe|charge later/i);
+  const wish = read('functions/haldus.js').split("'POST /api/me/requests': async")[1].split("'POST /api/me/requests/reschedule'")[0];
+  assert.doesNotMatch(wish, /getStripe|checkoutUrl/);
 });
 
 test('sanitizeSchedule preserves optional visit price so recurring cleans carry their price', () => {
@@ -1531,14 +1378,6 @@ test('the resident sees "Hinnas sees" in their language only where the tick coun
   assert.equal(core.cleanerIncludedLabel(own, av, 'windows', 'et'), null, 'an unticked row keeps her price');
   assert.deepEqual(core.residentExtraPrices(av), { windows: '45 €' });
   assert.deepEqual(core.residentExtraPrices(undefined), {});
-
-  // A ticked add-on is free in her own client's quote, next to a priced clean
-  const q = core.orderQuote({ serviceId: 'extra-clean', addonIds: ['linens'], coveredIds: ['linens'], sponsorCentsAvailable: 0, ownerKind: 'provider-invited', today: TODAY, leadDays: 14, lang: 'et' });
-  const linens = q.lines.find((l) => l.id === 'linens');
-  assert.equal(linens.covered, true);
-  assert.equal(linens.cents, 0);
-  assert.equal(q.priceCents, q.lines.find((l) => l.id === 'extra-clean').cents);
-  assert.equal(core.orderQuote({ serviceId: 'linens', addonIds: [], coveredIds: ['linens'], sponsorCentsAvailable: 0, ownerKind: 'provider-invited', today: TODAY, leadDays: 14, lang: 'et' }).priced, false);
 });
 
 test('cleanerIncludedFor holds only in a home the cleaner brought', () => {
@@ -1655,8 +1494,7 @@ test('colleague invite: nobody invites themselves or from a closed desk', () => 
   assert.equal(core.referralInviter(null, 'mari@x.ee'), null);
 });
 
-test('flowers are settled with the cleaner: the turned amount is her price line, never a card charge', () => {
-  assert.equal(core.chargeBeforeDispatch({ ownClient: false, kind: 'visit', unpriced: false, cardRequired: true, residentCents: 3500, serviceId: 'flowers' }), false);
+test('flowers are settled with the cleaner: the turned amount is her price line', () => {
   assert.equal(core.flowerPrice(35), '35 €');
   assert.equal(core.flowerPrice(40), '40 €');
   assert.equal(core.flowerPrice('35'), '35 €');
@@ -1763,16 +1601,15 @@ test('her typed price for a catalogue row counts only in a home she brought; els
   const av = core.sanitizeAvailability({ offeredExtras: ['linens', 'ironing'], includedExtras: ['linens'], extraPrices: { linens: '25 €', ironing: '30 €/h' } });
   assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, av, 'ironing'), '30 €/h');
   assert.equal(core.cleanerPriceFor({ createdBy: 'provider:p1' }, av, 'ironing'), '30 €/h');
-  assert.equal(core.cleanerPriceFor({ ownerKind: 'sukoda' }, av, 'ironing'), '', 'the card charges the guide price there');
+  assert.equal(core.cleanerPriceFor({ ownerKind: 'sukoda' }, av, 'ironing'), '', 'such a home reads the guide price');
   assert.equal(core.cleanerPriceFor({ ownerKind: 'developer' }, av, 'ironing'), '');
   assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, av, 'linens'), '', 'a ticked row shows no price');
   assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, av, 'windows'), '');
   assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, null, 'ironing'), '');
   assert.equal(core.cleanerPriceFor(null, av, 'ironing'), '');
-  // Flowers are hers everywhere: she buys them and the resident settles with her, never by card
+  // Flowers are hers everywhere: she buys them and the resident settles with her
   const fl = core.sanitizeAvailability({ offeredExtras: ['flowers', 'ironing'], extraPrices: { flowers: '40 €', ironing: '30 €/h' } });
   assert.equal(core.cleanerPriceFor({ ownerKind: 'sukoda' }, fl, 'flowers'), '40 €');
-  assert.equal(core.chargeBeforeDispatch({ ownClient: false, kind: 'visit', unpriced: false, cardRequired: true, residentCents: 4000, serviceId: 'flowers' }), false, 'which is why her flower price stands');
   assert.deepEqual(core.residentProviderPrices({ ownerKind: 'sukoda' }, fl, 'et').extraPrices, { flowers: '40 €' });
 });
 
@@ -1823,7 +1660,7 @@ test('an offer waits for the client until its start, then lapses; a closed or le
   assert.equal(core.proposalState({ status: 'requested', proposal }, now), 'waiting-client');
   assert.equal(core.proposalState({ status: 'requested', proposal }, Date.parse('2026-12-11T12:00:00Z')), 'expired');
   assert.equal(core.proposalState({ status: 'requested', proposal }, Date.parse('2026-12-12T00:00:00Z')), 'expired');
-  for (const status of ['confirmed', 'completed', 'declined', 'cancelled', 'answered', 'awaiting_payment']) {
+  for (const status of ['confirmed', 'completed', 'declined', 'cancelled', 'answered']) {
     assert.equal(core.proposalState({ status, proposal }, now), 'none', status);
   }
   assert.equal(core.proposalState({ status: 'requested' }, now), 'none', 'a wish from before the field existed');
@@ -1831,12 +1668,11 @@ test('an offer waits for the client until its start, then lapses; a closed or le
   assert.equal(core.proposalState(null, now), 'none');
 });
 
-test('a visit made by accepting an offer keeps a price: paid amount first, then the offer, then the wish', () => {
-  assert.equal(core.acceptedPrice({ payment: { status: 'paid' }, price: '35 €', proposal: { price: '40 €' } }, '29 €'), '29 €');
-  assert.equal(core.acceptedPrice({ payment: { status: 'pending' }, proposal: { price: '40 €' } }, '29 €'), '40 €');
-  assert.equal(core.acceptedPrice({ price: '35 €', proposal: { price: '' } }, ''), '35 €');
-  assert.equal(core.acceptedPrice({ proposal: { price: '' } }, ''), null, 'included in the home terms: no invented price');
-  assert.equal(core.acceptedPrice(null, ''), null);
+test('a visit made by accepting an offer keeps a price: the offer\'s, then the wish\'s', () => {
+  assert.equal(core.acceptedPrice({ price: '35 €', proposal: { price: '40 €' } }), '40 €');
+  assert.equal(core.acceptedPrice({ price: '35 €', proposal: { price: '' } }), '35 €');
+  assert.equal(core.acceptedPrice({ proposal: { price: '' } }), null, 'included in the home terms: no invented price');
+  assert.equal(core.acceptedPrice(null), null);
 });
 
 test('one paid plan per provider: checkout takes over a live subscription and reuses an open payment page', () => {
@@ -1877,46 +1713,41 @@ test('the resident API takes her prices only through the home-aware helpers', ()
   assert.doesNotMatch(wish, /ownService\.price/);
 });
 
-test('a visit she places carries her typed price only in her own client\'s home; a SUKODA home says what the card took', () => {
+test('a visit she places carries her typed price only in her own client\'s home, and for flowers anywhere', () => {
   const own = { ownerKind: 'provider-invited' };
   const suk = { ownerKind: 'sukoda' };
-  const paid = { serviceId: 'windows', payment: { status: 'paid', residentCents: 4500 } };
   // Her own client: what she typed, or nothing
-  assert.equal(core.placedPrice(own, { serviceId: 'windows' }, ' 47 € ', ''), '47 €');
-  assert.equal(core.placedPrice(own, { serviceId: 'windows' }, '', ''), null);
-  assert.equal(core.placedPrice({ createdBy: 'provider:p1' }, { serviceId: 'other' }, '20 €', ''), '20 €', 'a home from before ownerKind');
+  assert.equal(core.placedPrice(own, { serviceId: 'windows' }, ' 47 € '), '47 €');
+  assert.equal(core.placedPrice(own, { serviceId: 'windows' }, ''), null);
+  assert.equal(core.placedPrice({ createdBy: 'provider:p1' }, { serviceId: 'other' }, '20 €'), '20 €', 'a home from before ownerKind');
   // A home that came through SUKODA or a developer: never her typed price
-  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '47 €', ''), null);
-  assert.equal(core.placedPrice({ ownerKind: 'developer' }, { serviceId: 'windows' }, '47 €', ''), null);
-  assert.equal(core.placedPrice({}, null, '47 €', ''), null);
-  // A wish the card paid for says the paid amount, whatever a stale desk page sent
-  assert.equal(core.placedPrice(suk, paid, '47 €', '45 €'), '45 €');
-  assert.equal(core.placedPrice(suk, paid, '', '45 €'), '45 €');
-  assert.equal(core.placedPrice(suk, { ...paid, payment: { status: 'pending', residentCents: 4500 } }, '47 €', '45 €'), null, 'an unpaid checkout is not a price');
-  // Flowers are hers in every home: she buys and bills them, the card never takes them
-  assert.equal(core.placedPrice(suk, { serviceId: 'flowers' }, '40 €', ''), '40 €');
+  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '47 €'), null);
+  assert.equal(core.placedPrice({ ownerKind: 'developer' }, { serviceId: 'windows' }, '47 €'), null);
+  assert.equal(core.placedPrice({}, null, '47 €'), null);
+  // Flowers are hers in every home: she buys and bills them
+  assert.equal(core.placedPrice(suk, { serviceId: 'flowers' }, '40 €'), '40 €');
   // A partner of another trade keeps what they type, as before; the rule is about the cleaner's price list
-  assert.equal(core.placedPrice(suk, { serviceId: 'small-repairs' }, '135 €', '', 'handyman'), '135 €');
-  assert.equal(core.placedPrice(suk, paid, '135 €', '45 €', 'garden'), '135 €');
-  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '47 €', '', 'cleaning'), null);
+  assert.equal(core.placedPrice(suk, { serviceId: 'small-repairs' }, '135 €', 'handyman'), '135 €');
+  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '135 €', 'garden'), '135 €');
+  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '47 €', 'cleaning'), null);
   // The standing schedule asks the same question with no wish
-  assert.equal(core.placedPrice(suk, null, '65 €', ''), null);
-  assert.equal(core.placedPrice(own, null, '65 €', ''), '65 €');
+  assert.equal(core.placedPrice(suk, null, '65 €'), null);
+  assert.equal(core.placedPrice(own, null, '65 €'), '65 €');
 });
 
 test('the desk handlers store a price only through placedPrice', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
   const cut = (from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${from} … ${to}`); return src.slice(a, b); };
   const visit = cut("'POST /api/haldus/visits'", "'POST /api/haldus/visits/");
-  assert.match(visit, /const price = core\.placedPrice\(order, \{ serviceId \}, str\(b\.price, 60\), '', acc\.role\);/);
+  assert.match(visit, /const price = core\.placedPrice\(order, \{ serviceId \}, str\(b\.price, 60\), acc\.role\);/);
   assert.match(visit, /serviceId, price, included: core\.visitIncluded\(order, provider, \{ serviceId \}, price\),/);
   const confirm = cut("'POST /api/haldus/requests/confirm'", "'POST /api/haldus/requests/propose'");
-  assert.match(confirm, /price: core\.placedPrice\(order, claim\.request, str\(b\.price, 60\), claim\.request\.payment\?\.residentCents \? euroLabel\(claim\.request\.payment\.residentCents\) : '', acc\.role\)/);
+  assert.match(confirm, /price: core\.placedPrice\(order, claim\.request, str\(b\.price, 60\), acc\.role\)/);
   const propose = cut("'POST /api/haldus/requests/propose'", "'POST /api/haldus/requests/message'");
-  assert.match(propose, /price: core\.placedPrice\(order, request, clean\.proposal\.price, '', acc\.role\) \|\| ''/);
+  assert.match(propose, /price: core\.placedPrice\(order, request, clean\.proposal\.price, acc\.role\) \|\| ''/);
   // The standing schedule is the fourth place a typed price is stored
   const schedule = cut("'POST /api/haldus/schedule'", 'const defaultServiceId');
-  assert.match(schedule, /if \(s\.schedule\.price && !core\.placedPrice\(order, null, s\.schedule\.price, '', acc\.role\)\) delete s\.schedule\.price;/);
+  assert.match(schedule, /if \(s\.schedule\.price && !core\.placedPrice\(order, null, s\.schedule\.price, acc\.role\)\) delete s\.schedule\.price;/);
   for (const part of [visit, confirm, propose]) assert.doesNotMatch(part, /price: str\(b\.price/);
 });
 
@@ -2249,15 +2080,17 @@ test('a short address keeps the house number that Spain and Brazil write after a
   for (const c of SHORT_ADDRESS) assert.equal(core.shortAddress(c.address), c.want, c.why || String(c.address));
 });
 
-test('the Nordic upkeep and the new-build warranty are offered in Estonia only; an Estonian home keeps every item', () => {
-  const nordic = ['warranty-inspection', 'floor-heating', 'sealant-check', 'heat-pump', 'gutters', 'chimney'];
-  assert.deepEqual(core.maintenanceCatalogueFor('EE'), core.MAINTENANCE_CATALOGUE, 'Estonia sees what it saw before');
-  assert.deepEqual(core.maintenanceCatalogueFor(core.homeCountry({})), core.MAINTENANCE_CATALOGUE, 'a home from before is Estonian');
-  for (const country of ['ES', 'BR', '']) {
-    const ids = core.maintenanceCatalogueFor(country).map((m) => m.id);
-    assert.deepEqual(ids, core.MAINTENANCE_CATALOGUE.map((m) => m.id).filter((id) => !nordic.includes(id)), country || 'no country');
-  }
-  assert.ok(core.maintenanceCatalogueFor('ES').some((m) => m.id === 'smoke-detector'), 'the rest stays');
+test('the Nordic upkeep is offered in Estonia only, a developer\'s warranty jobs to nobody', () => {
+  const nordic = ['floor-heating', 'heat-pump', 'gutters', 'chimney'];
+  const warranty = ['warranty-inspection', 'sealant-check'];
+  const ids = (country) => core.maintenanceCatalogueFor(country).map((m) => m.id);
+  const every = core.MAINTENANCE_CATALOGUE.map((m) => m.id).filter((id) => !warranty.includes(id));
+  assert.deepEqual(ids('EE'), every);
+  assert.deepEqual(ids(core.homeCountry({})), every, 'a home from before is Estonian');
+  for (const country of ['ES', 'BR', '']) assert.deepEqual(ids(country), every.filter((id) => !nordic.includes(id)), country || 'no country');
+  assert.ok(ids('ES').includes('smoke-detector'), 'the rest stays');
+  // The demo home that has the rows keeps their names
+  for (const id of warranty) assert.ok(core.maintenanceName({ catalogId: id }, 'en').length > 3, id);
 });
 
 test('a branded sender keeps its name only on the mail domain of lib/site.js', async () => {
@@ -2311,4 +2144,32 @@ test('Apple\'s hidden address is told from a real one', () => {
   assert.deepEqual(['X7@PrivateRelay.AppleID.com ', 'x7@private.icloud.com', 'a@privaterelay.appleid.com.ee', 'a@notprivate.icloud.com', 'mari@icloud.com', undefined].map(core.isHiddenEmail), [true, true, false, false, false, false]);
   const desk = { email: 'x7_k2@icloud.com', emailHidden: true };
   assert.deepEqual([core.hidesEmail(desk, 'X7_k2@icloud.com'), core.hidesEmail(desk, 'mari@example.com'), core.hidesEmail({ email: 'mari@icloud.com' }, 'mari@icloud.com'), core.hidesEmail(null, '')], [true, false, false, false]);
+});
+
+test('a family that moves its own visit gets no push about it (functions/index.js clientReschedule)', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '../index.js'), 'utf8');
+  assert.match(src, /sendVisitNotification\('rescheduled', \{[^;]*?byFamily: true/);
+});
+
+test('extrasGoing: an extra goes with its visit unless another visit that stays that day holds it', () => {
+  const v = (id, more = {}) => ({ id, kind: 'regular', orderId: 'o1', providerId: 'p1', date: '2026-12-15', time: 10, ...more });
+  const extra = (id, serviceId, more = {}) => v(id, { kind: 'extra', serviceId, ...more });
+  const ids = (going, live) => core.extrasGoing(going, live).map((x) => x.id);
+  const clean = v('clean');
+  const flowers = extra('flowers', 'flowers', { time: 9 });
+  const windows = extra('windows', 'windows');
+  assert.deepEqual(ids([clean], [clean, flowers, windows, extra('late', 'windows', { time: 17 })]), ['flowers', 'windows']);
+  assert.deepEqual(ids([clean], [flowers]), ['flowers'], 'the visit itself is cancelled already');
+  assert.deepEqual(ids([clean], [clean, v('second', { time: 15 }), flowers, windows]), ['windows'], 'the day has another clean for the flowers');
+  // Flowers of an ordered clean: with it at another hour they stay, at the same hour all three go
+  const own = extra('own', 'flowers', { time: 14, requestId: 'r1' });
+  assert.deepEqual(ids([clean], [clean, extra('ordered', 'extra-clean', { time: 14, requestId: 'r1' }), own]), []);
+  assert.deepEqual(ids([clean], [clean, extra('ordered', 'extra-clean', { requestId: 'r1' }), own]), ['ordered', 'own']);
+});
+
+test('standsForScheduled: any clean stands for the clean, another service only for itself', () => {
+  for (const id of [null, undefined, 'regular', 'extra-clean', 'deep-clean']) assert.equal(core.standsForScheduled(id, null), true, String(id));
+  for (const id of ['flowers', 'windows', 'ironing', 'lawn']) assert.equal(core.standsForScheduled(id, null), false, id);
+  assert.equal(core.standsForScheduled('lawn', 'lawn'), true);
+  assert.equal(core.standsForScheduled(null, 'lawn'), false);
 });

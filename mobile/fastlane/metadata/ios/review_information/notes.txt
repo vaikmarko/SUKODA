@@ -12,6 +12,6 @@ Adding a client sends a real invitation e-mail. Please use an address of your ow
 
 "Open a free desk" creates a real new account for the e-mail you enter. With the demo e-mail it signs you in to the demo account with the same demo code. Once the demo account has been deleted, the demo e-mail does not work here either.
 
-The app has no in-app purchases and sells no digital content. Some households can pay by card for work done in their home.
+The app has no in-app purchases, takes no payments and sells no digital content. A household pays its housekeeper directly, outside the app.
 
 Notifications: after signing in, tap "Allow notifications" on the card.

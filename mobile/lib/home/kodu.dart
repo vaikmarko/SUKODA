@@ -45,9 +45,6 @@ String homeErrText(Object? data, int status, String lang, Tr t, String fallback)
   return fb;
 }
 
-/// kodu.js FAILED_SUB: a subscription the bank did not pay
-const _failedSub = {'past_due', 'unpaid', 'incomplete', 'incomplete_expired'};
-
 /// One card of Kodu (kodu.js pickNextThing's answer). `action2`, `kind2` and `away` are null where the web's object has
 /// no such key.
 class NextThing {
@@ -122,7 +119,6 @@ class HomeView {
       [for (final r in requests) if (r['type'] == 'reschedule' && r['status'] == 'requested') r];
 
   bool get hasCleaner => _truthy(order['provider']) || _truthy(extras?['provider']);
-  bool get showProvider => extras?['showProvider'] == true;
   bool get homeInEstonia => order['country'] == null || order['country'] == 'EE';
 
   /// The order's developer brand with the extras' over it
@@ -399,7 +395,7 @@ class HomeView {
 
   /// The note screen's eyebrow: „Sõnum“, and the partner's short name where the home sees its partners
   String get noteEyebrow {
-    final partner = showProvider ? partnerNameFor('cleaning') : '';
+    final partner = partnerNameFor('cleaning');
     return t('home.nounMessage') + (partner.isNotEmpty ? ' · ${shortName(partner)}' : '');
   }
 
@@ -436,8 +432,8 @@ class HomeView {
 
   /// requestDoneBody for a question: who answers, where the home sees its partners
   String noteDoneBody(Object? providerName) {
-    final named = showProvider ? shortName(providerName) : '';
-    final name = named.isNotEmpty || !showProvider ? named : providerFace;
+    final named = shortName(providerName);
+    final name = named.isNotEmpty ? named : providerFace;
     return name.isNotEmpty ? t('home.questionNamed', {'name': name}) : t('home.questionIn');
   }
 
@@ -453,13 +449,12 @@ class HomeView {
   String formatMsgTime(Object? iso) => _truthy(iso) ? formatRecord(iso, lang, year: 'auto', clock: true, now: now, zone: zone, country: country) : '';
 
   bool canReplyTo(Map<String, dynamic>? r) => r != null && r['status'] != 'cancelled';
-  /// A declined wish can be put away too („Peida“): it stood first on Kodu with no way off it. One paid by card stays
-  /// until it is agreed in the thread what happens to the money
-  bool canWithdraw(Map<String, dynamic>? r) => r?['status'] == 'requested' || (r?['status'] == 'declined' && r?['paid'] != true);
+  /// A declined wish can be put away too („Peida“): it stood first on Kodu with no way off it
+  bool canWithdraw(Map<String, dynamic>? r) => r?['status'] == 'requested' || r?['status'] == 'declined';
 
   /// The dialog's eyebrow: the status and, where the specialist is shown, her short name
   String threadEyebrow(Map<String, dynamic> r) =>
-      requestStatusLabel(r) + (showProvider && _truthy(r['providerName']) ? ' · ${shortName(r['providerName'])}' : '');
+      requestStatusLabel(r) + (_truthy(r['providerName']) ? ' · ${shortName(r['providerName'])}' : '');
   String threadTitle(Map<String, dynamic> r) => r['serviceName'] == null ? '' : '${r['serviceName']}';
   String? threadWhen(Map<String, dynamic> r) => _truthy(r['scheduledAt']) ? whenLine(r['scheduledAt']) : null;
   String? threadPrice(Map<String, dynamic> r) => _truthy(r['price']) ? '${r['price']}' : null;
@@ -468,7 +463,6 @@ class HomeView {
   /// Who wrote a message: the family by its name or „Sina“, the specialist by hers or „SUKODA“ where she is not shown
   String messageName(Map<String, dynamic> m, Map<String, dynamic> r) {
     if (m['by'] == 'client') return _truthy(m['name']) ? '${m['name']}' : t('home.youShort');
-    if (!showProvider) return 'SUKODA';
     return _truthy(m['name']) ? '${m['name']}' : _str(r['providerName']);
   }
 
@@ -521,30 +515,12 @@ class HomeView {
     });
   }
 
-  /// One card. Money first, then a reply the resident must act on, then the next visit, then a question still waiting,
+  /// One card. First a reply the resident must act on, then the next visit, then a question still waiting,
   /// then away, then calm.
   late final NextThing nextThing = _pick();
 
   NextThing _pick() {
     final eyebrow = t('home.nextEyebrow');
-    final pay = _failedSub.contains(order['subscriptionStatus'])
-        ? 'failed'
-        : order['status'] == 'pending'
-        ? 'pending'
-        : '';
-    if (pay.isNotEmpty) {
-      final failed = pay == 'failed';
-      return NextThing(
-        kind: 'unpaid',
-        eyebrow: eyebrow,
-        title: t(failed ? 'home.unpaidFailedTitle' : 'home.unpaidPendingTitle'),
-        body: t(failed ? 'home.unpaidFailedBody' : 'home.unpaidPendingBody'),
-        action: t('home.checkAgain'),
-        action2: '',
-        thenLine: _thenVisit(),
-      );
-    }
-
     // The specialist offered a time. It comes before a pending new time, because the offer may be the answer to exactly
     // that; an offer whose start has passed is no longer a card.
     final offered = !extrasLoaded
@@ -602,7 +578,7 @@ class HomeView {
 
     final visit = upcomingBookings.firstOrNull;
     if (visit != null) {
-      final who = showProvider ? _str(_truthy(visit['providerName']) ? visit['providerName'] : _map(order['provider'])['name']) : '';
+      final who = _str(_truthy(visit['providerName']) ? visit['providerName'] : _map(order['provider'])['name']);
       final whenBits = [formatTime(visit['scheduledAt']), visitLabel(visit), who].where((s) => s.isNotEmpty).join(' · ');
       final isAway = _awayCovers(_dayOf(visit['scheduledAt']));
       var body = whenBits.isNotEmpty ? '$whenBits. ${t('home.visitDo')}' : t('home.visitDo');
@@ -661,7 +637,7 @@ class HomeView {
     // loadProfile merges the order's profile over the page's empty one, so the card asks whenever a field is empty
     final hp = _map(order['homeProfile']);
     final wantsCleanSetup = hasCleaner &&
-        !(showProvider && order['source'] == 'manual' && order.containsKey('schedule') && order['schedule'] == null);
+        !(order['source'] == 'manual' && order.containsKey('schedule') && order['schedule'] == null);
     if (wantsCleanSetup) {
       // A home outside Estonia has no flower field to fill (minu.html homeInEstonia, lõik 5.1), so it is not asked for
       final fields = homeInEstonia ? ['linens', 'flowerPreference', 'access'] : ['linens', 'access'];
@@ -992,12 +968,7 @@ class HomeView {
   List<Map<String, dynamic>> get maintHomeItems => [for (final i in maintItems) if (i['doneBy'] != 'provider') i];
   List<Map<String, dynamic>> get maintProviderItems => [for (final i in maintItems) if (i['doneBy'] == 'provider') i];
 
-  /// Where the home sees its housekeeper, the two checks a developer's warranty covers are not offered
-  List<Map<String, dynamic>> get upkeepSuggestions {
-    final list = _maps(maintenance['suggestions']);
-    if (!showProvider) return list;
-    return [for (final s in list) if (s['id'] != 'warranty-inspection' && s['id'] != 'sealant-check') s];
-  }
+  List<Map<String, dynamic>> get upkeepSuggestions => _maps(maintenance['suggestions']);
 
   /// „Hooldusrida veel ei ole…“: no row, once the extras have said so
   bool get upkeepNothing => maintItems.isEmpty && extrasLoaded;
@@ -1052,11 +1023,11 @@ class HomeView {
       _capFirst((_truthy(item['lastDoneAt']) ? '${lastDoneLabel(item)} · ' : '') + t('home.nextPrefix') + nextLabel(item));
 
   /// The heading over the housekeeper's rows
-  String get upkeepProviderTitle => showProvider && providerFirstName.isNotEmpty ? providerFirstName : t('home.housekeeper');
+  String get upkeepProviderTitle => providerFirstName.isNotEmpty ? providerFirstName : t('home.housekeeper');
 
   /// „Teeb Kristi“ on a household row, where the home sees a housekeeper and a partner does not do it
   String? giveToProvider(Map<String, dynamic> item) =>
-      showProvider && _truthy(maintenance['provider']) && item['doer'] != 'partner' ? t('home.doneByPrefix') + providerFirstName : null;
+      _truthy(maintenance['provider']) && item['doer'] != 'partner' ? t('home.doneByPrefix') + providerFirstName : null;
 
   /// The third link of a household upkeep row (minu.js:370), where the home's catalogue has its service: Telli's form
   /// for it (osa 7f2). A warranty defect (kind issue) comes with the request dialog later
@@ -1152,52 +1123,29 @@ class HomeView {
     return shiftDateString(todayStr, lead);
   }
 
-  /// euro (minu.html:687): „45 €“, „45,50 €“
-  static String euro(Object? cents) {
-    final n = (cents is num ? cents : num.tryParse('${cents ?? 0}') ?? double.nan) / 100;
-    if (!n.isFinite || n < 0) return '';
-    final text = (n * 100).round() % 100 == 0 ? '${n.round()}' : n.toStringAsFixed(2).replaceAll('.', ',');
-    return '$text €';
-  }
-
-  /// The quote's sum the resident pays (minu.html:703)
-  static String telliSumAmount(Map<String, dynamic>? q) =>
-      q == null || _truthy(q['unpriced']) || !_truthy(q['residentCents']) ? '' : euro(q['residentCents']);
-
-  /// isFloorPrice (minu.html:708): a price that starts „alates“, „from“ or „от“. The web's \b is ASCII, so „от 50 €“ is
-  /// not one there either
-  static bool isFloorPrice(Object? text) =>
-      RegExp(r'^(alates|from|от)\b', caseSensitive: false).hasMatch('${_truthy(text) ? text : ''}'.trim());
-
-  static bool quoteHasFloor(Map<String, dynamic>? q) =>
-      _maps(q?['lines']).any((line) => !_truthy(line['covered']) && isFloorPrice(line['hint']));
-
   List<Map<String, dynamic>> _services(List<String> ids, bool Function(Map<String, dynamic> s) keep) =>
       [for (final id in ids) if (serviceById(id) case final s? when keep(s)) s];
 
   /// The housekeeper's extras on the first list, then the services she named (minu.html:741)
   List<Map<String, dynamic>> get telliPrimaryExtras => [
-    ..._services(const ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'flowers'], (s) => !showProvider || serviceOrderable(s)),
+    ..._services(const ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'flowers'], serviceOrderable),
     ...ownServiceRows,
   ];
 
-  /// Under „Rohkem lisateenuseid“ (minu.html:745). A home that pays by card sends „Muu soov“ to the cleaner instead of
-  /// the catalogue's unpriced one
-  List<Map<String, dynamic>> get telliMoreExtras => _services(
-    const ['linens', 'ironing', 'laundry', 'rugs', 'away-care', 'other'],
-    (s) => (!showProvider || serviceOrderable(s)) && !(s['id'] == 'other' && !showProvider && hasCleaner),
-  );
+  /// Under „Rohkem lisateenuseid“ (minu.html telliMoreExtras)
+  List<Map<String, dynamic>> get telliMoreExtras =>
+      _services(const ['linens', 'ironing', 'laundry', 'rugs', 'away-care', 'other'], serviceOrderable);
 
   List<Map<String, dynamic>> get telliConnectedPartnerServices => _services(const [
     'babysitting', 'after-school', 'dog-walk', 'pet-sitting', 'hang-mount', 'assembly', 'lawn', 'hedge', 'outdoor-wash', 'seasonal-garden',
   ], serviceOrderable);
 
-  /// The Remondimees row (telli.js): where the home does not see its partners, or one does small repairs
-  bool get telliFixRow => !showProvider || serviceOrderable(serviceById('small-repairs'));
+  /// The Remondimees row (telli.js): where someone does small repairs for the home
+  bool get telliFixRow => serviceOrderable(serviceById('small-repairs'));
 
   bool get canOrderCleanRow {
     final s = serviceById('extra-clean');
-    return s != null && (!showProvider || serviceOrderable(s));
+    return s != null && serviceOrderable(s);
   }
 
   /// cleanShelfPrice (minu.html:693): the clean's hint as written, the price of its row
@@ -1212,32 +1160,12 @@ class HomeView {
   /// telliAddonIds (minu.html:679): the chosen ones in the web's order
   static List<String> telliAddonIds(Set<String> on) => [for (final id in telliAddonOrder) if (on.contains(id)) id];
 
-  /// includedCleanLine (minu.html:1092): terms with a spoken quota of cleans order one at a time, no rhythm shown
-  String get includedCleanLine {
-    final quota = _map(_cleaningCategory?['terms'])['quota'];
-    return _truthy(quota) ? '$quota' : '';
-  }
-
-  /// cleanShownPrice (minu.html:893), the clean form's sum on its bar. A SUKODA home sees the quote's sum; the
-  /// housekeeper's own client sees her row's price, as the list: the quote is SUKODA's guide price, which the server
-  /// keeps from such a home (showPrices, haldus.js:6025)
-  String cleanShownPrice(Map<String, dynamic>? quote) {
-    if (showProvider) return cleanShelfPrice;
-    final sum = telliSumAmount(quote);
-    return sum.isNotEmpty && !quoteHasFloor(quote) ? sum : cleanShelfPrice;
-  }
-
   /// cleanButtonText (minu.html:897) once it is not sending
-  String cleanButtonText(Map<String, dynamic>? quote) {
+  String get cleanButtonText {
     if (telliGathering('clean')) return t('home.wantIt');
-    final sum = telliSumAmount(quote);
-    if (!showProvider && _truthy(quote?['cardRequired']) && sum.isNotEmpty) return t('home.confirmPay', {'amount': sum});
     // „Telli“, as every other form: the housekeeper confirms the time, not the family
     return t('home.confirmOrder');
   }
-
-  /// giftCovers (telli.js:279): a priced clean the card does not pay
-  static bool telliGift(Map<String, dynamic>? quote) => quote != null && !_truthy(quote['unpriced']) && !_truthy(quote['cardRequired']);
 
   /// The bouquet's sum a form starts with: the first number of the flowers' price (5–500), else 35 (decided Nov 2026).
   /// The web reads flowerShownPrice (minu.html:910), which on the clean form is the clean's sum: the flowers' own price
@@ -1265,7 +1193,7 @@ class HomeView {
   /// the housekeeper's own client is told who answers; '' elsewhere
   String telliConfirms(String open) {
     final first = providerFirstName;
-    if (!showProvider || first.isEmpty) return '';
+    if (first.isEmpty) return '';
     return t(open == 'clean' ? 'home.confirmsTime' : 'home.confirmsFlowers', {'name': first});
   }
 
@@ -1331,13 +1259,7 @@ class HomeView {
     return (extras?['interests'] is List ? extras!['interests'] as List : const []).contains(telliServiceId(open));
   }
 
-  String telliButtonLabel(String open, Map<String, dynamic>? quote) {
-    if (open == 'note') return t('home.sendWord');
-    if (showProvider || quoteHasFloor(quote)) return t('home.confirmOrder');
-    final sum = telliSumAmount(quote);
-    if (sum.isNotEmpty && _truthy(quote?['cardRequired'])) return t('home.confirmPay', {'amount': sum});
-    return t('home.confirmOrder');
-  }
+  String telliButtonLabel(String open) => t(open == 'note' ? 'home.sendWord' : 'home.confirmOrder');
 
   String telliScreenTitle(String open) {
     if (open == 'clean') return t(nextCleanVisit != null ? 'home.extraCleanRow' : 'home.cleanOnce');
@@ -1360,8 +1282,7 @@ class HomeView {
       final name = cleanerTo();
       return name.isNotEmpty ? t('home.blurbOther', {'name': name}) : t('home.blurbOtherPlain');
     }
-    // The app orders one clean at a time, so it does not promise the web's rhythm
-    final key = const {'extra-clean': 'app.blurbClean', 'windows': 'home.blurbWindows', 'flowers': 'home.blurbFlowers'}[id];
+    final key = const {'extra-clean': 'home.blurbClean', 'windows': 'home.blurbWindows', 'flowers': 'home.blurbFlowers'}[id];
     if (key != null) return t(key);
     return _str(serviceById(id)?['description']);
   }
@@ -1479,19 +1400,17 @@ class HomeView {
       'access': access.isNotEmpty ? access : t('home.telliHome'),
       'urgent': false,
       'addonIds': ids,
-      if (open == 'clean') 'pay': true,
       if (flowers) 'flowerAmount': flowerAmount,
       if (open.startsWith('own-')) 'ownServiceId': open,
     };
   }
 
-  /// What a form waits for before it sends (telli.js :disabled): its words, its day, a price where the card pays
+  /// What a form waits for before it sends (telli.js :disabled): its words and its day
   bool telliCanSend({
     required String open,
     required String note,
     required String date,
     required String timing,
-    Map<String, dynamic>? quote,
     Set<String> addons = const {},
     String flowerMode = 'season',
     String flowerTone = '',
@@ -1503,14 +1422,13 @@ class HomeView {
       if (open == 'note') return true;
     }
     final gathering = telliGathering(open);
-    final unpriced = quote != null && _truthy(quote['unpriced']) && !showProvider;
-    if (open == 'fix') return !short && (gathering || (date.isNotEmpty && !unpriced));
+    if (open == 'fix') return !short && (gathering || date.isNotEmpty);
     // „Oma valik“ takes two letters (telli.js:307, :357)
     final toneShort = flowerMode == 'tone' && flowerTone.trim().length < 2;
-    if (open == 'clean') return gathering || (date.isNotEmpty && !unpriced && !(addons.contains('flowers') && toneShort));
+    if (open == 'clean') return gathering || (date.isNotEmpty && !(addons.contains('flowers') && toneShort));
     // The bouquet is asked also when it gathers (minu.html:1122)
-    if (open == 'flowers') return !toneShort && (gathering || (telliEffectiveDate(open, timing, date).isNotEmpty && !unpriced));
-    return gathering || (telliEffectiveDate(open, timing, date).isNotEmpty && !(open == 'other' && short) && !unpriced);
+    if (open == 'flowers') return !toneShort && (gathering || (telliEffectiveDate(open, timing, date).isNotEmpty));
+    return gathering || (telliEffectiveDate(open, timing, date).isNotEmpty && !(open == 'other' && short));
   }
 
   /// The line after an answer that took the wish (minu.html:1163)
@@ -1518,7 +1436,7 @@ class HomeView {
     if (_truthy(data['interest'])) return t('home.noted');
     if (open == 'note') return t('home.noteSentCleaner');
     final face = providerFace;
-    return showProvider && face.isNotEmpty ? t('home.telliSentNamed', {'name': face}) : t('home.telliSent');
+    return face.isNotEmpty ? t('home.telliSentNamed', {'name': face}) : t('home.telliSent');
   }
 }
 

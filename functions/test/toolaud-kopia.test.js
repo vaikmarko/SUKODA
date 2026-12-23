@@ -48,7 +48,7 @@ const COPY = (() => {
 const METHODS = ['t', 'capFirst', 'byTime', 'dateOf', 'clockOf', 'clock', 'fmtTime', 'whenMid', 'whenLine', 'deskLocale', 'liveBookings', 'todayVisits',
   'tomorrowVisits', 'unmarkedPast', 'isCleaningProvider', 'customerOf', 'visitWhen', 'visitEyebrow', 'visitJobLine', 'todayTasks', 'nameOf',
   'maintName', 'addressFor', 'streetTitle', 'hasAccess', 'accessVisible', 'entranceCode', 'visitRows', 'bringValue', 'bringLine',
-  'jobText', 'jobRequest', 'standingNote', 'passFact', 'todayHeading', 'httpsUrl', 'floorPlanFor', 'jobPhoto', 'residentPhone',
+  'jobText', 'jobRequest', 'standingNote', 'todayHeading', 'residentPhone',
   'telHref', 'mapsHref', 'currency', 'priceCents', 'sumShort', 'pricePh', 'nextHomeVisit', 'ownClientOrder', 'markTodayDone', 'completeVisit', 'errText',
   'failText', 'cancelVisit'];
 
@@ -130,7 +130,6 @@ function visitAnswers(d, b) {
     time: d.fmtTime(b.scheduledAt), when: d.visitWhen(b), whenLine: d.whenLine(b.scheduledAt),
     laterMeta: run(d, EXPR.laterMeta, { b }), unmarkedLine: run(d, EXPR.unmarkedLine, { b }), canMark: run(d, EXPR.canMark, { openedVisit: b }),
     cancelSubtitle: sheet.subtitle, phone: d.residentPhone(b), address: d.addressFor(b), tel: d.telHref(d.residentPhone(b)),
-    photo: d.jobPhoto(b), floorPlan: d.floorPlanFor(b),
   };
 }
 
@@ -797,7 +796,7 @@ async function accountView(desk, kase, setNow) {
   return JSON.parse(JSON.stringify(want));
 }
 
-const MONEY_METHODS = ['earnedLabel', 'hasOwnClients', 'invoiceMonthLabel', 'isInvoiced', 'downloadInvoiceCsv', 'currentMonthKey', 'monthChoices',
+const MONEY_METHODS = ['hasOwnClients', 'invoiceMonthLabel', 'isInvoiced', 'downloadInvoiceCsv', 'currentMonthKey', 'monthChoices',
   'monthPos', 'monthBlock', 'currentMonthCents', 'monthGenitive', 'monthCountLine', 'homeCountLine', 'countWord', 'sumWord', 'inLang', 'planHomes',
   'planRowText', 'planRenewal', 'fmtDateShort'];
 
@@ -817,8 +816,6 @@ const MONEY_EXPR = {
   monthShown: pageExpr(/id="acc-row-month" x-show="([^"]*)"/, 'the month row\'s condition'),
   monthLabel: pageExpr(/id="acc-row-month"[^>]*>\s*<span class="p-row-name" x-text="([^"]*)"/, 'the month row\'s name'),
   monthSide: pageExpr(/id="acc-row-month"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'the month row\'s side'),
-  earnedShown: pageExpr(/<div class="p-line h-pad" x-show="([^"]*)">\s*<span class="p-row-name" x-text="t\('earned'\)"/, 'the earned line\'s condition'),
-  earnedSide: pageExpr(/x-text="t\('earned'\)"><\/span>\s*<span class="p-row-side text-muted" x-text="([^"]*)"/, 'the earned line\'s side'),
   planSide: pageExpr(/id="acc-row-plan"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'the plan row\'s side'),
   colleagueShown: pageExpr(/id="acc-row-colleague" x-show="([^"]*)"/, 'the colleague row\'s condition'),
   colleagueSide: pageExpr(/id="acc-row-colleague"[\s\S]*?<span x-text="([^"]*)"><\/span>/, 'the colleague row\'s side'),
@@ -867,10 +864,10 @@ function moneyView(desk, kase, setNow) {
     const m = deskMethod(name);
     if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
   }
-  // loadData keeps these from /me (2027–2033), loadEarned and loadInvoices their own answers
+  // loadData keeps these from /me (2027–2033), loadInvoices its own answer
   Object.assign(d, {
     invoice: me.invoice || { months: [] }, billing: me.billing, colleagueUrl: me.colleagueUrl || null, colleagues: me.colleagues || [],
-    earnedCents: kase.earned === undefined ? null : kase.earned, invoices: kase.invoices || [], monthIndex: -1,
+    invoices: kase.invoices || [], monthIndex: -1,
   });
   const opens = d.monthPos;
   const months = d.monthChoices.map((_, i) => {
@@ -891,7 +888,6 @@ function moneyView(desk, kase, setNow) {
   return JSON.parse(JSON.stringify({
     konto: {
       month: run(d, MONEY_EXPR.monthShown) ? { label: run(d, MONEY_EXPR.monthLabel), side: run(d, MONEY_EXPR.monthSide) } : null,
-      earned: run(d, MONEY_EXPR.earnedShown) ? run(d, MONEY_EXPR.earnedSide) : null,
       plan: run(d, MONEY_EXPR.planSide),
       colleague: run(d, MONEY_EXPR.colleagueShown) ? run(d, MONEY_EXPR.colleagueSide) : null,
     },
@@ -1135,7 +1131,6 @@ test('the app\'s copies of the desk\'s month, plan and colleague logic answer as
   for (const [what, ok] of [['a marked home', homes.some((h) => h.sent)], ['a home to mark', homes.some((h) => h.mark)],
     ['a home that cannot be marked', homes.some((h) => !h.sent && !h.mark)], ['a month with no work', months.some((m) => m.empty)],
     ['two months', cases.some((c) => c.want.months.length === 2)], ['no own homes', cases.some((c) => !c.want.konto.month)],
-    ['the earned line', cases.some((c) => c.want.konto.earned)], ['no earned line', cases.some((c) => !c.want.konto.earned)],
     ['no colleague row', cases.some((c) => !c.want.konto.colleague)],
     ['a deleted home to mark', homes.some((h) => h.name === 'Kustutatud kodu' && h.mark)],
     ['a line with no name', MONEY.desks.some((d) => (d.me.invoice.months || []).some((m) => m.homes.some((h) => h.lines.some((l) => !l.name))))],

@@ -230,7 +230,6 @@ class AppState extends ChangeNotifier {
     desk?.pause();
     desk = null;
     _validatedAt = null;
-    home?.pause();
     home = null;
     unawaited(push?.signedOut());
     _proof = null;
@@ -266,7 +265,6 @@ class AppState extends ChangeNotifier {
 
   void paused() {
     desk?.pause();
-    home?.pause();
   }
 
   Future<void> retry() => start();

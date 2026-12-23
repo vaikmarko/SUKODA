@@ -27,7 +27,7 @@ import 'screens_test.dart' show deskInvoices, deskKonto, deskMoney, show;
 /// of desk-money.json's copies; here is what a tap does.
 
 /// The desk on deskMorning against a server that keeps the marks. `gate` holds the mark's answer.
-Future<Rig> onKonto(WidgetTester tester, {Map<String, dynamic>? me, int earned = 1250, Completer<void>? gate, String lang = 'et', TestClock? clock}) async {
+Future<Rig> onKonto(WidgetTester tester, {Map<String, dynamic>? me, Completer<void>? gate, String lang = 'et', TestClock? clock}) async {
   final data = me ?? deskMoney();
   final provider = data['provider'] as Map<String, dynamic>;
   final rig = Rig(
@@ -40,8 +40,6 @@ Future<Rig> onKonto(WidgetTester tester, {Map<String, dynamic>? me, int earned =
           return json(200, {'valid': true});
         case '/api/haldus/me':
           return json(200, jsonDecode(jsonEncode(data)) as Map<String, dynamic>);
-        case '/api/haldus/earned':
-          return json(200, {'cents': earned});
         case '/api/haldus/billing/invoices':
           return json(200, {'invoices': deskInvoices});
         case '/api/haldus/invoices/mark':
@@ -76,30 +74,25 @@ String? sideOf(WidgetTester tester, String name) => tester.widget<PRow>(find.anc
 PStepper stepper(WidgetTester tester, String label) => tester.widget<PStepper>(find.byWidgetPredicate((w) => w is PStepper && w.label == label));
 
 void main() {
-  testWidgets('Konto shows the month, Teenitud, Pakett and Kutsu kolleeg with their sides, and reads Teenitud and the invoices as it opens', (tester) async {
+  testWidgets('Konto shows the month, Pakett and Kutsu kolleeg with their sides, and reads the invoices as it opens', (tester) async {
     final rig = await onKonto(tester);
     final t = rig.state.t;
     expect(find.byType(DeskAccount), findsOneWidget);
-    expect(rig.paths, containsAll(['GET /api/haldus/earned', 'GET /api/haldus/billing/invoices']));
+    expect(rig.paths, contains('GET /api/haldus/billing/invoices'));
     expect(sideOf(tester, 'Detsembri kokkuvõte'), '560 €');
-    expect(find.text(t('desk.earned')), findsOneWidget);
-    expect(find.text('12,50 €'), findsOneWidget);
     expect(sideOf(tester, t('desk.planLabel')), 'Makse ei õnnestunud, proovime uuesti');
     expect(sideOf(tester, t('desk.colleagueTitle')), t('desk.colleagueSub'));
-    // Teenitud does not open
-    expect(find.ancestor(of: find.text(t('desk.earned')), matching: find.byType(InkWell)), findsNothing);
     expect(rig.state.desk!.invoices, hasLength(2));
   });
 
-  testWidgets('Konto with no own home, nothing earned and no colleague link has none of those rows', (tester) async {
+  testWidgets('Konto with no own home and no colleague link has none of those rows', (tester) async {
     final me = deskKonto();
     for (final c in me['customers'] as List) {
       c['ownHome'] = false;
     }
-    final rig = await onKonto(tester, me: me, earned: 0);
+    final rig = await onKonto(tester, me: me);
     final t = rig.state.t;
     expect(find.textContaining('kokkuvõte'), findsNothing);
-    expect(find.text(t('desk.earned')), findsNothing);
     expect(find.text(t('desk.colleagueTitle')), findsNothing);
     expect(find.text(t('desk.planLabel')), findsOneWidget);
   });

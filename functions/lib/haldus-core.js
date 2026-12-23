@@ -327,8 +327,8 @@ const SERVICE_CATALOGUE = [
     category: 'handyman',
     name: { et: 'Pisiremont', en: 'Small repairs', ru: 'Мелкий ремонт', es: 'Pequeñas reparaciones' },
     description: {
-      et: 'Pirnid, ummistus, lahtine käepide, kriimud. Kõik, mis ei ole garantiiviga.',
-      en: 'Bulbs, a blocked drain, a loose handle, scratches. Anything that is not a warranty claim.', ru: 'Лампочки, засор, ручка, царапины. Всё, что не гарантийный случай.', es: 'Bombillas, un desagüe atascado, una manilla suelta, arañazos. Todo lo que no sea un defecto en garantía.',
+      et: 'Pirnid, ummistus, lahtine käepide, kriimud.',
+      en: 'Bulbs, a blocked drain, a loose handle, scratches.', ru: 'Лампочки, засор, расшатанная ручка, царапины.', es: 'Bombillas, un desagüe atascado, una manilla suelta, arañazos.',
     },
     priceHint: { et: 'alates 45 €/h', en: 'from 45 €/h', ru: 'от 45 €/ч', es: 'desde 45 €/h' },
     durationMin: 90,
@@ -527,12 +527,6 @@ function timeWindowLabel(key, lang, country) {
   return country === 'US' ? pick(w, lang).replace(/(\d+)–(\d+)/, (_, from, to) => `${hour(from)}–${hour(to)}`) : pick(w, lang);
 }
 
-/** Clock we place on the calendar when the resident picks a window. Empty when the window has no hour. */
-function windowStartTime(key) {
-  const w = TIME_WINDOWS[key];
-  return (w && w.from) || '';
-}
-
 /** '15:00' or ''. Rejects ranges and loose text so a reschedule is one clock time. */
 function parseClock(value) {
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(value || '').trim());
@@ -590,10 +584,9 @@ function proposalState(request, nowMs) {
   return start > nowMs ? 'waiting-client' : 'expired';
 }
 
-/** The price label of the visit an accepted offer makes: what was paid, else what the offer said, else the wish's own. */
-function acceptedPrice(request, paidLabel) {
+/** The price label of the visit an accepted offer makes: what the offer said, else the wish's own. */
+function acceptedPrice(request) {
   const r = request || {};
-  if (r.payment && r.payment.status === 'paid' && paidLabel) return paidLabel;
   return (r.proposal && r.proposal.price) || r.price || null;
 }
 
@@ -1431,6 +1424,25 @@ function ridesWith(extra, visit) {
 }
 
 /**
+ * The extras that go with the visits that are dropped, moved or done. One that also belongs to a visit that stays that
+ * day (flowers ordered with an afternoon clean, when the morning one is dropped) stays with it.
+ * `going` and `live` are rows as ridesWith reads them; `live` is what is still booked.
+ */
+function extrasGoing(going, live) {
+  const ids = new Set(going.map((v) => v.id));
+  const rest = live.filter((v) => !ids.has(v.id));
+  const rides = (v) => going.some((g) => ridesWith(v, g));
+  const staying = rest.filter((v) => !rides(v));
+  return rest.filter((v) => rides(v) && !staying.some((s) => ridesWith(v, s)));
+}
+
+/** Does a visit of one service stand for that day's scheduled one? Any clean for the clean, else only the same service. */
+function standsForScheduled(serviceId, scheduleServiceId) {
+  const service = (id) => (!id || ['regular', 'extra-clean', 'deep-clean'].includes(id) ? 'clean' : id);
+  return service(serviceId) === service(scheduleServiceId);
+}
+
+/**
  * Move live visits that fall inside an away window to the first day after it.
  * Same clock time. Two homes at the same time land on different days. An extra lands on the day of the visit it goes
  * with (`with` names it), whatever is free.
@@ -1479,15 +1491,15 @@ function postponeVisits(visits, from, to) {
 /**
  * Suggested upkeep items. `serviceId` links to the catalogue entry that gets it done when the
  * household would rather order than DIY; `homeTypes` narrows suggestions (house-only items).
- * `countries` keeps an item to the countries it belongs to: floor heating, heat pumps, gutters, the chimney sweep and
- * the new-build warranty are Nordic upkeep (plan 2026-12-09-rahvusvaheline-vundament.md, lõik 5.1).
+ * `countries` keeps an item to the countries it belongs to: floor heating, heat pumps, gutters and the chimney
+ * sweep are Nordic upkeep (plan 2026-12-09-rahvusvaheline-vundament.md, lõik 5.1).
  */
 const MAINTENANCE_CATALOGUE = [
   { id: 'vent-filters', name: { et: 'Ventilatsiooni filtrid', en: 'Ventilation filters', ru: 'Фильтры вентиляции', es: 'Filtros de ventilación' }, hint: { et: 'Vaheta või pese filtrid. Must filter annab kehva õhu ja suurema elektriarve.', en: 'Replace or wash the filters. A dirty filter means poor air and a higher electricity bill.', ru: 'Замените или промойте фильтры. Грязный фильтр даёт плохой воздух и больший счёт за электричество.', es: 'Cambia o lava los filtros. Un filtro sucio empeora el aire y sube la factura de electricidad.' }, intervalMonths: 6, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], byProvider: false },
-  // New-build home: what the developer's after-sales team wants the owner to keep an eye on
-  { id: 'warranty-inspection', name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр', es: 'Revisión de garantía' }, hint: { et: 'Enne 1. ja 2. aasta lõppu. Kõik puudused lähevad ühte akti.', en: 'Before the end of year 1 and year 2. All defects go into one report.', ru: 'До конца 1-го и 2-го года. Все недостатки попадают в один акт.', es: 'Antes de que terminen el primer y el segundo año. Todos los defectos van en un solo informe.' }, intervalMonths: 12, serviceId: 'warranty-inspection', homeTypes: ['apartment', 'house'], countries: ['EE'] },
+  // Two rows of a developer's new-build home, offered in no country; the demo home that has them keeps their names
+  { id: 'warranty-inspection', name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр', es: 'Revisión de garantía' }, hint: { et: 'Enne 1. ja 2. aasta lõppu. Kõik puudused lähevad ühte akti.', en: 'Before the end of year 1 and year 2. All defects go into one report.', ru: 'До конца 1-го и 2-го года. Все недостатки попадают в один акт.', es: 'Antes de que terminen el primer y el segundo año. Todos los defectos van en un solo informe.' }, intervalMonths: 12, serviceId: 'warranty-inspection', homeTypes: ['apartment', 'house'], countries: [] },
+  { id: 'sealant-check', name: { et: 'Silikoonvuukide kontroll', en: 'Silicone seal check', ru: 'Проверка силиконовых швов', es: 'Revisión de las juntas de silicona' }, hint: { et: 'Vannituba ja köök: pragunenud vuuk laseb vett läbi. Garantiiajal parandab ehitaja, hiljem tehnik.', en: 'Bathroom and kitchen: a cracked seal lets water through. The builder fixes it under warranty, the technician after that.', ru: 'Ванная и кухня: треснувший шов пропускает воду. По гарантии чинит застройщик, после гарантии техник.', es: 'Baño y cocina: una junta agrietada deja pasar el agua. Durante la garantía la repara la constructora; después, un técnico.' }, intervalMonths: 12, serviceId: 'warranty-claim', homeTypes: ['apartment', 'house', 'summer'], countries: [] },
   { id: 'floor-heating', name: { et: 'Põrandakütte termostaadid', en: 'Floor-heating thermostats', ru: 'Термостаты тёплого пола', es: 'Termostatos del suelo radiante' }, hint: { et: 'Vaata enne kütteperioodi režiimid ja ajakavad üle. Tehnik teeb koos filtritega.', en: 'Check the modes and schedules before the heating season. The technician does it together with the filters.', ru: 'Проверьте режимы и расписание перед отопительным сезоном. Техник делает это вместе с фильтрами.', es: 'Revisa los modos y los horarios antes de la temporada de calefacción. El técnico lo hace junto con los filtros.' }, intervalMonths: 12, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], countries: ['EE'] },
-  { id: 'sealant-check', name: { et: 'Silikoonvuukide kontroll', en: 'Silicone seal check', ru: 'Проверка силиконовых швов', es: 'Revisión de las juntas de silicona' }, hint: { et: 'Vannituba ja köök: pragunenud vuuk laseb vett läbi. Garantiiajal parandab ehitaja, hiljem tehnik.', en: 'Bathroom and kitchen: a cracked seal lets water through. The builder fixes it under warranty, the technician after that.', ru: 'Ванная и кухня: треснувший шов пропускает воду. По гарантии чинит застройщик, после гарантии техник.', es: 'Baño y cocina: una junta agrietada deja pasar el agua. Durante la garantía la repara la constructora; después, un técnico.' }, intervalMonths: 12, serviceId: 'warranty-claim', homeTypes: ['apartment', 'house', 'summer'], countries: ['EE'] },
   { id: 'washer-service', name: { et: 'Pesumasina hooldus', en: 'Washing machine service', ru: 'Обслуживание стиральной машины', es: 'Mantenimiento de la lavadora' }, hint: { et: 'Puhasta filter ja tihend, käivita tühi 90° programm.', en: 'Clean the filter and seal, run an empty 90° cycle.', ru: 'Очистите фильтр и уплотнитель, запустите пустую программу 90°.', es: 'Limpia el filtro y la goma de la puerta, y pon un programa en vacío a 90°.' }, intervalMonths: 3, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
   { id: 'dishwasher-filter', name: { et: 'Nõudepesumasina filter', en: 'Dishwasher filter', ru: 'Фильтр посудомоечной машины', es: 'Filtro del lavavajillas' }, hint: { et: 'Loputa filter ja pihustid, kontrolli soola ja loputusvahendit.', en: 'Rinse the filter and spray arms, check the salt and rinse aid.', ru: 'Промойте фильтр и разбрызгиватели, проверьте соль и ополаскиватель.', es: 'Enjuaga el filtro y los brazos aspersores, y revisa la sal y el abrillantador.' }, intervalMonths: 1, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
   { id: 'hood-filter', name: { et: 'Pliidikubu filter', en: 'Range hood filter', ru: 'Фильтр вытяжки', es: 'Filtro de la campana' }, hint: { et: 'Pese metallfilter nõudepesumasinas, vaheta süsinikfilter.', en: 'Wash the metal filter in the dishwasher, replace the carbon filter.', ru: 'Промойте металлический фильтр в посудомоечной машине, замените угольный фильтр.', es: 'Lava el filtro metálico en el lavavajillas y cambia el filtro de carbón.' }, intervalMonths: 3, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
@@ -1848,58 +1860,12 @@ function planCapMailDue(lastAt, nowMs) {
   return last == null || nowMs - last >= PLAN_CAP_MAIL_MS;
 }
 
-const COMMISSION_RATE = 0.3;
-const STRIPE_PERCENT = 0.015;
-const STRIPE_FIXED_CENTS = 25;
-
 function ownerKindOf(order) {
   const kind = order?.ownerKind;
   if (kind === 'provider-invited' || kind === 'sukoda' || kind === 'developer') return kind;
   if (order?.source === 'provider' || order?.source === 'invite') return 'provider-invited';
   if (order?.brand?.name || order?.source === 'developer') return 'developer';
   return 'sukoda';
-}
-
-function sponsorRemainingCents(sponsor, todayStr) {
-  if (!sponsor || typeof sponsor !== 'object') return 0;
-  if (sponsor.validUntil && todayStr && String(sponsor.validUntil) < String(todayStr)) return 0;
-  const budget = Math.max(0, Math.round(Number(sponsor.budgetCents) || 0));
-  const used = Math.max(0, Math.round(Number(sponsor.usedCents) || 0));
-  return Math.max(0, budget - used);
-}
-
-/**
- * Preview a visit split. Never charges. Stripe's fee comes out of SUKODA's 30% on sent work.
- * A provider's own client pays no commission; if they pay in the app, the card fee comes off the price.
- */
-function splitVisitPayment({ priceCents, sponsorCentsAvailable = 0, ownerKind, payInApp = true }) {
-  const price = Math.max(0, Math.min(200000, Math.round(Number(priceCents) || 0)));
-  const pool = Math.max(0, Math.round(Number(sponsorCentsAvailable) || 0));
-  const sponsorCents = Math.min(price, pool);
-  const residentCents = price - sponsorCents;
-  const invited = ownerKind === 'provider-invited';
-  let feeCents = 0;
-  let stripeCents = 0;
-  if (payInApp && residentCents > 0) {
-    stripeCents = Math.round(residentCents * STRIPE_PERCENT) + STRIPE_FIXED_CENTS;
-  }
-  if (invited) {
-    if (stripeCents > price) stripeCents = price;
-    return {
-      priceCents: price, sponsorCents, residentCents, feeCents: 0, stripeCents,
-      providerCents: price - stripeCents, cardRequired: residentCents > 0, charged: false,
-    };
-  }
-  feeCents = Math.round(price * COMMISSION_RATE);
-  if (stripeCents > feeCents) stripeCents = feeCents;
-  return {
-    priceCents: price, sponsorCents, residentCents, feeCents, stripeCents,
-    providerCents: price - feeCents, cardRequired: residentCents > 0, charged: false,
-  };
-}
-
-function earnedCents(rows) {
-  return (rows || []).reduce((sum, row) => sum + Math.max(0, Math.round(Number(row?.providerCents) || 0)), 0);
 }
 
 /** A price the cleaner typed, such as "45 €" or "45,50". A range or "kokkuleppel" is not a sum. */
@@ -1934,7 +1900,6 @@ function shiftMonthKey(month, delta) {
 /**
  * Finished work the cleaner bills herself, grouped by month and home.
  * A typed price adds to the sum. A visit without one stays on the list as agreed.
- * Rows already paid in the app (paymentCents) stay out, so the two money paths do not mix.
  */
 function invoiceSummary(rows, options) {
   const months = Array.isArray(options?.months) ? options.months.filter(Boolean) : null;
@@ -1942,7 +1907,6 @@ function invoiceSummary(rows, options) {
   const currency = options?.currency || 'EUR';
   for (const row of rows || []) {
     if (!row || row.status !== 'completed') continue;
-    if (Number(row.paymentCents) > 0) continue;
     const month = monthKey(row.scheduledAt, options?.zone);
     if (!month) continue;
     if (months && !months.includes(month)) continue;
@@ -2007,25 +1971,6 @@ function weekdayOfDateStr(dateStr) {
   if (!d) return 0;
   const js = d.getUTCDay();
   return js === 0 ? 7 : js;
-}
-
-/**
- * Whether finishRequest may place a visit on preferredDate without the
- * cleaner confirming. Same rules as a manual confirm: working day, hours,
- * notice, not away, not a public holiday.
- */
-function canAutoPlaceVisit({ preferredDate, timeWindow, todayStr, availability, awayPeriods, country }) {
-  if (!preferredDate || !windowStartTime(timeWindow)) return false;
-  const avail = sanitizeAvailability(availability || {});
-  const weekday = weekdayOfDateStr(preferredDate);
-  if (!weekday || !avail.days.includes(weekday)) return false;
-  if (isDateAway(awayPeriods, preferredDate)) return false;
-  if (holidayName(preferredDate, country)) return false;
-  const earliest = earliestBookableDate(todayStr, avail.leadDays);
-  if (earliest && preferredDate < earliest) return false;
-  const start = windowStartTime(timeWindow);
-  if (start < avail.hours.start || start >= avail.hours.end) return false;
-  return true;
 }
 
 /** Extra services a cleaner can offer (and price) for her homes. */
@@ -2164,8 +2109,8 @@ function residentExtraPrices(availability) {
 
 /**
  * Her typed price for a catalogue row, where it counts: a home she brought, which she bills herself.
- * A home that came through SUKODA or a developer pays the guide price by card, so it is shown the guide price (Marko 3.12.2026).
- * Flowers are hers in every home: she buys them and the resident settles with her, never by card (chargeBeforeDispatch).
+ * A home that came through SUKODA or a developer is shown the guide price (Marko 3.12.2026).
+ * Flowers are hers in every home: she buys them and the resident settles with her.
  */
 function cleanerPriceFor(order, availability, serviceId) {
   return serviceId === 'flowers' || providerBroughtHome(order) ? cleanerExtraPrice(availability, serviceId) : '';
@@ -2196,13 +2141,13 @@ function residentProviderPrices(order, availability, lang) {
 /**
  * The price a visit carries when the cleaner places it (confirm, „Lisa visiit“, an offer, the standing schedule). What she
  * typed counts in her own client's home, and for flowers anywhere, because she buys and bills them herself. In a home that
- * came through SUKODA the card took SUKODA's price, so the visit says what was paid and never a second price.
+ * came through SUKODA the family was shown the guide price, so the visit carries none of hers.
  * A partner of another trade (handyman, garden…) keeps what they type, as before: their final price is not decided here.
  */
-function placedPrice(order, request, typed, paidLabel, role = 'cleaning') {
+function placedPrice(order, request, typed, role = 'cleaning') {
   const r = request || {};
   if (role !== 'cleaning' || providerBroughtHome(order) || r.serviceId === 'flowers') return String(typed || '').trim() || null;
-  return r.payment && r.payment.status === 'paid' && paidLabel ? paidLabel : null;
+  return null;
 }
 
 /** The price a wish for her own service carries: hers, in a home she brought, unless the row is "Hinnas sees" */
@@ -2338,27 +2283,6 @@ function warrantyUntilDate(handoverAt, months = 24) {
   return toDateStr(addMonths(start, span));
 }
 
-const HANDYMAN_GIFT_IDS = ['small-repairs', 'hang-mount', 'assembly', 'curtains', 'appliance-install'];
-
-/** The spoken gift is one clean and one handyman visit. A later wish of the same kind is not covered. */
-function giftSpent(serviceId, usedIds) {
-  const used = new Set(Array.isArray(usedIds) ? usedIds.map(String) : []);
-  const id = String(serviceId || '');
-  if (id === 'extra-clean' || id === 'regular') return used.has('extra-clean') || used.has('regular');
-  if (HANDYMAN_GIFT_IDS.includes(id)) return HANDYMAN_GIFT_IDS.some((key) => used.has(key));
-  return false;
-}
-
-/** A priced visit is written, and the cleaner is told, only after the card charge has succeeded. */
-function chargeBeforeDispatch({ ownClient, kind, unpriced, cardRequired, residentCents, serviceId }) {
-  if (ownClient) return false;
-  // The cleaner buys the flowers herself and the resident settles with her (decided Nov 2026), never by card here.
-  if (serviceId === 'flowers') return false;
-  if (kind !== 'visit') return false;
-  if (unpriced) return false;
-  return cardRequired === true && Math.round(Number(residentCents) || 0) >= 50;
-}
-
 /**
  * The flower amount the resident turned on the Lilled screen, as the price line the cleaner bills.
  * Whole euros, 5 to 500; anything else is no amount, so the cleaner sets it herself.
@@ -2379,26 +2303,6 @@ function flowerReminderDue(visitDate, today) {
   if (!v || !t) return false;
   const days = Math.round((v - t) / 86400000);
   return days >= 0 && days <= FLOWER_REMINDER_DAYS;
-}
-
-/** Money is in hand: Stripe says paid, in euros, for the full amount. A hold or a later capture does not count. */
-function homePaymentReady(session, payment) {
-  if (!session || session.payment_status !== 'paid') return false;
-  if (String(session.currency || '').toLowerCase() !== 'eur') return false;
-  const due = Math.round(Number(payment?.residentCents) || 0);
-  const paid = Math.round(Number(session.amount_total));
-  return due >= 50 && Number.isFinite(paid) && paid >= due;
-}
-
-/** "alates 89 €" → 8900. A sentence without a number, or "kokkuleppel", has no guide price. */
-function guidePriceCents(hint) {
-  const text = String(hint || '');
-  if (/kokkuleppel|on request|договор/i.test(text)) return null;
-  const m = text.match(/(\d+(?:[.,]\d{1,2})?)/);
-  if (!m) return null;
-  const n = Number(m[1].replace(',', '.'));
-  if (!Number.isFinite(n) || n <= 0 || n > 2000) return null;
-  return Math.round(n * 100);
 }
 
 const HANDOVER_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -2470,54 +2374,6 @@ function telliAddons(ids) {
     out.push(key);
   }
   return out;
-}
-
-/**
- * Price a cleaning wish before anyone confirms it. Never charges.
- * A line without a number (price on request) marks the quote unpriced.
- */
-function orderQuote({ serviceId, addonIds, sponsorCentsAvailable, ownerKind, today, leadDays, lang, coveredIds }) {
-  const extras = telliAddons(addonIds);
-  const main = getService(serviceId) ? String(serviceId) : 'extra-clean';
-  const ids = [main].concat(extras.filter((id) => id !== main));
-  const covered = new Set(Array.isArray(coveredIds) ? coveredIds.map(String) : []);
-  const lines = [];
-  let total = 0;
-  let unpriced = false;
-  for (const id of ids) {
-    const svc = getService(id);
-    if (!svc) continue;
-    const hint = pick(svc.priceHint, lang || 'et');
-    if (covered.has(id)) {
-      lines.push({ id, cents: 0, hint: '', covered: true });
-      continue;
-    }
-    const cents = guidePriceCents(hint);
-    // Flowers are bought by the cleaner and settled with her, never in the card payment (decided Nov 2026)
-    if (id === 'flowers') {
-      lines.push({ id, cents, hint, covered: false, withCleaner: true });
-      continue;
-    }
-    if (cents == null) unpriced = true;
-    else total += cents;
-    lines.push({ id, cents, hint, covered: false });
-  }
-  const split = splitVisitPayment({
-    priceCents: total,
-    sponsorCentsAvailable,
-    ownerKind,
-    payInApp: true,
-  });
-  const payLater = unpriced || split.cardRequired;
-  return {
-    ...split,
-    lines,
-    unpriced,
-    priced: lines.length > 0 && !unpriced && total > 0,
-    payLater,
-    earliest: earliestBookableDate(today, leadDays),
-    charged: false,
-  };
 }
 
 /* ── Account deletion (App Store 5.1.1(v)): the person goes, the work record stays without them ── */
@@ -2948,9 +2804,6 @@ module.exports = {
   keepsHomeRecord,
   residentFilesToDelete,
   residentRecordPatch,
-  sponsorRemainingCents,
-  splitVisitPayment,
-  earnedCents,
   parseEuroCents,
   deskCurrency,
   monthKey,
@@ -2960,7 +2813,6 @@ module.exports = {
   residentRhythm,
   earliestBookableDate,
   weekdayOfDateStr,
-  canAutoPlaceVisit,
   CLEANER_EXTRA_IDS,
   sanitizeAvailability,
   publicProviderCard,
@@ -2983,16 +2835,11 @@ module.exports = {
   isDateAllowedForRequest,
   visitWindowOpen,
   warrantyUntilDate,
-  giftSpent,
-  chargeBeforeDispatch,
   flowerPrice,
   FLOWER_REMINDER_DAYS,
   flowerReminderDue,
-  homePaymentReady,
-  guidePriceCents,
   TELLI_ADDONS,
   telliAddons,
-  orderQuote,
   handoverCode,
   providerInviteCode,
   primaryTrade,
@@ -3016,6 +2863,8 @@ module.exports = {
   liveAwayPeriods,
   postponeVisits,
   ridesWith,
+  extrasGoing,
+  standsForScheduled,
   SERVICE_CATALOGUE,
   SERVICE_CATEGORIES,
   canHoldCategory,
@@ -3025,7 +2874,6 @@ module.exports = {
   serviceName,
   TIME_WINDOWS,
   timeWindowLabel,
-  windowStartTime,
   parseClock,
   windowForClock,
   requestedTimeLabel,

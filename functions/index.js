@@ -197,7 +197,6 @@ function isFirestoreAlreadyExistsError(error) {
  */
 async function handleCheckoutComplete(session) {
   if (session.metadata?.kind === 'provider_plan') return haldus.billing.onCheckoutComplete(session);
-  if (session.metadata?.kind === 'home_service') return haldus.completeHomePayment(session);
   // The old purchase flow (subscription and gift checkout) is archived: tag arhiiv/vana-tellimisvoog
   console.warn('Checkout without a known kind, ignored:', session.id);
 }
@@ -1545,6 +1544,7 @@ exports.clientReschedule = functions
               order,
               booking: { ...booking, scheduledAt: newTime, endTime: newEnd },
               oldStart: oldStartDate,
+              byFamily: true,
             });
           }
           const provider = await haldus.loadProvider(booking.providerId || order.providerId);

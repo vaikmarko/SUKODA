@@ -25,7 +25,6 @@
             "address": "Pärnu mnt 12-4, 10148 Tallinn",
             "status": "paid",
             "ownHome": true,
-            "floorPlan": "https://example.com/o1-plaan.pdf",
             "homeProfile": {
               "access": "Kood 4512, võti postkastis",
               "pets": "Kass Miisu",
@@ -88,11 +87,10 @@
             "address": "Narva mnt 7, Tallinn",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": "http://example.com/o2-plaan.pdf",
             "homeProfile": {"access":"","pets":"","allergies":"Tolm","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
-          {"id":"o3","role":"cleaning","name":"Liis Lepp","phone":"","address":"","status":"paid","ownHome":true,"floorPlan":null,"homeProfile":null,"maintenance":null}
+          {"id":"o3","role":"cleaning","name":"Liis Lepp","phone":"","address":"","status":"paid","ownHome":true,"homeProfile":null,"maintenance":null}
         ],
         "bookings": [
           {
@@ -360,9 +358,7 @@
                 "cancelSubtitle": "9. detsember 11:00 · Liis Lepp",
                 "phone": "+372 5555 1234",
                 "address": "Kadaka tee 3, Tallinn",
-                "tel": "tel:+37255551234",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37255551234"
               },
               "b1": {
                 "eyebrow": "Praegu · 10:00–13:00",
@@ -384,9 +380,7 @@
                 "cancelSubtitle": "Täna 10:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": "https://example.com/o1-plaan.pdf"
+                "tel": "tel:+37251234567"
               },
               "b4": {
                 "eyebrow": "Täna · 14:00–16:00",
@@ -403,9 +397,7 @@
                 "cancelSubtitle": "Täna 14:00 · Jaan Kask",
                 "phone": "+372 5999 0000",
                 "address": "Narva mnt 7, Tallinn",
-                "tel": "tel:+37259990000",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37259990000"
               },
               "b5": {
                 "eyebrow": "Täna · 15:30–16:30",
@@ -422,9 +414,7 @@
                 "cancelSubtitle": "Täna 15:30 · Jaan Kask",
                 "phone": "",
                 "address": "Narva mnt 7, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "b10": {
                 "eyebrow": "Homme · 08:00",
@@ -446,9 +436,7 @@
                 "cancelSubtitle": "Homme 08:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37251234567"
               },
               "b6": {
                 "eyebrow": "Homme · 10:00–13:00",
@@ -470,9 +458,7 @@
                 "cancelSubtitle": "Homme 10:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37251234567"
               }
             }
           }
@@ -505,9 +491,7 @@
                 "cancelSubtitle": "9 December 11:00 · Liis Lepp",
                 "phone": "+372 5555 1234",
                 "address": "Kadaka tee 3, Tallinn",
-                "tel": "tel:+37255551234",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37255551234"
               },
               "b1": {
                 "eyebrow": "Today · 10:00–13:00",
@@ -529,9 +513,7 @@
                 "cancelSubtitle": "Today 10:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37251234567"
               },
               "b4": {
                 "eyebrow": "Today · 14:00–16:00",
@@ -548,9 +530,7 @@
                 "cancelSubtitle": "Today 14:00 · Jaan Kask",
                 "phone": "+372 5999 0000",
                 "address": "Narva mnt 7, Tallinn",
-                "tel": "tel:+37259990000",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37259990000"
               },
               "b5": {
                 "eyebrow": "Today · 15:30–16:30",
@@ -567,9 +547,7 @@
                 "cancelSubtitle": "Today 15:30 · Jaan Kask",
                 "phone": "",
                 "address": "Narva mnt 7, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "b10": {
                 "eyebrow": "Tomorrow · 08:00",
@@ -591,9 +569,7 @@
                 "cancelSubtitle": "Tomorrow 08:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37251234567"
               },
               "b6": {
                 "eyebrow": "Tomorrow · 10:00–13:00",
@@ -615,9 +591,7 @@
                 "cancelSubtitle": "Tomorrow 10:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37251234567"
               }
             }
           }
@@ -650,9 +624,7 @@
                 "cancelSubtitle": "9 декабря 11:00 · Liis Lepp",
                 "phone": "+372 5555 1234",
                 "address": "Kadaka tee 3, Tallinn",
-                "tel": "tel:+37255551234",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37255551234"
               },
               "b1": {
                 "eyebrow": "Сейчас · 10:00–13:00",
@@ -674,9 +646,7 @@
                 "cancelSubtitle": "Сегодня 10:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": "https://example.com/o1-plaan.pdf"
+                "tel": "tel:+37251234567"
               },
               "b4": {
                 "eyebrow": "Сегодня · 14:00–16:00",
@@ -693,9 +663,7 @@
                 "cancelSubtitle": "Сегодня 14:00 · Jaan Kask",
                 "phone": "+372 5999 0000",
                 "address": "Narva mnt 7, Tallinn",
-                "tel": "tel:+37259990000",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37259990000"
               },
               "b5": {
                 "eyebrow": "Сегодня · 15:30–16:30",
@@ -712,9 +680,7 @@
                 "cancelSubtitle": "Сегодня 15:30 · Jaan Kask",
                 "phone": "",
                 "address": "Narva mnt 7, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "b10": {
                 "eyebrow": "Завтра · 08:00",
@@ -736,9 +702,7 @@
                 "cancelSubtitle": "Завтра 08:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37251234567"
               },
               "b6": {
                 "eyebrow": "Завтра · 10:00–13:00",
@@ -760,9 +724,7 @@
                 "cancelSubtitle": "Завтра 10:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37251234567"
               }
             }
           }
@@ -795,9 +757,7 @@
                 "cancelSubtitle": "9 de diciembre 11:00 · Liis Lepp",
                 "phone": "+372 5555 1234",
                 "address": "Kadaka tee 3, Tallinn",
-                "tel": "tel:+37255551234",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37255551234"
               },
               "b1": {
                 "eyebrow": "Hoy · 10:00–13:00",
@@ -819,9 +779,7 @@
                 "cancelSubtitle": "Hoy 10:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": "https://example.com/o1-plaan.pdf"
+                "tel": "tel:+37251234567"
               },
               "b4": {
                 "eyebrow": "Ahora · 14:00–16:00",
@@ -838,9 +796,7 @@
                 "cancelSubtitle": "Hoy 14:00 · Jaan Kask",
                 "phone": "+372 5999 0000",
                 "address": "Narva mnt 7, Tallinn",
-                "tel": "tel:+37259990000",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37259990000"
               },
               "b5": {
                 "eyebrow": "Hoy · 15:30–16:30",
@@ -857,9 +813,7 @@
                 "cancelSubtitle": "Hoy 15:30 · Jaan Kask",
                 "phone": "",
                 "address": "Narva mnt 7, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "b10": {
                 "eyebrow": "Mañana · 08:00",
@@ -881,9 +835,7 @@
                 "cancelSubtitle": "Mañana 08:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37251234567"
               },
               "b6": {
                 "eyebrow": "Mañana · 10:00–13:00",
@@ -905,9 +857,7 @@
                 "cancelSubtitle": "Mañana 10:00 · Mari Tamm",
                 "phone": "+372 5123 4567",
                 "address": "Pärnu mnt 12-4, 10148 Tallinn",
-                "tel": "tel:+37251234567",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37251234567"
               }
             }
           }
@@ -1940,7 +1890,6 @@
             "address": "Tartu mnt 52-14, 10115 Tallinn",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": "https://example.com/c1.pdf",
             "homeProfile": {"access":" B-2207 ","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -1952,7 +1901,6 @@
             "address": "Viimsi",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": "https://example.com/c2.pdf",
             "homeProfile": {"access":"  ","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -1964,7 +1912,6 @@
             "address": "Kadaka küla, Viimsi vald",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"7788","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -2055,9 +2002,7 @@
                 "cancelSubtitle": "Täna 10:00 · Kristi Mägi",
                 "phone": "+372 5222 3344",
                 "address": "Tartu mnt 52-14, 10115 Tallinn",
-                "tel": "tel:+37252223344",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37252223344"
               },
               "d2": {
                 "eyebrow": "Täna · 16:00",
@@ -2074,9 +2019,7 @@
                 "cancelSubtitle": "Täna 16:00 · Anna Kuusk",
                 "phone": "",
                 "address": "Kadaka küla, Viimsi vald",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "d3": {
                 "eyebrow": "Täna · 17:00–18:00",
@@ -2093,9 +2036,7 @@
                 "cancelSubtitle": "Täna 17:00 · Toomas Org",
                 "phone": "",
                 "address": "Viimsi",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2128,9 +2069,7 @@
                 "cancelSubtitle": "Täna 10:00 · Kristi Mägi",
                 "phone": "+372 5222 3344",
                 "address": "Tartu mnt 52-14, 10115 Tallinn",
-                "tel": "tel:+37252223344",
-                "photo": "",
-                "floorPlan": "https://example.com/c1.pdf"
+                "tel": "tel:+37252223344"
               },
               "d2": {
                 "eyebrow": "Täna · 16:00",
@@ -2147,9 +2086,7 @@
                 "cancelSubtitle": "Täna 16:00 · Anna Kuusk",
                 "phone": "",
                 "address": "Kadaka küla, Viimsi vald",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "d3": {
                 "eyebrow": "Täna · 17:00–18:00",
@@ -2166,9 +2103,7 @@
                 "cancelSubtitle": "Täna 17:00 · Toomas Org",
                 "phone": "",
                 "address": "Viimsi",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2201,9 +2136,7 @@
                 "cancelSubtitle": "Today 10:00 · Kristi Mägi",
                 "phone": "+372 5222 3344",
                 "address": "Tartu mnt 52-14, 10115 Tallinn",
-                "tel": "tel:+37252223344",
-                "photo": "",
-                "floorPlan": "https://example.com/c1.pdf"
+                "tel": "tel:+37252223344"
               },
               "d2": {
                 "eyebrow": "Today · 16:00",
@@ -2220,9 +2153,7 @@
                 "cancelSubtitle": "Today 16:00 · Anna Kuusk",
                 "phone": "",
                 "address": "Kadaka küla, Viimsi vald",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "d3": {
                 "eyebrow": "Today · 17:00–18:00",
@@ -2239,9 +2170,7 @@
                 "cancelSubtitle": "Today 17:00 · Toomas Org",
                 "phone": "",
                 "address": "Viimsi",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2274,9 +2203,7 @@
                 "cancelSubtitle": "Täna 10:00 · Kristi Mägi",
                 "phone": "+372 5222 3344",
                 "address": "Tartu mnt 52-14, 10115 Tallinn",
-                "tel": "tel:+37252223344",
-                "photo": "",
-                "floorPlan": "https://example.com/c1.pdf"
+                "tel": "tel:+37252223344"
               },
               "d2": {
                 "eyebrow": "Täna · 16:00",
@@ -2293,9 +2220,7 @@
                 "cancelSubtitle": "Täna 16:00 · Anna Kuusk",
                 "phone": "",
                 "address": "Kadaka küla, Viimsi vald",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "d3": {
                 "eyebrow": "Täna · 17:00–18:00",
@@ -2312,9 +2237,7 @@
                 "cancelSubtitle": "Täna 17:00 · Toomas Org",
                 "phone": "",
                 "address": "Viimsi",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2347,9 +2270,7 @@
                 "cancelSubtitle": "Сегодня 10:00 · Kristi Mägi",
                 "phone": "+372 5222 3344",
                 "address": "Tartu mnt 52-14, 10115 Tallinn",
-                "tel": "tel:+37252223344",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37252223344"
               },
               "d2": {
                 "eyebrow": "Сегодня · 16:00",
@@ -2366,9 +2287,7 @@
                 "cancelSubtitle": "Сегодня 16:00 · Anna Kuusk",
                 "phone": "",
                 "address": "Kadaka küla, Viimsi vald",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "d3": {
                 "eyebrow": "Сегодня · 17:00–18:00",
@@ -2385,9 +2304,7 @@
                 "cancelSubtitle": "Сегодня 17:00 · Toomas Org",
                 "phone": "",
                 "address": "Viimsi",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2420,9 +2337,7 @@
                 "cancelSubtitle": "Täna 10:00 · Kristi Mägi",
                 "phone": "+372 5222 3344",
                 "address": "Tartu mnt 52-14, 10115 Tallinn",
-                "tel": "tel:+37252223344",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37252223344"
               },
               "d2": {
                 "eyebrow": "Täna · 16:00",
@@ -2439,9 +2354,7 @@
                 "cancelSubtitle": "Täna 16:00 · Anna Kuusk",
                 "phone": "",
                 "address": "Kadaka küla, Viimsi vald",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "d3": {
                 "eyebrow": "Praegu · 17:00–18:00",
@@ -2458,9 +2371,7 @@
                 "cancelSubtitle": "Täna 17:00 · Toomas Org",
                 "phone": "",
                 "address": "Viimsi",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2493,9 +2404,7 @@
                 "cancelSubtitle": "Hoy 10:00 · Kristi Mägi",
                 "phone": "+372 5222 3344",
                 "address": "Tartu mnt 52-14, 10115 Tallinn",
-                "tel": "tel:+37252223344",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37252223344"
               },
               "d2": {
                 "eyebrow": "Hoy · 16:00",
@@ -2512,9 +2421,7 @@
                 "cancelSubtitle": "Hoy 16:00 · Anna Kuusk",
                 "phone": "",
                 "address": "Kadaka küla, Viimsi vald",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "d3": {
                 "eyebrow": "Ahora · 17:00–18:00",
@@ -2531,9 +2438,7 @@
                 "cancelSubtitle": "Hoy 17:00 · Toomas Org",
                 "phone": "",
                 "address": "Viimsi",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2566,9 +2471,7 @@
                 "cancelSubtitle": "Täna 10:00 · Kristi Mägi",
                 "phone": "+372 5222 3344",
                 "address": "Tartu mnt 52-14, 10115 Tallinn",
-                "tel": "tel:+37252223344",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37252223344"
               },
               "d2": {
                 "eyebrow": "Täna · 16:00",
@@ -2585,9 +2488,7 @@
                 "cancelSubtitle": "Täna 16:00 · Anna Kuusk",
                 "phone": "",
                 "address": "Kadaka küla, Viimsi vald",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "d3": {
                 "eyebrow": "Täna · 17:00–18:00",
@@ -2604,9 +2505,7 @@
                 "cancelSubtitle": "Täna 17:00 · Toomas Org",
                 "phone": "",
                 "address": "Viimsi",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2639,9 +2538,7 @@
                 "cancelSubtitle": "Täna 10:00 · Kristi Mägi",
                 "phone": "+372 5222 3344",
                 "address": "Tartu mnt 52-14, 10115 Tallinn",
-                "tel": "tel:+37252223344",
-                "photo": "",
-                "floorPlan": "https://example.com/c1.pdf"
+                "tel": "tel:+37252223344"
               },
               "d2": {
                 "eyebrow": "Täna · 16:00",
@@ -2658,9 +2555,7 @@
                 "cancelSubtitle": "Täna 16:00 · Anna Kuusk",
                 "phone": "",
                 "address": "Kadaka küla, Viimsi vald",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "d3": {
                 "eyebrow": "Täna · 17:00–18:00",
@@ -2677,9 +2572,7 @@
                 "cancelSubtitle": "Täna 17:00 · Toomas Org",
                 "phone": "",
                 "address": "Viimsi",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2687,7 +2580,7 @@
       ]
     },
     {
-      "name": "a handyman: the job text, the photo, the water main and the breaker; the floor plan without a code window; a home without a client card",
+      "name": "a handyman: the job text; a home without a client card",
       "me": {
         "provider": {"id":"p2","name":"Meister Mart","services":["handyman"],"timeZone":"Europe/Tallinn","country":"EE"},
         "maintenanceCatalogue": [
@@ -2709,15 +2602,11 @@
             "address": "Kase 5-3, Viimsi",
             "status": "paid",
             "ownHome": true,
-            "floorPlan": "https://example.com/h1-plaan.pdf",
             "homeProfile": {"access":"","pets":"Koer Muki","allergies":"","specialRequests":"Helista enne"},
-            "maintenance": null,
-            "passport": {"Water main":{"value":"Keldris, sinine kraan"},"facts":[{"key":"Breaker","value":"Ei tea"}]},
-            "facts": [{"key":"electric panel","value":"Esikus, peegli taga"}],
-            "photos": ["http://example.com/vana.jpg",{"url":"https://example.com/h1-maja.jpg"}]
+            "maintenance": null
           }
         ],
-        "requests": [{"id":"r1","orderId":"h1","bookingId":"hb1","status":"completed","note":"Köögikraan tilgub","photo":{"href":"https://example.com/kraan.jpg"}}],
+        "requests": [{"id":"r1","orderId":"h1","bookingId":"hb1","status":"completed","note":"Köögikraan tilgub"}],
         "bookings": [
           {
             "id": "hb1",
@@ -2814,9 +2703,7 @@
                 "jobLine": "Santehnikatöö · elektritöö",
                 "rows": [
                   {"key":"job","label":"Töö","value":"Santehnikatöö · elektritöö · Köögikraan tilgub · Võta tihendid kaasa"},
-                  {"key":"standing","label":"Pea meeles","value":"Koer Muki · Helista enne"},
-                  {"key":"water","label":"Vee peakraan","value":"Keldris, sinine kraan"},
-                  {"key":"panel","label":"Elektrikilp","value":"Esikus, peegli taga"}
+                  {"key":"standing","label":"Pea meeles","value":"Koer Muki · Helista enne"}
                 ],
                 "code": "",
                 "time": "13:00",
@@ -2828,9 +2715,7 @@
                 "cancelSubtitle": "Täna 13:00 · Peeter Põld",
                 "phone": "5000 0001",
                 "address": "Kase 5-3, Viimsi",
-                "tel": "tel:50000001",
-                "photo": "https://example.com/kraan.jpg",
-                "floorPlan": "https://example.com/h1-plaan.pdf"
+                "tel": "tel:50000001"
               },
               "hb3": {
                 "eyebrow": "Täna · 13:00–14:00",
@@ -2838,9 +2723,7 @@
                 "jobLine": "Elektritöö · santehnikatöö",
                 "rows": [
                   {"key":"job","label":"Töö","value":"Elektritöö · santehnikatöö"},
-                  {"key":"standing","label":"Pea meeles","value":"Koer Muki · Helista enne"},
-                  {"key":"water","label":"Vee peakraan","value":"Keldris, sinine kraan"},
-                  {"key":"panel","label":"Elektrikilp","value":"Esikus, peegli taga"}
+                  {"key":"standing","label":"Pea meeles","value":"Koer Muki · Helista enne"}
                 ],
                 "code": "",
                 "time": "13:00",
@@ -2852,9 +2735,7 @@
                 "cancelSubtitle": "Täna 13:00 · Peeter Põld",
                 "phone": "5000 0001",
                 "address": "Kase 5-3, Viimsi",
-                "tel": "tel:50000001",
-                "photo": "https://example.com/h1-maja.jpg",
-                "floorPlan": "https://example.com/h1-plaan.pdf"
+                "tel": "tel:50000001"
               },
               "hb2": {
                 "eyebrow": "Täna · 16:00–17:30",
@@ -2871,9 +2752,7 @@
                 "cancelSubtitle": "Täna 16:00 · Ana Souza",
                 "phone": "",
                 "address": "Rua Augusta, 1200 - Consolação",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2897,9 +2776,7 @@
                 "jobLine": "Santehnikatöö · электромонтаж",
                 "rows": [
                   {"key":"job","label":"Работа","value":"Santehnikatöö · электромонтаж · Köögikraan tilgub · Võta tihendid kaasa"},
-                  {"key":"standing","label":"Важно помнить","value":"Koer Muki · Helista enne"},
-                  {"key":"water","label":"Главный водопроводный кран","value":"Keldris, sinine kraan"},
-                  {"key":"panel","label":"Электрощит","value":"Esikus, peegli taga"}
+                  {"key":"standing","label":"Важно помнить","value":"Koer Muki · Helista enne"}
                 ],
                 "code": "",
                 "time": "13:00",
@@ -2911,9 +2788,7 @@
                 "cancelSubtitle": "Сегодня 13:00 · Peeter Põld",
                 "phone": "5000 0001",
                 "address": "Kase 5-3, Viimsi",
-                "tel": "tel:50000001",
-                "photo": "https://example.com/kraan.jpg",
-                "floorPlan": "https://example.com/h1-plaan.pdf"
+                "tel": "tel:50000001"
               },
               "hb3": {
                 "eyebrow": "Сейчас · 13:00–14:00",
@@ -2921,9 +2796,7 @@
                 "jobLine": "Электромонтаж · santehnikatöö",
                 "rows": [
                   {"key":"job","label":"Работа","value":"Электромонтаж · santehnikatöö"},
-                  {"key":"standing","label":"Важно помнить","value":"Koer Muki · Helista enne"},
-                  {"key":"water","label":"Главный водопроводный кран","value":"Keldris, sinine kraan"},
-                  {"key":"panel","label":"Электрощит","value":"Esikus, peegli taga"}
+                  {"key":"standing","label":"Важно помнить","value":"Koer Muki · Helista enne"}
                 ],
                 "code": "",
                 "time": "13:00",
@@ -2935,9 +2808,7 @@
                 "cancelSubtitle": "Сегодня 13:00 · Peeter Põld",
                 "phone": "5000 0001",
                 "address": "Kase 5-3, Viimsi",
-                "tel": "tel:50000001",
-                "photo": "https://example.com/h1-maja.jpg",
-                "floorPlan": "https://example.com/h1-plaan.pdf"
+                "tel": "tel:50000001"
               },
               "hb2": {
                 "eyebrow": "Сегодня · 16:00–17:30",
@@ -2954,9 +2825,7 @@
                 "cancelSubtitle": "Сегодня 16:00 · Ana Souza",
                 "phone": "",
                 "address": "Rua Augusta, 1200 - Consolação",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -2980,9 +2849,7 @@
                 "jobLine": "Santehnikatöö · trabajo eléctrico",
                 "rows": [
                   {"key":"job","label":"Trabajo","value":"Santehnikatöö · trabajo eléctrico · Köögikraan tilgub · Võta tihendid kaasa"},
-                  {"key":"standing","label":"Ten en cuenta","value":"Koer Muki · Helista enne"},
-                  {"key":"water","label":"Llave de paso del agua","value":"Keldris, sinine kraan"},
-                  {"key":"panel","label":"Cuadro eléctrico","value":"Esikus, peegli taga"}
+                  {"key":"standing","label":"Ten en cuenta","value":"Koer Muki · Helista enne"}
                 ],
                 "code": "",
                 "time": "13:00",
@@ -2994,9 +2861,7 @@
                 "cancelSubtitle": "Hoy 13:00 · Peeter Põld",
                 "phone": "5000 0001",
                 "address": "Kase 5-3, Viimsi",
-                "tel": "tel:50000001",
-                "photo": "https://example.com/kraan.jpg",
-                "floorPlan": "https://example.com/h1-plaan.pdf"
+                "tel": "tel:50000001"
               },
               "hb3": {
                 "eyebrow": "Ahora · 13:00–14:00",
@@ -3004,9 +2869,7 @@
                 "jobLine": "Trabajo eléctrico · santehnikatöö",
                 "rows": [
                   {"key":"job","label":"Trabajo","value":"Trabajo eléctrico · santehnikatöö"},
-                  {"key":"standing","label":"Ten en cuenta","value":"Koer Muki · Helista enne"},
-                  {"key":"water","label":"Llave de paso del agua","value":"Keldris, sinine kraan"},
-                  {"key":"panel","label":"Cuadro eléctrico","value":"Esikus, peegli taga"}
+                  {"key":"standing","label":"Ten en cuenta","value":"Koer Muki · Helista enne"}
                 ],
                 "code": "",
                 "time": "13:00",
@@ -3018,9 +2881,7 @@
                 "cancelSubtitle": "Hoy 13:00 · Peeter Põld",
                 "phone": "5000 0001",
                 "address": "Kase 5-3, Viimsi",
-                "tel": "tel:50000001",
-                "photo": "https://example.com/h1-maja.jpg",
-                "floorPlan": "https://example.com/h1-plaan.pdf"
+                "tel": "tel:50000001"
               },
               "hb2": {
                 "eyebrow": "Hoy · 16:00–17:30",
@@ -3037,9 +2898,7 @@
                 "cancelSubtitle": "Hoy 16:00 · Ana Souza",
                 "phone": "",
                 "address": "Rua Augusta, 1200 - Consolação",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -3047,7 +2906,7 @@
       ]
     },
     {
-      "name": "cleaning and handyman on one desk: the repair card has no job text, photo, water main or breaker, and a home without a code has no floor plan",
+      "name": "cleaning and handyman on one desk: the repair card has no job text",
       "me": {
         "provider": {"id":"p3","name":"Kodu OÜ","services":["cleaning","handyman"],"timeZone":"Europe/Tallinn","country":"EE"},
         "maintenanceCatalogue": [
@@ -3060,7 +2919,7 @@
             "nameEs": "Termostatos del suelo radiante"
           }
         ],
-        "requests": [{"id":"r1","orderId":"h1","bookingId":"hb1","status":"completed","note":"Köögikraan tilgub","photo":{"href":"https://example.com/kraan.jpg"}}],
+        "requests": [{"id":"r1","orderId":"h1","bookingId":"hb1","status":"completed","note":"Köögikraan tilgub"}],
         "customers": [
           {
             "id": "k1",
@@ -3070,7 +2929,6 @@
             "address": "Sõpruse pst 200-15, Tallinn",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"Kood 1999","pets":"","allergies":"","flowerPreference":"","linens":"Kapis","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -3082,12 +2940,8 @@
             "address": "Kase 5-3, Viimsi",
             "status": "paid",
             "ownHome": true,
-            "floorPlan": "https://example.com/h1-plaan.pdf",
             "homeProfile": {"access":"","pets":"Koer Muki","allergies":"","specialRequests":"Helista enne"},
-            "maintenance": null,
-            "passport": {"Water main":{"value":"Keldris, sinine kraan"},"facts":[{"key":"Breaker","value":"Ei tea"}]},
-            "facts": [{"key":"electric panel","value":"Esikus, peegli taga"}],
-            "photos": ["http://example.com/vana.jpg",{"url":"https://example.com/h1-maja.jpg"}]
+            "maintenance": null
           }
         ],
         "bookings": [
@@ -3158,9 +3012,7 @@
                 "cancelSubtitle": "Today 09:00 · Olga Ivanova",
                 "phone": "+372 5333 2211",
                 "address": "Sõpruse pst 200-15, Tallinn",
-                "tel": "tel:+37253332211",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37253332211"
               },
               "hb1": {
                 "eyebrow": "Today · 13:00–14:00",
@@ -3177,9 +3029,7 @@
                 "cancelSubtitle": "Today 13:00 · Peeter Põld",
                 "phone": "5000 0001",
                 "address": "Kase 5-3, Viimsi",
-                "tel": "tel:50000001",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:50000001"
               }
             }
           }
@@ -3210,7 +3060,6 @@
             "address": "Tartu mnt 52 - 14, Tallinn",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"","pets":"Papagoi","allergies":"","flowerPreference":"Tulbid","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -3283,9 +3132,7 @@
                 "cancelSubtitle": "Сегодня 12:00 · Irina Smirnova",
                 "phone": "+372 5444 1122",
                 "address": "Tartu mnt 52 - 14, Tallinn",
-                "tel": "tel:+37254441122",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37254441122"
               }
             }
           }
@@ -3318,9 +3165,7 @@
                 "cancelSubtitle": "Hoy 12:00 · Irina Smirnova",
                 "phone": "+372 5444 1122",
                 "address": "Tartu mnt 52 - 14, Tallinn",
-                "tel": "tel:+37254441122",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+37254441122"
               }
             }
           }
@@ -3342,7 +3187,6 @@
             "address": "Regati pst 1, Pirita, 11911 Tallinn",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"0000","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": [],
             "country": "EE",
@@ -3435,9 +3279,7 @@
                 "cancelSubtitle": "9 December 11:30 PM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
-                "tel": "tel:+12125550100",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+12125550100"
               },
               "e1": {
                 "eyebrow": "Today · 6:00 PM–8:00 PM",
@@ -3454,9 +3296,7 @@
                 "cancelSubtitle": "Today 6:00 PM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
-                "tel": "tel:+12125550100",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+12125550100"
               },
               "e2": {
                 "eyebrow": "Tomorrow · 12:30 AM–2:00 AM",
@@ -3473,9 +3313,7 @@
                 "cancelSubtitle": "Tomorrow 12:30 AM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
-                "tel": "tel:+12125550100",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+12125550100"
               }
             }
           }
@@ -3508,9 +3346,7 @@
                 "cancelSubtitle": "9. detsember 11:30 PM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
-                "tel": "tel:+12125550100",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+12125550100"
               },
               "e1": {
                 "eyebrow": "Täna · 6:00 PM–8:00 PM",
@@ -3527,9 +3363,7 @@
                 "cancelSubtitle": "Täna 6:00 PM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
-                "tel": "tel:+12125550100",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+12125550100"
               },
               "e2": {
                 "eyebrow": "Homme · 12:30 AM–2:00 AM",
@@ -3546,9 +3380,7 @@
                 "cancelSubtitle": "Homme 12:30 AM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
-                "tel": "tel:+12125550100",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+12125550100"
               }
             }
           }
@@ -3581,9 +3413,7 @@
                 "cancelSubtitle": "9 de diciembre 11:30 PM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
-                "tel": "tel:+12125550100",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+12125550100"
               },
               "e1": {
                 "eyebrow": "Hoy · 6:00 PM–8:00 PM",
@@ -3600,9 +3430,7 @@
                 "cancelSubtitle": "Hoy 6:00 PM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
-                "tel": "tel:+12125550100",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+12125550100"
               },
               "e2": {
                 "eyebrow": "Mañana · 12:30 AM–2:00 AM",
@@ -3619,9 +3447,7 @@
                 "cancelSubtitle": "Mañana 12:30 AM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
-                "tel": "tel:+12125550100",
-                "photo": "",
-                "floorPlan": ""
+                "tel": "tel:+12125550100"
               }
             }
           }
@@ -3652,7 +3478,6 @@
             "address": "Pirita tee 12, Tallinn",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"1122","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -3797,9 +3622,7 @@
                 "cancelSubtitle": "24. oktoober 23:30 · Siim Saar",
                 "phone": "",
                 "address": "Pirita tee 12, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "f6": {
                 "eyebrow": "Täna · 00:30",
@@ -3816,9 +3639,7 @@
                 "cancelSubtitle": "Täna 00:30 · Siim Saar",
                 "phone": "",
                 "address": "Pirita tee 12, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "f1": {
                 "eyebrow": "Täna · 03:30–03:30",
@@ -3835,9 +3656,7 @@
                 "cancelSubtitle": "Täna 03:30 · Siim Saar",
                 "phone": "",
                 "address": "Pirita tee 12, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "f2": {
                 "eyebrow": "Täna · 03:30–05:00",
@@ -3854,9 +3673,7 @@
                 "cancelSubtitle": "Täna 03:30 · Siim Saar",
                 "phone": "",
                 "address": "Pirita tee 12, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "f3": {
                 "eyebrow": "Täna · 11:00–13:00",
@@ -3873,9 +3690,7 @@
                 "cancelSubtitle": "Täna 11:00 · Siim Saar",
                 "phone": "",
                 "address": "Pirita tee 12, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "f4": {
                 "eyebrow": "Homme · 09:00–11:00",
@@ -3892,9 +3707,7 @@
                 "cancelSubtitle": "Homme 09:00 · Siim Saar",
                 "phone": "",
                 "address": "Pirita tee 12, Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -3916,7 +3729,6 @@
             "address": "Fagatogo, Pago Pago",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"55","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -4007,9 +3819,7 @@
                 "cancelSubtitle": "9 December 23:30 · Tavita Fa",
                 "phone": "",
                 "address": "Fagatogo, Pago Pago",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "g1": {
                 "eyebrow": "Today · 09:00–11:00",
@@ -4026,9 +3836,7 @@
                 "cancelSubtitle": "Today 09:00 · Tavita Fa",
                 "phone": "",
                 "address": "Fagatogo, Pago Pago",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "g2": {
                 "eyebrow": "Tomorrow · 00:30",
@@ -4045,9 +3853,7 @@
                 "cancelSubtitle": "Tomorrow 00:30 · Tavita Fa",
                 "phone": "",
                 "address": "Fagatogo, Pago Pago",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -4069,7 +3875,6 @@
             "address": "Rue de Sébastopol 12, Nouméa",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"9090","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -4160,9 +3965,7 @@
                 "cancelSubtitle": "9 декабря 23:30 · Léa Martin",
                 "phone": "",
                 "address": "Rue de Sébastopol 12, Nouméa",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "q1": {
                 "eyebrow": "Сегодня · 09:00–11:00",
@@ -4179,9 +3982,7 @@
                 "cancelSubtitle": "Сегодня 09:00 · Léa Martin",
                 "phone": "",
                 "address": "Rue de Sébastopol 12, Nouméa",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "q2": {
                 "eyebrow": "Завтра · 00:30",
@@ -4198,9 +3999,7 @@
                 "cancelSubtitle": "Завтра 00:30 · Léa Martin",
                 "phone": "",
                 "address": "Rue de Sébastopol 12, Nouméa",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -4258,7 +4057,6 @@
             "address": "Mustamäe, 12618 Tallinn",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -4270,7 +4068,6 @@
             "address": "Kesklinn, 5-3",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -4282,7 +4079,6 @@
             "address": "Calle de Alcalá, 45, 2º",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {"access":"","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -4481,9 +4277,7 @@
                 "cancelSubtitle": "20. november 2025 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u1": {
                 "eyebrow": "1. detsember · 10:00",
@@ -4500,9 +4294,7 @@
                 "cancelSubtitle": "1. detsember 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u2": {
                 "eyebrow": "2. detsember · 10:00",
@@ -4519,9 +4311,7 @@
                 "cancelSubtitle": "2. detsember 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u7": {
                 "eyebrow": "3. detsember · 10:00",
@@ -4538,9 +4328,7 @@
                 "cancelSubtitle": "3. detsember 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u4": {
                 "eyebrow": "5. detsember · 10:00",
@@ -4557,9 +4345,7 @@
                 "cancelSubtitle": "5. detsember 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u3": {
                 "eyebrow": "5. detsember · 10:00",
@@ -4576,9 +4362,7 @@
                 "cancelSubtitle": "5. detsember 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u5": {
                 "eyebrow": "9. detsember · 10:00",
@@ -4595,9 +4379,7 @@
                 "cancelSubtitle": "9. detsember 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "t2": {
                 "eyebrow": "Täna · 12:00–14:00",
@@ -4614,9 +4396,7 @@
                 "cancelSubtitle": "Täna 12:00 · Viivi Vaher",
                 "phone": "",
                 "address": "Calle de Alcalá, 45, 2º",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "t1": {
                 "eyebrow": "Täna · 12:00–13:00",
@@ -4633,9 +4413,7 @@
                 "cancelSubtitle": "Täna 12:00 · Vello Vaher",
                 "phone": "",
                 "address": "Kesklinn, 5-3",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -4668,9 +4446,7 @@
                 "cancelSubtitle": "20 de noviembre de 2025 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u1": {
                 "eyebrow": "1 de diciembre · 10:00",
@@ -4687,9 +4463,7 @@
                 "cancelSubtitle": "1 de diciembre 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u2": {
                 "eyebrow": "2 de diciembre · 10:00",
@@ -4706,9 +4480,7 @@
                 "cancelSubtitle": "2 de diciembre 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u7": {
                 "eyebrow": "3 de diciembre · 10:00",
@@ -4725,9 +4497,7 @@
                 "cancelSubtitle": "3 de diciembre 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u4": {
                 "eyebrow": "5 de diciembre · 10:00",
@@ -4744,9 +4514,7 @@
                 "cancelSubtitle": "5 de diciembre 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u3": {
                 "eyebrow": "5 de diciembre · 10:00",
@@ -4763,9 +4531,7 @@
                 "cancelSubtitle": "5 de diciembre 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "u5": {
                 "eyebrow": "9 de diciembre · 10:00",
@@ -4782,9 +4548,7 @@
                 "cancelSubtitle": "9 de diciembre 10:00 · Ülle Uus",
                 "phone": "",
                 "address": "Mustamäe, 12618 Tallinn",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "t2": {
                 "eyebrow": "Hoy · 12:00–14:00",
@@ -4801,9 +4565,7 @@
                 "cancelSubtitle": "Hoy 12:00 · Viivi Vaher",
                 "phone": "",
                 "address": "Calle de Alcalá, 45, 2º",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "t1": {
                 "eyebrow": "Hoy · 12:00–13:00",
@@ -4820,9 +4582,7 @@
                 "cancelSubtitle": "Hoy 12:00 · Vello Vaher",
                 "phone": "",
                 "address": "Kesklinn, 5-3",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -4865,7 +4625,6 @@
             "address": "Mustamäe, 12618 Tallinn",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {
               "access": "",
               "pets": "",
@@ -4885,7 +4644,6 @@
             "address": "Kesklinn, 5-3",
             "status": "paid",
             "ownHome": false,
-            "floorPlan": null,
             "homeProfile": {
               "access": "",
               "pets": "",
@@ -4992,12 +4750,12 @@
         {
           "lang": "et",
           "now": "2026-12-10T07:00:00Z",
-          "want": {"todayStr":"2026-12-10","todayHeading":"neljapäev, 10. detsember","hasCustomers":true,"isCleaningProvider":true,"todayVisits":["x1","x3","x4"],"tomorrowVisits":[],"unmarkedPast":[],"unmarkedShown":[],"visits":{"x1":{"eyebrow":"Täna · 10:00","street":"Mustamäe","jobLine":"Lisakoristus","rows":[{"key":"job","label":"Töö","value":"Lisakoristus · Köök põhjalikult"},{"key":"bring","label":"Võta kaasa","value":"Lilled · 45 €"}],"code":"","time":"10:00","when":"10:00","whenLine":"Täna 10:00","laterMeta":"Ülle Uus · lisakoristus","unmarkedLine":"Täna · Ülle Uus","canMark":true,"cancelSubtitle":"Täna 10:00 · Ülle Uus","phone":"","address":"Mustamäe, 12618 Tallinn","tel":"","photo":"","floorPlan":""},"x3":{"eyebrow":"Täna · 14:00","street":"Kesklinn, 5-3","jobLine":"Koristus","rows":[{"key":"job","label":"Töö","value":"Koristus"}],"code":"","time":"14:00","when":"14:00","whenLine":"Täna 14:00","laterMeta":"Vello Vaher · koristus","unmarkedLine":"Täna · Vello Vaher","canMark":true,"cancelSubtitle":"Täna 14:00 · Vello Vaher","phone":"","address":"Kesklinn, 5-3","tel":"","photo":"","floorPlan":""},"x4":{"eyebrow":"Täna · 16:00","street":"Vello Vaher","jobLine":"","rows":[{"key":"bring","label":"Võta kaasa","value":"Lilled"}],"code":"","time":"16:00","when":"16:00","whenLine":"Täna 16:00","laterMeta":"Vello Vaher","unmarkedLine":"Täna · Vello Vaher","canMark":true,"cancelSubtitle":"Täna 16:00 · Vello Vaher","phone":"","address":"","tel":"","photo":"","floorPlan":""}}}
+          "want": {"todayStr":"2026-12-10","todayHeading":"neljapäev, 10. detsember","hasCustomers":true,"isCleaningProvider":true,"todayVisits":["x1","x3","x4"],"tomorrowVisits":[],"unmarkedPast":[],"unmarkedShown":[],"visits":{"x1":{"eyebrow":"Täna · 10:00","street":"Mustamäe","jobLine":"Lisakoristus","rows":[{"key":"job","label":"Töö","value":"Lisakoristus · Köök põhjalikult"},{"key":"bring","label":"Võta kaasa","value":"Lilled · 45 €"}],"code":"","time":"10:00","when":"10:00","whenLine":"Täna 10:00","laterMeta":"Ülle Uus · lisakoristus","unmarkedLine":"Täna · Ülle Uus","canMark":true,"cancelSubtitle":"Täna 10:00 · Ülle Uus","phone":"","address":"Mustamäe, 12618 Tallinn","tel":""},"x3":{"eyebrow":"Täna · 14:00","street":"Kesklinn, 5-3","jobLine":"Koristus","rows":[{"key":"job","label":"Töö","value":"Koristus"}],"code":"","time":"14:00","when":"14:00","whenLine":"Täna 14:00","laterMeta":"Vello Vaher · koristus","unmarkedLine":"Täna · Vello Vaher","canMark":true,"cancelSubtitle":"Täna 14:00 · Vello Vaher","phone":"","address":"Kesklinn, 5-3","tel":""},"x4":{"eyebrow":"Täna · 16:00","street":"Vello Vaher","jobLine":"","rows":[{"key":"bring","label":"Võta kaasa","value":"Lilled"}],"code":"","time":"16:00","when":"16:00","whenLine":"Täna 16:00","laterMeta":"Vello Vaher","unmarkedLine":"Täna · Vello Vaher","canMark":true,"cancelSubtitle":"Täna 16:00 · Vello Vaher","phone":"","address":"","tel":""}}}
         },
         {
           "lang": "ru",
           "now": "2026-12-10T07:00:00Z",
-          "want": {"todayStr":"2026-12-10","todayHeading":"четверг, 10 декабря","hasCustomers":true,"isCleaningProvider":true,"todayVisits":["x1","x3","x4"],"tomorrowVisits":[],"unmarkedPast":[],"unmarkedShown":[],"visits":{"x1":{"eyebrow":"Сегодня · 10:00","street":"Mustamäe","jobLine":"Дополнительная уборка","rows":[{"key":"job","label":"Работа","value":"Дополнительная уборка · Köök põhjalikult"},{"key":"bring","label":"Взять с собой","value":"Цветы · 45 €"}],"code":"","time":"10:00","when":"10:00","whenLine":"Сегодня 10:00","laterMeta":"Ülle Uus · дополнительная уборка","unmarkedLine":"Сегодня · Ülle Uus","canMark":true,"cancelSubtitle":"Сегодня 10:00 · Ülle Uus","phone":"","address":"Mustamäe, 12618 Tallinn","tel":"","photo":"","floorPlan":""},"x3":{"eyebrow":"Сегодня · 14:00","street":"Kesklinn, 5-3","jobLine":"Уборка","rows":[{"key":"job","label":"Работа","value":"Уборка"}],"code":"","time":"14:00","when":"14:00","whenLine":"Сегодня 14:00","laterMeta":"Vello Vaher · уборка","unmarkedLine":"Сегодня · Vello Vaher","canMark":true,"cancelSubtitle":"Сегодня 14:00 · Vello Vaher","phone":"","address":"Kesklinn, 5-3","tel":"","photo":"","floorPlan":""},"x4":{"eyebrow":"Сегодня · 16:00","street":"Vello Vaher","jobLine":"","rows":[{"key":"bring","label":"Взять с собой","value":"Цветы"}],"code":"","time":"16:00","when":"16:00","whenLine":"Сегодня 16:00","laterMeta":"Vello Vaher","unmarkedLine":"Сегодня · Vello Vaher","canMark":true,"cancelSubtitle":"Сегодня 16:00 · Vello Vaher","phone":"","address":"","tel":"","photo":"","floorPlan":""}}}
+          "want": {"todayStr":"2026-12-10","todayHeading":"четверг, 10 декабря","hasCustomers":true,"isCleaningProvider":true,"todayVisits":["x1","x3","x4"],"tomorrowVisits":[],"unmarkedPast":[],"unmarkedShown":[],"visits":{"x1":{"eyebrow":"Сегодня · 10:00","street":"Mustamäe","jobLine":"Дополнительная уборка","rows":[{"key":"job","label":"Работа","value":"Дополнительная уборка · Köök põhjalikult"},{"key":"bring","label":"Взять с собой","value":"Цветы · 45 €"}],"code":"","time":"10:00","when":"10:00","whenLine":"Сегодня 10:00","laterMeta":"Ülle Uus · дополнительная уборка","unmarkedLine":"Сегодня · Ülle Uus","canMark":true,"cancelSubtitle":"Сегодня 10:00 · Ülle Uus","phone":"","address":"Mustamäe, 12618 Tallinn","tel":""},"x3":{"eyebrow":"Сегодня · 14:00","street":"Kesklinn, 5-3","jobLine":"Уборка","rows":[{"key":"job","label":"Работа","value":"Уборка"}],"code":"","time":"14:00","when":"14:00","whenLine":"Сегодня 14:00","laterMeta":"Vello Vaher · уборка","unmarkedLine":"Сегодня · Vello Vaher","canMark":true,"cancelSubtitle":"Сегодня 14:00 · Vello Vaher","phone":"","address":"Kesklinn, 5-3","tel":""},"x4":{"eyebrow":"Сегодня · 16:00","street":"Vello Vaher","jobLine":"","rows":[{"key":"bring","label":"Взять с собой","value":"Цветы"}],"code":"","time":"16:00","when":"16:00","whenLine":"Сегодня 16:00","laterMeta":"Vello Vaher","unmarkedLine":"Сегодня · Vello Vaher","canMark":true,"cancelSubtitle":"Сегодня 16:00 · Vello Vaher","phone":"","address":"","tel":""}}}
         }
       ]
     },
@@ -5265,9 +5023,7 @@
                 "cancelSubtitle": "Hoy 12:00 PM · Emma Clark",
                 "phone": "",
                 "address": "1200 Main St, Houston",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "v2": {
                 "eyebrow": "Hoy · 3:00 PM–4:00 PM",
@@ -5284,9 +5040,7 @@
                 "cancelSubtitle": "Hoy 3:00 PM · Emma Clark",
                 "phone": "",
                 "address": "1200 Main St, Houston",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "v3": {
                 "eyebrow": "Mañana · 12:30 AM–1:30 AM",
@@ -5303,9 +5057,7 @@
                 "cancelSubtitle": "Mañana 12:30 AM · Emma Clark",
                 "phone": "",
                 "address": "1200 Main St, Houston",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }
@@ -5338,9 +5090,7 @@
                 "cancelSubtitle": "Today 12:00 PM · Emma Clark",
                 "phone": "",
                 "address": "1200 Main St, Houston",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "v2": {
                 "eyebrow": "Today · 3:00 PM–4:00 PM",
@@ -5357,9 +5107,7 @@
                 "cancelSubtitle": "Today 3:00 PM · Emma Clark",
                 "phone": "",
                 "address": "1200 Main St, Houston",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               },
               "v3": {
                 "eyebrow": "Tomorrow · 12:30 AM–1:30 AM",
@@ -5376,9 +5124,7 @@
                 "cancelSubtitle": "Tomorrow 12:30 AM · Emma Clark",
                 "phone": "",
                 "address": "1200 Main St, Houston",
-                "tel": "",
-                "photo": "",
-                "floorPlan": ""
+                "tel": ""
               }
             }
           }

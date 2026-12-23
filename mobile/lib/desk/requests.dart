@@ -181,8 +181,8 @@ extension Wishes on DeskView {
     return prices is Map ? _str(prices[serviceId]) : '';
   }
 
-  /// A SUKODA home paid SUKODA's price by card, so a cleaner's own price counts only in her own client's home, and for
-  /// flowers anywhere; a home of another trade keeps its price field
+  /// A cleaner's own price counts in her own client's home, and for flowers anywhere; a home of another trade keeps its
+  /// price field
   bool priceApplies(Map? b, Object? serviceId) {
     if (serviceId == 'flowers' || b == null || !_truthy(b['orderId'])) return true;
     final c = _homeOf(b);
