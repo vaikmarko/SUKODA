@@ -229,7 +229,9 @@ void main() {
       seen = null;
       await tester.runAsync(() async {
         await tester.tap(find.text(t('desk.downloadStatement')));
-        for (var i = 0; i < 2000 && (seen == null || File(seen!.files!.single.path).existsSync()); i++) {
+        // The file goes a moment before the line of a failure comes
+        bool done() => seen != null && !File(seen!.files!.single.path).parent.existsSync() && (!fail || rig.state.desk!.toast.isNotEmpty);
+        for (var i = 0; i < 2000 && !done(); i++) {
           await Future<void>.delayed(const Duration(milliseconds: 5));
         }
       });
