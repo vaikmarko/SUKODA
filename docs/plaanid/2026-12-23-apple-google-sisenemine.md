@@ -9,7 +9,7 @@ Visuaalne mõju: rakenduse sisenemise ja liitumise ekraanile tulevad valged nupu
 Mida testida (lõik 2, aadressiga, millel ei ole kodu ega töölauda): vajuta „Uus spetsialist?“ → „Jätka Google'iga“ ja oled töölaual. Logi välja, vajuta sama nuppu ja jõuad samale töölauale. Sisene sama aadressiga koodi abil ja näed sama töölauda.
 🚨 Sinu otsus: tehtud 23.12.2026, vaata jaotist „Otsused“. Sammud 1–6 on tehtud. Enne poodi saatmist jäävad Google'i nimekontroll (samm 4) ja samm 7.
 
-**Seis 23.12.2026:** server (lõik 1) ja privaatsusleht on väljas alates kella 18:47-st, Marko sõnal ja `main`-ist (`9b3d949`). Päris server küsib võtmed Apple'ilt ja Google'ilt ise ja lükkab võltsitud tõendi tagasi. Rakendus (lõik 2) on `main`-is, aga uut ehitust TestFlighti ega Google Playsse ei ole veel saadetud: nupud jõuavad telefoni sellega.
+**Seis 23.12.2026:** server (lõik 1) ja privaatsusleht on väljas alates kella 18:47-st, Marko sõnal ja `main`-ist (`9b3d949`). Päris server küsib võtmed Apple'ilt ja Google'ilt ise ja lükkab võltsitud tõendi tagasi. Rakendus (lõik 2) on versioonis 1.2.0 samal päeval saadetud TestFlighti (ehitus 3) ja Google Play sisemisele testrajale. Avalikus poes seda ei ole. Pooleli on proov päris Apple'i ja Google'i kontoga (samm 8).
 
 ## Lähtekoht
 
