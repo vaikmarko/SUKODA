@@ -6007,18 +6007,21 @@ module.exports = function createHaldus(deps) {
   }
 
   async function finishRequest({ order, provider, ref, request, lang }) {
-    await notifyRequest(order, request, requestReceivedEmail({ order, request, requestId: ref.id, providerName: provider?.name || '', lang }), { replyTo: PORTAL_REPLY_TO });
     // A suspended desk cannot be opened, so nobody would answer there
     const providerTo = provider?.status === 'disabled' ? '' : providerReplyTo(provider);
+    // Who answers the family: the letter and the page name them. Null when SUKODA does, so nobody is promised
+    const answeredBy = providerTo ? (provider.name || null) : null;
+    await notifyRequest(order, request, requestReceivedEmail({ order, request, requestId: ref.id, providerName: answeredBy || '', lang }), { replyTo: PORTAL_REPLY_TO });
     if (providerTo) {
       const providerMail = providerNewRequestEmail({ order, request, lang: providerMailLang(provider), country: core.countryOf(provider) });
       await sendEmail({ to: providerTo, ...providerMail });
       await deliverMailPush('providers', provider, providerMail);
-      return;
+      return answeredBy;
     }
     // Nobody to answer at the home (no housekeeper, or her desk is suspended): SUKODA does. It has no way in: the family writes that for the housekeeper only
     const opsMail = providerNewRequestEmail({ order, request: { ...request, access: '' }, lang: 'et' });
     await sendEmail({ to: NOTIFICATION_EMAIL, ...opsMail, subject: `${opsMail.subject} (suunamata — SUKODA käsitleb)` });
+    return answeredBy;
   }
 
   const portalHandlers = {
@@ -6566,12 +6569,12 @@ module.exports = function createHaldus(deps) {
       const ref = await db.collection('serviceRequests').add(data);
       const request = { ...data, createdAt: new Date() };
 
-      await finishRequest({ order, provider, ref, request, lang });
+      const answeredBy = await finishRequest({ order, provider, ref, request, lang });
 
       res.status(200).json({
         success: true,
         request: { ...serializeRequest(ref.id, request, { country: core.homeCountry(order) }), serviceName: core.serviceName(svc.id, lang, core.homeCountry(order)), createdAt: new Date().toISOString() },
-        providerName: provider?.name || null,
+        providerName: answeredBy,
       });
     },
 

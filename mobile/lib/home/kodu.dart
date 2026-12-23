@@ -372,12 +372,6 @@ class HomeView {
   String partnerNameFor(String category) =>
       _str(_maps(extras?['categories']).where((x) => x['id'] == category).firstOrNull?['partnerName']);
 
-  String get providerFace {
-    final provider = _map(extras?['provider'])['name'], own = _map(order['provider'])['name'];
-    final partners = _maps(extras?['partners']);
-    return shortName(_truthy(provider) ? provider : (_truthy(own) ? own : (partners.isEmpty ? '' : partners.first['name'])));
-  }
-
   /// The note screen's eyebrow: „Sõnum“, and the partner's short name where the home sees its partners
   String get noteEyebrow {
     final partner = partnerNameFor('cleaning');
@@ -417,8 +411,7 @@ class HomeView {
 
   /// requestDoneBody for a question: who answers, where the home sees its partners
   String noteDoneBody(Object? providerName) {
-    final named = shortName(providerName);
-    final name = named.isNotEmpty ? named : providerFace;
+    final name = shortName(providerName);
     return name.isNotEmpty ? t('home.questionNamed', {'name': name}) : t('home.questionIn');
   }
 
@@ -1413,7 +1406,10 @@ class HomeView {
     if (open == 'note') return t('home.noteSentCleaner');
     // The one who got the wish, not always the housekeeper: a repair is confirmed and billed by the handyman
     final sentTo = shortName(data['providerName']);
-    return sentTo.isNotEmpty ? t('home.telliSentNamed', {'name': sentTo}) : t('home.telliSent');
+    if (sentTo.isEmpty) return t('home.telliSent');
+    // „Hinnas sees“: there is no price to confirm and no invoice to come
+    final label = serviceById(open.startsWith('own-') ? open : telliServiceId(open))?['priceLabel'];
+    return t(label is Map && _truthy(label['included']) ? 'home.visitNamed' : 'home.telliSentNamed', {'name': sentTo});
   }
 }
 

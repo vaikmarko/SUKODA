@@ -1048,11 +1048,13 @@
             if (!res.ok) throw new Error(this.failText(res, data, this.t('telliFailed')));
             // The one who got the wish, not always the housekeeper: a repair is confirmed and billed by the handyman
             const sentTo = this.shortName(data.providerName);
+            // „Hinnas sees“: there is no price to confirm and no invoice to come
+            const included = this.serviceById(String(panel).startsWith('own-') ? panel : serviceId)?.priceLabel?.included;
             this.telliDone = data.interest
                 ? this.t('noted')
                 : (isNote
                     ? this.t('noteSentCleaner')
-                    : (sentTo ? this.t('telliSentNamed', { name: sentTo }) : this.t('telliSent')));
+                    : (sentTo ? this.t(included ? 'visitNamed' : 'telliSentNamed', { name: sentTo }) : this.t('telliSent')));
             this.telliAddons = { flowers: false, windows: false, linens: false, 'appliance-care': false };
             this.telliNote = '';
             if (isNote) this.telliOpen = '';
@@ -1188,10 +1190,9 @@
     get maintenanceDue() { return this.maintenance.items.filter((i) => i.state !== 'ok' && i.doneBy !== 'provider').length; },
     get maintHomeItems() { return this.maintenance.items.filter((i) => i.doneBy !== 'provider'); },
     get maintProviderItems() { return this.maintenance.items.filter((i) => i.doneBy === 'provider'); },
-    get providerFace() { return this.shortName(this.extras?.provider?.name || this.order?.provider?.name || this.extras?.partners?.[0]?.name || ''); },
     get providerFirstName() { return (this.maintenance.provider?.name || this.extras.provider?.name || '').split(' ')[0]; },
     get requestDoneBody() {
-        const name = this.shortName(this.requestDone?.providerName) || this.providerFace;
+        const name = this.shortName(this.requestDone?.providerName);
         if (this.requestDone?.interest) return this.t('notedOpen');
         if (this.requestKind === 'question') return name ? this.t('questionNamed', { name }) : this.t('questionIn');
         return name ? this.t('visitNamed', { name }) : this.t('visitIn');
