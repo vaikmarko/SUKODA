@@ -354,6 +354,8 @@ void main() {
       expect(tester.getTopLeft(google).dy, lessThan(tester.getTopLeft(find.text(t('app.orEmail'))).dy));
       expect(tester.getTopLeft(find.text(t('app.orEmail'))).dy, lessThan(tester.getTopLeft(find.byType(TextField)).dy));
       expect(find.text(t('shell.signLead')), findsNothing, reason: 'the lead speaks of the field under the buttons');
+      expect(find.text(t('shell.signTitle')), findsNothing, reason: 'the buttons say it themselves');
+      expect(tester.getSemantics(find.text('SUKODA')).flagsCollection.isHeader, isTrue, reason: 'a screen reader still has a heading');
     });
 
     testWidgets('while one works, both rest and the black button keeps its words', (tester) async {
@@ -384,6 +386,7 @@ void main() {
       await tapText(tester, t('app.withGoogle'));
       await tapText(tester, t('app.whoHave'));
       expect(find.text(t('app.idLink')), findsOneWidget);
+      expect(find.text(t('shell.signTitle')), findsOneWidget);
       expect(find.text(t('app.withGoogle')), findsNothing);
       expect(find.text('Oled koduhoidja? Ava tasuta töölaud', findRichText: true), findsNothing);
       await tapText(tester, t('app.back'));

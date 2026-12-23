@@ -138,6 +138,12 @@ class _SignInScreenState extends State<SignInScreen> {
     final t = s.t;
     // The buttons stand over the e-mail until one of them has an account waiting for its code or its name
     final buttons = code || s.linking ? const <Widget>[] : _identityButtons();
+    // Over the buttons no title: they say it themselves (Marko 23.12.2026)
+    final title = code
+        ? t('shell.codeTitle')
+        : signup
+            ? t('desk.signupTitle')
+            : (buttons.isEmpty ? t('shell.signTitle') : '');
     final lead = code
         ? t('shell.codeWhere', {'email': s.email})
         : signup
@@ -158,12 +164,9 @@ class _SignInScreenState extends State<SignInScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(pageSide, 24, pageSide, 24),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const WLogo(),
+                Semantics(header: title.isEmpty, child: const WLogo()),
                 const SizedBox(height: 24),
-                Semantics(
-                  header: true,
-                  child: PTitle(t(code ? 'shell.codeTitle' : (signup ? 'desk.signupTitle' : 'shell.signTitle')), Txt.homeTitle),
-                ),
+                if (title.isNotEmpty) Semantics(header: true, child: PTitle(title, Txt.homeTitle)),
                 if (lead.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   Text(lead, style: Txt.lead),
