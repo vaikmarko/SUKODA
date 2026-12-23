@@ -2,7 +2,7 @@ SUKODA is a work tool for housekeepers. A household uses the same app when its h
 
 Signing in: enter the demo e-mail, tap "Send the code" and type the demo code given as the password. No sign-in e-mail is sent to the demo address. The code stays the same.
 
-The main demo account opens the housekeeper's view: Jobs, Wishes, Homes, and Account from the icon at the top right. The second demo e-mail, at the end of these notes, uses the same code and opens the household's view.
+The main demo account opens the housekeeper's view: Jobs, Requests, Homes, and Account from the icon at the top right. The second demo e-mail, at the end of these notes, uses the same code and opens the household's view.
 
 Deleting the account: Account > Delete the account > Send a confirmation code. Type the same demo code and tap "Delete for good". The deletion is real: afterwards the demo account is gone until we set it up again, so please try this last.
 

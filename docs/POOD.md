@@ -11,11 +11,16 @@ Plaan on failis `docs/plaanid/2026-12-10-mobiilirakendus.md`, lõik 9. Siin on j
 
 ## 2. Google Play
 
+Play Console'i vormid (seis 23.12.2026):
+- **Salvestatud:** privaatsuse link `https://sukoda.ee/privaatsus`, „Ads“ ja „Advertising ID“ (ei), „Content ratings“, „Government apps“, „Financial features“ ja „Health“ (ei).
+- **Mustand:** „Data safety“ koos konto kustutamise lingiga `https://sukoda.ee/privaatsus#konto-kustutamine`. Esitada saab selle pärast vormi „Target audience“ ja see avaneb pärast vormi „Sign in details“.
+
 Marko teeb Play Console'is:
-- teenusekontole `play-release` lisaõigus „Manage store presence“, muidu poe tekstide saatmine ei õnnestu;
-- „App access“: ülevaatuse aadressid, kood ja märkused failist `mobile/fastlane/metadata/ios/review_information/notes.txt`;
-- „Data safety“, „Content rating“, „Target audience“ (18 ja vanemad), „Ads“ (reklaame ei ole), kategooria „Business“, kontakt tere@sukoda.ee;
-- konto kustutamise link `https://sukoda.ee/privaatsus#konto-kustutamine`, privaatsuse link `https://sukoda.ee/privaatsus`.
+- „Sign in details“: ülevaatuse aadressid, kood ja märkused failist `mobile/fastlane/metadata/ios/review_information/notes.txt`;
+- kaupleja staatus („trader status“) ja selle tingimused;
+- teenusekontole `play-release` lisaõigus „Manage store presence“, muidu poe tekstide saatmine ei õnnestu.
+
+Pärast seda: „Target audience“ (18 ja vanemad), „Data safety“ esitamine, kategooria „Business“ ja kontakt tere@sukoda.ee.
 
 Järjekord:
 1. Silt `app-vX.Y.Z` saadab ehituse sisemisele testrajale.
@@ -24,17 +29,17 @@ Järjekord:
 
 ## 3. App Store
 
-Marko annab või teeb:
-- Apple Developeri konto Team ID;
-- App Store Connecti API võtme rolliga Admin (Key ID, Issuer ID ja `.p8` fail). Võti jääb Marko arvutisse;
-- APNs-võtme (`.p8`) ja selle üleslaadimise Firebase'i (Project settings → Cloud Messaging);
-- rakenduse kirje App Store Connectis: nimi SUKODA, `ee.sukoda.app`, põhikeel English (U.K.), tasuta, kategooria Business;
-- kui konto kuulub kellelegi teisele kui Epic Ship OÜ, konto omaniku kirjaliku nõusoleku, et rakendus avaldatakse tema konto alt.
+Rakendus on Epic Ship OÜ enda Apple'i arendajakontol. Seis 23.12.2026: App ID `ee.sukoda.app` koos teavitustega, rakenduse kirje SUKODA (põhikeel English (U.K.)), App Store Connecti API võti ja APNs-võti on tehtud. Ehitus 1.1.0 (1) on TestFlightis ja valmis testimiseks. Testijate rühma veel ei ole.
 
-Väljalase käib Marko Macist, sest allkirjastamist ei ole veel saanud proovida. Kui esimene üleslaadimine on õnnestunud, saab sama rea lisada GitHubi töövoogu. Mac vajab fastlane'i (`brew install fastlane`). Kaustast `mobile/`, keskkonnas `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH`, `APPLE_TEAM_ID` ja `FCM_CONFIG_PATH` (mõlemad failiteed täispikad), tekstide jaoks ka `REVIEW_DESK_EMAIL`, `REVIEW_FAMILY_EMAIL` ja `REVIEW_CODE`:
-1. `fastlane ios testflight_build version:1.0.0` saadab ehituse TestFlighti.
-2. `fastlane ios texts version:1.0.0` saadab tekstid, pildid, ülevaatuse märkused ja ülevaatuse sisselogimise.
-3. App Store Connectis: ehituse valimine, kontaktisik (nimi, telefon, e-post), „Submit for Review“.
+Marko teeb:
+- laeb APNs-võtme (`.p8`) Firebase'i (Project settings → Cloud Messaging → APNs Authentication Key), nii arenduse kui ka toodangu reale;
+- määrab App Store Connectis jaotises Business kaupleja staatuse (EU Digital Services Act). Ilma selleta rakendus ELi poodides nähtav ei ole.
+
+Väljalase käib Marko Macist. Võtmed on seal kaustas `~/.sukoda` ja Apple annab `.p8` faili alla laadida ainult üks kord, nii et kaustast peab olema varukoopia. Fail `ios.env` samas kaustas annab `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH`, `APPLE_TEAM_ID` ja `FCM_CONFIG_PATH`. Tekstide jaoks on vaja ka `REVIEW_DESK_EMAIL`, `REVIEW_FAMILY_EMAIL` ja `REVIEW_CODE`. Fastlane tuleb Homebrew Rubyga: kaustas `mobile/` üks kord `bundle install`. Seejärel samas kaustas:
+1. `source ~/.sukoda/ios.env`
+2. `bundle exec fastlane ios testflight_build version:1.1.0` saadab ehituse TestFlighti. Versioon on sama mis Androidi sildil.
+3. `bundle exec fastlane ios texts version:1.1.0` saadab tekstid, pildid, ülevaatuse märkused ja ülevaatuse sisselogimise.
+4. App Store Connectis: tasuta hind, kategooria Business, privaatsuse ja vanusepiiri vormid (vastused on jaotises „Vastused vormidele“), ehituse valimine, kontaktisik (nimi, telefon, e-post), „Submit for Review“.
 
 ## 4. Vastused vormidele
 
@@ -53,9 +58,4 @@ Kõigi ridade kohta: seotud inimesega, jälgimiseks ei kasutata, kolmandatele ei
 - **Vanusepiir:** vägivalda, hasartmänge ega täiskasvanute sisu ei ole. Küsimusele sõnumite kohta on vastus „jah“: koduhoidja ja pere kirjutavad omavahel. Avalikku sisu ega võõrastega suhtlemist ei ole.
 - **Krüpteerimine:** ainult tavaline HTTPS, `ITSAppUsesNonExemptEncryption = NO` on rakenduses kirjas.
 - **Ostud:** rakenduses ostetavat ei ole. Kui ülevaataja küsib Pro paketi kohta: rakendus on veebitööriista tasuta kaaslane (reegel 3.1.3(f)), pere tellitud töö tehakse päriselt kodus (3.1.3(e)).
-
-## 5. Ülekanne teisele kontole
-
-1. **Apple:** vana konto omanik valib App Store Connectis „Transfer App“, uus konto võtab vastu. Pärast ülekannet teeb uus konto uue APNs-võtme ja laeb selle Firebase'i, muidu iPhone'i teavitused lõpevad. Team ID ja API võti vahetuvad.
-2. **Google:** rakendus on juba Epic Ship OÜ kontol, ülekannet ei ole vaja.
-3. Pärast Team ID muutumist logib esimene uuendus iPhone'i kasutajad tõenäoliselt ühe korra välja, sest võtmehoidja on seotud kontoga.
+- **Link „Tingimused“:** sisselogimise vaates ja Kontos avaneb veebis tingimuste leht, kus on ka Pro paketi hind. Kui Apple peab seda viiteks ostule väljaspool rakendust (3.1.3(f)), võtame lingi rakendusest välja ja esitame uuesti.

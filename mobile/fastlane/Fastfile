@@ -1,5 +1,5 @@
 # The store release (docs/plaanid/2026-12-10-kasvu-vundament.md, lõik 3), run from mobile/ by .github/workflows/release.yml.
-# iOS runs on Marko's Mac until its first upload has worked (docs/POOD.md); the store texts and pictures are in
+# iOS runs on Marko's Mac, where its keys are (docs/POOD.md); the store texts and pictures are in
 # fastlane/metadata and fastlane/screenshots.
 # fastlane sends usage counts to its makers by default; SUKODA's builds stay unreported
 opt_out_usage
@@ -70,20 +70,29 @@ platform :ios do
       UI.user_error!("The iOS values are missing from #{fcm}")
     end
     number = latest_testflight_build_number(app_identifier: "ee.sukoda.app", initial_build_number: 0) + 1
+    team = ENV.fetch("APPLE_TEAM_ID")
+    archive = File.expand_path("../build/ios/Runner.xcarchive")
+    # Signing while archiving asks for a development profile, and Apple gives one only to a team with a registered
+    # device. So the archive stays unsigned and the App Store certificate comes at the export
     Dir.chdir("..") do
-      sh("flutter", "build", "ios", "--release", "--config-only", "--dart-define-from-file=#{fcm}",
+      sh("flutter", "build", "ios", "--release", "--config-only", "--no-codesign", "--dart-define-from-file=#{fcm}",
          "--build-name=#{version}", "--build-number=#{number}")
     end
+    app = { workspace: "ios/Runner.xcworkspace", scheme: "Runner", archive_path: archive }
+    build_app(**app, skip_package_ipa: true, xcargs: "CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM=#{team}")
+    # The export copies the entitlements from the archive's signature: without this one the app has no notices.
+    # It also turns aps-environment from development to production
+    sh("codesign", "--force", "--sign", "-", "--entitlements", "../ios/Runner/Runner.entitlements",
+       "#{archive}/Products/Applications/Runner.app")
     # Xcode makes the certificate and the profile itself; the key needs the Admin role for that
-    signing = "-allowProvisioningUpdates -authenticationKeyPath #{File.expand_path(ENV.fetch("ASC_KEY_PATH")).shellescape} " \
-              "-authenticationKeyID #{ENV.fetch("ASC_KEY_ID")} -authenticationKeyIssuerID #{ENV.fetch("ASC_ISSUER_ID")}"
     build_app(
-      workspace: "ios/Runner.xcworkspace",
-      scheme: "Runner",
+      **app,
+      skip_build_archive: true,
       export_method: "app-store",
-      export_team_id: ENV.fetch("APPLE_TEAM_ID"),
-      xcargs: "#{signing} DEVELOPMENT_TEAM=#{ENV.fetch("APPLE_TEAM_ID")}",
-      export_xcargs: signing,
+      export_team_id: team,
+      export_xcargs: "-allowProvisioningUpdates " \
+                     "-authenticationKeyPath #{File.expand_path(ENV.fetch("ASC_KEY_PATH")).shellescape} " \
+                     "-authenticationKeyID #{ENV.fetch("ASC_KEY_ID")} -authenticationKeyIssuerID #{ENV.fetch("ASC_ISSUER_ID")}",
       output_directory: "build/ios/ipa"
     )
     upload_to_testflight(skip_waiting_for_build_processing: true)

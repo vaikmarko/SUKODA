@@ -1,1 +1,1 @@
-housekeeper,cleaning,cleaner,schedule,clients,calendar,home,visits,reminders
+cleaning,cleaner,calendar,clients,home,visits,reminders,household,koristus,koduhoidja,kodu

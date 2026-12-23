@@ -50,12 +50,12 @@ test('the pictures have the sizes the stores take', () => {
     assert.ok(shots.length >= 2 && shots.length <= 8, l);
     for (const f of shots) {
       const s = size(...dir, 'phoneScreenshots', f);
-      assert.ok(!s.alpha && s.w >= 320 && s.h <= 3840 && s.h / s.w <= 2.3, `${l} ${f}`);
+      assert.ok(!s.alpha && s.w >= 320 && s.h <= 3840 && s.h / s.w <= 2, `${l} ${f}`); // Play refuses a side over twice the other
     }
   }
   for (const l of APPLE) {
     const shots = fs.readdirSync(path.join(root, 'screenshots', l));
     assert.ok(shots.length >= 1 && shots.length <= 10, l);
-    for (const f of shots) assert.deepStrictEqual(size('screenshots', l, f), { w: 1206, h: 2622, alpha: false }, `${l} ${f}`);
+    for (const f of shots) assert.deepStrictEqual(size('screenshots', l, f), { w: 1320, h: 2868, alpha: false }, `${l} ${f}`);
   }
 });
