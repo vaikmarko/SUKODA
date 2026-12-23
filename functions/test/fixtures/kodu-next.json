@@ -70209,13 +70209,13 @@
           "serviceId": "windows",
           "serviceName": "Akende pesu",
           "serviceNames": {"et":"Akende pesu","en":"Window cleaning","ru":"Мытьё окон","es":"Limpieza de ventanas"},
-          "providerName": "Kristi Kask",
+          "providerName": "Rein Tamm",
           "price": "",
           "preferredDate": "",
           "preferredTime": "",
           "messages": []
         },
-        "providerName": "Kristi Kask"
+        "providerName": "Rein Tamm"
       },
       "now": "2026-12-11T08:00:00Z",
       "home": {
@@ -70616,10 +70616,10 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "I will be home.",
+          "access": "We will agree on this separately.",
           "addonIds": []
         },
-        "done": "Kristi Kask confirms the time and the price. The invoice comes from them.",
+        "done": "Rein Tamm confirms the time and the price. The invoice comes from them.",
         "error": "",
         "open": "fix",
         "note": "",
@@ -70640,13 +70640,13 @@
           "serviceId": "windows",
           "serviceName": "Akende pesu",
           "serviceNames": {"et":"Akende pesu","en":"Window cleaning","ru":"Мытьё окон","es":"Limpieza de ventanas"},
-          "providerName": "Kristi Kask",
+          "providerName": "Rein Tamm",
           "price": "",
           "preferredDate": "",
           "preferredTime": "",
           "messages": []
         },
-        "providerName": "Kristi Kask"
+        "providerName": "Rein Tamm"
       },
       "now": "2026-12-11T08:00:00Z",
       "home": {
@@ -70942,10 +70942,10 @@
           "preferredDate": null,
           "timeWindow": "any",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Estaré en casa.",
+          "access": "Lo acordaremos aparte.",
           "addonIds": []
         },
-        "done": "Kristi Kask confirmará la hora y el precio y te enviará la factura.",
+        "done": "Rein Tamm confirmará la hora y el precio y te enviará la factura.",
         "error": "",
         "open": "fix",
         "note": "",
@@ -73098,7 +73098,7 @@
           "preferredDate": null,
           "timeWindow": "morning",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Olen sel ajal kodus.",
+          "access": "Lepime eraldi kokku.",
           "addonIds": []
         },
         "done": "Kristi Kask kinnitab aja ja hinna. Arve tuleb temalt.",
@@ -73513,7 +73513,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Olen sel ajal kodus.",
+          "access": "Lepime eraldi kokku.",
           "addonIds": []
         },
         "done": "Panime sinu huvi kirja. Seda teenust veel ei ole.",
@@ -73928,7 +73928,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "",
-          "access": "Я буду дома.",
+          "access": "Договоримся отдельно.",
           "addonIds": []
         },
         "done": "Мы отметили, что эта услуга вам нужна. Пока её нет.",
@@ -74343,7 +74343,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Estaré en casa.",
+          "access": "Lo acordaremos aparte.",
           "addonIds": []
         },
         "done": "Hemos anotado tu interés. Este servicio aún no está disponible.",
@@ -75173,7 +75173,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Я буду дома.",
+          "access": "Договоримся отдельно.",
           "addonIds": []
         },
         "done": "",
@@ -76735,7 +76735,7 @@
           "preferredDate": "2026-12-20",
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Olen sel ajal kodus.",
+          "access": "Lepime eraldi kokku.",
           "addonIds": []
         },
         "done": "",

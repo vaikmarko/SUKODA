@@ -7499,7 +7499,7 @@ void main() {
       await tester.pump();
       await tapText(tester, go(tester).label);
       final b = sent(rig);
-      expect((b['serviceId'], b['preferredDate'], b['timeWindow'], b['access']), ('small-repairs', '2026-12-13', 'morning', t('home.telliHome')));
+      expect((b['serviceId'], b['preferredDate'], b['timeWindow'], b['access']), ('small-repairs', '2026-12-13', 'morning', t('home.telliAccess')));
     });
 
     testWidgets('Telli: a refused press at the bottom of a long form brings its line into view at the top', (tester) async {
