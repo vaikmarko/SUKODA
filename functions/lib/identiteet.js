@@ -94,7 +94,7 @@ function appleSecret({ teamId, keyId, clientId, privateKey, now }) {
  */
 function createIdentity({ clientIds = {}, apple = {}, fetch = globalThis.fetch, now = () => new Date() } = {}) {
   const ids = (provider) => String((typeof provider === 'string' && Object.hasOwn(PROVIDERS, provider) && clientIds[provider]) || '').split(',').map((s) => s.trim()).filter(Boolean);
-  const keys = publicKeys({ fetch: (...a) => fetch(...a), now });
+  const keys = publicKeys({ fetch, now });
   const askApple = async (path, clientId, fields) => {
     const secret = appleSecret({ teamId: apple.teamId, keyId: apple.keyId, clientId, privateKey: String(apple.privateKey()).trim(), now: now() });
     const r = await fetch(`${PROVIDERS.apple.issuers[0]}${path}`, {
@@ -117,4 +117,4 @@ function createIdentity({ clientIds = {}, apple = {}, fetch = globalThis.fetch, 
   };
 }
 
-module.exports = { checkIdentity, publicKeys, appleSecret, createIdentity };
+module.exports = { checkIdentity, publicKeys, createIdentity };

@@ -2306,3 +2306,9 @@ test('a sign-in code: a minute between two, ten after five in an hour, and the h
   // A record from before this rule has only lastSent
   assert.deepEqual([core.loginCodeSend({ lastSent: stamp(T0) }, T0 + 59000).send, core.loginCodeSend({ lastSent: stamp(T0) }, T0 + 61000).send, core.loginCodeSend(undefined, T0).send], [false, true, true]);
 });
+
+test('Apple\'s hidden address is told from a real one', () => {
+  assert.deepEqual(['X7@PrivateRelay.AppleID.com ', 'x7@private.icloud.com', 'a@privaterelay.appleid.com.ee', 'a@notprivate.icloud.com', 'mari@icloud.com', undefined].map(core.isHiddenEmail), [true, true, false, false, false, false]);
+  const desk = { email: 'x7_k2@icloud.com', emailHidden: true };
+  assert.deepEqual([core.hidesEmail(desk, 'X7_k2@icloud.com'), core.hidesEmail(desk, 'mari@example.com'), core.hidesEmail({ email: 'mari@icloud.com' }, 'mari@icloud.com'), core.hidesEmail(null, '')], [true, false, false, false]);
+});

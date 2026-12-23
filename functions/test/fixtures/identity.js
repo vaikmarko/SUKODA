@@ -27,13 +27,17 @@ function token(provider, claims = {}, { head = {}, key = rsa.privateKey } = {}) 
 /** What the app sends after the button: the token, the raw nonce, and `extra` (code, app, signup) */
 const press = (provider, claims, extra = {}) => ({ provider, idToken: token(provider, claims), nonce: NONCE, ...extra });
 
-/** The settings index.js gives createHaldus, with the outside world in memory. `fail`: Apple does not answer. */
+/** The settings index.js gives createHaldus, with the outside world in memory. `fail`: Apple does not answer; `status`: it answers with
+ *  this error; `keysDown`: neither key list opens. */
 function appSignIn() {
   const outside = { fail: false, calls: [], revoked: [] };
   outside.fetch = async (url, opts = {}) => {
     outside.calls.push(url);
+    if (outside.keysDown) throw new Error('keys down');
+    if (!opts.signal) throw new Error('no time limit');
     if (/\/keys$|\/certs$/.test(url)) return { ok: true, json: async () => ({ keys: [jwk] }) };
     if (outside.fail) throw new Error('timeout');
+    if (outside.status) return { ok: false, status: outside.status, json: async () => ({ error: 'invalid_client' }) };
     const sent = Object.fromEntries(opts.body);
     outside.sent = sent;
     if (url.endsWith('/auth/token')) return { ok: true, json: async () => ({ refresh_token: `refresh-${sent.code}` }) };
@@ -48,4 +52,4 @@ function appSignIn() {
   return outside;
 }
 
-module.exports = { token, press, appSignIn, NONCE, KID, CLIENTS, jwk, stranger, ec };
+module.exports = { token, press, appSignIn, NONCE, KID, jwk, stranger, ec };

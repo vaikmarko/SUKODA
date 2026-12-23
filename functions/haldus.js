@@ -4038,7 +4038,7 @@ module.exports = function createHaldus(deps) {
       try {
         const refreshToken = await identity.appleToken({ code: str(code, 1000), clientId: who.clientId });
         if (refreshToken) patch.apple = { clientId: who.clientId, refreshToken };
-      } catch (e) { console.error('apple token failed', e && e.message); }
+      } catch (e) { await slack.serverError('apple token', e); console.error('apple token failed', e && e.message); }
     }
     return patch;
   }
@@ -4064,12 +4064,13 @@ module.exports = function createHaldus(deps) {
     let manual = false;
     for (const d of snap.docs) {
       const { provider, apple } = d.data();
-      if (provider === 'apple') {
+      if (provider === 'apple' && !apple) manual = true; // Apple did not answer at sign-in: there is nothing to give back
+      else if (apple) {
         try {
-          if (!apple) throw new Error('no token was kept');
           await identity.revokeApple(apple);
         } catch (e) {
           manual = true;
+          await slack.serverError('apple revoke', e);
           console.error('apple revoke failed', e && e.message);
         }
       }

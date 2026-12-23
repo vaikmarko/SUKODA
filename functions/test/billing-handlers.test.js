@@ -101,7 +101,9 @@ function makeDb(seed) {
     return { doc: docRef, where: (f, op, v) => query([[f, op, v]]), select: (...fields) => query([], { fields }), add };
   };
   // A transaction reads and writes straight through: one request at a time, so nothing interleaves here
-  const runTransaction = async (fn) => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v, opts) => ref.set(v, opts), delete: (ref) => ref.delete() });
+  // One at a time, as Firestore's own end up when they meet on the same document
+  let turn = Promise.resolve();
+  const runTransaction = (fn) => (turn = turn.catch(() => {}).then(() => fn({ get: (ref) => ref.get(), update: (ref, patch) => ref.update(patch), set: (ref, v, opts) => ref.set(v, opts), delete: (ref) => ref.delete() })));
   const batch = () => { const ops = []; return { delete(ref) { ops.push(() => ref.delete()); }, update(ref, patch) { ops.push(() => ref.update(patch)); }, async commit() { for (const op of ops) await op(); } }; };
   return { collection: col, runTransaction, batch, _cols: cols };
 }
@@ -2661,15 +2663,25 @@ test('families never see or reply to a hidden address', async () => {
   assert.doesNotMatch(src, /replyTo: providerReplyTo\(/);
 });
 
-test('a hidden address still gets the new wish and the message, by mail', async () => {
+test('a hidden address still gets the new wish, the message and the accepted offer', async (t) => {
+  const pushed = [];
+  t.mock.method(require('../push.js'), 'deliver', async (note, to) => { if (to.tokens.length) pushed.push(note); return { sent: true, dead: [] }; });
   const order = { ...deskHome(), contacts: [], contactEmails: [] };
-  const b = withButtons({ email: HIDDEN, notifyEmail: HIDDEN, services: ['cleaning'], lang: 'et' }, { client: owner(order), orders: { o1: order } });
-  const asked = await b.call('/api/me/requests', { serviceId: 'extra-clean', preferredDate: new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10), timeWindow: 'morning' }, {}, 'portalExtrasApi');
-  assert.equal(asked.status, 200, JSON.stringify(asked.body));
-  assert.equal(b.mails.filter((m) => m.to === HIDDEN).length, 1);
+  const b = withButtons({ email: HIDDEN, notifyEmail: HIDDEN, services: ['cleaning'], lang: 'et', pushTokens: [{ token: phone('a'), platform: 'ios' }] }, { client: owner(order), orders: { o1: order }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+  const got = () => [b.mails.filter((m) => m.to === HIDDEN).length, pushed.length];
+  const day = new Date(Date.now() + 40 * 86400000).toISOString().slice(0, 10);
+  assert.equal((await b.call('/api/me/requests', { serviceId: 'extra-clean', preferredDate: day, timeWindow: 'morning' }, {}, 'portalExtrasApi')).status, 200);
+  assert.deepEqual(got(), [1, 1]);
   const [id] = [...b.db._cols.serviceRequests.keys()];
+  // A message comes by mail alone, as to every desk
   assert.equal((await b.call('/api/me/requests/message', { requestId: id, text: 'Tere' }, {}, 'portalExtrasApi')).status, 200);
-  assert.equal(b.mails.filter((m) => m.to === HIDDEN).length, 2);
+  assert.deepEqual(got(), [2, 1]);
+  const p = await b.call('/api/haldus/requests/propose', { requestId: id, date: day, time: '15:00' });
+  assert.equal(p.status, 200, JSON.stringify(p.body));
+  const before = got();
+  const a = await b.call('/api/me/requests/accept-proposal', { requestId: id }, {}, 'portalExtrasApi');
+  assert.equal(a.status, 200, JSON.stringify(a.body));
+  assert.deepEqual(got(), [before[0] + 1, before[1] + 1]);
 });
 
 const deleteDesk = async (b, email = 'mari@example.com') => {
@@ -2723,4 +2735,96 @@ test('the Apple key is a secret of haldusApi alone', () => {
   const b = boot({}, { deps: { functions: recording } });
   for (const [name, f] of Object.entries(b.haldus.functions)) if (f.opts?.secrets?.includes('APPLE_SIGNIN_KEY')) secrets[name] = true;
   assert.deepEqual(Object.keys(secrets), ['haldusApi']);
+});
+
+test('a wrong code links no account', async () => {
+  const b = withButtons({}, { client: HOME, orders: { o1: deskHome() } });
+  await codeFor(b, 'kati@example.com', 'home');
+  const r = await b.call('/api/haldus/login/verify', { email: 'kati@example.com', code: '000000', identity: press('apple', apple(HIDDEN)) }, { authorization: '' });
+  assert.deepEqual([r.status, identities(b).length], [401, 0]);
+});
+
+test('a desk opened with the Apple button keeps Apple\'s lasting token', async () => {
+  const b = withButtons({});
+  await button(b, press('apple', apple(HIDDEN), { code: 'once', signup: { name: 'Eve' } }));
+  assert.deepEqual([identities(b)[0]?.email, identities(b)[0]?.apple], [HIDDEN, { clientId: 'ee.sukoda.app', refreshToken: 'refresh-once' }]);
+});
+
+test('Apple answering „no“ to a deletion is not a success', async () => {
+  const b = withButtons({});
+  await button(b, press('apple', apple(), { code: 'once' }));
+  b.outside.status = 400;
+  assert.deepEqual((await deleteDesk(b)).body, { deleted: true, appleManual: true });
+});
+
+test('an account linked by code keeps Apple\'s lasting token', async () => {
+  const b = withButtons({});
+  await codeFor(b, 'mari@example.com', 'desk');
+  await verifyWith(b, 'mari@example.com', press('apple', apple(HIDDEN), { code: 'once' }));
+  assert.equal(identities(b)[0].apple?.refreshToken, 'refresh-once');
+});
+
+test('signing in with the button ties the household invite waiting for the address', async () => {
+  const b = withButtons({}, { orders: { o1: { ...deskHome(), cleanerId: undefined, providerId: null } } });
+  await b.db.collection('partnerInvites').doc('i1').set({ partnerEmail: 'mari@example.com', verifiedOwner: true, orderId: 'o1', role: 'cleaning' });
+  await button(b, press('apple', apple()));
+  assert.ok(b.db._cols.partnerInvites.get('i1').claimedAt, 'claimed');
+});
+
+test('with the key lists down the code still signs in and the button does not', async () => {
+  const b = withButtons({});
+  b.outside.keysDown = true;
+  await codeFor(b, 'mari@example.com', 'desk');
+  assert.equal((await verifyWith(b, 'mari@example.com', press('apple', apple()))).status, 200);
+  assert.equal((await button(b, press('apple', apple()))).status, 401);
+});
+
+test('a household member deleting the account gives back Apple and removes the link', async () => {
+  const b = withButtons({}, { client: HOME, orders: { o1: deskHome() } });
+  const id = press('apple', apple(HIDDEN), { code: 'once' });
+  await codeFor(b, 'jaan@example.com', 'home');
+  const t = (await verifyWith(b, 'jaan@example.com', id)).body.token;
+  await b.db.collection('loginCodes').doc(sha256('delete:jaan@example.com')).set({ codeHash: core.hashLoginCode('jaan@example.com', '654321'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience: 'delete' });
+  const r = await b.call('/api/haldus/account/delete', { code: '654321' }, { authorization: 'Bearer ' + t });
+  assert.deepEqual([r.body, b.outside.revoked, identities(b).length], [{ deleted: true }, ['refresh-once'], 0]);
+});
+
+test('two presses at once open one desk and send one letter', async () => {
+  const b = withButtons({});
+  const go = () => button(b, press('google', gmail('eve@gmail.com'), { signup: { name: 'Eve' } }));
+  const both = await Promise.all([go(), go()]);
+  assert.deepEqual([both.map((r) => r.body.existing).sort(), desks(b).length, b.mails.filter((m) => m.to === 'eve@gmail.com').length], [[false, true], 2, 1]);
+});
+
+test('the form\'s name stands over the token\'s', async () => {
+  const b = withButtons({});
+  await button(b, press('google', gmail('eve@gmail.com', { name: 'Google Name' }), { signup: { name: 'Eve' } }));
+  assert.equal(providerByEmail(b, 'eve@gmail.com').name, 'Eve');
+});
+
+test('a failure while removing the links still deletes the account', async () => {
+  const b = withButtons({});
+  const real = b.db.collection;
+  b.db.collection = (n) => { const c = real(n); return n === 'identities' ? { ...c, where: () => { throw new Error('down'); } } : c; };
+  assert.deepEqual((await deleteDesk(b)).body, { deleted: true });
+});
+
+test('Apple and Google are asked at their own addresses, with a time limit', async () => {
+  const b = withButtons({});
+  await button(b, press('apple', apple(), { code: 'once' }));
+  await button(b, press('google', gmail('x@gmail.com')));
+  await deleteDesk(b);
+  assert.deepEqual(b.outside.calls, ['https://appleid.apple.com/auth/keys', 'https://appleid.apple.com/auth/token', 'https://www.googleapis.com/oauth2/v3/certs', 'https://appleid.apple.com/auth/revoke']);
+});
+
+test('the home\'s „Logi välja kõigist seadmetest“ breaks the links too', () => {
+  const index = require('fs').readFileSync(path.join(TREE, 'index.js'), 'utf8');
+  assert.match(index, /await haldus\.unlinkIdentities\(haldusCore\.homePeople\(order\)\)/);
+});
+
+test('a desk opened with the button ties the household invite waiting for its address', async () => {
+  const b = withButtons({}, { orders: { o1: { ...deskHome(), providerId: null } } });
+  await b.db.collection('partnerInvites').doc('i1').set({ partnerEmail: 'eve@gmail.com', verifiedOwner: true, orderId: 'o1', role: 'cleaning' });
+  await button(b, press('google', gmail('eve@gmail.com'), { signup: { name: 'Eve' } }));
+  assert.ok(b.db._cols.partnerInvites.get('i1').claimedAt);
 });
