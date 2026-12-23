@@ -6053,7 +6053,6 @@ module.exports = function createHaldus(deps) {
       }));
       // Garden has no place in an apartment unless someone actually offers it
       const noGarden = order.homeProfile?.homeType === 'apartment' && !routes.garden;
-      const nobodyWorksHere = !Object.values(routes).some(Boolean);
       res.status(200).json({
         viewer: auth.viewer || null,
         partners,
@@ -6083,9 +6082,9 @@ module.exports = function createHaldus(deps) {
           orderable: !!routes[id],
         })),
         catalogue: core.SERVICE_CATALOGUE.filter((s) => {
-          // The pages read a service without its category as one they can order: Telli would list garden jobs instead of
-          // the invite. Where somebody works in the apartment the jobs still show, until Marko decides
-          if (noGarden && nobodyWorksHere && s.category === 'garden') return false;
+          // The pages read a service without its category as one they can order: Telli would list garden jobs nobody
+          // does in this apartment, beside the housekeeper's own services (Marko 23.12.2026)
+          if (noGarden && s.category === 'garden') return false;
           // Flowers are an Estonian service (lõik 5.1): without them the Kodu row and the add-on go away by themselves
           if (s.id === 'flowers' && core.homeCountry(order) !== 'EE') return false;
           if (!provider) return true;
