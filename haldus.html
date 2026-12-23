@@ -241,8 +241,8 @@
                                 </div>
                             </article>
                         </template>
-                        <div x-show="todayVisits.length > 1" class="mt-8">
-                            <p class="eyebrow" x-text="t('laterToday')"></p>
+                        <div x-show="todayVisits.length > 1" class="mt-6">
+                            <h2 class="eyebrow" x-text="t('laterToday')"></h2>
                             <div class="p-rows mt-2.5">
                                 <template x-for="b in todayVisits.slice(1)" :key="'later-' + b.id">
                                     <button type="button" class="p-row" @click="openVisit(b)">
@@ -255,8 +255,8 @@
                                 </template>
                             </div>
                         </div>
-                        <div x-show="tomorrowVisits.length" class="mt-8">
-                            <p class="eyebrow" x-text="t('tomorrowEyebrow')"></p>
+                        <div x-show="tomorrowVisits.length" class="mt-6">
+                            <h2 class="eyebrow" x-text="t('tomorrowEyebrow')"></h2>
                             <div class="p-rows mt-2.5">
                                 <template x-for="b in tomorrowVisits" :key="'tm-' + b.id">
                                     <button type="button" class="p-row" @click="activeTab = 'calendar'; selectedDay = dateOf(b.scheduledAt); calMonth = (dateOf(b.scheduledAt) || calMonth).slice(0, 7)">
@@ -654,7 +654,7 @@
                             <p class="p-row-meta" x-text="[t('svcSignCleaning'), availForm.districtsText].filter(Boolean).join(' · ')" x-show="isCleaningProvider"></p>
                         </div>
                         <!-- Two groups, each under its heading (docs/disain/README.md „Rühmapealkiri“), as the resident's Konto -->
-                        <p class="eyebrow mt-6" x-text="t('groupWork')"></p>
+                        <h2 class="eyebrow mt-6" x-text="t('groupWork')"></h2>
                         <div class="p-rows mt-2.5">
                             <button type="button" class="p-row" id="acc-row-month" x-show="customers.length" @click="monthIndex = -1; openView('month')">
                                 <span class="p-row-name" x-text="capFirst(t('monthRow', { month: monthGenitive(currentMonthKey) }))"></span>
@@ -670,7 +670,7 @@
                             </button>
                         </div>
                         <!-- Rows the design does not have go last, „Kustuta konto“ at the end, as in the resident Minu -->
-                        <p class="eyebrow mt-6" x-text="t('groupAccount')"></p>
+                        <h2 class="eyebrow mt-6" x-text="t('groupAccount')"></h2>
                         <div class="p-rows mt-2.5">
                             <button type="button" class="p-row" id="acc-row-plan" @click="openAccount('plan')">
                                 <span class="p-row-name" x-text="t('planLabel')"></span>
@@ -805,7 +805,7 @@
                         <p x-show="billing.plans.length" class="text-xs text-muted mt-4" x-text="t('planNote')"></p>
                         <p x-show="billingError" x-cloak class="text-sm text-err mt-3" x-text="billingError" role="alert"></p>
                         <div x-show="invoices.length" class="mt-6">
-                            <p class="eyebrow" x-text="t('invoices')"></p>
+                            <h2 class="eyebrow" x-text="t('invoices')"></h2>
                             <div class="p-rows mt-2.5">
                                 <template x-for="inv in invoices" :key="inv.id">
                                     <div class="p-line h-pad">
@@ -1087,7 +1087,7 @@
                         </div>
 
                         <div x-show="hasHomeProfile(detail.customer)">
-                            <p class="eyebrow mt-6" x-text="t('homeProfile')"></p>
+                            <h2 class="eyebrow mt-6" x-text="t('homeProfile')"></h2>
                             <div class="p-rows mt-2.5">
                                 <template x-for="f in visibleHomeProfileFields" :key="f.key">
                                     <div class="p-line h-pad is-top is-static" x-show="detail.customer?.homeProfile?.[f.key]"><span class="text-muted shrink-0" x-text="t(f.key)"></span><span class="text-right" x-text="detail.customer?.homeProfile?.[f.key]"></span></div>

@@ -443,7 +443,7 @@ assert.deepEqual(telliAttrs(telliPart('const choiceButtons', 'function dayFields
   "@click flowerMode = 'tone'", ":class flowerMode === 'tone' ? 'is-on' : ''", ":aria-pressed flowerMode === 'tone'", "x-text t('addonTone')",
   "x-show flowerMode === 'tone'", 'x-model flowerTone', ":placeholder t('flowerTonePh')"
 ], 'the bouquet changed: TelliForm copies it');
-assert.deepEqual(telliAttrs(after(minuSrc, '<p class="eyebrow mt-5" x-show="serviceById(\'flowers\')"', 'openVisitFeedback')), [
+assert.deepEqual(telliAttrs(after(minuSrc, '<h2 class="eyebrow mt-6" x-show="serviceById(\'flowers\')"', 'openVisitFeedback')), [
   "x-show serviceById('flowers')", "x-text t('alsoEach')", "x-show serviceById('flowers')", "@click activeTab = 'extras'; openTelli('flowers')",
   "x-text t('addonFlowers')", "x-text t('addShort')"
 ], 'Kokkulepe\'s flowers changed: DealScreen copies them');

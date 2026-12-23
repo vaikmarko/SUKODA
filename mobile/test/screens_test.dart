@@ -1549,6 +1549,8 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Konto'));
     await tester.pumpAndSettle();
     expect(find.byType(DeskAccount), findsOneWidget);
+    // Two groups under their headings, as the web's Konto (docs/disain/README.md „Rühmapealkiri“)
+    expect([for (final g in tester.widgetList<PGroup>(find.byType(PGroup))) g.title], ['Töö', 'Konto']);
     // Pakett's row (osa 5c) puts it below a 640 px screen
     await tester.ensureVisible(find.text('Logi välja'));
     await tester.tap(find.text('Logi välja'));
@@ -1557,6 +1559,15 @@ void main() {
     expect(rig.state.phase, Phase.signedOut);
     expect(find.byType(DeskAccount), findsNothing);
     expect(find.text('Saada kood'), findsOneWidget);
+  });
+
+  testWidgets('the desk\'s Konto with no desk loaded has the account\'s group alone', (tester) async {
+    final rig = Rig(prefs: {AppState.langKey: 'et'}, answer: (_) async => json(200, {}));
+    rig.state.phase = Phase.desk;
+    await show(tester, MaterialApp(home: DeskAccount(state: rig.state, backKey: 'desk.tabToday')), 390);
+    // „Töö“ has only rows of the loaded desk; Keel is the account's and is there from the start
+    expect([for (final g in tester.widgetList<PGroup>(find.byType(PGroup))) g.title], ['Konto']);
+    expect(find.text('Keel'), findsOneWidget);
   });
 
   group('Tööd', () {

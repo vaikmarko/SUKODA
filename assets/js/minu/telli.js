@@ -171,7 +171,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
             <p x-show="extrasLoaded && telliHasOffers && !serviceRows.length" class="text-sm text-muted mt-4" x-text="t('yoursEmpty')"></p>
 
             <div x-show="serviceRows.length" class="mt-6">
-                <p class="eyebrow" x-text="t('inProgress')"></p>
+                <h2 class="eyebrow" x-text="t('inProgress')"></h2>
                 <div class="p-rows mt-2.5">
                     <template x-for="row in serviceRows" :key="row.id">
                         <button type="button" class="p-row" @click="row.open === 'thread' && openServiceRow(row)">
@@ -196,7 +196,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
             </div>
 
             <div x-show="telliHasOffers">
-            <p class="eyebrow mt-6" x-text="providerFirstName ? t('offersBy', { name: providerFirstName }) : t('offersPlain')"></p>
+            <h2 class="eyebrow mt-6" x-text="providerFirstName ? t('offersBy', { name: providerFirstName }) : t('offersPlain')"></h2>
             <p x-show="extras.provider && extras.provider.priceNote" x-cloak class="text-sm text-muted mt-2" x-text="extras.provider && extras.provider.priceNote"></p>
             <div class="p-rows mt-2.5">
                 <template x-if="canOrderCleanRow">
@@ -262,8 +262,8 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                 ${gatherLead}
                 <div x-show="!telliNoted && !(telliGathering && telliInvitable)">
                     ${whenFields}
-                    <div class="mt-5" x-show="!telliGathering && visibleTelliAddonRows.length">
-                        <p class="eyebrow" x-text="t('addonsLabel')"></p>
+                    <div class="mt-6" x-show="!telliGathering && visibleTelliAddonRows.length">
+                        <h2 class="eyebrow" x-text="t('addonsLabel')"></h2>
                         <template x-for="row in visibleTelliAddonRows" :key="row.id">
                             <button type="button" class="p-line" @click="toggleTelliAddon(row.id)" :aria-pressed="!!telliAddons[row.id]">
                                 <span x-text="addonName(row.serviceId)"></span>

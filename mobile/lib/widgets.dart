@@ -248,8 +248,11 @@ class PRows extends StatelessWidget {
 /// A group of rows under its heading (docs/disain/README.md „Rühmapealkiri“): the web's .eyebrow with mt-2.5 to its
 /// .p-rows. The space above a group (24) is the caller's, as the web's mt-6 is the heading's own.
 class PGroup extends StatelessWidget {
-  const PGroup({super.key, required this.title, required this.children});
+  const PGroup({super.key, required this.title, this.note, required this.children});
   final String title;
+
+  /// A line about the whole group, 8 under the heading as the web's mt-2 (Telli: the housekeeper's price note)
+  final Widget? note;
   final List<Widget> children;
 
   @override
@@ -259,6 +262,7 @@ class PGroup extends StatelessWidget {
         children: [
           // A screen reader steps from group to group by heading; the capitals alone say nothing to it
           Semantics(header: true, child: Eyebrow(title)),
+          if (note != null) ...[const SizedBox(height: 8), note!],
           const SizedBox(height: 10),
           PRows(children: children),
         ],

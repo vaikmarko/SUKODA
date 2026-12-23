@@ -279,7 +279,7 @@ class DealScreen extends StatelessWidget {
             ],
           ),
           if (v.serviceById('flowers') != null) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 24),
             PGroup(title: t('home.alsoEach'), children: [
               PRow(
                 name: t('home.addonFlowers'),

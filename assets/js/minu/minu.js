@@ -149,7 +149,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                         </div>
                         <!-- Four groups, each under its heading (docs/disain/README.md „Rühmapealkiri“): eleven alike rows in a run are hard to find one in.
                              Every row carries id mine-row-<pane>: closeMine() gives the focus back to the row that opened the screen -->
-                        <p class="eyebrow mt-6" x-text="t('groupCleaning')"></p>
+                        <h2 class="eyebrow mt-6" x-text="t('groupCleaning')"></h2>
                         <div class="p-rows mt-2.5">
                             <button type="button" class="p-row" id="mine-row-deal" x-show="hasCleaner" @click="openMine('deal')">
                                 <span class="p-row-name" x-text="nameIn('ga') ? t('dealWith', { name: nameIn('ga') }) : t('dealPlain')"></span>
@@ -172,7 +172,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                 <span class="p-row-side">${mineChev}</span>
                             </button>
                         </div>
-                        <p class="eyebrow mt-6" x-text="t('groupApp')"></p>
+                        <h2 class="eyebrow mt-6" x-text="t('groupApp')"></h2>
                         <div class="p-rows mt-2.5">
                             <button type="button" class="p-row" id="mine-row-notify" @click="openMine('notify')">
                                 <span class="p-row-name" x-text="t('notifyRow')"></span>
@@ -183,7 +183,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                 <span class="p-row-side"><span class="text-muted" x-text="langName"></span>${mineChev}</span>
                             </button>
                         </div>
-                        <p class="eyebrow mt-6" x-show="(partners && partners.length) || (viewer && viewer.primary) || viewer" x-text="t('groupHome')"></p>
+                        <h2 class="eyebrow mt-6" x-show="(partners && partners.length) || (viewer && viewer.primary) || viewer" x-text="t('groupHome')"></h2>
                         <div class="p-rows mt-2.5" x-show="(partners && partners.length) || (viewer && viewer.primary) || viewer">
                             <button type="button" class="p-row" id="mine-row-partners" x-show="partners.length || (viewer && viewer.primary && invitableRoles.length)" @click="openMine('partners')">
                                 <span class="p-row-name" x-text="t('homePeopleTitle')"></span>
@@ -195,7 +195,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                             </button>
                         </div>
                         <!-- Giving the home away and deleting the account stand apart from the everyday rows, and only a named viewer has them -->
-                        <p class="eyebrow mt-6" x-show="viewer" x-text="t('groupAccount')"></p>
+                        <h2 class="eyebrow mt-6" x-show="viewer" x-text="t('groupAccount')"></h2>
                         <div class="p-rows mt-2.5" x-show="viewer">
                             <button type="button" class="p-row" id="mine-row-handover" x-show="viewer && viewer.primary" @click="openMine('handover')">
                                 <span class="p-row-name" x-text="t('handoverTitle')"></span>
@@ -239,7 +239,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                     <span class="font-medium text-right" x-text="dealPrice"></span>
                                 </div>
                             </div>
-                            <p class="eyebrow mt-5" x-show="serviceById('flowers')" x-text="t('alsoEach')"></p>
+                            <h2 class="eyebrow mt-6" x-show="serviceById('flowers')" x-text="t('alsoEach')"></h2>
                             <div class="p-rows mt-2.5" x-show="serviceById('flowers')">
                                 <button type="button" class="p-row" @click="activeTab = 'extras'; openTelli('flowers')">
                                     <span class="p-row-name" x-text="t('addonFlowers')"></span>

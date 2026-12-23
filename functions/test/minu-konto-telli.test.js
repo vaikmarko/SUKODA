@@ -159,8 +159,8 @@ test('each Konto row opens a screen, the screen takes the focus and „‹ Konto
 });
 
 test('every group of Konto rows stands under its heading, shown and hidden with it, in both apps', () => {
-  // docs/disain/README.md „Rühmapealkiri“: an .eyebrow right above its .p-rows, mt-6 over it and mt-2.5 under
-  const group = /<p class="eyebrow mt-6"(?: x-show="([^"]*)")? x-text="t\('(\w+)'\)"><\/p>\s*<div class="p-rows mt-2\.5"(?: x-show="([^"]*)")?>/g;
+  // docs/disain/README.md „Rühmapealkiri“: an h2.eyebrow right above its .p-rows, mt-6 over it and mt-2.5 under
+  const group = /<h2 class="eyebrow mt-6"(?: x-show="([^"]*)")? x-text="t\('(\w+)'\)"><\/h2>\s*<div class="p-rows mt-2\.5"(?: x-show="([^"]*)")?>/g;
   const list = minu.html.slice(minu.html.indexOf('<div x-show="!minePane"'), minu.html.indexOf('<div x-show="minePane" x-cloak'));
   const mine = [...list.matchAll(group)];
   assert.deepEqual(mine.map((m) => m[2]), ['groupCleaning', 'groupApp', 'groupHome', 'groupAccount']);
@@ -171,6 +171,31 @@ test('every group of Konto rows stands under its heading, shown and hidden with 
   const account = desk.slice(desk.indexOf('x-show="!accountOpen"'), desk.indexOf('x-show="accountOpen === \'work\'"'));
   assert.deepEqual([...account.matchAll(group)].map((m) => m[2]), ['groupWork', 'groupAccount']);
   assert.equal(tags(account, 'div').filter((t) => classes(t).includes('p-rows')).length, 2);
+});
+
+test('a heading over rows is written one way on every screen of both apps', () => {
+  // docs/disain/README.md „Rühmapealkiri“: 24 px over the heading, 10 px to the rows, the heading an h2. The 24 px is the
+  // heading's own mt-6, or a wrapper's where the wrapper hides the heading together with its rows; one grey line about
+  // the whole group may stand 8 px under the heading (Telli: the housekeeper's price note)
+  const head = '<h2 class="eyebrow mt-6"(?: x-show="[^"]*")? x-text="[^"]*"></h2>';
+  const rows = '\\s*<div class="p-rows mt-2\\.5"(?: x-show="[^"]*")?>';
+  const allowed = [
+    new RegExp(head + rows, 'g'),
+    new RegExp('<div (?:x-show="[^"]*" class="mt-6"|class="mt-6" x-show="[^"]*")>\\s*<h2 class="eyebrow" x-text="[^"]*"></h2>' + rows, 'g'),
+    new RegExp(head + '\\s*<p x-show="[^"]*" x-cloak class="text-sm text-muted mt-2" x-text="[^"]*"></p>' + rows, 'g'),
+  ];
+  // The one exception the document names: the home card's „Tulemas“, whose heading shares its line with „Lisa visiit“
+  const except = { 'haldus.html': 1 };
+  // „Oma klient“ on the home card is the mark under the home's name, not a heading of the rows after it
+  const mark = '<p class="eyebrow mt-2" x-text="t(\'ownClient\')"></p>';
+  for (const [file, page] of [...both, ['haldus.html', read('haldus.html')]]) {
+    const html = page.replace(mark, '');
+    const under = html.split('class="p-rows mt-2.5"').length - 1;
+    const known = allowed.reduce((n, re) => n + [...html.matchAll(re)].length, 0);
+    assert.equal(under, known + (except[file] || 0), `${file}: a group of rows stands under a heading written another way`);
+    assert.doesNotMatch(html, /class="eyebrow[^"]*"[^>]*><\/(?:p|h2)>\s*<div class="p-rows(?! mt-2\.5")/, `${file}: another distance from a heading to its rows`);
+    assert.doesNotMatch(html, /<p class="eyebrow[^"]*"[^>]*><\/p>\s*<div class="p-rows/, `${file}: a group heading that is not a heading for a screen reader`);
+  }
 });
 
 test('the three screens that opened behind an „Ava“ button are open when reached', () => {

@@ -114,10 +114,11 @@ class _TelliTabState extends State<TelliTab> {
           ],
           if (v.extrasLoaded && v.telliHasOffers) ...[
             const SizedBox(height: 24),
-            Eyebrow(v.providerFirstName.isNotEmpty ? t('home.offersBy', {'name': v.providerFirstName}) : t('home.offersPlain')),
-            if (priceNote.isNotEmpty) ...[const SizedBox(height: 8), Text(priceNote, style: _muted14)],
-            const SizedBox(height: 10),
-            PRows(children: offers),
+            PGroup(
+              title: v.providerFirstName.isNotEmpty ? t('home.offersBy', {'name': v.providerFirstName}) : t('home.offersPlain'),
+              note: priceNote.isNotEmpty ? Text(priceNote, style: _muted14) : null,
+              children: offers,
+            ),
             if (more.isNotEmpty) ...[
               const SizedBox(height: 8),
               Semantics(
@@ -655,7 +656,7 @@ class _TelliFormState extends State<TelliForm> {
     return [
       ..._whenFields(context, v, busy),
       if (v.telliAddonRows.isNotEmpty) ...[
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         PGroup(title: t('home.addonsLabel'), children: [
           for (final id in v.telliAddonRows)
             _AddonLine(key: ValueKey(id), name: v.addonName(id), on: on.contains(id), onTap: busy ? null : () => _toggle(id)),
