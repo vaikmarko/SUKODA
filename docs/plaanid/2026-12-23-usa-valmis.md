@@ -1,6 +1,6 @@
 # USA koduhoidja näeb dollareid ja oma kella, tema klient saab kirja oma keeles
 
-**Seis 23.12.2026:** kõik neli lõiku on `main`-is. Lõigud 1–3 on üle vaadatud (`/review`, `/keelekontroll`) ja läbi proovitud (`/verify`, vaata lõpust). Lõigu 4 tekstid ja pildid on mõlema poe jaoks valmis. Välja ei ole pandud ega poodidesse saadetud veel midagi. Vastaskontroll tehti plaanile samal päeval ja selle 12 parandust on lõikudes sees. Read on tööpuust 23.12.2026 ja võivad nihkuda, seepärast on juures ka nimed.
+**Seis 23.12.2026:** kõik neli lõiku on `main`-is. Lõigud 1–3 on üle vaadatud (`/review`, `/keelekontroll`) ja läbi proovitud (`/verify`, vaata lõpust). Lõigu 4 tekstid ja pildid on mõlema poe jaoks valmis. Server ja veeb pandi välja 23.12.2026. Pildid on uute sõnadega (`2026-12-23-usa-sonad.md`) uuesti tehtud. Poodidesse ei ole tekste ega pilte veel saadetud. Vastaskontroll tehti plaanile samal päeval ja selle 12 parandust on lõikudes sees. Read on tööpuust 23.12.2026 ja võivad nihkuda, seepärast on juures ka nimed.
 
 ## TL;DR
 🎯 USA hispaaniakeelne koduhoidja saab SUKODA-t kasutada nii, et tema ingliskeelne klient saab ingliskeelse kirja, hinnad on dollarites ja kell on „2:30 PM“.

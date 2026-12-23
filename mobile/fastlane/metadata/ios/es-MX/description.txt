@@ -4,7 +4,7 @@ Trabajos
 Por la mañana ves las casas del día y la hora de cada una. El código de la puerta aparece dos horas antes de la visita. Cuando terminas, tocas “Hecho”.
 
 Calendario
-Añades un cliente y dices cada cuánto limpias su casa. Las visitas aparecen solas en el calendario. El cliente puede pedir otra hora y tú la confirmas.
+Agregas un cliente y dices cada cuánto limpias su casa. Las visitas aparecen solas en el calendario. El cliente puede pedir otra hora y tú la confirmas.
 
 Solicitudes
 El cliente te pide limpieza de ventanas u otro servicio extra desde la app. Tú respondes, pones el precio y propones una hora.
