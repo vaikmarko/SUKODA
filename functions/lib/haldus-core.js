@@ -761,7 +761,8 @@ function homesForEmail(rows, email) {
 
 /**
  * Hand the same home to a new owner. Documents, rhythm and visit history stay.
- * Contacts and the door note go. Payment ids stay on the order; this does not call Stripe.
+ * Contacts and the family's notes for the housekeeper (door note, pets, allergies, wishes) go: they are about the
+ * people, only the home type is about the home. Payment ids stay on the order; this does not call Stripe.
  */
 function saleCustomer(order, input) {
   const name = String(input?.name || '').trim().slice(0, 120);
@@ -769,13 +770,12 @@ function saleCustomer(order, input) {
   if (name.length < 2) return { error: 'name' };
   if (!isValidEmail(email)) return { error: 'email' };
   const prev = order?.customer && typeof order.customer === 'object' ? order.customer : {};
-  const homeProfile = { ...(order?.homeProfile || {}) };
-  if (Object.prototype.hasOwnProperty.call(homeProfile, 'access')) homeProfile.access = '';
+  const homeType = order?.homeProfile?.homeType;
   return {
     customer: { ...prev, name, email, phone: '' },
     contacts: [],
     contactEmails: [],
-    homeProfile,
+    homeProfile: homeType ? { homeType } : {},
   };
 }
 

@@ -1090,18 +1090,18 @@ test('one e-mail lists each paid home it can open', () => {
   ]);
 });
 
-test('selling a home keeps the address and drops the door note and contacts', () => {
+test('selling a home keeps the address and the home type, and drops the notes and contacts of the old family', () => {
   const sale = core.saleCustomer({
     customer: { name: 'Vana', email: 'vana@kodu.ee', address: 'Iili 8-14', phone: '555' },
-    homeProfile: { access: '1408#', pets: 'Ei' },
+    homeProfile: { access: '1408#', pets: 'Koer', allergies: 'Lateks', flowerPreference: 'Tulbid', linens: 'Kapis', towels: 'Riiulil', specialRequests: 'Vaikselt', homeType: 'apartment' },
     contacts: [{ email: 'pere@kodu.ee' }],
     documents: [{ id: 'b' }],
   }, { name: ' Uus Omanik ', email: 'Uus@Kodu.ee' });
   assert.equal(sale.customer.email, 'uus@kodu.ee');
   assert.equal(sale.customer.address, 'Iili 8-14');
   assert.equal(sale.customer.phone, '');
-  assert.equal(sale.homeProfile.access, '');
-  assert.equal(sale.homeProfile.pets, 'Ei');
+  assert.deepEqual(sale.homeProfile, { homeType: 'apartment' });
+  assert.deepEqual(core.saleCustomer({ customer: {} }, { name: 'Uus', email: 'uus@kodu.ee' }).homeProfile, {});
   assert.deepEqual(sale.contacts, []);
   assert.equal(core.saleCustomer({ customer: {} }, { name: 'A', email: 'uus@kodu.ee' }).error, 'name');
   assert.equal(core.saleCustomer({ customer: {} }, { name: 'Uus', email: 'ei' }).error, 'email');

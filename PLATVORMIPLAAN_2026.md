@@ -209,7 +209,7 @@ flowchart LR
 ### 3.6 Turvalisus ja GDPR (Arco küsib)
 
 - Sissepääsukoodid ja võtmeinfo krüpteeritud väljana (Cloud KMS), nähtavad ainult määratud tegijale visiidi aknas ±2 h; iga vaatamine logis.
-- Andmetöötlusleping Arcoga (meie oleme volitatud töötleja dokumentide ja elanike andmete osas), andmed EL-is (europe-west1 juba), säilitusaeg ja kustutamine kodu eksporti järel.
+- Andmetöötlusleping Arcoga (meie oleme volitatud töötleja dokumentide ja elanike andmete osas), server on EL-is (europe-west1), andmebaas on USA-s (nam5) ja selle kolimine EL-i on oma töö, säilitusaeg ja kustutamine kodu eksporti järel.
 - Auditi (`docs/PORTAL-AUDIT.md`) lahtised read: referrer-policy `no-referrer`, sessiooni pikendamine kasutamisel, rate-limit Firestore’i — kõik lähevad Sprint 1 sisse, sest sisenemine kirjutatakse niikuinii ümber.
 
 ### 3.7 Tehnoloogia suunad, mis võetakse algusest kaasa
@@ -328,7 +328,7 @@ Lause laua taha: *Viis eurot kodu kohta kuus, kaks aastat, pluss üheksa eurot a
 
 | Juhtum | Kuidas lahendame | Millal |
 |---|---|---|
-| **Korter müüakse** | Minu → *Anna kodu üle*: uus omanik saab koodi, kodu (dokumendid, pass, rütm, ajalugu) jääb; eelmise omaniku kontaktid, sissepääs, maksevahend ja pöördumised eemaldatakse. Arco kodul jääb portaal tasuta ka uuele omanikule. | Sprint 3 |
+| **Korter müüakse** | Minu → *Anna kodu üle*: uus omanik saab koodi, kodu (dokumendid, pass, rütm, ajalugu) jääb; eelmise omaniku kontaktid, juhised koduhoidjale (sissepääs, lemmikloomad, allergiad, erisoovid), maksevahend ja pöördumised eemaldatakse. Arco kodul jääb portaal tasuta ka uuele omanikule. | Sprint 3 |
 | **Korter antakse üürile** | Omanik lisab üürniku rolliga `tenant`: näeb rütmi, tellib ja maksab ise, teatab rikkest; ei näe omandidokumente ega saa kodu üle anda. Omanik näeb kõike. | Sprint 3 |
 | **Ühel inimesel mitu kodu** | Sama e-post, kodude valik Minu all; teavitused kodu nimega. | Sprint 1 (sessioon juba e-posti-põhine) |
 | **Cristelle haige või puhkusel** | Konto → eemalolek; visiidid nihkuvad automaatselt ja elanik saab ühe teate; SUKODA saadetud kodudel võib operaator määrata asendaja. | Sprint 2 |
