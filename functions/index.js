@@ -1182,8 +1182,9 @@ exports.sendMagicLink = functions
   });
 
 // --- GET /api/me ---
+// Kept warm like haldusApi: the resident's app and /minu wait for this answer before the first screen
 exports.getClientProfile = functions
-  .runWith({ secrets: SECRETS }).region('europe-west1')
+  .runWith({ secrets: SECRETS, minInstances: 1 }).region('europe-west1')
   .https.onRequest((req, res) => {
     cors(req, res, async () => {
       if (!checkRateLimit(req, res, 'portal', 60, 60000)) return;

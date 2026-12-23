@@ -141,9 +141,9 @@ module.exports = function createHaldus(deps) {
   const slack = createSlack({ db });
 
   // Route table helper: `${METHOD} ${path-after-/api}`
-  function router(handlers, { rateLimitName, rateLimitMax = 60, timeoutSeconds = 60, secrets = [] } = {}) {
+  function router(handlers, { rateLimitName, rateLimitMax = 60, timeoutSeconds = 60, secrets = [], minInstances = 0 } = {}) {
     return functions
-      .runWith({ secrets: [...SECRETS, ...secrets], timeoutSeconds }).region('europe-west1')
+      .runWith({ secrets: [...SECRETS, ...secrets], timeoutSeconds, minInstances }).region('europe-west1')
       .https.onRequest((req, res) => {
         cors(req, res, async () => {
           if (rateLimitName && !checkRateLimit(req, res, rateLimitName, rateLimitMax, 60000)) return;
@@ -7523,7 +7523,9 @@ module.exports = function createHaldus(deps) {
       requestCancelledProviderEmail, proposalAcceptedProviderEmail, providerMaintenanceReminderEmail },
     functions: {
       // Hosting answers after 60 s whatever happens; the longer limit lets a desk's holiday finish moving every visit
-      haldusApi: router(haldusHandlers, { rateLimitName: 'haldus', rateLimitMax: 120, timeoutSeconds: 300, secrets: ['APPLE_SIGNIN_KEY'] }),
+      // One instance stays warm: the app waits on the logo for the desk's first answer, and a cold start took 3.5 to 7 s.
+      // A fixed cost of about 2.70 USD a month (Marko 23.12.2026, up to 5 USD for this and getClientProfile together)
+      haldusApi: router(haldusHandlers, { rateLimitName: 'haldus', rateLimitMax: 120, timeoutSeconds: 300, secrets: ['APPLE_SIGNIN_KEY'], minInstances: 1 }),
       portalExtrasApi: router(portalHandlers, { rateLimitName: 'portal-extras', rateLimitMax: 60 }),
       adminProvidersApi: router(adminHandlers, { rateLimitName: 'admin-providers', rateLimitMax: 60 }),
       lunastaApi: router(lunastaHandlers, { rateLimitName: 'lunasta', rateLimitMax: 30 }),
