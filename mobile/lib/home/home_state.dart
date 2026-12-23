@@ -440,6 +440,42 @@ class HomeState extends ChangeNotifier {
     return homeErrText(res.data, res.status, lang(), view.country, t, t('home.telliFailed'));
   }
 
+  /// „Tühista visiit“ (minu.html cancelVisit; Marko 23.12.2026): '' when the visit is off, a line to show when not, null
+  /// when signed out. `done` runs as soon as it is known to be off, before the loads after it. The server cancels the
+  /// visit and the extras done with it and then tells the housekeeper; a repeat answers 400, so a lost answer is
+  /// checked on a GET /api/me asked after it, which holds no cancelled visit that is still ahead (haldus.js homeVisits).
+  Future<String?> cancelVisit(Map<String, dynamic> b, {required String note, VoidCallback? done}) async {
+    final id = b['id'];
+    final n = note.trim();
+    final res = await api.post('/api/me/requests/cancel-visit', {
+      'bookingId': id,
+      'note': _whole((n.length > 500 ? n.substring(0, 500) : n).trim()),
+    });
+    if (res.status == 401) return null;
+    if (res.ok) {
+      // It leaves Kodu and Ajad at once, also when the load after it fails
+      final ids = res.data['cancelled'];
+      _cancel([for (final x in ids is List ? ids : [id]) {'id': x}]);
+      _changed();
+      done?.call();
+      await reload();
+      return '';
+    }
+    if (res.offline || res.status >= 500) {
+      final read = await reload() && _meFail.isEmpty;
+      final list = me['bookings'];
+      final live = list is List && list.any((x) => x is Map && x['id'] == id && (x['status'] == 'scheduled' || x['status'] == 'confirmed'));
+      if (read && !live) {
+        done?.call();
+        return '';
+      }
+      return res.offline || !read ? t('home.netFail') : t('home.cancelVisitFailed');
+    }
+    // A refusal: Kodu and Ajad show what is true now (a visit done, or dropped by another member)
+    if (res.status != 429) await reload();
+    return homeErrText(res.data, res.status, lang(), view.country, t, t('home.cancelVisitFailed'));
+  }
+
   // ---- osa 6d: a note to the housekeeper ----
 
   /// A note whose answer was lost and that no load has shown yet: its text as the server keeps it, and the notes there

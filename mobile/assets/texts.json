@@ -3101,6 +3101,48 @@
     "ru": " — это время отменяется.",
     "es": " se cancela."
   },
+  "home.cancelVisitTitle": {
+    "et": "Tühista visiit",
+    "en": "Cancel visit",
+    "ru": "Отменить визит",
+    "es": "Cancelar visita"
+  },
+  "home.keepVisit": {
+    "et": "Loobu",
+    "en": "Keep the visit",
+    "ru": "Оставить визит",
+    "es": "Mantener la visita"
+  },
+  "home.cancellingVisit": {
+    "et": "Tühistan…",
+    "en": "Cancelling…",
+    "ru": "Отмена визита…",
+    "es": "Cancelando…"
+  },
+  "home.cancelVisitAsk": {
+    "et": "Kas tühistad selle visiidi? {when} jääb ära.",
+    "en": "Cancel this visit? {when} is cancelled.",
+    "ru": "Отменить этот визит? {when} — это время отменяется.",
+    "es": "¿Cancelar esta visita? {when} se cancela."
+  },
+  "home.cancelVisitDone": {
+    "et": "Visiit on tühistatud",
+    "en": "Visit cancelled",
+    "ru": "Визит отменён",
+    "es": "Visita cancelada"
+  },
+  "home.cancelVisitTold": {
+    "et": "Koduhoidja sai teate.",
+    "en": "The housekeeper has been told.",
+    "ru": "Специалист по дому получил уведомление.",
+    "es": "Tu limpiadora ha recibido un aviso."
+  },
+  "home.cancelVisitFailed": {
+    "et": "Tühistamine ei õnnestunud. Proovi uuesti.",
+    "en": "Cancelling did not work. Try again.",
+    "ru": "Отменить не удалось. Попробуйте снова.",
+    "es": "No se ha podido cancelar. Inténtalo de nuevo."
+  },
   "home.newDay": {
     "et": "Uus päev",
     "en": "New day",

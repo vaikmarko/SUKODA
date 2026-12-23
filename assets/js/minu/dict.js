@@ -102,6 +102,14 @@ export const dict = {
   newDay: { et: 'Uus päev', en: 'New day', ru: 'Новый день', es: 'Nuevo día' },
   noteLabel: { et: 'Märkus', en: 'Note', ru: 'Заметка', es: 'Nota' },
   proposeNotePh: { et: 'nt enne kella 10 ei sobi', en: 'e.g. not before 10:00', ru: 'напр. до 10:00 не подходит', es: 'p. ej., antes de las 10:00 no me viene bien' },
+  // „Tühista visiit“ under the new-time form: no new time is asked. The app's own dialog is left with keepVisit (the words rule 2)
+  cancelVisitTitle: { et: 'Tühista visiit', en: 'Cancel visit', ru: 'Отменить визит', es: 'Cancelar visita' },
+  keepVisit: { et: 'Loobu', en: 'Keep the visit', ru: 'Оставить визит', es: 'Mantener la visita' },
+  cancellingVisit: { et: 'Tühistan…', en: 'Cancelling…', ru: 'Отмена визита…', es: 'Cancelando…' },
+  cancelVisitAsk: { et: 'Kas tühistad selle visiidi? {when} jääb ära.', en: 'Cancel this visit? {when} is cancelled.', ru: 'Отменить этот визит? {when} — это время отменяется.', es: '¿Cancelar esta visita? {when} se cancela.' },
+  cancelVisitDone: { et: 'Visiit on tühistatud', en: 'Visit cancelled', ru: 'Визит отменён', es: 'Visita cancelada' },
+  cancelVisitTold: { et: 'Koduhoidja sai teate.', en: 'The housekeeper has been told.', ru: 'Специалист по дому получил уведомление.', es: 'Tu limpiadora ha recibido un aviso.' },
+  cancelVisitFailed: { et: 'Tühistamine ei õnnestunud. Proovi uuesti.', en: 'Cancelling did not work. Try again.', ru: 'Отменить не удалось. Попробуйте снова.', es: 'No se ha podido cancelar. Inténtalo de nuevo.' },
   removing: { et: 'Eemaldan…', en: 'Removing…', ru: 'Удаление…', es: 'Quitando…' },
 
   // ── Footer ──

@@ -353,6 +353,10 @@ module.exports = function createHaldus(deps) {
       pCancelSubj: (svc, who) => `SUKODA | Soov tühistatud: ${svc} — ${who}`,
       pCancelTitle: 'Soov tühistatud',
       pCancelIntro: (who, svc) => `${who} tühistas oma soovi „${svc}“. Sul pole vaja midagi teha.`,
+      pVisitOffSubj: (who) => `SUKODA | Visiit tühistatud — ${who}`,
+      pVisitOffTitle: 'Visiit tühistatud',
+      pVisitOffIntro: (who, when, time) => `${who} tühistas visiidi: ${when}, ${time}.`,
+      pVisitOffRest: 'Sul pole vaja midagi teha. Teised ajad jäävad samaks.',
       pAccepted: (when, time) => `Aeg sobib: ${when}, ${time}. Visiit on sinu kalendris.`,
     },
     en: {
@@ -529,6 +533,10 @@ module.exports = function createHaldus(deps) {
       pCancelSubj: (svc, who) => `SUKODA | Request cancelled: ${svc} — ${who}`,
       pCancelTitle: 'Request cancelled',
       pCancelIntro: (who, svc) => `${who} cancelled the request “${svc}”. There is nothing for you to do.`,
+      pVisitOffSubj: (who) => `SUKODA | Visit cancelled — ${who}`,
+      pVisitOffTitle: 'Visit cancelled',
+      pVisitOffIntro: (who, when, time) => `${who} cancelled the visit: ${when}, ${time}.`,
+      pVisitOffRest: 'There is nothing for you to do. The other visits stay as they are.',
       pAccepted: (when, time) => `That works: ${when}, ${time}. The visit is in your calendar.`,
     },
     ru: {
@@ -705,6 +713,10 @@ module.exports = function createHaldus(deps) {
       pCancelSubj: (svc, who) => `SUKODA | Заявка отменена: ${svc} — ${who}`,
       pCancelTitle: 'Заявка отменена',
       pCancelIntro: (who, svc) => `${who}: заявка «${svc}» отменена. Вам ничего делать не нужно.`,
+      pVisitOffSubj: (who) => `SUKODA | Визит отменён — ${who}`,
+      pVisitOffTitle: 'Визит отменён',
+      pVisitOffIntro: (who, when, time) => `${who}: визит отменён (${when}, ${time}).`,
+      pVisitOffRest: 'Вам ничего делать не нужно. Остальные визиты остаются в силе.',
       pAccepted: (when, time) => `Подходит: ${when}, ${time}. Визит в вашем календаре.`,
     },
     es: {
@@ -881,6 +893,10 @@ module.exports = function createHaldus(deps) {
       pCancelSubj: (svc, who) => `SUKODA | Solicitud cancelada: ${svc} — ${who}`,
       pCancelTitle: 'Solicitud cancelada',
       pCancelIntro: (who, svc) => `${who} ha cancelado su solicitud «${svc}». No tienes que hacer nada.`,
+      pVisitOffSubj: (who) => `SUKODA | Visita cancelada — ${who}`,
+      pVisitOffTitle: 'Visita cancelada',
+      pVisitOffIntro: (who, when, time) => `${who} ha cancelado la visita: ${when}, ${time}.`,
+      pVisitOffRest: 'No tienes que hacer nada. Las demás visitas siguen igual.',
       pAccepted: (when, time) => `Me viene bien: ${when}, ${time}. La visita ya está en tu calendario.`,
     },
   };
@@ -2871,6 +2887,31 @@ module.exports = function createHaldus(deps) {
     return {
       subject: tt.pCancelSubj(svc, request.customerName || request.customerEmail),
       html: providerWrap(tt.pCancelTitle, tt.pCancelIntro(escapeHtml(request.customerName || tt.pClient), escapeHtml(svc)), rows ? `<table style="width:100%;border-collapse:collapse;">${rows}</table>` : '', undefined, L),
+    };
+  }
+
+  /**
+   * To the housekeeper: the family called off one visit themselves (Marko 23.12.2026). The desk no longer shows a
+   * cancelled visit, so the letter and the push are the only place she learns of it. `extras`: what went with it,
+   * each as its own line, so she does not buy the flowers. `lang`: providerMailLang(provider)
+   */
+  function visitCancelledProviderEmail({ order, booking, extras = [], note, lang, zone, country }) {
+    const L = langOf(lang);
+    const tt = t(L, country);
+    const who = primaryName(order) || tt.pClient;
+    const start = toDate(booking.scheduledAt);
+    const day = formatWhen(start, L, zone);
+    const rows = extras.map((x) => {
+      const at = toDate(x.scheduledAt);
+      return ROW(escapeHtml(core.serviceName(x.serviceId, L, country)), escapeHtml(`${formatWhen(at, L, zone)}, ${formatTime(at, zone, country)}`));
+    }).join('') + (note ? ROW(tt.note, escapeHtml(note)) : '');
+    // The letter gets the name escaped, the push as it is
+    const intro = (name) => tt.pVisitOffIntro(name, inSentence(day, L), formatTime(start, zone, country));
+    return {
+      subject: tt.pVisitOffSubj(who),
+      push: push.message({ type: 'visit_time', lang: L, title: tt.pVisitOffTitle, body: intro(who), url: HALDUS_URL, audience: 'provider' }),
+      html: providerWrap(tt.pVisitOffTitle, intro(escapeHtml(who)),
+        timeBox({ label: tt.droppedTime, start, end: toDate(booking.endTime), address: booking.address || primaryAddress(order), lang: L, zone, country, extraRows: rows }) + P(tt.pVisitOffRest), undefined, L),
     };
   }
 
@@ -6647,6 +6688,45 @@ module.exports = function createHaldus(deps) {
       res.status(200).json({ success: true, request: { ...serializeRequest(ref.id, request, { country: core.homeCountry(order) }), serviceName: requestName(request, lang, core.homeCountry(order)), createdAt: new Date().toISOString() }, providerName: provider?.name || null });
     },
 
+    /**
+     * „Tühista visiit“: the family calls off one visit without asking for a new time (Marko 23.12.2026). The extras
+     * done with it go too, and the housekeeper alone is told: the family did it and its screen says so. Nothing marks
+     * the visit as held, superseded or away, and its scheduleOccurrence stays, so the nightly top-up leaves the day empty.
+     */
+    'POST /api/me/requests/cancel-visit': async (req, res) => {
+      if (!checkRateLimit(req, res, 'portal-requests', 10, 60000)) return;
+      const auth = await authenticateClient(req);
+      if (!auth) return res.status(401).json({ error: 'Unauthorized' });
+      const { orderId, order } = auth;
+      const lang = langOf(order);
+      const bookingRef = db.collection('bookings').doc(docId(req.body?.bookingId));
+      const bookingDoc = await bookingRef.get();
+      if (!bookingDoc.exists || bookingDoc.data().orderId !== orderId) return res.status(404).json({ error: 'Booking not found' });
+      const booking = bookingDoc.data();
+      if (!core.visitCanCancel(booking, new Date())) return res.status(400).json({ error: core.pick({ et: 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', en: 'This visit can no longer be changed. It is done or cancelled.', ru: 'Этот визит больше нельзя изменить: он выполнен или отменён.', es: 'Esta visita ya no se puede cambiar. Ya está hecha o cancelada.' }, lang, core.homeCountry(order)) });
+      const provider = await loadProvider(booking.providerId || order.providerId || null);
+      const zone = core.homeZone(order);
+      // Read before the visit is cancelled: afterwards it would count as a day without a clean
+      const extras = await extrasWith(bookingRef, booking, zone);
+      const gone = { status: 'cancelled', cancelledBy: 'client', cancelledAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() };
+      const off = { ...gone, cancelReason: 'Pere tühistas visiidi' };
+      await bookingRef.update(off);
+      const wishes = new Set(booking.requestId ? [booking.requestId] : []);
+      for (const x of extras) {
+        try { await x.ref.update(off); if (x.data().requestId) wishes.add(x.data().requestId); } catch (e) { console.error('extra not cancelled with its visit', x.id, e); }
+      }
+      for (const id of wishes) {
+        await db.collection('serviceRequests').doc(id).update(gone).catch((e) => console.error('wish not cancelled with its visit', id, e));
+      }
+      // The visit is off whatever happens to the letter: a failed send must not read as a failed cancel
+      try {
+        const mail = visitCancelledProviderEmail({ order, booking, extras: extras.map((x) => x.data()), note: str(req.body?.note, 500), lang: providerMailLang(provider), zone, country: core.countryOf(provider) });
+        await sendEmail({ to: providerReplyTo(provider) || NOTIFICATION_EMAIL, ...mail });
+        if (provider) await deliverMailPush('providers', provider, mail);
+      } catch (e) { console.error('cancel-visit notice to provider failed', bookingRef.id, e); }
+      res.status(200).json({ success: true, cancelled: [bookingRef.id, ...extras.map((x) => x.id)] });
+    },
+
     /** The household writes on its own request; the provider is notified and answers from the desk */
     'POST /api/me/requests/message': async (req, res) => {
       if (!checkRateLimit(req, res, 'portal-req-msg', 30, 60000)) return;
@@ -6687,7 +6767,7 @@ module.exports = function createHaldus(deps) {
       if (!doc.exists || doc.data().orderId !== orderId) return res.status(404).json({ error: 'Not found' });
       const r = doc.data();
       // A declined wish can be put away too: it stood first on the family's page with no way off it
-      if (!['requested', 'declined'].includes(r.status)) return res.status(400).json({ error: core.pick({ et: 'See aeg on juba kinnitatud. Kirjuta soovi juurde ja koduhoidja tühistab aja.', en: 'This time is already confirmed. Send a message on the request and the housekeeper will cancel the time.', ru: 'Это время уже подтверждено. Напишите сообщение в заявке, и специалист по дому отменит визит.', es: 'Esta hora ya está confirmada. Escribe en la solicitud y la limpiadora la cancelará.' }, langOf(order)) });
+      if (!['requested', 'declined'].includes(r.status)) return res.status(400).json({ error: core.pick({ et: 'See aeg on juba kinnitatud. Tühistamiseks ava visiidi juures „Muuda aega“ ja vali „Tühista visiit“.', en: 'This time is already confirmed. To cancel it, open “Change the time” on the visit and choose “Cancel visit”.', ru: 'Это время уже подтверждено. Чтобы отменить визит, откройте у него «Изменить время» и выберите «Отменить визит».', es: 'Esta hora ya está confirmada. Para cancelarla, abre «Cambiar hora» en la visita y elige «Cancelar visita».' }, langOf(order)) });
       await ref.update({ status: 'cancelled', proposal: FieldValue.delete(), cancelledAt: FieldValue.serverTimestamp(), cancelledBy: 'client', updatedAt: FieldValue.serverTimestamp() });
       // The visit it asked to move stays cancelled, so the extras done with it go too
       let extras = [];
@@ -7260,7 +7340,7 @@ module.exports = function createHaldus(deps) {
     emails: { visitEmail, scheduleEmail, welcomeEmail, requestReceivedEmail, requestAnsweredEmail, requestDeclinedEmail, requestMessageEmail, providerNewRequestEmail, providerSignupAccessEmail, loginCodeEmail, providerMagicLinkEmail, planActivatedEmail, visitDoneEmail,
       awayProviderEmail, awayCustomerEmail, joinHomeEmail, requestCompletedEmail, providerAwayMail, noEntryMail, scheduleEndedEmail, providerLeftEmail,
       maintenanceDoneEmail, maintenanceReminderEmail, cleanerFlowersReminderEmail, providerDigestEmail, planEndedEmail, planCapEmail, planInvoiceEmail, inviteProviderEmail,
-      requestCancelledProviderEmail, proposalAcceptedProviderEmail, providerMaintenanceReminderEmail },
+      requestCancelledProviderEmail, visitCancelledProviderEmail, proposalAcceptedProviderEmail, providerMaintenanceReminderEmail },
     functions: {
       // Hosting answers after 60 s whatever happens; the longer limit lets a desk's holiday finish moving every visit
       // One instance stays warm: the app waits on the logo for the desk's first answer, and a cold start took 3.5 to 7 s.

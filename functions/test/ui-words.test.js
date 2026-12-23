@@ -69,9 +69,9 @@ const WORDS = [
   { word: ['Eemalda', 'Remove', 'Удалить'], desk: ['remove'], resident: ['docRemove'] },
   { word: ['Kustuta lõplikult', 'Delete for good', 'Удалить окончательно'], desk: ['deleteGo'], resident: ['deleteGo'] },
   { word: ['Tühista', 'Cancel', 'Отменить'], desk: ['cancelVisitShort'], resident: [] },
-  { word: ['Tühista visiit', 'Cancel visit', 'Отменить визит'], desk: ['cancelVisitTitle'], resident: [] },
+  { word: ['Tühista visiit', 'Cancel visit', 'Отменить визит'], desk: ['cancelVisitTitle'], resident: ['cancelVisitTitle'] },
   // Rule 2: the cancel-visit dialog is left without a second „Cancel“
-  { word: ['Loobu', 'Keep the visit', 'Оставить визит'], desk: ['keepVisit'], resident: [] },
+  { word: ['Loobu', 'Keep the visit', 'Оставить визит'], desk: ['keepVisit'], resident: ['keepVisit'] },
   { word: ['Saada', 'Send', 'Отправить'], desk: ['send'], resident: ['sendWord'] },
   { word: ['Kopeeri', 'Copy', 'Копировать'], desk: ['copyWord'], resident: ['copyWord'] },
   { word: ['Jaga linki', 'Share the link', 'Поделиться ссылкой'], desk: ['shareLink'], resident: [] },
@@ -84,7 +84,7 @@ const WORDS = [
   { word: ['Vahetan…', 'Switching…', 'Смена тарифа…'], desk: ['switching'], resident: [] },
   { word: ['Jätkan…', 'Resuming…', 'Возобновление…'], desk: ['resuming'], resident: [] },
   { word: ['Eemaldan…', 'Removing…', 'Удаление…'], desk: ['removing'], resident: ['removing'] },
-  { word: ['Tühistan…', 'Cancelling…', 'Отмена визита…'], desk: ['cancellingVisit'], resident: [] },
+  { word: ['Tühistan…', 'Cancelling…', 'Отмена визита…'], desk: ['cancellingVisit'], resident: ['cancellingVisit'] },
   // The common errors (rule 4)
   { word: ['Salvestamine ei õnnestunud. Proovi uuesti.', 'Saving did not work. Try again.', 'Сохранить не удалось. Попробуйте снова.'], desk: ['saveFailed'], resident: ['saveFailed'] },
   { word: ['Ühendust ei ole. Kontrolli võrku ja proovi uuesti.', 'No connection. Check the network and try again.', 'Нет соединения. Проверьте сеть и попробуйте снова.'], desk: ['netFail'], resident: ['netFail'] },

@@ -762,6 +762,77 @@ void main() {
       }
     }
 
+    // ---- „Tühista visiit“ ----
+    final other = {'id': 'b2', 'scheduledAt': '2026-12-22T08:00:00.000Z', 'status': 'scheduled'};
+    final flowers = {'id': 'b3', 'scheduledAt': '2026-12-15T07:00:00.000Z', 'status': 'scheduled', 'serviceId': 'flowers'};
+    Future<_Home> withVisits() async {
+      final h = await withExtras([]);
+      h.home.me = {'order': {'id': 'o1'}, 'bookings': [visit, flowers, other]};
+      return h;
+    }
+
+    Map<Object?, Object?> statuses(_Home h) => {for (final b in h.home.me['bookings'] as List) (b as Map)['id']: b['status']};
+
+    test('cancelVisit sends the visit and the trimmed note; 200: it and its extras leave at once, „done“ runs before the loads, also when they fail', () async {
+      final h = await withVisits();
+      var doneAfter = -1;
+      final out = h.home.cancelVisit(visit, note: '  Oleme reisil  ', done: () => doneAfter = h.calls.length);
+      await settle();
+      expect(h.paths, ['POST /api/me/requests/cancel-visit']);
+      expect(jsonDecode(h.calls.single.body), {'bookingId': 'b1', 'note': 'Oleme reisil'});
+      await h.answer(200, {'success': true, 'cancelled': ['b1', 'b3']});
+      expect(doneAfter, 1, reason: 'the check shows before any load');
+      expect(statuses(h), {'b1': 'cancelled', 'b3': 'cancelled', 'b2': 'scheduled'});
+      await h.drop();
+      await h.drop();
+      expect(await out, '');
+      expect(statuses(h), {'b1': 'cancelled', 'b3': 'cancelled', 'b2': 'scheduled'}, reason: 'a failed load keeps it');
+      expect(h.paths, ['POST /api/me/requests/cancel-visit', 'GET /api/me', 'GET /api/me/extras?lang=et']);
+    });
+
+    test('cancelVisit: a lost answer is a success only when a fresh /api/me no longer holds the visit live', () async {
+      for (final (lost, bookings, line) in <(String, List<Map<String, String>>?, String)>[
+        ('500', [other], ''),
+        ('offline', [other], ''),
+        ('500', [visit, other], 'home.cancelVisitFailed'),
+        ('offline', [visit, other], 'home.netFail'),
+        // /api/me could not be read: nothing is known
+        ('500', null, 'home.netFail'),
+        ('offline', null, 'home.netFail'),
+      ]) {
+        final h = await withVisits();
+        var done = false;
+        final out = h.home.cancelVisit(visit, note: '', done: () => done = true);
+        await settle();
+        lost == 'offline' ? await h.drop() : await h.answer(500, {'error': 'Server error'});
+        expect(h.paths.last, 'GET /api/me');
+        bookings == null ? await h.drop() : await h.answer(200, {'order': {'id': 'o1'}, 'bookings': bookings});
+        await loads(h, []);
+        expect(await out, line, reason: '$lost $bookings');
+        expect(done, line.isEmpty, reason: '$lost $bookings');
+        expect(h.paths.where((p) => p.startsWith('POST')).length, 1, reason: 'never sent twice');
+      }
+    });
+
+    test('cancelVisit: a refusal says the server\'s sentence and loads the home; 429 says too many and does not; 401 says nothing', () async {
+      for (final (status, body, line, loaded) in <(int, Map<String, Object>, String?, bool)>[
+        (400, {'error': 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.'}, 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', true),
+        (404, {'error': 'Booking not found'}, 'home.cancelVisitFailed', true),
+        (429, {'error': 'Too many requests'}, 'home.errMany', false),
+        (401, {'error': 'Unauthorized'}, null, false),
+      ]) {
+        final h = await withVisits();
+        var done = false;
+        final out = h.home.cancelVisit(visit, note: '', done: () => done = true);
+        await settle();
+        await h.answer(status, body);
+        await loads(h, []);
+        expect(await out, line, reason: '$status');
+        expect(done, isFalse, reason: '$status');
+        expect(h.paths.contains('GET /api/me'), loaded, reason: '$status');
+      }
+    });
+
     test('the body is the web\'s: the visit, the day, the time and the note, trimmed', () async {
       final h = await withExtras([]);
       unawaited(h.home.askNewTime(visit, date: '2026-12-17', time: '14:00', note: '  Pärastlõunal  '));

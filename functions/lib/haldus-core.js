@@ -481,6 +481,17 @@ function visitCanMove(booking) {
 }
 
 /**
+ * The family can call off a visit that is still ahead: agreed and not yet begun. One already released
+ * for a new time is put away with its wish instead (POST /api/me/requests/cancel).
+ */
+function visitCanCancel(booking, now) {
+  if (!booking || (booking.status !== 'scheduled' && booking.status !== 'confirmed')) return false;
+  const at = booking.scheduledAt;
+  const start = at && typeof at.toDate === 'function' ? at.toDate() : at ? new Date(at) : null;
+  return !!start && !Number.isNaN(start.getTime()) && start.getTime() > new Date(now).getTime();
+}
+
+/**
  * "Paku teist aega": the specialist offers one day and clock time on a wish and the client accepts
  * it in the app. The wish stays `requested`, so every reader of open wishes behaves as before; the
  * offer lives in `request.proposal` and lapses on its own when its start passes.
@@ -2699,6 +2710,7 @@ module.exports = {
   windowForClock,
   requestedTimeLabel,
   visitCanMove,
+  visitCanCancel,
   sanitizeProposal,
   acceptedPrice,
   proposalState,

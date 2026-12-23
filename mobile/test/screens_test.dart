@@ -4274,6 +4274,122 @@ void main() {
       expect(MaterialLocalizations.of(dialog).formatMediumDate(DateTime(2026, 12, 15)), isNot(contains('Dec 15')));
     });
 
+    // ---- „Tühista visiit“ under the new-time form ----
+
+    /// The POST as `post` answers it (200 with the visit when none); /api/me holds the visit until it is off
+    Future<http.Response> Function(http.Request) cancelServer(List<http.Request> posts, {Future<http.Response> Function()? post}) {
+      var off = false;
+      return (req) async {
+        if (req.url.path == '/api/me/requests/cancel-visit') {
+          posts.add(req);
+          final r = post == null ? json(200, {'success': true, 'cancelled': ['b1']}) : await post();
+          off = r.statusCode == 200;
+          return r;
+        }
+        if (req.url.path == '/api/me') {
+          return json(200, {'order': {'id': 'o1', 'status': 'active', 'timeZone': 'Europe/Tallinn'}, 'bookings': [if (!off) _homeVisit, _homeExtra]});
+        }
+        return json(200, _homeExtras());
+      };
+    }
+
+    // AlertDialog.adaptive is a subclass of its own, so the dialog is found by what it is
+    final dialog = find.byWidgetPredicate((w) => w is AlertDialog);
+    Finder inDialog(String label) => find.descendant(of: dialog, matching: find.text(label));
+
+    testWidgets('„Tühista visiit“ asks first; „Loobu“ sends nothing; a yes sends the visit and the note, shows its own check and Ajad loses the visit', (tester) async {
+      final posts = <http.Request>[];
+      final rig = await open(tester, (s) => _home(s, bookings: [_homeVisit, _homeExtra], extras: _homeExtras()), answer: cancelServer(posts));
+      await _push(tester, TimesScreen(state: rig.state, home: rig.state.home!));
+      expect(find.text('Muuda aega'), findsNWidgets(2));
+      await press(tester, find.text('Muuda aega').first);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Oleme reisil');
+      final link = find.widgetWithText(PLink, 'Tühista visiit');
+      expect(link, findsOneWidget);
+      expect(tester.getTopLeft(link).dy, greaterThan(tester.getBottomLeft(find.byType(PGo)).dy), reason: 'under the buttons');
+      await press(tester, link);
+      await tester.pumpAndSettle();
+      expect(inDialog('Kas tühistad selle visiidi? T 15. detsember 10:00 jääb ära.'), findsOneWidget);
+      await tester.tap(inDialog('Loobu'));
+      await tester.pumpAndSettle();
+      expect(posts, isEmpty);
+      expect(find.byType(NewTimeScreen), findsOneWidget);
+      expect(find.text('Oleme reisil'), findsOneWidget);
+      await press(tester, link);
+      await tester.pumpAndSettle();
+      await tester.tap(inDialog('Tühista visiit'));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(posts.single.body), {'bookingId': 'b1', 'note': 'Oleme reisil'});
+      expect(find.text('Visiit on tühistatud'), findsOneWidget);
+      expect(find.text('Koduhoidja sai teate.'), findsOneWidget);
+      expect(find.text('Soov on saadetud'), findsNothing);
+      expect(find.byType(DoneMark), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 2400));
+      expect(find.byType(NewTimeScreen), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(find.byType(NewTimeScreen), findsNothing);
+      expect(find.byType(TimesScreen), findsOneWidget);
+      expect(find.text('Muuda aega'), findsOneWidget, reason: 'the other visit stands');
+    });
+
+    testWidgets('„Tühistan…“ is the link\'s own word: „Saada“ keeps its, everything rests and the way back waits; a refusal stays with its line and the note', (tester) async {
+      final answer = Completer<http.Response>();
+      final posts = <http.Request>[];
+      final rig = await open(tester, (s) => _home(s, bookings: [_homeVisit, _homeExtra], extras: _homeExtras()), answer: cancelServer(posts, post: () => answer.future));
+      await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: _homeVisit, back: 'home.tabCalendar'));
+      await tester.enterText(find.byType(TextField), 'Oleme reisil');
+      await press(tester, find.byType(PLink));
+      await tester.pumpAndSettle();
+      await tester.tap(inDialog('Tühista visiit'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(PLink, 'Tühistan…'), findsOneWidget);
+      expect(tester.widget<PLink>(find.byType(PLink)).onPressed, isNull);
+      expect(find.widgetWithText(PGo, 'Saada'), findsOneWidget);
+      expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
+      expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(find.byType(NewTimeScreen), findsOneWidget);
+      const gone = 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.';
+      answer.complete(json(400, {'error': gone}));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      expect(find.byType(NewTimeScreen), findsOneWidget);
+      expect(find.widgetWithText(ErrLine, gone), findsOneWidget);
+      expect(find.text('Oleme reisil'), findsOneWidget);
+      expect(find.widgetWithText(PLink, 'Tühista visiit'), findsOneWidget);
+      expect(find.text('Visiit on tühistatud'), findsNothing);
+    });
+
+    testWidgets('the link and its question fit a 320 px phone in every language, and the question is never left with a second „Cancel“', (tester) async {
+      const keep = {'et': 'Loobu', 'en': 'Keep the visit', 'ru': 'Оставить визит', 'es': 'Mantener la visita'};
+      const go = {'et': 'Tühista visiit', 'en': 'Cancel visit', 'ru': 'Отменить визит', 'es': 'Cancelar visita'};
+      for (final lang in keep.keys) {
+        final rig = Rig(prefs: {AppState.langKey: lang}, answer: (_) async => json(200, {}));
+        await show(tester, _home(rig.state, extras: _homeExtras()), 320, height: 568);
+        await _push(tester, NewTimeScreen(state: rig.state, home: rig.state.home!, booking: _homeVisit, back: 'home.tabCalendar'));
+        final link = find.widgetWithText(PLink, go[lang]!);
+        expect(link, findsOneWidget, reason: lang);
+        expect(tester.getSize(link).height, greaterThanOrEqualTo(44), reason: lang);
+        await press(tester, link);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull, reason: lang);
+        expect(inDialog(go[lang]!), findsOneWidget, reason: lang);
+        expect(inDialog(keep[lang]!), findsOneWidget, reason: lang);
+        final box = tester.getRect(dialog);
+        for (final label in [go[lang]!, keep[lang]!]) {
+          final r = tester.getRect(inDialog(label));
+          expect(r.left >= box.left && r.right <= box.right, isTrue, reason: '$lang $label');
+        }
+        await tester.tap(inDialog(keep[lang]!));
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('„Saadan…“ rests „Loobu“, the back link, the way back and the fields until the answer', (tester) async {
       final answer = Completer<http.Response>();
       final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer(post: () => answer.future));

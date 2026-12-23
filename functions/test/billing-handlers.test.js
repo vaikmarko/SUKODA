@@ -954,6 +954,7 @@ function providerMails(lang, country, deps = {}) {
     digest: E.providerDigestEmail({ provider, skipped: [{ customerName: 'Mari Kask', date: '2026-12-31', taken: true }] }),
     message: E.requestMessageEmail({ toSide: 'provider', order, request: { serviceId: 'deep-clean' }, fromName: 'Mari', text: 'Hi', lang: L, country }),
     cancelled: E.requestCancelledProviderEmail({ lang: L, country, request: { serviceId: 'deep-clean', customerName: 'Mari Kask' } }),
+    visitOff: E.visitCancelledProviderEmail({ lang: L, country, order, booking: { scheduledAt: start, endTime: new Date(start.getTime() + 7200000) }, extras: [{ serviceId: 'flowers', scheduledAt: start }], note: 'Hi' }),
     accepted: E.proposalAcceptedProviderEmail({ provider, order, request: { serviceId: 'deep-clean' }, fromName: 'Mari', start }),
     plan: E.planActivatedEmail({ provider, plan: 'pro' }),
     planEnded: E.planEndedEmail({ provider }),
@@ -2327,6 +2328,53 @@ test('a family that goes away loses the clean with its extras, and gets both bac
   assert.deepEqual(states(b, 'bookings', VISITS), { clean: 'scheduled', flowers: 'scheduled', windows: 'scheduled', evening: 'scheduled', other: 'scheduled' });
   assert.deepEqual(states(b, 'serviceRequests', WISHES), { rf: 'confirmed', rw: 'confirmed', re: 'confirmed', ro: 'confirmed' });
   assert.deepEqual(pushed, [], 'the family did it itself');
+});
+
+test('a family cancels one clean itself: its extras and their wishes go with it, the housekeeper alone is told once, and the rhythm leaves the day empty', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
+  const pushed = [];
+  t.mock.method(require('../push.js'), 'deliver', async (note) => { pushed.push([note.type, note.audience, note.title, note.body]); return { sent: true, dead: [] }; });
+  const schedule = { active: true, frequency: 'weekly', anchorDate: '2026-12-15', time: '10:00', durationMin: 120, providerId: 'p1' };
+  const order = cleanHome({ schedule });
+  const b = boot({ services: ['cleaning'] }, { client: owner(order), orders: { o1: order, o2: cleanHome() }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock } });
+  b.db._cols.bookings = new Map(Object.entries({ ...cleanDay(), past: cleanAt('2026-12-08T08:00:00Z'), theirs: { ...cleanAt('2026-12-15T08:00:00Z'), orderId: 'o2' } }));
+  b.db._cols.serviceRequests = cleanWishes();
+  const cancel = (bookingId, note) => b.call('/api/me/requests/cancel-visit', { bookingId, note }, {}, 'portalExtrasApi');
+  assert.equal((await cancel('theirs')).status, 404, 'another home\'s visit');
+  assert.equal((await cancel('past')).status, 400, 'a visit already behind');
+  assert.equal(b.mails.length, 0);
+
+  const r = await cancel('clean', 'Oleme reisil');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.cancelled.sort(), ['clean', 'flowers', 'windows']);
+  assert.deepEqual(states(b, 'bookings', [...VISITS, 'past', 'theirs']), { clean: 'cancelled', flowers: 'cancelled', windows: 'cancelled', evening: 'scheduled', other: 'scheduled', past: 'scheduled', theirs: 'scheduled' });
+  assert.deepEqual(states(b, 'serviceRequests', WISHES), { rf: 'cancelled', rw: 'cancelled', re: 'confirmed', ro: 'confirmed' });
+  for (const id of ['clean', 'flowers', 'windows']) {
+    const v = b.db._cols.bookings.get(id);
+    assert.deepEqual([v.cancelledBy, v.cancelReason], ['client', 'Pere tühistas visiidi'], id);
+    // Marked as none of these, the rhythm does not write the day again and removing an away period does not bring it back
+    assert.deepEqual([v.heldForReschedule, v.scheduleSuperseded, v.awayPeriodId], [undefined, undefined, undefined], id);
+  }
+  assert.equal(b.db._cols.bookings.get('clean').scheduleOccurrence, '2026-12-15');
+  assert.equal(b.db._cols.serviceRequests.get('rf').cancelledBy, 'client');
+  // One letter and one push, to her and not to the family
+  assert.deepEqual(b.mails.map((m) => m.to), ['mari@example.com']);
+  assert.equal(b.mails[0].subject, 'SUKODA | Visiit tühistatud — Kati');
+  const said = b.mails[0].html.replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(said, /Kati tühistas visiidi: teisipäev, 15\. detsember, 10:00\. .*Jääb ära 10:00 Teisipäev, 15\. detsember.*Aadress: Pikk 1 .*Värsked lilled: Teisipäev, 15\. detsember, 09:00 .*Aknad ja rõdu: Teisipäev, 15\. detsember, 10:00 .*Märkus: Oleme reisil .*Sul pole vaja midagi teha\. Teised ajad jäävad samaks\./);
+  assert.deepEqual(pushed, [['visit_time', 'provider', 'Visiit tühistatud', 'Kati tühistas visiidi: teisipäev, 15. detsember, 10:00.']]);
+
+  const again = await cancel('clean');
+  assert.equal(again.status, 400, 'a second press');
+  assert.equal(again.body.error, 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.');
+  assert.equal(b.mails.length, 1);
+
+  // The nightly top-up fills the weeks after it and leaves 15.12 alone
+  t.mock.timers.setTime(Date.parse('2026-12-11T05:00:00Z')); // 07:00 in Tallinn
+  await b.haldus.functions.generateScheduledVisits();
+  const live = [...b.db._cols.bookings.values()].filter((v) => v.orderId === 'o1' && v.source === 'schedule' && v.status !== 'cancelled').map((v) => v.scheduledAt.toDate().toISOString().slice(0, 10)).sort();
+  assert.deepEqual(live.slice(0, 2), ['2026-12-22', '2026-12-29']);
+  assert.equal(b.db._cols.bookings.get('clean').status, 'cancelled');
 });
 
 test('a family that gives up on a new time leaves no flowers on the day of the released clean', async (t) => {
