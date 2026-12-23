@@ -116,7 +116,7 @@ Marko 23.12.2026: Eesti koristaja peab saama kasutada sama hästi kui enne. See 
 
 Marko 23.12.2026:
 1. **USA-s ja Suurbritannias on kliendi keelena ees valitud inglise keel,** sest sealne klient räägib enamasti inglise keelt. Koduhoidja saab seda ühe vajutusega muuta. Mujal väljaspool Eestit jääb kehtima 9.12.2026 otsus „töölaua keel“.
-2. **Pro jääb USA-s proovikatse ajaks 9 € kuus.** Dollarihinna otsustab Marko enne partnerite kirjade saatmist.
+2. **Pro jääb USA-s proovikatse ajaks 9 € kuus.** Partnereid ja kirju ei ole (Marko 23.12.2026), seega dollarihinnal tähtaega ei ole.
 3. **Hinnaviga pere veebis parandatakse ka Eestis:** koduhoidja enda klient näeb koristust tellides koduhoidja hinda või hinda ei näe, nagu äpis.
 
 ## Kontrolli tulemus

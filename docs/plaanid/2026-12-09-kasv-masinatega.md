@@ -92,7 +92,7 @@ Ootus on aus: uus domeen hakkab otsingust kasu tooma 6–12 kuu pärast. Seetõt
 - **Väravakatse reklaam:** Meta reklaam Hispaanias. Hinnang 100–150 €, sest 50 € ostab ainult 60–70 klõpsu.
   - Katkestame, kui klõpsamise määr jääb alla 0,8% või kui 60 klõpsu järel pole ühtegi registreerumist.
   - Jätkame, kui klõpsanutest registreerub vähemalt 5% ja pooled neist aktiveeruvad. Aktiveerumine tähendab, et nädalaga on lisatud üks kodu ja üks visiit.
-- **Partnerid:** koristajate koolitajad ja YouTube'i kanalid, mis õpetavad koduhoidjaid. Agent kirjutab kirja mustandi ja sina saadad selle.
+- **Partnerid jäävad ära:** partnereid meil ei ole ja kirju kellelegi ei saada (Marko 23.12.2026).
 - **Sõnumid:** mõlemale poolele on vastumeelsed samad kolm küsimust: „kas sa tuled?“, „kas saame aega muuta?“ ja „kas sa maksid?“. SUKODA saadab need mõlema eest ära. Perele ei müü me kontrolli, sest koduhoidja ütleb kutsest ära, kui ta tunneb, et teda jälgitakse.
 
 ## Värav: üks arv
@@ -154,14 +154,12 @@ Matemaatika: 10 000 koduhoidjat tähendab kutsete mõju arvestades umbes 7 000 m
 | Kirjutaja ja valvur | iga päev | vastuse mustand vestluse keeles. Valvur viskab mustandi välja, kui grupp keelab lingid, kui mustand on rohkem kui 60% sarnane viimase 30-ga, kui „ma ehitan SUKODA-t“ puudub või kui grupis on täna juba vastatud. |
 | Lehtede ehitaja | iga nädal | tööriistalehed, juhendid ja hinnalehed ühest andmefailist, kus on allikad ja kuupäevad. Kui leht pole 90 päevaga otsingus ühtegi korda näha olnud, peidetakse see otsingumootorite eest. |
 | Tõlkija | iga nädal | uued tekstid kõigis keeltes. Kõik, mis jõuab perele, läheb emakeelsele ülevaatajale. |
-| Partnerite otsija | iga nädal | keele kohta 10 koolitajat, kanalit või poodi. Tulemuseks on ainult kirjade mustandid Gmailis. |
 | Poe agent | iga kuu | märksõnad, tutvustuslehed sihtrühmade kaupa, hinnangute jälgimine |
 | Reklaamianalüütik | iga nädal | rakendab reeglit (katkestame või jätkame) ja pakub 3 uut reklaami. Avaldad sina. |
 | Staabiülem | esmaspäeviti | näidikulaud ja „3 otsust Markole“ |
 
-**Sinu 20 minutit päevas:**
+**Sinu 16 minutit päevas:**
 - 12 minutit järjekorrale, umbes 10 vastust;
-- 4 minutit 2–3 kirja mustandi saatmisele;
 - 4 minutit vastustele, mille mustand on valmis.
 
 **Agendid kunagi:**
