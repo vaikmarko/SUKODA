@@ -39,13 +39,13 @@ Marko otsus 9.12.2026, kood on muudetud:
 
 | Järjekord | Keel ja turg | Millal | Mis tuleb teha |
 |---|---|---|---|
-| 1 | **Hispaania (Hispaania)**, kus koduhoidja ja pere räägivad sama keelt | jaanuar, väravakatse | tõlge, emakeelse inimese ülevaatus enne, kui pere esimese kirja saab |
+| 1 | **Hispaania (Hispaania)**, kus koduhoidja ja pere räägivad sama keelt | pärast USA katset | tõlge, emakeelse inimese ülevaatus enne, kui pere esimese kirja saab |
 | 2 | **Inglise keel korda** | jaanuar | „housekeeper“ asemel „house cleaner“, „desk“ asemel „Start free“ |
 | 3 | **Portugali (Brasiilia)** | pärast väravat | kutsed ja kodu link WhatsAppi kaudu (wa.me), äpiteated e-kirja asemel, hinnad BRL-is, kviitung (comprovante), mitte arve |
-| 4 | **Hispaania (USA)** | pärast Hispaaniat | USA ajavööndid (kontrolli, ega meeldetuletused ja öised tööd eelda Tallinna aega), 12 tunni kell, nädal algab pühapäeval, USD |
+| 4 | **Hispaania (USA)** | jaanuar, väravakatse (Marko 23.12.2026) | tehtud 23.12.2026: ajavööndid, 12 tunni kell, dollarid ja ingliskeelse kliendi kirjad (`2026-12-23-usa-valmis.md`); nädala algus pühapäeval on tegemata |
 | 5 | **Ukraina, poola, saksa** | 2027. aasta teine pool | eeldab, et pere kirja keele saab valida koduhoidja keelest eraldi (auk 3) |
 
-Hispaania valiti väravakatse turuks, sest seal ei sega auk 3: kui koduhoidja ja pere räägivad sama keelt, on kirja keel õige ka praegu. Hispaania on ELis, hinnad on eurodes, ajavöönd on lähedal ja Meta reklaam on odav. Hispaania tulemus annab märku ka Ladina-Ameerika ja USA hispaanlaste kohta.
+**Marko 23.12.2026: väravakatse tehakse USA hispaaniakeelsete koristajatega, mitte Hispaanias.** Kliendi keel valitakse nüüd koduhoidja keelest eraldi, nii et auk 3 seda enam ei takista. Varasem põhjendus: Hispaania valiti väravakatse turuks, sest seal ei sega auk 3: kui koduhoidja ja pere räägivad sama keelt, on kirja keel õige ka praegu. Hispaania on ELis, hinnad on eurodes, ajavöönd on lähedal ja Meta reklaam on odav. Hispaania tulemus annab märku ka Ladina-Ameerika ja USA hispaanlaste kohta.
 
 Venekeelne töölaud on tegelikult täielik: tekstid on eraldi failis `assets/js/haldus-ru.js`. Esialgne väide, et see on eesti keeles, oli vale. Pere kutse kiri läheb nüüd kutsuja keeles.
 
@@ -140,7 +140,7 @@ Kaks auditit (9.12.2026, kultuur ja stiil ning tehniline skaleeritavus) jõudsid
 |---|---|---|
 | Detsembri lõpp kuni jaanuari keskpaik | Augud 1–5, päritolumärge, WhatsAppi jagamine, tekstide parandused, **rahvusvaheline vundament** (allpool). 10 vestlust. | Augud suletud, vundament testidega kaetud, 10 vestluse arvud kirjas |
 | Jaanuar | Domeen ja keelekaustad, hispaania keel koos ülevaatusega, hinnakalkulaator, poodides avaldamine niipea, kui kontod on käes | Lehed on otsingus indekseeritud, rakendus on poes |
-| Veebruar–märts | Väravakatse Hispaanias. Otsingutöö jätkub iga nädal. | 28. päeva arv vähemalt 20 koduhoidja peal |
+| Veebruar–märts | Väravakatse USA hispaaniakeelsete koristajatega. Otsingutöö jätkub iga nädal. | 28. päeva arv vähemalt 20 koduhoidja peal |
 | Aprill–juuni | Kui värav läheb läbi: reklaam võitjale, Brasiilia, USA hispaania keel | Uusi aktiivseid koduhoidjaid kuus, kanalite kaupa |
 | Juuli–detsember | Ukraina, poola ja saksa keel. Otsingutöö kahes kõige tugevamas keeles. | 10 000 aktiivset koduhoidjat |
 
@@ -187,7 +187,7 @@ Tehtud 9.12.2026: hind (5 kodu tasuta, Pro 9 €), Stuudio kaob, lisatasuga teen
 
 1. **Domeen.** Soovitus on `sukoda.app`, riigidomeenid ainult suunamisena. Ost on sinu käik.
 2. **Sõnad igas keeles** (vundamendi punkt 6): tabel on failis `2026-12-09-sonad.md` ja ootab sinu kinnitust, enne kui tõlkija alustab.
-3. **Väravakatse Hispaanias** koos emakeelse ülevaatajaga ja 100–150 € reklaamiga, kui vundament on valmis.
+3. **Väravakatse USA hispaaniakeelsete koristajatega** (Marko 23.12.2026, varem Hispaanias) koos emakeelse ülevaatajaga ja 100–150 € reklaamiga, kui vundament on valmis.
 4. **10 vestlust koduhoidjatega,** kahe nädala õpe enne katset.
 5. **Facebooki reegel:** agent kirjutab, sina saadad. Automaatset postitamist ei ole.
 6. **Visiidikirjad äpiteadeteks.** See muudab, kes ja mis kanali kaudu teate saab.
