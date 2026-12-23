@@ -42,6 +42,7 @@ function makeDb(seed) {
     const m = cols[name];
     const docRef = (id) => ({
       id,
+      path: `${name}/${id}`,
       async get() { return { exists: m.has(id), id, ref: docRef(id), data: () => m.get(id) }; },
       async update(patch) {
         const row = { ...m.get(id), ...patch };
@@ -2044,7 +2045,7 @@ const cleanAt = (iso, extra = {}) => ({ orderId: 'o1', providerId: 'p1', status:
 const cleanHome = (extra = {}) => ({ status: 'paid', providerId: 'p1', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' }, ...extra });
 // index.js's formatters, with the words Intl gives: the letters' dates are read below
 const wordDate = (date, lang, zone) => { const w = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'et-EE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: zone || 'Europe/Tallinn' }).format(date); return w.charAt(0).toUpperCase() + w.slice(1); };
-const clock = (date, zone) => new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: zone || 'Europe/Tallinn' }).format(date);
+const clock = (date, zone, country) => core.clockText(new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: zone || 'Europe/Tallinn' }).format(date), country);
 const deskOf = (orders, bookings, provider = {}, deps = {}) => {
   const b = boot({ services: ['cleaning'], ...provider }, { orders, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock, ...deps } });
   b.db._cols.bookings = new Map(Object.entries(bookings));
@@ -2257,6 +2258,50 @@ test('„homme“ is not shown after the visit has started, nor the morning coun
   assert.deepEqual(asked, ['2026-12-10T22:00:00.000Z'], 'midnight in Tallinn');
 });
 
+test('a US home reads a visit in 12 hours and is saved in its own zone; an Estonian home reads 14:30 as before', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T16:00:00Z') });
+  const us = { timeZone: 'America/Chicago', country: 'US', lang: 'en' };
+  const moved = async (home, desk) => {
+    const b = deskOf({ o1: cleanHome(home) }, { v1: cleanAt('2026-12-15T16:00:00Z') }, desk);
+    const r = await b.call('/api/haldus/visits/reschedule', { bookingId: 'v1', date: '2026-12-17', time: '14:30', notify: true });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    return { at: at(b, 'v1'), html: b.mails.map((m) => m.html).join('') };
+  };
+  const houston = await moved(us, us);
+  assert.equal(houston.at, '2026-12-17T20:30:00.000Z');
+  assert.match(houston.html, />2:30\u00a0PM</);
+  assert.match(houston.html, /10:00\u00a0AM<\/s>/, 'the old time too');
+  assert.doesNotMatch(houston.html, /14:30/);
+  const tallinn = await moved({}, {});
+  assert.equal(tallinn.at, '2026-12-17T12:30:00.000Z');
+  assert.match(tallinn.html, />14:30</);
+  assert.doesNotMatch(tallinn.html, /[AP]M</);
+  // The desk away: the family reads its visit's clock in the home's country
+  const b = deskOf({ o1: cleanHome(us) }, { v1: cleanAt('2026-12-15T20:30:00Z') }, us);
+  const r = await b.call('/api/haldus/away', { from: '2026-12-15', to: '2026-12-15' });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.match(b.mails.map((m) => m.html).join(''), /, 2:30\u00a0PM/);
+});
+
+test('upkeep reminders: a US home and a US desk hear on their own Monday at 8 and once; Tallinn hears with the Monday job', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-14T06:00:00Z') });
+  const item = (id, doneBy) => ({ id, name: 'Filter', everyMonths: 6, nextDueAt: '2026-12-20', doneBy });
+  const home = (email, more = {}) => ({ status: 'paid', providerId: 'p1', customer: { name: 'Kati', email, address: 'Pikk 1' }, maintenance: [item('m1', 'home'), item('m2', 'provider')], maintenanceNextDue: '2026-12-20', ...more });
+  const run = async (desk) => {
+    const b = boot({ services: ['cleaning'], ...desk }, { orders: { ee: home('ee@example.com'), us: home('us@example.com', { timeZone: 'America/New_York', country: 'US', lang: 'en' }) } });
+    const heard = async (iso, job) => { t.mock.timers.setTime(Date.parse(iso)); b.mails.length = 0; await b.haldus.functions[job](); return b.mails.map((m) => m.to).sort(); };
+    return {
+      monday: await heard('2026-12-14T06:00:00Z', 'sendMaintenanceReminders'), // 08:00 in Tallinn, 01:00 in New York
+      early: await heard('2026-12-14T12:00:00Z', 'generateScheduledVisits'),
+      eight: await heard('2026-12-14T13:00:00Z', 'generateScheduledVisits'), // 08:00 in New York
+      again: await heard('2026-12-14T13:00:00Z', 'generateScheduledVisits'),
+      next: await heard('2026-12-21T13:00:00Z', 'generateScheduledVisits'),
+    };
+  };
+  assert.deepEqual(await run({}), { monday: ['ee@example.com', 'mari@example.com'], early: [], eight: ['us@example.com'], again: [], next: [] });
+  assert.deepEqual(await run({ timeZone: 'America/New_York', country: 'US' }), { monday: ['ee@example.com'], early: [], eight: ['mari@example.com', 'us@example.com'], again: [], next: [] });
+});
+
 test('what the desk\'s buttons write into a family\'s thread is in the family\'s language', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
   const said = async (path, body, lang, status = 'confirmed') => {
@@ -2315,4 +2360,54 @@ test('upkeep due: one job is named in the desk\'s push, more are counted', () =>
   const two = mail(row('Aknad'), row('Filtrid'));
   assert.match(one.push.body, /Aknad/);
   assert.equal(two.push.body, '2 töö tähtaeg saabub kahe nädala jooksul. Ava töölaud ja vaata, mis tööd need on.');
+});
+
+test('each letter takes its reader\'s clock: a US home under an Estonian desk reads PM, the desk 24 hours', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T16:00:00Z') });
+  const us = { timeZone: 'America/Chicago', country: 'US', lang: 'en' };
+  const b = boot({ services: ['cleaning'] }, { client: HOME, orders: { o1: cleanHome({ ...us, source: 'manual', billing: 'provider', createdBy: 'provider:p1' }) }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock } });
+  b.db._cols.bookings = new Map([['v1', cleanAt('2026-12-15T20:30:00Z')]]);
+  const home = bearer(await ownerOf(b));
+  const read = (to) => b.mails.filter((m) => m.to === to).map((m) => m.html).join('');
+  // Which of the two got a mail; each mail read so far has its reader's clock
+  const check = (what) => {
+    const family = read('kati@example.com'), desk = read('mari@example.com');
+    if (family) { assert.match(family, /[AP]M/, what); assert.doesNotMatch(family, /14:30|15:00|16:00/, what); }
+    if (desk) assert.doesNotMatch(desk, /\d\u00a0[AP]M/, what);
+    b.mails.length = 0;
+    return [!!family, !!desk];
+  };
+  const ok = (r) => assert.equal(r.status, 200, JSON.stringify(r.body));
+  ok(await b.call('/api/me/requests/reschedule', { bookingId: 'v1', preferredDate: '2026-12-17', preferredTime: '14:30' }, home, 'portalExtrasApi'));
+  assert.deepEqual(check('the family asks'), [true, true]);
+  const [id] = [...b.db._cols.serviceRequests.keys()];
+  ok(await b.call('/api/haldus/requests/propose', { requestId: id, date: '2026-12-18', time: '15:00' }, bearer(TOKEN)));
+  assert.deepEqual(check('the desk proposes'), [true, false]);
+  ok(await b.call('/api/me/requests/accept-proposal', { requestId: id }, home, 'portalExtrasApi'));
+  check('the family accepts');
+  assert.match(b.db._cols.serviceRequests.get(id).messages.at(-1).text, /[AP]M/);
+  ok(await b.call('/api/me/requests', { serviceId: 'extra-clean', preferredDate: '2026-12-29', timeWindow: 'morning' }, home, 'portalExtrasApi'));
+  assert.match(read('kati@example.com'), /9\u00a0AM/);
+  assert.match(read('mari@example.com'), /\(9–12\)/);
+  b.mails.length = 0;
+  const extras = (await b.call('/api/me/extras', undefined, home, 'portalExtrasApi', 'GET')).body;
+  assert.match(extras.timeWindows.find((w) => w.id === 'morning').label, /AM/);
+  assert.match(extras.requests.find((r) => r.timeWindow === 'morning').timeWindowLabel, /AM/);
+  b.db._cols.bookings = new Map([['v2', reminderVisit('o1', '2026-12-11T20:30:00Z', { providerId: 'p1' })]]);
+  await b.haldus.sendVisitReminders({ clock: () => Date.now() });
+  assert.deepEqual(check('the reminder'), [true, false]);
+  b.db._cols.bookings = new Map([['v3', cleanAt('2026-12-10T14:30:00Z')]]);
+  ok(await b.call('/api/haldus/visits/missed', { bookingId: 'v3' }, bearer(TOKEN)));
+  check('no entry');
+});
+
+test('a dollar desk: no euro guide price, and the month adds up its dollar prices', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T16:00:00Z') });
+  const desk = async (p) => {
+    const b = deskOf({ o1: cleanHome({ source: 'manual', billing: 'provider', createdBy: 'provider:p1' }) }, { v1: cleanAt('2026-12-03T16:00:00Z', { status: 'completed', price: '$120' }) }, p);
+    const d = await getAs(b, '/api/haldus/me', 'haldusApi');
+    return [d.catalogue.some((s) => s.priceHint), d.invoice.months[0]?.cents || 0];
+  };
+  assert.deepEqual(await desk({ timeZone: 'America/Chicago', country: 'US' }), [false, 12000]);
+  assert.deepEqual(await desk({}), [true, 0]);
 });

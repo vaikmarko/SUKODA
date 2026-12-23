@@ -487,12 +487,26 @@ test('the invite to a household\'s own person: owner only, one link kept on scre
 test('the app shows its days and clocks in the home\'s zone as soon as the home is loaded (lõik 2)', async () => {
   const seen = [];
   const vm = app({ token: 't', loadExtras() {} });
-  vm.window.SUKODA_TIME = { useZone: (z) => { seen.push(z); return true; } };
-  await withFetch(reply(200, { order: { timeZone: 'Europe/Madrid', contacts: [] }, bookings: [] }), () => vm.loadProfile());
-  assert.deepEqual([seen, vm.authenticated], [['Europe/Madrid'], true]);
+  vm.window.SUKODA_TIME = { useZone: (z, country) => { seen.push(z, country); return true; } };
+  await withFetch(reply(200, { order: { timeZone: 'Europe/Madrid', country: 'ES', contacts: [] }, bookings: [] }), () => vm.loadProfile());
+  assert.deepEqual([seen, vm.authenticated], [['Europe/Madrid', 'ES'], true]);
   // An answer from before the zone was sent leaves the app on Tallinn (useZone of nothing is Tallinn)
   await withFetch(reply(200, { order: { contacts: [] }, bookings: [] }), () => vm.loadProfile());
-  assert.deepEqual(seen, ['Europe/Madrid', undefined]);
+  assert.deepEqual(seen, ['Europe/Madrid', 'ES', undefined, undefined]);
+});
+
+test('a US home reads 2:30 PM, and its own time asked again is still known as the same time', async () => {
+  const { clockText } = require('../lib/riik');
+  for (const [country, shown, big] of [['US', '2:30\u00a0PM', ['2:30', '\u00a0PM']], ['EE', '14:30', ['14:30', '']]]) {
+    // The country comes from the loaded home itself: Alpine redraws only what read the page's own state
+    const vm = await timed(app({ lang: 'en', order: { country } }));
+    Object.assign(vm.window.SUKODA_TIME, { formatTime: () => '14:30', clock: (time, c = '') => clockText(time, c) });
+    vm.proposeBooking = { scheduledAt: '2026-12-17T12:30:00Z' };
+    Object.assign(vm, { proposeDate: '2026-12-17', proposeTime: '14:30' });
+    assert.deepEqual([vm.formatTime('2026-12-17T12:30:00Z'), vm.bigClock({ scheduledAt: '2026-12-17T12:30:00Z' }), vm.bigClock(null), vm.proposeSame], [shown, big, ['', ''], true], country);
+    vm.proposeTime = '15:00';
+    assert.equal(vm.proposeSame, false, country);
+  }
 });
 
 // docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 5

@@ -133,8 +133,8 @@ class _WorkScreenState extends State<WorkScreen> with _Press {
     super.dispose();
   }
 
-  Future<void> _pick<T>(String title, List<T> options, T selected, void Function(T) set) async {
-    final picked = await pickFromList<T>(context, title: title, options: options, selected: selected, label: (x) => '$x');
+  Future<void> _pick<T>(String title, List<T> options, T selected, void Function(T) set, {String Function(T)? label}) async {
+    final picked = await pickFromList<T>(context, title: title, options: options, selected: selected, label: label ?? (x) => '$x');
     if (picked != null && mounted) setState(() => set(picked));
   }
 
@@ -174,13 +174,13 @@ class _WorkScreenState extends State<WorkScreen> with _Press {
       FieldPair(
         left: PSelect(
           label: t('desk.hoursFrom'),
-          value: _f.start,
-          onTap: free ? () => _pick(t('desk.hoursFrom'), workTimes(_f.start), _f.start, (x) => _f.start = x) : null,
+          value: widget.desk.view.clock(_f.start),
+          onTap: free ? () => _pick(t('desk.hoursFrom'), workTimes(_f.start), _f.start, (x) => _f.start = x, label: widget.desk.view.clock) : null,
         ),
         right: PSelect(
           label: t('desk.hoursTo'),
-          value: _f.end,
-          onTap: free ? () => _pick(t('desk.hoursTo'), workTimes(_f.end), _f.end, (x) => _f.end = x) : null,
+          value: widget.desk.view.clock(_f.end),
+          onTap: free ? () => _pick(t('desk.hoursTo'), workTimes(_f.end), _f.end, (x) => _f.end = x, label: widget.desk.view.clock) : null,
         ),
       ),
       const SizedBox(height: 20),

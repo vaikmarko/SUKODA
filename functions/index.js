@@ -70,15 +70,15 @@ function formatDate(date, lang, zone = TALLINN_TIME_ZONE) {
   return `${t.days[p.weekday]}, ${p.day}. ${t.months[p.month]} ${p.year}`;
 }
 
-/** Format time in `zone` (Europe/Tallinn unless the home has its own) */
-function formatTime(date, zone = TALLINN_TIME_ZONE) {
+/** Format time in `zone` (Europe/Tallinn unless the home has its own), as `country` reads a clock: „2:30 PM“ in the US */
+function formatTime(date, zone = TALLINN_TIME_ZONE, country = '') {
   const d = date instanceof Date ? date : date.toDate ? date.toDate() : new Date(date);
-  return d.toLocaleTimeString('et-EE', {
+  return haldusCore.clockText(d.toLocaleTimeString('et-EE', {
     timeZone: zone,
     hour: '2-digit',
     minute: '2-digit',
     hour12: false,
-  });
+  }), country);
 }
 
 const SIZE_NAMES = {
@@ -1553,7 +1553,7 @@ exports.clientReschedule = functions
             await sendEmail({
               to: provider.notifyEmail || provider.email,
               subject: `SUKODA | Klient muutis aega: ${order.customer?.name || ''}`,
-              html: `<p>${escapeHtml(order.customer?.name || 'Klient')} muutis oma visiidi aega.</p><p>Eelmine: ${oldStartDate ? escapeHtml(formatDate(oldStartDate, 'et', zone) + ', ' + formatTime(oldStartDate, zone)) : '-'}<br>Uus: ${escapeHtml(formatDate(newTime, 'et', zone) + ', ' + formatTime(newTime, zone))}</p><p><a href="${SITE_URL}/haldus">Ava haldus</a></p>`,
+              html: `<p>${escapeHtml(order.customer?.name || 'Klient')} muutis oma visiidi aega.</p><p>Eelmine: ${oldStartDate ? escapeHtml(formatDate(oldStartDate, 'et', zone) + ', ' + formatTime(oldStartDate, zone, haldusCore.countryOf(provider))) : '-'}<br>Uus: ${escapeHtml(formatDate(newTime, 'et', zone) + ', ' + formatTime(newTime, zone, haldusCore.countryOf(provider)))}</p><p><a href="${SITE_URL}/haldus">Ava haldus</a></p>`,
             });
           }
         } catch (notifyErr) {

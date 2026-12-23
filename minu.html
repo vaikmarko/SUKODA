@@ -334,7 +334,7 @@
             if (res.ok) {
                 const data = await res.json();
                 // Every day and clock in the app is the home's own (lõik 2); a home without a zone is Tallinn
-                window.SUKODA_TIME.useZone(data.order.timeZone);
+                window.SUKODA_TIME.useZone(data.order.timeZone, data.order.country);
                 this.order = data.order;
                 this.viewer = data.viewer || null; // who is logged in: primary customer or a household member
                 this.bookings = data.bookings || [];
@@ -1496,7 +1496,7 @@
         const raw = String(request.preferredDate);
         const iso = raw.length === 10 ? raw + 'T12:00:00' : raw;
         const day = this.formatDate(iso);
-        return day.charAt(0).toUpperCase() + day.slice(1) + (request.preferredTime ? ' ' + request.preferredTime : '');
+        return day.charAt(0).toUpperCase() + day.slice(1) + (request.preferredTime ? ' ' + this.clock(request.preferredTime) : '');
     },
     get pendingReschedules() {
         return (this.extras.requests || []).filter((r) => r.type === 'reschedule' && r.status === 'requested');
@@ -1557,7 +1557,7 @@
     /** The visit's own time is not a new time: asking for it would only cancel the visit */
     get proposeSame() {
         const at = this.proposeBooking?.scheduledAt;
-        return !!at && window.SUKODA_TIME.getDateString(new Date(at)) === this.proposeDate && this.formatTime(at) === this.proposeTime;
+        return !!at && window.SUKODA_TIME.getDateString(new Date(at)) === this.proposeDate && this.clockOf(at) === this.proposeTime;
     },
     async submitPropose() {
         if (!this.proposeBooking || !this.proposeDate || !this.proposeTime || this.proposeSame || this.proposeProcessing) return;
@@ -1977,7 +1977,7 @@
         if (Number.isInteger(s.weekday)) {
             day = new Intl.DateTimeFormat(this.locale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 0, 4 + s.weekday)));
         }
-        const when = [day, s.time].filter(Boolean).join(' ');
+        const when = [day, s.time && this.clock(s.time)].filter(Boolean).join(' ');
         const out = [freq, when].filter(Boolean).join(', ') || this.t('pkgAgreed');
         return out.charAt(0).toUpperCase() + out.slice(1);
     },
@@ -2064,10 +2064,16 @@
 
 
 
-    formatTime(iso) {
+    /** „14:30“ of a moment, for values and comparisons; formatTime is what the page shows */
+    clockOf(iso) {
         if (!iso) return '';
         return window.SUKODA_TIME.formatTime(iso, this.locale(), { hour: '2-digit', minute: '2-digit' });
     },
+    // The country is read from the home itself, so what was drawn before it was loaded is drawn again after
+    clock(time) { return window.SUKODA_TIME.clock(time, this.order?.country); },
+    formatTime(iso) { return this.clock(this.clockOf(iso)); },
+    /** The card's large clock: „10:30“ and, in the US, a small „PM“ after it */
+    bigClock(visit) { const [time, half] = this.formatTime(visit?.scheduledAt).split('\u00A0'); return [time, half ? '\u00A0' + half : '']; },
 }">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[10000] focus:bg-accent focus:text-paper focus:px-4 focus:py-2 focus:text-sm focus:font-sans" x-text="t('skipToContent')"></a>
 
@@ -2131,7 +2137,7 @@
                 <div class="mt-8"><h1 class="p-sub-title" x-text="cleanerFirst(null) ? t('greetTitle', { name: cleanerFirst(null) }) : t('greetTitleAny')"></h1></div>
                 <article class="p-sheet p-6 mt-6" x-show="nextCleanVisit">
                     <p class="eyebrow" x-text="t('nextVisitEyebrow')"></p>
-                    <p class="p-clock" x-text="nextCleanVisit ? formatTime(nextCleanVisit.scheduledAt) : ''"></p>
+                    <p class="p-clock"><span x-text="bigClock(nextCleanVisit)[0]"></span><small x-text="bigClock(nextCleanVisit)[1]"></small></p>
                     <p class="mt-1.5 text-lg" x-text="nextCleanVisit ? homeWeekdayDate(nextCleanVisit.scheduledAt) : ''"></p>
                     <p class="text-muted mt-1" x-show="order?.customerAddress || order?.address" x-text="homeTitle()"></p>
                 </article>
@@ -2221,7 +2227,7 @@
 
     <article class="p-sheet p-6 mt-5" x-show="homeVisit()" x-cloak>
       <p class="eyebrow" x-text="t('nextVisitEyebrow')"></p>
-      <p class="p-clock" x-text="homeVisit() ? formatTime(homeVisit().scheduledAt) : ''"></p>
+      <p class="p-clock"><span x-text="bigClock(homeVisit())[0]"></span><small x-text="bigClock(homeVisit())[1]"></small></p>
       <p class="mt-1.5 text-lg" x-text="homeVisit() ? homeWeekdayDate(homeVisit().scheduledAt) : ''"></p>
       <div class="mt-5 pt-4 border-t border-line flex items-center gap-3" x-show="cleanerFirst(homeVisit())">
         <span class="font-serif text-xl w-10 h-10 rounded-full bg-cream inline-flex items-center justify-center shrink-0" x-text="(cleanerFirst(homeVisit()) || ' ').charAt(0)"></span>
@@ -2672,7 +2678,7 @@
                             <p class="eyebrow mb-3" x-text="t('availableTimes')"></p>
                             <div class="grid grid-cols-3 gap-2">
                                 <template x-for="time in rescheduleAvailableTimes" :key="time">
-                                    <button type="button" @click="rescheduleTime = time" class="p-seg" :class="{ 'is-on': rescheduleTime === time }" :aria-pressed="rescheduleTime === time" x-text="time"></button>
+                                    <button type="button" @click="rescheduleTime = time" class="p-seg" :class="{ 'is-on': rescheduleTime === time }" :aria-pressed="rescheduleTime === time" x-text="clock(time)"></button>
                                 </template>
                             </div>
                         </div>

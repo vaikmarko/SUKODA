@@ -138,7 +138,7 @@ extension AddClient on DeskView {
     if (f.frequency == 'none') return '';
     final date = f.frequency == 'once' ? f.oneOffDate : nextWeekday(f.weekday);
     if (date.isEmpty) return '';
-    final line = t('desk.firstVisit', {'when': fmtDateLong(date), 'time': f.time, 'hours': '${durationForSize(f.size) ~/ 60}'});
+    final line = t('desk.firstVisit', {'when': fmtDateLong(date), 'time': clock(f.time), 'hours': '${durationForSize(f.size) ~/ 60}'});
     return f.frequency != 'once' && holidayName(date) != null ? '$line ${t('desk.holidaySkip')}' : line;
   }
 

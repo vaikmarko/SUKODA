@@ -44,3 +44,23 @@ test('the US reads a 12-hour clock, everyone else the time as it is stored', () 
   for (const [time, country, want] of CASES.clock) assert.equal(riik.clockText(time, country), want, `${country} ${time}`);
   assert.equal(riik.clockText(undefined, 'US'), undefined);
 });
+
+test('the letters\' own formatTime (index.js) writes the clock of the reader\'s country', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../index.js'), 'utf8');
+  const at = src.indexOf('function formatTime(');
+  const formatTime = new Function('haldusCore', 'TALLINN_TIME_ZONE', `return ${src.slice(at, src.indexOf('\n}', at) + 2)};`)(require('../lib/haldus-core'), 'Europe/Tallinn');
+  const visit = new Date('2026-12-17T20:30:00Z');
+  assert.deepEqual([formatTime(visit), formatTime(visit, 'Europe/London', 'GB'), formatTime(visit, 'America/Chicago', 'US'), formatTime(new Date('2026-12-17T06:00:00Z'), 'America/Chicago', 'US')],
+    ['22:30', '20:30', `2:30${NB}PM`, `12:00${NB}AM`]);
+});
+
+test('a time control shows the country\'s clock and keeps HH:MM as its value; the client\'s language row picks', () => {
+  const page = (name) => require('fs').readFileSync(require('path').join(__dirname, '..', '..', name), 'utf8');
+  const desk = page('haldus.html'), home = page('minu.html');
+  assert.equal((desk.match(/<option :value="tm" x-text="clock\(tm\)">/g) || []).length, 3);
+  assert.match(desk, /@click="customerModal\.form\.time = tm"[^>]*x-text="clock\(tm\)"/);
+  assert.match(desk, /@click="propose\.time = c;[^>]*x-text="clock\(c\)"/);
+  assert.match(home, /@click="rescheduleTime = time"[^>]*x-text="clock\(time\)"/);
+  assert.equal((home.match(/<small x-text="bigClock\((?:nextCleanVisit|homeVisit\(\))\)\[1\]"><\/small>/g) || []).length, 2);
+  assert.match(desk, /<div x-show="customerModal\.form\.lang">[\s\S]{0,500}@click="customerModal\.form\.lang = l\.code"/);
+});

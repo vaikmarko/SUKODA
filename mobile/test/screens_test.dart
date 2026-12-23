@@ -542,7 +542,7 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
     await _push(tester, ProposeScreen(state: s, desk: s.desk!, r: s.desk!.wish('w1')!));
     await tester.tap(find.byType(PChoice).first);
     await tester.pumpAndSettle();
-    await _tapText(tester, '11:00');
+    await _tapText(tester, s.desk!.view.clock('11:00'));
     await _tapText(tester, s.t('desk.proposeSend', {'when': s.desk!.view.whenMid('2026-12-11', '11:00')}));
     expect(find.text(s.t('desk.proposeAnyway')), findsOneWidget);
   },

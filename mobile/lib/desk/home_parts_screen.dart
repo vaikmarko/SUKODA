@@ -192,8 +192,8 @@ class _ScheduleScreenState extends State<ScheduleScreen> with _Saves {
             label: t('desk.timeLabel'),
             child: PSelect(
               label: t('desk.timeLabel'),
-              value: _f.time,
-              onTap: lock ? null : () => pick(t('desk.timeLabel'), v.visitTimes(_time0), _f.time, (s) => s, (s) => _f.time = s),
+              value: v.clock(_f.time),
+              onTap: lock ? null : () => pick(t('desk.timeLabel'), v.visitTimes(_time0), _f.time, v.clock, (s) => _f.time = s),
             ),
           ),
           const SizedBox(height: 20),

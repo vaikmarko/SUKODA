@@ -202,7 +202,7 @@ extension Calendar on DeskView {
       dur = 60;
     }
     final scheduleTime = _str(schedule?['time']);
-    var time = booking != null ? fmtTime(_str(booking['scheduledAt'])) : (scheduleTime.isNotEmpty ? scheduleTime : '10:00');
+    var time = booking != null ? clockOf(_str(booking['scheduledAt'])) : (scheduleTime.isNotEmpty ? scheduleTime : '10:00');
     if (!RegExp(r'^\d\d:\d\d$').hasMatch(time)) time = '10:00';
     final cat = catalogue;
     return VisitDraft(

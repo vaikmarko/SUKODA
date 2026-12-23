@@ -70,7 +70,7 @@ add({
   namePh: { et: 'nt Kristi', en: 'e.g. Anna', ru: 'напр. Анна', es: 'p. ej., Lucía' },
   phoneLabel: { et: 'Telefon', en: 'Phone', ru: 'Телефон', es: 'Teléfono' },
   // Outside et the sample names no Estonian number (lõik 5.2)
-  phonePh: { et: '+372 …', en: 'Phone number', ru: 'Номер телефона', es: '+34 600 000 000' },
+  phonePh: { et: '+372 …', en: 'Phone number', ru: 'Номер телефона', es: 'Número de teléfono' },
   emailLabel: { et: 'E-post', en: 'E-mail', ru: 'Эл. почта', es: 'Correo electrónico' },
   addPerson: { et: 'Lisa inimene', en: 'Add a person', ru: 'Добавить человека', es: 'Añadir persona' },
   homeFlat: { et: 'Korter', en: 'Flat', ru: 'Квартира', es: 'Piso' },

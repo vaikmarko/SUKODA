@@ -152,7 +152,7 @@ extension Homes on DeskView {
     final anchor = _str(s['anchorDate']);
     final y = int.tryParse(anchor.split('-').first) ?? 0;
     final dow = y != 0 && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(anchor) ? weekdayName(anchor, lang) : '';
-    final base = '$f, $dow ${t('desk.atTime')} ${s['time'] ?? ''} · ${s['durationMin'] ?? ''} ${t('desk.minutes')}';
+    final base = '$f, $dow ${t('desk.atTime')} ${clock('${s['time'] ?? ''}')} · ${s['durationMin'] ?? ''} ${t('desk.minutes')}';
     return _truthy(s['price']) ? '$base · ${s['price']}' : base;
   }
 

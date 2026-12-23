@@ -5824,7 +5824,7 @@
               "body": "La hora de la limpieza se confirma después del pago. Si ya has pagado, vuelve a comprobarlo.",
               "action": "Volver a comprobar",
               "action2": "",
-              "thenLine": "Próxima visita: martes, 15 de diciembre, a las 10:00."
+              "thenLine": "Próxima visita: martes, 15 de diciembre, 10:00."
             },
             "visit": null,
             "last": null,
@@ -20782,12 +20782,12 @@
               "pending": false,
               "eyebrow": "Next",
               "title": "Monday 14 December",
-              "body": "22:00 · Cleaning · Kristi Kask. If the time does not suit, change the time.",
+              "body": "10:00 PM · Cleaning · Kristi Kask. If the time does not suit, change the time.",
               "away": false,
               "action": "Change the time",
               "thenLine": ""
             },
-            "visit": {"id":"b-ny","clock":"22:00","day":"Monday 14 December","cleaner":"Kristi","label":"Cleaning"},
+            "visit": {"id":"b-ny","clock":"10:00 PM","day":"Monday 14 December","cleaner":"Kristi","label":"Cleaning"},
             "last": "b-ny-done",
             "cards": {"last":"30 November · Leave feedback","write":"Message Kristi"},
             "notes": {
@@ -20865,9 +20865,9 @@
               "upcoming": [
                 {
                   "id": "b-ny",
-                  "line": "Tomorrow 22:00",
+                  "line": "Tomorrow 10:00 PM",
                   "meta": "Cleaning",
-                  "newTime": {"date":"2026-12-14","time":"22:00","line":"Tomorrow 22:00 is cancelled."}
+                  "newTime": {"date":"2026-12-14","time":"22:00","line":"Tomorrow 10:00 PM is cancelled."}
                 }
               ],
               "newTimeMin": "2026-12-14",
@@ -20985,7 +20985,7 @@
             },
             "telli": {
               "empty": false,
-              "rows": [{"id":"visit-b-ny","name":"Cleaning","meta":"Tomorrow 22:00","status":"Confirmed","opens":false}],
+              "rows": [{"id":"visit-b-ny","name":"Cleaning","meta":"Tomorrow 10:00 PM","status":"Confirmed","opens":false}],
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
@@ -21014,12 +21014,12 @@
               "pending": false,
               "eyebrow": "Järgmine",
               "title": "Esmaspäev, 14. detsember",
-              "body": "22:00 · Koristus · Kristi Kask. Kui aeg ei sobi, muuda aega.",
+              "body": "10:00 PM · Koristus · Kristi Kask. Kui aeg ei sobi, muuda aega.",
               "away": false,
               "action": "Muuda aega",
               "thenLine": ""
             },
-            "visit": {"id":"b-ny","clock":"22:00","day":"Esmaspäev, 14. detsember","cleaner":"Kristi","label":"Koristus"},
+            "visit": {"id":"b-ny","clock":"10:00 PM","day":"Esmaspäev, 14. detsember","cleaner":"Kristi","label":"Koristus"},
             "last": "b-ny-done",
             "cards": {"last":"30. november · Jäta tagasiside","write":"Kirjuta Kristile"},
             "notes": {
@@ -21097,9 +21097,9 @@
               "upcoming": [
                 {
                   "id": "b-ny",
-                  "line": "Homme 22:00",
+                  "line": "Homme 10:00 PM",
                   "meta": "Koristus",
-                  "newTime": {"date":"2026-12-14","time":"22:00","line":"Homme 22:00 jääb ära."}
+                  "newTime": {"date":"2026-12-14","time":"22:00","line":"Homme 10:00 PM jääb ära."}
                 }
               ],
               "newTimeMin": "2026-12-14",
@@ -21217,7 +21217,7 @@
             },
             "telli": {
               "empty": false,
-              "rows": [{"id":"visit-b-ny","name":"Koristus","meta":"Homme 22:00","status":"Kinnitatud","opens":false}],
+              "rows": [{"id":"visit-b-ny","name":"Koristus","meta":"Homme 10:00 PM","status":"Kinnitatud","opens":false}],
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
@@ -22441,12 +22441,12 @@
               "pending": false,
               "eyebrow": "Next",
               "title": "Tuesday 15 December",
-              "body": "22:00 · Cleaning · Kristi Kask. If the time does not suit, change the time. You are away on the day of the visit.",
+              "body": "10:00 PM · Cleaning · Kristi Kask. If the time does not suit, change the time. You are away on the day of the visit.",
               "away": true,
               "action": "Change the time",
               "thenLine": ""
             },
-            "visit": {"id":"b-next","clock":"22:00","day":"Tuesday 15 December","cleaner":"Kristi","label":"Cleaning"},
+            "visit": {"id":"b-next","clock":"10:00 PM","day":"Tuesday 15 December","cleaner":"Kristi","label":"Cleaning"},
             "last": null,
             "cards": {"last":null,"write":"Message Kristi"},
             "notes": {
@@ -22492,9 +22492,9 @@
               "upcoming": [
                 {
                   "id": "b-next",
-                  "line": "Tue 15 December 22:00",
+                  "line": "Tue 15 December 10:00 PM",
                   "meta": "Cleaning",
-                  "newTime": {"date":"2026-12-15","time":"22:00","line":"Tue 15 December 22:00 is cancelled."}
+                  "newTime": {"date":"2026-12-15","time":"22:00","line":"Tue 15 December 10:00 PM is cancelled."}
                 }
               ],
               "newTimeMin": "2026-12-12",
@@ -22616,7 +22616,7 @@
                 {
                   "id": "visit-b-next",
                   "name": "Cleaning",
-                  "meta": "Tue 15 December 22:00",
+                  "meta": "Tue 15 December 10:00 PM",
                   "status": "Confirmed",
                   "opens": false
                 }
@@ -60334,7 +60334,7 @@
               "title": "Limpieza de ventanas",
               "body": "La hora que pediste no está disponible. Propón otra.",
               "action": "Proponer otra hora",
-              "thenLine": "Próxima visita: martes, 15 de diciembre, a las 10:00."
+              "thenLine": "Próxima visita: martes, 15 de diciembre, 10:00."
             },
             "visit": null,
             "last": "b-done",
@@ -76582,6 +76582,1100 @@
                 "confirms": "Kristi подтвердит и принесёт букет.",
                 "deal": ["К каждому визиту","Цветы","Добавить"]
               }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a home in New York: its rhythm, the asked time and a message in 12 hours, the new time kept in 24",
+      "me": {
+        "viewer": {"name":"Mari Maasikas","role":"owner"},
+        "order": {
+          "id": "o1",
+          "package": "kodu",
+          "status": "active",
+          "subscriptionStatus": "active",
+          "source": "provider",
+          "customerName": "Mari Maasikas",
+          "customerAddress": "350 5th Ave, New York, NY 10118",
+          "homeProfile": {"access":"Võti postkastis","linens":"Kapis","flowerPreference":"Tulbid"},
+          "schedule": {"frequency":"weekly","active":true,"weekday":2,"time":"15:00"},
+          "provider": {"name":"Kristi Kask","businessName":"","phone":"","email":"k@example.com"},
+          "timeZone": "America/New_York",
+          "country": "US",
+          "brand": null
+        },
+        "bookings": [
+          {
+            "id": "b-ny",
+            "status": "confirmed",
+            "scheduledAt": "2026-12-15T03:00:00.000Z",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "price": null,
+            "customerNote": "",
+            "completedNote": "",
+            "providerName": "Kristi Kask",
+            "hasCal": false,
+            "canReschedule": true
+          },
+          {
+            "id": "b-ny-done",
+            "status": "completed",
+            "scheduledAt": "2026-12-01T04:30:00.000Z",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "price": null,
+            "customerNote": "",
+            "completedNote": "",
+            "providerName": "Kristi Kask",
+            "hasCal": false,
+            "canReschedule": true
+          }
+        ]
+      },
+      "extras": {
+        "requests": [
+          {
+            "id": "u-r",
+            "type": "reschedule",
+            "kind": "visit",
+            "status": "requested",
+            "serviceId": "windows",
+            "serviceName": "Akende pesu",
+            "serviceNames": {"et":"Akende pesu","en":"Window cleaning","ru":"Мытьё окон","es":"Limpieza de ventanas"},
+            "providerName": "Kristi Kask",
+            "price": "",
+            "preferredDate": "2026-12-18",
+            "preferredTime": "15:30",
+            "messages": [],
+            "targetBookingId": "b-gone",
+            "proposal": {"startAt":"2026-12-17T10:00:00.000Z"}
+          },
+          {
+            "id": "t-offer",
+            "type": "visit",
+            "kind": "visit",
+            "status": "requested",
+            "serviceId": "windows",
+            "serviceName": "Akende pesu",
+            "serviceNames": {"et":"Akende pesu","en":"Window cleaning","ru":"Мытьё окон","es":"Limpieza de ventanas"},
+            "providerName": "Kristi Kask",
+            "price": "",
+            "preferredDate": "",
+            "preferredTime": "",
+            "messages": [
+              {"id":"m1","by":"client","name":"Mari Maasikas","text":"Kas järgmisel nädalal sobib?","at":"2026-12-08T09:00:00.000Z"},
+              {"id":"m2","by":"provider","name":"Kristi Kask","text":"Pakun 13. jaanuari.","at":"2026-12-10T16:45:00.000Z"}
+            ],
+            "createdAt": "2026-12-08T09:00:00.000Z",
+            "category": "cleaning",
+            "proposal": {"startAt":"2027-01-13T09:00:00.000Z","price":"45 €"}
+          }
+        ],
+        "away": [],
+        "showProvider": true,
+        "provider": {"name":"Kristi Kask"},
+        "brand": null,
+        "catalogue": []
+      },
+      "views": [
+        {
+          "lang": "en",
+          "now": "2026-12-14T17:00:00Z",
+          "want": {
+            "title": "350 5th Ave",
+            "shown": {"title":true,"visit":false,"next":true,"calendar":true},
+            "emergency": null,
+            "next": {
+              "kind": "proposal",
+              "refId": "u-r",
+              "pending": false,
+              "eyebrow": "Kristi suggests a time",
+              "title": "Thursday 17 December, 5:00 AM",
+              "body": "Window cleaning",
+              "action": "That works",
+              "action2": "Suggest another time",
+              "kind2": "proposalOther",
+              "thenLine": ""
+            },
+            "visit": null,
+            "last": "b-ny-done",
+            "cards": {"last":"30 November · Leave feedback","write":"Message Kristi"},
+            "notes": {
+              "write": {
+                "eyebrow": "Message",
+                "title": "Message to the housekeeper",
+                "lead": "Ask a question or share anything important. The housekeeper sees your message right away and replies here.",
+                "notOrderable": false,
+                "label": "Your message",
+                "placeholder": "e.g. the key is now with the neighbour",
+                "foot": "",
+                "button": "Send the message",
+                "locked": [true,true,false,true],
+                "body": {
+                  "url": "/api/me/requests",
+                  "serviceId": "cleaning-note",
+                  "preferredDate": null,
+                  "timeWindow": "any",
+                  "note": "Aitäh, kõik oli hea",
+                  "access": "",
+                  "urgent": false
+                },
+                "long": {"length":500,"end":"aaaaaaaaaaaa"},
+                "done": {
+                  "title": "Message sent",
+                  "name": "Message to the housekeeper",
+                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "open": true
+                },
+                "doneNoName": {
+                  "title": "Message sent",
+                  "name": "Message to the housekeeper",
+                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "open": true
+                }
+              },
+              "last": {
+                "eyebrow": "Message",
+                "title": "Feedback for the housekeeper",
+                "lead": "Visit: 30 November. Write what went well or what to keep in mind next time. The housekeeper sees your message right away and replies here.",
+                "notOrderable": false,
+                "label": "Your message",
+                "placeholder": "e.g. last time the front door was left unlocked, please check next time",
+                "foot": "",
+                "button": "Send the message",
+                "locked": [true,true,false,true],
+                "body": {
+                  "url": "/api/me/requests",
+                  "serviceId": "cleaning-note",
+                  "preferredDate": null,
+                  "timeWindow": "any",
+                  "note": "[30 November 2026] Aitäh, kõik oli hea",
+                  "access": "",
+                  "urgent": false
+                },
+                "long": {"length":500,"end":"aaaaaaaaaaaa"},
+                "done": {
+                  "title": "Message sent",
+                  "name": "Feedback for the housekeeper",
+                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "open": true
+                },
+                "doneNoName": {
+                  "title": "Message sent",
+                  "name": "Feedback for the housekeeper",
+                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "open": true
+                }
+              }
+            },
+            "times": {
+              "pending": ["Friday 18 December 3:30 PM"],
+              "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
+              "empty": false,
+              "upcoming": [
+                {
+                  "id": "b-ny",
+                  "line": "Today 10:00 PM",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-15","time":"22:00","line":"Today 10:00 PM is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-15",
+              "past": [{"id":"b-ny-done","date":"30 November","meta":"Cleaning","note":"","feedback":true}]
+            },
+            "threads": [
+              {
+                "id": "u-r",
+                "dot": "bg-muted-light",
+                "eyebrow": "Awaiting reply · Kristi Kask",
+                "title": "Akende pesu",
+                "sent": "",
+                "when": null,
+                "price": null,
+                "access": null,
+                "messages": [],
+                "form": true,
+                "withdraw": true,
+                "placeholder": "Write here if you want to add something",
+                "placeholderOffer": "Write which day and time suit you"
+              },
+              {
+                "id": "t-offer",
+                "dot": "bg-black",
+                "eyebrow": "Awaiting reply · Kristi Kask",
+                "title": "Akende pesu",
+                "sent": "8 December 4:00 AM",
+                "when": null,
+                "price": null,
+                "access": null,
+                "messages": [
+                  {"name":"Mari Maasikas","time":" · 8 December 4:00 AM","text":"Kas järgmisel nädalal sobib?","boxed":false},
+                  {"name":"Kristi Kask","time":" · 10 December 11:45 AM","text":"Pakun 13. jaanuari.","boxed":true}
+                ],
+                "form": true,
+                "withdraw": true,
+                "placeholder": "Write here if you want to add something",
+                "placeholderOffer": "Write which day and time suit you"
+              }
+            ],
+            "mine": {
+              "card": {"initial":"M","name":"Mari Maasikas","address":"350 5th Ave, New York, NY 10118"},
+              "rows": {
+                "deal": true,
+                "people": true,
+                "away": false,
+                "notes": true,
+                "share": true,
+                "notify": true,
+                "lang": true,
+                "partners": true,
+                "upkeep": true,
+                "handover": false,
+                "delete": true
+              },
+              "third": true,
+              "names": {
+                "deal": "Agreement with Kristi",
+                "away": "I am away",
+                "awaySide": "Add dates",
+                "notes": "Notes for the housekeeper",
+                "share": "Recommend Kristi",
+                "notify": "Notifications",
+                "notifySide": "On",
+                "lang": "Language",
+                "langSide": "English",
+                "people": "Household",
+                "peopleSide": null,
+                "partners": "People caring for your home",
+                "upkeep": "Upkeep"
+              },
+              "titles": {
+                "deal": "Agreement with Kristi",
+                "away": "I am away",
+                "notes": "Notes for the housekeeper",
+                "share": "Recommend Kristi",
+                "notify": "Notifications",
+                "lang": "Language",
+                "people": "Household",
+                "partners": "People caring for your home",
+                "upkeep": "Upkeep",
+                "none": "Account"
+              },
+              "deal": {"rhythm":"Every week, Tuesday 3:00 PM","price":"","includes":null,"write":"Message Kristi if something changes"},
+              "share": {
+                "lead": "Kristi has times available. Send the link to a friend or a neighbour. They agree the time and the price between them.",
+                "initial": "K",
+                "name": "Kristi Kask",
+                "recommends": "Mari Maasikas recommends",
+                "link": null,
+                "noLink": true
+              },
+              "notify": true,
+              "notes": {
+                "lead": "Visible only to your housekeeper.",
+                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linen","text":"Kapis"}],
+                "fields": [
+                  {
+                    "key": "access",
+                    "label": "Access",
+                    "hint": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman and the warranty team do not.",
+                    "long": true
+                  },
+                  {"key":"pets","label":"Pets","hint":"e.g. cat Luna, friendly","long":false},
+                  {"key":"allergies","label":"Allergies and cleaning products","hint":"e.g. natural products, latex allergy","long":false},
+                  {"key":"linens","label":"Bed linen","hint":"e.g. change every 2 weeks","long":false},
+                  {"key":"towels","label":"Towels","hint":"e.g. change every visit","long":false},
+                  {
+                    "key": "specialRequests",
+                    "label": "Special requests",
+                    "hint": "e.g. extra care in the kitchen, curtains half open, unscented products in the bathroom",
+                    "long": true
+                  }
+                ],
+                "segments": [{"label":"Flat","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
+              },
+              "people": {
+                "lead": "Family members get the same calendar invites and sign in with their own e-mail.",
+                "owner": {"initial":"M","name":"Mari Maasikas","email":"","badge":"You"},
+                "contacts": [],
+                "buttons": false,
+                "addRests": false,
+                "closed": {"fields":[],"hints":[],"roles":[],"edit":false,"save":false},
+                "open": {"fields":[],"hints":[],"roles":[],"edit":false,"save":false}
+              },
+              "partners": {"list":[{"label":"Cleaning","name":"Kristi Kask","contact":"k@example.com","remove":false}],"invite":null},
+              "upkeep": {
+                "lead": "Scheduled home upkeep and due dates.",
+                "mine": [],
+                "theirs": null,
+                "nothing": true,
+                "suggestions": null,
+                "reminders": null,
+                "intervals": ["monthly","every 2 months","every 3 months","every 6 months","yearly","every 2 years"]
+              },
+              "away": {
+                "lead": "Mark the days you are not at home. Your regular clean is skipped on those days and the housekeeper is told.",
+                "list": [],
+                "presets": [{"from":"2027-01-01","to":"2027-01-31"},{"from":"2026-12-14","to":"2026-12-31"}]
+              }
+            },
+            "telli": {
+              "empty": false,
+              "rows": [
+                {"id":"visit-b-ny","name":"Cleaning","meta":"Today 10:00 PM","status":"Confirmed","opens":false},
+                {"id":"req-u-r","name":"Akende pesu","meta":"Fri 18 December","status":"Awaiting reply","opens":true},
+                {"id":"req-t-offer","name":"Akende pesu","meta":"","status":"Awaiting reply","opens":true}
+              ],
+              "eyebrow": "Kristi offers",
+              "priceNote": null,
+              "cleanRow": false,
+              "offers": [{"id":"fix","name":"Handyman","meta":"","side":""},{"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}],
+              "more": null,
+              "past": [],
+              "forms": null,
+              "clean": null,
+              "flowers": null
+            }
+          }
+        },
+        {
+          "lang": "es",
+          "now": "2026-12-14T17:00:00Z",
+          "want": {
+            "title": "350 5th Ave",
+            "shown": {"title":true,"visit":false,"next":true,"calendar":true},
+            "emergency": null,
+            "next": {
+              "kind": "proposal",
+              "refId": "u-r",
+              "pending": false,
+              "eyebrow": "Kristi propone una hora",
+              "title": "Jueves, 17 de diciembre, 5:00 AM",
+              "body": "Limpieza de ventanas",
+              "action": "Me viene bien",
+              "action2": "Proponer otra hora",
+              "kind2": "proposalOther",
+              "thenLine": ""
+            },
+            "visit": null,
+            "last": "b-ny-done",
+            "cards": {"last":"30 de noviembre · Dejar comentario","write":"Escribir a Kristi"},
+            "notes": {
+              "write": {
+                "eyebrow": "Mensaje",
+                "title": "Mensaje para tu limpiadora",
+                "lead": "Pregunta o avisa de lo que sea importante. Tu limpiadora ve el mensaje enseguida y te responde aquí.",
+                "notOrderable": false,
+                "label": "Tu mensaje",
+                "placeholder": "p. ej., la llave la tiene ahora el vecino",
+                "foot": "",
+                "button": "Enviar mensaje",
+                "locked": [true,true,false,true],
+                "body": {
+                  "url": "/api/me/requests",
+                  "serviceId": "cleaning-note",
+                  "preferredDate": null,
+                  "timeWindow": "any",
+                  "note": "Aitäh, kõik oli hea",
+                  "access": "",
+                  "urgent": false
+                },
+                "long": {"length":500,"end":"aaaaaaaaaaaa"},
+                "done": {
+                  "title": "Mensaje enviado",
+                  "name": "Mensaje para tu limpiadora",
+                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "open": true
+                },
+                "doneNoName": {
+                  "title": "Mensaje enviado",
+                  "name": "Mensaje para tu limpiadora",
+                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "open": true
+                }
+              },
+              "last": {
+                "eyebrow": "Mensaje",
+                "title": "Comentarios para tu limpiadora",
+                "lead": "Visita: 30 de noviembre. Escribe qué ha ido bien o qué tener en cuenta la próxima vez. Tu limpiadora ve el mensaje enseguida y te responde aquí.",
+                "notOrderable": false,
+                "label": "Tu mensaje",
+                "placeholder": "p. ej., la última vez la puerta quedó sin cerrar con llave; revísala la próxima vez, por favor",
+                "foot": "",
+                "button": "Enviar mensaje",
+                "locked": [true,true,false,true],
+                "body": {
+                  "url": "/api/me/requests",
+                  "serviceId": "cleaning-note",
+                  "preferredDate": null,
+                  "timeWindow": "any",
+                  "note": "[30 de noviembre de 2026] Aitäh, kõik oli hea",
+                  "access": "",
+                  "urgent": false
+                },
+                "long": {"length":500,"end":"aaaaaaaaaaaa"},
+                "done": {
+                  "title": "Mensaje enviado",
+                  "name": "Comentarios para tu limpiadora",
+                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "open": true
+                },
+                "doneNoName": {
+                  "title": "Mensaje enviado",
+                  "name": "Comentarios para tu limpiadora",
+                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "open": true
+                }
+              }
+            },
+            "times": {
+              "pending": ["Viernes, 18 de diciembre 3:30 PM"],
+              "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
+              "empty": false,
+              "upcoming": [{"id":"b-ny","line":"Hoy 10:00 PM","meta":"Limpieza","newTime":{"date":"2026-12-15","time":"22:00","line":"Hoy 10:00 PM se cancela."}}],
+              "newTimeMin": "2026-12-15",
+              "past": [{"id":"b-ny-done","date":"30 de noviembre","meta":"Limpieza","note":"","feedback":true}]
+            },
+            "threads": [
+              {
+                "id": "u-r",
+                "dot": "bg-muted-light",
+                "eyebrow": "Esperando respuesta · Kristi Kask",
+                "title": "Akende pesu",
+                "sent": "",
+                "when": null,
+                "price": null,
+                "access": null,
+                "messages": [],
+                "form": true,
+                "withdraw": true,
+                "placeholder": "Escribe aquí si quieres añadir algo",
+                "placeholderOffer": "Escribe qué día y a qué hora te viene bien"
+              },
+              {
+                "id": "t-offer",
+                "dot": "bg-black",
+                "eyebrow": "Esperando respuesta · Kristi Kask",
+                "title": "Akende pesu",
+                "sent": "8 de diciembre 4:00 AM",
+                "when": null,
+                "price": null,
+                "access": null,
+                "messages": [
+                  {"name":"Mari Maasikas","time":" · 8 de diciembre 4:00 AM","text":"Kas järgmisel nädalal sobib?","boxed":false},
+                  {"name":"Kristi Kask","time":" · 10 de diciembre 11:45 AM","text":"Pakun 13. jaanuari.","boxed":true}
+                ],
+                "form": true,
+                "withdraw": true,
+                "placeholder": "Escribe aquí si quieres añadir algo",
+                "placeholderOffer": "Escribe qué día y a qué hora te viene bien"
+              }
+            ],
+            "mine": {
+              "card": {"initial":"M","name":"Mari Maasikas","address":"350 5th Ave, New York, NY 10118"},
+              "rows": {
+                "deal": true,
+                "people": true,
+                "away": false,
+                "notes": true,
+                "share": true,
+                "notify": true,
+                "lang": true,
+                "partners": true,
+                "upkeep": true,
+                "handover": false,
+                "delete": true
+              },
+              "third": true,
+              "names": {
+                "deal": "Acuerdo con Kristi",
+                "away": "Estoy fuera",
+                "awaySide": "Añadir fechas",
+                "notes": "Indicaciones para tu limpiadora",
+                "share": "Recomendar a Kristi",
+                "notify": "Avisos",
+                "notifySide": "Activados",
+                "lang": "Idioma",
+                "langSide": "Español",
+                "people": "Familia",
+                "peopleSide": null,
+                "partners": "Quién cuida tu casa",
+                "upkeep": "Mantenimiento"
+              },
+              "titles": {
+                "deal": "Acuerdo con Kristi",
+                "away": "Estoy fuera",
+                "notes": "Indicaciones para tu limpiadora",
+                "share": "Recomendar a Kristi",
+                "notify": "Avisos",
+                "lang": "Idioma",
+                "people": "Familia",
+                "partners": "Quién cuida tu casa",
+                "upkeep": "Mantenimiento",
+                "none": "Cuenta"
+              },
+              "deal": {"rhythm":"Cada semana, martes 3:00 PM","price":"","includes":null,"write":"Escribir a Kristi si algo cambia"},
+              "share": {
+                "lead": "Kristi tiene horas libres. Envía el enlace a un amigo o a un vecino. La hora y el precio los acuerdan entre ellos.",
+                "initial": "K",
+                "name": "Kristi Kask",
+                "recommends": "Recomendación de Mari Maasikas",
+                "link": null,
+                "noLink": true
+              },
+              "notify": true,
+              "notes": {
+                "lead": "Solo lo ve tu limpiadora.",
+                "filled": [{"label":"Acceso","text":"Indicaciones guardadas"},{"label":"Ropa de cama","text":"Kapis"}],
+                "fields": [
+                  {
+                    "key": "access",
+                    "label": "Acceso",
+                    "hint": "p. ej., código de la puerta 8821#, la llave la tiene el vecino. Solo tu limpiadora ve estas indicaciones. El técnico y el equipo de garantía no las ven.",
+                    "long": true
+                  },
+                  {"key":"pets","label":"Mascotas","hint":"p. ej., gata Luna, sociable","long":false},
+                  {"key":"allergies","label":"Alergias y productos","hint":"p. ej., productos naturales, alergia al látex","long":false},
+                  {"key":"linens","label":"Ropa de cama","hint":"p. ej., cambiar cada 2 semanas","long":false},
+                  {"key":"towels","label":"Toallas","hint":"p. ej., cambiar en cada visita","long":false},
+                  {
+                    "key": "specialRequests",
+                    "label": "Peticiones especiales",
+                    "hint": "p. ej., más atención a la cocina; cortinas medio abiertas; productos sin perfume en el baño",
+                    "long": true
+                  }
+                ],
+                "segments": [{"label":"Piso","on":false},{"label":"Casa","on":false},{"label":"Casa de campo","on":false}]
+              },
+              "people": {
+                "lead": "Tu familia recibe las mismas invitaciones de calendario y entra en la app con su propio correo.",
+                "owner": {"initial":"M","name":"Mari Maasikas","email":"","badge":"Tú"},
+                "contacts": [],
+                "buttons": false,
+                "addRests": false,
+                "closed": {"fields":[],"hints":[],"roles":[],"edit":false,"save":false},
+                "open": {"fields":[],"hints":[],"roles":[],"edit":false,"save":false}
+              },
+              "partners": {"list":[{"label":"Limpieza","name":"Kristi Kask","contact":"k@example.com","remove":false}],"invite":null},
+              "upkeep": {
+                "lead": "Mantenimiento periódico de la casa y sus fechas.",
+                "mine": [],
+                "theirs": null,
+                "nothing": true,
+                "suggestions": null,
+                "reminders": null,
+                "intervals": ["cada mes","cada 2 meses","cada 3 meses","cada 6 meses","una vez al año","cada 2 años"]
+              },
+              "away": {
+                "lead": "Marca los días en que no estés en casa. Esos días no hay limpieza periódica y tu limpiadora recibe un aviso.",
+                "list": [],
+                "presets": [{"from":"2027-01-01","to":"2027-01-31"},{"from":"2026-12-14","to":"2026-12-31"}]
+              }
+            },
+            "telli": {
+              "empty": false,
+              "rows": [
+                {"id":"visit-b-ny","name":"Limpieza","meta":"Hoy 10:00 PM","status":"Confirmada","opens":false},
+                {"id":"req-u-r","name":"Akende pesu","meta":"Vie, 18 de diciembre","status":"Esperando respuesta","opens":true},
+                {"id":"req-t-offer","name":"Akende pesu","meta":"","status":"Esperando respuesta","opens":true}
+              ],
+              "eyebrow": "Kristi ofrece",
+              "priceNote": null,
+              "cleanRow": false,
+              "offers": [
+                {"id":"fix","name":"Reparaciones","meta":"","side":""},
+                {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
+              ],
+              "more": null,
+              "past": [],
+              "forms": null,
+              "clean": null,
+              "flowers": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a home in New York whose asked time waits: the card and the next visit at one o'clock",
+      "me": {
+        "viewer": {"name":"Mari Maasikas","role":"owner"},
+        "order": {
+          "id": "o1",
+          "package": "kodu",
+          "status": "active",
+          "subscriptionStatus": "active",
+          "source": "provider",
+          "customerName": "Mari Maasikas",
+          "customerAddress": "350 5th Ave, New York, NY 10118",
+          "homeProfile": {"access":"Võti postkastis","linens":"Kapis","flowerPreference":"Tulbid"},
+          "schedule": {"frequency":"weekly","active":true,"weekday":2,"time":"15:00"},
+          "provider": {"name":"Kristi Kask","businessName":"","phone":"","email":"k@example.com"},
+          "timeZone": "America/New_York",
+          "country": "US",
+          "brand": null
+        },
+        "bookings": [
+          {
+            "id": "b-one",
+            "status": "confirmed",
+            "scheduledAt": "2026-12-22T18:00:00.000Z",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "price": null,
+            "customerNote": "",
+            "completedNote": "",
+            "providerName": "Kristi Kask",
+            "hasCal": false,
+            "canReschedule": true
+          }
+        ]
+      },
+      "extras": {
+        "requests": [
+          {
+            "id": "u-r",
+            "type": "reschedule",
+            "kind": "visit",
+            "status": "requested",
+            "serviceId": "windows",
+            "serviceName": "Akende pesu",
+            "serviceNames": {"et":"Akende pesu","en":"Window cleaning","ru":"Мытьё окон","es":"Limpieza de ventanas"},
+            "providerName": "Kristi Kask",
+            "price": "",
+            "preferredDate": "2026-12-18",
+            "preferredTime": "14:30",
+            "messages": [],
+            "targetBookingId": "b-gone"
+          }
+        ],
+        "away": [],
+        "showProvider": true,
+        "provider": {"name":"Kristi Kask"},
+        "brand": null,
+        "catalogue": []
+      },
+      "views": [
+        {
+          "lang": "en",
+          "now": "2026-12-14T17:00:00Z",
+          "want": {
+            "title": "350 5th Ave",
+            "shown": {"title":true,"visit":false,"next":true,"calendar":false},
+            "emergency": null,
+            "next": {
+              "kind": "visit",
+              "refId": "b-gone",
+              "pending": true,
+              "eyebrow": "Next",
+              "title": "A new time is waiting for confirmation",
+              "body": "Friday 18 December 2:30 PM. The previous time is cancelled.",
+              "action": "See visits",
+              "thenLine": ""
+            },
+            "visit": null,
+            "last": null,
+            "cards": {"last":null,"write":"Message Kristi"},
+            "notes": {
+              "write": {
+                "eyebrow": "Message",
+                "title": "Message to the housekeeper",
+                "lead": "Ask a question or share anything important. The housekeeper sees your message right away and replies here.",
+                "notOrderable": false,
+                "label": "Your message",
+                "placeholder": "e.g. the key is now with the neighbour",
+                "foot": "",
+                "button": "Send the message",
+                "locked": [true,true,false,true],
+                "body": {
+                  "url": "/api/me/requests",
+                  "serviceId": "cleaning-note",
+                  "preferredDate": null,
+                  "timeWindow": "any",
+                  "note": "Aitäh, kõik oli hea",
+                  "access": "",
+                  "urgent": false
+                },
+                "long": {"length":500,"end":"aaaaaaaaaaaa"},
+                "done": {
+                  "title": "Message sent",
+                  "name": "Message to the housekeeper",
+                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "open": true
+                },
+                "doneNoName": {
+                  "title": "Message sent",
+                  "name": "Message to the housekeeper",
+                  "body": "Kristi Kask answers in writing. The reply comes here.",
+                  "open": true
+                }
+              },
+              "last": null
+            },
+            "times": {
+              "pending": ["Friday 18 December 2:30 PM"],
+              "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
+              "empty": false,
+              "upcoming": [
+                {
+                  "id": "b-one",
+                  "line": "Tue 22 December 1:00 PM",
+                  "meta": "Cleaning",
+                  "newTime": {"date":"2026-12-22","time":"13:00","line":"Tue 22 December 1:00 PM is cancelled."}
+                }
+              ],
+              "newTimeMin": "2026-12-15",
+              "past": []
+            },
+            "threads": [
+              {
+                "id": "u-r",
+                "dot": "bg-muted-light",
+                "eyebrow": "Awaiting reply · Kristi Kask",
+                "title": "Akende pesu",
+                "sent": "",
+                "when": null,
+                "price": null,
+                "access": null,
+                "messages": [],
+                "form": true,
+                "withdraw": true,
+                "placeholder": "Write here if you want to add something",
+                "placeholderOffer": "Write which day and time suit you"
+              }
+            ],
+            "mine": {
+              "card": {"initial":"M","name":"Mari Maasikas","address":"350 5th Ave, New York, NY 10118"},
+              "rows": {
+                "deal": true,
+                "people": true,
+                "away": false,
+                "notes": true,
+                "share": true,
+                "notify": true,
+                "lang": true,
+                "partners": true,
+                "upkeep": true,
+                "handover": false,
+                "delete": true
+              },
+              "third": true,
+              "names": {
+                "deal": "Agreement with Kristi",
+                "away": "I am away",
+                "awaySide": "Add dates",
+                "notes": "Notes for the housekeeper",
+                "share": "Recommend Kristi",
+                "notify": "Notifications",
+                "notifySide": "On",
+                "lang": "Language",
+                "langSide": "English",
+                "people": "Household",
+                "peopleSide": null,
+                "partners": "People caring for your home",
+                "upkeep": "Upkeep"
+              },
+              "titles": {
+                "deal": "Agreement with Kristi",
+                "away": "I am away",
+                "notes": "Notes for the housekeeper",
+                "share": "Recommend Kristi",
+                "notify": "Notifications",
+                "lang": "Language",
+                "people": "Household",
+                "partners": "People caring for your home",
+                "upkeep": "Upkeep",
+                "none": "Account"
+              },
+              "deal": {"rhythm":"Every week, Tuesday 3:00 PM","price":"","includes":null,"write":"Message Kristi if something changes"},
+              "share": {
+                "lead": "Kristi has times available. Send the link to a friend or a neighbour. They agree the time and the price between them.",
+                "initial": "K",
+                "name": "Kristi Kask",
+                "recommends": "Mari Maasikas recommends",
+                "link": null,
+                "noLink": true
+              },
+              "notify": true,
+              "notes": {
+                "lead": "Visible only to your housekeeper.",
+                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linen","text":"Kapis"}],
+                "fields": [
+                  {
+                    "key": "access",
+                    "label": "Access",
+                    "hint": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman and the warranty team do not.",
+                    "long": true
+                  },
+                  {"key":"pets","label":"Pets","hint":"e.g. cat Luna, friendly","long":false},
+                  {"key":"allergies","label":"Allergies and cleaning products","hint":"e.g. natural products, latex allergy","long":false},
+                  {"key":"linens","label":"Bed linen","hint":"e.g. change every 2 weeks","long":false},
+                  {"key":"towels","label":"Towels","hint":"e.g. change every visit","long":false},
+                  {
+                    "key": "specialRequests",
+                    "label": "Special requests",
+                    "hint": "e.g. extra care in the kitchen, curtains half open, unscented products in the bathroom",
+                    "long": true
+                  }
+                ],
+                "segments": [{"label":"Flat","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
+              },
+              "people": {
+                "lead": "Family members get the same calendar invites and sign in with their own e-mail.",
+                "owner": {"initial":"M","name":"Mari Maasikas","email":"","badge":"You"},
+                "contacts": [],
+                "buttons": false,
+                "addRests": false,
+                "closed": {"fields":[],"hints":[],"roles":[],"edit":false,"save":false},
+                "open": {"fields":[],"hints":[],"roles":[],"edit":false,"save":false}
+              },
+              "partners": {"list":[{"label":"Cleaning","name":"Kristi Kask","contact":"k@example.com","remove":false}],"invite":null},
+              "upkeep": {
+                "lead": "Scheduled home upkeep and due dates.",
+                "mine": [],
+                "theirs": null,
+                "nothing": true,
+                "suggestions": null,
+                "reminders": null,
+                "intervals": ["monthly","every 2 months","every 3 months","every 6 months","yearly","every 2 years"]
+              },
+              "away": {
+                "lead": "Mark the days you are not at home. Your regular clean is skipped on those days and the housekeeper is told.",
+                "list": [],
+                "presets": [{"from":"2027-01-01","to":"2027-01-31"},{"from":"2026-12-14","to":"2026-12-31"}]
+              }
+            },
+            "telli": {
+              "empty": false,
+              "rows": [
+                {"id":"visit-b-one","name":"Cleaning","meta":"Tue 22 December 1:00 PM","status":"Confirmed","opens":false},
+                {"id":"req-u-r","name":"Akende pesu","meta":"Fri 18 December","status":"Awaiting reply","opens":true}
+              ],
+              "eyebrow": "Kristi offers",
+              "priceNote": null,
+              "cleanRow": false,
+              "offers": [{"id":"fix","name":"Handyman","meta":"","side":""},{"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}],
+              "more": null,
+              "past": [],
+              "forms": null,
+              "clean": null,
+              "flowers": null
+            }
+          }
+        },
+        {
+          "lang": "es",
+          "now": "2026-12-14T17:00:00Z",
+          "want": {
+            "title": "350 5th Ave",
+            "shown": {"title":true,"visit":false,"next":true,"calendar":false},
+            "emergency": null,
+            "next": {
+              "kind": "visit",
+              "refId": "b-gone",
+              "pending": true,
+              "eyebrow": "Lo siguiente",
+              "title": "La nueva hora está pendiente de confirmación",
+              "body": "Viernes, 18 de diciembre 2:30 PM. La hora anterior se cancela.",
+              "action": "Ver visitas",
+              "thenLine": ""
+            },
+            "visit": null,
+            "last": null,
+            "cards": {"last":null,"write":"Escribir a Kristi"},
+            "notes": {
+              "write": {
+                "eyebrow": "Mensaje",
+                "title": "Mensaje para tu limpiadora",
+                "lead": "Pregunta o avisa de lo que sea importante. Tu limpiadora ve el mensaje enseguida y te responde aquí.",
+                "notOrderable": false,
+                "label": "Tu mensaje",
+                "placeholder": "p. ej., la llave la tiene ahora el vecino",
+                "foot": "",
+                "button": "Enviar mensaje",
+                "locked": [true,true,false,true],
+                "body": {
+                  "url": "/api/me/requests",
+                  "serviceId": "cleaning-note",
+                  "preferredDate": null,
+                  "timeWindow": "any",
+                  "note": "Aitäh, kõik oli hea",
+                  "access": "",
+                  "urgent": false
+                },
+                "long": {"length":500,"end":"aaaaaaaaaaaa"},
+                "done": {
+                  "title": "Mensaje enviado",
+                  "name": "Mensaje para tu limpiadora",
+                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "open": true
+                },
+                "doneNoName": {
+                  "title": "Mensaje enviado",
+                  "name": "Mensaje para tu limpiadora",
+                  "body": "Kristi Kask te responde por escrito. La respuesta te llega aquí.",
+                  "open": true
+                }
+              },
+              "last": null
+            },
+            "times": {
+              "pending": ["Viernes, 18 de diciembre 2:30 PM"],
+              "pendingLine": "La nueva hora está pendiente de confirmación. La hora anterior se cancela.",
+              "empty": false,
+              "upcoming": [
+                {
+                  "id": "b-one",
+                  "line": "Mar, 22 de diciembre 1:00 PM",
+                  "meta": "Limpieza",
+                  "newTime": {"date":"2026-12-22","time":"13:00","line":"Mar, 22 de diciembre 1:00 PM se cancela."}
+                }
+              ],
+              "newTimeMin": "2026-12-15",
+              "past": []
+            },
+            "threads": [
+              {
+                "id": "u-r",
+                "dot": "bg-muted-light",
+                "eyebrow": "Esperando respuesta · Kristi Kask",
+                "title": "Akende pesu",
+                "sent": "",
+                "when": null,
+                "price": null,
+                "access": null,
+                "messages": [],
+                "form": true,
+                "withdraw": true,
+                "placeholder": "Escribe aquí si quieres añadir algo",
+                "placeholderOffer": "Escribe qué día y a qué hora te viene bien"
+              }
+            ],
+            "mine": {
+              "card": {"initial":"M","name":"Mari Maasikas","address":"350 5th Ave, New York, NY 10118"},
+              "rows": {
+                "deal": true,
+                "people": true,
+                "away": false,
+                "notes": true,
+                "share": true,
+                "notify": true,
+                "lang": true,
+                "partners": true,
+                "upkeep": true,
+                "handover": false,
+                "delete": true
+              },
+              "third": true,
+              "names": {
+                "deal": "Acuerdo con Kristi",
+                "away": "Estoy fuera",
+                "awaySide": "Añadir fechas",
+                "notes": "Indicaciones para tu limpiadora",
+                "share": "Recomendar a Kristi",
+                "notify": "Avisos",
+                "notifySide": "Activados",
+                "lang": "Idioma",
+                "langSide": "Español",
+                "people": "Familia",
+                "peopleSide": null,
+                "partners": "Quién cuida tu casa",
+                "upkeep": "Mantenimiento"
+              },
+              "titles": {
+                "deal": "Acuerdo con Kristi",
+                "away": "Estoy fuera",
+                "notes": "Indicaciones para tu limpiadora",
+                "share": "Recomendar a Kristi",
+                "notify": "Avisos",
+                "lang": "Idioma",
+                "people": "Familia",
+                "partners": "Quién cuida tu casa",
+                "upkeep": "Mantenimiento",
+                "none": "Cuenta"
+              },
+              "deal": {"rhythm":"Cada semana, martes 3:00 PM","price":"","includes":null,"write":"Escribir a Kristi si algo cambia"},
+              "share": {
+                "lead": "Kristi tiene horas libres. Envía el enlace a un amigo o a un vecino. La hora y el precio los acuerdan entre ellos.",
+                "initial": "K",
+                "name": "Kristi Kask",
+                "recommends": "Recomendación de Mari Maasikas",
+                "link": null,
+                "noLink": true
+              },
+              "notify": true,
+              "notes": {
+                "lead": "Solo lo ve tu limpiadora.",
+                "filled": [{"label":"Acceso","text":"Indicaciones guardadas"},{"label":"Ropa de cama","text":"Kapis"}],
+                "fields": [
+                  {
+                    "key": "access",
+                    "label": "Acceso",
+                    "hint": "p. ej., código de la puerta 8821#, la llave la tiene el vecino. Solo tu limpiadora ve estas indicaciones. El técnico y el equipo de garantía no las ven.",
+                    "long": true
+                  },
+                  {"key":"pets","label":"Mascotas","hint":"p. ej., gata Luna, sociable","long":false},
+                  {"key":"allergies","label":"Alergias y productos","hint":"p. ej., productos naturales, alergia al látex","long":false},
+                  {"key":"linens","label":"Ropa de cama","hint":"p. ej., cambiar cada 2 semanas","long":false},
+                  {"key":"towels","label":"Toallas","hint":"p. ej., cambiar en cada visita","long":false},
+                  {
+                    "key": "specialRequests",
+                    "label": "Peticiones especiales",
+                    "hint": "p. ej., más atención a la cocina; cortinas medio abiertas; productos sin perfume en el baño",
+                    "long": true
+                  }
+                ],
+                "segments": [{"label":"Piso","on":false},{"label":"Casa","on":false},{"label":"Casa de campo","on":false}]
+              },
+              "people": {
+                "lead": "Tu familia recibe las mismas invitaciones de calendario y entra en la app con su propio correo.",
+                "owner": {"initial":"M","name":"Mari Maasikas","email":"","badge":"Tú"},
+                "contacts": [],
+                "buttons": false,
+                "addRests": false,
+                "closed": {"fields":[],"hints":[],"roles":[],"edit":false,"save":false},
+                "open": {"fields":[],"hints":[],"roles":[],"edit":false,"save":false}
+              },
+              "partners": {"list":[{"label":"Limpieza","name":"Kristi Kask","contact":"k@example.com","remove":false}],"invite":null},
+              "upkeep": {
+                "lead": "Mantenimiento periódico de la casa y sus fechas.",
+                "mine": [],
+                "theirs": null,
+                "nothing": true,
+                "suggestions": null,
+                "reminders": null,
+                "intervals": ["cada mes","cada 2 meses","cada 3 meses","cada 6 meses","una vez al año","cada 2 años"]
+              },
+              "away": {
+                "lead": "Marca los días en que no estés en casa. Esos días no hay limpieza periódica y tu limpiadora recibe un aviso.",
+                "list": [],
+                "presets": [{"from":"2027-01-01","to":"2027-01-31"},{"from":"2026-12-14","to":"2026-12-31"}]
+              }
+            },
+            "telli": {
+              "empty": false,
+              "rows": [
+                {"id":"visit-b-one","name":"Limpieza","meta":"Mar, 22 de diciembre 1:00 PM","status":"Confirmada","opens":false},
+                {"id":"req-u-r","name":"Akende pesu","meta":"Vie, 18 de diciembre","status":"Esperando respuesta","opens":true}
+              ],
+              "eyebrow": "Kristi ofrece",
+              "priceNote": null,
+              "cleanRow": false,
+              "offers": [
+                {"id":"fix","name":"Reparaciones","meta":"","side":""},
+                {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
+              ],
+              "more": null,
+              "past": [],
+              "forms": null,
+              "clean": null,
+              "flowers": null
             }
           }
         }

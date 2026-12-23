@@ -320,7 +320,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
         const SizedBox(height: 20),
         Eyebrow(t('desk.timeLabel')),
         const SizedBox(height: 10),
-        pills([for (final h in v.hourChoices) (h, h)], f.time, (h) => f.time = h as String),
+        pills([for (final h in v.hourChoices) (h, v.clock(h))], f.time, (h) => f.time = h as String),
         const SizedBox(height: 20),
         Labelled(
           label: t('desk.visitPriceOpt'),

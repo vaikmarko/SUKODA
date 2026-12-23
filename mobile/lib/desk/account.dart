@@ -221,7 +221,7 @@ extension Account on DeskView {
   /// Tööaeg's row side (673): the saved hours
   String get workSide {
     final w = savedWork;
-    return '${w.start}–${w.end}';
+    return '${clock(w.start)}–${clock(w.end)}';
   }
 
   /// Eemalolek's row side (694): each period short, its end after a dash

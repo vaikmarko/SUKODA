@@ -240,7 +240,8 @@ class _VisitCard extends StatelessWidget {
                 Eyebrow(state.t('home.nextVisitEyebrow')),
                 const SizedBox(height: 4),
                 // The size of the desk's next address, not the web's 92 px clock (Marko 23.12.2026)
-                Text(view.formatTime(at), style: Txt.subTitle),
+                // „10:00 AM“ at the largest text on a 320 px phone gets smaller letters rather than two lines
+                PTitle(view.formatTime(at)),
                 const SizedBox(height: 4),
                 Text(view.homeWeekdayDate(at), style: sans(16)),
                 if (who.isNotEmpty) ...[

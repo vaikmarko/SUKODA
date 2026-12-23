@@ -765,7 +765,7 @@ module.exports = function createHaldus(deps) {
     es: {
       hello: (n) => (n ? `Hola, ${n}.` : 'Hola.'),
       time: 'Hora',
-      at: 'a las',
+      at: '', // „martes, 15 de diciembre · 13:00“: the article would change with the hour
       address: 'Dirección',
       duration: 'Duración',
       minutes: 'min',
@@ -804,7 +804,7 @@ module.exports = function createHaldus(deps) {
       reminderTitleWarranty: 'Mañana hay visita de garantía',
       subjReminderOther: (p) => (p ? `SUKODA | ${p} viene mañana` : 'SUKODA | Mañana hay visita'),
       reminderTitleOther: (p) => (p ? `${p} viene mañana` : 'Mañana hay visita'),
-      reminderIntro: (p, time) => (p ? `${p} llega mañana a las ${time}.` : `Tu visita es mañana a las ${time}.`),
+      reminderIntro: (p, time) => (p ? `${p} llega mañana ${core.esHour(time)}.` : `Tu visita es mañana ${core.esHour(time)}.`),
       reminderAccess: 'Comprueba que se pueda entrar en casa. Si la hora no te viene bien, cámbiala en la app.',
 
       subjSchedule: 'SUKODA | Tus próximas limpiezas',
@@ -1014,13 +1014,13 @@ module.exports = function createHaldus(deps) {
 
   const { H2, P, LABEL, ROW } = ui;
 
-  function timeBox({ label, start, end, address, lang, zone, extraRows = '' }) {
+  function timeBox({ label, start, end, address, lang, zone, country, extraRows = '' }) {
     const tt = t(lang);
     const dur = start && end ? Math.round((end.getTime() - start.getTime()) / 60000) : null;
     // The same card as the next visit on the resident's Kodu: the clock first, then the day.
     return ui.CARD(`
         ${LABEL(label)}
-        <p style="margin:0;color:${ui.C.black};font-family:${ui.SERIF};font-size:56px;line-height:1;">${escapeHtml(formatTime(start, zone))}</p>
+        <p style="margin:0;color:${ui.C.black};font-family:${ui.SERIF};font-size:56px;line-height:1;">${escapeHtml(formatTime(start, zone, country))}</p>
         <p style="margin:8px 0 0 0;color:${ui.C.black};font-family:${ui.SANS};font-size:18px;line-height:1.4;">${escapeHtml(formatWhen(start, lang, zone))}${dur ? ` <span style="color:${ui.C.muted};">· ${dur} ${tt.minutes}</span>` : ''}</p>
         ${address ? ROW(tt.address, escapeHtml(address)) : ''}
         ${extraRows}`, 'margin-bottom:28px;');
@@ -1085,6 +1085,7 @@ module.exports = function createHaldus(deps) {
     const start = toDate(booking.scheduledAt);
     const end = toDate(booking.endTime) || new Date(start.getTime() + 2 * 3600000);
     const zone = core.homeZone(order);
+    const country = core.homeCountry(order);
     const name = firstName(primaryName(order));
     const category = visitCategory(booking, provider);
     const svc = booking.serviceId ? core.serviceName(booking.serviceId, lang) : '';
@@ -1103,7 +1104,7 @@ module.exports = function createHaldus(deps) {
       heading = tt.confirmedTitle;
       intro = svc ? tt.confirmedServiceIntro(providerName, svc) : tt.confirmedIntro(providerName);
       note = tt.confirmedNote;
-      body = timeBox({ label: tt.time, start, end, address: booking.address, lang, zone, extraRows })
+      body = timeBox({ label: tt.time, start, end, address: booking.address, lang, zone, country, extraRows })
         + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
     } else if (kind === 'rescheduled') {
       subject = tt.subjRescheduled;
@@ -1111,21 +1112,21 @@ module.exports = function createHaldus(deps) {
       intro = tt.rescheduledIntro(providerName);
       note = tt.rescheduledNote;
       const old = toDate(oldStart);
-      body = (old ? `<p style="margin:0 0 6px 0;color:#5F5A54;font-size:13px;">${tt.oldTime}: <s>${escapeHtml(formatWhen(old, lang, zone))}, ${escapeHtml(formatTime(old, zone))}</s></p>` : '')
-        + timeBox({ label: tt.newTime, start, end, address: booking.address, lang, zone, extraRows })
+      body = (old ? `<p style="margin:0 0 6px 0;color:#5F5A54;font-size:13px;">${tt.oldTime}: <s>${escapeHtml(formatWhen(old, lang, zone))}, ${escapeHtml(formatTime(old, zone, country))}</s></p>` : '')
+        + timeBox({ label: tt.newTime, start, end, address: booking.address, lang, zone, country, extraRows })
         + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
     } else if (kind === 'cancelled') {
       subject = tt.subjCancelled;
       heading = tt.cancelledTitle;
       intro = tt.cancelledIntro(providerName);
       note = tt.cancelledNote;
-      body = timeBox({ label: tt.droppedTime, start, end, address: booking.address, lang, zone, extraRows: reason ? ROW(tt.reason, escapeHtml(reason)) : '' });
+      body = timeBox({ label: tt.droppedTime, start, end, address: booking.address, lang, zone, country, extraRows: reason ? ROW(tt.reason, escapeHtml(reason)) : '' });
     } else { // reminder — subject and title follow the kind of visit, not the cleaning default
       if (category === 'cleaning') { subject = tt.subjReminder; heading = tt.reminderTitle; }
       else if (category === 'warranty') { subject = tt.subjReminderWarranty; heading = tt.reminderTitleWarranty; }
       else { subject = tt.subjReminderOther(providerName); heading = tt.reminderTitleOther(providerName); }
-      intro = tt.reminderIntro(providerName, formatTime(start, zone));
-      body = timeBox({ label: tt.time, start, end, address: booking.address, lang, zone, extraRows })
+      intro = tt.reminderIntro(providerName, formatTime(start, zone, country));
+      body = timeBox({ label: tt.time, start, end, address: booking.address, lang, zone, country, extraRows })
         + P(tt.reminderAccess)
         + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
     }
@@ -1141,7 +1142,7 @@ module.exports = function createHaldus(deps) {
         // „Homme“ is true until the visit starts: a phone that was off gets nothing after that
         ? push.message({ type: 'visit_tomorrow', lang, title: heading, body: intro, url: portalUrl, expiresAt: start.getTime() })
         // The desk set the time a wish asked for: the wish's own notice, with the day and the clock in it (plan §0, 6)
-        : answered ? push.message({ type: 'request_status', lang, title: heading, body: `${svc ? `${svc} · ` : ''}${formatWhen(start, lang, zone)}, ${formatTime(start, zone)}`, url: portalUrl }) : undefined,
+        : answered ? push.message({ type: 'request_status', lang, title: heading, body: `${svc ? `${svc} · ` : ''}${formatWhen(start, lang, zone)}, ${formatTime(start, zone, country)}`, url: portalUrl }) : undefined,
     };
   }
 
@@ -1158,7 +1159,7 @@ module.exports = function createHaldus(deps) {
       const ics = new URLSearchParams({ title: tt.calTitle, start: start.toISOString(), end: end.toISOString(), location: b.address || '' });
       const link = 'color:#141312;text-decoration:none;border-bottom:1px solid #D1C9BF;font-size:12px;margin-left:10px;';
       return `<tr>
-        <td style="padding:14px 0;border-bottom:1px solid #E6E0D8;color:#141312;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;font-size:17px;font-weight: 400;">${escapeHtml(formatWhen(start, lang, zone))}<span style="color:#5F5A54;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:15px;"> · ${tt.at} ${escapeHtml(formatTime(start, zone))}</span></td>
+        <td style="padding:14px 0;border-bottom:1px solid #E6E0D8;color:#141312;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;font-size:17px;font-weight: 400;">${escapeHtml(formatWhen(start, lang, zone))}<span style="color:#5F5A54;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:15px;"> · ${tt.at} ${escapeHtml(formatTime(start, zone, core.homeCountry(order)))}</span></td>
         <td style="padding:14px 0;border-bottom:1px solid #E6E0D8;text-align:right;white-space:nowrap;"><a href="https://calendar.google.com/calendar/render?${g}" style="${link}">Google</a><a href="${SITE}/api/calendar?${ics}" style="${link}">Apple / Outlook</a></td>
       </tr>`;
     }).join('');
@@ -1226,7 +1227,7 @@ module.exports = function createHaldus(deps) {
     const name = firstName(primaryName(order));
     const rows = (cancelled || []).map((b) => {
       const s = toDate(b.scheduledAt);
-      return `<p style="margin:8px 0 0 0;color:#5F5A54;font-size:15px;text-decoration:line-through;">${escapeHtml(formatWhen(s, lang, core.homeZone(order)))} · ${tt.at} ${escapeHtml(formatTime(s, core.homeZone(order)))}</p>`;
+      return `<p style="margin:8px 0 0 0;color:#5F5A54;font-size:15px;text-decoration:line-through;">${escapeHtml(formatWhen(s, lang, core.homeZone(order)))} · ${tt.at} ${escapeHtml(formatTime(s, core.homeZone(order), core.homeCountry(order)))}</p>`;
     }).join('');
     const html = wrap(
       H2(tt.awayTitle) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(tt.awayIntro(providerName, by))}`)
@@ -1250,7 +1251,7 @@ module.exports = function createHaldus(deps) {
     const hello = tt.hello(escapeHtml(greetName(provider)));
     const rows = (cancelled || []).map((b) => {
       const s = toDate(b.scheduledAt);
-      return `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;">${escapeHtml(formatWhen(s, L, core.homeZone(order)))} · ${tt.at} ${escapeHtml(formatTime(s, core.homeZone(order)))}</li>`;
+      return `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;">${escapeHtml(formatWhen(s, L, core.homeZone(order)))} · ${tt.at} ${escapeHtml(formatTime(s, core.homeZone(order), core.countryOf(provider)))}</li>`;
     }).join('');
     if (removed) {
       return {
@@ -1303,9 +1304,9 @@ module.exports = function createHaldus(deps) {
       + `<div style="background:#FFFFFF;padding:28px;margin-bottom:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
           ${LABEL(kindLabel)}
           <p style="margin:0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(svc)}</p>
-          ${target ? ROW(isReschedule ? tt.droppedTime : tt.oldTime, `${escapeHtml(formatWhen(target, lang, core.homeZone(order)))}, ${escapeHtml(formatTime(target, core.homeZone(order)))}`) : ''}
+          ${target ? ROW(isReschedule ? tt.droppedTime : tt.oldTime, `${escapeHtml(formatWhen(target, lang, core.homeZone(order)))}, ${escapeHtml(formatTime(target, core.homeZone(order), core.homeCountry(order)))}`) : ''}
           ${kind !== 'question' ? ROW(tt.preferredDate, escapeHtml(when)) : ''}
-          ${kind !== 'question' && core.requestedTimeLabel(request.preferredTime, request.timeWindow, lang) ? ROW(tt.preferredTime, escapeHtml(core.requestedTimeLabel(request.preferredTime, request.timeWindow, lang))) : ''}
+          ${kind !== 'question' && core.requestedTimeLabel(request.preferredTime, request.timeWindow, lang, core.homeCountry(order)) ? ROW(tt.preferredTime, escapeHtml(core.requestedTimeLabel(request.preferredTime, request.timeWindow, lang, core.homeCountry(order)))) : ''}
           ${request.note ? ROW(noteLabel, escapeHtml(request.note)) : ''}
         </div>`
       + P(tt.requestReceivedNote) + portalBlock(lang, requestUrl(requestId)),
@@ -1429,7 +1430,7 @@ module.exports = function createHaldus(deps) {
       const zone = core.homeZone(order);
       return `<div style="background:#FFFFFF;padding:20px 24px;margin-bottom:14px;border: 1px solid #E6E0D8;border-radius: 20px;">
         ${LABEL(escapeHtml(primaryName(order) || primaryEmail(order)))}
-        ${ROW(tt.pVisit, `${escapeHtml(formatWhen(start, L, zone))}, ${escapeHtml(formatTime(start, zone))}`)}
+        ${ROW(tt.pVisit, `${escapeHtml(formatWhen(start, L, zone))}, ${escapeHtml(formatTime(start, zone, core.countryOf(provider)))}`)}
         ${ROW(tt.pFlowers, escapeHtml(wish || tt.pSeasonal))}
         ${booking.price ? ROW(tt.pAmount, escapeHtml(booking.price)) : ''}
         ${ROW(tt.address, escapeHtml(primaryAddress(order) || '-'))}
@@ -1522,8 +1523,8 @@ module.exports = function createHaldus(deps) {
     };
   }
 
-  /** `lang`: providerMailLang(provider) for her, 'et' for SUKODA's copy */
-  function providerNewRequestEmail({ order, request, placed, lang }) {
+  /** `lang` and `country`: providerMailLang(provider) and her desk's country for her; 'et' and no country for SUKODA's copy */
+  function providerNewRequestEmail({ order, request, placed, lang, country }) {
     const L = langOf(lang);
     const tt = t(L);
     const svc = requestName(request, L);
@@ -1545,7 +1546,7 @@ module.exports = function createHaldus(deps) {
             : tt.pReqWishIntro;
     // Subject: what and who, without repeating the kind when the service name already says it
     const subjectLead = isReschedule ? tt.pReqResched : kind === 'question' ? tt.pSubjQuestion : kind === 'issue' ? (/pöördumin/i.test(requestName(request, 'et')) ? svc : tt.pSubjIssue(svc)) : tt.pSubjWish(svc);
-    const timeLabel = core.requestedTimeLabel(request.preferredTime, request.timeWindow, L);
+    const timeLabel = core.requestedTimeLabel(request.preferredTime, request.timeWindow, L, country);
     return {
       subject: `SUKODA | ${subjectLead} — ${primaryName(order) || primaryEmail(order)}`,
       push: push.message({
@@ -1555,7 +1556,7 @@ module.exports = function createHaldus(deps) {
         `<div style="background:#FFFFFF;padding:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
           ${LABEL(isReschedule ? tt.pVisit : kind === 'question' ? tt.pRowTopic : tt.service)}
           <p style="margin:0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(svc)}</p>
-          ${target ? ROW(isReschedule ? tt.pRowCancelled : tt.pRowNow, `${escapeHtml(formatWhen(target, L, core.homeZone(order)))}, ${escapeHtml(formatTime(target, core.homeZone(order)))}`) : ''}
+          ${target ? ROW(isReschedule ? tt.pRowCancelled : tt.pRowNow, `${escapeHtml(formatWhen(target, L, core.homeZone(order)))}, ${escapeHtml(formatTime(target, core.homeZone(order), country))}`) : ''}
           ${kind !== 'question' ? ROW(tt.pRowDay, escapeHtml(when)) : ''}
           ${kind !== 'question' && timeLabel ? ROW(tt.pRowTime, escapeHtml(timeLabel)) : ''}
           ${request.urgent ? ROW(tt.pRowUrgency, tt.pUrgent) : ''}
@@ -2109,7 +2110,7 @@ module.exports = function createHaldus(deps) {
       if (!released) continue;
       const provider = await loadProvider(request.providerId);
       const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to, ...providerNewRequestEmail({ order, request, lang: providerMailLang(provider) }) });
+      await sendEmail({ to, ...providerNewRequestEmail({ order, request, lang: providerMailLang(provider), country: core.countryOf(provider) }) });
     }
   }
 
@@ -2249,12 +2250,12 @@ module.exports = function createHaldus(deps) {
     return `${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
   }
 
-  function providerAwayMail({ providerName, period, moves, lang }) {
+  function providerAwayMail({ providerName, period, moves, lang, country }) {
     const L = core.langOf(lang);
     const who = escapeHtml(providerName || '');
     const range = escapeHtml(periodShort(period, L));
     const day = (d) => escapeHtml(formatWhen(dateOnly(d), L, 'UTC'));
-    const lines = moves.map((m) => `${day(m.from)} → ${day(m.to)}${m.time ? `, ${escapeHtml(m.time)}` : ''}`).join('<br>');
+    const lines = moves.map((m) => `${day(m.from)} → ${day(m.to)}${m.time ? `, ${escapeHtml(core.clockText(m.time, country))}` : ''}`).join('<br>');
     return {
       subject: core.pick({
         et: 'SUKODA | Visiidi aeg muutus',
@@ -2372,7 +2373,7 @@ module.exports = function createHaldus(deps) {
       if (!moves.length) continue;
       movedCount += moves.length; homes += 1;
       try {
-        await notifyOrder(order, providerAwayMail({ providerName: provider.name, period, moves, lang: langOf(order) }), { replyTo: PORTAL_REPLY_TO });
+        await notifyOrder(order, providerAwayMail({ providerName: provider.name, period, moves, lang: langOf(order), country: core.homeCountry(order) }), { replyTo: PORTAL_REPLY_TO });
       } catch (e) {
         console.error('provider away mail failed', orderId, e);
       }
@@ -2434,7 +2435,7 @@ module.exports = function createHaldus(deps) {
     await ref.update({ noEntryAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     let mailed = false;
     try {
-      mailed = (await notifyOrder(order, noEntryMail({ providerName: provider.name, when: `${formatWhen(start, langOf(order), zone)}, ${formatTime(start, zone)}`, note, lang: langOf(order) }), { replyTo: PORTAL_REPLY_TO })) > 0;
+      mailed = (await notifyOrder(order, noEntryMail({ providerName: provider.name, when: `${formatWhen(start, langOf(order), zone)}, ${formatTime(start, zone, core.homeCountry(order))}`, note, lang: langOf(order) }), { replyTo: PORTAL_REPLY_TO })) > 0;
     } catch (e) {
       console.error('no entry mail failed', ref.id, e);
     }
@@ -2810,7 +2811,7 @@ module.exports = function createHaldus(deps) {
       const word = core.pick(by === 'client'
         ? { et: 'Aeg sobib', en: 'The time suits me', ru: 'Время подходит', es: 'Me viene bien' }
         : { et: 'Aeg kinnitatud', en: 'Time confirmed', ru: 'Время подтверждено', es: 'Hora confirmada' }, L);
-      return `${word}: ${inSentence(formatWhen(start, L, core.homeZone(order)), L)}, ${formatTime(start, core.homeZone(order))}`;
+      return `${word}: ${inSentence(formatWhen(start, L, core.homeZone(order)), L)}, ${formatTime(start, core.homeZone(order), core.homeCountry(order))}`;
     };
     const threadLine = { by, name: threadName, ...(message ? { text: message } : { say: placed, homeLang: lang, deskLang: langOf(provider) }) };
     const said = by === 'provider' ? { providerMessage: message || '' } : {};
@@ -2944,7 +2945,7 @@ module.exports = function createHaldus(deps) {
   /** To the housekeeper: the resident took the time she suggested. Mail and push in her desk's language */
   function proposalAcceptedProviderEmail({ provider, order, request, fromName, start }) {
     const L = langOf(provider);
-    const said = t(L).pAccepted(inSentence(formatWhen(start, L, core.homeZone(order)), L), formatTime(start, core.homeZone(order)));
+    const said = t(L).pAccepted(inSentence(formatWhen(start, L, core.homeZone(order)), L), formatTime(start, core.homeZone(order), core.countryOf(provider)));
     const mail = requestMessageEmail({ toSide: 'provider', order, request, fromName, text: said, lang: L });
     // The template has no push of its own; the specialist hears it the way she hears a new wish
     mail.push = push.message({ type: 'request_status', lang: L, title: `${requestName(request, L)} · ${fromName || primaryName(order) || ''}`.trim(), body: said, url: `${HALDUS_URL}?tab=requests` });
@@ -3368,7 +3369,7 @@ module.exports = function createHaldus(deps) {
         portalUrl = await issueClientToken(ref, TOKEN_DAYS, invitedByCleaner(orderData, role));
         const first = created.find((v) => v.status !== 'completed');
         const firstWhen = first
-          ? `${formatWhen(first.scheduledAt, lang, zone)}, ${formatTime(first.scheduledAt, zone)}`
+          ? `${formatWhen(first.scheduledAt, lang, zone)}, ${formatTime(first.scheduledAt, zone, core.homeCountry(orderData))}`
           : '';
         await sendEmail({ to: email, ...welcomeEmail({ order: orderData, providerName: provider.name, portalUrl, lang, role, firstWhen }), replyTo: providerReplyTo(provider) });
         welcomeSent = true;
@@ -5417,7 +5418,7 @@ module.exports = function createHaldus(deps) {
         proposal: { ...clean.proposal, price: core.placedPrice(order, request, clean.proposal.price, '', acc.role) || '', startAt: start.toISOString(), at: new Date().toISOString() },
         ...(message ? { providerMessage: message } : {}), updatedAt: FieldValue.serverTimestamp(),
       });
-      const offer = (L) => `${core.pick({ et: 'Pakun uut aega', en: 'I suggest a new time', ru: 'Предлагаю новое время', es: 'Propongo otra hora' }, L)}: ${inSentence(formatWhen(start, L, zone), L)}, ${formatTime(start, zone)}${message ? `\n${message}` : ''}`;
+      const offer = (L) => `${core.pick({ et: 'Pakun uut aega', en: 'I suggest a new time', ru: 'Предлагаю новое время', es: 'Propongo otra hora' }, L)}: ${inSentence(formatWhen(start, L, zone), L)}, ${formatTime(start, zone, core.homeCountry(order))}${message ? `\n${message}` : ''}`;
       try { await appendRequestMessage(reqRef, { by: 'provider', name: provider.name, say: offer, homeLang, deskLang: langOf(provider) }); } catch (e) { console.error('propose thread note failed', e); }
       // Marko 23.11.2026: the same recipients as for a written reply, no new ones
       await notifyRequest(order, request, requestMessageEmail({ toSide: 'client', order, request, requestId: reqRef.id, fromName: provider.name, text: offer(homeLang), lang: homeLang }), { replyTo: PORTAL_REPLY_TO });
@@ -5950,8 +5951,9 @@ module.exports = function createHaldus(deps) {
   /**
    * Daily: households with anything due within 14 days get one e-mail listing all of it.
    * Idempotent per item via remindedFor === nextDueAt; ticking an item off resets it.
+   * `hourly`: the US homes and desks whose own Monday 08:00 it is; without it everyone else (core.upkeepTurn).
    */
-  async function sendMaintenanceReminders() {
+  async function sendMaintenanceReminders({ hourly = false, nowMs = Date.now() } = {}) {
     const cutoff = todayTallinnStr(14);
     const snap = await db.collection('orders').where('maintenanceNextDue', '<=', cutoff).get();
     let sent = 0;
@@ -5964,7 +5966,8 @@ module.exports = function createHaldus(deps) {
       if (!due.length) continue;
       // Items the housekeeper owns go to her, in one mail across all her homes — the household hears when it is done
       const forProvider = order.providerId ? due.filter((it) => it.doneBy === 'provider') : [];
-      const forHome = due.filter((it) => !forProvider.includes(it));
+      const homesTurn = core.upkeepTurn({ country: core.homeCountry(order), zone: core.homeZone(order), hourly, nowMs });
+      const forHome = homesTurn ? due.filter((it) => !forProvider.includes(it)) : [];
       const marked = new Set();
       if (forHome.length && order.maintenanceReminders !== false) {
         try {
@@ -5987,7 +5990,7 @@ module.exports = function createHaldus(deps) {
     let providers = 0;
     for (const [providerId, entries] of byProvider) {
       const provider = await loadProvider(providerId);
-      if (!provider) continue;
+      if (!provider || !core.upkeepTurn({ country: core.countryOf(provider), zone: core.zoneOf(provider), hourly, nowMs })) continue;
       try {
         const providerMail = providerMaintenanceReminderEmail({ provider, entries });
         await sendEmail({ to: providerReplyTo(provider) || provider.email, subject: providerMail.subject, html: providerMail.html });
@@ -6106,7 +6109,7 @@ module.exports = function createHaldus(deps) {
     if (!placed) {
       await notifyRequest(order, request, requestReceivedEmail({ order, request, requestId: ref.id, providerName: provider?.name || '', lang }), { replyTo: PORTAL_REPLY_TO });
     }
-    const providerMail = providerNewRequestEmail({ order, request, placed, lang: providerMailLang(provider) });
+    const providerMail = providerNewRequestEmail({ order, request, placed, lang: providerMailLang(provider), country: core.countryOf(provider) });
     const providerTo = providerReplyTo(provider);
     if (providerTo) {
       await sendEmail({ to: providerTo, ...providerMail });
@@ -6256,10 +6259,10 @@ module.exports = function createHaldus(deps) {
             priceLabel,
           };
         }),
-        timeWindows: Object.entries(core.TIME_WINDOWS).map(([id, w]) => ({ id, label: w[lang] || w.et })),
+        timeWindows: Object.keys(core.TIME_WINDOWS).map((id) => ({ id, label: core.timeWindowLabel(id, lang, core.homeCountry(order)) })),
         requests: reqSnap.docs.filter((d) => d.data().status !== 'awaiting_payment').map((d) => {
           const r = serializeRequest(d.id, d.data());
-          return { ...r, serviceName: requestName(d.data(), lang), timeWindowLabel: core.timeWindowLabel(r.timeWindow, lang) };
+          return { ...r, serviceName: requestName(d.data(), lang), timeWindowLabel: core.timeWindowLabel(r.timeWindow, lang, core.homeCountry(order)) };
         }),
         maxContacts: core.MAX_CONTACTS,
         maxOpenRequests: MAX_OPEN_REQUESTS,
@@ -6865,7 +6868,7 @@ module.exports = function createHaldus(deps) {
       await releaseVisitForNewTime(bookingRef, booking);
 
       await notifyRequest(order, request, requestReceivedEmail({ order, request, requestId: ref.id, providerName: provider?.name || '', lang }), { replyTo: PORTAL_REPLY_TO });
-      const providerMail = providerNewRequestEmail({ order, request, lang: providerMailLang(provider) });
+      const providerMail = providerNewRequestEmail({ order, request, lang: providerMailLang(provider), country: core.countryOf(provider) });
       const providerTo = providerReplyTo(provider) || NOTIFICATION_EMAIL;
       await sendEmail({ to: providerTo, ...providerMail });
       if (provider) await deliverMailPush('providers', provider, providerMail);
@@ -7248,6 +7251,10 @@ module.exports = function createHaldus(deps) {
       // a slow loop cannot hold back the 07:00 push, and a hung push endpoint cannot hold back the loop.
       const morning = sendMorningPushes(providerCache, nowMs)
         .catch((e) => console.error('generateScheduledVisits: morning push failed', e));
+      // The US homes' and desks' upkeep reminders, on their own Monday morning
+      const upkeep = core.usUpkeepHour(nowMs)
+        ? sendMaintenanceReminders({ hourly: true, nowMs }).catch(async (e) => { console.error('generateScheduledVisits: upkeep reminders failed', e); await slack.itemFailed('sendMaintenanceReminders', e); })
+        : null;
       const digest = {}; // providerId → skipped[]
       const topUp = async ({ doc }) => {
         let taken = null;
@@ -7321,6 +7328,7 @@ module.exports = function createHaldus(deps) {
         await db.collection('providers').doc(providerId).update({ holidayNoticesSent: [...seen, ...fresh.map((s) => s.date)].slice(-50) });
       }
       await morning;
+      await upkeep;
       return null;
     }));
 

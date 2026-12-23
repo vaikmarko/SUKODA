@@ -45,7 +45,7 @@ const COPY = (() => {
   return sandbox.COPY;
 })();
 
-const METHODS = ['t', 'capFirst', 'byTime', 'dateOf', 'fmtTime', 'whenMid', 'whenLine', 'deskLocale', 'liveBookings', 'todayVisits',
+const METHODS = ['t', 'capFirst', 'byTime', 'dateOf', 'clockOf', 'clock', 'fmtTime', 'whenMid', 'whenLine', 'deskLocale', 'liveBookings', 'todayVisits',
   'tomorrowVisits', 'unmarkedPast', 'isCleaningProvider', 'customerOf', 'visitWhen', 'visitEyebrow', 'visitJobLine', 'todayTasks', 'nameOf',
   'maintName', 'addressFor', 'streetTitle', 'hasAccess', 'accessVisible', 'entranceCode', 'visitRows', 'bringValue', 'bringLine',
   'jobText', 'jobRequest', 'standingNote', 'passFact', 'todayHeading', 'httpsUrl', 'floorPlanFor', 'jobPhoto', 'residentPhone',
@@ -86,7 +86,7 @@ async function loadPage() {
   const { formatUpcoming, formatRecord } = await import(pathToFileURL(path.join(root, 'assets/js/kuupaev.mjs')).href);
   const main = read('assets/js/main.js');
   const window = { scrollTo() {} };
-  new Function('window', 'formatUpcoming', 'formatRecord', main.slice(main.indexOf('const TALLINN_TIME_ZONE'), main.indexOf('window.Alpine')))(window, formatUpcoming, formatRecord);
+  new Function('window', 'formatUpcoming', 'formatRecord', 'clockText', main.slice(main.indexOf('const TALLINN_TIME_ZONE'), main.indexOf('window.Alpine')))(window, formatUpcoming, formatRecord, require('../lib/riik').clockText);
   // The page's globals the desk methods read: T() (haldus.html), shortAddress (main.js), window.scrollTo
   globalThis.window = window;
   globalThis.T = () => window.SUKODA_TIME;
@@ -105,7 +105,7 @@ function deskFor(me, lang) {
     const m = deskMethod(name);
     if (m.get) Object.defineProperty(d, name, { get: m.fn, configurable: true }); else d[name] = m.fn;
   }
-  globalThis.T().useZone(me.provider && me.provider.timeZone);
+  globalThis.T().useZone(me.provider && me.provider.timeZone, me.provider && me.provider.country);
   d.todayStr = globalThis.T().getDateString();
   d.nowTick = Date.now();
   return d;

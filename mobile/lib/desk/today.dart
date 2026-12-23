@@ -105,10 +105,18 @@ class DeskView {
     return d == null ? '' : getDateString(d, zone);
   }
 
-  String fmtTime(String? iso) {
+  /// The desk's country, for its clock (provider.country)
+  String? get country => provider?['country'] as String?;
+
+  /// „14:30“ of a moment, for values and comparisons; fmtTime and clock are what the desk shows („2:30 PM“ in the US)
+  String clockOf(String? iso) {
     final d = _truthy(iso) ? toDate(iso) : null;
     return d == null ? '' : formatTime(d, zone);
   }
+
+  String clock(String time) => clockText(time, country);
+
+  String fmtTime(String? iso) => clock(clockOf(iso));
 
   late final List<Map<String, dynamic>> liveBookings = bookings
       .where((b) => b['status'] == 'scheduled' || b['status'] == 'confirmed')
@@ -154,7 +162,7 @@ class DeskView {
 
   /// „Ei saanud sisse“ moves the visit to the next day at the same hour (functions/haldus.js markNoEntry)
   String noEntryWhen(Map<String, dynamic> b) =>
-      whenMid(shiftDateString(dateOf(b['scheduledAt']), 1), fmtTime('${b['scheduledAt']}'));
+      whenMid(shiftDateString(dateOf(b['scheduledAt']), 1), clockOf('${b['scheduledAt']}'));
 
   /// Past-day visits still scheduled; Tööd shows the first [unmarkedShown]
   late final List<Map<String, dynamic>> unmarkedPast = _byTime(
@@ -166,11 +174,11 @@ class DeskView {
   String whenMid(String? v, [Object? time]) {
     if (v == null || v.isEmpty) return '';
     if ((v.length == 10 ? v : dateOf(v)).compareTo(getDateString(now, zone)) >= 0) {
-      return formatUpcoming(v, lang, time: time, now: now, zone: zone);
+      return formatUpcoming(v, lang, time: time, now: now, zone: zone, country: country);
     }
     // A day with its own clock time (an offer) keeps the time after the day has passed
-    final own = v.length == 10 && time is String && RegExp(r'^\d\d:\d\d$').hasMatch(time) ? ' $time' : '';
-    return formatRecord(v, lang, year: 'auto', clock: time != false, now: now, zone: zone) + own;
+    final own = v.length == 10 && time is String && RegExp(r'^\d\d:\d\d$').hasMatch(time) ? ' ${clock(time)}' : '';
+    return formatRecord(v, lang, year: 'auto', clock: time != false, now: now, zone: zone, country: country) + own;
   }
 
   /// The same at the start of a line: „Homme 10:00“

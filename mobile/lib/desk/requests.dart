@@ -256,7 +256,7 @@ extension Wishes on DeskView {
               .where((b) => b['orderId'] == r['orderId'] && b['kind'] != 'extra' && dateOf(b['scheduledAt']) == date)
               .firstOrNull
         : null;
-    final cleanClock = sameDayClean == null ? '' : fmtTime(_str(sameDayClean['scheduledAt']));
+    final cleanClock = sameDayClean == null ? '' : clockOf(_str(sameDayClean['scheduledAt']));
     offer(cleanClock);
     final time = asked.isNotEmpty
         ? asked
@@ -303,7 +303,7 @@ extension Wishes on DeskView {
   String proposeWished(Map r) {
     final name = _str(r['customerName']).split(' ').first;
     if (!_truthy(r['preferredDate'])) return t('desk.proposeWishedAny', {'name': name});
-    final time = _truthy(r['preferredTime']) ? ', ${r['preferredTime']}' : '';
+    final time = _truthy(r['preferredTime']) ? ', ${clock(_str(r['preferredTime']))}' : '';
     return t('desk.proposeWished', {'name': name, 'when': fmtDateLong(_str(r['preferredDate'])) + time});
   }
 
@@ -323,7 +323,7 @@ extension Wishes on DeskView {
     final date = _str(r['preferredDate']);
     return [
       date.isNotEmpty ? t('desk.wishDate', {'date': fmtDateLong(date)}) : t('desk.earliest'),
-      if (_truthy(r['preferredTime'])) _str(r['preferredTime']),
+      if (_truthy(r['preferredTime'])) clock(_str(r['preferredTime'])),
       if (!_truthy(r['preferredTime']) && r['timeWindow'] == 'with-visit') t('desk.withVisitTag'),
       if (_truthy(r['urgent'])) t('desk.urgent'),
       if (r['serviceId'] == 'flowers' && _truthy(r['price'])) '${t('desk.flowersWord')} ${r['price']}',

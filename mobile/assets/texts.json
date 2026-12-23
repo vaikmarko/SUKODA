@@ -381,7 +381,7 @@
     "et": "Järgmine visiit: {when} kell {time}.",
     "en": "Next visit: {when} at {time}.",
     "ru": "Следующий визит: {when} в {time}.",
-    "es": "Próxima visita: {when}, a las {time}."
+    "es": "Próxima visita: {when}, {time}."
   },
   "home.awayTitle": {
     "et": "Oled eemal",
@@ -1929,7 +1929,7 @@
     "et": "kell",
     "en": "at",
     "ru": "в",
-    "es": "a las"
+    "es": "·"
   },
   "desk.rhythmTitle": {
     "et": "Kodu hooldus",
@@ -2139,7 +2139,7 @@
     "et": "+372 5555 5555",
     "en": "Phone number",
     "ru": "Номер телефона",
-    "es": "+34 600 000 000"
+    "es": "Número de teléfono"
   },
   "desk.emailReq": {
     "et": "E-post",
@@ -2199,7 +2199,7 @@
     "et": "Esimene kord: {when} kell {time}. Kestus {hours} tundi.",
     "en": "First visit: {when} at {time}. It takes {hours} hours.",
     "ru": "Первый визит: {when} в {time}. Длительность {hours} ч.",
-    "es": "Primera visita: {when}, a las {time}. Dura {hours} horas."
+    "es": "Primera visita: {when}, {time}. Dura {hours} horas."
   },
   "desk.holidaySkip": {
     "et": "See päev on riigipüha. Esimene visiit liigub järgmisele korrale.",
@@ -2337,19 +2337,19 @@
     "et": "Igal {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.",
     "en": "Every {dow} at {time}, from {from}. Visits are added 45 days ahead.",
     "ru": "Каждую неделю ({dow}) в {time}, начиная с {from}. Визиты создаются на 45 дней вперёд.",
-    "es": "Cada {dow} a las {time}, a partir del {from}. Las visitas se crean con 45 días de antelación."
+    "es": "Cada {dow}, {time}, a partir del {from}. Las visitas se crean con 45 días de antelación."
   },
   "desk.schedPreviewTwo": {
     "et": "Üle nädala {dow} kell {time}, esimene visiit {from}. Ajad tekivad 45 päeva ette.",
     "en": "Every other {dow} at {time}, from {from}. Visits are added 45 days ahead.",
     "ru": "Раз в две недели ({dow}) в {time}, начиная с {from}. Визиты создаются на 45 дней вперёд.",
-    "es": "Cada dos semanas, el {dow} a las {time}, a partir del {from}. Las visitas se crean con 45 días de antelación."
+    "es": "Cada dos semanas, el {dow}, {time}, a partir del {from}. Las visitas se crean con 45 días de antelación."
   },
   "desk.schedPreviewMonth": {
     "et": "Iga kuu {nth}. {dow} kell {time}. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.",
     "en": "Every month on the {nth} {dow} at {time}. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
     "ru": "Каждый месяц, {nth} {dow} в {time}. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.",
-    "es": "El {nth} {dow} de cada mes a las {time}. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso."
+    "es": "El {nth} {dow} de cada mes, {time}. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso."
   },
   "desk.scheduleSavedN": {
     "et": "Graafik on salvestatud. Uusi visiite: {created}{removed}. Klient sai teate.",
@@ -2715,7 +2715,7 @@
     "et": "Tallinn, Viimsi",
     "en": "City or district",
     "ru": "Город или район",
-    "es": "Madrid, Chamberí"
+    "es": "Ciudad o barrio"
   },
   "desk.notifyEmail": {
     "et": "E-post teadete jaoks",
@@ -3831,7 +3831,7 @@
     "et": "+372 …",
     "en": "Phone number",
     "ru": "Номер телефона",
-    "es": "+34 600 000 000"
+    "es": "Número de teléfono"
   },
   "home.emailLabel": {
     "et": "E-post",

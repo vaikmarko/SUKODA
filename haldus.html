@@ -246,7 +246,7 @@
                             <div class="p-rows mt-2.5">
                                 <template x-for="b in todayVisits.slice(1)" :key="'later-' + b.id">
                                     <button type="button" class="p-row" @click="openVisit(b)">
-                                        <span class="font-serif text-2xl w-16 shrink-0" x-text="fmtTime(b.scheduledAt)"></span>
+                                        <span class="font-serif text-2xl shrink-0" :class="clockCol" x-text="fmtTime(b.scheduledAt)"></span>
                                         <span class="min-w-0 flex-1 text-left">
                                             <span class="p-row-name" x-text="streetTitle(b)"></span>
                                             <span class="p-row-meta" x-text="[b.customerName, visitJobLine(b).toLocaleLowerCase()].filter(Boolean).join(' · ')"></span>
@@ -260,7 +260,7 @@
                             <div class="p-rows mt-2.5">
                                 <template x-for="b in tomorrowVisits" :key="'tm-' + b.id">
                                     <button type="button" class="p-row" @click="activeTab = 'calendar'; selectedDay = dateOf(b.scheduledAt); calMonth = (dateOf(b.scheduledAt) || calMonth).slice(0, 7)">
-                                        <span class="font-serif text-2xl w-16 shrink-0" x-text="fmtTime(b.scheduledAt)"></span>
+                                        <span class="font-serif text-2xl shrink-0" :class="clockCol" x-text="fmtTime(b.scheduledAt)"></span>
                                         <span class="min-w-0 flex-1 text-left">
                                             <span class="p-row-name" x-text="streetTitle(b)"></span>
                                             <span class="p-row-meta" x-text="b.customerName"></span>
@@ -380,7 +380,7 @@
                         <div class="p-rows" x-show="dayVisits(selectedDay).length">
                             <template x-for="b in dayVisits(selectedDay)" :key="b.id">
                                 <div class="p-line is-static is-top h-pad">
-                                    <span class="font-serif text-2xl w-16 shrink-0" x-text="fmtTime(b.scheduledAt)"></span>
+                                    <span class="font-serif text-2xl shrink-0" :class="clockCol" x-text="fmtTime(b.scheduledAt)"></span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex items-baseline justify-between gap-3">
                                             <span class="p-row-name min-w-0" x-text="streetTitle(b)"></span>
@@ -461,7 +461,7 @@
                                         </div>
                                         <p class="text-sm font-sans font-light mt-3 leading-relaxed" x-show="lastThreadText(r)" x-text="lastThreadText(r)"></p>
                                         <p class="text-xs text-muted font-sans font-light mt-2" x-show="r.kind !== 'question'">
-                                            <span x-text="r.preferredDate ? t('wishDate', { date: fmtDateLong(r.preferredDate) }) : t('earliest')"></span><span x-show="r.preferredTime" x-text="' · ' + r.preferredTime"></span><span x-show="!r.preferredTime && r.timeWindow === 'with-visit'" x-text="' · ' + t('withVisitTag')"></span><span x-show="r.urgent" x-text="' · ' + t('urgent')"></span><span x-show="r.serviceId === 'flowers' && r.price" x-text="' · ' + t('flowersWord') + ' ' + r.price"></span><span x-show="r.flowerPrice" x-text="' · ' + t('flowersWord') + ' ' + r.flowerPrice"></span>
+                                            <span x-text="r.preferredDate ? t('wishDate', { date: fmtDateLong(r.preferredDate) }) : t('earliest')"></span><span x-show="r.preferredTime" x-text="' · ' + clock(r.preferredTime)"></span><span x-show="!r.preferredTime && r.timeWindow === 'with-visit'" x-text="' · ' + t('withVisitTag')"></span><span x-show="r.urgent" x-text="' · ' + t('urgent')"></span><span x-show="r.serviceId === 'flowers' && r.price" x-text="' · ' + t('flowersWord') + ' ' + r.price"></span><span x-show="r.flowerPrice" x-text="' · ' + t('flowersWord') + ' ' + r.flowerPrice"></span>
                                         </p>
                                         <p x-show="r.access" class="text-xs text-muted font-sans font-light mt-1"><span x-text="t('access') + ': '"></span><span x-text="r.access"></span></p>
                                         <template x-if="threadMessages(r).length > 1">
@@ -577,9 +577,9 @@
                             </template>
                         </div>
                         <p class="eyebrow mt-6" id="propose-clock-label" x-text="t('proposeClock')"></p>
-                        <div class="grid grid-cols-4 gap-2 mt-2.5" role="group" aria-labelledby="propose-clock-label">
+                        <div class="grid gap-2 mt-2.5" :class="clockCol === 'w-24' ? 'grid-cols-3' : 'grid-cols-4'" role="group" aria-labelledby="propose-clock-label">
                             <template x-for="c in proposeClocks" :key="c">
-                                <button type="button" class="p-seg" :class="{ 'is-on': propose.time === c }" :aria-pressed="propose.time === c" @click="propose.time = c; propose.conflicts = []; propose.force = false" x-text="c"></button>
+                                <button type="button" class="p-seg" :class="{ 'is-on': propose.time === c }" :aria-pressed="propose.time === c" @click="propose.time = c; propose.conflicts = []; propose.force = false" x-text="clock(c)"></button>
                             </template>
                         </div>
                         <label class="eyebrow mt-6" for="propose-msg" x-text="t('proposeMsg')"></label>
@@ -672,7 +672,7 @@
                             </button>
                             <button type="button" class="p-row" id="acc-row-work" @click="openAccount('work')">
                                 <span class="p-row-name" x-text="t('workTitle')"></span>
-                                <span class="p-row-side text-muted"><span x-text="availForm.hours.start + '–' + availForm.hours.end"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                                <span class="p-row-side text-muted"><span x-text="clock(availForm.hours.start) + '–' + clock(availForm.hours.end)"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
                             </button>
                         </div>
                         <!-- Rows the design does not have go last, „Kustuta konto“ at the end, as in the resident Minu -->
@@ -900,7 +900,7 @@
                         <div class="grid grid-cols-2 gap-3 mt-6">
                             <div><label class="eyebrow" for="visit-date" x-text="t('dateLabel')"></label><input id="visit-date" type="date" x-model="visitModal.date" required class="p-field"></div>
                             <div><label class="eyebrow" for="visit-time" x-text="t('timeLabel')"></label>
-                                <select id="visit-time" x-model="visitModal.time" required class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select>
+                                <select id="visit-time" x-model="visitModal.time" required class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="clock(tm)"></option></template></select>
                             </div>
                         </div>
                         <p x-show="holidayName(visitModal.date)" class="text-sm text-err mt-2"><span x-text="t('isHoliday')"></span> <span x-text="holidayName(visitModal.date)"></span></p>
@@ -1020,7 +1020,7 @@
                             <p class="eyebrow" x-text="t('timeLabel')"></p>
                             <div class="flex flex-wrap gap-2 mt-2.5">
                                 <template x-for="tm in hourChoices" :key="tm">
-                                    <button type="button" @click="customerModal.form.time = tm" class="p-chip" :class="customerModal.form.time === tm ? 'is-on' : ''" :aria-pressed="customerModal.form.time === tm" x-text="tm"></button>
+                                    <button type="button" @click="customerModal.form.time = tm" class="p-chip" :class="customerModal.form.time === tm ? 'is-on' : ''" :aria-pressed="customerModal.form.time === tm" x-text="clock(tm)"></button>
                                 </template>
                             </div>
                         </div>
@@ -1149,7 +1149,7 @@
                         <div class="p-rows mt-2.5" x-show="customerUpcoming(detail.customer?.id).length">
                             <template x-for="b in customerUpcoming(detail.customer?.id)" :key="b.id">
                                 <div class="p-line is-static is-top h-pad">
-                                    <span class="font-serif text-2xl w-16 shrink-0" x-text="fmtTime(b.scheduledAt)"></span>
+                                    <span class="font-serif text-2xl shrink-0" :class="clockCol" x-text="fmtTime(b.scheduledAt)"></span>
                                     <span class="min-w-0 flex-1">
                                         <span class="flex items-baseline justify-between gap-3">
                                             <span class="p-row-name min-w-0" x-text="whenLine(b.scheduledAt, false)"></span>
@@ -1191,7 +1191,7 @@
                             </div>
                             <div><label class="eyebrow" for="sched-anchor" x-text="t('scheduleFrom')"></label><input id="sched-anchor" type="date" x-model="detail.scheduleForm.anchorDate" class="p-field"><p x-show="holidayName(detail.scheduleForm.anchorDate)" class="text-sm text-err mt-2"><span x-text="t('isHoliday')"></span> <span x-text="holidayName(detail.scheduleForm.anchorDate)"></span></p></div>
                             <div><label class="eyebrow" for="sched-time" x-text="t('timeLabel')"></label>
-                                <select id="sched-time" x-model="detail.scheduleForm.time" class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select>
+                                <select id="sched-time" x-model="detail.scheduleForm.time" class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="clock(tm)"></option></template></select>
                             </div>
                             <div><label class="eyebrow" for="sched-dur" x-text="t('durationLabel')"></label>
                                 <select id="sched-dur" x-model.number="detail.scheduleForm.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
@@ -1311,7 +1311,7 @@
                     <form @submit.prevent="confirmRequest()" class="font-sans">
                         <div class="grid grid-cols-2 gap-3 mt-6">
                             <div><label class="eyebrow" for="confirm-date" x-text="t('dateLabel')"></label><input id="confirm-date" type="date" x-model="confirmModal.date" :min="todayStr" required class="p-field"></div>
-                            <div><label class="eyebrow" for="confirm-time" x-text="t('timeLabel')"></label><select id="confirm-time" x-model="confirmModal.time" required class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="tm"></option></template></select></div>
+                            <div><label class="eyebrow" for="confirm-time" x-text="t('timeLabel')"></label><select id="confirm-time" x-model="confirmModal.time" required class="p-field"><template x-for="tm in timeOptions" :key="tm"><option :value="tm" x-text="clock(tm)"></option></template></select></div>
                         </div>
                         <div class="grid grid-cols-2 gap-3 mt-6">
                             <div><label class="eyebrow" for="confirm-dur" x-text="t('durationLabel')"></label><select id="confirm-dur" x-model.number="confirmModal.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select></div>
@@ -2035,7 +2035,7 @@
                     if (!res.ok) throw new Error('load failed');
                     const d = await res.json();
                     // The desk's days and clocks are in its own zone; init counted today before the zone was known
-                    if (T().useZone(d.provider.timeZone)) { this.todayStr = T().getDateString(); this.calMonth = this.todayStr.slice(0, 7); }
+                    if (T().useZone(d.provider.timeZone, d.provider.country)) { this.todayStr = T().getDateString(); this.calMonth = this.todayStr.slice(0, 7); }
                     this.provider = d.provider; this.customers = d.customers; this.bookings = d.bookings; this.requests = d.requests; this.invoice = d.invoice || { months: [] }; this.catalogue = d.catalogue; this.maintenanceCatalogue = d.maintenanceCatalogue || []; this.maintenanceIntervals = d.maintenanceIntervals || this.maintenanceIntervals;
                     if (d.billing) this.billing = d.billing;
                     this.colleagueUrl = d.colleagueUrl || '';
@@ -2077,8 +2077,9 @@
 
             /** Outside Estonia the desk is a housekeeper's desk (lõik 5.1): no trade to pick, so the desk opens for cleaning */
             get signupTrades() { return this.zoneInEstonia(Intl.DateTimeFormat().resolvedOptions().timeZone) ? this.signupServices : []; },
-            /** Whether the server stores EE for this browser zone (core.isPlaceZone, core.countryOfZone): Tallinn, or a zone that names no place (UTC), which stores nothing */
+            /** Whether a new desk in this browser's zone charges in euros (riik.js) */
             get signupInEuros() { return RIIK().currencyOf(RIIK().countryOfZone(Intl.DateTimeFormat().resolvedOptions().timeZone)) === 'EUR'; },
+            /** Whether the server stores EE for this browser zone (core.isPlaceZone, core.countryOfZone): Tallinn, or a zone that names no place (UTC), which stores nothing */
             zoneInEstonia(zone) { const z = String(zone || ''); return z === 'Europe/Tallinn' || !z.includes('/') || z.startsWith('Etc/'); },
             toggleSignupService(id) {
                 const i = this.signupForm.services.indexOf(id);
@@ -2316,7 +2317,13 @@
             byTime(a, b) { return a.scheduledAt < b.scheduledAt ? -1 : 1; },
             dateOf(iso) { return iso ? T().getDateString(iso) : ''; },
             firstName(n) { return String(n || '').trim().split(/\s+/)[0] || ''; },
-            fmtTime(iso) { return iso ? T().formatTime(iso, 'et-EE', { hour: '2-digit', minute: '2-digit' }) : ''; },
+            /** „14:30“ of a moment, for values and comparisons; fmtTime and clock are what the desk shows („2:30 PM“ in the US) */
+            clockOf(iso) { return iso ? T().formatTime(iso, 'et-EE', { hour: '2-digit', minute: '2-digit' }) : ''; },
+            // The country is read from the desk itself: the time lists are drawn before it is loaded and must be drawn again after
+            clock(time) { return T().clock(time, this.provider?.country); },
+            fmtTime(iso) { return this.clock(this.clockOf(iso)); },
+            /** The clock's column in the day's rows: „10:30 PM“ needs more than „22:30“ */
+            get clockCol() { return this.clock('22:30') === '22:30' ? 'w-16' : 'w-24'; },
             fmtDateShort(v) { if (!v) return ''; const iso = v.length === 10 ? v + 'T12:00:00' : v; const y = this.dateOf(iso).slice(0, 4); return T().formatDate(iso, this.deskLocale(), { day: 'numeric', month: 'short', ...(this.todayStr && y !== this.todayStr.slice(0, 4) ? { year: 'numeric' } : {}) }); },
             fmtDateLong(v) {
                 if (!v) return '';
@@ -2331,7 +2338,7 @@
                 const f = freqKey ? this.t(freqKey) : (s.frequency || '');
                 const [y] = (s.anchorDate || '').split('-').map(Number);
                 const dow = y ? T().formatDate(`${s.anchorDate}T12:00:00`, this.deskLocale(), { weekday: 'long' }) : '';
-                const base = `${f}, ${dow} ${this.t('atTime')} ${s.time} · ${s.durationMin} ${this.t('minutes')}`;
+                const base = `${f}, ${dow} ${this.t('atTime')} ${this.clock(s.time)} · ${s.durationMin} ${this.t('minutes')}`;
                 return s.price ? `${base} · ${s.price}` : base;
             },
             // Same rule as ruWeekdayOrdinal in functions/lib/haldus-core.js. The desk cannot import that file.
@@ -2350,25 +2357,25 @@
                 if (this.lang === 'en') {
                     const dow = T().formatDate(`${s.anchorDate}T12:00:00`, 'en-GB', { weekday: 'long' });
                     const ord = (n) => n + (['th', 'st', 'nd', 'rd'][(n % 10 > 3 || Math.floor(n % 100 / 10) === 1) ? 0 : n % 10]);
-                    if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: ord(nth), dow, time: s.time });
-                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.listDate(s.anchorDate) });
+                    if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: ord(nth), dow, time: this.clock(s.time) });
+                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: this.clock(s.time), from: this.listDate(s.anchorDate) });
                 }
                 if (this.lang === 'ru') {
                     const dow = T().formatDate(`${s.anchorDate}T12:00:00`, 'ru-RU', { weekday: 'long' });
-                    if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: this.ruWeekdayOrdinal(nth, jsDow), dow, time: s.time });
-                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.listDate(s.anchorDate) });
+                    if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: this.ruWeekdayOrdinal(nth, jsDow), dow, time: this.clock(s.time) });
+                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: this.clock(s.time), from: this.listDate(s.anchorDate) });
                 }
                 if (this.lang !== 'et') {
                     // A language added after ru: Intl's weekday and a bare day number; Spanish says it in words before the weekday
                     const dow = T().formatDate(`${s.anchorDate}T12:00:00`, this.deskLocale(), { weekday: 'long' });
                     const inWords = this.lang === 'es' && ['primer', 'segundo', 'tercer', 'cuarto', 'quinto'][nth - 1];
-                    if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: inWords || nth, dow, time: s.time });
-                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: s.time, from: this.listDate(s.anchorDate) });
+                    if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth: inWords || nth, dow, time: this.clock(s.time) });
+                    return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow, time: this.clock(s.time), from: this.listDate(s.anchorDate) });
                 }
                 const dow = WEEKDAYS[jsDow];
-                if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth, dow, time: s.time });
+                if (s.frequency === 'monthly') return this.t('schedPreviewMonth', { nth, dow, time: this.clock(s.time) });
                 const dowOn = dow.replace(/päev$/, 'päeval').replace(/^reede$/, 'reedel');
-                return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow: dowOn, time: s.time, from: this.listDate(s.anchorDate) });
+                return this.t(s.frequency === 'weekly' ? 'schedPreviewWeek' : 'schedPreviewTwo', { dow: dowOn, time: this.clock(s.time), from: this.listDate(s.anchorDate) });
             },
             hasHomeProfile(c) { const hp = c?.homeProfile; return hp && Object.values(hp).some((v) => v); },
             dayVisits(date) { return this.bookings.filter((b) => b.status !== 'cancelled' && this.dateOf(b.scheduledAt) === date).sort(this.byTime); },
@@ -2463,7 +2470,7 @@
                 if (!v) return '';
                 if ((v.length === 10 ? v : this.dateOf(v)) >= T().getDateString()) return T().formatUpcoming(v, this.lang, time === undefined ? {} : { time });
                 // A day with its own clock time (an offer) keeps the time after the day has passed
-                const own = v.length === 10 && /^\d\d:\d\d$/.test(time || '') ? ' ' + time : '';
+                const own = v.length === 10 && /^\d\d:\d\d$/.test(time || '') ? ' ' + this.clock(time) : '';
                 return T().formatRecord(v, this.lang, { year: 'auto', clock: time !== false }) + own;
             },
             /** The same at the start of a line: „Homme 10:00“ */
@@ -2548,7 +2555,7 @@
                 const dur = booking ? Math.round((new Date(booking.endTime) - new Date(booking.scheduledAt)) / 60000) : (this.isCleaningProvider ? (c?.schedule?.durationMin || { small: 120, medium: 180, large: 240 }[c?.size] || 180) : 60);
                 this.visitModal = {
                     open: true, orderId: booking?.orderId || orderId || '', bookingId: booking?.id || null, customerName: booking?.customerName || '', currentStart: booking?.scheduledAt || null,
-                    date: booking ? this.dateOf(booking.scheduledAt) : (date || this.todayStr), time: booking ? this.fmtTime(booking.scheduledAt) : (c?.schedule?.time || '10:00'),
+                    date: booking ? this.dateOf(booking.scheduledAt) : (date || this.todayStr), time: booking ? this.clockOf(booking.scheduledAt) : (c?.schedule?.time || '10:00'),
                     durationMin: this.durationOptions.includes(dur) ? dur : (this.isCleaningProvider ? 180 : 60), serviceId: this.isCleaningProvider ? '' : (this.catalogue[0]?.id || ''), price: '', note: booking?.note || '', customerNote: '', notify: true, force: false, conflicts: [], error: '', saving: false,
                     completed: false, away: false,
                 };
@@ -2688,7 +2695,7 @@
             async markNoEntry(b) {
                 if (!b || this.todaySavingId) return;
                 // One press moved the visit and mailed the client: the new time is asked first
-                const when = this.whenMid(T().shiftDateString(this.dateOf(b.scheduledAt), 1), this.fmtTime(b.scheduledAt));
+                const when = this.whenMid(T().shiftDateString(this.dateOf(b.scheduledAt), 1), this.clockOf(b.scheduledAt));
                 if (!confirm(this.t('noEntryAsk', { when }))) return;
                 this.todaySavingId = b.id;
                 this.globalError = '';
@@ -3057,7 +3064,7 @@
                 if (!f || f.frequency === 'none') return '';
                 const date = f.frequency === 'once' ? f.oneOffDate : this.nextWeekday(f.weekday);
                 if (!date) return '';
-                const line = this.t('firstVisit', { when: this.fmtDateLong(date), time: f.time, hours: this.durationForSize(f.size) / 60 });
+                const line = this.t('firstVisit', { when: this.fmtDateLong(date), time: this.clock(f.time), hours: this.durationForSize(f.size) / 60 });
                 return (f.frequency !== 'once' && this.holidayName(date)) ? line + ' ' + this.t('holidaySkip') : line;
             },
             /** Once per new free month: the inviter when a colleague's first client lands, the colleague when the month starts. No e-mail (Marko 23.11). */
@@ -3637,7 +3644,7 @@
                 const sameDayClean = r.timeWindow === 'with-visit'
                     ? this.liveBookings.find((b) => b.orderId === r.orderId && b.kind !== 'extra' && this.dateOf(b.scheduledAt) === date)
                     : null;
-                const cleanClock = sameDayClean ? this.fmtTime(sameDayClean.scheduledAt) : '';
+                const cleanClock = sameDayClean ? this.clockOf(sameDayClean.scheduledAt) : '';
                 if (cleanClock && !this.timeOptions.includes(cleanClock)) this.timeOptions = this.timeOptions.concat(cleanClock).sort();
                 const tw = asked || cleanClock || ({ morning: '10:00', afternoon: '13:00' }[r.timeWindow] || '10:00');
                 let dur = r.type === 'reschedule' && r.targetBookingId ? (() => { const b = this.bookings.find((x) => x.id === r.targetBookingId); return b ? Math.round((new Date(b.endTime) - new Date(b.scheduledAt)) / 60000) : 180; })() : (svc?.durationMin || 60);
@@ -3670,7 +3677,7 @@
                 const r = this.propose.request; if (!r) return '';
                 const name = (r.customerName || '').split(' ')[0];
                 if (!r.preferredDate) return this.t('proposeWishedAny', { name });
-                return this.t('proposeWished', { name, when: this.fmtDateLong(r.preferredDate) + (r.preferredTime ? ', ' + r.preferredTime : '') });
+                return this.t('proposeWished', { name, when: this.fmtDateLong(r.preferredDate) + (r.preferredTime ? ', ' + this.clock(r.preferredTime) : '') });
             },
             openPropose(r) {
                 const days = this.proposeDays.map((d) => d.date);

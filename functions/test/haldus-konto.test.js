@@ -677,12 +677,12 @@ test('„Tehtud“ and „Ei saanud sisse“ say netFail when the connection is 
   globalThis.confirm = (q) => { asked.push(q); return true; };
   try {
     for (const name of ['completeVisit', 'markNoEntry']) {
-      const lost = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: name === 'completeVisit' }, todaySavingId: '', globalError: '', todayNotes: { b1: 'Uks oli lukus' }, whenMid: (d, h) => d + ' ' + h, dateOf: (v) => v.slice(0, 10), fmtTime: (v) => v.slice(11, 16), range: {}, async loadData() {}, async api() { throw new TypeError('Load failed'); } });
+      const lost = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: name === 'completeVisit' }, todaySavingId: '', globalError: '', todayNotes: { b1: 'Uks oli lukus' }, whenMid: (d, h) => d + ' ' + h, dateOf: (v) => v.slice(0, 10), clockOf: (v) => v.slice(11, 16), range: {}, async loadData() {}, async api() { throw new TypeError('Load failed'); } });
       await deskMethod(name).call(lost, { id: 'b1', scheduledAt: '2026-12-10T08:00:00Z' });
       assert.deepEqual([name, lost.globalError, lost.todaySavingId], [name, T.netFail.et, '']);
       // Pressed on the client card, the line is under the card: the same sentence is a toast
       assert.deepEqual(lost.toasts, name === 'completeVisit' ? [T.netFail.et] : []);
-      const many = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: false }, todaySavingId: '', globalError: '', todayNotes: { b1: 'Uks oli lukus' }, whenMid: (d, h) => d + ' ' + h, dateOf: (v) => v.slice(0, 10), fmtTime: (v) => v.slice(11, 16), range: {}, async loadData() {}, async api() { return { ok: false, status: 429, json: async () => ({ error: 'Too many requests' }) }; } });
+      const many = desk({ sayVisitError: deskMethod('sayVisitError'), detail: { open: false }, todaySavingId: '', globalError: '', todayNotes: { b1: 'Uks oli lukus' }, whenMid: (d, h) => d + ' ' + h, dateOf: (v) => v.slice(0, 10), clockOf: (v) => v.slice(11, 16), range: {}, async loadData() {}, async api() { return { ok: false, status: 429, json: async () => ({ error: 'Too many requests' }) }; } });
       await deskMethod(name).call(many, { id: 'b1', scheduledAt: '2026-12-10T08:00:00Z' });
       assert.equal(many.globalError, T.errMany.et, name);
     }
@@ -690,7 +690,7 @@ test('„Tehtud“ and „Ei saanud sisse“ say netFail when the connection is 
     assert.deepEqual(asked, Array(2).fill(T.noEntryAsk.et.replace('{when}', '2026-12-10+1 08:00')));
     const sent = [];
     const b = { id: 'b1', scheduledAt: '2026-12-10T08:00:00Z' };
-    const d = desk({ todaySavingId: '', globalError: '', activeTab: 'visit', todayNotes: { b1: ' Uks oli lukus ' }, whenMid: () => 'x', dateOf: () => 'x', fmtTime: () => 'x', async loadData() {}, async api(url, init) { sent.push([url, JSON.parse(init.body)]); return { ok: true, status: 200, json: async () => ({ success: true, mailed: false }) }; } });
+    const d = desk({ todaySavingId: '', globalError: '', activeTab: 'visit', todayNotes: { b1: ' Uks oli lukus ' }, whenMid: () => 'x', dateOf: () => 'x', clockOf: () => 'x', async loadData() {}, async api(url, init) { sent.push([url, JSON.parse(init.body)]); return { ok: true, status: 200, json: async () => ({ success: true, mailed: false }) }; } });
     globalThis.confirm = () => false;
     await deskMethod('markNoEntry').call(d, b);
     assert.deepEqual([sent, d.todaySavingId], [[], '']);
@@ -709,7 +709,7 @@ async function dateDesk(lang, today) {
   const k = await import(pathToFileURL(path.join(root, 'assets/js/kuupaev.mjs')).href);
   const now = new Date(today + 'T10:00:00Z');
   const time = { getDateString: () => today, formatUpcoming: (v, l, o = {}) => k.formatUpcoming(v, l, { ...o, now }), formatRecord: (v, l, o = {}) => k.formatRecord(v, l, { ...o, now }) };
-  const d = desk({ lang, dateOf: (iso) => String(iso).slice(0, 10), fmtTime: () => 'x' });
+  const d = desk({ lang, dateOf: (iso) => String(iso).slice(0, 10), clock: (c) => c, fmtTime: () => 'x' });
   for (const name of ['whenMid', 'whenLine', 'recordDate']) d[name] = deskMethod(name);
   return { d, time };
 }
@@ -1423,10 +1423,11 @@ test('the desk has no „Võtan uusi kliente“ switch while there is no search 
 // ---- Time zone and country of the desk (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2) ----
 
 test('the desk counts today in its own zone once the answer names it, and marks Estonian holidays only on an Estonian desk', async () => {
-  const me = (timeZone) => ok({ provider: { name: 'Lucía', timeZone, availability: { hours: { start: '09:00', end: '18:00' }, ownServices: [] } }, customers: [], bookings: [], requests: [], catalogue: [], range: {} });
+  const seen = [];
+  const me = (timeZone) => ok({ provider: { name: 'Lucía', timeZone, country: 'ES', availability: { hours: { start: '09:00', end: '18:00' }, ownServices: [] } }, customers: [], bookings: [], requests: [], catalogue: [], range: {} });
   const real = { T: globalThis.T, window: globalThis.window, holidays: globalThis.holidays };
   // 23:30 on 30.11 in Madrid is already 1.12 in Tallinn, where init counted today before the zone was known
-  globalThis.T = () => ({ shiftDateString: (s) => s, useZone: (z) => z === 'Europe/Madrid', getDateString: () => '2026-11-30' });
+  globalThis.T = () => ({ shiftDateString: (s) => s, useZone: (z, country) => { seen.push(country); return z === 'Europe/Madrid'; }, getDateString: () => '2026-11-30' });
   globalThis.window = {};
   globalThis.holidays = (y) => ({ [`${y}-12-24`]: 'Jõululaupäev' });
   try {
@@ -1438,6 +1439,7 @@ test('the desk counts today in its own zone once the answer names it, and marks 
     const madrid = make('Europe/Madrid');
     await load.call(madrid);
     assert.deepEqual([madrid.todayStr, madrid.calMonth], ['2026-11-30', '2026-11']);
+    assert.deepEqual(seen, ['ES'], 'the desk\'s country goes along, for the clock of the dates');
     const tallinn = make('Europe/Tallinn');
     await load.call(tallinn);
     assert.deepEqual([tallinn.todayStr, tallinn.calMonth], ['2026-12-01', '2026-12'], 'a Tallinn desk keeps the day init counted');
@@ -1545,8 +1547,8 @@ test('a Spanish desk previews a weekly and a monthly schedule in Spanish', async
     time.formatDate = (iso, locale, opts) => new Intl.DateTimeFormat(locale, { timeZone: 'Europe/Tallinn', ...opts }).format(new Date(iso));
     globalThis.T = () => time;
     for (const name of ['listDate', 'schedulePreview', 'deskLocale', 'ruWeekdayOrdinal']) d[name] = deskMethod(name);
-    assert.match(d.schedulePreview({ frequency: 'weekly', anchorDate: '2026-12-10', time: '09:00' }), /^Cada jueves a las 09:00, a partir del 10 de diciembre\./);
-    assert.match(d.schedulePreview({ frequency: 'monthly', anchorDate: '2026-12-10', time: '09:00' }), /^El segundo jueves de cada mes a las 09:00\./);
+    assert.match(d.schedulePreview({ frequency: 'weekly', anchorDate: '2026-12-10', time: '09:00' }), /^Cada jueves, 09:00, a partir del 10 de diciembre\./);
+    assert.match(d.schedulePreview({ frequency: 'monthly', anchorDate: '2026-12-10', time: '09:00' }), /^El segundo jueves de cada mes, 09:00\./);
   } finally { globalThis.T = realT; }
 });
 
@@ -1574,4 +1576,20 @@ test('the desk names a wish, a visit and a statement line in its own language; a
     assert.equal(d.nameOf({ serviceName: 'Kardinate pesu', serviceNames: null }), 'Kardinate pesu', `${lang} her own service`);
     assert.equal(d.nameOf(null), '');
   }
+});
+
+test('the shown clock asks the loaded desk for its country, so lists drawn before the desk is loaded are drawn again', () => {
+  // Alpine redraws only what read the page's own state; a country kept in main.js alone left „14:30“ in every time list of a US desk
+  const { clockText } = require('../lib/riik');
+  const real = globalThis.T;
+  globalThis.T = () => ({ clock: (time, country = '') => clockText(time, country) });
+  try {
+    const d = desk({ provider: null });
+    d.clock = deskMethod('clock');
+    assert.equal(d.clock('14:30'), '14:30', 'before the desk is loaded');
+    d.provider = { country: 'US' };
+    assert.equal(d.clock('14:30'), '2:30\u00A0PM');
+    d.provider = { country: 'EE' };
+    assert.equal(d.clock('14:30'), '14:30');
+  } finally { globalThis.T = real; }
 });

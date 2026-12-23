@@ -4,7 +4,7 @@ import { qrSvg } from '../../functions/lib/qr.js';
 import { formatUpcoming, formatRecord } from './kuupaev.mjs';
 import { LANGUAGES, browserLanguage } from '../../functions/lib/keeled.js';
 import { shortAddress } from '../../functions/lib/aadress.js';
-import { countryOfZone, currencyOf, foreignCents, moneyText } from '../../functions/lib/riik.js';
+import { clockText, countryOfZone, currencyOf, foreignCents, moneyText } from '../../functions/lib/riik.js';
 
 window.SUKODA_QR = qrSvg;
 // A home's street and house number: one rule for the desk and the resident app (functions/lib/aadress.js)
@@ -21,9 +21,12 @@ const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 // The zone the page shows its days and clocks in: the desk's or the home's, as the API gives it (useZone).
 // Until then, and for every account without one, Tallinn (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2).
 let pageZone = TALLINN_TIME_ZONE;
+// Its country decides how a clock is written („2:30 PM“ in the US); every value kept, sent or compared stays „14:30“
+let pageCountry = '';
 
-/** Show the page in `zone`; an unknown or missing one is Tallinn. True when the zone changed, so the page recounts today. */
-function useZone(zone) {
+/** Show the page in `zone` and on the clock of `country`; an unknown or missing zone is Tallinn. True when the zone changed, so the page recounts today. */
+function useZone(zone, country) {
+  pageCountry = country || '';
   let next = TALLINN_TIME_ZONE;
   try {
     if (zone) { new Intl.DateTimeFormat('en-US', { timeZone: zone }); next = zone; }
@@ -167,9 +170,11 @@ window.SUKODA_TIME = {
   shiftDateString,
   formatDate: formatDateInTimeZone,
   formatTime: formatTimeInTimeZone,
+  // „14:30“ as the page's country reads it, only for showing
+  clock: (time, country = pageCountry) => clockText(time, country),
   // The two date shapes of the app (portal-html.mdc "Dates"); pages never choose their own options
-  formatUpcoming: (dateLike, lang, options = {}) => formatUpcoming(dateLike, lang, { timeZone: pageZone, ...options }),
-  formatRecord: (dateLike, lang, options = {}) => formatRecord(dateLike, lang, { timeZone: pageZone, ...options }),
+  formatUpcoming: (dateLike, lang, options = {}) => formatUpcoming(dateLike, lang, { timeZone: pageZone, country: pageCountry, ...options }),
+  formatRecord: (dateLike, lang, options = {}) => formatRecord(dateLike, lang, { timeZone: pageZone, country: pageCountry, ...options }),
   // The name stays for its callers; the date and time are read in the page's zone
   tallinnDateTimeToIso: (dateStr, timeStr) => resolveLocalDateTimeToIso(dateStr, timeStr, pageZone),
 };

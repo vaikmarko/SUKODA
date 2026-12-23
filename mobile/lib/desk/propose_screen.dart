@@ -119,14 +119,15 @@ class _ProposeScreenState extends State<ProposeScreen> {
               const SizedBox(height: 24),
               Eyebrow(t('desk.proposeClock')),
               const SizedBox(height: 10),
-              _Grid(columns: _columns(context, 4, [drawnWord(context, '00:00', sans(15), whole: true)]), children: [
+              // Measured where the clocks are drawn: the page's own letter spacing is what „10:00 AM“ has no room for
+              Builder(builder: (context) => _Grid(columns: _columns(context, 4, [for (final c in ['00:00', ...proposeClocks]) drawnWord(context, v.clock(c), sans(15), whole: true)]), children: [
                 for (final c in proposeClocks)
                   PChoice(
                     on: _time == c,
                     onTap: _saving ? null : () => _choose(time: c),
-                    builder: (fg) => Text(c, style: sans(15, color: fg, height: 1.2)),
+                    builder: (fg) => Text(v.clock(c), style: sans(15, color: fg, height: 1.2)),
                   ),
-              ]),
+              ])),
               const SizedBox(height: 24),
               ExcludeSemantics(child: Eyebrow(t('desk.proposeMsg'))),
               const SizedBox(height: 8),
@@ -168,7 +169,7 @@ class _ProposeScreenState extends State<ProposeScreen> {
 int _columns(BuildContext context, int most, Iterable<double> widths) {
   final need = widths.fold(0.0, math.max), room = MediaQuery.sizeOf(context).width - 2 * pageSide;
   var n = most;
-  while (n > 2 && need > (room - 8 * (n - 1)) / n - 10) {
+  while (n > 1 && need > (room - 8 * (n - 1)) / n - 10) {
     n--;
   }
   return n;

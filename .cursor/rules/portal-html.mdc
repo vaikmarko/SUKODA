@@ -94,7 +94,7 @@ Errors (rule 4):
 - Records (history, documents, the month statement): „14. märts 2026“.
 - A past moment in a list: „2. detsember“ for a visit left unmarked or an answered wish, „2. detsember 14:32“ for a message stamp; the year only when it is not this year.
 - A date starts with a capital only at the start of a line („Homme 10:00“); inside a sentence it is written as the language writes it („Paku: homme 10:00“). A wish sentence keeps the long weekday („Mart soovis: neljapäev, 10. detsember“).
-- Times `HH:MM`, money `229 €` in every language. What a housekeeper charges her clients in the US and the UK is `$229` and `£229` in every language (`functions/lib/riik.js`); SUKODA's own prices and card payments stay in euros.
+- Times `HH:MM`, money `229 €` in every language. The country, never the language, makes the exceptions (`functions/lib/riik.js`): in the US a clock reads `2:30 PM`, and what a housekeeper charges her clients in the US and the UK is `$229` and `£229`. SUKODA's own prices and card payments stay in euros. A time that is stored, sent, compared or an option's value stays `14:30`; only what is shown goes through `clock()`.
 - Both forms come from `SUKODA_TIME` (`assets/js/main.js`), never from a page's own `toLocaleDateString` options.
 
 ## Language switch

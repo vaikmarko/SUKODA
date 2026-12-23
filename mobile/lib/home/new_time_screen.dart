@@ -86,7 +86,7 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
   /// visit's own, 10:15 say, stays in it after another was chosen
   Future<void> _pickTime() async {
     final times = timeOptions.contains(_own) ? timeOptions : ([...timeOptions, _own]..sort());
-    final picked = await pickFromList(context, title: widget.state.t('home.orderTime'), options: times, selected: _time, label: (s) => s);
+    final picked = await pickFromList(context, title: widget.state.t('home.orderTime'), options: times, selected: _time, label: home.view.clock);
     if (picked == null || !mounted) return;
     setState(() => _time = picked);
   }
@@ -190,7 +190,7 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
                         const SizedBox(height: 24),
                         Labelled(
                           label: t('home.orderTime'),
-                          child: PSelect(label: t('home.orderTime'), value: _time, onTap: _busy ? null : _pickTime),
+                          child: PSelect(label: t('home.orderTime'), value: v.clock(_time), onTap: _busy ? null : _pickTime),
                         ),
                         const SizedBox(height: 24),
                         Labelled(

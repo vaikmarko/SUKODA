@@ -13,7 +13,7 @@ const NOW = new Date('2026-12-03T10:00:00Z'); // Thursday 12:00 in Tallinn
 const DATES = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dates.json'), 'utf8'));
 /** A case's options as kuupaev.mjs takes them; a case without `now` does not depend on it */
 const options = (c) => ({
-  ...(c.now ? { now: new Date(c.now) } : {}), ...(c.timeZone ? { timeZone: c.timeZone } : {}),
+  ...(c.now ? { now: new Date(c.now) } : {}), ...(c.timeZone ? { timeZone: c.timeZone } : {}), ...(c.country ? { country: c.country } : {}),
   ...('time' in c ? { time: c.time } : {}), ...(c.year ? { year: c.year } : {}), ...(c.clock ? { clock: c.clock } : {}),
 });
 

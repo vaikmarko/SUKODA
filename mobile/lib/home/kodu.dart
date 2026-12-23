@@ -5,6 +5,7 @@ import '../dates.dart' hide formatTime;
 import '../dates.dart' as dates show formatTime;
 import '../desk/today.dart' show Tr;
 import '../et_name.dart';
+import '../riik.dart';
 
 /// JavaScript truthiness, for the web's `a || b`.
 bool _truthy(Object? v) => !(v == null || v == false || v == '' || v == 0 || (v is double && v.isNaN));
@@ -199,9 +200,14 @@ class HomeView {
   String homeWeekdayDate(Object? iso) =>
       _truthy(iso) ? _capFirst(formatLongDate(iso, lang, year: false, now: now, zone: zone)) : '';
 
+  /// The home's country, for its clock
+  String? get country => order['country'] as String?;
+
+  String clock(String time) => clockText(time, country);
+
   String formatTime(Object? iso) {
     final at = toDate(iso);
-    return at == null ? '' : dates.formatTime(at, zone);
+    return at == null ? '' : clock(dates.formatTime(at, zone));
   }
 
   /// Upcoming: „homme 10:00“, „R 11. detsember 14:00“; once the day has passed, „2. detsember 14:32“. `time: false`
@@ -210,8 +216,8 @@ class HomeView {
     final at = toDate(v);
     if (at == null) return '';
     final day = v is String && v.length == 10 ? v : getDateString(at, zone);
-    if (day.compareTo(getDateString(now, zone)) >= 0) return formatUpcoming(v, lang, time: time, now: now, zone: zone);
-    return formatRecord(v, lang, year: 'auto', clock: time != false, now: now, zone: zone);
+    if (day.compareTo(getDateString(now, zone)) >= 0) return formatUpcoming(v, lang, time: time, now: now, zone: zone, country: country);
+    return formatRecord(v, lang, year: 'auto', clock: time != false, now: now, zone: zone, country: country);
   }
 
   String whenLine(Object? v, [bool? time]) => _capFirst(whenMid(v, time));
@@ -444,7 +450,7 @@ class HomeView {
   };
 
   /// formatMsgTime: „2. detsember 14:32“
-  String formatMsgTime(Object? iso) => _truthy(iso) ? formatRecord(iso, lang, year: 'auto', clock: true, now: now, zone: zone) : '';
+  String formatMsgTime(Object? iso) => _truthy(iso) ? formatRecord(iso, lang, year: 'auto', clock: true, now: now, zone: zone, country: country) : '';
 
   bool canReplyTo(Map<String, dynamic>? r) => r != null && r['status'] != 'cancelled';
   /// A declined wish can be put away too („Peida“): it stood first on Kodu with no way off it. One paid by card stays
@@ -487,7 +493,7 @@ class HomeView {
     final raw = '${request['preferredDate']}';
     final iso = raw.length == 10 ? '${raw}T12:00:00' : raw;
     final date = formatDate(iso);
-    return _truthy(request['preferredTime']) ? '$date ${request['preferredTime']}' : date;
+    return _truthy(request['preferredTime']) ? '$date ${clock('${request['preferredTime']}')}' : date;
   }
 
   String _thenVisit() {
@@ -812,7 +818,7 @@ class HomeView {
       // 4 January 2026 is a Sunday, the web's weekday 0
       day = weekdayName(DateTime.utc(2026, 1, 4 + wd).toIso8601String().substring(0, 10), lang);
     }
-    final when = [day, _str(s['time'])].where((x) => x.isNotEmpty).join(' ');
+    final when = [day, clock(_str(s['time']))].where((x) => x.isNotEmpty).join(' ');
     final out = [freq, when].where((x) => x.isNotEmpty).join(', ');
     return out.isEmpty ? t('home.pkgAgreed') : out[0].toUpperCase() + out.substring(1);
   }

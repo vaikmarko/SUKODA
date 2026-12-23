@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -218,6 +220,16 @@ class CallAndGuide extends StatelessWidget {
   }
 }
 
+/// The clock's column in the day's rows (haldus.html clockCol): „10:30 PM“ needs more than „22:30“
+double clockColumn(String time) => time.length > 5 ? 96 : 64;
+
+/// Whether the words fit beside the clock as it is drawn. The phone's larger text leaves them too little room beside
+/// „10:30 PM“: then the clock stands over the row, so no word is cut
+bool besideClock(BuildContext context, double width, String time, Iterable<(String, TextStyle)> words) {
+  final room = width - math.max(clockColumn(time), drawnWord(context, time, Txt.cardTitle, whole: true)) - 12;
+  return words.every((w) => drawnWord(context, w.$1, w.$2) <= room);
+}
+
 /// A row with the time in front (haldus.html:249): „Hiljem täna“ and „Homme“
 class TimeRow extends StatelessWidget {
   const TimeRow({super.key, required this.time, required this.name, required this.meta, this.onTap});
@@ -235,16 +247,21 @@ class TimeRow extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 72),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              child: Row(children: [
-                ConstrainedBox(constraints: const BoxConstraints(minWidth: 64), child: Text(time, style: Txt.cardTitle, softWrap: false)),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(name, style: Txt.rowName),
-                    if (meta.isNotEmpty) ...[const SizedBox(height: 2), Text(meta, style: Txt.rowMeta)],
-                  ]),
-                ),
-              ]),
+              child: LayoutBuilder(builder: (context, box) {
+                final clock = Text(time, style: Txt.cardTitle, softWrap: false);
+                final body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(name, style: Txt.rowName),
+                  if (meta.isNotEmpty) ...[const SizedBox(height: 2), Text(meta, style: Txt.rowMeta)],
+                ]);
+                if (!besideClock(context, box.maxWidth, time, [(name, Txt.rowName), (meta, Txt.rowMeta)])) {
+                  return SizedBox(width: box.maxWidth, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [clock, body]));
+                }
+                return Row(children: [
+                  ConstrainedBox(constraints: BoxConstraints(minWidth: clockColumn(time)), child: clock),
+                  const SizedBox(width: 12),
+                  Expanded(child: body),
+                ]);
+              }),
             ),
           ),
         ),

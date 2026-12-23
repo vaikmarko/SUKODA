@@ -1,9 +1,10 @@
 /**
  * The two date shapes of the app (portal-html.mdc "Dates"), in et, en and ru, in the page's time zone (`timeZone`,
- * the desk's or the home's; Tallinn when not given).
+ * the desk's or the home's; Tallinn when not given) and on the clock its `country` reads („2:30 PM“ in the US).
  * Pure: no DOM and no page state, so functions/test/kuupaev.test.js runs it as it is.
  */
 import { localeOf } from '../../functions/lib/keeled.js';
+import { clockText } from '../../functions/lib/riik.js';
 
 const TZ = 'Europe/Tallinn';
 const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
@@ -29,7 +30,7 @@ export function dayLabel(date, locale, timeZone = TZ, withYear = false) {
  * A YYYY-MM-DD day has no clock unless `time` gives one as HH:MM (a wish can carry a word like „hommik“ instead);
  * `time: false` leaves the clock out.
  */
-export function formatUpcoming(dateLike, lang, { time, now = new Date(), timeZone = TZ } = {}) {
+export function formatUpcoming(dateLike, lang, { time, now = new Date(), timeZone = TZ, country = '' } = {}) {
   if (!dateLike) return '';
   const d = asDate(dateLike);
   if (Number.isNaN(d.getTime())) return '';
@@ -50,7 +51,7 @@ export function formatUpcoming(dateLike, lang, { time, now = new Date(), timeZon
   }
   const clock = time === false ? '' : typeof time === 'string' ? (/^\d\d:\d\d$/.test(time) ? time : '')
     : isDay(dateLike) ? '' : clockOf(d, timeZone);
-  return day + (clock ? ` ${clock}` : '');
+  return day + (clock ? ` ${clockText(clock, country)}` : '');
 }
 
 /**
@@ -58,11 +59,11 @@ export function formatUpcoming(dateLike, lang, { time, now = new Date(), timeZon
  * A past moment in a list passes `year: 'auto'`, a message stamp also `clock: true`:
  * „2. detsember 14:32“, the year only when it is not this year.
  */
-export function formatRecord(dateLike, lang, { year, clock, now = new Date(), timeZone = TZ } = {}) {
+export function formatRecord(dateLike, lang, { year, clock, now = new Date(), timeZone = TZ, country = '' } = {}) {
   if (!dateLike) return '';
   const d = asDate(dateLike);
   if (Number.isNaN(d.getTime())) return '';
   const withYear = year !== 'auto' || dayKey(d, timeZone).slice(0, 4) !== dayKey(asDate(now), timeZone).slice(0, 4);
   const day = new Intl.DateTimeFormat(localeOf(lang), { timeZone, day: 'numeric', month: 'long', ...(withYear ? { year: 'numeric' } : {}) }).format(d);
-  return day + (clock && !isDay(dateLike) ? ` ${clockOf(d, timeZone)}` : '');
+  return day + (clock && !isDay(dateLike) ? ` ${clockText(clockOf(d, timeZone), country)}` : '');
 }

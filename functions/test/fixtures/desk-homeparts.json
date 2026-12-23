@@ -585,14 +585,14 @@
             "view": "schedule",
             "steps": [
               {
-                "preview": "El tercer miércoles de cada mes a las 09:30. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso.",
+                "preview": "El tercer miércoles de cada mes, 09:30. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso.",
                 "price": true
               },
               {
-                "preview": "Cada dos semanas, el miércoles a las 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación.",
+                "preview": "Cada dos semanas, el miércoles, 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación.",
                 "price": true
               },
-              {"preview":"Cada miércoles a las 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación.","price":true},
+              {"preview":"Cada miércoles, 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación.","price":true},
               {
                 "calls": [
                   {
@@ -608,12 +608,12 @@
                 "toasts": ["Horario guardado. Visitas nuevas: 0."],
                 "error": "",
                 "view": "",
-                "card": {"schedule":"Cada semana, viernes a las 09:30 · 240 min · 55 €","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
+                "card": {"schedule":"Cada semana, viernes · 09:30 · 240 min · 55 €","contacts":"kati@example.test, Peeter Allik","notes":"Võti postkastis"}
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
             "price": true,
-            "preview": "Cada viernes a las 09:30, a partir del 4 de diciembre. Las visitas se crean con 45 días de antelación."
+            "preview": "Cada viernes, 09:30, a partir del 4 de diciembre. Las visitas se crean con 45 días de antelación."
           }
         },
         {
@@ -2969,6 +2969,167 @@
             "periods": [],
             "form": {"from":"","to":"","note":""},
             "saveOff": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "a cleaner in Houston: the preview of a schedule in 12 hours",
+      "me": {
+        "provider": {"id":"p-rosa","name":"Rosa Reyes","services":["cleaning"],"timeZone":"America/Chicago","country":"US","currency":"USD","clientLang":"en"},
+        "maintenanceCatalogue": [],
+        "customers": [
+          {
+            "id": "c1",
+            "role": "cleaning",
+            "canEditHome": true,
+            "name": "Emma Clark",
+            "email": "emma@example.test",
+            "phone": "",
+            "address": "1200 Main St, Houston",
+            "size": "medium",
+            "source": "manual",
+            "status": "paid",
+            "pausedAt": null,
+            "contacts": [],
+            "schedule": {"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
+            "awayPeriods": [],
+            "homeProfile": null,
+            "providerNotes": "",
+            "brand": null,
+            "maintenance": [],
+            "country": "US",
+            "ownHome": true
+          }
+        ],
+        "bookings": [
+          {
+            "id": "v1",
+            "orderId": "c1",
+            "customerName": "Emma Clark",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-10T18:00:00.000Z",
+            "endTime": "2026-12-10T21:00:00.000Z",
+            "status": "scheduled",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "serviceNames": null,
+            "price": "$120",
+            "note": "",
+            "customerNote": "",
+            "requestId": null
+          },
+          {
+            "id": "v2",
+            "orderId": "c1",
+            "customerName": "Emma Clark",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-10T21:00:00.000Z",
+            "endTime": "2026-12-10T22:00:00.000Z",
+            "status": "scheduled",
+            "kind": "extra",
+            "serviceId": "windows",
+            "serviceName": "Aknad ja rõdu",
+            "serviceNames": {"et":"Aknad ja rõdu","en":"Windows and balcony","ru":"Окна и балкон","es":"Ventanas y balcón"},
+            "price": "$45.50",
+            "note": "",
+            "customerNote": "",
+            "requestId": null
+          },
+          {
+            "id": "v3",
+            "orderId": "c1",
+            "customerName": "Emma Clark",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-11T06:30:00.000Z",
+            "endTime": "2026-12-11T07:30:00.000Z",
+            "status": "scheduled",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "serviceNames": null,
+            "price": "",
+            "note": "",
+            "customerNote": "",
+            "requestId": null
+          },
+          {
+            "id": "v4",
+            "orderId": "c1",
+            "customerName": "Emma Clark",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-17T20:30:00.000Z",
+            "endTime": "2026-12-17T23:30:00.000Z",
+            "status": "scheduled",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "serviceNames": null,
+            "price": "$120",
+            "note": "",
+            "customerNote": "",
+            "requestId": null
+          }
+        ],
+        "requests": [],
+        "catalogue": [
+          {"id":"windows","name":"Akende pesu","nameEn":"Window cleaning","nameRu":"Мытьё окон","category":"cleaning"},
+          {"id":"flowers","name":"Lilled","nameEn":"Flowers","nameRu":"Цветы","nameEs":"Flores","category":"cleaning"},
+          {"id":"fridge-oven","name":"Külmik ja ahi","nameEn":"Fridge and oven","category":"cleaning"}
+        ]
+      },
+      "cases": [
+        {
+          "name": "weekly, then monthly, in es",
+          "lang": "es",
+          "now": "2026-12-10T16:00:00.000Z",
+          "home": "c1",
+          "view": "schedule",
+          "steps": [
+            {"set":{"frequency":"weekly","anchorDate":"2026-12-17","time":"14:30"}},
+            {"set":{"frequency":"monthly","anchorDate":"2026-12-17","time":"09:00"}}
+          ],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {"preview":"Cada jueves, 2:30 PM, a partir del 17 de diciembre. Las visitas se crean con 45 días de antelación.","price":true},
+              {
+                "preview": "El tercer jueves de cada mes, 9:00 AM. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso.",
+                "price": true
+              }
+            ],
+            "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
+            "price": true,
+            "preview": "Cada jueves, 2:30 PM, a partir del 3 de diciembre. Las visitas se crean con 45 días de antelación."
+          }
+        },
+        {
+          "name": "weekly, then monthly, in en",
+          "lang": "en",
+          "now": "2026-12-10T16:00:00.000Z",
+          "home": "c1",
+          "view": "schedule",
+          "steps": [
+            {"set":{"frequency":"weekly","anchorDate":"2026-12-17","time":"14:30"}},
+            {"set":{"frequency":"monthly","anchorDate":"2026-12-17","time":"09:00"}}
+          ],
+          "want": {
+            "view": "schedule",
+            "steps": [
+              {"preview":"Every Thursday at 2:30 PM, from 17 December. Visits are added 45 days ahead.","price":true},
+              {
+                "preview": "Every month on the 3rd Thursday at 9:00 AM. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
+                "price": true
+              }
+            ],
+            "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
+            "price": true,
+            "preview": "Every Thursday at 2:30 PM, from 3 December. Visits are added 45 days ahead."
           }
         }
       ]

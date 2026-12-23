@@ -31,7 +31,7 @@ function visitTomorrow(vars) {
     et: `${p ? `${p} tuleb homme` : 'Visiit on homme'}${time ? ` kell ${time}` : ''}.`,
     en: `${p ? `${p} is coming tomorrow` : 'Your visit is tomorrow'}${time ? ` at ${time}` : ''}.`,
     ru: p ? `${p} придёт завтра${time ? ` в ${time}` : ''}.` : `Завтра${time ? ` в ${time}` : ''} у вас визит.`,
-    es: `${p ? `${p} viene mañana` : 'Tu visita es mañana'}${time ? ` a las ${time}` : ''}.`,
+    es: `${p ? `${p} viene mañana` : 'Tu visita es mañana'}${time ? ` ${core.esHour(time)}` : ''}.`,
   };
   if (category === 'warranty') {
     return {

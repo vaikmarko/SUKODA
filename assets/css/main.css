@@ -256,6 +256,8 @@ body {
   font-variant-numeric: lining-nums;
   margin-top: 0.625rem;
 }
+/* „PM“ after the clock in the US: the whole „10:30 PM“ at this size is wider than a phone's card */
+.p-clock small { font-size: 0.3em; letter-spacing: 0; }
 .p-sheet {
   background: #fff;
   border: 1px solid var(--color-line);

@@ -7,7 +7,7 @@
 
 const { CODES: LANGS } = require('./keeled');
 const { shortAddress } = require('./aadress');
-const { countryOfZone, currencyOf, foreignCents } = require('./riik');
+const { ZONE_COUNTRY, countryOfZone, currencyOf, foreignCents, clockText } = require('./riik');
 
 const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 
@@ -519,10 +519,12 @@ const TIME_WINDOWS = {
   'with-visit': { et: 'Koos järgmise koristusega', en: 'With the next cleaning visit', ru: 'Вместе со следующей уборкой', es: 'Con la próxima limpieza', from: null, to: null },
 };
 
-function timeWindowLabel(key, lang) {
+/** `country`: whose clock reads it, „Morning (9 AM–12 PM)“ in the US */
+function timeWindowLabel(key, lang, country) {
   const w = TIME_WINDOWS[key];
   if (!w) return '';
-  return pick(w, lang);
+  const hour = (h) => clockText(`${h.padStart(2, '0')}:00`, country).replace(':00', '');
+  return country === 'US' ? pick(w, lang).replace(/(\d+)–(\d+)/, (_, from, to) => `${hour(from)}–${hour(to)}`) : pick(w, lang);
 }
 
 /** Clock we place on the calendar when the resident picks a window. Empty when the window has no hour. */
@@ -607,10 +609,10 @@ function interestSummary({ serviceName, note, when }) {
 }
 
 /** The time a resident asked for: the clock if they set one, otherwise the window label. */
-function requestedTimeLabel(preferredTime, timeWindow, lang) {
+function requestedTimeLabel(preferredTime, timeWindow, lang, country) {
   const clock = parseClock(preferredTime);
-  if (clock) return clock;
-  return timeWindowLabel(timeWindow, lang);
+  if (clock) return clockText(clock, country);
+  return timeWindowLabel(timeWindow, lang, country);
 }
 
 /**
@@ -1284,6 +1286,23 @@ function morningDue({ zone, morningPushFor, nowMs }) {
   const z = zone || TALLINN_TIME_ZONE;
   const now = new Date(nowMs);
   return zoneParts(now, z).hour === MORNING_HOUR && morningPushFor !== localTodayStr(z, 0, now);
+}
+
+/**
+ * Whether an upkeep reminder to a home or a desk goes in this run. The Monday job runs at 08:00 Tallinn, the middle of
+ * the night in the US, so a US home or desk is left to the hourly run (`hourly`) that meets its own Monday 08:00.
+ */
+function upkeepTurn({ country, zone, hourly, nowMs }) {
+  if (country !== 'US') return !hourly;
+  if (!hourly) return false;
+  const p = zoneParts(new Date(nowMs), zone);
+  return p.weekday === 1 && p.hour === 8;
+}
+
+/** Whether it is Monday 08:00 anywhere in the US: the hourly run reads the homes' upkeep only then */
+const US_ZONES = Object.keys(ZONE_COUNTRY).filter((z) => ZONE_COUNTRY[z] === 'US');
+function usUpkeepHour(nowMs) {
+  return US_ZONES.some((zone) => upkeepTurn({ country: 'US', zone, hourly: true, nowMs }));
 }
 
 /**
@@ -2867,6 +2886,7 @@ module.exports = {
   LANGS,
   langOf,
   langParam,
+  esHour,
   pick,
   ruWeekdayOrdinal,
   ruPlural,
@@ -3037,6 +3057,7 @@ module.exports = {
   localTodayStr,
   icsLocalTime,
   countryOfZone,
+  clockText,
   zoneOf,
   countryOf,
   homeZone,
@@ -3050,6 +3071,8 @@ module.exports = {
   reminderDue,
   scheduleDue,
   morningDue,
+  upkeepTurn,
+  usUpkeepHour,
   scheduleGroups,
   runGroups,
   MAIL_RETRY_DELAYS_MS,

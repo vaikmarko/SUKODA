@@ -3272,6 +3272,270 @@
           }
         }
       ]
+    },
+    {
+      "name": "a cleaner in Houston: working hours in 12 hours, saved in 24",
+      "me": {
+        "provider": {
+          "id": "p-rosa",
+          "name": "Rosa Reyes",
+          "businessName": "Mari Kodu OÜ",
+          "email": "mari@example.test",
+          "phone": "+372 5555 0000",
+          "city": "Tallinn",
+          "notifyEmail": "mari@example.test",
+          "services": ["cleaning","flowers"],
+          "timeZone": "America/Chicago",
+          "country": "US",
+          "availability": {
+            "days": [1,2,3,4,5],
+            "hours": {"start":"08:00","end":"17:00"},
+            "leadDays": 14,
+            "maxPerDay": 4,
+            "districts": ["Kristiine","Kesklinn"],
+            "priceNote": "1–2 tuba 45 €",
+            "bio": "",
+            "openForNewClients": false,
+            "offeredExtras": ["windows","deep-clean","flowers"],
+            "extraPrices": {"windows":"25 €"},
+            "includedExtras": ["deep-clean"],
+            "ownServices": [{"id":"own-ab12cd","name":"Triikimine","price":"15 €"}]
+          },
+          "awayPeriods": [{"id":"ap1","from":"2026-12-24","to":"2026-12-27","note":""},{"id":"ap2","from":"2027-01-05","to":"2027-01-05","note":""}],
+          "currency": "USD",
+          "clientLang": "en"
+        },
+        "customers": [],
+        "bookings": [],
+        "requests": [],
+        "maintenanceCatalogue": [],
+        "catalogue": [
+          {
+            "id": "extra-clean",
+            "category": "cleaning",
+            "name": "Koristus",
+            "nameEn": "Cleaning",
+            "nameRu": "Уборка",
+            "nameEs": "Limpieza",
+            "priceHint": "140 €",
+            "priceHintEn": "140 €",
+            "priceHintRu": "140 €",
+            "priceHintEs": "140 €",
+            "customPrice": "",
+            "durationMin": 180
+          },
+          {
+            "id": "deep-clean",
+            "category": "cleaning",
+            "name": "Süvapuhastus",
+            "nameEn": "Deep clean",
+            "nameRu": "Генеральная уборка",
+            "nameEs": "Limpieza a fondo",
+            "priceHint": "alates 89 €",
+            "priceHintEn": "from 89 €",
+            "priceHintRu": "от 89 €",
+            "priceHintEs": "desde 89 €",
+            "customPrice": "",
+            "durationMin": 240
+          },
+          {
+            "id": "windows",
+            "category": "cleaning",
+            "name": "Aknad ja rõdu",
+            "nameEn": "Windows and balcony",
+            "nameRu": "Окна и балкон",
+            "nameEs": "Ventanas y balcón",
+            "priceHint": "alates 45 €",
+            "priceHintEn": "from 45 €",
+            "priceHintRu": "от 45 €",
+            "priceHintEs": "desde 45 €",
+            "customPrice": "25 €",
+            "durationMin": 120
+          },
+          {
+            "id": "fridge-oven",
+            "category": "cleaning",
+            "name": "Külmkapp ja ahi",
+            "nameEn": "Fridge & oven",
+            "nameRu": "Холодильник и духовка",
+            "nameEs": "Nevera y horno",
+            "priceHint": "alates 35 €",
+            "priceHintEn": "from 35 €",
+            "priceHintRu": "от 35 €",
+            "priceHintEs": "desde 35 €",
+            "customPrice": "",
+            "durationMin": 90
+          },
+          {
+            "id": "ironing",
+            "category": "cleaning",
+            "name": "Triikimine",
+            "nameEn": "Ironing",
+            "nameRu": "Глажка",
+            "nameEs": "Planchado",
+            "priceHint": "25 €/h",
+            "priceHintEn": "25 €/h",
+            "priceHintRu": "25 €/ч",
+            "priceHintEs": "25 €/h",
+            "customPrice": "",
+            "durationMin": 60
+          },
+          {
+            "id": "laundry",
+            "category": "cleaning",
+            "name": "Pesupesemine",
+            "nameEn": "Laundry",
+            "nameRu": "Стирка",
+            "nameEs": "Lavado de ropa",
+            "priceHint": "25 €/h",
+            "priceHintEn": "25 €/h",
+            "priceHintRu": "25 €/ч",
+            "priceHintEs": "25 €/h",
+            "customPrice": "",
+            "durationMin": 60
+          },
+          {
+            "id": "rugs",
+            "category": "cleaning",
+            "name": "Vaibad",
+            "nameEn": "Rugs",
+            "nameRu": "Ковры",
+            "nameEs": "Alfombras",
+            "priceHint": "hind kokkuleppel",
+            "priceHintEn": "price on request",
+            "priceHintRu": "цена по договорённости",
+            "priceHintEs": "precio a convenir",
+            "customPrice": "",
+            "durationMin": 60
+          },
+          {
+            "id": "linens",
+            "category": "cleaning",
+            "name": "Voodipesu vahetus",
+            "nameEn": "Linen change",
+            "nameRu": "Смена постельного белья",
+            "nameEs": "Cambio de sábanas",
+            "priceHint": "alates 20 €",
+            "priceHintEn": "from 20 €",
+            "priceHintRu": "от 20 €",
+            "priceHintEs": "desde 20 €",
+            "customPrice": "",
+            "durationMin": 30
+          },
+          {
+            "id": "appliance-care",
+            "category": "cleaning",
+            "name": "Kodumasinate hooldus",
+            "nameEn": "Appliance care",
+            "nameRu": "Уход за бытовой техникой",
+            "nameEs": "Mantenimiento de electrodomésticos",
+            "priceHint": "alates 25 €",
+            "priceHintEn": "from 25 €",
+            "priceHintRu": "от 25 €",
+            "priceHintEs": "desde 25 €",
+            "customPrice": "",
+            "durationMin": 45
+          },
+          {
+            "id": "away-care",
+            "category": "cleaning",
+            "name": "Kodu hoidmine reisi ajal",
+            "nameEn": "Looking after the home while you travel",
+            "nameRu": "Присмотр за домом во время поездки",
+            "nameEs": "Cuidado de la casa mientras viajas",
+            "priceHint": "15 €/visiit",
+            "priceHintEn": "15 €/visit",
+            "priceHintRu": "15 €/визит",
+            "priceHintEs": "15 €/visita",
+            "customPrice": "",
+            "durationMin": 30
+          },
+          {
+            "id": "flowers",
+            "category": "flowers",
+            "name": "Värsked lilled",
+            "nameEn": "Fresh flowers",
+            "nameRu": "Свежие цветы",
+            "nameEs": "Flores frescas",
+            "priceHint": "alates 35 €",
+            "priceHintEn": "from 35 €",
+            "priceHintRu": "от 35 €",
+            "priceHintEs": "desde 35 €",
+            "customPrice": "",
+            "durationMin": 0
+          },
+          {
+            "id": "other",
+            "category": "cleaning",
+            "name": "Muu soov",
+            "nameEn": "Something else",
+            "nameRu": "Другое пожелание",
+            "nameEs": "Otra solicitud",
+            "priceHint": "hind kokkuleppel",
+            "priceHintEn": "price on request",
+            "priceHintRu": "цена по договорённости",
+            "priceHintEs": "precio a convenir",
+            "customPrice": "",
+            "durationMin": 60
+          }
+        ],
+        "range": {"from":"2026-10-01","to":"2027-03-20"}
+      },
+      "cases": [
+        {
+          "name": "Konto in es",
+          "lang": "es",
+          "now": "2026-12-10T16:00:00.000Z",
+          "view": "konto",
+          "saved": [null,{"hours":{"start":"07:30","end":"15:00"}}],
+          "want": {
+            "name": "Rosa Reyes",
+            "meta": "Limpieza · Kristiine, Kesklinn",
+            "work": "8:00 AM–5:00 PM",
+            "away": "24 dic–27 dic, 5 ene 2027",
+            "services": true,
+            "days": [
+              {"n":1,"label":"L","long":"lunes"},
+              {"n":2,"label":"M","long":"martes"},
+              {"n":3,"label":"X","long":"miércoles"},
+              {"n":4,"label":"J","long":"jueves"},
+              {"n":5,"label":"V","long":"viernes"},
+              {"n":6,"label":"S","long":"sábado"},
+              {"n":7,"label":"D","long":"domingo"}
+            ],
+            "forms": [
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"08:00","end":"17:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              },
+              {
+                "leadDays": 14,
+                "maxPerDay": 4,
+                "days": [1,2,3,4,5],
+                "hours": {"start":"07:30","end":"15:00"},
+                "districtsText": "",
+                "priceNote": "",
+                "bio": "",
+                "openForNewClients": false,
+                "offeredExtras": ["windows","deep-clean","fridge-oven","appliance-care","linens","ironing","laundry","rugs","away-care","flowers","extra-clean"],
+                "extraPrices": {},
+                "includedExtras": [],
+                "ownServices": []
+              }
+            ]
+          }
+        }
+      ]
     }
   ],
   "signup": {

@@ -308,5 +308,5 @@ test('a letter that fails and a part of a job that fails both reach #häired', (
   for (const job of ['generateScheduledVisits', 'sendVisitReminders', 'sendFlowerOrders']) {
     assert.equal((haldus.match(new RegExp(`await slack\\.itemFailed\\('${job}', e\\)`, 'g')) || []).length, 1, job);
   }
-  assert.equal((haldus.match(/await slack\.itemFailed\('sendMaintenanceReminders', e\)/g) || []).length, 3);
+  assert.equal((haldus.match(/await slack\.itemFailed\('sendMaintenanceReminders', e\)/g) || []).length, 4);
 });

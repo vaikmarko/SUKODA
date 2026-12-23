@@ -39,7 +39,7 @@ Object.assign(dict, {
   reschedule: { et: 'Muuda aega', en: 'Change the time', ru: 'Изменить время', es: 'Cambiar hora' },
   visitDo: { et: 'Kui aeg ei sobi, muuda aega.', en: 'If the time does not suit, change the time.', ru: 'Если время не подходит, измените его.', es: 'Si la hora no te viene bien, cámbiala.' },
   visitAway: { et: 'Visiidi päeval oled eemal.', en: 'You are away on the day of the visit.', ru: 'В день визита вас не будет дома.', es: 'El día de la visita estás fuera.' },
-  thenVisit: { et: 'Järgmine visiit: {when} kell {time}.', en: 'Next visit: {when} at {time}.', ru: 'Следующий визит: {when} в {time}.', es: 'Próxima visita: {when}, a las {time}.' },
+  thenVisit: { et: 'Järgmine visiit: {when} kell {time}.', en: 'Next visit: {when} at {time}.', ru: 'Следующий визит: {when} в {time}.', es: 'Próxima visita: {when}, {time}.' },
   awayTitle: { et: 'Oled eemal', en: 'You are away', ru: 'Вы в отъезде', es: 'Estás fuera' },
   awayBody: { et: '{range}. Kui plaan muutub, muuda kuupäevi.', en: '{range}. If the plan changes, change the dates.', ru: '{range}. Если планы изменились, измените даты.', es: '{range}. Si cambian tus planes, cambia las fechas.' },
   editAway: { et: 'Muuda eemalolekut', en: 'Change the away dates', ru: 'Изменить даты отъезда', es: 'Cambiar ausencia' },
@@ -138,7 +138,7 @@ function askedWhen(vm, request) {
   const raw = String(request.preferredDate);
   const iso = raw.length === 10 ? raw + 'T12:00:00' : raw;
   const date = vm.formatDate(iso);
-  return request.preferredTime ? date + ' ' + request.preferredTime : date;
+  return request.preferredTime ? date + ' ' + vm.clock(request.preferredTime) : date;
 }
 
 function thenVisit(vm) {

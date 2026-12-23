@@ -24,7 +24,7 @@ void main() {
   test('an upcoming time reads as kuupaev.mjs formatUpcoming writes it', () {
     expect(_cases('upcoming').length, greaterThanOrEqualTo(60));
     for (final c in _cases('upcoming')) {
-      final got = formatUpcoming(c['at'], c['lang'] as String, time: c['time'], now: _now(c), zone: _zone(c));
+      final got = formatUpcoming(c['at'], c['lang'] as String, time: c['time'], now: _now(c), zone: _zone(c), country: c['country'] as String?);
       expect(got, c['want'], reason: jsonEncode(c));
     }
   });
@@ -39,6 +39,7 @@ void main() {
         clock: c['clock'] == true,
         now: _now(c),
         zone: _zone(c),
+        country: c['country'] as String?,
       );
       expect(got, c['want'], reason: jsonEncode(c));
     }

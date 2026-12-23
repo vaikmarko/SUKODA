@@ -96,25 +96,25 @@ extension HomeParts on DeskView {
     final nth = (p[2] / 7).ceil();
     final monthly = s.frequency == 'monthly';
     final other = s.frequency == 'weekly' ? 'desk.schedPreviewWeek' : 'desk.schedPreviewTwo';
-    String week(String dow) => t(other, {'dow': dow, 'time': s.time, 'from': listDate(s.anchorDate)});
+    String week(String dow) => t(other, {'dow': dow, 'time': clock(s.time), 'from': listDate(s.anchorDate)});
     if (lang == 'en') {
       final dow = weekdayName(s.anchorDate, 'en');
       final ord = '$nth${['th', 'st', 'nd', 'rd'][(nth % 10 > 3 || (nth % 100) ~/ 10 == 1) ? 0 : nth % 10]}';
-      return monthly ? t('desk.schedPreviewMonth', {'nth': ord, 'dow': dow, 'time': s.time}) : week(dow);
+      return monthly ? t('desk.schedPreviewMonth', {'nth': ord, 'dow': dow, 'time': clock(s.time)}) : week(dow);
     }
     if (lang == 'ru') {
       final dow = weekdayName(s.anchorDate, 'ru');
-      return monthly ? t('desk.schedPreviewMonth', {'nth': ruWeekdayOrdinal(nth, jsDow), 'dow': dow, 'time': s.time}) : week(dow);
+      return monthly ? t('desk.schedPreviewMonth', {'nth': ruWeekdayOrdinal(nth, jsDow), 'dow': dow, 'time': clock(s.time)}) : week(dow);
     }
     if (lang != 'et') {
       // A language added after ru: the weekday and a bare day number; Spanish says it in words before the weekday
       final dow = weekdayName(s.anchorDate, lang);
       final ord = lang == 'es' ? const ['primer', 'segundo', 'tercer', 'cuarto', 'quinto'][nth - 1] : '$nth';
-      return monthly ? t('desk.schedPreviewMonth', {'nth': ord, 'dow': dow, 'time': s.time}) : week(dow);
+      return monthly ? t('desk.schedPreviewMonth', {'nth': ord, 'dow': dow, 'time': clock(s.time)}) : week(dow);
     }
     // haldus.html WEEKDAYS: the same words as dates.dart's Estonian weekdays
     final dow = weekdayName(s.anchorDate, 'et');
-    if (monthly) return t('desk.schedPreviewMonth', {'nth': '$nth', 'dow': dow, 'time': s.time});
+    if (monthly) return t('desk.schedPreviewMonth', {'nth': '$nth', 'dow': dow, 'time': clock(s.time)});
     return week(dow.replaceFirst(RegExp(r'päev$'), 'päeval').replaceFirst(RegExp(r'^reede$'), 'reedel'));
   }
 

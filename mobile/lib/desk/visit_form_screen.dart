@@ -196,7 +196,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
               ],
               const SizedBox(height: 24),
               FieldPair(
-                texts: (formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone), _time),
+                texts: (formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone), v.clock(_time)),
                 left: Labelled(
                   label: t('desk.dateLabel'),
                   child: PSelect(
@@ -209,11 +209,11 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
                   label: t('desk.timeLabel'),
                   child: PSelect(
                     label: t('desk.timeLabel'),
-                    value: _time,
+                    value: v.clock(_time),
                     onTap: _saving
                         ? null
                         : () async {
-                            final picked = await pickFromList(context, title: t('desk.timeLabel'), options: v.visitTimes(_d.time), selected: _time, label: (s) => s);
+                            final picked = await pickFromList(context, title: t('desk.timeLabel'), options: v.visitTimes(_d.time), selected: _time, label: v.clock);
                             if (picked != null && mounted) _change(() => _time = picked);
                           },
                   ),

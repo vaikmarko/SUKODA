@@ -46,7 +46,7 @@ function pageExpr(re, what) {
 
 const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingReschedules', 'hasCleaner', 'showProvider', 'homeInEstonia',
   'isNotCovered', 'upcomingBookings', 'pastBookings', 'lastVisit', 'homeTitle', 'homeVisit', 'homeWeekdayDate', 'homeDay',
-  'brand', 'cleanerFirst', 'visitLabel', 'formatDate', 'formatTime', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel',
+  'brand', 'cleanerFirst', 'visitLabel', 'formatDate', 'clockOf', 'clock', 'formatTime', 'bigClock', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel',
   'threadMessages', 'canReplyTo', 'formatMsgTime', 'requestStatusLabel', 'shortName', 'partnerDot', 'errText', 'failText',
   'openPropose', 'minRequestDate',
   'openVisitFeedback', 'openRequest', 'serviceById', 'requestKind', 'requestNoun', 'requestNeedsNote', 'requestNoteTooShort',
@@ -75,7 +75,7 @@ const EXPR = {
   timesEmpty: pageExpr(/<div x-show="([^"]*)" class="px-6 py-10">/, 'the empty upcoming list'),
   upcomingMeta: pageExpr(/x-for="booking in upcomingBookings"[\s\S]*?<p class="text-sm[^"]*" x-text="([^"]*)"/, 'the upcoming row'),
   emergency: pageExpr(/<p x-show="([^"]*)" x-cloak class="text-sm text-muted font-sans font-light mt-6">\s*<span x-text="t\('emergency'\)/, 'the emergency line'),
-  visitClock: pageExpr(/x-show="homeVisit\(\)" x-cloak>[\s\S]*?<p class="p-clock" x-text="([^"]*)"/, 'the visit clock'),
+  visitClock: pageExpr(/x-show="homeVisit\(\)" x-cloak>[\s\S]*?<p class="p-clock"><span x-text="([^"]*)\[0\]"/, 'the visit clock'),
   visitDay: pageExpr(/x-show="homeVisit\(\)" x-cloak>[\s\S]*?<p class="mt-1\.5 text-lg" x-text="([^"]*)"/, 'the visit day'),
   visitAway: pageExpr(/<p x-show="(nextThing\.away)" x-cloak/, 'the away line'),
   pendingAsked: pageExpr(/x-for="request in pendingReschedules"[\s\S]*?<p class="font-sans" x-text="([^"]*)"/, 'the pending day'),
@@ -793,7 +793,7 @@ async function loadPage() {
   const { formatUpcoming, formatRecord } = await import(pathToFileURL(path.join(root, 'assets/js/kuupaev.mjs')).href);
   const main = read('assets/js/main.js');
   const window = { scrollTo() {} };
-  new Function('window', 'formatUpcoming', 'formatRecord', main.slice(main.indexOf('const TALLINN_TIME_ZONE'), main.indexOf('window.Alpine')))(window, formatUpcoming, formatRecord);
+  new Function('window', 'formatUpcoming', 'formatRecord', 'clockText', main.slice(main.indexOf('const TALLINN_TIME_ZONE'), main.indexOf('window.Alpine')))(window, formatUpcoming, formatRecord, require('../lib/riik').clockText);
   window.SUKODA_SHORT_ADDRESS = require('../lib/aadress').shortAddress;
   window.SUKODA_ET = require('../lib/et-name');
   const bucket = {};
@@ -824,7 +824,7 @@ function homeFor(home, lang) {
     const m = pageMethod(name);
     if (m.get) Object.defineProperty(p, name, { get: m.fn, configurable: true }); else p[name] = m.fn;
   }
-  globalThis.window.SUKODA_TIME.useZone(me.order.timeZone);
+  globalThis.window.SUKODA_TIME.useZone(me.order.timeZone, me.order.country);
   return p;
 }
 
@@ -841,7 +841,7 @@ function viewAnswers(home, view, setNow) {
     shown: { title: run(p, EXPR.titleShown), visit: Boolean(run(p, EXPR.visitShown)), next: run(p, EXPR.nextShown), calendar: Boolean(run(p, EXPR.calendarBox) && run(p, EXPR.calendarShown)) },
     emergency: run(p, EXPR.emergency) || null,
     next: p.nextThing,
-    visit: visit && { id: visit.id, clock: run(p, EXPR.visitClock), day: run(p, EXPR.visitDay), cleaner: p.cleanerFirst(visit), label: p.visitLabel(visit) },
+    visit: visit && { id: visit.id, clock: run(p, EXPR.visitClock).join(''), day: run(p, EXPR.visitDay), cleaner: p.cleanerFirst(visit), label: p.visitLabel(visit) },
     last: p.lastVisit ? p.lastVisit.id : null,
     cards: {
       last: run(p, EXPR.lastShown) ? run(p, EXPR.lastLine) : null,

@@ -291,7 +291,8 @@ class DayRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       child: LayoutBuilder(builder: (context, box) {
         final name = onCard ? v.whenLine('${b['scheduledAt']}', false) : v.streetTitle(b);
-        final time = Text(v.fmtTime('${b['scheduledAt']}'), style: Txt.cardTitle, softWrap: false);
+        final clock = v.fmtTime('${b['scheduledAt']}');
+        final time = Text(clock, style: Txt.cardTitle, softWrap: false);
         final body = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             NameSide(name: name, side: side),
             if (meta.isNotEmpty) ...[const SizedBox(height: 2), Text(meta, style: Txt.rowMeta)],
@@ -311,11 +312,15 @@ class DayRow extends StatelessWidget {
               ]),
           ]);
         // The phone's larger text: the time over the row, so the street keeps whole words
-        if (drawnWord(context, name, Txt.rowName) > box.maxWidth - 76) {
+        if (!besideClock(context, box.maxWidth, clock, [
+          (name, Txt.rowName),
+          for (final line in [meta, note, toClient]) (line, Txt.rowMeta),
+          if (live && v.visitIsLive(b)) for (final link in ['desk.changeTime', 'desk.cancelVisitShort']) (t(link), Txt.link),
+        ])) {
           return SizedBox(width: box.maxWidth, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [time, body]));
         }
         return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          ConstrainedBox(constraints: const BoxConstraints(minWidth: 64), child: time),
+          ConstrainedBox(constraints: BoxConstraints(minWidth: clockColumn(clock)), child: time),
           const SizedBox(width: 12),
           Expanded(child: body),
         ]);

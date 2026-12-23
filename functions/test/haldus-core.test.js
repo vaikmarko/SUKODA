@@ -118,6 +118,11 @@ test('langOf keeps et, en and ru; anything else is Estonian', () => {
   assert.equal(core.langOf('EN'), 'et', 'codes are lowercase');
 });
 
+test('esHour: Spanish says one o\'clock in the singular, and only the 12-hour clock writes it as 1', () => {
+  assert.deepEqual(['1:00\u00A0PM', '1:30\u00A0AM', '10:00\u00A0AM', '12:00\u00A0PM', '2:00\u00A0PM', '13:00', '01:00'].map((x) => core.esHour(x).split(' ')[1]),
+    ['la', 'la', 'las', 'las', 'las', 'las', 'las']);
+});
+
 test('ruWeekdayOrdinal agrees with the weekday’s gender', () => {
   assert.equal(core.ruWeekdayOrdinal(2, 3), '2-я');
   assert.equal(core.ruWeekdayOrdinal(2, 5), '2-я');
@@ -199,6 +204,12 @@ test('serviceKind defaults to visit; question/issue kinds are explicit', () => {
   assert.equal(core.interestSummary({ serviceName: 'Aknad ja rõdu' }), 'Soovib teenust „Aknad ja rõdu“.');
   assert.equal(core.requestedTimeLabel('15:00', 'any', 'et'), '15:00');
   assert.equal(core.requestedTimeLabel('', 'morning', 'et'), 'Hommik (9–12)');
+  // The US reads 12 hours; the other countries as before
+  assert.equal(core.requestedTimeLabel('15:00', 'any', 'en', 'US'), '3:00\u00a0PM');
+  assert.equal(core.requestedTimeLabel('15:00', 'any', 'en', 'GB'), '15:00');
+  assert.equal(core.timeWindowLabel('morning', 'en', 'US'), 'Morning (9\u00a0AM–12\u00a0PM)');
+  assert.equal(core.timeWindowLabel('afternoon', 'es', 'US'), 'Tarde (12\u00a0PM–5\u00a0PM)');
+  assert.equal(core.timeWindowLabel('any', 'en', 'US'), 'Any time');
   assert.equal(core.providerBroughtHome({ createdBy: 'provider:kristi' }), true);
   assert.equal(core.providerBroughtHome({ createdBy: 'invite:card1' }), true);
   assert.equal(core.providerBroughtHome({ inviteCardId: 'card1' }), true);
@@ -533,11 +544,23 @@ test('haldus.js makes a day or a moment without a zone no more often than it did
   // plain dates (a wished day, a contract date, a maintenance date at noon UTC), which are the same calendar day in
   // every zone of the plan. A home's „today“ (its terms, gifts, upkeep and quote) is the home's own, like every other
   // day of it, and the morning push counts the desk's own day (lõik 3).
-  const ceiling = { tallinnLocalDateTimeToISOString: [3, 0], todayTallinnStr: [2, 2], tallinnDateStr: [2, 1], formatTime: [2, 0], formatWhen: [3, 11] };
+  const ceiling = { tallinnLocalDateTimeToISOString: [3, 0], todayTallinnStr: [2, 2], tallinnDateStr: [2, 1], formatTime: [3, 0], formatWhen: [3, 11] };
   for (const [name, [zoneArg, most]] of Object.entries(ceiling)) {
     const lines = zoneless(name, zoneArg);
-    assert.ok(lines.length <= most, `${name} without a zone at haldus.js:${lines.join(', ')} — pass core.homeZone(order) or core.zoneOf(provider)`);
+    assert.ok(lines.length <= most, `${name} without a zone (formatTime: or a country) at haldus.js:${lines.join(', ')} — pass core.homeZone(order) or core.zoneOf(provider), and the reader's country`);
   }
+});
+
+test('an upkeep reminder goes to a US home on its own Monday at 8, to everyone else with the Monday job', () => {
+  const turn = (country, zone, hourly, iso) => core.upkeepTurn({ country, zone, hourly, nowMs: Date.parse(iso) });
+  const job = '2026-12-14T06:00:00Z'; // Monday 08:00 in Tallinn, 01:00 in New York
+  assert.deepEqual([turn('EE', 'Europe/Tallinn', false, job), turn('ES', 'Europe/Madrid', false, job), turn('US', 'America/New_York', false, job)], [true, true, false]);
+  const ny = '2026-12-14T13:00:00Z'; // Monday 08:00 in New York, 07:00 in Chicago
+  assert.deepEqual([turn('US', 'America/New_York', true, ny), turn('US', 'America/Chicago', true, ny), turn('EE', 'Europe/Tallinn', true, ny)], [true, false, false]);
+  assert.equal(turn('US', 'America/New_York', true, '2026-12-15T13:00:00Z'), false, 'Tuesday');
+  // The hourly run reads the homes only while it is Monday 08:00 somewhere in the US: New York to Honolulu
+  const hours = Array.from({ length: 168 }, (_, h) => Date.parse('2026-12-14T00:00:00Z') + h * 3600000).filter(core.usUpkeepHour).map((ms) => new Date(ms).toISOString().slice(0, 13));
+  assert.deepEqual([hours[0], hours.at(-1), hours.length], ['2026-12-14T12', '2026-12-14T18', 7]);
 });
 
 test('morning push is one line per provider, counting homes, with no access note', () => {

@@ -2,6 +2,7 @@ import 'package:timezone/data/latest_all.dart' as tzdata;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'languages.dart';
+import 'riik.dart';
 
 /// A copy of assets/js/kuupaev.mjs (formatUpcoming, formatRecord) and of the time helpers of assets/js/main.js
 /// (useZone, getDateString, shiftDateString, the desk's fmtTime and todayHeading), in a zone the caller names.
@@ -65,7 +66,8 @@ String getDateString(DateTime at, [String zone = tallinnZone]) {
 String shiftDateString(String day, int days) =>
     DateTime.parse('${day}T12:00:00Z').add(Duration(days: days)).toIso8601String().substring(0, 10);
 
-/// The desk's fmtTime (main.js formatTime in et-EE, two-digit hour and minute): „09:30“, „00:30“ in every language.
+/// The desk's clockOf (main.js formatTime in et-EE, two-digit hour and minute): „09:30“, „00:30“ in every language and
+/// country, for values and comparisons. What a screen shows goes through clockText (riik.dart).
 String formatTime(DateTime at, [String zone = tallinnZone]) {
   final d = _inZone(at, zone);
   return '${_two(d.hour)}:${_two(d.minute)}';
@@ -146,8 +148,8 @@ _Words _wordsOf(String lang) => _words[languageCodes.contains(lang) ? lang : 'et
 
 /// kuupaev.mjs formatUpcoming: „täna 10:00“, „homme 10:00“, then „R 11. detsember 14:00“; the year only when it is not
 /// this year. Written as inside a sentence; the caller capitalises it at the start of a line. A bare day has no clock
-/// unless `time` gives one as HH:MM; `time: false` leaves the clock out.
-String formatUpcoming(Object? dateLike, String lang, {Object? time, DateTime? now, String zone = tallinnZone}) {
+/// unless `time` gives one as HH:MM; `time: false` leaves the clock out. `country` decides how the clock is written.
+String formatUpcoming(Object? dateLike, String lang, {Object? time, DateTime? now, String zone = tallinnZone, String? country}) {
   final at = dateLike == '' ? null : _asDate(dateLike);
   if (at == null) return '';
   final w = _wordsOf(lang);
@@ -168,7 +170,7 @@ String formatUpcoming(Object? dateLike, String lang, {Object? time, DateTime? no
   } else {
     clock = _bareDay(dateLike) ? '' : formatTime(at, zone);
   }
-  return clock.isEmpty ? day : '$day $clock';
+  return clock.isEmpty ? day : '$day ${clockText(clock, country)}';
 }
 
 /// kuupaev.mjs formatRecord: „14. märts 2026“. `year: 'auto'` leaves this year out, `clock` adds the time of a moment:
@@ -180,6 +182,7 @@ String formatRecord(
   bool clock = false,
   DateTime? now,
   String zone = tallinnZone,
+  String? country,
 }) {
   final at = dateLike == '' ? null : _asDate(dateLike);
   if (at == null) return '';
@@ -187,7 +190,7 @@ String formatRecord(
   final d = _inZone(at, zone);
   final withYear = year != 'auto' || d.year != _inZone(now ?? DateTime.now(), zone).year;
   final day = '${d.day}${w.toMonth}${w.months[d.month - 1]}${withYear ? '${w.toYear}${d.year}${w.yearSuffix}' : ''}';
-  return clock && !_bareDay(dateLike) ? '$day ${formatTime(at, zone)}' : day;
+  return clock && !_bareDay(dateLike) ? '$day ${clockText(formatTime(at, zone), country)}' : day;
 }
 
 /// The desk's day heading (haldus.html todayHeading): „neljapäev, 10. detsember“, „Thursday 10 December“,
