@@ -49,7 +49,7 @@ const usWords = {
     ['cooker hood', 'range hood'],
     ['the salt and rinse aid', 'the rinse aid'],
     ['kitchen tap', 'kitchen faucet'],
-    ['leaks and taps', 'leaks and faucets'],
+    ['anode and taps', 'anode and faucets'],
     ['limescale on taps', 'mineral buildup on faucets'],
     ['limescale', 'mineral buildup'],
     ['stopcock', 'water shutoff valve'],
