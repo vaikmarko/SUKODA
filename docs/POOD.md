@@ -31,7 +31,7 @@ Järjekord:
 
 ## 3. App Store
 
-Rakendus on Epic Ship OÜ enda Apple'i arendajakontol. Seis 23.12.2026: App ID `ee.sukoda.app` koos teavitustega, rakenduse kirje SUKODA (põhikeel English (U.K.)), App Store Connecti API võti ja APNs-võti on tehtud. Versioon 1.2.2 on saadetud TestFlighti (ehitus 5) ja Google Play sisemisele testrajale (silt `app-v1.2.2`). Selles on Apple'i ja Google'i sisenemine, kaardimakse on välja võetud ning USA koduhoidja ja tema klient näevad oma sõnu ja kuupäevi. TestFlightis on sisemine testijate rühm, kus on Marko; rühm saab iga uue ehituse ise.
+Rakendus on Epic Ship OÜ enda Apple'i arendajakontol. Seis 23.12.2026: App ID `ee.sukoda.app` koos teavitustega, rakenduse kirje SUKODA (põhikeel English (U.K.)), App Store Connecti API võti ja APNs-võti on tehtud. Versioon 1.2.3 on saadetud TestFlighti (ehitus 6) ja Google Play sisemisele testrajale (silt `app-v1.2.3`): pere saab visiidi ise tühistada ja Konto read on rühmades. Versioonis 1.2.2 tulid Apple'i ja Google'i sisenemine, kaardimakse on välja võetud ning USA koduhoidja ja tema klient näevad oma sõnu ja kuupäevi. TestFlightis on sisemine testijate rühm, kus on Marko; rühm saab iga uue ehituse ise.
 
 Arendaja nimi: Google Plays on see alates 23.12.2026 „SUKODA“ (Google vaatab nime üle, seni on näha „Epic Ship“). Apple'is on „Epic Ship OÜ“. Apple laseb nime valida ainult esimese rakenduse lisamisel, seepärast läks 23.12.2026 Marko sõnal Apple'i toele palve panna nimeks „SUKODA“ või vähemalt „Epic Ship“. Vastus tuleb konto omaniku e-postile.
 
@@ -40,7 +40,7 @@ Marko teeb:
 - määrab App Store Connectis jaotises Business kaupleja staatuse (EU Digital Services Act). Ilma selleta rakendus ELi poodides nähtav ei ole.
 
 Väljalase käib Marko Macist. Võtmed on seal kaustas `~/.sukoda` ja Apple annab `.p8` faili alla laadida ainult üks kord, nii et kaustast peab olema varukoopia. Fail `ios.env` samas kaustas annab `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_PATH`, `APPLE_TEAM_ID` ja `FCM_CONFIG_PATH`. Tekstide jaoks on vaja ka `REVIEW_DESK_EMAIL`, `REVIEW_FAMILY_EMAIL` ja `REVIEW_CODE`. Fastlane tuleb Homebrew Rubyga: kaustas `mobile/` üks kord `bundle install`. Seejärel samas kaustas:
-1. `source ~/.sukoda/ios.env`
+1. `source ~/.sukoda/ios.env`. Kui kest ei ole Marko enda terminal, siis enne ka `export PATH="/opt/homebrew/opt/ruby/bin:$PATH" LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`: süsteemi Rubyga `bundle` ei käivitu ja ilma UTF-8-ta katkeb ehitus veaga „invalid byte sequence in US-ASCII“.
 2. `bundle exec fastlane ios testflight_build version:1.1.0` saadab ehituse TestFlighti. Versioon on sama mis Androidi sildil.
 3. `bundle exec fastlane ios texts version:1.1.0` saadab tekstid, pildid, ülevaatuse märkused ja ülevaatuse sisselogimise.
 4. App Store Connectis: tasuta hind, kategooria Business, privaatsuse ja vanusepiiri vormid (vastused on jaotises „Vastused vormidele“), ehituse valimine, kontaktisik (nimi, telefon, e-post), „Submit for Review“.
