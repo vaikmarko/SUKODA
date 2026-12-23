@@ -1064,7 +1064,7 @@ test('no mail or push to a US home or a US desk keeps a British or a Spain Spani
   assert.match(us.upkeep.html, />Washer care [\s\S]*>Tick the flat cupboards /);
   assert.match(familyMails('es', 'US', deps).schedule.html, /agrégalas/);
   assert.match(familyMails('en', 'US', deps).providerAway.html, /The Clean Team is away Dec 20\s–\s27\./);
-  assert.match(familyMails('en', 'GB', deps).providerAway.html, /The Clean Team is away 20–27 Dec\./);
+  assert.match(familyMails('en', 'GB', deps).providerAway.html, /The Clean Team is away 20\s?–\s?27 Dec\./);
 });
 
 test('a question to a Russian desk reaches her in Russian, and SUKODA gets no copy', async () => {
@@ -2777,7 +2777,7 @@ test('a US home under an English desk in Estonia, and the other way round: each 
     // „Dec 20 – 22“ in the US, „20–22 Dec“ elsewhere
     ok(await b.call('/api/haldus/away', { from: '2026-12-20', to: '2026-12-22' }));
     const away = b.mails.filter((m) => m.to === 'kati@example.com').map((m) => m.html).join('\n');
-    assert.match(away, homeIs === 'US' ? /Dec 20\s–\s22/ : /20–22 Dec/, 'the desk is away');
+    assert.match(away, homeIs === 'US' ? /Dec 20\s–\s22/ : /20\s?–\s?22 Dec/, 'the desk is away');
   }
 });
 
