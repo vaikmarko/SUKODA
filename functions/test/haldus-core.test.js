@@ -202,6 +202,7 @@ test('serviceKind defaults to visit; a written question is explicit', () => {
   assert.equal(core.visitCanCancel({ status: 'scheduled', scheduledAt: ahead }, noon), true);
   assert.equal(core.visitCanCancel({ status: 'confirmed', scheduledAt: { toDate: () => ahead } }, noon), true);
   assert.equal(core.visitCanCancel({ status: 'confirmed', scheduledAt: new Date('2026-12-10T09:59:00Z') }, noon), false, 'already begun');
+  assert.equal(core.visitCanCancel({ status: 'scheduled', scheduledAt: noon }, noon), false, 'beginning this minute');
   assert.equal(core.visitCanCancel({ status: 'cancelled', heldForReschedule: true, scheduledAt: ahead }, noon), false, 'put away with its wish');
   assert.equal(core.visitCanCancel({ status: 'completed', scheduledAt: ahead }, noon), false);
   assert.equal(core.visitCanCancel({ status: 'scheduled' }, noon), false);
