@@ -2222,7 +2222,7 @@
                         <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mx-auto mb-6 animate-checkmark">
                             <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7"></path></svg>
                         </div>
-                        <h3 class="font-serif text-2xl font-light mb-3" x-text="t(proposeCancelled ? 'cancelVisitDone' : 'doneRequest')"></h3>
+                        <h3 class="font-serif text-2xl font-light mb-3" x-text="t(proposeCancelled ? (proposeBooking?.kind === 'extra' ? 'cancelServiceDone' : 'cancelVisitDone') : 'doneRequest')"></h3>
                         <p class="text-sm text-muted font-sans font-light max-w-sm mx-auto" x-text="proposeSentBody"></p>
                     </div>
                     <div x-show="!proposeSuccess">
@@ -2257,7 +2257,7 @@
                         </div>
                         </div>
                         <div x-show="proposeAsking" x-cloak class="space-y-6">
-                            <p class="text-sm font-sans font-light" x-text="t('cancelVisitAsk', { when: whenLine(proposeBooking?.scheduledAt) })"></p>
+                            <p class="text-sm font-sans font-light" x-text="t('cancelVisitAsk', { what: visitLabel(proposeBooking), when: whenLine(proposeBooking?.scheduledAt) })"></p>
                             <p x-show="proposeError" x-cloak class="text-sm text-err" x-text="proposeError" role="alert"></p>
                             <div class="flex gap-3 pt-2">
                                 <button type="button" @click="cancelVisit()" :disabled="proposeCancelling" class="p-go is-sm flex-1" x-text="proposeCancelling ? t('cancellingVisit') : t('cancelVisitTitle')"></button>

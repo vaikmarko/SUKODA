@@ -133,7 +133,7 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
       context: context,
       builder: (context) => AlertDialog.adaptive(
         backgroundColor: C.paper,
-        content: Text(t('home.cancelVisitAsk', {'when': home.view.whenLine(_last['scheduledAt'])})),
+        content: Text(t('home.cancelVisitAsk', {'what': home.view.visitLabel(_last), 'when': home.view.whenLine(_last['scheduledAt'])})),
         actions: [
           adaptiveAction(context, label: t('home.keepVisit'), onPressed: () => Navigator.of(context).pop(false)),
           adaptiveAction(context, label: t('home.cancelVisitTitle'), destructive: true, onPressed: () => Navigator.of(context).pop(true)),
@@ -202,7 +202,7 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
                           // text-center: the title takes the row, so its words stand in the middle
                           child: SizedBox(
                             width: double.infinity,
-                            child: Text(t(_cancelled ? 'home.cancelVisitDone' : 'home.doneRequest'), style: Txt.cardTitle, textAlign: TextAlign.center),
+                            child: Text(t(_cancelled ? (b['kind'] == 'extra' ? 'home.cancelServiceDone' : 'home.cancelVisitDone') : 'home.doneRequest'), style: Txt.cardTitle, textAlign: TextAlign.center),
                           ),
                         ),
                         const SizedBox(height: 12),

@@ -209,7 +209,7 @@ test('„Tühista visiit“ asks in the same dialog: „Loobu“ brings the form
       assert.deepEqual(closing, [2500]);
 
       const refused = await open({ proposeAsking: true });
-      const sentence = 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.';
+      const sentence = 'Seda visiiti ei saa enam tühistada. Visiit on alanud, tehtud või tühistatud.';
       await withFetch(reply(400, { error: sentence }), () => refused.cancelVisit());
       assert.deepEqual([refused.proposeError, refused.proposeSuccess, refused.proposeCancelled, refused.proposeCancelling, refused.proposeNote], [sentence, false, false, false, 'Oleme reisil']);
 
@@ -235,13 +235,20 @@ test('the cancel question is a second state of the propose dialog: one black but
   assert.match(form, /@click="askCancelVisit\(\)" :disabled="proposeProcessing" class="p-link" x-text="t\('cancelVisitTitle'\)"/);
   // The same 12 px over the link as in the app (NewTimeScreen)
   assert.match(form, /<div class="mt-3 text-center">\s*<button type="button" @click="askCancelVisit\(\)"/);
-  assert.match(ask, /x-text="t\('cancelVisitAsk', \{ when: whenLine\(proposeBooking\?\.scheduledAt\) \}\)"/);
+  assert.match(ask, /x-text="t\('cancelVisitAsk', \{ what: visitLabel\(proposeBooking\), when: whenLine\(proposeBooking\?\.scheduledAt\) \}\)"/);
   assert.match(ask, /@click="cancelVisit\(\)" :disabled="proposeCancelling" class="p-go is-sm flex-1" x-text="proposeCancelling \? t\('cancellingVisit'\) : t\('cancelVisitTitle'\)"/);
   assert.match(ask, /@click="keepVisit\(\)" :disabled="proposeCancelling" class="p-go-2 is-sm" x-text="t\('keepVisit'\)"/);
   // While the cancel is on its way nothing else in the dialog answers
   assert.match(dialog, /@click="closePropose\(\)" :disabled="proposeCancelling" :aria-label="t\('docClose'\)" class="p-icon-btn"/);
   assert.match(form, /:disabled="!proposeDate \|\| !proposeTime \|\| proposeSame \|\| proposeProcessing \|\| proposeCancelling" class="p-go is-sm flex-1"/);
   assert.doesNotMatch(source, /confirm\(this\.t\('cancelVisitAsk'/);
+  // The link also stands on an extra's row: the question names the row and the check says „teenus“ for an extra
+  assert.match(dialog, /x-text="t\(proposeCancelled \? \(proposeBooking\?\.kind === 'extra' \? 'cancelServiceDone' : 'cancelVisitDone'\) : 'doneRequest'\)"/);
+  const vm = app({ lang: 'et' });
+  const asks = (b) => vm.t('cancelVisitAsk', { what: vm.visitLabel(b), when: 'T 15. detsember 10:00' });
+  assert.equal(asks({ kind: 'extra', serviceName: 'Aknad ja rõdu' }), 'Kas tühistad: Aknad ja rõdu? T 15. detsember 10:00 jääb ära.');
+  assert.equal(asks({ kind: 'regular' }), 'Kas tühistad: Koristus? T 15. detsember 10:00 jääb ära.');
+  for (const lang of ['et', 'en', 'ru', 'es']) assert.match(dict.cancelVisitAsk[lang], /\{what\}.*\{when\}/, lang);
 });
 
 test('handing the home over and saving the people say errMany on a 429 and netFail without a connection', async () => {

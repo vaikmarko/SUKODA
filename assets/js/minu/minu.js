@@ -3,7 +3,7 @@ import { add } from './dict.js';
 add({
   tabMine: { et: 'Konto', en: 'Account', ru: 'Аккаунт', es: 'Cuenta' },
   groupCleaning: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка', es: 'Limpieza' },
-  groupApp: { et: 'Rakendus', en: 'App', ru: 'Приложение', es: 'Aplicación' },
+  groupApp: { et: 'Rakendus', en: 'App', ru: 'Приложение', es: 'App' },
   groupHome: { et: 'Kodu', en: 'Home', ru: 'Дом', es: 'Casa' },
   groupAccount: { et: 'Konto', en: 'Account', ru: 'Аккаунт', es: 'Cuenta' },
   langLabel: { et: 'Keel', en: 'Language', ru: 'Язык', es: 'Idioma' },

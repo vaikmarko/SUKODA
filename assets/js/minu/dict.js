@@ -106,8 +106,10 @@ export const dict = {
   cancelVisitTitle: { et: 'Tühista visiit', en: 'Cancel visit', ru: 'Отменить визит', es: 'Cancelar visita' },
   keepVisit: { et: 'Loobu', en: 'Keep the visit', ru: 'Оставить визит', es: 'Mantener la visita' },
   cancellingVisit: { et: 'Tühistan…', en: 'Cancelling…', ru: 'Отмена визита…', es: 'Cancelando…' },
-  cancelVisitAsk: { et: 'Kas tühistad selle visiidi? {when} jääb ära.', en: 'Cancel this visit? {when} is cancelled.', ru: 'Отменить этот визит? {when} — это время отменяется.', es: '¿Cancelar esta visita? {when} se cancela.' },
+  // {what} is the row's own name (visitLabel): the link also stands on an extra's row
+  cancelVisitAsk: { et: 'Kas tühistad: {what}? {when} jääb ära.', en: 'Cancel: {what}? {when} will be cancelled.', ru: 'Отменить: {what}? {when} — это время отменяется.', es: '¿Cancelar: {what}? {when} se cancela.' },
   cancelVisitDone: { et: 'Visiit on tühistatud', en: 'Visit cancelled', ru: 'Визит отменён', es: 'Visita cancelada' },
+  cancelServiceDone: { et: 'Teenus on tühistatud', en: 'Service cancelled', ru: 'Услуга отменена', es: 'Servicio cancelado' },
   cancelVisitTold: { et: 'Koduhoidja sai teate.', en: 'The housekeeper has been told.', ru: 'Специалист по дому получил уведомление.', es: 'Tu limpiadora ha recibido un aviso.' },
   cancelVisitFailed: { et: 'Tühistamine ei õnnestunud. Proovi uuesti.', en: 'Cancelling did not work. Try again.', ru: 'Отменить не удалось. Попробуйте снова.', es: 'No se ha podido cancelar. Inténtalo de nuevo.' },
   removing: { et: 'Eemaldan…', en: 'Removing…', ru: 'Удаление…', es: 'Quitando…' },

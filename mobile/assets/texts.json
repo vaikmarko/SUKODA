@@ -315,7 +315,7 @@
     "et": "Rakendus",
     "en": "App",
     "ru": "Приложение",
-    "es": "Aplicación"
+    "es": "App"
   },
   "home.groupHome": {
     "et": "Kodu",
@@ -3120,16 +3120,22 @@
     "es": "Cancelando…"
   },
   "home.cancelVisitAsk": {
-    "et": "Kas tühistad selle visiidi? {when} jääb ära.",
-    "en": "Cancel this visit? {when} is cancelled.",
-    "ru": "Отменить этот визит? {when} — это время отменяется.",
-    "es": "¿Cancelar esta visita? {when} se cancela."
+    "et": "Kas tühistad: {what}? {when} jääb ära.",
+    "en": "Cancel: {what}? {when} will be cancelled.",
+    "ru": "Отменить: {what}? {when} — это время отменяется.",
+    "es": "¿Cancelar: {what}? {when} se cancela."
   },
   "home.cancelVisitDone": {
     "et": "Visiit on tühistatud",
     "en": "Visit cancelled",
     "ru": "Визит отменён",
     "es": "Visita cancelada"
+  },
+  "home.cancelServiceDone": {
+    "et": "Teenus on tühistatud",
+    "en": "Service cancelled",
+    "ru": "Услуга отменена",
+    "es": "Servicio cancelado"
   },
   "home.cancelVisitTold": {
     "et": "Koduhoidja sai teate.",

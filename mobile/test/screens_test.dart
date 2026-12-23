@@ -4325,7 +4325,7 @@ void main() {
       expect(tester.getTopLeft(link).dy, greaterThan(tester.getBottomLeft(find.byType(PGo)).dy), reason: 'under the buttons');
       await press(tester, link);
       await tester.pumpAndSettle();
-      expect(inDialog('Kas tühistad selle visiidi? T 15. detsember 10:00 jääb ära.'), findsOneWidget);
+      expect(inDialog('Kas tühistad: Akende ja rõduklaaside põhjalik pesu? T 15. detsember 10:00 jääb ära.'), findsOneWidget);
       await tester.tap(inDialog('Loobu'));
       await tester.pumpAndSettle();
       expect(posts, isEmpty);
@@ -4336,7 +4336,9 @@ void main() {
       await tester.tap(inDialog('Tühista visiit'));
       await tester.pumpAndSettle();
       expect(jsonDecode(posts.single.body), {'bookingId': 'b1', 'note': 'Oleme reisil'});
-      expect(find.text('Visiit on tühistatud'), findsOneWidget);
+      // b1 is an extra: the check names a service, not a visit
+      expect(find.text('Teenus on tühistatud'), findsOneWidget);
+      expect(find.text('Visiit on tühistatud'), findsNothing);
       expect(find.text('Koduhoidja sai teate.'), findsOneWidget);
       expect(find.text('Soov on saadetud'), findsNothing);
       expect(find.byType(DoneMark), findsOneWidget);
@@ -4347,6 +4349,19 @@ void main() {
       expect(find.byType(NewTimeScreen), findsNothing);
       expect(find.byType(TimesScreen), findsOneWidget);
       expect(find.text('Muuda aega'), findsOneWidget, reason: 'the other visit stands');
+      // The clean is asked by its own name and its check says „visiit“
+      await press(tester, find.text('Muuda aega'));
+      await tester.pumpAndSettle();
+      await press(tester, find.widgetWithText(PLink, 'Tühista visiit'));
+      await tester.pumpAndSettle();
+      expect(find.descendant(of: dialog, matching: find.textContaining('Kas tühistad: Koristus? ')), findsOneWidget);
+      await tester.tap(inDialog('Tühista visiit'));
+      await tester.pumpAndSettle();
+      expect(jsonDecode(posts.last.body)['bookingId'], 'b2');
+      expect(find.text('Visiit on tühistatud'), findsOneWidget);
+      expect(find.text('Teenus on tühistatud'), findsNothing);
+      await tester.pump(const Duration(milliseconds: 2600));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('„Tühistan…“ is the link\'s own word: „Saada“ keeps its, everything rests and the way back waits; a refusal stays with its line and the note', (tester) async {
@@ -4366,7 +4381,7 @@ void main() {
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.byType(NewTimeScreen), findsOneWidget);
-      const gone = 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.';
+      const gone = 'Seda visiiti ei saa enam tühistada. Visiit on alanud, tehtud või tühistatud.';
       answer.complete(json(400, {'error': gone}));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 3));

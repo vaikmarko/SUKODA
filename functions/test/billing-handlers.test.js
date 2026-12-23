@@ -2368,7 +2368,7 @@ test('a family cancels one clean itself: its extras and their wishes go with it,
 
   const again = await cancel('clean');
   assert.equal(again.status, 400, 'a second press');
-  assert.equal(again.body.error, 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.');
+  assert.equal(again.body.error, 'Seda visiiti ei saa enam tühistada. Visiit on alanud, tehtud või tühistatud.');
   assert.equal(b.mails.length, 1);
 
   // The nightly top-up fills the weeks after it and leaves 15.12 alone
@@ -2399,13 +2399,13 @@ test('a family cancels only the windows: the clean stays, and her letter and pus
   assert.deepEqual(states(b, 'serviceRequests', WISHES), { rf: 'confirmed', rw: 'cancelled', re: 'confirmed', ro: 'confirmed' });
   assert.equal(b.mails[0].subject, 'SUKODA | Teenus tühistatud: Aknad ja rõdu — Kati');
   const said = b.mails[0].html.replace(/<style[\s\S]*?<\/style>|<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  assert.match(said, /Teenus tühistatud .*Kati tühistas teenuse: Aknad ja rõdu, teisipäev, 15\. detsember, 10:00\. Koristus jääb samaks\. .*Sul pole vaja midagi teha\. Teised ajad jäävad samaks\./);
+  assert.match(said, /Teenus tühistatud .*Kati tühistas teenuse „Aknad ja rõdu“: teisipäev, 15\. detsember, 10:00\. Koristus jääb samaks\. .*Sul pole vaja midagi teha\. Teised ajad jäävad samaks\./);
   assert.doesNotMatch(said + b.mails[0].subject, /[Vv]isii/, 'the visit itself is not off');
-  assert.deepEqual(pushed, [['Teenus tühistatud', 'Kati tühistas teenuse: Aknad ja rõdu, teisipäev, 15. detsember, 10:00. Koristus jääb samaks.']]);
+  assert.deepEqual(pushed, [['Teenus tühistatud', 'Kati tühistas teenuse „Aknad ja rõdu“: teisipäev, 15. detsember, 10:00. Koristus jääb samaks.']]);
 
   // Flowers on a day without a clean: nothing is said about a clean
   assert.equal((await cancel('other')).status, 200);
-  assert.deepEqual(pushed[1], ['Teenus tühistatud', 'Kati tühistas teenuse: Värsked lilled, kolmapäev, 16. detsember, 10:00.']);
+  assert.deepEqual(pushed[1], ['Teenus tühistatud', 'Kati tühistas teenuse „Värsked lilled“: kolmapäev, 16. detsember, 10:00.']);
   assert.doesNotMatch(b.mails[1].html, /Koristus jääb samaks/);
 });
 
@@ -2414,7 +2414,7 @@ test('her letter about a cancelled service names it in every language, and says 
   const { visitCancelledProviderEmail } = b.haldus.emails;
   const booking = cleanDay().windows;
   for (const [lang, subject, body, stays] of [
-    ['et', 'SUKODA | Teenus tühistatud: Aknad ja rõdu — Kati', /^Kati tühistas teenuse: Aknad ja rõdu, /, ' Koristus jääb samaks.'],
+    ['et', 'SUKODA | Teenus tühistatud: Aknad ja rõdu — Kati', /^Kati tühistas teenuse „Aknad ja rõdu“: /, ' Koristus jääb samaks.'],
     ['en', 'SUKODA | Service cancelled: Windows and balcony — Kati', /^Kati cancelled a service: Windows and balcony, /, ' The clean stays as planned.'],
     ['ru', 'SUKODA | Услуга отменена: Окна и балкон — Kati', /^Kati: услуга «Окна и балкон» отменена \(/, ' Уборка остаётся в силе.'],
     ['es', 'SUKODA | Servicio cancelado: Ventanas y balcón — Kati', /^Kati ha cancelado un servicio: Ventanas y balcón, /, ' La limpieza sigue igual.'],
@@ -2464,7 +2464,7 @@ test('two presses of „Tühista visiit“ at once: one cancels and tells her, t
   const { b, cancel } = cancelDesk(t, { bookings: cleanDay() });
   const both = await Promise.all([cancel('clean'), cancel('clean')]);
   assert.deepEqual(both.map((r) => r.status).sort(), [200, 400]);
-  assert.equal(both.find((r) => r.status === 400).body.error, 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.');
+  assert.equal(both.find((r) => r.status === 400).body.error, 'Seda visiiti ei saa enam tühistada. Visiit on alanud, tehtud või tühistatud.');
   assert.equal(b.mails.length, 1);
 });
 

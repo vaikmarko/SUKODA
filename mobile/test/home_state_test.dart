@@ -816,7 +816,7 @@ void main() {
 
     test('cancelVisit: a refusal says the server\'s sentence and loads the home; 429 says too many and does not; 401 says nothing', () async {
       for (final (status, body, line, loaded) in <(int, Map<String, Object>, String?, bool)>[
-        (400, {'error': 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.'}, 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', true),
+        (400, {'error': 'Seda visiiti ei saa enam tühistada. Visiit on alanud, tehtud või tühistatud.'}, 'Seda visiiti ei saa enam tühistada. Visiit on alanud, tehtud või tühistatud.', true),
         (404, {'error': 'Booking not found'}, 'home.cancelVisitFailed', true),
         (429, {'error': 'Too many requests'}, 'home.errMany', false),
         (401, {'error': 'Unauthorized'}, null, false),

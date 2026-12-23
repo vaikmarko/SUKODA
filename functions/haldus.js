@@ -359,7 +359,7 @@ module.exports = function createHaldus(deps) {
       pVisitOffRest: 'Sul pole vaja midagi teha. Teised ajad jäävad samaks.',
       pServiceOffSubj: (svc, who) => `SUKODA | Teenus tühistatud: ${svc} — ${who}`,
       pServiceOffTitle: 'Teenus tühistatud',
-      pServiceOffIntro: (who, svc, when, time) => `${who} tühistas teenuse: ${svc}, ${when}, ${time}.`,
+      pServiceOffIntro: (who, svc, when, time) => `${who} tühistas teenuse „${svc}“: ${when}, ${time}.`,
       pCleanStays: 'Koristus jääb samaks.',
       pAccepted: (when, time) => `Aeg sobib: ${when}, ${time}. Visiit on sinu kalendris.`,
     },
@@ -6754,7 +6754,7 @@ module.exports = function createHaldus(deps) {
         return b;
       });
       if (booking === null) return res.status(404).json({ error: 'Booking not found' });
-      if (!booking) return res.status(400).json({ error: core.pick({ et: 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', en: 'This visit can no longer be changed. It is done or cancelled.', ru: 'Этот визит больше нельзя изменить: он выполнен или отменён.', es: 'Esta visita ya no se puede cambiar. Ya está hecha o cancelada.' }, lang, core.homeCountry(order)) });
+      if (!booking) return res.status(400).json({ error: core.pick({ et: 'Seda visiiti ei saa enam tühistada. Visiit on alanud, tehtud või tühistatud.', en: 'This visit can no longer be cancelled. It has started, is done or is cancelled.', ru: 'Этот визит больше нельзя отменить: он начался, выполнен или отменён.', es: 'Esta visita ya no se puede cancelar. Ya ha empezado, está hecha o cancelada.' }, lang, core.homeCountry(order)) });
       const provider = await loadProvider(booking.providerId || order.providerId || null);
       // extrasWith reads what is still live that day and sets this visit aside by its id, so it may be cancelled already
       const extras = await extrasWith(bookingRef, booking, zone);
@@ -6820,7 +6820,7 @@ module.exports = function createHaldus(deps) {
       if (!doc.exists || doc.data().orderId !== orderId) return res.status(404).json({ error: 'Not found' });
       const r = doc.data();
       // A declined wish can be put away too: it stood first on the family's page with no way off it
-      if (!['requested', 'declined'].includes(r.status)) return res.status(400).json({ error: core.pick({ et: 'See aeg on juba kinnitatud. Tühistamiseks ava visiidi juures „Muuda aega“ ja vali „Tühista visiit“.', en: 'This time is already confirmed. To cancel it, open “Change the time” on the visit and choose “Cancel visit”.', ru: 'Это время уже подтверждено. Чтобы отменить визит, откройте у него «Изменить время» и выберите «Отменить визит».', es: 'Esta hora ya está confirmada. Para cancelarla, abre «Cambiar hora» en la visita y elige «Cancelar visita».' }, langOf(order)) });
+      if (!['requested', 'declined'].includes(r.status)) return res.status(400).json({ error: core.pick({ et: 'See aeg on juba kinnitatud. Tühistamiseks ava visiidi juures „Muuda aega“ ja vali „Tühista visiit“.', en: 'This time is already confirmed. To cancel it, open “Change the time” on the visit and choose “Cancel visit”.', ru: 'Это время уже подтверждено. Чтобы отменить визит, нажмите у этого визита «Изменить время» и выберите «Отменить визит».', es: 'Esta hora ya está confirmada. Para cancelarla, abre «Cambiar hora» en la visita y elige «Cancelar visita».' }, langOf(order)) });
       await ref.update({ status: 'cancelled', proposal: FieldValue.delete(), cancelledAt: FieldValue.serverTimestamp(), cancelledBy: 'client', updatedAt: FieldValue.serverTimestamp() });
       // The visit it asked to move stays cancelled, so the extras done with it go too
       let extras = [];
