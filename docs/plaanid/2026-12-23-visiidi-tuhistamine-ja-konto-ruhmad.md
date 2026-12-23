@@ -11,7 +11,7 @@ Mida testida: ava visiidi juurest „Muuda aega“ → „Tühista visiit“ →
 ## Lõigud
 1. **Telli ilma aiatöödeta korteris.** Tehtud 23.12.2026. Ei sõltu teistest.
 2. **Tühista visiit.** Server, veeb, rakendus. Ei sõltu teistest.
-3. **Konto rühmad.** Veeb, rakendus, kujunduse dokument. Ei sõltu teistest.
+3. **Konto rühmad.** Tehtud 23.12.2026. Veeb, rakendus, kujunduse dokument. Ei sõltu teistest.
 4. **Huvi kirjapanek koodist välja.** Hiljem: pärast lõiku 1 jõuab selleni ainult kodu, kus ei tööta kedagi. Puudutab privaatsuslehte ja ühist testandmestikku, seepärast eraldi.
 
 ## Tehniline plaan
@@ -33,7 +33,7 @@ Mida testida: ava visiidi juurest „Muuda aega“ → „Tühista visiit“ →
 ### Lõik 3
 - **Element**: olemasolev `.eyebrow` ridade kohal, vahed 24 px üleval ja 10 px all (`mt-6` / `mt-2.5`), nagu Telli ja Kokkulepe. Värv jääb halliks nagu kõigil pealkirjadel; pronksi ei lisa (test keelab pealkirja eraldi värvida ja üks leht ei tohi teistest erineda). Rakenduses uus `PGroup(title, children)` failis `widgets.dart` = `Eyebrow` + 10 + `PRows`; olemasolevad „Eyebrow + PRows“ kohad lähevad sellele üle.
 - **Elaniku Konto** (`assets/js/minu/minu.js`, `konto_screen.dart`): rühmad „Koristus“ (kokkulepe, pere, eemal, juhised, soovita), „Rakendus“ (teavitused, keel), „Kodu“ (kes hoolitseb, hooldus), „Konto“ (anna kodu üle, kustuta konto; tingimus `viewer`). Kodude kaart jääb pärast viimast rühma.
-- **Koduhoidja Konto** (`haldus.html`, `shells.dart` `DeskAccount`): samad pealkirjad kahele rühmale.
+- **Koduhoidja Konto** (`haldus.html`, `shells.dart` `DeskAccount`): sama element kahele rühmale, „Töö“ (kuu kokkuvõte, teenused ja hinnad, tööaeg) ja „Konto“ (ülejäänud read).
 - **Dokument**: `docs/disain/README.md` saab rea „Rühmapealkiri“ ja parandatud Minu / TegijaKonto kirjelduse; näidised `Minu.html` ja `TegijaKonto.html`; `portal-html.mdc` „One look“ tabel saab reegli.
 - **Testid**: `kodu-kopia.test.js:170` regex, `screens_test.dart` `PRows` arvud (3 → 4), uued võtmed neljas keeles (`keeled.test.js`, `texts_test.dart`).
 

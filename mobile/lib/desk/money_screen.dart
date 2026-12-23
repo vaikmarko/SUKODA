@@ -243,9 +243,7 @@ class PlanScreen extends StatelessWidget {
             Text(v.planLine, style: sans(16, color: C.muted)),
             if (desk.invoices.isNotEmpty) ...[
               const SizedBox(height: 24),
-              Eyebrow(t('desk.invoices')),
-              const SizedBox(height: 10),
-              PRows(children: [
+              PGroup(title: t('desk.invoices'), children: [
                 for (final inv in desk.invoices)
                   ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 56),

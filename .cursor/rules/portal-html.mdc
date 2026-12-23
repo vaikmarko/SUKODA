@@ -37,6 +37,7 @@ How the app looks is decided in `docs/disain/` (approved 23.11.2026; the canvas 
 | Back | `.p-back` | 15 px with a chevron, top left |
 | Anything to open or set: menus, Konto, clients, services | `.p-rows` > `.p-row` with `.p-row-name`, `.p-row-meta`, `.p-row-side`, `.p-chev` | white card, radius 20; name 16 px, meta 14 px muted, value 15 px muted |
 | A choice | `.p-seg`, `.p-day`, `.p-chip`, `.p-switch`, an `accent-black` checkbox | the chosen one is filled black |
+| A group of rows on a screen with more than one group (Konto, Telli, Tööd) | an `.eyebrow` heading right above its `.p-rows`: `mt-6` on the heading, `mt-2.5` on the rows; `PGroup` in the app | the eyebrow's own grey; never colour it |
 | Text input | `.p-field`, `.p-area`, labelled with `.eyebrow` | boxed, 52 px, radius 14 |
 | Icon-only button (close, account) | `.p-icon-btn` | 44 px cream circle, `aria-label` in three languages |
 | Dock, both apps | `.p-dock` > `.p-dock-btn`, page padding `.p-has-dock` | cream, the active one black |

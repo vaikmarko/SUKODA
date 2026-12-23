@@ -653,7 +653,9 @@
                             <p class="p-row-name" x-text="provider?.name"></p>
                             <p class="p-row-meta" x-text="[t('svcSignCleaning'), availForm.districtsText].filter(Boolean).join(' · ')" x-show="isCleaningProvider"></p>
                         </div>
-                        <div class="p-rows mt-3">
+                        <!-- Two groups, each under its heading (docs/disain/README.md „Rühmapealkiri“), as the resident's Konto -->
+                        <p class="eyebrow mt-6" x-text="t('groupWork')"></p>
+                        <div class="p-rows mt-2.5">
                             <button type="button" class="p-row" id="acc-row-month" x-show="customers.length" @click="monthIndex = -1; openView('month')">
                                 <span class="p-row-name" x-text="capFirst(t('monthRow', { month: monthGenitive(currentMonthKey) }))"></span>
                                 <span class="p-row-side text-muted"><span x-text="sumShort(currentMonthCents)"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
@@ -668,7 +670,8 @@
                             </button>
                         </div>
                         <!-- Rows the design does not have go last, „Kustuta konto“ at the end, as in the resident Minu -->
-                        <div class="p-rows mt-3">
+                        <p class="eyebrow mt-6" x-text="t('groupAccount')"></p>
+                        <div class="p-rows mt-2.5">
                             <button type="button" class="p-row" id="acc-row-plan" @click="openAccount('plan')">
                                 <span class="p-row-name" x-text="t('planLabel')"></span>
                                 <span class="p-row-side text-muted"><span x-text="planRowText()"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
@@ -1731,6 +1734,8 @@
 
             // ---- Konto ----
             tabAccount: { et: 'Konto', en: 'Account' },
+            groupWork: { et: 'Töö', en: 'Work' },
+            groupAccount: { et: 'Konto', en: 'Account' },
             colleagueTitle: { et: 'Kutsu kolleeg', en: 'Invite a colleague' },
             colleagueSub: { et: 'Kuu tasuta mõlemale', en: 'A free month each' },
             colleagueLead: { et: 'Tead koduhoidjat, kes kirjutab oma ajad märkmikku? Saada talle link. Tema kliendid ja hinnad jäävad tema omaks.', en: 'Know a housekeeper who keeps their appointments in a notebook? Send them the link. Their clients and prices stay their own.' },

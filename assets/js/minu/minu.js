@@ -2,6 +2,10 @@ import { add } from './dict.js';
 
 add({
   tabMine: { et: 'Konto', en: 'Account', ru: 'Аккаунт', es: 'Cuenta' },
+  groupCleaning: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка', es: 'Limpieza' },
+  groupApp: { et: 'Rakendus', en: 'App', ru: 'Приложение', es: 'Aplicación' },
+  groupHome: { et: 'Kodu', en: 'Home', ru: 'Дом', es: 'Casa' },
+  groupAccount: { et: 'Konto', en: 'Account', ru: 'Аккаунт', es: 'Cuenta' },
   langLabel: { et: 'Keel', en: 'Language', ru: 'Язык', es: 'Idioma' },
   accessSaved: { et: 'Juhis on kirjas', en: 'Note saved', ru: 'Инструкция записана', es: 'Indicaciones guardadas' },
   profileTitle: { et: 'Juhised koduhoidjale', en: 'Notes for the housekeeper', ru: 'Инструкции для специалиста по дому', es: 'Indicaciones para tu limpiadora' },
@@ -143,8 +147,10 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                 <p class="text-sm text-muted truncate" x-show="order?.customerAddress || order?.address" x-text="order?.customerAddress || order?.address"></p>
                             </div>
                         </div>
-                        <!-- Every row carries id mine-row-<pane>: closeMine() gives the focus back to the row that opened the screen -->
-                        <div class="p-rows mt-3.5">
+                        <!-- Four groups, each under its heading (docs/disain/README.md „Rühmapealkiri“): eleven alike rows in a run are hard to find one in.
+                             Every row carries id mine-row-<pane>: closeMine() gives the focus back to the row that opened the screen -->
+                        <p class="eyebrow mt-6" x-text="t('groupCleaning')"></p>
+                        <div class="p-rows mt-2.5">
                             <button type="button" class="p-row" id="mine-row-deal" x-show="hasCleaner" @click="openMine('deal')">
                                 <span class="p-row-name" x-text="nameIn('ga') ? t('dealWith', { name: nameIn('ga') }) : t('dealPlain')"></span>
                                 <span class="p-row-side">${mineChev}</span>
@@ -166,7 +172,8 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                 <span class="p-row-side">${mineChev}</span>
                             </button>
                         </div>
-                        <div class="p-rows mt-3.5">
+                        <p class="eyebrow mt-6" x-text="t('groupApp')"></p>
+                        <div class="p-rows mt-2.5">
                             <button type="button" class="p-row" id="mine-row-notify" @click="openMine('notify')">
                                 <span class="p-row-name" x-text="t('notifyRow')"></span>
                                 <span class="p-row-side"><span class="text-muted" x-text="notifyState"></span>${mineChev}</span>
@@ -176,7 +183,8 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                 <span class="p-row-side"><span class="text-muted" x-text="langName"></span>${mineChev}</span>
                             </button>
                         </div>
-                        <div class="p-rows mt-3.5" x-show="(partners && partners.length) || (viewer && viewer.primary) || viewer">
+                        <p class="eyebrow mt-6" x-show="(partners && partners.length) || (viewer && viewer.primary) || viewer" x-text="t('groupHome')"></p>
+                        <div class="p-rows mt-2.5" x-show="(partners && partners.length) || (viewer && viewer.primary) || viewer">
                             <button type="button" class="p-row" id="mine-row-partners" x-show="partners.length || (viewer && viewer.primary && invitableRoles.length)" @click="openMine('partners')">
                                 <span class="p-row-name" x-text="t('homePeopleTitle')"></span>
                                 <span class="p-row-side">${mineChev}</span>
@@ -185,6 +193,10 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                 <span class="p-row-name" x-text="t('upkeep')"></span>
                                 <span class="p-row-side">${mineChev}</span>
                             </button>
+                        </div>
+                        <!-- Giving the home away and deleting the account stand apart from the everyday rows, and only a named viewer has them -->
+                        <p class="eyebrow mt-6" x-show="viewer" x-text="t('groupAccount')"></p>
+                        <div class="p-rows mt-2.5" x-show="viewer">
                             <button type="button" class="p-row" id="mine-row-handover" x-show="viewer && viewer.primary" @click="openMine('handover')">
                                 <span class="p-row-name" x-text="t('handoverTitle')"></span>
                                 <span class="p-row-side">${mineChev}</span>
@@ -194,7 +206,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                 <span class="p-row-side">${mineChev}</span>
                             </button>
                         </div>
-                        <div x-show="homes.length > 1" x-cloak class="p-sheet mt-3.5">
+                        <div x-show="homes.length > 1" x-cloak class="p-sheet mt-6">
                             <div class="px-5 py-4 border-b border-line">
                                 <h2 class="p-h" x-text="t('homesTitle')"></h2>
                             </div>

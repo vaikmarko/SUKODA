@@ -369,6 +369,8 @@ export const haldusEs = {
 
   // ---- Konto ----
   tabAccount: 'Cuenta',
+  groupWork: 'Trabajo',
+  groupAccount: 'Cuenta',
   currentPlan: 'Actual',
   perMonth: '€/mes',
   switchPlan: 'Cambiar',

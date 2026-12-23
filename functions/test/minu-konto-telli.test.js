@@ -158,6 +158,21 @@ test('each Konto row opens a screen, the screen takes the focus and „‹ Konto
   assert.equal(minu.html.split('id="mine-title"').length, 2);
 });
 
+test('every group of Konto rows stands under its heading, shown and hidden with it, in both apps', () => {
+  // docs/disain/README.md „Rühmapealkiri“: an .eyebrow right above its .p-rows, mt-6 over it and mt-2.5 under
+  const group = /<p class="eyebrow mt-6"(?: x-show="([^"]*)")? x-text="t\('(\w+)'\)"><\/p>\s*<div class="p-rows mt-2\.5"(?: x-show="([^"]*)")?>/g;
+  const list = minu.html.slice(minu.html.indexOf('<div x-show="!minePane"'), minu.html.indexOf('<div x-show="minePane" x-cloak'));
+  const mine = [...list.matchAll(group)];
+  assert.deepEqual(mine.map((m) => m[2]), ['groupCleaning', 'groupApp', 'groupHome', 'groupAccount']);
+  for (const m of mine) assert.equal(m[1], m[3], 'the heading of ' + m[2] + ' stays when its rows hide');
+  assert.equal(mine[3][1], 'viewer');
+  assert.equal(tags(list, 'div').filter((t) => classes(t).includes('p-rows')).length, mine.length, 'a group with no heading');
+  const desk = read('haldus.html');
+  const account = desk.slice(desk.indexOf('x-show="!accountOpen"'), desk.indexOf('x-show="accountOpen === \'work\'"'));
+  assert.deepEqual([...account.matchAll(group)].map((m) => m[2]), ['groupWork', 'groupAccount']);
+  assert.equal(tags(account, 'div').filter((t) => classes(t).includes('p-rows')).length, 2);
+});
+
 test('the three screens that opened behind an „Ava“ button are open when reached', () => {
   // openMine sets upkeepOpen, handoverOpen and deleteOpen; the toggles are gone and the state stays
   for (const [id, flag] of [['upkeep', 'upkeepOpen'], ['handover', 'handoverOpen'], ['delete', 'deleteOpen']]) {

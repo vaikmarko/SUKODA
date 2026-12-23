@@ -23,7 +23,7 @@ part 'upkeep_screen.dart';
 const _chev = Icon24(Icons24.chevRight, size: 18, color: C.muted);
 
 /// Konto of the home (minu.js:137–212; plan osa 7a–7h2): the family's card, the rows whose screen the app has, in the
-/// web's order, Kodud, and Logi välja.
+/// web's order and under the web's four headings, Kodud, and Logi välja.
 class KontoTab extends StatelessWidget {
   const KontoTab({super.key, required this.state, required this.home, required this.langRow});
   final AppState state;
@@ -54,27 +54,35 @@ class KontoTab extends StatelessWidget {
           Semantics(header: true, child: PTitle(t('home.tabMine'), Txt.homeTitle)),
           const SizedBox(height: 20),
           PWho(name: v.accountName, meta: v.accountAddress),
-          if (first.isNotEmpty) ...[const SizedBox(height: 12), PRows(children: first)],
-          const SizedBox(height: 12),
-          PRows(
+          if (first.isNotEmpty) ...[const SizedBox(height: 24), PGroup(title: t('home.groupCleaning'), children: first)],
+          const SizedBox(height: 24),
+          PGroup(
+            title: t('home.groupApp'),
             children: [
               PRow(name: t('home.notifyRow'), side: v.notifyState, trailing: _chev, onTap: () => open('notify')),
               langRow,
             ],
           ),
-          // The third group: Inimesed, Hooldus, Anna kodu üle (the owner) and Kustuta konto
+          // The third group: Inimesed and Hooldus
           if (v.mineThird) ...[
-            const SizedBox(height: 12),
-            PRows(children: [
+            const SizedBox(height: 24),
+            PGroup(title: t('home.groupHome'), children: [
               if (rows['partners']!) PRow(name: v.minePaneTitle('partners'), trailing: _chev, onTap: () => open('partners')),
               if (rows['upkeep']!) PRow(name: v.minePaneTitle('upkeep'), trailing: _chev, onTap: () => open('upkeep')),
+            ]),
+          ],
+          // The fourth group, apart from the everyday rows: Anna kodu üle (the owner) and Kustuta konto. The web's
+          // x-show="viewer", which is the delete row's own condition
+          if (rows['delete']!) ...[
+            const SizedBox(height: 24),
+            PGroup(title: t('home.groupAccount'), children: [
               if (rows['handover']!) PRow(name: v.minePaneTitle('handover'), trailing: _chev, onTap: () => open('handover')),
-              if (rows['delete']!) PRow(name: v.minePaneTitle('delete'), trailing: _chev, onTap: () => open('delete')),
+              PRow(name: v.minePaneTitle('delete'), trailing: _chev, onTap: () => open('delete')),
             ]),
           ],
           // Kodud (minu.js:197–212), with more than one home: one card, the title's line is the web's border-b
           if (home.homes.length > 1) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 24),
             PRows(children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -272,9 +280,7 @@ class DealScreen extends StatelessWidget {
           ),
           if (v.serviceById('flowers') != null) ...[
             const SizedBox(height: 20),
-            Eyebrow(t('home.alsoEach')),
-            const SizedBox(height: 10),
-            PRows(children: [
+            PGroup(title: t('home.alsoEach'), children: [
               PRow(
                 name: t('home.addonFlowers'),
                 side: t('home.addShort'),

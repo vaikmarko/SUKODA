@@ -334,9 +334,7 @@ class TimesScreen extends StatelessWidget {
                 ),
                 if (v.pastBookings.isNotEmpty) ...[
                   const SizedBox(height: 24),
-                  Eyebrow(t('home.pastTitle')),
-                  const SizedBox(height: 10),
-                  PRows(children: [
+                  PGroup(title: t('home.pastTitle'), children: [
                     for (final b in v.pastBookings)
                       _DoneRow(state: state, home: home, booking: b),
                   ]),

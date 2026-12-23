@@ -739,7 +739,7 @@ class HomeView {
     'delete': _hasViewer,
   };
 
-  /// The third group (Inimesed, Hooldus, Anna kodu üle, Kustuta konto)
+  /// The third group (Inimesed, Hooldus)
   bool get mineThird => partners.isNotEmpty || _primary || _hasViewer;
 
   /// The family's card at the top of Konto

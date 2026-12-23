@@ -5229,7 +5229,9 @@ void main() {
       // A viewer who is not the owner has no Anna kodu üle; one home has no Kodud card; Pere has nobody yet
       expect(rowNames(tester), ['Kokkulepe Kristiinaga', 'Pere', 'Olen eemal', 'Juhised koduhoidjale', 'Soovita Kristiinat', 'Teavitused', 'Keel',
         'Kes sinu kodu eest hoolitseb', 'Hooldus', 'Kustuta konto']);
-      expect(find.byType(PRows), findsNWidgets(3));
+      expect(find.byType(PRows), findsNWidgets(4));
+      // Each group under its heading, drawn in capitals and read out as the word
+      expect([for (final g in tester.widgetList<PGroup>(find.byType(PGroup))) g.title], ['Koristus', 'Rakendus', 'Kodu', 'Konto']);
       expect(tester.widget<PRow>(find.widgetWithText(PRow, 'Pere')).side, isNull, reason: 'nobody listed: no side');
       expect(find.widgetWithText(PRow, 'Lisa kuupäevad'), findsOneWidget);
       expect(find.widgetWithText(PRow, 'Väljas'), findsOneWidget);
@@ -5244,7 +5246,7 @@ void main() {
       // Nobody comes and the viewer is not the owner who could invite one: no Inimesed; a named viewer has Hooldus
       // (minu.js:179)
       expect(rowNames(tester), ['Pere', 'Juhised koduhoidjale', 'Teavitused', 'Keel', 'Hooldus', 'Kustuta konto']);
-      expect(find.byType(PRows), findsNWidgets(3));
+      expect(find.byType(PRows), findsNWidgets(4));
       expect(find.widgetWithText(PRow, 'Sees'), findsOneWidget, reason: 'extras with no upkeep read the page\'s own: on');
     });
 

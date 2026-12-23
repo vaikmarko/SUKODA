@@ -257,6 +257,18 @@
     "ru": "Аккаунт",
     "es": "Cuenta"
   },
+  "desk.groupWork": {
+    "et": "Töö",
+    "en": "Work",
+    "ru": "Работа",
+    "es": "Trabajo"
+  },
+  "desk.groupAccount": {
+    "et": "Konto",
+    "en": "Account",
+    "ru": "Аккаунт",
+    "es": "Cuenta"
+  },
   "desk.langLabel": {
     "et": "Keel",
     "en": "Language",
@@ -288,6 +300,30 @@
     "es": "Servicios"
   },
   "home.tabMine": {
+    "et": "Konto",
+    "en": "Account",
+    "ru": "Аккаунт",
+    "es": "Cuenta"
+  },
+  "home.groupCleaning": {
+    "et": "Koristus",
+    "en": "Cleaning",
+    "ru": "Уборка",
+    "es": "Limpieza"
+  },
+  "home.groupApp": {
+    "et": "Rakendus",
+    "en": "App",
+    "ru": "Приложение",
+    "es": "Aplicación"
+  },
+  "home.groupHome": {
+    "et": "Kodu",
+    "en": "Home",
+    "ru": "Дом",
+    "es": "Casa"
+  },
+  "home.groupAccount": {
     "et": "Konto",
     "en": "Account",
     "ru": "Аккаунт",
