@@ -2523,7 +2523,7 @@ test('a family\'s wish goes to its housekeeper and SUKODA gets no copy; a questi
   assert.doesNotMatch(ours.html, /Võti matt/, 'the way in is for a housekeeper only');
 });
 
-test('what a family writes later goes where its wish goes: to the desk, or to SUKODA when nobody can answer there', async (t) => {
+test('what a family does later goes where its wish goes: to the desk, or to SUKODA when nobody can answer there', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
   const wish = (more) => ({ orderId: 'o1', providerId: 'p1', status: 'requested', serviceId: 'windows', customerName: 'Kati', messages: [], ...more });
   const does = {
@@ -2532,17 +2532,29 @@ test('what a family writes later goes where its wish goes: to the desk, or to SU
     'new time': ['/api/me/requests/reschedule', { bookingId: 'v1', preferredDate: '2026-12-17', preferredTime: '10:00' }],
     // Asked before SUKODA let the old time go at once: opening the page lets it go and tells the desk
     'old time let go': ['/api/me/extras', undefined],
+    'offer taken': ['/api/me/requests/accept-proposal', { requestId: 'r1' }],
+    'offered new time taken': ['/api/me/requests/accept-proposal', { requestId: 'r1' }],
+    away: ['/api/me/away', { from: '2026-12-15', to: '2026-12-16' }],
+    'home after all': ['/api/me/away/remove', { periodId: 'a1' }],
   };
+  // Letters that tell the family who knows or who set the time
+  const naming = ['offer taken', 'offered new time taken', 'away', 'home after all'];
+  const moved = { type: 'reschedule', targetBookingId: 'v1', preferredDate: '2026-12-17' };
+  const proposal = { date: '2026-12-17', time: '10:00', startAt: '2026-12-17T08:00:00.000Z', durationMin: 120, by: 'provider' };
+  const asked = { 'old time let go': moved, 'offer taken': { proposal }, 'offered new time taken': { ...moved, proposal } };
   for (const [what, [path, body]] of Object.entries(does)) {
     const run = async (desk) => {
-      const b = boot({ services: ['cleaning'], lang: 'ru', ...desk }, { client: HOME, orders: { o1: cleanHome() }, deps: { formatDate: wordDate, formatTime: clock } });
+      const b = boot({ services: ['cleaning'], lang: 'ru', ...desk }, { client: HOME, orders: { o1: cleanHome(what === 'home after all' ? { awayPeriods: [{ id: 'a1', from: '2026-12-15', to: '2026-12-16' }] } : {}) }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock } });
       b.db._cols.bookings = new Map([['v1', { ...cleanAt('2026-12-15T08:00:00Z'), orderId: 'o1', providerId: 'p1' }]]);
-      b.db._cols.serviceRequests = new Map([['r1', wish(what === 'old time let go' ? { type: 'reschedule', targetBookingId: 'v1', preferredDate: '2026-12-17' } : {})]]);
+      b.db._cols.serviceRequests = new Map([['r1', wish(asked[what])]]);
       const r = await b.call(path, body, bearer(await ownerOf(b)), 'portalExtrasApi', body ? 'POST' : 'GET');
       assert.equal(r.status, 200, `${what}: ${JSON.stringify(r.body)}`);
+      family = b.mails.find((m) => m.to === 'kati@example.com');
       return b.mails.filter((m) => m.to !== 'kati@example.com');
     };
+    let family;
     const hers = await run({});
+    if (naming.includes(what)) assert.match(family.html, /Mari/, what);
     assert.deepEqual(hers.map((m) => m.to), ['mari@example.com'], what);
     assert.match(hers[0].subject, CYRILLIC, `${what}: in her language`);
     if (what === 'message') assert.doesNotMatch(hers[0].html, /Pikk 1|kati@example\.com/, 'she answers on her desk');
@@ -2554,7 +2566,12 @@ test('what a family writes later goes where its wish goes: to the desk, or to SU
       assert.doesNotMatch(news[0].subject + news[0].html, CYRILLIC, where);
       // SUKODA has no desk to answer on: its letter says whose home it is and how to reach them
       assert.match(news[0].html, /Pikk 1[\s\S]*kati@example\.com/, where);
-      assert.doesNotMatch(news[0].html, /Vasta töölaual|\d [AP]M/, where);
+      assert.doesNotMatch(news[0].html, /Vasta töölaual|Tere, |sinu kalendris|\d [AP]M/, where);
+      if (naming.includes(what)) {
+        assert.doesNotMatch(family.html, /Mari/, `${where}: the family is not told she knows`);
+        assert.notEqual(family.replyTo, 'mari@example.com', where);
+      }
+      if (/taken/.test(what)) assert.match(news[0].html, /17\. detsember, 10:00[\s\S]*Mari/, `${where}: whose time it was`);
     }
   }
 });
