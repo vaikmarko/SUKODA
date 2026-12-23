@@ -4049,6 +4049,12 @@
     "ru": "Отправить приглашение",
     "es": "Enviar invitación"
   },
+  "home.inviteByOwner": {
+    "et": "Sinu kodul ei ole praegu koduhoidjat. Kutset saab saata kodu omanik.",
+    "en": "Your home has no housekeeper at the moment. The home's owner can send an invite.",
+    "ru": "Сейчас у вашего дома нет специалиста по дому. Приглашение может отправить владелец дома.",
+    "es": "Ahora mismo tu casa no tiene limpiadora. El propietario de la casa puede enviar la invitación."
+  },
   "home.moreExtrasHide": {
     "et": "Peida muud lisateenused",
     "en": "Hide extra services",

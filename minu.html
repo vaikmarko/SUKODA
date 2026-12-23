@@ -696,6 +696,14 @@
         const s = this.serviceById('extra-clean');
         return !!s && this.isOrderable(s);
     },
+    get canOrderFixRow() {
+        const s = this.serviceById('small-repairs');
+        return !!s && this.isOrderable(s);
+    },
+    /** False in a home whose housekeeper closed the account and where nobody else is connected: Telli invites then */
+    get telliHasOffers() {
+        return this.hasCleaner || this.canOrderCleanRow || this.canOrderFixRow || this.telliPrimaryExtras.length + this.telliConnectedPartnerServices.length > 0;
+    },
     get canAttachToNextClean() {
         const s = this.serviceById(this.telliOpen);
         const cat = s ? s.category : '';

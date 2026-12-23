@@ -385,11 +385,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -657,11 +657,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -920,11 +920,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -1197,11 +1197,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -1463,11 +1463,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -1729,11 +1729,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -1985,11 +1985,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -2238,11 +2238,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -2484,11 +2484,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -2785,11 +2785,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -3035,11 +3035,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -3284,11 +3284,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -3492,11 +3492,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -3793,11 +3793,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Saad tellida",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -4043,11 +4043,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "You can book",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -4315,11 +4315,11 @@
             "telli": {
               "empty": false,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Saad tellida",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -4546,11 +4546,11 @@
             "telli": {
               "empty": false,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Можно заказать",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -4834,11 +4834,11 @@
                 },
                 {"id":"req-r-offer","name":"Akende pesu","meta":"","status":"Ootab vastust","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -5063,11 +5063,11 @@
                 },
                 {"id":"req-r-offer","name":"Akende pesu","meta":"","status":"Awaiting reply","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -5283,11 +5283,11 @@
                 {"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false},
                 {"id":"req-r-offer","name":"Akende pesu","meta":"","status":"Ждёт ответа","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -5517,11 +5517,11 @@
                 },
                 {"id":"req-r-offer","name":"Akende pesu","meta":"","status":"Esperando respuesta","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -5759,11 +5759,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-offer","name":"Akende pesu","meta":"","status":"Ootab vastust","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -6017,11 +6017,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-offer2","name":"Lillede kastmine","meta":"","status":"Ootab vastust","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -6230,11 +6230,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-offer2","name":"Lillede kastmine","meta":"","status":"Awaiting reply","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -6503,11 +6503,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-move","name":"Akende pesu","meta":"N 17. detsember","status":"Ootab vastust","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -6854,11 +6854,11 @@
                 },
                 {"id":"req-r-move","name":"Akende pesu","meta":"N 17. detsember","status":"Ootab vastust","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -7120,11 +7120,11 @@
                 },
                 {"id":"req-r-move","name":"Akende pesu","meta":"Thu 17 December","status":"Awaiting reply","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -7383,11 +7383,11 @@
                 },
                 {"id":"req-r-move","name":"Akende pesu","meta":"Чт 17 декабря","status":"Ждёт ответа","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -7660,11 +7660,11 @@
                   "opens": true
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -7912,11 +7912,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-move","name":"Akende pesu","meta":"17. detsember","status":"Ootab vastust","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -8190,11 +8190,11 @@
                   "opens": true
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -8414,11 +8414,11 @@
                   "opens": true
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -8684,11 +8684,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-move","name":"Akende pesu","meta":"","status":"Ootab vastust","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -8892,11 +8892,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-move","name":"Akende pesu","meta":"","status":"Ждёт ответа","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -9177,11 +9177,11 @@
                 },
                 {"id":"req-r-no","name":"Akende pesu","meta":"","status":"Vajab uut aega","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -9404,11 +9404,11 @@
                 },
                 {"id":"req-r-no","name":"Akende pesu","meta":"","status":"Needs a new time","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -9712,11 +9712,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-q","name":"Akende pesu","meta":"","status":"Vastatud","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -9959,11 +9959,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-q","name":"Akende pesu","meta":"","status":"Есть ответ","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -10214,11 +10214,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-q2","name":"Akende pesu","meta":"","status":"Ootab vastust","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -10422,11 +10422,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-q2","name":"Akende pesu","meta":"","status":"Ждёт ответа","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -10709,11 +10709,11 @@
                 },
                 {"id":"req-r-q3","name":"Sõnum","meta":"","status":"Ootab vastust","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -10937,11 +10937,11 @@
                 },
                 {"id":"req-r-q3","name":"Sõnum","meta":"","status":"Awaiting reply","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -11191,11 +11191,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -11402,11 +11402,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -11602,11 +11602,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -11818,11 +11818,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -12095,11 +12095,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -12329,11 +12329,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -12560,11 +12560,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -12799,11 +12799,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -13014,11 +13014,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -13205,11 +13205,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -13393,11 +13393,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -13589,11 +13589,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -13803,11 +13803,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -13993,11 +13993,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -14208,11 +14208,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -14423,11 +14423,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -14633,12 +14633,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Saad tellida",
+              "noOffers": {"eyebrow":"Koristus","invite":false,"text":"Sinu kodul ei ole praegu koduhoidjat. Kutset saab saata kodu omanik."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Remondimees","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -14818,12 +14819,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "You can book",
+              "noOffers": {"eyebrow":"Cleaning","invite":false,"text":"Your home has no housekeeper at the moment. The home's owner can send an invite."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Handyman","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -15103,11 +15105,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -15338,11 +15340,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -15570,11 +15572,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -15810,11 +15812,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -16029,11 +16031,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -16278,11 +16280,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -16478,11 +16480,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -16697,11 +16699,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -16916,11 +16918,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -17116,11 +17118,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -17396,11 +17398,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-ny","name":"Cleaning","meta":"Tomorrow 10:00 PM","status":"Confirmed","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -17625,11 +17627,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-ny","name":"Koristus","meta":"Homme 10:00 PM","status":"Kinnitatud","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -17962,11 +17964,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -18258,11 +18260,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -18495,11 +18497,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Koristus","meta":"Täna 09:00","status":"Kinnitatud","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -18749,11 +18751,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -18998,11 +19000,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -19256,11 +19258,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-n","name":"","meta":"Tue, January 12, 2027","status":"Awaiting reply","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -19462,11 +19464,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-n","name":"","meta":"T 12. jaanuar 2027","status":"Ootab vastust","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -19726,11 +19728,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -19940,11 +19942,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -20154,11 +20156,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -20403,11 +20405,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -20618,11 +20620,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -20887,11 +20889,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -21137,11 +21139,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"req-r-ok","name":"Akende pesu","meta":"","status":"Kinnitatud","opens":true}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -21349,11 +21351,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta, mida vajad","side":""}
               ],
               "more": null,
@@ -21597,11 +21599,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -21847,11 +21849,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -22116,11 +22118,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -22357,11 +22359,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Koristus","meta":"Täna 11:00","status":"Kinnitatud","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -22617,11 +22619,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-today","name":"Koristus","meta":"Täna 16:00","status":"Kinnitatud","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -22826,11 +22828,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-today","name":"Cleaning","meta":"Today 16:00","status":"Confirmed","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -23032,11 +23034,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-today","name":"Уборка","meta":"Сегодня 16:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -23246,11 +23248,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-today","name":"Limpieza","meta":"Hoy 16:00","status":"Confirmada","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -23495,11 +23497,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -23759,11 +23761,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -23985,11 +23987,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -24208,11 +24210,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -24439,11 +24441,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -24732,11 +24734,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -24963,11 +24965,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -25227,11 +25229,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -25458,11 +25460,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -25722,11 +25724,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -25948,11 +25950,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -26235,12 +26237,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Saad tellida",
+              "noOffers": {"eyebrow":"Koristus","invite":false,"text":"Sinu kodul ei ole praegu koduhoidjat. Kutset saab saata kodu omanik."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Remondimees","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -26464,12 +26467,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "You can book",
+              "noOffers": {"eyebrow":"Cleaning","invite":false,"text":"Your home has no housekeeper at the moment. The home's owner can send an invite."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Handyman","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -26693,12 +26697,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Можно заказать",
+              "noOffers": {"eyebrow":"Уборка","invite":false,"text":"Сейчас у вашего дома нет специалиста по дому. Приглашение может отправить владелец дома."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Мастер","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -26927,12 +26932,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Puedes solicitar",
+              "noOffers": {"eyebrow":"Limpieza","invite":false,"text":"Ahora mismo tu casa no tiene limpiadora. El propietario de la casa puede enviar la invitación."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Reparaciones","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -27230,11 +27236,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Peeter pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Peetrile, mida vajad","side":""}
               ],
               "more": null,
@@ -27477,11 +27483,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Peeter offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Peeter what you need","side":""}
               ],
               "more": null,
@@ -27724,11 +27730,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Peeter предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Peeter), что вам нужно","side":""}
               ],
               "more": null,
@@ -27976,11 +27982,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Peeter ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Peeter lo que necesitas","side":""}
               ],
               "more": null,
@@ -28296,11 +28302,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Peeter pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -28546,11 +28552,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Peeter offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -28785,11 +28791,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Peeter предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -29040,11 +29046,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Peeter ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -29261,12 +29267,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Saad tellida",
+              "noOffers": {"eyebrow":"Koristus","invite":false,"text":"Sinu kodul ei ole praegu koduhoidjat. Kutset saab saata kodu omanik."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Remondimees","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -29450,12 +29457,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "You can book",
+              "noOffers": {"eyebrow":"Cleaning","invite":false,"text":"Your home has no housekeeper at the moment. The home's owner can send an invite."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Handyman","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -29639,12 +29647,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Можно заказать",
+              "noOffers": {"eyebrow":"Уборка","invite":false,"text":"Сейчас у вашего дома нет специалиста по дому. Приглашение может отправить владелец дома."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Мастер","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -29833,12 +29842,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Puedes solicitar",
+              "noOffers": {"eyebrow":"Limpieza","invite":false,"text":"Ahora mismo tu casa no tiene limpiadora. El propietario de la casa puede enviar la invitación."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Reparaciones","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -30082,11 +30092,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -30278,11 +30288,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -30533,11 +30543,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -30744,11 +30754,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -30999,11 +31009,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -31199,11 +31209,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -31448,11 +31458,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -31664,11 +31674,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -31932,11 +31942,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -32147,11 +32157,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -32351,11 +32361,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -32571,11 +32581,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -32816,11 +32826,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Saad tellida",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -33028,11 +33038,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Puedes solicitar",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -33283,11 +33293,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -33494,11 +33504,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -33714,12 +33724,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Saad tellida",
+              "noOffers": {"eyebrow":"Koristus","invite":false,"text":"Sinu kodul ei ole praegu koduhoidjat. Kutset saab saata kodu omanik."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Remondimees","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -33934,12 +33945,17 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Saad tellida",
+              "noOffers": {
+                "eyebrow": "Koristus",
+                "invite": true,
+                "text": "Saada kutse inimesele, kes seda sinu kodus teeb. Kui ta liitub, saad selle siin kohe tellida. Alustada saab tasuta."
+              },
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Remondimees","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -34202,11 +34218,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -34425,11 +34441,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -34687,11 +34703,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Mart pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -34898,11 +34914,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Mart offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -35149,11 +35165,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Saad tellida",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -35349,11 +35365,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Можно заказать",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -35564,12 +35580,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "You can book",
+              "noOffers": {"eyebrow":"Cleaning","invite":false,"text":"Your home has no housekeeper at the moment. The home's owner can send an invite."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Handyman","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -35809,11 +35826,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Saad tellida",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -36022,11 +36039,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Puedes solicitar",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -36878,11 +36895,11 @@
                 {"id":"req-t-answered-declined","name":"Akende pesu","meta":"","status":"Vajab uut aega","opens":true},
                 {"id":"req-t-short-name","name":"Meistri visiit","meta":"","status":"Ootab vastust","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -37383,11 +37400,11 @@
                 {"id":"req-t-answered-declined","name":"Akende pesu","meta":"","status":"Needs a new time","opens":true},
                 {"id":"req-t-short-name","name":"Meistri visiit","meta":"","status":"Awaiting reply","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -37885,11 +37902,11 @@
                 },
                 {"id":"req-t-short-name","name":"Meistri visiit","meta":"","status":"Ждёт ответа","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -38408,11 +38425,11 @@
                 },
                 {"id":"req-t-short-name","name":"Meistri visiit","meta":"","status":"Esperando respuesta","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -38954,11 +38971,11 @@
                 {"id":"req-t-answered-declined","name":"Akende pesu","meta":"","status":"Vajab uut aega","opens":true},
                 {"id":"req-t-short-name","name":"Meistri visiit","meta":"","status":"Ootab vastust","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -39815,11 +39832,11 @@
                 {"id":"req-t-answered-declined","name":"Akende pesu","meta":"","status":"Needs a new time","opens":true},
                 {"id":"req-t-short-name","name":"Meistri visiit","meta":"","status":"Awaiting reply","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -40320,11 +40337,11 @@
                 {"id":"req-t-answered-declined","name":"Akende pesu","meta":"","status":"Vajab uut aega","opens":true},
                 {"id":"req-t-short-name","name":"Meistri visiit","meta":"","status":"Ootab vastust","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -40582,11 +40599,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -40793,11 +40810,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -40993,11 +41010,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -41209,11 +41226,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -41458,11 +41475,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -41658,11 +41675,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -41907,11 +41924,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Saad tellida",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -42131,11 +42148,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -42350,11 +42367,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -42677,11 +42694,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -42908,11 +42925,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -43131,11 +43148,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -43367,11 +43384,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -43694,11 +43711,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -43917,11 +43934,11 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -44214,11 +44231,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -44429,11 +44446,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -44676,11 +44693,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -44966,11 +44983,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -45181,11 +45198,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -45416,11 +45433,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -45611,11 +45628,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -45832,11 +45849,11 @@
             "telli": {
               "empty": false,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Saad tellida",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -46032,11 +46049,11 @@
             "telli": {
               "empty": false,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Puedes solicitar",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -46251,11 +46268,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -46475,11 +46492,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -46877,11 +46894,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -47130,11 +47147,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -47380,11 +47397,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -47638,11 +47655,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -47876,11 +47893,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -48071,11 +48088,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -48309,11 +48326,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -48528,11 +48545,11 @@
             "telli": {
               "empty": false,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Saad tellida",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -48822,12 +48839,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Puedes solicitar",
+              "noOffers": {"eyebrow":"Limpieza","invite":false,"text":"Ahora mismo tu casa no tiene limpiadora. El propietario de la casa puede enviar la invitación."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Reparaciones","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -49034,12 +49052,13 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Saad tellida",
+              "noOffers": {"eyebrow":"Koristus","invite":false,"text":"Sinu kodul ei ole praegu koduhoidjat. Kutset saab saata kodu omanik."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Remondimees","meta":"","side":""}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": null,
@@ -49294,11 +49313,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Мастер","meta":"","side":""},
                 {"id":"note","name":"Другое пожелание","meta":"Напишите специалисту (Kristi), что вам нужно","side":""}
               ],
               "more": null,
@@ -49549,11 +49568,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -49753,11 +49772,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -50000,11 +50019,11 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Handyman","meta":"","side":""},
                 {"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}
               ],
               "more": null,
@@ -50800,6 +50819,7 @@
                 {"id":"req-t-decl","name":"Vaibad","meta":"","status":"Vajab uut aega","opens":true},
                 {"id":"req-t-ans","name":"Sõnum koduhoidjale","meta":"","status":"Vastatud","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -51488,6 +51508,7 @@
                 {"id":"req-t-decl","name":"Vaibad","meta":"","status":"Needs a new time","opens":true},
                 {"id":"req-t-ans","name":"Sõnum koduhoidjale","meta":"","status":"Answered","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -52170,6 +52191,7 @@
                 {"id":"req-t-decl","name":"Vaibad","meta":"","status":"Нужно новое время","opens":true},
                 {"id":"req-t-ans","name":"Sõnum koduhoidjale","meta":"","status":"Есть ответ","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -52875,6 +52897,7 @@
                 {"id":"req-t-decl","name":"Vaibad","meta":"","status":"Necesita otra hora","opens":true},
                 {"id":"req-t-ans","name":"Sõnum koduhoidjale","meta":"","status":"Respondida","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -53546,6 +53569,7 @@
                 {"id":"req-t-decl","name":"Vaibad","meta":"","status":"Vajab uut aega","opens":true},
                 {"id":"req-t-ans","name":"Sõnum koduhoidjale","meta":"","status":"Vastatud","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -54217,6 +54241,7 @@
                 {"id":"req-t-decl","name":"Vaibad","meta":"","status":"Нужно новое время","opens":true},
                 {"id":"req-t-ans","name":"Sõnum koduhoidjale","meta":"","status":"Есть ответ","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -55006,6 +55031,7 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": null,
               "cleanRow": true,
@@ -55471,6 +55497,7 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": null,
               "cleanRow": true,
@@ -56225,6 +56252,7 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "You can book",
               "priceNote": null,
               "cleanRow": false,
@@ -56512,6 +56540,7 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Puedes solicitar",
               "priceNote": null,
               "cleanRow": false,
@@ -57109,6 +57138,7 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -57935,6 +57965,7 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -58454,6 +58485,7 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-late","name":"Koristus","meta":"Homme 09:00","status":"Kinnitatud","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -59016,11 +59048,11 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Saad tellida",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Remondimees","meta":"","side":""},
                 {"id":"note","name":"Muu soov","meta":"Kirjuta Kristile, mida vajad","side":""}
               ],
               "more": null,
@@ -59518,6 +59550,7 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -60287,6 +60320,7 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -60785,6 +60819,7 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -61598,6 +61633,7 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -62122,6 +62158,7 @@
             "telli": {
               "empty": false,
               "rows": [{"id":"visit-b-next","name":"Уборка","meta":"Вт 15 декабря 10:00","status":"Подтверждено","opens":false}],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -62953,6 +62990,7 @@
                   "opens": false
                 }
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -63526,7 +63564,7 @@
             "label": "flowers",
             "partnerName": null,
             "partnerBusiness": "",
-            "orderable": true
+            "orderable": false
           },
           {
             "id": "handyman",
@@ -63735,32 +63773,16 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Saad tellida",
+              "noOffers": {"eyebrow":"Koristus","invite":false,"text":"Sinu kodul ei ole praegu koduhoidjat. Kutset saab saata kodu omanik."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"flowers","name":"Värsked lilled","meta":"Hooajaline kimp või oma valik","side":"35 €"}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": [
-                {
-                  "id": "flowers",
-                  "title": "Värsked lilled",
-                  "serviceId": "flowers",
-                  "gathering": false,
-                  "invitable": false,
-                  "role": "",
-                  "noted": false,
-                  "attach": false,
-                  "timing": "pick",
-                  "nextShort": "",
-                  "soon": ["L 12 2026-12-12","P 13 2026-12-13","E 14 2026-12-14","T 15 2026-12-15","K 16 2026-12-16"],
-                  "label": "Telli",
-                  "description": "Kimp sinu soovi järgi.",
-                  "field": "Täpsustus, kui vaja",
-                  "placeholder": "nt valged pojengid, mitte roosid, vaas on köögis"
-                },
                 {
                   "id": "fix",
                   "title": "Remondimees",
@@ -63799,10 +63821,10 @@
               "clean": null,
               "flowers": {
                 "title": "Värsked lilled",
-                "gathering": false,
+                "gathering": true,
                 "attach": false,
                 "sum": 35,
-                "button": "Telli lilled · 35 €",
+                "button": "Soovin",
                 "steps": [500,5,40,30],
                 "confirms": null,
                 "deal": ["Igal visiidil lisaks","Lilled","Lisa"]
@@ -63990,32 +64012,16 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Puedes solicitar",
+              "noOffers": {"eyebrow":"Limpieza","invite":false,"text":"Ahora mismo tu casa no tiene limpiadora. El propietario de la casa puede enviar la invitación."},
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"flowers","name":"Värsked lilled","meta":"Ramo de temporada o a tu gusto","side":"35 €"}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": [
-                {
-                  "id": "flowers",
-                  "title": "Värsked lilled",
-                  "serviceId": "flowers",
-                  "gathering": false,
-                  "invitable": false,
-                  "role": "",
-                  "noted": false,
-                  "attach": false,
-                  "timing": "pick",
-                  "nextShort": "",
-                  "soon": ["Sá 12 2026-12-12","Do 13 2026-12-13","Lu 14 2026-12-14","Ma 15 2026-12-15","Mi 16 2026-12-16"],
-                  "label": "Solicitar",
-                  "description": "Kimp sinu soovi järgi.",
-                  "field": "Detalles, si hace falta",
-                  "placeholder": "p. ej., peonías blancas, rosas no, el jarrón está en la cocina"
-                },
                 {
                   "id": "fix",
                   "title": "Reparaciones",
@@ -64054,10 +64060,10 @@
               "clean": null,
               "flowers": {
                 "title": "Värsked lilled",
-                "gathering": false,
+                "gathering": true,
                 "attach": false,
                 "sum": 35,
-                "button": "Solicitar flores · 35 €",
+                "button": "Me interesa",
                 "steps": [500,5,40,30],
                 "confirms": null,
                 "deal": ["Con cada visita","Flores","Añadir"]
@@ -64305,7 +64311,7 @@
             "label": "flowers",
             "partnerName": null,
             "partnerBusiness": "",
-            "orderable": true
+            "orderable": false
           },
           {
             "id": "handyman",
@@ -64526,32 +64532,20 @@
               }
             },
             "telli": {
-              "empty": true,
+              "empty": false,
               "rows": [],
-              "eyebrow": "Можно заказать",
+              "noOffers": {
+                "eyebrow": "Уборка",
+                "invite": true,
+                "text": "Отправьте приглашение человеку, который делает это у вас дома. Когда человек присоединится, это можно будет сразу заказать здесь. Начать можно бесплатно."
+              },
+              "eyebrow": null,
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"flowers","name":"Värsked lilled","meta":"Сезонный букет или свой выбор","side":"35 €"}],
+              "offers": [],
               "more": null,
               "past": [],
               "forms": [
-                {
-                  "id": "flowers",
-                  "title": "Värsked lilled",
-                  "serviceId": "flowers",
-                  "gathering": false,
-                  "invitable": false,
-                  "role": "",
-                  "noted": false,
-                  "attach": false,
-                  "timing": "pick",
-                  "nextShort": "",
-                  "soon": ["Сб 12 2026-12-12","Вс 13 2026-12-13","Пн 14 2026-12-14","Вт 15 2026-12-15","Ср 16 2026-12-16"],
-                  "label": "Заказать",
-                  "description": "Kimp sinu soovi järgi.",
-                  "field": "Уточнение, если нужно",
-                  "placeholder": "напр. белые пионы, не розы, ваза на кухне"
-                },
                 {
                   "id": "fix",
                   "title": "Мастер",
@@ -64590,10 +64584,10 @@
               "clean": null,
               "flowers": {
                 "title": "Värsked lilled",
-                "gathering": false,
+                "gathering": true,
                 "attach": false,
                 "sum": 35,
-                "button": "Заказать цветы · 35 €",
+                "button": "Хочу",
                 "steps": [500,5,40,30],
                 "confirms": null,
                 "deal": ["К каждому визиту","Цветы","Добавить"]
@@ -65250,6 +65244,7 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi pakub",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -65822,6 +65817,7 @@
             "telli": {
               "empty": true,
               "rows": [],
+              "noOffers": null,
               "eyebrow": "Kristi предлагает",
               "priceNote": "Hinnad sisaldavad tarvikuid.",
               "cleanRow": true,
@@ -66489,10 +66485,11 @@
                 {"id":"req-u-r","name":"Akende pesu","meta":"Fri, December 18","status":"Awaiting reply","opens":true},
                 {"id":"req-t-offer","name":"Akende pesu","meta":"","status":"Awaiting reply","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Handyman","meta":"","side":""},{"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}],
+              "offers": [{"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}],
               "more": null,
               "past": [],
               "forms": null,
@@ -66739,11 +66736,11 @@
                 {"id":"req-u-r","name":"Akende pesu","meta":"Vie, 18 de diciembre","status":"Esperando respuesta","opens":true},
                 {"id":"req-t-offer","name":"Akende pesu","meta":"","status":"Esperando respuesta","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,
@@ -67007,10 +67004,11 @@
                 {"id":"visit-b-one","name":"Cleaning","meta":"Tue, December 22, 1:00\u00a0PM","status":"Confirmed","opens":false},
                 {"id":"req-u-r","name":"Akende pesu","meta":"Fri, December 18","status":"Awaiting reply","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
-              "offers": [{"id":"fix","name":"Handyman","meta":"","side":""},{"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}],
+              "offers": [{"id":"note","name":"Something else","meta":"Tell Kristi what you need","side":""}],
               "more": null,
               "past": [],
               "forms": null,
@@ -67212,11 +67210,11 @@
                 {"id":"visit-b-one","name":"Limpieza","meta":"Mar, 22 de diciembre 1:00 PM","status":"Confirmada","opens":false},
                 {"id":"req-u-r","name":"Akende pesu","meta":"Vie, 18 de diciembre","status":"Esperando respuesta","opens":true}
               ],
+              "noOffers": null,
               "eyebrow": "Kristi ofrece",
               "priceNote": null,
               "cleanRow": false,
               "offers": [
-                {"id":"fix","name":"Reparaciones","meta":"","side":""},
                 {"id":"note","name":"Otra solicitud","meta":"Escribe a Kristi lo que necesitas","side":""}
               ],
               "more": null,

@@ -6050,6 +6050,9 @@ module.exports = function createHaldus(deps) {
         email: familyEmail(p),
         canDisconnect: !(cat === 'cleaning' && order.stripeSubscriptionId && order.subscriptionStatus === 'active'),
       }));
+      // Garden has no place in an apartment unless someone actually offers it
+      const noGarden = order.homeProfile?.homeType === 'apartment' && !routes.garden;
+      const nobodyWorksHere = !Object.values(routes).some(Boolean);
       res.status(200).json({
         viewer: auth.viewer || null,
         partners,
@@ -6071,8 +6074,7 @@ module.exports = function createHaldus(deps) {
         // Every home has its own housekeeper. App 1.1.0 and a page left open still read this
         showProvider: true,
         // Who handles each category for this home: a named partner, or SUKODA finds one
-        // Garden has no place in an apartment unless someone actually offers it
-        categories: Object.entries(core.SERVICE_CATEGORIES).filter(([id]) => !(id === 'garden' && order.homeProfile?.homeType === 'apartment' && !routes.garden)).map(([id]) => ({
+        categories: Object.entries(core.SERVICE_CATEGORIES).filter(([id]) => !(noGarden && id === 'garden')).map(([id]) => ({
           id, label: core.categoryLabel(id, lang, core.homeCountry(order)),
           partnerName: partnerDocs[id]?.name || null,
           partnerBusiness: partnerDocs[id]?.businessName || '',
@@ -6080,6 +6082,9 @@ module.exports = function createHaldus(deps) {
           orderable: !!routes[id],
         })),
         catalogue: core.SERVICE_CATALOGUE.filter((s) => {
+          // The pages read a service without its category as one they can order: Telli would list garden jobs instead of
+          // the invite. Where somebody works in the apartment the jobs still show, until Marko decides
+          if (noGarden && nobodyWorksHere && s.category === 'garden') return false;
           // Flowers are an Estonian service (lõik 5.1): without them the Kodu row and the add-on go away by themselves
           if (s.id === 'flowers' && core.homeCountry(order) !== 'EE') return false;
           if (!provider) return true;

@@ -160,7 +160,7 @@ Map<String, dynamic> _telli(HomeView v) {
 
   final offers = [
     for (final s in [...v.telliPrimaryExtras, ...v.telliConnectedPartnerServices]) offer(s),
-    if (v.telliFixRow) {'id': 'fix', 'name': v.t('home.orderFix'), 'meta': v.offerBlurb('small-repairs'), 'side': v.addonPrice('small-repairs')},
+    if (v.canOrderFixRow) {'id': 'fix', 'name': v.t('home.orderFix'), 'meta': v.offerBlurb('small-repairs'), 'side': v.addonPrice('small-repairs')},
     if (v.hasCleaner) {'id': 'note', 'name': v.t('home.otherWish'), 'meta': v.offerBlurb('note'), 'side': ''},
   ];
   final more = [for (final s in v.telliMoreExtras) offer(s)];
@@ -186,9 +186,14 @@ Map<String, dynamic> _telli(HomeView v) {
   }
 
   return {
-    'empty': v.extrasLoaded && v.serviceRows.isEmpty,
+    'empty': v.extrasLoaded && v.telliHasOffers && v.serviceRows.isEmpty,
     'rows': [for (final r in v.serviceRows) {'id': r.id, 'name': r.name, 'meta': r.meta, 'status': r.status, 'opens': r.request != null}],
-    'eyebrow': v.providerFirstName.isNotEmpty ? v.t('home.offersBy', {'name': v.providerFirstName}) : v.t('home.offersPlain'),
+    'noOffers': !v.extrasLoaded || v.telliHasOffers
+        ? null
+        : {'eyebrow': v.t('home.cleaning'), 'invite': v.telliInvites, 'text': v.t(v.telliInvites ? 'home.inviteLead' : 'home.inviteByOwner')},
+    'eyebrow': !v.telliHasOffers
+        ? null
+        : v.providerFirstName.isNotEmpty ? v.t('home.offersBy', {'name': v.providerFirstName}) : v.t('home.offersPlain'),
     'priceNote': v.telliPriceNote.isEmpty ? null : v.telliPriceNote,
     'cleanRow': v.canOrderCleanRow,
     'offers': offers,

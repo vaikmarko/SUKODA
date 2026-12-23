@@ -1108,7 +1108,17 @@ class HomeView {
   ], serviceOrderable);
 
   /// The Remondimees row (telli.js): where someone does small repairs for the home
-  bool get telliFixRow => serviceOrderable(serviceById('small-repairs'));
+  bool get canOrderFixRow {
+    final s = serviceById('small-repairs');
+    return s != null && serviceOrderable(s);
+  }
+
+  /// False in a home whose housekeeper closed the account and where nobody else is connected: Telli invites then
+  bool get telliHasOffers =>
+      hasCleaner || canOrderCleanRow || canOrderFixRow || telliPrimaryExtras.isNotEmpty || telliConnectedPartnerServices.isNotEmpty;
+
+  /// The owner invites the housekeeper there; the others read that the home has no one for it yet
+  bool get telliInvites => !telliHasOffers && _primary;
 
   bool get canOrderCleanRow {
     final s = serviceById('extra-clean');

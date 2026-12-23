@@ -75,7 +75,7 @@ class _TelliTabState extends State<TelliTab> {
               onTap: () => _open('clean')),
         for (final s in v.telliPrimaryExtras) offer(s),
         for (final s in v.telliConnectedPartnerServices) offer(s),
-        if (v.telliFixRow)
+        if (v.canOrderFixRow)
           _TelliRow(name: t('home.orderFix'), meta: v.offerBlurb('small-repairs'), side: v.addonPrice('small-repairs'), chevron: true,
               onTap: () => _open('fix')),
         if (v.hasCleaner) _TelliRow(name: t('home.otherWish'), meta: v.offerBlurb('note'), chevron: true, onTap: () => _open('note')),
@@ -91,7 +91,7 @@ class _TelliTabState extends State<TelliTab> {
             const SizedBox(height: 16),
             ..._failed(widget.state, home),
           ],
-          if (v.extrasLoaded && rows.isEmpty) ...[const SizedBox(height: 16), Text(t('home.yoursEmpty'), style: _muted14)],
+          if (v.extrasLoaded && v.telliHasOffers && rows.isEmpty) ...[const SizedBox(height: 16), Text(t('home.yoursEmpty'), style: _muted14)],
           if (rows.isNotEmpty) ...[
             const SizedBox(height: 24),
             Eyebrow(t('home.inProgress')),
@@ -108,12 +108,18 @@ class _TelliTabState extends State<TelliTab> {
             ]),
           ],
           // Before the extras the app knows neither the home's partners nor the housekeeper's lead: no offers yet
-          if (v.extrasLoaded) ...[
+          if (v.extrasLoaded && !v.telliHasOffers) ...[
+            const SizedBox(height: 24),
+            Eyebrow(t('home.cleaning')),
+            const SizedBox(height: 10),
+            if (v.telliInvites) _Invite(state: widget.state, home: home, role: 'cleaning') else Text(t('home.inviteByOwner'), style: _muted14),
+          ],
+          if (v.extrasLoaded && v.telliHasOffers) ...[
             const SizedBox(height: 24),
             Eyebrow(v.providerFirstName.isNotEmpty ? t('home.offersBy', {'name': v.providerFirstName}) : t('home.offersPlain')),
             if (priceNote.isNotEmpty) ...[const SizedBox(height: 8), Text(priceNote, style: _muted14)],
             const SizedBox(height: 10),
-            if (offers.isNotEmpty) PRows(children: offers),
+            PRows(children: offers),
             if (more.isNotEmpty) ...[
               const SizedBox(height: 8),
               Semantics(
@@ -150,6 +156,72 @@ class _TelliTabState extends State<TelliTab> {
       );
     },
   );
+}
+
+/// The owner sends her own person the invite to this home (telli.js gatherLead and the tab with no offers): the words,
+/// „Saada kutse“ and the link in its box
+class _Invite extends StatefulWidget {
+  const _Invite({required this.state, required this.home, required this.role});
+  final AppState state;
+  final HomeState home;
+  final String role;
+
+  @override
+  State<_Invite> createState() => _InviteState();
+}
+
+class _InviteState extends State<_Invite> {
+  String _error = '';
+  bool _copied = false;
+
+  /// The web's inviteRole: the link box shows after „Saada kutse“ in this opening, not for a link kept from before
+  /// (minu.html:942 setTelliOpen clears it, telli.js:151)
+  bool _asked = false;
+
+  /// sendHomeInvite, as Inimesed sends it (osa 7d): the link in the box, then the phone's share sheet
+  Future<void> _invite(BuildContext context) async {
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    setState(() {
+      _error = '';
+      _copied = false;
+      _asked = true;
+    });
+    final r = await widget.home.sendHomeInvite(widget.role);
+    if (!mounted || r == null) return;
+    if (r.error.isNotEmpty) {
+      setState(() => _error = r.error);
+      return;
+    }
+    await shareSheet(widget.home.view.inviteText(r.url), origin);
+  }
+
+  Future<void> _copy(String text) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (mounted) setState(() => _copied = true);
+    } catch (_) {}
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.state.t;
+    final home = widget.home;
+    final url = home.inviteUrls[widget.role] ?? '';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(t('home.inviteLead'), style: _muted14),
+      const SizedBox(height: 24),
+      Builder(builder: (context) => PGo(
+        label: home.kontoBusy.isNotEmpty ? t('home.telliSending') : t('home.inviteSend'),
+        onPressed: home.kontoBusy.isNotEmpty ? null : () => _invite(context),
+      )),
+      if (_asked && url.isNotEmpty) ...[
+        const SizedBox(height: 14),
+        _LinkBox(t: t, url: url, copied: _copied, onCopy: () => _copy(home.view.inviteText(url))),
+      ],
+      if (_error.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_error)],
+    ]);
+  }
 }
 
 /// .p-row of Telli: the name with its meta under it, and on the right a price with the chevron or a status pill. A side
@@ -289,12 +361,7 @@ class _TelliFormState extends State<TelliForm> {
 
   /// „Oma valik“ of the bouquet, kept with the home as the web's flowerTone
   final _tone = TextEditingController();
-  String _error = '', _done = '', _inviteError = '';
-  bool _copied = false;
-
-  /// The web's inviteRole: the link box shows after „Saada kutse“ in this opening, not for a link kept from before
-  /// (minu.html:942 setTelliOpen clears it, telli.js:151)
-  bool _asked = false;
+  String _error = '', _done = '';
 
   /// „Saada“ stays above the keyboard, as 6d's NoteScreen: the room under the caret holds the field's three lines
   /// below it (16 px at 1.5, by the phone's text size) and its padding (14), the gap (24), the button (56) and the edge
@@ -410,31 +477,6 @@ class _TelliFormState extends State<TelliForm> {
     _reveal();
   }
 
-  /// sendHomeInvite, as Inimesed sends it (osa 7d): the link in the box, then the phone's share sheet
-  Future<void> _invite(BuildContext context, String role) async {
-    final box = context.findRenderObject() as RenderBox?;
-    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
-    setState(() {
-      _inviteError = '';
-      _copied = false;
-      _asked = true;
-    });
-    final r = await home.sendHomeInvite(role);
-    if (!mounted || r == null) return;
-    if (r.error.isNotEmpty) {
-      setState(() => _inviteError = r.error);
-      return;
-    }
-    await shareSheet(home.view.inviteText(r.url), origin);
-  }
-
-  Future<void> _copy(String text) async {
-    try {
-      await Clipboard.setData(ClipboardData(text: text));
-      if (mounted) setState(() => _copied = true);
-    } catch (_) {}
-  }
-
   Future<void> _pickDay(HomeView v) async {
     final when = widget.when;
     final first = v.telliMinDay(open);
@@ -473,8 +515,6 @@ class _TelliFormState extends State<TelliForm> {
       final gathering = v.telliGathering(open);
       final invitable = v.telliInvitable(open);
       final noted = v.telliNoted(open, _done);
-      final role = v.telliInviteRole(open);
-      final url = home.inviteUrls[role] ?? '';
       final service = v.serviceById(open);
       final description = '${service?['description'] ?? ''}';
       final when = widget.when;
@@ -541,17 +581,7 @@ class _TelliFormState extends State<TelliForm> {
           ] else ...[
             if (gathering && invitable) ...[
               const SizedBox(height: 16),
-              Text(t('home.inviteLead'), style: _muted14),
-              const SizedBox(height: 24),
-              Builder(builder: (context) => PGo(
-                label: home.kontoBusy.isNotEmpty ? t('home.telliSending') : t('home.inviteSend'),
-                onPressed: home.kontoBusy.isNotEmpty ? null : () => _invite(context, role),
-              )),
-              if (_asked && url.isNotEmpty) ...[
-                const SizedBox(height: 14),
-                _LinkBox(t: t, url: url, copied: _copied, onCopy: () => _copy(home.view.inviteText(url))),
-              ],
-              if (_inviteError.isNotEmpty) ...[const SizedBox(height: 12), ErrLine(_inviteError)],
+              _Invite(state: widget.state, home: home, role: v.telliInviteRole(open)),
             ],
             if (gathering && !invitable && !noted) ...[const SizedBox(height: 16), Text(t('home.gatherLead'), style: _muted14)],
             if (form && open == 'clean')

@@ -7239,6 +7239,7 @@ void main() {
       bool noExtras = false,
       Future<http.Response> Function(http.Request req)? post,
       Future<http.Response> Function(http.Request req)? extras,
+      Future<http.Response> Function(http.Request req)? invite,
       bool handyman = false,
       double width = 390,
       void Function(Map<String, dynamic> home)? edit,
@@ -7257,6 +7258,7 @@ void main() {
           final path = req.url.path;
           if (path == '/api/me/extras') return extras != null ? extras(req) : json(200, home['extras']);
           if (path == '/api/me/requests' && post != null) return post(req);
+          if (path == '/api/haldus/invite-partner' && invite != null) return invite(req);
           if (path == '/api/me') return json(200, home['me']);
           return json(200, {});
         },
@@ -7476,6 +7478,37 @@ void main() {
       expect(find.text('https://sukoda.test/k/1'), findsOneWidget);
     });
 
+    testWidgets('Telli of a home nobody works in: no „Saad tellida“ and no list; the owner invites the housekeeper there, a member reads why', (tester) async {
+      final was = shareSheet;
+      final shared = <String>[];
+      shareSheet = (text, origin) async {
+        shared.add(text);
+        return true;
+      };
+      addTearDown(() => shareSheet = was);
+      final rig = await open(tester, name: 'telli: no cleaner, the owner', invite: (req) async => json(200, {'url': 'https://sukoda.test/k/2'}));
+      final t = rig.state.t;
+      expect(eyebrow(t('home.offersPlain')), findsNothing);
+      expect(find.text(t('home.yoursEmpty')), findsNothing, reason: 'there is nothing below to choose');
+      expect(find.text(t('home.orderFix')), findsNothing);
+      expect(eyebrow(t('home.cleaning')), findsOneWidget);
+      expect(find.text(t('home.inviteLead')), findsOneWidget);
+      await tapText(tester, t('home.inviteSend'));
+      final call = rig.calls.singleWhere((c) => c.url.path == '/api/haldus/invite-partner');
+      expect((jsonDecode(call.body) as Map)['role'], 'cleaning');
+      expect(find.text('https://sukoda.test/k/2'), findsOneWidget);
+      expect(shared.single, contains('https://sukoda.test/k/2'));
+      await tester.pumpWidget(const SizedBox());
+      final other = await open(tester, name: 'telli: no cleaner, a member');
+      expect(find.text(other.state.t('home.inviteByOwner')), findsOneWidget);
+      expect(find.text(other.state.t('home.inviteSend')), findsNothing);
+      expect(eyebrow(other.state.t('home.offersPlain')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      final full = await open(tester);
+      expect(find.text(full.state.t('home.inviteLead')), findsNothing);
+      expect(find.text(full.state.t('home.otherWish')), findsOneWidget);
+    });
+
     testWidgets('Telli: „Muu soov“ waits for five letters, goes as Kodu\'s note and closes; the list says it went', (tester) async {
       final rig = await open(tester, post: (req) async => json(200, {'request': {'id': 'n1', 'serviceId': 'cleaning-note', 'status': 'requested'}}));
       final t = rig.state.t;
@@ -7548,7 +7581,7 @@ void main() {
       expect(find.text(t('home.yoursEmpty')), findsNothing);
     });
 
-    testWidgets('Telli: with nothing to offer there is no empty box', (tester) async {
+    testWidgets('Telli: with nothing to offer there is no heading and no empty box, also when the extras come later', (tester) async {
       const name = 'telli: a home without a housekeeper';
       final home = telliHome(name);
       for (final c in (home['extras'] as Map<String, dynamic>)['categories'] as List) {
@@ -7556,9 +7589,10 @@ void main() {
       }
       final rig = await open(tester, name: name, noExtras: true, extras: (_) async => json(200, home['extras']));
       final t = rig.state.t;
-      expect(find.text(t('home.yoursEmpty')), findsOneWidget);
-      expect(eyebrow(t('home.offersPlain')), findsOneWidget);
+      expect(find.text(t('home.yoursEmpty')), findsNothing);
+      expect(eyebrow(t('home.offersPlain')), findsNothing);
       expect(find.byType(PRows), findsNothing);
+      expect(find.text(t('home.inviteSend')), findsOneWidget);
     });
 
     testWidgets('Telli: „Rohkem“ and „Varasemad“ fold back, and say whether they are open', (tester) async {

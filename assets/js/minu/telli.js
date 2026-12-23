@@ -48,6 +48,7 @@ add({
   wantIt: { et: 'Soovin', en: 'I would like this', ru: 'Хочу', es: 'Me interesa' },
   inviteLead: { et: 'Saada kutse inimesele, kes seda sinu kodus teeb. Kui ta liitub, saad selle siin kohe tellida. Alustada saab tasuta.', en: 'Send an invite to the person who does this in your home. Once they join, you can book it here right away. They can start for free.', ru: 'Отправьте приглашение человеку, который делает это у вас дома. Когда человек присоединится, это можно будет сразу заказать здесь. Начать можно бесплатно.', es: 'Envía una invitación a la persona que lo hace en tu casa. Cuando se una, podrás solicitarlo aquí mismo. Empezar no le cuesta nada.' },
   inviteSend: { et: 'Saada kutse', en: 'Send the invite', ru: 'Отправить приглашение', es: 'Enviar invitación' },
+  inviteByOwner: { et: 'Sinu kodul ei ole praegu koduhoidjat. Kutset saab saata kodu omanik.', en: "Your home has no housekeeper at the moment. The home's owner can send an invite.", ru: 'Сейчас у вашего дома нет специалиста по дому. Приглашение может отправить владелец дома.', es: 'Ahora mismo tu casa no tiene limpiadora. El propietario de la casa puede enviar la invitación.' },
   inviteShareText: { et: 'Meie kodu on nüüd SUKODA-s. Seal on meie ajad ja soovid ühes kohas. Alustada saad tasuta:', en: 'Our home is on SUKODA now, with our visits and requests in one place. You can start for free:', ru: 'Наш дом теперь в SUKODA. Там все наши визиты и заявки в одном месте. Начать можно бесплатно:', es: 'Nuestra casa ya está en SUKODA. Allí tenemos las horas y las solicitudes en un solo lugar. Para ti, empezar es gratis:' },
   inProgress: { et: 'Töös', en: 'In progress', ru: 'В работе', es: 'En curso' },
   offersBy: { et: '{name} pakub', en: '{name} offers', ru: '{name} предлагает', es: '{name} ofrece' },
@@ -165,7 +166,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
     <div class="max-w-xl min-w-0">
         <div x-show="!telliOpen">
             <h1 class="p-home-title" x-text="t('tabServices')"></h1>
-            <p x-show="extrasLoaded && !serviceRows.length" class="text-sm text-muted mt-4" x-text="t('yoursEmpty')"></p>
+            <p x-show="extrasLoaded && telliHasOffers && !serviceRows.length" class="text-sm text-muted mt-4" x-text="t('yoursEmpty')"></p>
 
             <div x-show="serviceRows.length" class="mt-6">
                 <p class="eyebrow" x-text="t('inProgress')"></p>
@@ -182,6 +183,17 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                 </div>
             </div>
 
+            <div x-show="extrasLoaded && !telliHasOffers" x-cloak class="mt-6">
+                <p class="eyebrow" x-text="t('cleaning')"></p>
+                <div x-show="viewer && viewer.primary" class="mt-2.5">
+                    <p class="text-sm text-muted" x-text="t('inviteLead')"></p>
+                    <button type="button" class="p-go is-wide mt-6" :disabled="!!inviteBusy" @click="sendHomeInvite('cleaning')" x-text="inviteBusy ? t('telliSending') : t('inviteSend')"></button>
+                    ${inviteBox}
+                </div>
+                <p x-show="!(viewer && viewer.primary)" class="text-sm text-muted mt-2.5" x-text="t('inviteByOwner')"></p>
+            </div>
+
+            <div x-show="telliHasOffers">
             <p class="eyebrow mt-6" x-text="providerFirstName ? t('offersBy', { name: providerFirstName }) : t('offersPlain')"></p>
             <p x-show="extras.provider && extras.provider.priceNote" x-cloak class="text-sm text-muted mt-2" x-text="extras.provider && extras.provider.priceNote"></p>
             <div class="p-rows mt-2.5">
@@ -196,7 +208,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
                 </template>
                 ${offerRows('telliPrimaryExtras')}
                 ${offerRows('telliConnectedPartnerServices')}
-                <template x-if="isOrderable(serviceById('small-repairs'))">
+                <template x-if="canOrderFixRow">
                     <button type="button" class="p-row" id="telli-row-fix" @click="setTelliOpen('fix')">
                         <span class="min-w-0">
                             <span class="p-row-name" x-text="t('orderFix')"></span>
@@ -218,6 +230,7 @@ export const telliHtml = `<div x-show="activeTab === 'extras'" x-transition:ente
             <button type="button" x-show="telliMoreExtras.length" class="p-link mt-2" :aria-expanded="showMoreExtras" @click="showMoreExtras = !showMoreExtras" x-text="showMoreExtras ? t('moreExtrasHide') : t('moreExtrasShow')"></button>
             <div x-show="showMoreExtras && telliMoreExtras.length" x-cloak class="p-rows mt-1">
                 ${offerRows('telliMoreExtras')}
+            </div>
             </div>
 
             <div x-show="pastRequests.length" x-cloak class="mt-8">

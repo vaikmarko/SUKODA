@@ -1693,6 +1693,20 @@ test('every home on the desk still carries ownHome: the phone app 1.2.1 reads it
   assert.deepEqual(customers.map((c) => c.ownHome), [true, true]);
 });
 
+test('an apartment nobody works in is offered no garden jobs, so its empty Telli shows the invite', async () => {
+  const garden = async (order, providers = {}) => {
+    const b = boot({}, { client: owner(order), orders: { o1: order } });
+    for (const [id, p] of Object.entries(providers)) b.db._cols.providers.set(id, p);
+    const body = await getAs(b, '/api/me/extras', 'portalExtrasApi');
+    assert.ok(body.catalogue.some((s) => s.id === 'small-repairs'), 'the catalogue was read');
+    return [body.categories.some((c) => c.id === 'garden'), body.catalogue.some((s) => s.category === 'garden')];
+  };
+  const flat = (more) => ({ ...home(), providerId: null, homeProfile: { homeType: 'apartment' }, ...more });
+  assert.deepEqual(await garden(flat()), [false, false]);
+  assert.deepEqual(await garden(flat({ gardenerId: 'g1' }), { g1: { name: 'Aed', category: 'garden', services: ['garden'], status: 'active' } }), [true, true]);
+  assert.deepEqual(await garden(flat({ homeProfile: { homeType: 'house' } })), [true, true]);
+});
+
 test('a desk answering a wish hears what went wrong in every language, so a Spanish desk reads Spanish', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
   const order = { status: 'paid', providerId: 'p1', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };

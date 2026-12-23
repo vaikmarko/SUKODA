@@ -525,3 +525,21 @@ test('a home outside Estonia leaves the Kodu profile card once linens and access
   assert.equal(card('EE'), 'profile', 'an Estonian home still asks for its flowers');
   assert.equal(card(undefined), 'profile', 'an answer from before is Estonian');
 });
+
+test('a home nobody works in: Telli hides „Saad tellida“ and the list, and the owner can invite the housekeeper', () => {
+  const telli = fs.readFileSync(path.join(root, 'assets/js/minu/telli.js'), 'utf8');
+  const off = (id) => ({ id, orderable: false });
+  const catalogue = [{ id: 'extra-clean', category: 'cleaning' }, { id: 'windows', category: 'cleaning' }, { id: 'small-repairs', category: 'handyman' }, { id: 'lawn', category: 'garden' }];
+  const home = (over = {}, order = { provider: null }) => app({ order, extras: { provider: null, categories: [off('cleaning'), off('handyman'), off('garden')], catalogue, requests: [], ...over } });
+  assert.equal(home().telliHasOffers, false, 'the housekeeper closed the account');
+  assert.equal(home({ categories: [off('cleaning'), off('handyman'), { id: 'garden', orderable: true }] }).telliHasOffers, true, 'a gardener is still there');
+  assert.equal(home({ categories: [off('cleaning'), { id: 'handyman', orderable: true }, off('garden')] }).telliHasOffers, true, 'a handyman is still there');
+  assert.equal(home({}, { provider: { name: 'Mari' } }).telliHasOffers, true, 'a housekeeper takes „Muu soov“ at least');
+  assert.equal(home({ catalogue: [], categories: [] }).telliHasOffers, false, 'an empty catalogue offers no repairs either');
+  const empty = telli.slice(telli.indexOf('x-show="extrasLoaded && !telliHasOffers"'), telli.indexOf('<div x-show="telliHasOffers">'));
+  assert.match(empty, /x-show="viewer && viewer\.primary"[\s\S]*t\('inviteLead'\)[\s\S]*sendHomeInvite\('cleaning'\)[\s\S]*\$\{inviteBox\}/);
+  assert.match(empty, /x-show="!\(viewer && viewer\.primary\)"[^>]*t\('inviteByOwner'\)/);
+  // The heading, the price line and the rows sit in the block that goes
+  const offers = telli.slice(telli.indexOf('<div x-show="telliHasOffers">'), telli.indexOf('x-show="pastRequests.length"'));
+  for (const part of ["t('offersPlain')", 'extras.provider.priceNote', "offerRows('telliPrimaryExtras')", 'telliMoreExtras.length']) assert.ok(offers.includes(part), part);
+});
