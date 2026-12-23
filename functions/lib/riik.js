@@ -1,9 +1,9 @@
 /**
- * What a country changes on the screen: the country of a time zone, its currency and its clock.
+ * What a country changes on the screen: the country of a time zone, its currency, its clock, its week and its words.
  * Its own small file so the server, both pages and the tests read the same rules (vite.config.js CJS_FOR_BROWSER);
  * haldus-core.js passes it on and mobile/lib/riik.dart mirrors it. Plan: docs/plaanid/2026-12-23-usa-valmis.md.
  *
- * Everything not named here is as in Estonia: euros and the 24-hour clock.
+ * Everything not named here is as in Estonia: euros, the 24-hour clock, the week from Monday, the texts as written.
  */
 
 // The plan's markets (docs/plaanid/2026-12-09-kasv-masinatega.md). A zone outside them names no country.
@@ -70,4 +70,24 @@ function clockText(time, country) {
   return `${h % 12 || 12}:${m[2]}\u00A0${h < 12 ? 'AM' : 'PM'}`;
 }
 
-module.exports = { ZONE_COUNTRY, countryOfZone, currencyOf, moneyText, foreignCents, clockText };
+/** An Intl locale as the country writes its days: English puts the month first in the US. Spanish is the same in Spain and there */
+function countryLocale(locale, country) {
+  return country === 'US' && locale === 'en-GB' ? 'en-US' : locale;
+}
+
+/** A day and its clock, both as the country writes them. A comma parts „December 11“ from „2:30 PM“ in the US, where the day ends in a number */
+function dayAndClock(day, clock, country) {
+  return `${day}${country === 'US' && /\d$/.test(day) ? ',' : ''} ${clock}`;
+}
+
+/** Seven weekdays given from Monday, in the order the country's calendar shows them: from Sunday in the US */
+function weekOrder(days, country) {
+  return country === 'US' ? [days[6], ...days.slice(0, 6)] : days;
+}
+
+/** How many empty cells stand before a month whose first day is `weekday` (0 Sunday … 6 Saturday, as Date has it) */
+function cellsBefore(weekday, country) {
+  return country === 'US' ? weekday : (weekday + 6) % 7;
+}
+
+module.exports = { ZONE_COUNTRY, countryOfZone, currencyOf, moneyText, foreignCents, clockText, countryLocale, dayAndClock, weekOrder, cellsBefore };

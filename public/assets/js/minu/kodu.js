@@ -114,7 +114,7 @@ function askedWhen(vm, request) {
   const raw = String(request.preferredDate);
   const iso = raw.length === 10 ? raw + 'T12:00:00' : raw;
   const date = vm.formatDate(iso);
-  return request.preferredTime ? date + ' ' + vm.clock(request.preferredTime) : date;
+  return request.preferredTime ? vm.dayAt(date, request.preferredTime) : date;
 }
 
 function thenVisit(vm) {

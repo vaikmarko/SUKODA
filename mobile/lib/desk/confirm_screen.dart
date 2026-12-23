@@ -124,12 +124,12 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
               Text(t(priced ? 'desk.confirmLead' : 'desk.confirmLeadTime'), style: sans(14, color: C.muted)),
               const SizedBox(height: 24),
               FieldPair(
-                texts: (formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone), v.clock(_time)),
+                texts: (formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone, country: v.country), v.clock(_time)),
                 left: Labelled(
                   label: t('desk.dateLabel'),
                   child: PSelect(
                     label: t('desk.dateLabel'),
-                    value: formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone),
+                    value: formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone, country: v.country),
                     onTap: _saving ? null : () => _pickDate(v),
                   ),
                 ),

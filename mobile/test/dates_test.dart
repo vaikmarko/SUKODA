@@ -74,7 +74,7 @@ void main() {
       expect(view.fmtTime(c['at'] as String), c['want'], reason: jsonEncode(c));
     }
     for (final c in _cases('headings')) {
-      expect(dayHeading(c['day'] as String, c['lang'] as String), c['want'], reason: jsonEncode(c));
+      expect(dayHeading(c['day'] as String, c['lang'] as String, country: c['country'] as String?), c['want'], reason: jsonEncode(c));
     }
   });
 }

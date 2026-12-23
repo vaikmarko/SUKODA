@@ -3097,15 +3097,15 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Cada jueves, 2:30 PM, a partir del 17 de diciembre. Las visitas se crean con 45 días de antelación.","price":true},
+              {"preview":"Cada jueves, 2:30\u00a0PM, a partir del 17 de diciembre. Las visitas se crean con 45 días de anticipación.","price":true},
               {
-                "preview": "El tercer jueves de cada mes, 9:00 AM. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso.",
+                "preview": "El tercer jueves de cada mes, 9:00\u00a0AM. Las visitas se crean con 45 días de anticipación. Si una cae en feriado, se omite y recibes un aviso.",
                 "price": true
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
             "price": true,
-            "preview": "Cada jueves, 2:30 PM, a partir del 3 de diciembre. Las visitas se crean con 45 días de antelación."
+            "preview": "Cada jueves, 2:30\u00a0PM, a partir del 3 de diciembre. Las visitas se crean con 45 días de anticipación."
           }
         },
         {
@@ -3121,15 +3121,15 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Every Thursday at 2:30 PM, from 17 December. Visits are added 45 days ahead.","price":true},
+              {"preview":"Every Thursday at 2:30\u00a0PM, from December 17. Visits are added 45 days ahead.","price":true},
               {
-                "preview": "Every month on the 3rd Thursday at 9:00 AM. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
+                "preview": "Every month on the 3rd Thursday at 9:00\u00a0AM. Visits are added 45 days ahead. A visit on a holiday is skipped and you are notified.",
                 "price": true
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
             "price": true,
-            "preview": "Every Thursday at 2:30 PM, from 3 December. Visits are added 45 days ahead."
+            "preview": "Every Thursday at 2:30\u00a0PM, from December 3. Visits are added 45 days ahead."
           }
         }
       ]

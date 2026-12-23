@@ -64,11 +64,11 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
     final picked = await showDatePicker(
       context: context,
       // Its own words, not Material's: „Tühista“ would read as dropping the visit (the words rule 2) and „Valige“ is not
-      // the sina-form; English as the app writes a day, „15 December“, its week from Monday
+      // the sina-form; the week is the country's
       helpText: t('home.newDay'),
       cancelText: t('home.docCancel'),
       confirmText: t('desk.doneClose'),
-      locale: _pickerLocale,
+      locale: pickerLocale(widget.state.lang, home.view.country),
       initialDate: at.isBefore(first) ? first : at,
       firstDate: first,
       // The app's calendar ends here, as the desk's (visit_form_screen.dart); the server has no last day
@@ -79,8 +79,6 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
     if (picked == null || !mounted) return;
     setState(() => _date = '${picked.year}-${_two(picked.month)}-${_two(picked.day)}');
   }
-
-  Locale? get _pickerLocale => widget.state.lang == 'en' ? const Locale('en', 'GB') : null;
 
   /// The desk's own list of times: Android's round clock is hard to read, and both sides choose a time the same way. The
   /// visit's own, 10:15 say, stays in it after another was chosen

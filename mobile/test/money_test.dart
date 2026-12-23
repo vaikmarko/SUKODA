@@ -13,11 +13,11 @@ import 'package:sukoda/texts.dart';
 final _fixture = jsonDecode(File('../functions/test/fixtures/desk-money.json').readAsStringSync()) as Map<String, dynamic>;
 final _texts = Texts.parse(File('assets/texts.json').readAsStringSync());
 
-Tr _tr(String lang) => (key, [vars = const {}]) => _texts.get(key, lang, vars);
+Tr _tr(String lang, [String? country]) => (key, [vars = const {}]) => _texts.get(key, lang, vars, country);
 
 /// Everything the page answered, in the fixture's shape
 Map<String, dynamic> _view(Map<String, dynamic> me, Map<String, dynamic> k) {
-  final v = DeskView(me: me, lang: k['lang'] as String, now: DateTime.parse(k['now'] as String), t: _tr(k['lang'] as String));
+  final v = DeskView(me: me, lang: k['lang'] as String, now: DateTime.parse(k['now'] as String), t: _tr(k['lang'] as String, (me['provider'] as Map?)?['country'] as String?));
   final invoices = [for (final x in (k['invoices'] as List?) ?? const []) x as Map<String, dynamic>];
   final n = v.monthChoices.length;
   return {
@@ -105,7 +105,7 @@ void main() {
   test('an empty price field\'s example is in what she charges in', () {
     for (final c in (_fixture['placeholders'] as List).cast<Map<String, dynamic>>()) {
       final me = {'provider': {if (c['currency'] != null) 'currency': c['currency']}};
-      final v = DeskView(me: me, lang: c['lang'] as String, now: DateTime.utc(2026), t: _tr(c['lang'] as String));
+      final v = DeskView(me: me, lang: c['lang'] as String, now: DateTime.utc(2026), t: _tr(c['lang'] as String, (me['provider'] as Map?)?['country'] as String?));
       final want = c['want'] as Map<String, dynamic>;
       expect([v.pricePh, v.pricePh, v.sumShort(6500), v.sumShort(6500), v.sumShort(2000), v.priceNotePh],
           [for (final k in ['visit', 'confirm', 'client', 'schedule', 'own', 'note']) want[k]], reason: '$c');

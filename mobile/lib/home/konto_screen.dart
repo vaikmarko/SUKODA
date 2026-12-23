@@ -541,12 +541,11 @@ class _HomeAwayScreenState extends State<HomeAwayScreen> {
     FocusManager.instance.primaryFocus?.unfocus();
     final picked = await showDatePicker(
       context: context,
-      // Its own words, as Muuda aega's: the field's label, „Loobu“ and „Valmis“; English as the app writes a day, its
-      // week from Monday
+      // Its own words, as Muuda aega's: the field's label, „Loobu“ and „Valmis“, and the country's week
       helpText: t(start ? 'home.fromLabel' : 'home.untilLabel'),
       cancelText: t('home.docCancel'),
       confirmText: t('desk.doneClose'),
-      locale: widget.state.lang == 'en' ? const Locale('en', 'GB') : null,
+      locale: pickerLocale(widget.state.lang, v.country),
       initialDate: DateTime.parse(at),
       firstDate: DateTime.parse(first),
       lastDate: DateTime.parse(last),

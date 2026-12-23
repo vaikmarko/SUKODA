@@ -40,6 +40,11 @@ String _two(int n) => n.toString().padLeft(2, '0');
 int _dayNumber(DateTime d) =>
     DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ Duration.millisecondsPerDay;
 
+/// English puts the month first in the US: „December 11“, „January 5, 2027“ (riik.js countryLocale). Null for every other
+/// reader, whose words stay in the order of the language
+String? _monthFirst(String month, int day, String year, String lang, String? country) =>
+    country == 'US' && lang == 'en' ? '$month $day${year.isEmpty ? '' : ', $year'}' : null;
+
 final _isDay = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 final _isClock = RegExp(r'^\d\d:\d\d$');
 
@@ -148,19 +153,23 @@ _Words _wordsOf(String lang) => _words[languageCodes.contains(lang) ? lang : 'et
 
 /// kuupaev.mjs formatUpcoming: „täna 10:00“, „homme 10:00“, then „R 11. detsember 14:00“; the year only when it is not
 /// this year. Written as inside a sentence; the caller capitalises it at the start of a line. A bare day has no clock
-/// unless `time` gives one as HH:MM; `time: false` leaves the clock out. `country` decides how the clock is written.
-String formatUpcoming(Object? dateLike, String lang, {Object? time, DateTime? now, String zone = tallinnZone, String? country}) {
+/// unless `time` gives one as HH:MM; `time: false` leaves the clock out. `country` decides how the day and the clock are
+/// written: „Fri, December 11, 2:30 PM“ in the US.
+String formatUpcoming(Object? dateLike, String lang, {Object? time, DateTime? now, String zone = tallinnZone, required String? country}) {
   final at = dateLike == '' ? null : _asDate(dateLike);
   if (at == null) return '';
   final w = _wordsOf(lang);
   final d = _inZone(at, zone);
   final n = _inZone(now ?? DateTime.now(), zone);
   final ahead = _dayNumber(d) - _dayNumber(n);
-  final year = d.year == n.year ? '' : '${w.toYear}${d.year}';
+  final year = d.year == n.year ? '' : '${d.year}';
+  final weekday = w.weekdaysShort[d.weekday - 1], month = w.months[d.month - 1];
+  final us = _monthFirst(month, d.day, year, lang, country);
   final day = switch (ahead) {
     0 => w.today,
     1 => w.tomorrow,
-    _ => '${w.weekdaysShort[d.weekday - 1]}${w.shortComma} ${d.day}${w.toMonth}${w.months[d.month - 1]}$year',
+    _ when us != null => '$weekday, $us',
+    _ => '$weekday${w.shortComma} ${d.day}${w.toMonth}$month${year.isEmpty ? '' : '${w.toYear}$year'}',
   };
   final String clock;
   if (time == false) {
@@ -170,7 +179,7 @@ String formatUpcoming(Object? dateLike, String lang, {Object? time, DateTime? no
   } else {
     clock = _bareDay(dateLike) ? '' : formatTime(at, zone);
   }
-  return clock.isEmpty ? day : '$day ${clockText(clock, country)}';
+  return clock.isEmpty ? day : dayAndClock(day, clockText(clock, country), country);
 }
 
 /// kuupaev.mjs formatRecord: „14. märts 2026“. `year: 'auto'` leaves this year out, `clock` adds the time of a moment:
@@ -182,37 +191,44 @@ String formatRecord(
   bool clock = false,
   DateTime? now,
   String zone = tallinnZone,
-  String? country,
+  required String? country,
 }) {
   final at = dateLike == '' ? null : _asDate(dateLike);
   if (at == null) return '';
   final w = _wordsOf(lang);
   final d = _inZone(at, zone);
   final withYear = year != 'auto' || d.year != _inZone(now ?? DateTime.now(), zone).year;
-  final day = '${d.day}${w.toMonth}${w.months[d.month - 1]}${withYear ? '${w.toYear}${d.year}${w.yearSuffix}' : ''}';
-  return clock && !_bareDay(dateLike) ? '$day ${clockText(formatTime(at, zone), country)}' : day;
+  final day = _monthFirst(w.months[d.month - 1], d.day, withYear ? '${d.year}' : '', lang, country) ??
+      '${d.day}${w.toMonth}${w.months[d.month - 1]}${withYear ? '${w.toYear}${d.year}${w.yearSuffix}' : ''}';
+  return clock && !_bareDay(dateLike) ? dayAndClock(day, clockText(formatTime(at, zone), country), country) : day;
 }
 
 /// The desk's day heading (haldus.html todayHeading): „neljapäev, 10. detsember“, „Thursday 10 December“,
-/// „четверг, 10 декабря“, „jueves, 10 de diciembre“. The web's CSS capitalises it; here the screen does.
-String dayHeading(String day, String lang) {
+/// „четверг, 10 декабря“, „jueves, 10 de diciembre“, „Thursday, December 10“ in the US. The web's CSS capitalises it; here
+/// the screen does.
+String dayHeading(String day, String lang, {required String? country}) {
   if (day.isEmpty) return '';
   final d = DateTime.parse('${day}T12:00:00Z');
   final w = _wordsOf(lang);
+  final us = _monthFirst(w.months[d.month - 1], d.day, '', lang, country);
+  if (us != null) return '${w.weekdays[d.weekday - 1]}, $us';
   return '${w.weekdays[d.weekday - 1]}${w.headingComma} ${d.day}${w.toMonth}${w.months[d.month - 1]}';
 }
 
 /// minu.html formatDate, the resident's long day: Intl's { weekday: 'long', day: 'numeric', month: 'long' } in the home's
 /// zone, the year only when it is not this year: „teisipäev, 15. detsember“, „Tuesday 15 December“, „Tuesday, 5 January
-/// 2027“, „вторник, 5 января 2027 г.“, „martes, 5 de enero de 2027“; `year: false` never writes it (homeWeekdayDate).
+/// 2027“, „вторник, 5 января 2027 г.“, „martes, 5 de enero de 2027“, „Tuesday, January 5, 2027“ in the US; `year: false`
+/// never writes it (homeWeekdayDate).
 /// '' for a value that is not a date. The value is read as `new Date(v)` reads it: a bare day is midnight UTC (minu.html
 /// never passes one).
-String formatLongDate(Object? dateLike, String lang, {bool year = true, DateTime? now, String zone = tallinnZone}) {
+String formatLongDate(Object? dateLike, String lang, {bool year = true, DateTime? now, String zone = tallinnZone, required String? country}) {
   final at = toDate(dateLike);
   if (at == null) return '';
   final w = _wordsOf(lang);
   final d = _inZone(at, zone);
   final withYear = year && d.year != _inZone(now ?? DateTime.now(), zone).year;
+  final us = _monthFirst(w.months[d.month - 1], d.day, withYear ? '${d.year}' : '', lang, country);
+  if (us != null) return '${w.weekdays[d.weekday - 1]}, $us';
   // With a year English puts the comma back after the weekday; the others always have it
   final comma = withYear ? ',' : w.headingComma;
   final tail = withYear ? '${w.toYear}${d.year}${w.yearSuffix}' : '';
@@ -263,14 +279,18 @@ final _monthsShort = {
 };
 
 /// haldus.html fmtDateShort: Intl's { day: 'numeric', month: 'short' } in the desk's zone, „14. dets“, „14 Dec“,
-/// „14 дек.“, „14 dic“, with the year when it is not this year: „4. sept 2027“, „4 сент. 2027 г.“
-String formatShort(Object? dateLike, String lang, {DateTime? now, String zone = tallinnZone}) {
+/// „14 дек.“, „14 dic“, with the year when it is not this year: „4. sept 2027“, „4 сент. 2027 г.“; „Sep 4, 2027“ in the US,
+/// where Intl's September has three letters
+String formatShort(Object? dateLike, String lang, {DateTime? now, String zone = tallinnZone, required String? country}) {
   final at = dateLike == '' ? null : _asDate(dateLike);
   if (at == null) return '';
   final code = _monthsShort.containsKey(lang) ? lang : 'et';
   final w = _wordsOf(code);
   final d = _inZone(at, zone);
-  final year = d.year == _inZone(now ?? DateTime.now(), zone).year ? '' : ' ${d.year}${w.yearSuffix}';
+  final thisYear = d.year == _inZone(now ?? DateTime.now(), zone).year;
+  final us = _monthFirst(w.months[d.month - 1].substring(0, 3), d.day, thisYear ? '' : '${d.year}', lang, country);
+  if (us != null) return us;
+  final year = thisYear ? '' : ' ${d.year}${w.yearSuffix}';
   return '${d.day}${code == 'et' ? '. ' : ' '}${_monthsShort[code]![d.month - 1]}$year';
 }
 

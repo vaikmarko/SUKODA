@@ -91,7 +91,7 @@ async function loadPage() {
   globalThis.window = window;
   globalThis.T = () => window.SUKODA_TIME;
   globalThis.shortAddress = require('../lib/aadress').shortAddress;
-  globalThis.RIIK = () => require('../lib/riik');
+  globalThis.RIIK = () => ({ ...require('../lib/riik'), ...require('../lib/us-sonad') });
 }
 
 /** A desk as loadData leaves it: the page's zone is the desk's, today is counted in it, the clock ticked just now */
@@ -181,7 +181,7 @@ function mapsAnswer(address) {
 
 /** A server error as the desk writes it (failText → errText) */
 function errorAnswer(e) {
-  const d = deskFor({ provider: {}, customers: [], bookings: [], requests: [] }, e.lang);
+  const d = deskFor({ provider: { country: e.country }, customers: [], bookings: [], requests: [] }, e.lang);
   return d.failText({ status: e.status }, e.data, e.fallback ? d.t(e.fallback) : undefined);
 }
 
@@ -199,7 +199,7 @@ function dateAnswers(dates) {
     days: dates.days.map((c) => { time.useZone(c.timeZone); return { ...c, want: time.getDateString(c.at) }; }),
     shifts: dates.shifts.map((c) => ({ ...c, want: time.shiftDateString(c.day, c.by) })),
     times: dates.times.map((c) => { time.useZone(c.timeZone); return { ...c, want: d.fmtTime(c.at) }; }),
-    headings: dates.headings.map((c) => { time.useZone(c.timeZone); d.lang = c.lang; d.todayStr = c.day; return { ...c, want: d.todayHeading() }; }),
+    headings: dates.headings.map((c) => { time.useZone(c.timeZone); d.lang = c.lang; d.provider = { country: c.country }; d.todayStr = c.day; return { ...c, want: d.todayHeading() }; }),
   };
 }
 

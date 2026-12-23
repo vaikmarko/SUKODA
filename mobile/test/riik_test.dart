@@ -27,5 +27,17 @@ void main() {
     for (final r in rows('clock')) {
       expect(clockText(r[0] as String, r[1] as String?), r[2], reason: '$r');
     }
+    expect(rows('dayAndClock').length, greaterThanOrEqualTo(8));
+    expect(rows('weekOrder').length, greaterThanOrEqualTo(6));
+    expect(rows('cellsBefore').length, greaterThanOrEqualTo(10));
+    for (final r in rows('dayAndClock')) {
+      expect(dayAndClock(r[0] as String, r[1] as String, r[2] as String?), r[3], reason: '$r');
+    }
+    for (final r in rows('weekOrder')) {
+      expect(weekOrder(const [1, 2, 3, 4, 5, 6, 7], r[0] as String?), r[1], reason: '$r');
+    }
+    for (final r in rows('cellsBefore')) {
+      expect(cellsBefore(r[0] as int, r[1] as String?), r[2], reason: '$r');
+    }
   });
 }

@@ -2744,7 +2744,7 @@
                 "empty": false,
                 "homes": [{"name":"Emma Clark","meta":"1 vez","sum":"$120","sent":false,"mark":true}],
                 "statement": {
-                  "text": "﻿\"Mes\",\"Cliente\",\"Fecha\",\"Servicio\",\"Importe USD\",\"Estado\"\r\n\"2026-11\",\"Emma Clark\",\"2026-11-30\",\"Limpieza\",\"120.00\",\"\"",
+                  "text": "﻿\"Mes\",\"Cliente\",\"Fecha\",\"Servicio\",\"Monto USD\",\"Estado\"\r\n\"2026-11\",\"Emma Clark\",\"2026-11-30\",\"Limpieza\",\"120.00\",\"\"",
                   "type": "text/csv;charset=utf-8",
                   "name": "sukoda-2026-11.csv"
                 }
@@ -2762,7 +2762,7 @@
                   {"name":"Emma Clark","meta":"3 veces","sum":"$300.50","sent":false,"mark":true}
                 ],
                 "statement": {
-                  "text": "﻿\"Mes\",\"Cliente\",\"Fecha\",\"Servicio\",\"Importe USD\",\"Estado\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-05\",\"Move-out cleaning\",\"1200.00\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-08\",\"Limpieza\",\"\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-09\",\"Limpieza\",\"Incluido en el precio\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-03\",\"Limpieza\",\"120.00\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Limpieza\",\"135.50\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Ventanas y balcón\",\"45.00\",\"\"",
+                  "text": "﻿\"Mes\",\"Cliente\",\"Fecha\",\"Servicio\",\"Monto USD\",\"Estado\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-05\",\"Move-out cleaning\",\"1200.00\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-08\",\"Limpieza\",\"\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-09\",\"Limpieza\",\"Incluido en el precio\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-03\",\"Limpieza\",\"120.00\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Limpieza\",\"135.50\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Ventanas y balcón\",\"45.00\",\"\"",
                   "type": "text/csv;charset=utf-8",
                   "name": "sukoda-2026-12.csv"
                 }

@@ -140,13 +140,16 @@ class AppState extends ChangeNotifier {
   String idEmail = '';
   String idName = '';
 
-  String t(String key, [Map<String, String> vars = const {}]) => texts.get(key, lang, vars);
+  /// The desk's or the home's country, for its words; none before the sign-in
+  String? get _country => ((desk?.me['provider'] ?? home?.me['order']) as Map?)?['country'] as String?;
+
+  String t(String key, [Map<String, String> vars = const {}]) => texts.get(key, lang, vars, _country);
 
   /// The error line of a failed call: the server's own sentence in the reader's language, a 429 as errMany, a
   /// dropped connection as netFail, anything else as the screen's own sentence. A plain server string is never shown.
   String errorText(ApiResult r, String fallback) {
     if (r.offline) return t('shell.netFail');
-    final own = pickLang(r.data['error'], lang);
+    final own = pickLang(r.data['error'], lang, _country);
     if (own != null) return own;
     return r.status == 429 ? t('shell.errMany') : fallback;
   }

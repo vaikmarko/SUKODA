@@ -79,6 +79,7 @@ How the app looks is decided in `docs/disain/` (approved 23.11.2026; the canvas 
 4. An error says what failed and what to do next, never `e.message`. The common errors read the same in both apps (table below).
 5. `functions/test/ui-words.test.js` keeps these words the same in the desk and the resident app and in all three languages.
 6. In English a time is suggested, never offered: „Suggest: {when}“, „Suggest anyway“, „Suggested: {when}“. „Offer“ stays only for the services a provider offers.
+7. A US desk and a US home read the texts in US words („baseboards“, „Agregar“): `functions/lib/us-sonad.js` rewords what `t()`, `core.pick` and the app's `Texts.get` give, by the country. Texts stay written once, in British English and the Spanish of Spain. A new text with a word the US says differently gets a row in that table and in `mobile/lib/us_words.dart`. What a person wrote is never reworded.
 
 Errors (rule 4):
 
@@ -95,6 +96,7 @@ Errors (rule 4):
 - A past moment in a list: „2. detsember“ for a visit left unmarked or an answered wish, „2. detsember 14:32“ for a message stamp; the year only when it is not this year.
 - A date starts with a capital only at the start of a line („Homme 10:00“); inside a sentence it is written as the language writes it („Paku: homme 10:00“). A wish sentence keeps the long weekday („Mart soovis: neljapäev, 10. detsember“).
 - Times `HH:MM`, money `229 €` in every language. The country, never the language, makes the exceptions (`functions/lib/riik.js`): in the US a clock reads `2:30 PM`, and what a housekeeper charges her clients in the US and the UK is `$229` and `£229`. SUKODA's own prices and card payments stay in euros. A time that is stored, sent, compared or an option's value stays `14:30`; only what is shown goes through `clock()`.
+- In the US English puts the month first: „Fri, December 11, 2:30 PM“, „December 2“, „January 5, 2027“, and a week starts on Sunday in every language. A day and its clock are joined with `dayAndClock`, a page's locale is `countryLocale`, a week's order `weekOrder`: never `${day} ${clock}` by hand.
 - Both forms come from `SUKODA_TIME` (`assets/js/main.js`), never from a page's own `toLocaleDateString` options.
 
 ## Language switch

@@ -16,6 +16,8 @@ const keeled = require('./lib/keeled');
 const ui = require('./lib/email-ui');
 const site = require('./lib/site');
 const push = require('./push');
+const { countryLocale } = require('./lib/riik');
+const { countryWords } = require('./lib/us-sonad');
 const { createSlack } = require('./lib/slack');
 const { createIdentity } = require('./lib/identiteet');
 
@@ -949,11 +951,17 @@ module.exports = function createHaldus(deps) {
     },
   };
 
-  /** Customer-facing copy. Each key is picked from { et, en, ru }; a blank falls back to et. */
-  function t(lang) {
+  /**
+   * Customer-facing copy. Each key is picked from { et, en, ru }; a blank falls back to et. `country`: the reader's, whose
+   * words it uses (lib/us-sonad.js); what a sentence is given (a name, an address, a title) stays as it came.
+   */
+  function t(lang, country) {
     const l = core.langOf({ lang });
     const out = {};
-    for (const key of Object.keys(T.et)) out[key] = core.pick({ et: T.et[key], en: T.en[key], ru: T.ru[key], es: T.es[key] }, l);
+    for (const key of Object.keys(T.et)) {
+      const v = core.pick({ et: T.et[key], en: T.en[key], ru: T.ru[key], es: T.es[key] }, l, country);
+      out[key] = typeof v === 'function' ? (...args) => countryWords(v(...args), l, country, args) : v;
+    }
     return out;
   }
 
@@ -1004,7 +1012,7 @@ module.exports = function createHaldus(deps) {
   const { H2, P, LABEL, ROW } = ui;
 
   function timeBox({ label, start, end, address, lang, zone, country, extraRows = '' }) {
-    const tt = t(lang);
+    const tt = t(lang, country);
     const dur = start && end ? Math.round((end.getTime() - start.getTime()) / 60000) : null;
     // The same card as the next visit on the resident's Kodu: the clock first, then the day.
     return ui.CARD(`
@@ -1015,8 +1023,8 @@ module.exports = function createHaldus(deps) {
         ${extraRows}`, 'margin-bottom:28px;');
   }
 
-  function calendarLinks({ title, start, end, address, description, lang }) {
-    const tt = t(lang);
+  function calendarLinks({ title, start, end, address, description, lang, country }) {
+    const tt = t(lang, country);
     const fmt = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
     const gParams = new URLSearchParams({
       action: 'TEMPLATE', text: title, dates: `${fmt(start)}/${fmt(end)}`,
@@ -1076,16 +1084,16 @@ module.exports = function createHaldus(deps) {
 
   /** One template for confirmed / rescheduled / cancelled / reminder. `byFamily`: they pressed it themselves, so no push */
   function visitEmail({ kind, order, booking, provider, providerName, lang, oldStart, reason, byFamily = false }) {
-    const tt = t(lang);
+    const country = core.homeCountry(order);
+    const tt = t(lang, country);
     providerName = faceOf(order, providerName);
     const brand = brandOf(order);
     const start = toDate(booking.scheduledAt);
     const end = toDate(booking.endTime) || new Date(start.getTime() + 2 * 3600000);
     const zone = core.homeZone(order);
-    const country = core.homeCountry(order);
     const name = firstName(primaryName(order));
     const category = visitCategory(booking, provider);
-    const svc = booking.serviceId ? core.serviceName(booking.serviceId, lang) : '';
+    const svc = booking.serviceId ? core.serviceName(booking.serviceId, lang, country) : '';
     const title = svc || tt.calTitle;
     const calDesc = svc || tt.calTitle;
     const extraRows = [
@@ -1102,7 +1110,7 @@ module.exports = function createHaldus(deps) {
       intro = svc ? tt.confirmedServiceIntro(providerName, svc) : tt.confirmedIntro(providerName);
       note = tt.confirmedNote;
       body = timeBox({ label: tt.time, start, end, address: booking.address, lang, zone, country, extraRows })
-        + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
+        + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang, country });
     } else if (kind === 'rescheduled') {
       subject = tt.subjRescheduled;
       heading = tt.rescheduledTitle;
@@ -1111,7 +1119,7 @@ module.exports = function createHaldus(deps) {
       const old = toDate(oldStart);
       body = (old ? `<p style="margin:0 0 6px 0;color:#5F5A54;font-size:13px;">${tt.oldTime}: <s>${escapeHtml(formatWhen(old, lang, zone))}, ${escapeHtml(formatTime(old, zone, country))}</s></p>` : '')
         + timeBox({ label: tt.newTime, start, end, address: booking.address, lang, zone, country, extraRows })
-        + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
+        + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang, country });
     } else if (kind === 'cancelled') {
       subject = tt.subjCancelled;
       heading = tt.cancelledTitle;
@@ -1125,7 +1133,7 @@ module.exports = function createHaldus(deps) {
       intro = tt.reminderIntro(providerName, formatTime(start, zone, country));
       body = timeBox({ label: tt.time, start, end, address: booking.address, lang, zone, country, extraRows })
         + P(tt.reminderAccess)
-        + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang });
+        + calendarLinks({ title, start, end, address: booking.address, description: calDesc, lang, country });
     }
 
     const html = wrap(
@@ -1144,7 +1152,7 @@ module.exports = function createHaldus(deps) {
 
   /** `byDesk`: the housekeeper set the times just now. The nightly top-up sends the letter and leaves the phone quiet */
   function scheduleEmail({ order, bookings, providerName, lang, byDesk = false }) {
-    const tt = t(lang);
+    const tt = t(lang, core.homeCountry(order));
     providerName = faceOf(order, providerName);
     const name = firstName(primaryName(order));
     const zone = core.homeZone(order);
@@ -1172,13 +1180,14 @@ module.exports = function createHaldus(deps) {
 
   /** The housekeeper ended the repeating visits and none is left: what drops out, extras included (Marko 23.12.2026) */
   function scheduleEndedEmail({ order, cancelled, providerName, lang }) {
-    const tt = t(lang);
+    const country = core.homeCountry(order);
+    const tt = t(lang, country);
     const zone = core.homeZone(order);
     const intro = tt.scheduleEndedIntro(faceOf(order, providerName));
     const rows = cancelled.map((b) => {
       const s = toDate(b.scheduledAt);
-      const what = b.serviceId ? `${core.serviceName(b.serviceId, lang)} · ` : '';
-      return `<p style="margin:8px 0 0 0;color:#5F5A54;font-size:15px;">${escapeHtml(`${what}${formatWhen(s, lang, zone)}, ${formatTime(s, zone, core.homeCountry(order))}`)}</p>`;
+      const what = b.serviceId ? `${core.serviceName(b.serviceId, lang, country)} · ` : '';
+      return `<p style="margin:8px 0 0 0;color:#5F5A54;font-size:15px;">${escapeHtml(`${what}${formatWhen(s, lang, zone)}, ${formatTime(s, zone, country)}`)}</p>`;
     }).join('');
     const html = wrap(
       H2(tt.scheduleEndedTitle) + P(`${tt.hello(escapeHtml(firstName(primaryName(order))))} ${escapeHtml(intro)}`)
@@ -1191,7 +1200,7 @@ module.exports = function createHaldus(deps) {
 
   /** `role` = the inviting partner's category; anything but cleaning gets the neutral intro */
   function welcomeEmail({ order, providerName, portalUrl, lang, role = 'cleaning', firstWhen }) {
-    const tt = t(lang);
+    const tt = t(lang, core.homeCountry(order));
     providerName = faceOf(order, providerName);
     const name = firstName(primaryName(order));
     let intro = role === 'cleaning' ? tt.welcomeIntro(providerName) : tt.welcomeIntroPartner(providerName);
@@ -1210,7 +1219,7 @@ module.exports = function createHaldus(deps) {
    * The name comes straight from the desk, not through faceOf: the letter is about who would join.
    */
   function joinHomeEmail({ order, providerName, url, lang }) {
-    const tt = t(lang);
+    const tt = t(lang, core.homeCountry(order));
     const p = String(providerName || '').trim();
     const html = wrap(
       H2(escapeHtml(tt.joinTitle(p))) + P(`${tt.hello(escapeHtml(firstName(primaryName(order))))} ${escapeHtml(tt.joinIntro(p))}`)
@@ -1223,8 +1232,8 @@ module.exports = function createHaldus(deps) {
 
   const dateOnly = (s) => new Date(`${s}T12:00:00Z`);
   /** "15.–22. sept" — for subjects and chips; "20–27 Dec" and "20–27 дек." in the reader's own language */
-  function periodShort(period, lang = 'et') {
-    const f = new Intl.DateTimeFormat(keeled.localeOf(lang), { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  function periodShort(period, lang = 'et', country) {
+    const f = new Intl.DateTimeFormat(countryLocale(keeled.localeOf(lang), country), { day: 'numeric', month: 'short', timeZone: 'UTC' });
     const a = dateOnly(period.from); const b = dateOnly(period.to);
     if (period.from === period.to) return f.format(a);
     if (core.langOf(lang) !== 'et') return f.formatRange(a, b);
@@ -1239,7 +1248,7 @@ module.exports = function createHaldus(deps) {
 
   /** Household: away period saved (+ which visits were cancelled) */
   function awayCustomerEmail({ order, period, cancelled, providerName, lang, by }) {
-    const tt = t(lang);
+    const tt = t(lang, core.homeCountry(order));
     providerName = faceOf(order, providerName);
     const name = firstName(primaryName(order));
     const rows = (cancelled || []).map((b) => {
@@ -1263,7 +1272,8 @@ module.exports = function createHaldus(deps) {
   /** Provider: customer marked themselves away */
   function awayProviderEmail({ provider, order, period, cancelled, removed }) {
     const L = langOf(provider);
-    const tt = t(L);
+    const country = core.countryOf(provider);
+    const tt = t(L, country);
     const who = primaryName(order) || tt.pClient;
     const hello = tt.hello(escapeHtml(greetName(provider)));
     const rows = (cancelled || []).map((b) => {
@@ -1277,7 +1287,7 @@ module.exports = function createHaldus(deps) {
       };
     }
     return {
-      subject: tt.pAwaySubj(who, periodShort(period, L)),
+      subject: tt.pAwaySubj(who, periodShort(period, L, country)),
       html: providerWrap(tt.pAwayTitle, `${hello} ${tt.pAwayIntro(escapeHtml(who), escapeHtml(primaryAddress(order) || ''), `<strong style="color:#141312;font-weight:400;">${escapeHtml(periodLabel(period, L))}</strong>`)}${period.note ? tt.pAwayNote(escapeHtml(period.note)) : ''}${tt.pAwayRest}`,
         rows ? `<ul style="list-style:none;padding:0;margin:0;background:#FFFFFF;padding:12px 28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</ul>` : `<p style="color:#5F5A54;font-size:15px;">${tt.awayNone}</p>`, undefined, L),
     };
@@ -1294,15 +1304,16 @@ module.exports = function createHaldus(deps) {
   }
 
   function requestReceivedEmail({ order, request, requestId, providerName, lang }) {
-    const tt = t(lang);
+    const country = core.homeCountry(order);
+    const tt = t(lang, country);
     providerName = faceOf(order, providerName);
     const name = firstName(primaryName(order));
-    const svc = requestName(request, lang);
+    const svc = requestName(request, lang, country);
     const kind = requestKind(request);
     const kindLabel = kind === 'question'
       ? core.pick({ et: 'Küsimus', en: 'Question', ru: 'Вопрос', es: 'Pregunta' }, lang)
       : kind === 'issue'
-        ? core.pick({ et: 'Teade', en: 'Report', ru: 'Обращение', es: 'Incidencia' }, lang)
+        ? core.pick({ et: 'Teade', en: 'Report', ru: 'Обращение', es: 'Incidencia' }, lang, country)
         : tt.service;
     const noteLabel = kind === 'question'
       ? core.pick({ et: 'Sinu küsimus', en: 'Your question', ru: 'Ваш вопрос', es: 'Tu pregunta' }, lang)
@@ -1338,10 +1349,11 @@ module.exports = function createHaldus(deps) {
 
   /** Visit kinds: the requested time does not work — propose another. Issue kind: reviewed, not under warranty. */
   function requestDeclinedEmail({ order, request, requestId, providerName, message, lang }) {
-    const tt = t(lang);
+    const country = core.homeCountry(order);
+    const tt = t(lang, country);
     providerName = faceOf(order, providerName);
     const name = firstName(primaryName(order));
-    const svc = requestName(request, lang);
+    const svc = requestName(request, lang, country);
     const issue = requestKind(request) === 'issue';
     const heading = issue ? tt.issueReviewedTitle : tt.requestDeclinedTitle;
     const intro = issue ? tt.issueReviewedIntro(providerName) : tt.requestDeclinedIntro(providerName);
@@ -1365,10 +1377,11 @@ module.exports = function createHaldus(deps) {
   }
 
   function requestAnsweredEmail({ order, request, requestId, providerName, message, lang }) {
-    const tt = t(lang);
+    const country = core.homeCountry(order);
+    const tt = t(lang, country);
     providerName = faceOf(order, providerName);
     const name = firstName(primaryName(order));
-    const svc = requestName(request, lang);
+    const svc = requestName(request, lang, country);
     const kind = requestKind(request);
     const title = kind === 'question'
       ? core.pick({ et: 'Vastus sinu küsimusele', en: 'Reply to your question', ru: 'Ответ на ваш вопрос', es: 'Respuesta a tu pregunta' }, lang)
@@ -1376,7 +1389,7 @@ module.exports = function createHaldus(deps) {
     const yours = kind === 'question'
       ? core.pick({ et: 'Sinu küsimus', en: 'Your question', ru: 'Ваш вопрос', es: 'Tu pregunta' }, lang)
       : kind === 'issue'
-        ? core.pick({ et: 'Sinu teade', en: 'Your report', ru: 'Ваше обращение', es: 'Tu incidencia' }, lang)
+        ? core.pick({ et: 'Sinu teade', en: 'Your report', ru: 'Ваше обращение', es: 'Tu incidencia' }, lang, country)
         : core.pick({ et: 'Sinu soov', en: 'Your request', ru: 'Ваша заявка', es: 'Tu solicitud' }, lang);
     const asked = lastClientText(request);
     const who = providerName || '';
@@ -1404,10 +1417,11 @@ module.exports = function createHaldus(deps) {
 
   /** The partner marked the visit behind a request as done */
   function requestCompletedEmail({ order, request, requestId, providerName, note, lang }) {
-    const tt = t(lang);
+    const country = core.homeCountry(order);
+    const tt = t(lang, country);
     providerName = faceOf(order, providerName);
     const name = firstName(primaryName(order));
-    const svc = requestName(request, lang);
+    const svc = requestName(request, lang, country);
     const title = lastClientText(request);
     const html = wrap(
       H2(`${tt.completedTitle}: ${escapeHtml(svc)}`) + P(`${tt.hello(escapeHtml(name))} ${escapeHtml(tt.completedIntro(providerName, svc))}`)
@@ -1437,7 +1451,7 @@ module.exports = function createHaldus(deps) {
    */
   function cleanerFlowersReminderEmail({ provider, items }) {
     const L = langOf(provider);
-    const tt = t(L);
+    const tt = t(L, core.countryOf(provider));
     const dayWord = (start, zone) => {
       const days = Math.round((core.parseDateStr(tallinnDateStr(start, zone)) - core.parseDateStr(todayTallinnStr(0, zone))) / 86400000);
       return days === 0 ? tt.pToday : days === 1 ? tt.pTomorrow : days === 2 ? tt.pDayAfter : formatWhen(start, L, zone);
@@ -1531,9 +1545,9 @@ module.exports = function createHaldus(deps) {
     );
   }
 
-  function providerMagicLinkEmail(url, lang) {
+  function providerMagicLinkEmail(url, lang, country) {
     const L = langOf(lang);
-    const tt = t(L);
+    const tt = t(L, country);
     return {
       subject: tt.pLinkSubj,
       html: providerWrap(tt.pLinkTitle, tt.pLinkIntro, '', { href: url }, L),
@@ -1543,8 +1557,8 @@ module.exports = function createHaldus(deps) {
   /** `lang` and `country`: providerMailLang(provider) and her desk's country for her; 'et' and no country for SUKODA's copy */
   function providerNewRequestEmail({ order, request, lang, country }) {
     const L = langOf(lang);
-    const tt = t(L);
-    const svc = requestName(request, L);
+    const tt = t(L, country);
+    const svc = requestName(request, L, country);
     const when = request.preferredDate ? formatWhen(core.parseDateStr(request.preferredDate), L) : tt.pSoon;
     const target = toDate(request.targetScheduledAt);
     const isReschedule = request.type === 'reschedule';
@@ -1588,7 +1602,7 @@ module.exports = function createHaldus(deps) {
 
   function providerDigestEmail({ provider, skipped }) {
     const L = langOf(provider);
-    const tt = t(L);
+    const tt = t(L, core.countryOf(provider));
     // A skipped date is a holiday (its Estonian name) or a time already taken (`taken`, said in her language)
     const rows = skipped.map((s) => `<li style="padding:8px 0;border-bottom:1px solid #E6E0D8;color:#5F5A54;font-size:15px;"><strong style="color:#141312;font-weight:400;">${escapeHtml(s.customerName)}</strong> — ${escapeHtml(inSentence(formatWhen(dateOnly(s.date), L, core.zoneOf(provider)), L))} (${escapeHtml(s.taken ? tt.pTaken : s.holiday)})</li>`).join('');
     return {
@@ -1805,12 +1819,12 @@ module.exports = function createHaldus(deps) {
   };
 
   /** A catalogue service in every language, so the desk shows its own; a title the provider wrote is one name, as written */
-  function namesOf(title, serviceId) {
+  function namesOf(title, serviceId, country) {
     if (title || !serviceId) return null;
-    return Object.fromEntries(core.LANGS.map((l) => [l, core.serviceName(serviceId, l)]));
+    return Object.fromEntries(core.LANGS.map((l) => [l, core.serviceName(serviceId, l, country)]));
   }
 
-  function serializeBooking(id, b) {
+  function serializeBooking(id, b, country) {
     return {
       id,
       orderId: b.orderId || null,
@@ -1825,7 +1839,7 @@ module.exports = function createHaldus(deps) {
       kind: b.kind || (b.serviceId ? 'extra' : 'regular'),
       serviceId: b.serviceId || null,
       serviceName: b.title || (b.serviceId ? core.serviceName(b.serviceId, 'et') : null),
-      serviceNames: namesOf(b.title, b.serviceId),
+      serviceNames: namesOf(b.title, b.serviceId, country),
       price: b.price || null,
       note: b.note || '',
       customerNote: b.customerNote || '',
@@ -1875,7 +1889,7 @@ module.exports = function createHaldus(deps) {
   };
 
   /** Another provider already coming to this home in the same window. */
-  async function findHomeConflicts(orderId, start, end, excludeId, providerId) {
+  async function findHomeConflicts(orderId, start, end, excludeId, providerId, country) {
     if (!orderId) return [];
     const excluded = [].concat(excludeId || []);
     const windowStart = new Date(start.getTime() - 12 * 3600000);
@@ -1896,7 +1910,7 @@ module.exports = function createHaldus(deps) {
       const labels = Object.fromEntries(core.LANGS.map((l) => {
         // after the first part a row goes on in lower case, as the desk's own rows do (haldus.html visitJobLine);
         // a name the provider typed stays as she typed it ("IKEA kapp")
-        const named = b.serviceId ? core.serviceName(b.serviceId, l) : core.pick(CLASH_ROW.cleaning, l);
+        const named = b.serviceId ? core.serviceName(b.serviceId, l, country) : core.pick(CLASH_ROW.cleaning, l);
         const what = b.title || named.charAt(0).toLocaleLowerCase(l) + named.slice(1);
         return [l, [core.pick(CLASH_ROW.home, l), b.providerName || core.pick(CLASH_ROW.someone, l), what].join(' · ')];
       }));
@@ -1905,12 +1919,12 @@ module.exports = function createHaldus(deps) {
     return out;
   }
 
-  async function slotConflicts(providerId, orderId, start, end, excludeId) {
-    const own = (await findConflicts(providerId, start, end, excludeId)).map((c) => {
+  async function slotConflicts(provider, orderId, start, end, excludeId) {
+    const own = (await findConflicts(provider.id, start, end, excludeId)).map((c) => {
       const labels = Object.fromEntries(core.LANGS.map((l) => [l, `${core.pick(CLASH_ROW.own, l)} · ${c.customerName}`]));
       return { ...c, label: labels.et, labels };
     });
-    const home = await findHomeConflicts(orderId, start, end, excludeId, providerId);
+    const home = await findHomeConflicts(orderId, start, end, excludeId, provider.id, core.countryOf(provider));
     return [...own, ...home];
   }
 
@@ -2052,7 +2066,7 @@ module.exports = function createHaldus(deps) {
       : (oldStart && oldEnd ? Math.round((oldEnd - oldStart) / 60000) : 180);
     const end = new Date(start.getTime() + dur * 60000);
 
-    const conflicts = await slotConflicts(provider.id, booking.orderId, start, end, [ref.id, ...extras.map((d) => d.id)]);
+    const conflicts = await slotConflicts(provider, booking.orderId, start, end, [ref.id, ...extras.map((d) => d.id)]);
     if (conflicts.length && !force) return { error: conflictError(conflicts), code: 'CONFLICT', conflicts, status: 409 };
 
     // Cal.com-linked visits: move the Cal booking too so the operator calendar stays truthful
@@ -2217,7 +2231,7 @@ module.exports = function createHaldus(deps) {
     if (by === 'customer' && provider) {
       await sendEmail({ to: providerReplyTo(provider) || provider.email, ...awayProviderEmail({ provider, order, period, cancelled: inRange }) });
     }
-    return { period: serializeAwayPeriod(period), cancelled: inRange.map((b) => serializeBooking(b.id, b)), kept: kept.map((b) => serializeBooking(b.id, b)) };
+    return { period: serializeAwayPeriod(period), cancelled: inRange.map((b) => serializeBooking(b.id, b, core.homeCountry(order))), kept: kept.map((b) => serializeBooking(b.id, b, core.homeCountry(order))) };
   }
 
   /**
@@ -2265,7 +2279,7 @@ module.exports = function createHaldus(deps) {
     const lang = langOf(order);
     const providerName = provider?.name || order.providerName || null;
     const upcoming = await upcomingBookingsForOrder(orderRef.id);
-    const tt = t(lang);
+    const tt = t(lang, core.homeCountry(fresh));
     const mail = upcoming.length
       ? (() => { const m = scheduleEmail({ order: fresh, bookings: upcoming, providerName, lang }); return { subject: tt.subjAwayRemoved, html: m.html.replace(escapeHtml(tt.scheduleTitle), escapeHtml(tt.awayRemovedTitle)).replace(escapeHtml(tt.scheduleIntro(providerName)), escapeHtml(tt.awayRemovedIntro(providerName))) }; })()
       : { subject: tt.subjAwayRemoved, html: wrap(H2(tt.awayRemovedTitle) + P(`${tt.hello(escapeHtml(firstName(primaryName(order))))} ${escapeHtml(tt.awayRemovedIntro(providerName))}`) + portalBlock(lang), lang) };
@@ -2297,17 +2311,17 @@ module.exports = function createHaldus(deps) {
     const lines = moves.map((m) => `${day(m.from)} → ${day(m.to)}${m.time ? `, ${escapeHtml(core.clockText(m.time, country))}` : ''}`).join('<br>');
     const title = core.pick({ et: 'Visiidi aeg muutus', en: 'Your visit time changed', ru: 'Время визита изменилось', es: 'Nueva hora para tu visita' }, L);
     const who = providerName || '';
-    const range = periodShort(period, L);
+    const range = periodShort(period, L, country);
     const said = core.pick({
       et: `${who} on eemal ${range} ja sinu visiit lükkus edasi. Kui uus aeg ei sobi, muuda seda rakenduses.`,
       en: `${who} is away ${range}. Your visit moved to a later date. If the new time does not suit, change it in the app.`,
       ru: `${who} отсутствует ${range}. Ваш визит перенесён на более поздний срок. Если новое время не подходит, измените его в приложении.`,
       es: `${who} estará fuera (${range}), así que tu visita se ha aplazado. Si la nueva hora no te viene bien, cámbiala en la app.`,
-    }, L);
+    }, L, country, [who]);
     return { subject: `SUKODA | ${title}`, html: wrap(H2(title) + P(escapeHtml(said)) + P(lines), L), push: visitTimePush(L, title, said) };
   }
 
-  function noEntryMail({ providerName, when: at, note = '', lang }) {
+  function noEntryMail({ providerName, when: at, note = '', lang, country }) {
     const L = core.langOf(lang);
     const who = providerName || '';
     const when = inSentence(at, L);
@@ -2317,12 +2331,12 @@ module.exports = function createHaldus(deps) {
       en: `${who} could not get into your home. The new time is ${when}. If it does not suit, change it in the app.`,
       ru: `Специалисту (${who}) не удалось попасть в дом. Новое время: ${when}. Если оно не подходит, измените его в приложении.`,
       es: `${who} no ha podido entrar en tu casa. Nueva hora: ${when}. Si no te viene bien, cámbiala en la app.`,
-    }, L);
+    }, L, country, [who]);
     return {
       subject: `SUKODA | ${title}`,
       html: wrap(
         H2(title) + P(escapeHtml(said))
-        + (note ? P(`${t(L).note}: ${escapeHtml(note)}`) : '')
+        + (note ? P(`${t(L, country).note}: ${escapeHtml(note)}`) : '')
         + `<div style="margin:32px 0;"><a href="${PORTAL_URL}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${core.pick({ et: 'Ava rakendus', en: 'Open the app', ru: 'Открыть приложение', es: 'Abrir la app' }, L)}</a></div>`,
         L,
       ),
@@ -2477,7 +2491,7 @@ module.exports = function createHaldus(deps) {
     await reqRef.set({ status: 'requested', bookingId: null, scheduledAt: null, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     try { await appendRequestMessage(reqRef, { by: 'provider', name: provider.name, homeLang: langOf(order), deskLang: langOf(provider), say: (L) => core.pick(reason
       ? { et: `Aeg tühistatud: ${reason}`, en: `Visit cancelled: ${reason}`, ru: `Визит отменён: ${reason}`, es: `Visita cancelada: ${reason}` }
-      : { et: 'Aeg tühistatud. Pakume uut aega.', en: 'Visit cancelled. We will suggest a new time.', ru: 'Визит отменён. Предложим новое время.', es: 'Visita cancelada. Te propondremos otra hora.' }, L) }); } catch (e) { console.error('cancel thread note failed', e); }
+      : { et: 'Aeg tühistatud. Pakume uut aega.', en: 'Visit cancelled. We will suggest a new time.', ru: 'Визит отменён. Предложим новое время.', es: 'Visita cancelada. Te propondremos otra hora.' }, L, core.homeCountry(order), [reason]) }); } catch (e) { console.error('cancel thread note failed', e); }
   }
 
   /** The door did not open. Offer the same time tomorrow. No charge. */
@@ -2502,7 +2516,7 @@ module.exports = function createHaldus(deps) {
     await ref.update({ noEntryAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
     let mailed = false;
     try {
-      mailed = (await notifyOrder(order, noEntryMail({ providerName: provider.name, when: `${formatWhen(start, langOf(order), zone)}, ${formatTime(start, zone, core.homeCountry(order))}`, note, lang: langOf(order) }), { replyTo: PORTAL_REPLY_TO })) > 0;
+      mailed = (await notifyOrder(order, noEntryMail({ providerName: provider.name, when: `${formatWhen(start, langOf(order), zone)}, ${formatTime(start, zone, core.homeCountry(order))}`, note, lang: langOf(order), country: core.homeCountry(order) }), { replyTo: PORTAL_REPLY_TO })) > 0;
     } catch (e) {
       console.error('no entry mail failed', ref.id, e);
     }
@@ -2657,7 +2671,7 @@ module.exports = function createHaldus(deps) {
   async function sendProviderMagicLink(providerDoc) {
     const raw = await issueProviderToken(providerDoc.ref);
     const url = `${HALDUS_URL}?token=${raw}`;
-    await sendEmail({ to: providerDoc.data().email, ...providerMagicLinkEmail(url, langOf(providerDoc.data())) });
+    await sendEmail({ to: providerDoc.data().email, ...providerMagicLinkEmail(url, langOf(providerDoc.data()), core.countryOf(providerDoc.data())) });
     return url;
   }
 
@@ -2805,16 +2819,16 @@ module.exports = function createHaldus(deps) {
 
   /** Display name for a request: catalogue service or the special "reschedule" type */
   /** `{ et, en, ru, es }` → `{ name, nameEn, nameRu, nameEs }`: the desk reads the field of its own language (haldus.html ownField) */
-  function fieldsByLang(field, text) {
+  function fieldsByLang(field, text, country) {
     const out = { [field]: text.et };
-    for (const code of core.LANGS.slice(1)) out[field + code.charAt(0).toUpperCase() + code.slice(1)] = text[code];
+    for (const code of core.LANGS.slice(1)) out[field + code.charAt(0).toUpperCase() + code.slice(1)] = countryWords(text[code], code, country);
     return out;
   }
 
-  function requestName(r, lang) {
+  function requestName(r, lang, country) {
     if (r.type === 'reschedule') return core.pick({ et: 'Aja muutmine', en: 'Reschedule visit', ru: 'Перенос визита', es: 'Cambio de hora de la visita' }, lang);
     if (r.ownService && r.ownService.name) return String(r.ownService.name);
-    return core.serviceName(r.serviceId, lang);
+    return core.serviceName(r.serviceId, lang, country);
   }
 
   /**
@@ -2856,7 +2870,7 @@ module.exports = function createHaldus(deps) {
       dur = Math.max(15, Number.isInteger(Number(durationMin)) && Number(durationMin) >= 15 ? Math.min(600, Number(durationMin)) : (svc?.durationMin || 60));
     }
     const end = new Date(start.getTime() + dur * 60000);
-    let conflicts = await slotConflicts(provider.id, request.orderId, start, end, excludeId);
+    let conflicts = await slotConflicts(provider, request.orderId, start, end, excludeId);
     // An extra done together with the clean sits inside that clean on purpose
     if (request.timeWindow === 'with-visit') conflicts = conflicts.filter((c) => !(c.orderId === request.orderId && c.providerId === provider.id));
     if (ownOk) conflicts = conflicts.filter((c) => c.providerId !== provider.id);
@@ -2876,7 +2890,7 @@ module.exports = function createHaldus(deps) {
     const placed = (L) => {
       const word = core.pick(by === 'client'
         ? { et: 'Aeg sobib', en: 'The time suits me', ru: 'Время подходит', es: 'Me viene bien' }
-        : { et: 'Aeg kinnitatud', en: 'Time confirmed', ru: 'Время подтверждено', es: 'Hora confirmada' }, L);
+        : { et: 'Aeg kinnitatud', en: 'Time confirmed', ru: 'Время подтверждено', es: 'Hora confirmada' }, L, core.homeCountry(order));
       return `${word}: ${inSentence(formatWhen(start, L, core.homeZone(order)), L)}, ${formatTime(start, core.homeZone(order), core.homeCountry(order))}`;
     };
     const threadLine = { by, name: threadName, ...(message ? { text: message } : { say: placed, homeLang: lang, deskLang: langOf(provider) }) };
@@ -2899,7 +2913,7 @@ module.exports = function createHaldus(deps) {
       // The ask was "move my visit" — once moved it is done. The visit itself carries the new time; nothing stays open.
       await reqRef.update({ status: 'completed', bookingId: target.ref.id, scheduledAt: Timestamp.fromDate(start), ...said, completedAt: FieldValue.serverTimestamp(), ...done });
       try { await appendRequestMessage(reqRef, threadLine); } catch (e) { console.error('confirm thread note failed', e); }
-      return { booking: serializeBooking(target.ref.id, result.updated) };
+      return { booking: serializeBooking(target.ref.id, result.updated, core.countryOf(provider)) };
     }
 
     const slot = await requestSlot({ provider, request, start, durationMin });
@@ -2925,11 +2939,11 @@ module.exports = function createHaldus(deps) {
     await reqRef.update({ status: 'confirmed', bookingId: booking.id, scheduledAt: Timestamp.fromDate(start), price, ...said, ...done });
     try { await appendRequestMessage(reqRef, threadLine); } catch (e) { console.error('confirm thread note failed', e); }
     await sendVisitNotification('confirmed', { order, booking, provider, request, byFamily: by === 'client' });
-    return { booking: serializeBooking(booking.id, booking) };
+    return { booking: serializeBooking(booking.id, booking, core.countryOf(provider)) };
   }
 
   /** `forDesk`: the server's own lines in the thread in the desk's language ([appendRequestMessage]) */
-  function serializeRequest(id, r, { forDesk = false } = {}) {
+  function serializeRequest(id, r, { forDesk = false, country } = {}) {
     return {
       id,
       type: r.type || 'service',
@@ -2942,9 +2956,9 @@ module.exports = function createHaldus(deps) {
       serviceId: r.serviceId || null,
       serviceName: requestName(r, 'et'),
       // The family's cards and the desk name the service in the page's language, whichever it switches to
-      serviceNames: Object.fromEntries(core.LANGS.map((l) => [l, requestName(r, l)])),
+      serviceNames: Object.fromEntries(core.LANGS.map((l) => [l, requestName(r, l, country)])),
       // The family page before serviceNames reads this one; it goes once both halves are deployed
-      serviceNameEn: requestName(r, 'en'),
+      serviceNameEn: requestName(r, 'en', country),
       targetBookingId: r.targetBookingId || null,
       targetScheduledAt: tsToIso(r.targetScheduledAt),
       category: r.category,
@@ -3000,11 +3014,11 @@ module.exports = function createHaldus(deps) {
   /** `extras`: confirmed visits that go with the wish, each as its own line, so she does not buy the flowers */
   function requestCancelledProviderEmail({ request, lang, extras = [], zone, country }) {
     const L = langOf(lang);
-    const tt = t(L);
-    const svc = requestName(request, L);
+    const tt = t(L, country);
+    const svc = requestName(request, L, country);
     const rows = extras.map((x) => {
       const start = toDate(x.scheduledAt);
-      return ROW(tt.droppedTime, escapeHtml(`${core.serviceName(x.serviceId, L)} · ${formatWhen(start, L, zone)}, ${formatTime(start, zone, country)}`));
+      return ROW(tt.droppedTime, escapeHtml(`${core.serviceName(x.serviceId, L, country)} · ${formatWhen(start, L, zone)}, ${formatTime(start, zone, country)}`));
     }).join('');
     return {
       subject: tt.pCancelSubj(svc, request.customerName || request.customerEmail),
@@ -3015,19 +3029,20 @@ module.exports = function createHaldus(deps) {
   /** To the housekeeper: the resident took the time she suggested. Mail and push in her desk's language */
   function proposalAcceptedProviderEmail({ provider, order, request, fromName, start }) {
     const L = langOf(provider);
-    const said = t(L).pAccepted(inSentence(formatWhen(start, L, core.homeZone(order)), L), formatTime(start, core.homeZone(order), core.countryOf(provider)));
-    const mail = requestMessageEmail({ toSide: 'provider', order, request, fromName, text: said, lang: L });
+    const country = core.countryOf(provider);
+    const said = t(L, country).pAccepted(inSentence(formatWhen(start, L, core.homeZone(order)), L), formatTime(start, core.homeZone(order), country));
+    const mail = requestMessageEmail({ toSide: 'provider', order, request, fromName, text: said, lang: L, country });
     // The template has no push of its own; the specialist hears it the way she hears a new wish
-    mail.push = push.message({ type: 'request_status', lang: L, title: `${requestName(request, L)} · ${fromName || primaryName(order) || ''}`.trim(), body: said, url: `${HALDUS_URL}?tab=requests` });
+    mail.push = push.message({ type: 'request_status', lang: L, title: `${requestName(request, L, country)} · ${fromName || primaryName(order) || ''}`.trim(), body: said, url: `${HALDUS_URL}?tab=requests` });
     return mail;
   }
 
-  function requestMessageEmail({ toSide, order, request, requestId, fromName, text, lang }) {
-    const svc = requestName(request, lang);
+  function requestMessageEmail({ toSide, order, request, requestId, fromName, text, lang, country = core.homeCountry(order) }) {
+    const svc = requestName(request, lang, country);
     const title = core.pick({ et: `Uus sõnum: ${svc}`, en: `New message: ${svc}`, ru: `Новое сообщение: ${svc}`, es: `Nuevo mensaje: ${svc}` }, lang);
     if (toSide === 'provider') {
       // `lang` is the desk's here (providerMailLang)
-      const pt = t(lang);
+      const pt = t(lang, country);
       return {
         subject: pt.pMsgSubj(svc, primaryName(order) || primaryEmail(order)),
         html: providerWrap(pt.pMsgTitle, pt.pMsgIntro(escapeHtml(fromName || primaryName(order) || pt.pClient), escapeHtml(svc)),
@@ -3035,7 +3050,7 @@ module.exports = function createHaldus(deps) {
           { href: `${HALDUS_URL}?tab=requests` }, langOf(lang)),
       };
     }
-    const tt = t(lang);
+    const tt = t(lang, country);
     const who = fromName || core.pick({ et: 'Meeskond', en: 'The team', ru: 'Команда', es: 'El equipo' }, lang);
     const wrote = core.pick({
       et: `${who} kirjutas sulle.`,
@@ -3136,7 +3151,7 @@ module.exports = function createHaldus(deps) {
 
   function planActivatedEmail({ provider, plan }) {
     const L = langOf(provider);
-    const tt = t(L);
+    const tt = t(L, core.countryOf(provider));
     const p = core.PROVIDER_PLANS[plan];
     const name = core.pick(p.names, L) || p.name;
     return {
@@ -3152,7 +3167,7 @@ module.exports = function createHaldus(deps) {
 
   function planEndedEmail({ provider }) {
     const L = langOf(provider);
-    const tt = t(L);
+    const tt = t(L, core.countryOf(provider));
     return {
       subject: tt.pPlanEndedSubj,
       html: wrap(
@@ -3170,7 +3185,7 @@ module.exports = function createHaldus(deps) {
    */
   function planCapEmail({ provider, limit }) {
     const L = langOf(provider);
-    const tt = t(L);
+    const tt = t(L, core.countryOf(provider));
     return {
       subject: tt.pPlanCapSubj,
       html: wrap(
@@ -3200,7 +3215,7 @@ module.exports = function createHaldus(deps) {
 
   function planInvoiceEmail({ provider, invoice }) {
     const L = langOf(provider);
-    const tt = t(L);
+    const tt = t(L, core.countryOf(provider));
     // 9,00 € in Estonian and Russian, 9.00 € in English
     const amount = (invoice.amount_paid / 100).toFixed(2).replace('.', L === 'en' ? '.' : ',');
     return {
@@ -3543,6 +3558,8 @@ module.exports = function createHaldus(deps) {
       name: provider.name || '',
       businessName: provider.businessName || '',
       role,
+      // The page asks for the home in the words of the desk's country („1 bedroom“ in the US)
+      country: core.countryOf(provider),
     };
     const plan = core.effectivePlan(provider);
     const limit = core.planLimit(plan);
@@ -3555,7 +3572,7 @@ module.exports = function createHaldus(deps) {
 
   function inviteProviderEmail({ provider, order }) {
     const L = langOf(provider);
-    const tt = t(L);
+    const tt = t(L, core.countryOf(provider));
     const name = primaryName(order) || primaryEmail(order);
     return {
       subject: tt.pInviteSubj(name),
@@ -3828,7 +3845,7 @@ module.exports = function createHaldus(deps) {
       body: {
         success: true,
         notified,
-        rhythm: advanced.map((it) => ({ id: it.id, name: core.maintenanceName(it, lang), nextDueAt: it.nextDueAt })),
+        rhythm: advanced.map((it) => ({ id: it.id, name: core.maintenanceName(it, lang, core.homeCountry(freshOrder)), nextDueAt: it.nextDueAt })),
       },
     };
   }
@@ -3840,7 +3857,7 @@ module.exports = function createHaldus(deps) {
    * Never includes an entrance code.
    */
   async function sendVisitDoneNotice({ order, booking, provider, note, advanced, lang }) {
-    const rhythmText = rhythmPlain(advanced, lang);
+    const rhythmText = rhythmPlain(advanced, lang, core.homeCountry(order));
     const clientNote = [note, rhythmText].filter(Boolean).join('\n');
     const done = (L) => [core.pick({ et: 'Tehtud.', en: 'Done.', ru: 'Сделано.', es: 'Hecho.' }, L), note].filter(Boolean).join(' ');
     if (booking.requestId) {
@@ -3860,7 +3877,7 @@ module.exports = function createHaldus(deps) {
     return n > 0;
   }
 
-  function providerSignupAccessEmail({ code, url, lang }) {
+  function providerSignupAccessEmail({ code, url, lang, country }) {
     const L = core.langOf(lang);
     const subject = core.pick({
       et: 'SUKODA Töölaud | Sinu sisenemiskood',
@@ -3873,7 +3890,7 @@ module.exports = function createHaldus(deps) {
       en: 'Enter this code on the desk or press the button. The code is valid for 10 minutes.',
       ru: 'Введите этот код на рабочем столе или нажмите кнопку. Код действует 10 минут.',
       es: 'Escribe este código en la pantalla de acceso o pulsa el botón. El código es válido durante 10 minutos.',
-    }, L);
+    }, L, country);
     const btn = core.pick({ et: 'Ava töölaud', en: 'Open the desk', ru: 'Открыть рабочий стол', es: 'Abrir agenda' }, L);
     return {
       subject,
@@ -4223,6 +4240,7 @@ module.exports = function createHaldus(deps) {
   /** To each household a deleted specialist served: what changed and what to do next. */
   function providerLeftEmail({ order, provider, lang }) {
     const L = core.langOf(lang);
+    const country = core.homeCountry(order);
     const name = String(provider?.name || '').trim() || core.pick({ et: 'Sinu spetsialist', en: 'Your specialist', ru: 'Ваш специалист', es: 'Tu profesional' }, L);
     const subject = core.pick({
       et: `SUKODA | ${name} ei käi enam sinu kodus`,
@@ -4235,12 +4253,12 @@ module.exports = function createHaldus(deps) {
       en: `${escapeHtml(name)} closed their SUKODA account. Upcoming visits are cancelled. The home and its upkeep list are kept. Open the app to invite someone new.`,
       ru: `Аккаунт SUKODA закрыт: ${escapeHtml(name)}. Предстоящие визиты отменены. Данные о доме и уход за ним сохранены. Откройте приложение, чтобы пригласить нового специалиста.`,
       es: `${escapeHtml(name)} ha cerrado su cuenta de SUKODA. Las próximas visitas se han cancelado. Tu casa y su mantenimiento se conservan. Puedes invitar a otra persona desde la app.`,
-    }, L);
+    }, L, country, [escapeHtml(name)]);
     const button = core.pick({ et: 'Ava rakendus', en: 'Open the app', ru: 'Открыть приложение', es: 'Abrir la app' }, L);
     return {
       subject,
       html: wrap(
-        H2(escapeHtml(core.pick({ et: 'Visiidid on tühistatud', en: 'Visits are cancelled', ru: 'Визиты отменены', es: 'Visitas canceladas' }, L)))
+        H2(escapeHtml(core.pick({ et: 'Visiidid on tühistatud', en: 'Visits are cancelled', ru: 'Визиты отменены', es: 'Visitas canceladas' }, L, country)))
         + P(body)
         + `<div style="margin:32px 0;"><a href="${PORTAL_URL}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${button}</a></div>`,
         L,
@@ -4864,9 +4882,9 @@ module.exports = function createHaldus(deps) {
           audience: 'desk',
           createdAt: FieldValue.serverTimestamp(),
         });
-        sent = await sendEmail({ to: email, ...providerSignupAccessEmail({ code, url, lang: lang || langOf(providerDoc.data()) }) });
+        sent = await sendEmail({ to: email, ...providerSignupAccessEmail({ code, url, lang: lang || langOf(providerDoc.data()), country: core.countryOf(providerDoc.data()) }) });
       } else {
-        sent = await sendEmail({ to: email, ...providerMagicLinkEmail(url, lang || langOf(providerDoc.data())) });
+        sent = await sendEmail({ to: email, ...providerMagicLinkEmail(url, lang || langOf(providerDoc.data()), core.countryOf(providerDoc.data())) });
       }
       // The desk is made: the next press finds it and sends the sign-in code
       if (sent === false) return res.status(500).json(MAIL_REFUSED);
@@ -5017,7 +5035,7 @@ module.exports = function createHaldus(deps) {
 
       const bookings = bookingSnap.docs
         .filter((d) => orderIds.has(d.data().orderId))
-        .map((d) => serializeBooking(d.id, d.data()));
+        .map((d) => serializeBooking(d.id, d.data(), core.countryOf(provider)));
       const nowKey = core.monthKey(new Date().toISOString(), deskZone);
       const invoice = core.invoiceSummary(invoiceSnap.docs.map((d) => {
         const b = d.data();
@@ -5026,7 +5044,7 @@ module.exports = function createHaldus(deps) {
           orderId: b.orderId || null,
           customerName: b.anonymized ? 'Kustutatud kodu' : (b.customerName || ''),
           serviceName: b.title || (b.serviceId ? core.serviceName(b.serviceId, 'et') : ''),
-          serviceNames: namesOf(b.title, b.serviceId),
+          serviceNames: namesOf(b.title, b.serviceId, core.countryOf(provider)),
           serviceId: b.serviceId || null,
           // A home deleted by its resident is gone from ownIds; its done work still counts for the specialist's invoice
           deletedOwnHome: b.deletedOwnHome === true,
@@ -5037,7 +5055,7 @@ module.exports = function createHaldus(deps) {
           scheduledAt: tsToIso(b.scheduledAt),
         };
       }).filter((row) => ownIds.has(row.orderId) || row.deletedOwnHome), { months: [core.shiftMonthKey(nowKey, -1), nowKey], zone: deskZone, currency: core.deskCurrency(provider) });
-      const requests = requestSnap.docs.map((d) => serializeRequest(d.id, d.data(), { forDesk: true }));
+      const requests = requestSnap.docs.map((d) => serializeRequest(d.id, d.data(), { forDesk: true, country: core.countryOf(provider) }));
 
       // Keep lightweight retention stats fresh on the provider doc for trust badges
       const completedRecent = invoiceSnap.docs.filter((d) => d.data().status === 'completed').length;
@@ -5059,7 +5077,7 @@ module.exports = function createHaldus(deps) {
         catalogue: core.SERVICE_CATALOGUE.filter((s) => (s.kind || 'visit') !== 'question' && (providerServices(provider).includes(s.category) || (s.id === 'flowers' && providerServices(provider).includes('cleaning') && core.countryOf(provider) === 'EE'))).map((s) => ({
           id: s.id,
           category: s.category,
-          ...fieldsByLang('name', s.name),
+          ...fieldsByLang('name', s.name, core.countryOf(provider)),
           // SUKODA's guide prices are Estonian euros: a desk that charges in dollars or pounds gets none
           ...fieldsByLang('priceHint', core.deskCurrency(provider) === 'EUR' ? s.priceHint : {}),
           customPrice: core.cleanerExtraPrice(provider.availability, s.id),
@@ -5068,8 +5086,8 @@ module.exports = function createHaldus(deps) {
         // Upkeep the housekeeper can take on at a home; `byProvider` = typically part of a cleaning service
         maintenanceCatalogue: core.maintenanceCatalogueFor(core.countryOf(provider)).map((m) => ({
           id: m.id,
-          ...fieldsByLang('name', m.name),
-          ...fieldsByLang('hint', m.hint),
+          ...fieldsByLang('name', m.name, core.countryOf(provider)),
+          ...fieldsByLang('hint', m.hint, core.countryOf(provider)),
           intervalMonths: m.intervalMonths,
           byProvider: !!m.byProvider,
           homeTypes: m.homeTypes,
@@ -5128,7 +5146,7 @@ module.exports = function createHaldus(deps) {
       res.status(200).json({
         success: true,
         customer: serializeCustomer(orderId, doc.data(), role || 'cleaning', provider.id),
-        createdVisits: created.map((c) => serializeBooking(c.id, c)),
+        createdVisits: created.map((c) => serializeBooking(c.id, c, core.countryOf(provider))),
         skippedHolidays: skipped,
         welcomeSent,
         inviteUrl: home.portalUrl || null,
@@ -5387,7 +5405,7 @@ module.exports = function createHaldus(deps) {
       res.status(200).json({
         success: true,
         schedule: serializeSchedule(update.schedule),
-        created: created.map((c) => serializeBooking(c.id, c)),
+        created: created.map((c) => serializeBooking(c.id, c, core.countryOf(provider))),
         removed,
         notified,
         skippedHolidays: skipped,
@@ -5422,7 +5440,7 @@ module.exports = function createHaldus(deps) {
 
       if (!markCompleted) {
         if (core.isDateAway(order.awayPeriods, b.date) && !b.force) return res.status(409).json({ error: { et: 'Klient on sel päeval eemal. Vali teine päev või salvesta siiski.', en: 'The client is away that day. Pick another day or save anyway.', ru: 'Клиент в этот день в отъезде. Выберите другой день или всё равно сохраните.', es: 'El cliente está fuera ese día. Elige otro día o guarda de todos modos.' }, code: 'AWAY', conflicts: [] });
-        const conflicts = await slotConflicts(provider.id, ref.id, start, end);
+        const conflicts = await slotConflicts(provider, ref.id, start, end);
         if (conflicts.length && !b.force) return res.status(409).json({ error: conflictError(conflicts), code: 'CONFLICT', conflicts });
       }
 
@@ -5440,7 +5458,7 @@ module.exports = function createHaldus(deps) {
         await sendVisitNotification('confirmed', { order, booking, provider });
       }
 
-      res.status(200).json({ success: true, booking: serializeBooking(booking.id, booking) });
+      res.status(200).json({ success: true, booking: serializeBooking(booking.id, booking, core.countryOf(provider)) });
     },
 
     'POST /api/haldus/visits/reschedule': async (req, res) => {
@@ -5456,7 +5474,7 @@ module.exports = function createHaldus(deps) {
       const extras = await extrasWith(ref, booking, core.homeZone(order));
       const result = await rescheduleVisit({ provider, ref, booking, order, start, durationMin: b.durationMin, note: b.note, force: b.force, notify: b.notify !== false, extras });
       if (result.error) return res.status(result.status).json(result);
-      res.status(200).json({ success: true, booking: serializeBooking(ref.id, result.updated) });
+      res.status(200).json({ success: true, booking: serializeBooking(ref.id, result.updated, core.countryOf(provider)) });
     },
 
     'POST /api/haldus/visits/cancel': async (req, res) => {
@@ -5650,7 +5668,7 @@ module.exports = function createHaldus(deps) {
       // Marko 23.11.2026: the same recipients as for a written reply, no new ones
       await notifyRequest(order, request, requestMessageEmail({ toSide: 'client', order, request, requestId: reqRef.id, fromName: provider.name, text: offer(homeLang), lang: homeLang }), { replyTo: PORTAL_REPLY_TO });
       const fresh = await reqRef.get();
-      res.status(200).json({ success: true, request: serializeRequest(reqRef.id, fresh.data(), { forDesk: true }) });
+      res.status(200).json({ success: true, request: serializeRequest(reqRef.id, fresh.data(), { forDesk: true, country: core.countryOf(provider) }) });
     },
 
     /** The provider writes on a request without closing it — a clarifying question, an update. Client is notified. */
@@ -5673,7 +5691,7 @@ module.exports = function createHaldus(deps) {
       }
       await notifyRequest(acc.order, reqDoc.data(), requestMessageEmail({ toSide: 'client', order: acc.order, request: reqDoc.data(), requestId: reqRef.id, fromName: provider.name, text, lang: langOf(acc.order) }), { replyTo: PORTAL_REPLY_TO });
       const fresh = await reqRef.get();
-      res.status(200).json({ success: true, request: serializeRequest(reqRef.id, fresh.data(), { forDesk: true }) });
+      res.status(200).json({ success: true, request: serializeRequest(reqRef.id, fresh.data(), { forDesk: true, country: core.countryOf(provider) }) });
     },
 
     /** Answer in writing — questions, or anything that needs no visit. Closes the request as 'answered'. */
@@ -5717,7 +5735,7 @@ module.exports = function createHaldus(deps) {
       // An issue that is not covered is "reviewed", a visit slot that does not fit needs a new time
       const fallback = (L) => core.pick(kind === 'issue'
         ? { et: 'Kui soovid, tellime töö tasulisena.', en: 'If you wish, we can arrange it as paid work.', ru: 'Если хотите, выполним эту работу платно.', es: 'Si quieres, lo hacemos como trabajo de pago.' }
-        : { et: 'Soovitud aeg ei sobi. Paku palun uut aega.', en: 'This time does not suit. Please suggest another.', ru: 'Это время не подходит. Предложите, пожалуйста, другое.', es: 'Esa hora no me viene bien. Propón otra, por favor.' }, L);
+        : { et: 'Soovitud aeg ei sobi. Paku palun uut aega.', en: 'This time does not suit. Please suggest another.', ru: 'Это время не подходит. Предложите, пожалуйста, другое.', es: 'Esa hora no me viene bien. Propón otra, por favor.' }, L, core.homeCountry(acc.order));
       const claim = await claimRequest(reqRef);
       if (claim.state !== 'ok') return res.status(claim.state === 'busy' ? 409 : 400).json({ error: claim.state === 'busy' ? WISH_ERR.busy : WISH_ERR.answered });
       await releaseRequest(reqRef, { status: 'declined', outcome: kind === 'issue' ? 'not_covered' : 'new_time', providerMessage: message.slice(0, 300), proposal: FieldValue.delete(), declinedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
@@ -5779,7 +5797,7 @@ module.exports = function createHaldus(deps) {
     const today = todayTallinnStr(0, core.homeZone(order));
     const tm = termsFor(order, category);
     const includedText = core.pick(core.INCLUDED_LABEL, L);
-    const locale = core.pick({ et: 'et-EE', en: 'en-GB', ru: 'ru-RU', es: 'es-ES' }, L);
+    const locale = countryLocale(core.pick({ et: 'et-EE', en: 'en-GB', ru: 'ru-RU', es: 'es-ES' }, L), core.homeCountry(order));
     const fmt = (d) => {
       const date = core.parseDateStr(d);
       if (!date) return d;
@@ -5788,7 +5806,7 @@ module.exports = function createHaldus(deps) {
     // A free-text message ("something else", a note to the housekeeper) has no price line at all
     if (svc && (svc.id === 'other' || svc.id === 'cleaning-note')) return { text: '', included: false };
     // A quote-first question (extra works from the builder) shows its hint, not "free"
-    if (svc && svc.pricing === 'quote') return { text: core.pick(svc.priceHint, L) || '', included: false };
+    if (svc && svc.pricing === 'quote') return { text: core.pick(svc.priceHint, L, core.homeCountry(order)) || '', included: false };
     if (svc && (svc.kind || 'visit') === 'question') {
       return { text: core.pick({ et: 'Tasuta', en: 'Free', ru: 'Бесплатно', es: 'Gratis' }, L), included: true };
     }
@@ -5807,14 +5825,14 @@ module.exports = function createHaldus(deps) {
     if (cleanerIncluded) return cleanerIncluded;
     if (covered && tm.until && tm.until < today) {
       const billedSep = core.pick({ et: ' · arve ', en: ' · billed by ', ru: ' · счёт от ', es: ' · factura de ' }, L);
-      return { text: (tm.after || core.pick(svc?.priceHint, L) || '') + (tm.billedBy ? billedSep + tm.billedBy : ''), included: false, expired: tm.until };
+      return { text: (tm.after || core.pick(svc?.priceHint, L, core.homeCountry(order)) || '') + (tm.billedBy ? billedSep + tm.billedBy : ''), included: false, expired: tm.until };
     }
     // Her own typed price counts in a home she brought
     const customPrice = svc ? core.cleanerPriceFor(order, availability, svc.id) : '';
     if (customPrice) return { text: customPrice, included: false };
     if (!showPrices) return { text: '', included: false };
     // Not covered by this home's deal: show the guide price only.
-    const hint = core.pick(svc?.priceHint, L) || tm?.after || '';
+    const hint = core.pick(svc?.priceHint, L, core.homeCountry(order)) || tm?.after || '';
     return { text: hint, included: false };
   }
 
@@ -5833,16 +5851,17 @@ module.exports = function createHaldus(deps) {
    */
   function serializeMaintenance(order, lang, { routes, provider, partners } = {}) {
     const today = todayTallinnStr(0, core.homeZone(order));
+    const country = core.homeCountry(order);
     const homeType = core.HOME_TYPES.includes(order.homeProfile?.homeType) ? order.homeProfile.homeType : null;
     const items = (Array.isArray(order.maintenance) ? order.maintenance : []).map((it) => {
       const svc = it.serviceId ? core.getService(it.serviceId) : null;
       return {
-        id: it.id, catalogId: it.catalogId || null, name: core.maintenanceName(it, lang), intervalMonths: it.intervalMonths,
+        id: it.id, catalogId: it.catalogId || null, name: core.maintenanceName(it, lang, country), intervalMonths: it.intervalMonths,
         lastDoneAt: it.lastDoneAt || null, lastDoneBy: it.lastDoneBy || null, nextDueAt: it.nextDueAt, state: core.maintenanceState(it, today), note: it.note || '',
         doneBy: it.doneBy === 'provider' && provider ? 'provider' : 'home',
-        serviceId: svc ? svc.id : null, serviceName: svc ? (svc.name[lang] || svc.name.et) : null,
+        serviceId: svc ? svc.id : null, serviceName: svc ? core.pick(svc.name, lang, country) : null,
         orderable: !!(svc && routes && routes[svc.category]),
-        hint: it.catalogId ? (core.MAINTENANCE_CATALOGUE.find((m) => m.id === it.catalogId)?.hint[lang] || '') : '',
+        hint: it.catalogId ? (core.pick(core.MAINTENANCE_CATALOGUE.find((m) => m.id === it.catalogId)?.hint, lang, country) || '') : '',
         // Who this lands on: the housekeeper as part of her service, the partner who'd be ordered, or the household
         doer: it.doneBy === 'provider' && provider ? 'provider' : (svc && partners?.[svc.category]) ? 'partner' : 'home',
         doerName: it.doneBy === 'provider' && provider ? provider.name : (svc && partners?.[svc.category]?.name) || null,
@@ -5850,9 +5869,9 @@ module.exports = function createHaldus(deps) {
       };
     }).sort((a, b) => (a.nextDueAt < b.nextDueAt ? -1 : 1));
     const have = new Set(items.map((i) => i.catalogId).filter(Boolean));
-    const suggestions = core.maintenanceCatalogueFor(core.homeCountry(order))
+    const suggestions = core.maintenanceCatalogueFor(country)
       .filter((m) => !have.has(m.id) && (!homeType || m.homeTypes.includes(homeType)))
-      .map((m) => ({ id: m.id, name: m.name[lang] || m.name.et, hint: m.hint[lang] || m.hint.et, intervalMonths: m.intervalMonths, houseOnly: !m.homeTypes.includes('apartment'), byProvider: !!m.byProvider }));
+      .map((m) => ({ id: m.id, name: core.pick(m.name, lang, country), hint: core.pick(m.hint, lang, country), intervalMonths: m.intervalMonths, houseOnly: !m.homeTypes.includes('apartment'), byProvider: !!m.byProvider }));
     return {
       homeType, items, suggestions, intervals: core.MAINTENANCE_INTERVALS, today,
       remindersEnabled: order.maintenanceReminders !== false,
@@ -5865,7 +5884,7 @@ module.exports = function createHaldus(deps) {
   function serializeMaintenanceForProvider(order) {
     const today = todayTallinnStr(0, core.homeZone(order));
     return (Array.isArray(order.maintenance) ? order.maintenance : []).map((it) => ({
-      id: it.id, catalogId: it.catalogId || null, name: core.maintenanceName(it, 'et'), nameEn: core.maintenanceName(it, 'en'), intervalMonths: it.intervalMonths,
+      id: it.id, catalogId: it.catalogId || null, name: core.maintenanceName(it, 'et'), nameEn: core.maintenanceName(it, 'en', core.homeCountry(order)), intervalMonths: it.intervalMonths,
       lastDoneAt: it.lastDoneAt || null, lastDoneBy: it.lastDoneBy || null, nextDueAt: it.nextDueAt, state: core.maintenanceState(it, today),
       doneBy: it.doneBy === 'provider' ? 'provider' : 'home', note: it.note || '',
     })).sort((a, b) => (a.nextDueAt < b.nextDueAt ? -1 : 1));
@@ -5918,7 +5937,7 @@ module.exports = function createHaldus(deps) {
 
   /** To the household, when the housekeeper ticks something off: no reminder needed, just "done" */
   function maintenanceDoneEmail({ order, item, provider, lang }) {
-    const name = core.maintenanceName(item, lang);
+    const name = core.maintenanceName(item, lang, core.homeCountry(order));
     const when = core.parseDateStr(item.lastDoneAt);
     const next = core.parseDateStr(item.nextDueAt);
     const locale = core.pick({ et: 'et-EE', en: 'en-GB', ru: 'ru-RU', es: 'es-ES' }, lang);
@@ -5953,11 +5972,11 @@ module.exports = function createHaldus(deps) {
   }
 
   /** Plain lines for the request mail: the new due date, never the one just passed. No access codes. */
-  function rhythmPlain(items, lang) {
+  function rhythmPlain(items, lang, country) {
     const L = core.langOf(lang);
     const nextWord = core.pick({ et: 'järgmine kord', en: 'next due', ru: 'следующий раз', es: 'próxima vez:' }, L);
     return (items || []).map((it) => {
-      const name = core.maintenanceName(it, L);
+      const name = core.maintenanceName(it, L, country);
       const due = it.nextDueAt ? core.parseDateStr(it.nextDueAt) : null;
       const when = due ? inSentence(formatWhen(due, L), L) : '';
       return when ? `${name} — ${nextWord} ${when}` : name;
@@ -5965,11 +5984,11 @@ module.exports = function createHaldus(deps) {
   }
 
   /** HTML lines for the visit-done mail. Same dates as rhythmPlain. */
-  function rhythmMovedLines(items, lang) {
+  function rhythmMovedLines(items, lang, country) {
     const L = core.langOf(lang);
     const nextWord = core.pick({ et: 'järgmine kord', en: 'next due', ru: 'следующий раз', es: 'próxima vez:' }, L);
     return (items || []).map((it) => {
-      const name = escapeHtml(core.maintenanceName(it, L));
+      const name = escapeHtml(core.maintenanceName(it, L, country));
       const due = it.nextDueAt ? core.parseDateStr(it.nextDueAt) : null;
       const when = due ? `${nextWord} ${escapeHtml(inSentence(formatWhen(due, L), L))}` : '';
       return `<p style="margin:0 0 8px 0;color:#141312;font-size:16px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;font-weight: 400;">${name}${when ? ` <span style="color:#5F5A54;font-size:13px;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">· ${when}</span>` : ''}</p>`;
@@ -5979,6 +5998,7 @@ module.exports = function createHaldus(deps) {
   /** Resident notice when a visit is marked done and it was not tied to a request. Same recipients as other visit mail. */
   function visitDoneEmail({ order, provider, note, items, lang }) {
     const L = core.langOf(lang);
+    const country = core.homeCountry(order);
     const copy = {
       et: {
         subject: 'SUKODA | Tehtud',
@@ -6001,14 +6021,14 @@ module.exports = function createHaldus(deps) {
         moved: 'Las próximas fechas de estas tareas ya están apuntadas en Mantenimiento. No tienes que hacer nada.',
       },
     }[L];
-    const tt = t(L);
+    const tt = t(L, country);
     const list = (items || []).length
-      ? `<div style="background:#FFFFFF;padding:20px 28px;margin-bottom:20px;border: 1px solid #E6E0D8;border-radius: 20px;">${rhythmMovedLines(items, L)}</div>`
-        + P(copy.moved)
+      ? `<div style="background:#FFFFFF;padding:20px 28px;margin-bottom:20px;border: 1px solid #E6E0D8;border-radius: 20px;">${rhythmMovedLines(items, L, country)}</div>`
+        + P(countryWords(copy.moved, L, country))
       : '';
     const html = wrap(
       H2(tt.completedTitle)
-      + P(`${tt.hello(escapeHtml(firstName(primaryName(order))))} ${escapeHtml(copy.intro(provider?.name || ''))}`)
+      + P(`${tt.hello(escapeHtml(firstName(primaryName(order))))} ${escapeHtml(countryWords(copy.intro(provider?.name || ''), L, country, [provider?.name]))}`)
       + (note ? P(`${tt.note}: ${escapeHtml(note)}`) : '')
       + list
       + P(tt.completedNote)
@@ -6022,12 +6042,13 @@ module.exports = function createHaldus(deps) {
   /** To the provider: what is due at her clients' homes in the next two weeks, one mail, one line per item */
   function providerMaintenanceReminderEmail({ provider, entries }) {
     const lang = core.langOf(provider);
+    const country = core.countryOf(provider);
     const rows = entries.map(({ order, item }) => `<div style="padding:14px 0;border-top:1px solid #E6E0D8;">
-        <p style="margin:0 0 2px 0;color:#141312;font-size:16px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;font-weight: 400;">${escapeHtml(core.maintenanceName(item, lang))} <span style="color:#5F5A54;font-size:13px;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">· ${escapeHtml(formatWhen(core.parseDateStr(item.nextDueAt), lang))}</span></p>
+        <p style="margin:0 0 2px 0;color:#141312;font-size:16px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;font-weight: 400;">${escapeHtml(core.maintenanceName(item, lang, country))} <span style="color:#5F5A54;font-size:13px;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">· ${escapeHtml(formatWhen(core.parseDateStr(item.nextDueAt), lang))}</span></p>
         <p style="margin:0;color:#5F5A54;font-size:13px;">${escapeHtml(primaryName(order) || '')} · ${escapeHtml(primaryAddress(order) || '')}</p>
       </div>`).join('');
     const n = entries.length;
-    const one = n === 1 ? `${core.maintenanceName(entries[0].item, lang)} · ${primaryName(entries[0].order)}` : '';
+    const one = n === 1 ? `${core.maintenanceName(entries[0].item, lang, country)} · ${primaryName(entries[0].order)}` : '';
     const deskTitle = core.pick({ et: 'Hooldustööd sinu klientide kodudes', en: 'Upkeep at your clients’ homes', ru: 'Уход за домом у ваших клиентов', es: 'Mantenimiento en las casas de tus clientes' }, lang);
     // The push has no list: one job is named, more are counted
     const deskBody = one || core.pick({
@@ -6132,18 +6153,19 @@ module.exports = function createHaldus(deps) {
   function docsBucket() { return admin.storage().bucket(DOCS_BUCKET); }
   /** To the household: what is coming up, one line per item, with a way to get it done from the portal */
   function maintenanceReminderEmail({ order, items, lang }) {
+    const country = core.homeCountry(order);
     const rows = items.map((it) => {
-      const name = core.maintenanceName(it, lang);
+      const name = core.maintenanceName(it, lang, country);
       const due = core.parseDateStr(it.nextDueAt);
       const cat = it.catalogId ? core.MAINTENANCE_CATALOGUE.find((m) => m.id === it.catalogId) : null;
-      const hint = cat ? core.pick(cat.hint, lang) : (it.note || '');
+      const hint = cat ? core.pick(cat.hint, lang, country) : (it.note || '');
       return `<div style="padding:16px 0;border-top:1px solid #E6E0D8;">
         <p style="margin:0 0 4px 0;color:#141312;font-size:16px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;font-weight: 400;">${escapeHtml(name)} <span style="color:#5F5A54;font-size:13px;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">· ${escapeHtml(formatWhen(due, lang))}</span></p>
         ${hint ? `<p style="margin:0;color:#5F5A54;font-size:13px;line-height:1.6;">${escapeHtml(hint)}</p>` : ''}
       </div>`;
     }).join('');
     const n = items.length;
-    const one = core.maintenanceName(items[0], lang);
+    const one = core.maintenanceName(items[0], lang, country);
     const rhythmTitle = core.pick({ et: 'Kodu hooldus', en: 'Home upkeep', ru: 'Уход за домом', es: 'Mantenimiento' }, lang);
     const rhythmBody = n === 1 ? one : core.pick({ et: `${n} tööd kahe nädala jooksul`, en: `${n} jobs in the next two weeks`, ru: `${n} ${core.ruPlural(n, 'работа', 'работы', 'работ')} в ближайшие две недели`, es: `${n} tareas en las próximas dos semanas` }, lang);
     return {
@@ -6161,7 +6183,7 @@ module.exports = function createHaldus(deps) {
           en: `${escapeHtml(primaryAddress(order) || 'Your home')}: the upkeep below is due within the next two weeks. Do it yourself and tick it off in the app, or book it in the app.`,
           ru: `${escapeHtml(primaryAddress(order) || 'Ваш дом')}: эти работы нужно сделать в ближайшие две недели. Сделайте сами и отметьте в приложении или закажите работу в приложении.`,
           es: `${escapeHtml(primaryAddress(order) || 'Tu casa')}: conviene hacer estas tareas en las próximas dos semanas. Puedes hacerlas tú y marcarlas como hechas en la app, o solicitarlas en la app.`,
-        }, lang))
+        }, lang, country, [escapeHtml(primaryAddress(order))]))
         + `<div style="background:#FFFFFF;padding:8px 28px 12px;margin-bottom:28px;border: 1px solid #E6E0D8;border-radius: 20px;">${rows}</div>`
         + `<div style="margin:32px 0;"><a href="${PORTAL_URL}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">${core.pick({ et: 'Ava rakendus', en: 'Open the app', ru: 'Открыть приложение', es: 'Abrir la app' }, lang)}</a></div>`
         + P(core.pick({
@@ -6274,7 +6296,7 @@ module.exports = function createHaldus(deps) {
       // Flowers come with the housekeeper, who is already on the list as herself: no second row for them
       const partners = Object.entries(partnerDocs).filter(([cat, p]) => p && cat !== 'flowers').map(([cat, p]) => ({
         category: cat,
-        label: core.categoryLabel(cat, lang),
+        label: core.categoryLabel(cat, lang, core.homeCountry(order)),
         name: p.name,
         contactName: p.contactName || '',
         businessName: p.businessName || '',
@@ -6316,8 +6338,8 @@ module.exports = function createHaldus(deps) {
         showPrices,
         // Who handles each category for this home: a named partner, or SUKODA finds one
         // Garden has no place in an apartment unless someone actually offers it
-        categories: Object.entries(core.SERVICE_CATEGORIES).filter(([id]) => !(id === 'garden' && order.homeProfile?.homeType === 'apartment' && !routes.garden)).map(([id, c]) => ({
-          id, label: c[lang] || c.et,
+        categories: Object.entries(core.SERVICE_CATEGORIES).filter(([id]) => !(id === 'garden' && order.homeProfile?.homeType === 'apartment' && !routes.garden)).map(([id]) => ({
+          id, label: core.categoryLabel(id, lang, core.homeCountry(order)),
           partnerName: partnerDocs[id]?.name || null,
           partnerBusiness: partnerDocs[id]?.businessName || '',
           terms: termsFor(order, id),
@@ -6337,10 +6359,10 @@ module.exports = function createHaldus(deps) {
             id: s.id,
             kind: s.kind || 'visit',
             category: effectiveCategory(s, routes),
-            categoryLabel: core.categoryLabel(effectiveCategory(s, routes), lang),
-            name: s.name[lang] || s.name.et,
+            categoryLabel: core.categoryLabel(effectiveCategory(s, routes), lang, core.homeCountry(order)),
+            name: core.pick(s.name, lang, core.homeCountry(order)),
             // "Hind tunni järgi." has no place under a service that is in the price
-            description: core.serviceDescription(s, lang, priceLabel.included === true),
+            description: core.serviceDescription(s, lang, priceLabel.included === true, core.homeCountry(order)),
             priceHint: core.residentPriceHint(order, avail, s, lang, showPrices),
             durationMin: s.durationMin,
             priceLabel,
@@ -6348,8 +6370,8 @@ module.exports = function createHaldus(deps) {
         }),
         timeWindows: Object.keys(core.TIME_WINDOWS).map((id) => ({ id, label: core.timeWindowLabel(id, lang, core.homeCountry(order)) })),
         requests: reqSnap.docs.map((d) => {
-          const r = serializeRequest(d.id, d.data());
-          return { ...r, serviceName: requestName(d.data(), lang), timeWindowLabel: core.timeWindowLabel(r.timeWindow, lang, core.homeCountry(order)) };
+          const r = serializeRequest(d.id, d.data(), { country: core.homeCountry(order) });
+          return { ...r, serviceName: requestName(d.data(), lang, core.homeCountry(order)), timeWindowLabel: core.timeWindowLabel(r.timeWindow, lang, core.homeCountry(order)) };
         }),
         maxContacts: core.MAX_CONTACTS,
         maxOpenRequests: MAX_OPEN_REQUESTS,
@@ -6553,7 +6575,7 @@ module.exports = function createHaldus(deps) {
         const request = { ...reqData, createdAt: new Date() };
         const updatedOrder = { ...order, [catDef.orderField]: provider.id, [catDef.nameField]: provider.name || '', ...zonePatch };
         await finishRequest({ order: updatedOrder, provider, ref: reqRef, request, lang });
-        createdReq = { ...serializeRequest(reqRef.id, request), serviceName: core.serviceName(svc.id, lang) };
+        createdReq = { ...serializeRequest(reqRef.id, request, { country: core.homeCountry(order) }), serviceName: core.serviceName(svc.id, lang, core.homeCountry(order)) };
       }
       res.status(200).json({ success: true, providerName: provider.name, request: createdReq });
     },
@@ -6807,7 +6829,7 @@ module.exports = function createHaldus(deps) {
 
       res.status(200).json({
         success: true,
-        request: { ...serializeRequest(ref.id, request), serviceName: core.serviceName(svc.id, lang), createdAt: new Date().toISOString() },
+        request: { ...serializeRequest(ref.id, request, { country: core.homeCountry(order) }), serviceName: core.serviceName(svc.id, lang, core.homeCountry(order)), createdAt: new Date().toISOString() },
         providerName: provider?.name || null,
       });
     },
@@ -6825,7 +6847,7 @@ module.exports = function createHaldus(deps) {
       const bookingDoc = await bookingRef.get();
       if (!bookingDoc.exists || bookingDoc.data().orderId !== orderId) return res.status(404).json({ error: 'Booking not found' });
       const booking = bookingDoc.data();
-      if (!core.visitCanMove(booking)) return res.status(400).json({ error: core.pick({ et: 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', en: 'This visit can no longer be changed. It is done or cancelled.', ru: 'Этот визит больше нельзя изменить: он выполнен или отменён.', es: 'Esta visita ya no se puede cambiar. Ya está hecha o cancelada.' }, lang) });
+      if (!core.visitCanMove(booking)) return res.status(400).json({ error: core.pick({ et: 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.', en: 'This visit can no longer be changed. It is done or cancelled.', ru: 'Этот визит больше нельзя изменить: он выполнен или отменён.', es: 'Esta visita ya no se puede cambiar. Ya está hecha o cancelada.' }, lang, core.homeCountry(order)) });
       const providerId = booking.providerId || order.providerId || null;
       if (!providerId) return res.status(400).json({ error: core.pick({ et: 'Sellel visiidil ei ole veel koduhoidjat. Kirjuta tere@sukoda.ee.', en: 'This visit has no housekeeper yet. Write to tere@sukoda.ee.', ru: 'Для этого визита ещё не назначен специалист по дому. Напишите на tere@sukoda.ee.', es: 'Esta visita todavía no tiene limpiadora. Escribe a tere@sukoda.ee.' }, lang) });
 
@@ -6882,7 +6904,7 @@ module.exports = function createHaldus(deps) {
       await sendEmail({ to: providerTo, ...providerMail });
       if (provider) await deliverMailPush('providers', provider, providerMail);
 
-      res.status(200).json({ success: true, request: { ...serializeRequest(ref.id, request), serviceName: requestName(request, lang), createdAt: new Date().toISOString() }, providerName: provider?.name || null });
+      res.status(200).json({ success: true, request: { ...serializeRequest(ref.id, request, { country: core.homeCountry(order) }), serviceName: requestName(request, lang, core.homeCountry(order)), createdAt: new Date().toISOString() }, providerName: provider?.name || null });
     },
 
     /** The household writes on its own request; the provider is notified and answers from the desk */
@@ -6897,7 +6919,7 @@ module.exports = function createHaldus(deps) {
       const text = str(req.body?.text, 1500);
       if (text.length < 2) return res.status(400).json({ error: core.pick({ et: 'Kirjuta sõnum', en: 'Write a message', ru: 'Напишите сообщение', es: 'Escribe un mensaje' }, langOf(order)) });
       const r = doc.data();
-      if (r.status === 'cancelled') return res.status(400).json({ error: core.pick({ et: 'See soov on tühistatud. Sõnumit ei saa enam saata.', en: 'This request is cancelled. You cannot send a message any more.', ru: 'Эта заявка отменена. Отправить сообщение уже нельзя.', es: 'Esta solicitud está cancelada. Ya no se pueden enviar mensajes.' }, langOf(order)) });
+      if (r.status === 'cancelled') return res.status(400).json({ error: core.pick({ et: 'See soov on tühistatud. Sõnumit ei saa enam saata.', en: 'This request is cancelled. You cannot send a message any more.', ru: 'Эта заявка отменена. Отправить сообщение уже нельзя.', es: 'Esta solicitud está cancelada. Ya no se pueden enviar mensajes.' }, langOf(order), core.homeCountry(order)) });
       const name = auth.viewer?.name || primaryName(order) || '';
       const msg = await appendRequestMessage(ref, { by: 'client', name, text });
       // A follow-up on an answered or declined request puts it back on the partner's desk
@@ -6911,9 +6933,9 @@ module.exports = function createHaldus(deps) {
       }
       const provider = await loadProvider(r.providerId);
       const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to, ...requestMessageEmail({ toSide: 'provider', order, request: r, fromName: name, text, lang: providerMailLang(provider) }) });
+      await sendEmail({ to, ...requestMessageEmail({ toSide: 'provider', order, request: r, fromName: name, text, lang: providerMailLang(provider), country: core.countryOf(provider) }) });
       const fresh = await ref.get();
-      res.status(200).json({ success: true, request: { ...serializeRequest(ref.id, fresh.data()), serviceName: requestName(fresh.data(), langOf(order)) }, message: { ...msg, at: msg.at.toISOString() } });
+      res.status(200).json({ success: true, request: { ...serializeRequest(ref.id, fresh.data(), { country: core.homeCountry(order) }), serviceName: requestName(fresh.data(), langOf(order), core.homeCountry(order)) }, message: { ...msg, at: msg.at.toISOString() } });
     },
 
     'POST /api/me/requests/cancel': async (req, res) => {
@@ -6958,7 +6980,7 @@ module.exports = function createHaldus(deps) {
       const ref = db.collection('serviceRequests').doc(docId(req.body?.requestId));
       const doc = await ref.get();
       if (!doc.exists || doc.data().orderId !== orderId) return res.status(404).json({ error: 'Not found' });
-      const gone = { error: core.pick({ et: 'See pakkumine ei kehti enam. Kirjuta soovi juurde, mis aeg sulle sobib.', en: 'This suggested time is no longer available. Send a message on the request to say which time suits you.', ru: 'Это предложение больше не действует. Напишите в заявке, какое время вам подходит.', es: 'Esta propuesta ya no es válida. Escribe en la solicitud qué hora te viene bien.' }, lang), code: 'PROPOSAL_GONE' };
+      const gone = { error: core.pick({ et: 'See pakkumine ei kehti enam. Kirjuta soovi juurde, mis aeg sulle sobib.', en: 'This suggested time is no longer available. Send a message on the request to say which time suits you.', ru: 'Это предложение больше не действует. Напишите в заявке, какое время вам подходит.', es: 'Esta propuesta ya no es válida. Escribe en la solicitud qué hora te viene bien.' }, lang, core.homeCountry(order)), code: 'PROPOSAL_GONE' };
       const provider = await loadProvider(doc.data().providerId);
       if (!provider) return res.status(409).json(gone);
 
@@ -6993,7 +7015,7 @@ module.exports = function createHaldus(deps) {
         const taken = { et: 'See aeg läks vahepeal täis.', en: 'That time has just been taken.', ru: 'Это время уже занято.', es: 'Esa hora se ha ocupado mientras tanto.' };
         const next = { et: 'Kirjuta soovi juurde, mis aeg sulle sobib.', en: 'Send a message on the request to say which time suits you.', ru: 'Напишите в заявке, какое время вам подходит.', es: 'Escribe en la solicitud qué hora te viene bien.' };
         try { await appendRequestMessage(ref, { by: 'client', name, say: (L) => core.pick(taken, L), homeLang: lang, deskLang: langOf(provider) }); } catch (e) { console.error('accept thread note failed', e); }
-        return res.status(409).json({ error: `${core.pick(taken, lang)} ${core.pick(next, lang)}`, code: 'PROPOSAL_GONE' });
+        return res.status(409).json({ error: `${core.pick(taken, lang)} ${core.pick(next, lang, core.homeCountry(order))}`, code: 'PROPOSAL_GONE' });
       }
       const to = providerReplyTo(provider);
       if (to) {
@@ -7001,7 +7023,7 @@ module.exports = function createHaldus(deps) {
         try { await sendEmail({ to, subject: mail.subject, html: mail.html }); await deliverMailPush('providers', provider, mail); } catch (e) { console.error('accept notice to provider failed', e); }
       }
       const fresh = await ref.get();
-      res.status(200).json({ success: true, booking: result.booking, request: { ...serializeRequest(ref.id, fresh.data()), serviceName: requestName(fresh.data(), lang) } });
+      res.status(200).json({ success: true, booking: result.booking, request: { ...serializeRequest(ref.id, fresh.data(), { country: core.homeCountry(order) }), serviceName: requestName(fresh.data(), lang, core.homeCountry(order)) } });
     },
   };
 
@@ -7496,7 +7518,8 @@ module.exports = function createHaldus(deps) {
     sendProviderMagicLink,
     // Templates, for the look test and the local preview (scripts/email-preview.js). Nothing here sends.
     emails: { visitEmail, scheduleEmail, welcomeEmail, requestReceivedEmail, requestAnsweredEmail, requestDeclinedEmail, requestMessageEmail, providerNewRequestEmail, providerSignupAccessEmail, loginCodeEmail, providerMagicLinkEmail, planActivatedEmail, visitDoneEmail,
-      awayProviderEmail, cleanerFlowersReminderEmail, providerDigestEmail, planEndedEmail, planCapEmail, planInvoiceEmail, inviteProviderEmail,
+      awayProviderEmail, awayCustomerEmail, joinHomeEmail, requestCompletedEmail, providerAwayMail, noEntryMail, scheduleEndedEmail, providerLeftEmail,
+      maintenanceDoneEmail, maintenanceReminderEmail, cleanerFlowersReminderEmail, providerDigestEmail, planEndedEmail, planCapEmail, planInvoiceEmail, inviteProviderEmail,
       requestCancelledProviderEmail, proposalAcceptedProviderEmail, providerMaintenanceReminderEmail },
     functions: {
       // Hosting answers after 60 s whatever happens; the longer limit lets a desk's holiday finish moving every visit

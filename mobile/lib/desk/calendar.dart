@@ -1,4 +1,5 @@
 import '../dates.dart';
+import '../riik.dart';
 import 'requests.dart';
 import 'today.dart';
 
@@ -87,10 +88,10 @@ extension Calendar on DeskView {
   /// „Detsember 2026“ for a YYYY-MM month
   String calMonthLabel(String month) => monthTitle(month, lang);
 
-  /// The month from Monday: empty cells before the first day and after the last, to whole weeks
+  /// The month from the country's first weekday: empty cells before the first day and after the last, to whole weeks
   List<CalCell> calCells(String month) {
     final y = int.parse(month.substring(0, 4)), m = int.parse(month.substring(5, 7));
-    final startDow = DateTime.utc(y, m, 1, 12).weekday - 1;
+    final startDow = cellsBefore(DateTime.utc(y, m, 1, 12).weekday % 7, country);
     final days = DateTime.utc(y, m + 1, 0, 12).day;
     final cells = <CalCell>[for (var i = 0; i < startDow; i++) const CalCell()];
     for (var d = 1; d <= days; d++) {
@@ -158,8 +159,8 @@ extension Calendar on DeskView {
   /// The chip's name: the first word of the client's name
   String firstName(Object? n) => _str(n).trim().split(RegExp(r'\s+')).first;
 
-  /// The weekday row, from Monday
-  List<String> get calDays => t('desk.calWeekdays').split(',');
+  /// The weekday row, in the order of the country's week
+  List<String> get calDays => weekOrder(t('desk.calWeekdays').split(','), country);
 
   /// What a screen reader says for a day: „teisipäev, 1. detsember · Jõululaupäev“
   String cellLabel(CalCell c) => c.date.isEmpty ? '' : fmtDateLong(c.date) + (c.holiday != null ? ' · ${c.holiday}' : '');

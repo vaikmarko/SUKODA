@@ -138,9 +138,8 @@ Enne paigaldust on vaja vaadata päris andmetest, kas mõni USA või Suurbritann
 
 ## Väljaspool skoopi
 
-- Nädala algus pühapäeval, USA pühad ja kliendi keele muutmine pärast lisamist. Pere saab keele oma äpis ise vahetada.
+- USA pühad ja kliendi keele muutmine pärast lisamist. Pere saab keele oma äpis ise vahetada.
 - Töölaua riigi muutmine pärast registreerumist.
-- Näidistekstid, kus kell on lause sees („not before 10:00“).
 - Apple'i ja Google'iga sisenemine: eraldi töö. 10.12.2026 otsus „alles pärast ülekannet“ põhines sõbra Apple'i kontol, nüüd on konto Epic Ship OÜ oma.
-- USA sõnad pere vaates ja suurustes: inglise keeles on „Flat“ ja „1–2 rooms“ (USA-s „Apartment“ ja „1 bedroom“), hispaania keeles „Piso“ (USA-s „Apartamento“). Poe piltidel paistavad veel „Wednesday 23 December“ (USA-s „Wednesday, December 23“), „skirting boards“ (USA-s „baseboards“) ja kolmapäeva täht „X“ (Ladina-Ameerikas „M“). Need tekstid on samad ka Euroopas, nii et see on eraldi muudatus.
+- USA sõnad, kuupäevad ja nädala algus: ehitatud plaanis `2026-12-23-usa-sonad.md`. Poe piltidel on veel vanad kujud, nii et need tuleb uuesti teha.
 - Poe vormide esitamine ja kõik, mis vajab Marko parooli või nõusolekut (`docs/POOD.md`).

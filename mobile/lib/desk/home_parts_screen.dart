@@ -173,7 +173,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with _Saves {
             label: t('desk.scheduleFrom'),
             child: PSelect(
               label: t('desk.scheduleFrom'),
-              value: formatRecord(_f.anchorDate, widget.state.lang, year: 'auto', now: v.now, zone: v.zone),
+              value: formatRecord(_f.anchorDate, widget.state.lang, year: 'auto', now: v.now, zone: v.zone, country: v.country),
               onTap: lock
                   ? null
                   : () async {
@@ -629,7 +629,7 @@ class _AwayScreenState extends State<AwayScreen> with _Live {
     final c = current();
     final free = desk.busyId.isEmpty;
     final periods = [for (final x in c['awayPeriods'] is List ? c['awayPeriods'] as List : const []) if (x is Map<String, dynamic>) x];
-    String day(String d) => d.isEmpty ? '' : formatRecord(d, widget.state.lang, year: 'auto', now: v.now, zone: v.zone);
+    String day(String d) => d.isEmpty ? '' : formatRecord(d, widget.state.lang, year: 'auto', now: v.now, zone: v.zone, country: v.country);
     Future<void> pick(String date, void Function(String) set, {bool future = false, String? from}) async {
       final picked = await pickVisitDate(context, v, date, t(from == null ? 'desk.awayFrom' : 'desk.awayTo'), future: future, from: from);
       if (picked != null && mounted) setState(() => set(picked));

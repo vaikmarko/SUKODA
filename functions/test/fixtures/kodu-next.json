@@ -18633,15 +18633,15 @@
               "refId": "b-ny",
               "pending": false,
               "eyebrow": "Next",
-              "title": "Monday 14 December",
-              "body": "10:00 PM · Cleaning · Kristi Kask. If the time does not suit, change the time.",
+              "title": "Monday, December 14",
+              "body": "10:00\u00a0PM · Cleaning · Kristi Kask. If the time does not work for you, change the time.",
               "away": false,
               "action": "Change the time",
               "thenLine": ""
             },
-            "visit": {"id":"b-ny","clock":"10:00 PM","day":"Monday 14 December","cleaner":"Kristi","label":"Cleaning"},
+            "visit": {"id":"b-ny","clock":"10:00 PM","day":"Monday, December 14","cleaner":"Kristi","label":"Cleaning"},
             "last": "b-ny-done",
-            "cards": {"last":"30 November · Leave feedback","write":"Message Kristi"},
+            "cards": {"last":"November 30 · Leave feedback","write":"Message Kristi"},
             "notes": {
               "write": {
                 "eyebrow": "Message",
@@ -18649,7 +18649,7 @@
                 "lead": "Ask a question or share anything important. The housekeeper sees your message right away and replies here.",
                 "notOrderable": false,
                 "label": "Your message",
-                "placeholder": "e.g. the key is now with the neighbour",
+                "placeholder": "e.g. the key is now with the neighbor",
                 "foot": "",
                 "button": "Send the message",
                 "locked": [true,true,false,true],
@@ -18679,7 +18679,7 @@
               "last": {
                 "eyebrow": "Message",
                 "title": "Feedback for the housekeeper",
-                "lead": "Visit: 30 November. Write what went well or what to keep in mind next time. The housekeeper sees your message right away and replies here.",
+                "lead": "Visit: November 30. Write what went well or what to keep in mind next time. The housekeeper sees your message right away and replies here.",
                 "notOrderable": false,
                 "label": "Your message",
                 "placeholder": "e.g. last time the front door was left unlocked, please check next time",
@@ -18691,7 +18691,7 @@
                   "serviceId": "cleaning-note",
                   "preferredDate": null,
                   "timeWindow": "any",
-                  "note": "[30 November 2026] Aitäh, kõik oli hea",
+                  "note": "[November 30, 2026] Aitäh, kõik oli hea",
                   "access": "",
                   "urgent": false
                 },
@@ -18712,18 +18712,18 @@
             },
             "times": {
               "pending": [],
-              "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
+              "pendingLine": "A new time is waiting for confirmation. The previous time is canceled.",
               "empty": false,
               "upcoming": [
                 {
                   "id": "b-ny",
                   "line": "Tomorrow 10:00 PM",
                   "meta": "Cleaning",
-                  "newTime": {"date":"2026-12-14","time":"22:00","line":"Tomorrow 10:00 PM is cancelled."}
+                  "newTime": {"date":"2026-12-14","time":"22:00","line":"Tomorrow 10:00\u00a0PM is canceled."}
                 }
               ],
               "newTimeMin": "2026-12-14",
-              "past": [{"id":"b-ny-done","date":"30 November","meta":"Cleaning","note":"","feedback":true}]
+              "past": [{"id":"b-ny-done","date":"November 30","meta":"Cleaning","note":"","feedback":true}]
             },
             "threads": [],
             "mine": {
@@ -18771,7 +18771,7 @@
               },
               "deal": {"rhythm":"Every other week","price":"","includes":null,"write":"Message Kristi if something changes"},
               "share": {
-                "lead": "Kristi has times available. Send the link to a friend or a neighbour. They agree the time and the price between them.",
+                "lead": "Kristi has times available. Send the link to a friend or a neighbor. They agree on the time and the price between themselves.",
                 "initial": "K",
                 "name": "Kristi Kask",
                 "recommends": "Mari Maasikas recommends",
@@ -18781,12 +18781,12 @@
               "notify": true,
               "notes": {
                 "lead": "Visible only to your housekeeper.",
-                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linen","text":"Kapis"}],
+                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linens","text":"Kapis"}],
                 "fields": [
                   {
                     "key": "access",
                     "label": "Access",
-                    "hint": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman does not.",
+                    "hint": "e.g. door code 8821#, the neighbor has the key. Only the housekeeper sees this note. The handyman does not.",
                     "long": true
                   },
                   {"key":"pets","label":"Pets","hint":"e.g. cat Luna, friendly","long":false},
@@ -18796,7 +18796,7 @@
                     "hint": "e.g. natural products, latex allergy",
                     "long": false
                   },
-                  {"key":"linens","label":"Bed linen","hint":"e.g. change every 2 weeks","long":false},
+                  {"key":"linens","label":"Bed linens","hint":"e.g. change every 2 weeks","long":false},
                   {"key":"towels","label":"Towels","hint":"e.g. change every visit","long":false},
                   {
                     "key": "specialRequests",
@@ -18805,7 +18805,7 @@
                     "long": true
                   }
                 ],
-                "segments": [{"label":"Flat","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
+                "segments": [{"label":"Apartment","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
               },
               "people": {
                 "lead": "Family members get the same calendar invites and sign in with their own e-mail.",
@@ -18830,7 +18830,7 @@
                 "intervals": ["monthly","every 2 months","every 3 months","every 6 months","yearly","every 2 years"]
               },
               "away": {
-                "lead": "Mark the days you are not at home. Your regular clean is skipped on those days and the housekeeper is told.",
+                "lead": "Mark the days you are not at home. Your recurring cleaning is skipped on those days and the housekeeper is told.",
                 "list": [],
                 "presets": [{"from":"2027-01-01","to":"2027-01-31"},{"from":"2026-12-13","to":"2026-12-31"}]
               }
@@ -20290,13 +20290,13 @@
               "refId": "b-next",
               "pending": false,
               "eyebrow": "Next",
-              "title": "Tuesday 15 December",
-              "body": "10:00 PM · Cleaning · Kristi Kask. If the time does not suit, change the time. You are away on the day of the visit.",
+              "title": "Tuesday, December 15",
+              "body": "10:00\u00a0PM · Cleaning · Kristi Kask. If the time does not work for you, change the time. You are away on the day of the visit.",
               "away": true,
               "action": "Change the time",
               "thenLine": ""
             },
-            "visit": {"id":"b-next","clock":"10:00 PM","day":"Tuesday 15 December","cleaner":"Kristi","label":"Cleaning"},
+            "visit": {"id":"b-next","clock":"10:00 PM","day":"Tuesday, December 15","cleaner":"Kristi","label":"Cleaning"},
             "last": null,
             "cards": {"last":null,"write":"Message Kristi"},
             "notes": {
@@ -20306,7 +20306,7 @@
                 "lead": "Ask a question or share anything important. The housekeeper sees your message right away and replies here.",
                 "notOrderable": false,
                 "label": "Your message",
-                "placeholder": "e.g. the key is now with the neighbour",
+                "placeholder": "e.g. the key is now with the neighbor",
                 "foot": "",
                 "button": "Send the message",
                 "locked": [true,true,false,true],
@@ -20337,14 +20337,14 @@
             },
             "times": {
               "pending": [],
-              "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
+              "pendingLine": "A new time is waiting for confirmation. The previous time is canceled.",
               "empty": false,
               "upcoming": [
                 {
                   "id": "b-next",
-                  "line": "Tue 15 December 10:00 PM",
+                  "line": "Tue, December 15, 10:00\u00a0PM",
                   "meta": "Cleaning",
-                  "newTime": {"date":"2026-12-15","time":"22:00","line":"Tue 15 December 10:00 PM is cancelled."}
+                  "newTime": {"date":"2026-12-15","time":"22:00","line":"Tue, December 15, 10:00\u00a0PM is canceled."}
                 }
               ],
               "newTimeMin": "2026-12-12",
@@ -20370,7 +20370,7 @@
               "names": {
                 "deal": "Agreement with Kristi",
                 "away": "I am away",
-                "awaySide": "16 December",
+                "awaySide": "December 16",
                 "notes": "Notes for the housekeeper",
                 "share": "Recommend Kristi",
                 "notify": "Notifications",
@@ -20396,7 +20396,7 @@
               },
               "deal": {"rhythm":"Every other week","price":"","includes":null,"write":"Message Kristi if something changes"},
               "share": {
-                "lead": "Kristi has times available. Send the link to a friend or a neighbour. They agree the time and the price between them.",
+                "lead": "Kristi has times available. Send the link to a friend or a neighbor. They agree on the time and the price between themselves.",
                 "initial": "K",
                 "name": "Kristi Kask",
                 "recommends": "Mari Maasikas recommends",
@@ -20406,12 +20406,12 @@
               "notify": true,
               "notes": {
                 "lead": "Visible only to your housekeeper.",
-                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linen","text":"Kapis"}],
+                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linens","text":"Kapis"}],
                 "fields": [
                   {
                     "key": "access",
                     "label": "Access",
-                    "hint": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman does not.",
+                    "hint": "e.g. door code 8821#, the neighbor has the key. Only the housekeeper sees this note. The handyman does not.",
                     "long": true
                   },
                   {"key":"pets","label":"Pets","hint":"e.g. cat Luna, friendly","long":false},
@@ -20421,7 +20421,7 @@
                     "hint": "e.g. natural products, latex allergy",
                     "long": false
                   },
-                  {"key":"linens","label":"Bed linen","hint":"e.g. change every 2 weeks","long":false},
+                  {"key":"linens","label":"Bed linens","hint":"e.g. change every 2 weeks","long":false},
                   {"key":"towels","label":"Towels","hint":"e.g. change every visit","long":false},
                   {
                     "key": "specialRequests",
@@ -20430,7 +20430,7 @@
                     "long": true
                   }
                 ],
-                "segments": [{"label":"Flat","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
+                "segments": [{"label":"Apartment","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
               },
               "people": {
                 "lead": "Family members get the same calendar invites and sign in with their own e-mail.",
@@ -20455,8 +20455,8 @@
                 "intervals": ["monthly","every 2 months","every 3 months","every 6 months","yearly","every 2 years"]
               },
               "away": {
-                "lead": "Mark the days you are not at home. Your regular clean is skipped on those days and the housekeeper is told.",
-                "list": ["16 December"],
+                "lead": "Mark the days you are not at home. Your recurring cleaning is skipped on those days and the housekeeper is told.",
+                "list": ["December 16"],
                 "presets": [{"from":"2027-01-01","to":"2027-01-31"},{"from":"2026-12-11","to":"2026-12-31"}]
               }
             },
@@ -20466,7 +20466,7 @@
                 {
                   "id": "visit-b-next",
                   "name": "Cleaning",
-                  "meta": "Tue 15 December 10:00 PM",
+                  "meta": "Tue, December 15, 10:00\u00a0PM",
                   "status": "Confirmed",
                   "opens": false
                 }
@@ -20554,7 +20554,7 @@
               "pending": true,
               "eyebrow": "Next",
               "title": "A new time is waiting for confirmation",
-              "body": "Tuesday, 12 January 2027. The previous time is cancelled.",
+              "body": "Tuesday, January 12, 2027. The previous time is canceled.",
               "action": "See visits",
               "thenLine": ""
             },
@@ -20568,7 +20568,7 @@
                 "lead": "Ask a question or share anything important. The housekeeper sees your message right away and replies here.",
                 "notOrderable": false,
                 "label": "Your message",
-                "placeholder": "e.g. the key is now with the neighbour",
+                "placeholder": "e.g. the key is now with the neighbor",
                 "foot": "",
                 "button": "Send the message",
                 "locked": [true,true,false,true],
@@ -20598,8 +20598,8 @@
               "last": null
             },
             "times": {
-              "pending": ["Tuesday, 12 January 2027"],
-              "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
+              "pending": ["Tuesday, January 12, 2027"],
+              "pendingLine": "A new time is waiting for confirmation. The previous time is canceled.",
               "empty": false,
               "upcoming": [],
               "newTimeMin": "2026-12-12",
@@ -20619,7 +20619,7 @@
                 "form": true,
                 "withdraw": true,
                 "placeholder": "Write here if you want to add something",
-                "placeholderOffer": "Write which day and time suit you"
+                "placeholderOffer": "Write which day and time work for you"
               }
             ],
             "mine": {
@@ -20667,7 +20667,7 @@
               },
               "deal": {"rhythm":"Every other week","price":"","includes":null,"write":"Message Kristi if something changes"},
               "share": {
-                "lead": "Kristi has times available. Send the link to a friend or a neighbour. They agree the time and the price between them.",
+                "lead": "Kristi has times available. Send the link to a friend or a neighbor. They agree on the time and the price between themselves.",
                 "initial": "K",
                 "name": "Kristi Kask",
                 "recommends": "Mari Maasikas recommends",
@@ -20677,12 +20677,12 @@
               "notify": true,
               "notes": {
                 "lead": "Visible only to your housekeeper.",
-                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linen","text":"Kapis"}],
+                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linens","text":"Kapis"}],
                 "fields": [
                   {
                     "key": "access",
                     "label": "Access",
-                    "hint": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman does not.",
+                    "hint": "e.g. door code 8821#, the neighbor has the key. Only the housekeeper sees this note. The handyman does not.",
                     "long": true
                   },
                   {"key":"pets","label":"Pets","hint":"e.g. cat Luna, friendly","long":false},
@@ -20692,7 +20692,7 @@
                     "hint": "e.g. natural products, latex allergy",
                     "long": false
                   },
-                  {"key":"linens","label":"Bed linen","hint":"e.g. change every 2 weeks","long":false},
+                  {"key":"linens","label":"Bed linens","hint":"e.g. change every 2 weeks","long":false},
                   {"key":"towels","label":"Towels","hint":"e.g. change every visit","long":false},
                   {
                     "key": "specialRequests",
@@ -20701,7 +20701,7 @@
                     "long": true
                   }
                 ],
-                "segments": [{"label":"Flat","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
+                "segments": [{"label":"Apartment","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
               },
               "people": {
                 "lead": "Family members get the same calendar invites and sign in with their own e-mail.",
@@ -20726,14 +20726,14 @@
                 "intervals": ["monthly","every 2 months","every 3 months","every 6 months","yearly","every 2 years"]
               },
               "away": {
-                "lead": "Mark the days you are not at home. Your regular clean is skipped on those days and the housekeeper is told.",
+                "lead": "Mark the days you are not at home. Your recurring cleaning is skipped on those days and the housekeeper is told.",
                 "list": [],
                 "presets": [{"from":"2027-01-01","to":"2027-01-31"},{"from":"2026-12-11","to":"2026-12-31"}]
               }
             },
             "telli": {
               "empty": false,
-              "rows": [{"id":"req-r-n","name":"","meta":"Tue 12 January 2027","status":"Awaiting reply","opens":true}],
+              "rows": [{"id":"req-r-n","name":"","meta":"Tue, January 12, 2027","status":"Awaiting reply","opens":true}],
               "eyebrow": "Kristi offers",
               "priceNote": null,
               "cleanRow": false,
@@ -69910,7 +69910,7 @@
               "refId": "u-r",
               "pending": false,
               "eyebrow": "Kristi suggests a time",
-              "title": "Thursday 17 December, 5:00 AM",
+              "title": "Thursday, December 17, 5:00\u00a0AM",
               "body": "Window cleaning",
               "action": "That works",
               "action2": "Suggest another time",
@@ -69919,7 +69919,7 @@
             },
             "visit": null,
             "last": "b-ny-done",
-            "cards": {"last":"30 November · Leave feedback","write":"Message Kristi"},
+            "cards": {"last":"November 30 · Leave feedback","write":"Message Kristi"},
             "notes": {
               "write": {
                 "eyebrow": "Message",
@@ -69927,7 +69927,7 @@
                 "lead": "Ask a question or share anything important. The housekeeper sees your message right away and replies here.",
                 "notOrderable": false,
                 "label": "Your message",
-                "placeholder": "e.g. the key is now with the neighbour",
+                "placeholder": "e.g. the key is now with the neighbor",
                 "foot": "",
                 "button": "Send the message",
                 "locked": [true,true,false,true],
@@ -69957,7 +69957,7 @@
               "last": {
                 "eyebrow": "Message",
                 "title": "Feedback for the housekeeper",
-                "lead": "Visit: 30 November. Write what went well or what to keep in mind next time. The housekeeper sees your message right away and replies here.",
+                "lead": "Visit: November 30. Write what went well or what to keep in mind next time. The housekeeper sees your message right away and replies here.",
                 "notOrderable": false,
                 "label": "Your message",
                 "placeholder": "e.g. last time the front door was left unlocked, please check next time",
@@ -69969,7 +69969,7 @@
                   "serviceId": "cleaning-note",
                   "preferredDate": null,
                   "timeWindow": "any",
-                  "note": "[30 November 2026] Aitäh, kõik oli hea",
+                  "note": "[November 30, 2026] Aitäh, kõik oli hea",
                   "access": "",
                   "urgent": false
                 },
@@ -69989,19 +69989,19 @@
               }
             },
             "times": {
-              "pending": ["Friday 18 December 3:30 PM"],
-              "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
+              "pending": ["Friday, December 18, 3:30\u00a0PM"],
+              "pendingLine": "A new time is waiting for confirmation. The previous time is canceled.",
               "empty": false,
               "upcoming": [
                 {
                   "id": "b-ny",
                   "line": "Today 10:00 PM",
                   "meta": "Cleaning",
-                  "newTime": {"date":"2026-12-15","time":"22:00","line":"Today 10:00 PM is cancelled."}
+                  "newTime": {"date":"2026-12-15","time":"22:00","line":"Today 10:00\u00a0PM is canceled."}
                 }
               ],
               "newTimeMin": "2026-12-15",
-              "past": [{"id":"b-ny-done","date":"30 November","meta":"Cleaning","note":"","feedback":true}]
+              "past": [{"id":"b-ny-done","date":"November 30","meta":"Cleaning","note":"","feedback":true}]
             },
             "threads": [
               {
@@ -70017,25 +70017,25 @@
                 "form": true,
                 "withdraw": true,
                 "placeholder": "Write here if you want to add something",
-                "placeholderOffer": "Write which day and time suit you"
+                "placeholderOffer": "Write which day and time work for you"
               },
               {
                 "id": "t-offer",
                 "dot": "bg-black",
                 "eyebrow": "Awaiting reply · Kristi Kask",
                 "title": "Akende pesu",
-                "sent": "8 December 4:00 AM",
+                "sent": "December 8, 4:00\u00a0AM",
                 "when": null,
                 "price": null,
                 "access": null,
                 "messages": [
-                  {"name":"Mari Maasikas","time":" · 8 December 4:00 AM","text":"Kas järgmisel nädalal sobib?","boxed":false},
-                  {"name":"Kristi Kask","time":" · 10 December 11:45 AM","text":"Pakun 13. jaanuari.","boxed":true}
+                  {"name":"Mari Maasikas","time":" · December 8, 4:00\u00a0AM","text":"Kas järgmisel nädalal sobib?","boxed":false},
+                  {"name":"Kristi Kask","time":" · December 10, 11:45\u00a0AM","text":"Pakun 13. jaanuari.","boxed":true}
                 ],
                 "form": true,
                 "withdraw": true,
                 "placeholder": "Write here if you want to add something",
-                "placeholderOffer": "Write which day and time suit you"
+                "placeholderOffer": "Write which day and time work for you"
               }
             ],
             "mine": {
@@ -70083,7 +70083,7 @@
               },
               "deal": {"rhythm":"Every week, Tuesday 3:00 PM","price":"","includes":null,"write":"Message Kristi if something changes"},
               "share": {
-                "lead": "Kristi has times available. Send the link to a friend or a neighbour. They agree the time and the price between them.",
+                "lead": "Kristi has times available. Send the link to a friend or a neighbor. They agree on the time and the price between themselves.",
                 "initial": "K",
                 "name": "Kristi Kask",
                 "recommends": "Mari Maasikas recommends",
@@ -70093,17 +70093,17 @@
               "notify": true,
               "notes": {
                 "lead": "Visible only to your housekeeper.",
-                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linen","text":"Kapis"}],
+                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linens","text":"Kapis"}],
                 "fields": [
                   {
                     "key": "access",
                     "label": "Access",
-                    "hint": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman does not.",
+                    "hint": "e.g. door code 8821#, the neighbor has the key. Only the housekeeper sees this note. The handyman does not.",
                     "long": true
                   },
                   {"key":"pets","label":"Pets","hint":"e.g. cat Luna, friendly","long":false},
                   {"key":"allergies","label":"Allergies and cleaning products","hint":"e.g. natural products, latex allergy","long":false},
-                  {"key":"linens","label":"Bed linen","hint":"e.g. change every 2 weeks","long":false},
+                  {"key":"linens","label":"Bed linens","hint":"e.g. change every 2 weeks","long":false},
                   {"key":"towels","label":"Towels","hint":"e.g. change every visit","long":false},
                   {
                     "key": "specialRequests",
@@ -70112,7 +70112,7 @@
                     "long": true
                   }
                 ],
-                "segments": [{"label":"Flat","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
+                "segments": [{"label":"Apartment","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
               },
               "people": {
                 "lead": "Family members get the same calendar invites and sign in with their own e-mail.",
@@ -70134,7 +70134,7 @@
                 "intervals": ["monthly","every 2 months","every 3 months","every 6 months","yearly","every 2 years"]
               },
               "away": {
-                "lead": "Mark the days you are not at home. Your regular clean is skipped on those days and the housekeeper is told.",
+                "lead": "Mark the days you are not at home. Your recurring cleaning is skipped on those days and the housekeeper is told.",
                 "list": [],
                 "presets": [{"from":"2027-01-01","to":"2027-01-31"},{"from":"2026-12-14","to":"2026-12-31"}]
               }
@@ -70143,7 +70143,7 @@
               "empty": false,
               "rows": [
                 {"id":"visit-b-ny","name":"Cleaning","meta":"Today 10:00 PM","status":"Confirmed","opens":false},
-                {"id":"req-u-r","name":"Akende pesu","meta":"Fri 18 December","status":"Awaiting reply","opens":true},
+                {"id":"req-u-r","name":"Akende pesu","meta":"Fri, December 18","status":"Awaiting reply","opens":true},
                 {"id":"req-t-offer","name":"Akende pesu","meta":"","status":"Awaiting reply","opens":true}
               ],
               "eyebrow": "Kristi offers",
@@ -70172,7 +70172,7 @@
               "eyebrow": "Kristi propone una hora",
               "title": "Jueves, 17 de diciembre, 5:00 AM",
               "body": "Limpieza de ventanas",
-              "action": "Me viene bien",
+              "action": "Me queda bien",
               "action2": "Proponer otra hora",
               "kind2": "proposalOther",
               "thenLine": ""
@@ -70269,8 +70269,8 @@
                 "messages": [],
                 "form": true,
                 "withdraw": true,
-                "placeholder": "Escribe aquí si quieres añadir algo",
-                "placeholderOffer": "Escribe qué día y a qué hora te viene bien"
+                "placeholder": "Escribe aquí si quieres agregar algo",
+                "placeholderOffer": "Escribe qué día y a qué hora te queda bien"
               },
               {
                 "id": "t-offer",
@@ -70287,8 +70287,8 @@
                 ],
                 "form": true,
                 "withdraw": true,
-                "placeholder": "Escribe aquí si quieres añadir algo",
-                "placeholderOffer": "Escribe qué día y a qué hora te viene bien"
+                "placeholder": "Escribe aquí si quieres agregar algo",
+                "placeholderOffer": "Escribe qué día y a qué hora te queda bien"
               }
             ],
             "mine": {
@@ -70310,7 +70310,7 @@
               "names": {
                 "deal": "Acuerdo con Kristi",
                 "away": "Estoy fuera",
-                "awaySide": "Añadir fechas",
+                "awaySide": "Agregar fechas",
                 "notes": "Indicaciones para tu limpiadora",
                 "share": "Recomendar a Kristi",
                 "notify": "Avisos",
@@ -70365,7 +70365,7 @@
                     "long": true
                   }
                 ],
-                "segments": [{"label":"Piso","on":false},{"label":"Casa","on":false},{"label":"Casa de campo","on":false}]
+                "segments": [{"label":"Apartamento","on":false},{"label":"Casa","on":false},{"label":"Casa de campo","on":false}]
               },
               "people": {
                 "lead": "Tu familia recibe las mismas invitaciones de calendario y entra en la app con su propio correo.",
@@ -70490,7 +70490,7 @@
               "pending": true,
               "eyebrow": "Next",
               "title": "A new time is waiting for confirmation",
-              "body": "Friday 18 December 2:30 PM. The previous time is cancelled.",
+              "body": "Friday, December 18, 2:30\u00a0PM. The previous time is canceled.",
               "action": "See visits",
               "thenLine": ""
             },
@@ -70504,7 +70504,7 @@
                 "lead": "Ask a question or share anything important. The housekeeper sees your message right away and replies here.",
                 "notOrderable": false,
                 "label": "Your message",
-                "placeholder": "e.g. the key is now with the neighbour",
+                "placeholder": "e.g. the key is now with the neighbor",
                 "foot": "",
                 "button": "Send the message",
                 "locked": [true,true,false,true],
@@ -70534,15 +70534,15 @@
               "last": null
             },
             "times": {
-              "pending": ["Friday 18 December 2:30 PM"],
-              "pendingLine": "A new time is waiting for confirmation. The previous time is cancelled.",
+              "pending": ["Friday, December 18, 2:30\u00a0PM"],
+              "pendingLine": "A new time is waiting for confirmation. The previous time is canceled.",
               "empty": false,
               "upcoming": [
                 {
                   "id": "b-one",
-                  "line": "Tue 22 December 1:00 PM",
+                  "line": "Tue, December 22, 1:00\u00a0PM",
                   "meta": "Cleaning",
-                  "newTime": {"date":"2026-12-22","time":"13:00","line":"Tue 22 December 1:00 PM is cancelled."}
+                  "newTime": {"date":"2026-12-22","time":"13:00","line":"Tue, December 22, 1:00\u00a0PM is canceled."}
                 }
               ],
               "newTimeMin": "2026-12-15",
@@ -70562,7 +70562,7 @@
                 "form": true,
                 "withdraw": true,
                 "placeholder": "Write here if you want to add something",
-                "placeholderOffer": "Write which day and time suit you"
+                "placeholderOffer": "Write which day and time work for you"
               }
             ],
             "mine": {
@@ -70610,7 +70610,7 @@
               },
               "deal": {"rhythm":"Every week, Tuesday 3:00 PM","price":"","includes":null,"write":"Message Kristi if something changes"},
               "share": {
-                "lead": "Kristi has times available. Send the link to a friend or a neighbour. They agree the time and the price between them.",
+                "lead": "Kristi has times available. Send the link to a friend or a neighbor. They agree on the time and the price between themselves.",
                 "initial": "K",
                 "name": "Kristi Kask",
                 "recommends": "Mari Maasikas recommends",
@@ -70620,17 +70620,17 @@
               "notify": true,
               "notes": {
                 "lead": "Visible only to your housekeeper.",
-                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linen","text":"Kapis"}],
+                "filled": [{"label":"Access","text":"Note saved"},{"label":"Bed linens","text":"Kapis"}],
                 "fields": [
                   {
                     "key": "access",
                     "label": "Access",
-                    "hint": "e.g. door code 8821#, the neighbour has the key. Only the housekeeper sees this note. The handyman does not.",
+                    "hint": "e.g. door code 8821#, the neighbor has the key. Only the housekeeper sees this note. The handyman does not.",
                     "long": true
                   },
                   {"key":"pets","label":"Pets","hint":"e.g. cat Luna, friendly","long":false},
                   {"key":"allergies","label":"Allergies and cleaning products","hint":"e.g. natural products, latex allergy","long":false},
-                  {"key":"linens","label":"Bed linen","hint":"e.g. change every 2 weeks","long":false},
+                  {"key":"linens","label":"Bed linens","hint":"e.g. change every 2 weeks","long":false},
                   {"key":"towels","label":"Towels","hint":"e.g. change every visit","long":false},
                   {
                     "key": "specialRequests",
@@ -70639,7 +70639,7 @@
                     "long": true
                   }
                 ],
-                "segments": [{"label":"Flat","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
+                "segments": [{"label":"Apartment","on":false},{"label":"House","on":false},{"label":"Cottage","on":false}]
               },
               "people": {
                 "lead": "Family members get the same calendar invites and sign in with their own e-mail.",
@@ -70661,7 +70661,7 @@
                 "intervals": ["monthly","every 2 months","every 3 months","every 6 months","yearly","every 2 years"]
               },
               "away": {
-                "lead": "Mark the days you are not at home. Your regular clean is skipped on those days and the housekeeper is told.",
+                "lead": "Mark the days you are not at home. Your recurring cleaning is skipped on those days and the housekeeper is told.",
                 "list": [],
                 "presets": [{"from":"2027-01-01","to":"2027-01-31"},{"from":"2026-12-14","to":"2026-12-31"}]
               }
@@ -70669,8 +70669,8 @@
             "telli": {
               "empty": false,
               "rows": [
-                {"id":"visit-b-one","name":"Cleaning","meta":"Tue 22 December 1:00 PM","status":"Confirmed","opens":false},
-                {"id":"req-u-r","name":"Akende pesu","meta":"Fri 18 December","status":"Awaiting reply","opens":true}
+                {"id":"visit-b-one","name":"Cleaning","meta":"Tue, December 22, 1:00\u00a0PM","status":"Confirmed","opens":false},
+                {"id":"req-u-r","name":"Akende pesu","meta":"Fri, December 18","status":"Awaiting reply","opens":true}
               ],
               "eyebrow": "Kristi offers",
               "priceNote": null,
@@ -70768,8 +70768,8 @@
                 "messages": [],
                 "form": true,
                 "withdraw": true,
-                "placeholder": "Escribe aquí si quieres añadir algo",
-                "placeholderOffer": "Escribe qué día y a qué hora te viene bien"
+                "placeholder": "Escribe aquí si quieres agregar algo",
+                "placeholderOffer": "Escribe qué día y a qué hora te queda bien"
               }
             ],
             "mine": {
@@ -70791,7 +70791,7 @@
               "names": {
                 "deal": "Acuerdo con Kristi",
                 "away": "Estoy fuera",
-                "awaySide": "Añadir fechas",
+                "awaySide": "Agregar fechas",
                 "notes": "Indicaciones para tu limpiadora",
                 "share": "Recomendar a Kristi",
                 "notify": "Avisos",
@@ -70846,7 +70846,7 @@
                     "long": true
                   }
                 ],
-                "segments": [{"label":"Piso","on":false},{"label":"Casa","on":false},{"label":"Casa de campo","on":false}]
+                "segments": [{"label":"Apartamento","on":false},{"label":"Casa","on":false},{"label":"Casa de campo","on":false}]
               },
               "people": {
                 "lead": "Tu familia recibe las mismas invitaciones de calendario y entra en la app con su propio correo.",
@@ -71488,6 +71488,14 @@
     }
   ],
   "errors": [
+    {
+      "lang": "en",
+      "country": "US",
+      "status": 400,
+      "data": {"error":{"et":"See soov on tühistatud.","en":"This request is cancelled.","ru":"Эта заявка отменена."}},
+      "fallback": "telliFailed",
+      "want": "This request is canceled."
+    },
     {
       "lang": "en",
       "status": 400,

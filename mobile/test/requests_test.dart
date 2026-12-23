@@ -14,8 +14,8 @@ final _fixture =
     jsonDecode(File('../functions/test/fixtures/desk-requests.json').readAsStringSync()) as Map<String, dynamic>;
 final _texts = Texts.parse(File('assets/texts.json').readAsStringSync());
 
-Tr _tr(String lang) =>
-    (key, [vars = const {}]) => _texts.get(key, lang, vars);
+Tr _tr(String lang, [String? country]) =>
+    (key, [vars = const {}]) => _texts.get(key, lang, vars, country);
 
 List<Map<String, dynamic>> _list(Object? v) => (v as List).cast<Map<String, dynamic>>();
 
@@ -81,7 +81,7 @@ void main() {
       final me = desk['me'] as Map<String, dynamic>;
       for (final view in _list(desk['views'])) {
         final lang = view['lang'] as String;
-        final v = DeskView(me: me, lang: lang, now: DateTime.parse(view['now'] as String), t: _tr(lang));
+        final v = DeskView(me: me, lang: lang, now: DateTime.parse(view['now'] as String), t: _tr(lang, (me['provider'] as Map?)?['country'] as String?));
         final want = view['want'] as Map<String, dynamic>;
         final where = '${desk['name']}, $lang ${view['now']}';
         final days = (desk['days'] as List).cast<String>();

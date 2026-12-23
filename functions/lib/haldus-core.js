@@ -8,6 +8,7 @@
 const { CODES: LANGS } = require('./keeled');
 const { shortAddress } = require('./aadress');
 const { ZONE_COUNTRY, countryOfZone, currencyOf, foreignCents, clockText } = require('./riik');
+const { countryWords } = require('./us-sonad');
 
 const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 
@@ -36,11 +37,11 @@ function esHour(time) {
  * so an empty `ru` cannot hide the Estonian text. Functions are returned as stored
  * when the chosen language has one. Anything that is not a text object returns undefined.
  */
-function pick(obj, lang) {
+function pick(obj, lang, country, own) {
   if (obj == null || typeof obj !== 'object') return undefined;
   const v = obj[langOf(lang)];
   if (typeof v === 'string') {
-    if (v.trim()) return v;
+    if (v.trim()) return countryWords(v, langOf(lang), country, own);
   } else if (v != null) {
     return v;
   }
@@ -95,10 +96,10 @@ const SERVICE_CATEGORIES = {
   garden: { et: 'Aed ja õu', en: 'Garden and outdoors', ru: 'Сад и двор', es: 'Jardín y exterior', orderField: 'gardenerId', nameField: 'gardenerName' },
 };
 
-function categoryLabel(category, lang) {
+function categoryLabel(category, lang, country) {
   const c = SERVICE_CATEGORIES[category];
   if (!c) return category || '';
-  return pick(c, lang);
+  return pick(c, lang, country);
 }
 
 const SERVICE_CATALOGUE = [
@@ -505,10 +506,10 @@ function serviceKind(serviceId) {
   return (s && s.kind) || 'visit';
 }
 
-function serviceName(serviceId, lang) {
+function serviceName(serviceId, lang, country) {
   const s = getService(serviceId);
   if (!s) return serviceId || '';
-  return pick(s.name, lang);
+  return pick(s.name, lang, country);
 }
 
 // Preferred time windows a customer can pick when requesting a service
@@ -1589,9 +1590,9 @@ function completeMaintenanceItem(item, dateStr, todayStr) {
   return { item: { ...item, lastDoneAt: when, nextDueAt: toDateStr(addMonths(parseDateStr(when), item.intervalMonths)), remindedFor: null } };
 }
 
-function maintenanceName(item, lang) {
+function maintenanceName(item, lang, country) {
   const cat = item.catalogId ? MAINTENANCE_BY_ID[item.catalogId] : null;
-  return cat ? pick(cat.name, lang) : (item.name || '');
+  return cat ? pick(cat.name, lang, country) : (item.name || '');
 }
 
 /** 'overdue' | 'due' (within 14 days) | 'ok' */
@@ -2118,7 +2119,7 @@ function cleanerPriceFor(order, availability, serviceId) {
 
 /** The price a resident reads beside a catalogue row: her price where it counts, else the guide price where this home is shown one */
 function residentPriceHint(order, availability, svc, lang, showPrices) {
-  return cleanerPriceFor(order, availability, svc?.id) || (showPrices ? pick(svc?.priceHint, lang) || null : null);
+  return cleanerPriceFor(order, availability, svc?.id) || (showPrices ? pick(svc?.priceHint, lang, homeCountry(order)) || null : null);
 }
 
 /**
@@ -2173,8 +2174,8 @@ function visitIncluded(order, provider, request, price) {
 }
 
 /** A catalogue description as the resident reads it: the sentence about the price is left out where the service is in the price */
-function serviceDescription(svc, lang, included) {
-  const text = pick(svc?.description, lang) || '';
+function serviceDescription(svc, lang, included, country) {
+  const text = pick(svc?.description, lang, country) || '';
   const price = included ? '' : pick(svc?.priceSentence, lang) || '';
   return [text, price].filter(Boolean).join(' ');
 }

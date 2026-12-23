@@ -59,7 +59,7 @@ const ok = (body) => ({ ok: true, status: 200, json: async () => body });
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 // haldusApp's shortAddress, as main.js gives it (functions/lib/aadress.js); the desk methods run here at the top level
 globalThis.shortAddress = require('../lib/aadress').shortAddress;
-globalThis.RIIK = () => require('../lib/riik');
+globalThis.RIIK = () => ({ ...require('../lib/riik'), ...require('../lib/us-sonad') });
 
 test('only the pressed plan button says what it is doing, and every plan button waits for it', () => {
   // Decision 1: „Avan…“ opens the payment page, „Vahetan…“ switches or goes free, „Jätkan…“ resumes

@@ -81,5 +81,35 @@
   ["14:30", "", "14:30"],
   ["", "US", ""],
   ["2:30 PM", "US", "2:30 PM"]
+],
+"dayAndClock": [
+  ["Fri, December 11", "2:30 PM", "US", "Fri, December 11, 2:30 PM"],
+  ["December 2, 2025", "2:30 PM", "US", "December 2, 2025, 2:30 PM"],
+  ["tomorrow", "2:30 PM", "US", "tomorrow 2:30 PM"],
+  ["vie, 11 de diciembre", "2:30 PM", "US", "vie, 11 de diciembre 2:30 PM"],
+  ["Fri 11 December", "14:30", "GB", "Fri 11 December 14:30"],
+  ["2. detsember 2025", "14:30", "EE", "2. detsember 2025 14:30"],
+  ["8 de enero de 2027", "14:30", "ES", "8 de enero de 2027 14:30"],
+  ["2. detsember 2025", "14:30", null, "2. detsember 2025 14:30"]
+],
+"weekOrder": [
+  ["US", [7, 1, 2, 3, 4, 5, 6]],
+  ["EE", [1, 2, 3, 4, 5, 6, 7]],
+  ["GB", [1, 2, 3, 4, 5, 6, 7]],
+  ["ES", [1, 2, 3, 4, 5, 6, 7]],
+  ["", [1, 2, 3, 4, 5, 6, 7]],
+  [null, [1, 2, 3, 4, 5, 6, 7]]
+],
+"cellsBefore": [
+  [0, "US", 0],
+  [1, "US", 1],
+  [2, "US", 2],
+  [6, "US", 6],
+  [0, "EE", 6],
+  [1, "EE", 0],
+  [2, "EE", 1],
+  [6, "EE", 5],
+  [0, null, 6],
+  [1, "GB", 0]
 ]
 }

@@ -88,8 +88,11 @@
     {"at":"2026-12-12T20:30:00Z","lang":"es","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","want":"sáb, 12 de diciembre 2:30\u00a0PM"},
     {"at":"2026-12-10T18:00:00Z","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","want":"today 12:00\u00a0PM"},
     {"at":"2026-12-11T06:30:00Z","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","want":"tomorrow 12:30\u00a0AM"},
-    {"at":"2026-12-17","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","time":"09:15","want":"Thu 17 December 9:15\u00a0AM"},
-    {"at":"2026-12-17","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","time":"morning","want":"Thu 17 December"},
+    {"at":"2026-12-17","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","time":"09:15","want":"Thu, December 17, 9:15\u00a0AM"},
+    {"at":"2026-12-17","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","time":"morning","want":"Thu, December 17"},
+    {"at":"2027-01-05","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","want":"Tue, January 5, 2027"},
+    {"at":"2027-01-05","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","time":"09:15","want":"Tue, January 5, 2027, 9:15\u00a0AM"},
+    {"at":"2027-01-05","lang":"es","now":"2026-12-10T16:00:00Z","timeZone":"America/Chicago","country":"US","time":"09:15","want":"mar, 5 de enero de 2027, 9:15\u00a0AM"},
     {"at":"2026-12-11T14:30:00Z","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"Europe/London","country":"GB","want":"tomorrow 14:30"}
   ],
   "record": [
@@ -163,8 +166,12 @@
     {"at":"2026-11-15T09:15:00Z","lang":"es","year":"auto","now":"2026-12-10T10:00:00Z","want":"15 de noviembre"},
     {"at":"2026-12-15T09:15:00Z","lang":"es","year":"auto","now":"2026-12-10T10:00:00Z","want":"15 de diciembre"},
     {"at":"2026-03-14T10:00:00Z","lang":"es","clock":true,"want":"14 de marzo de 2026 12:00"},
-    {"at":"2026-12-02T20:32:00Z","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/New_York","country":"US","year":"auto","clock":true,"want":"2 December 3:32\u00a0PM"},
-    {"at":"2026-12-02T20:32:00Z","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/New_York","country":"US","year":"auto","want":"2 December"}
+    {"at":"2026-12-02T20:32:00Z","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/New_York","country":"US","year":"auto","clock":true,"want":"December 2, 3:32\u00a0PM"},
+    {"at":"2026-12-02T20:32:00Z","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/New_York","country":"US","year":"auto","want":"December 2"},
+    {"at":"2027-01-05","lang":"en","now":"2026-12-10T16:00:00Z","timeZone":"America/New_York","country":"US","year":"auto","want":"January 5, 2027"},
+    {"at":"2026-03-14","lang":"en","country":"US","want":"March 14, 2026"},
+    {"at":"2026-03-14","lang":"es","country":"US","want":"14 de marzo de 2026"},
+    {"at":"2026-03-14","lang":"en","country":"GB","want":"14 March 2026"}
   ],
   "zones": [
     {"zone":"Europe/Madrid","want":"Europe/Madrid"},
@@ -265,6 +272,9 @@
     {"day":"2027-09-01","lang":"es","timeZone":"Europe/Tallinn","want":"miércoles, 1 de septiembre"},
     {"day":"2027-10-01","lang":"es","timeZone":"Pacific/Pago_Pago","want":"viernes, 1 de octubre"},
     {"day":"2027-11-01","lang":"es","timeZone":"Pacific/Noumea","want":"lunes, 1 de noviembre"},
-    {"day":"2027-12-01","lang":"es","timeZone":"America/Sao_Paulo","want":"miércoles, 1 de diciembre"}
+    {"day":"2027-12-01","lang":"es","timeZone":"America/Sao_Paulo","want":"miércoles, 1 de diciembre"},
+    {"day":"2026-12-10","lang":"en","timeZone":"America/Chicago","country":"US","want":"Thursday, December 10"},
+    {"day":"2026-12-10","lang":"es","timeZone":"America/Chicago","country":"US","want":"jueves, 10 de diciembre"},
+    {"day":"2026-12-10","lang":"et","timeZone":"America/Chicago","country":"US","want":"neljapäev, 10. detsember"}
   ]
 }

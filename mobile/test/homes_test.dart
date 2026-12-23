@@ -13,8 +13,8 @@ import 'package:sukoda/texts.dart';
 final _fixture = jsonDecode(File('../functions/test/fixtures/desk-homes.json').readAsStringSync()) as Map<String, dynamic>;
 final _texts = Texts.parse(File('assets/texts.json').readAsStringSync());
 
-Tr _tr(String lang) =>
-    (key, [vars = const {}]) => _texts.get(key, lang, vars);
+Tr _tr(String lang, [String? country]) =>
+    (key, [vars = const {}]) => _texts.get(key, lang, vars, country);
 
 /// Kodud for one desk and one view, in the fixture's shape
 Map<String, dynamic> _view(Map<String, dynamic> desk, Map<String, dynamic> view) {
@@ -22,7 +22,7 @@ Map<String, dynamic> _view(Map<String, dynamic> desk, Map<String, dynamic> view)
     me: desk['me'] as Map<String, dynamic>,
     lang: view['lang'] as String,
     now: DateTime.parse(view['now'] as String),
-    t: _tr(view['lang'] as String),
+    t: _tr(view['lang'] as String, ((desk['me'] as Map)['provider'] as Map?)?['country'] as String?),
   );
   final homes = <String, dynamic>{};
   for (final c in v.customers) {

@@ -1,4 +1,5 @@
 import '../dates.dart';
+import '../riik.dart';
 import 'calendar.dart';
 import 'requests.dart';
 import 'today.dart';
@@ -86,9 +87,11 @@ extension AddClient on DeskView {
         ('none', 'desk.schedFlex'),
       ];
 
+  /// In the order of the country's week; the number kept for a day stays (1 Monday … 7 Sunday)
   List<(int, String)> get weekdayChoices {
     final labels = t('desk.calWeekdays').split(',');
-    return [for (final n in workDays) (n, n >= 1 && n <= labels.length ? labels[n - 1] : '$n')];
+    final days = workDays;
+    return [for (final n in weekOrder(const [1, 2, 3, 4, 5, 6, 7], country)) if (days.contains(n)) (n, n <= labels.length ? labels[n - 1] : '$n')];
   }
 
   List<String> get hourChoices => const ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00'];

@@ -146,11 +146,14 @@ test('desk errText shows the server sentence in the desk language, else the fall
   const html = read('haldus.html');
   const m = html.match(/^ {12}errText\((\w+), (\w+)\) \{\n([\s\S]*?)\n {12}\},/m);
   assert.ok(m, 'errText not found');
-  const errText = new Function(m[1], m[2], m[3]);
+  const errText = new Function('RIIK', `return function (${m[1]}, ${m[2]}) {${m[3]}}`)(() => require('../lib/us-sonad'));
   const desk = (lang) => ({ lang, t: (k) => `t:${k}` });
   assert.equal(errText.call(desk('et'), { error: 'Kood on vale. Proovi uuesti.' }, 'fb'), 'Kood on vale. Proovi uuesti.');
   assert.equal(errText.call(desk('ru'), { error: { et: 'a', en: 'b', ru: 'в' } }, 'fb'), 'в');
   assert.equal(errText.call(desk('en'), {}, 'fb'), 'fb');
+  const cancelled = { error: { et: 'Tühistatud.', en: 'It is cancelled.' } };
+  assert.equal(errText.call(desk('en'), cancelled, 'fb'), 'It is cancelled.');
+  assert.equal(errText.call({ ...desk('en'), provider: { country: 'US' } }, cancelled, 'fb'), 'It is canceled.');
   // The server's English defaults (functions/haldus.js, lib/config.js) never reach an Estonian or Russian reader
   assert.equal(errText.call(desk('et'), { error: 'Server error' }, 'fb'), 'fb');
   assert.equal(errText.call(desk('ru'), { error: 'Too many requests. Please try again later.' }, 'fb'), 'fb');

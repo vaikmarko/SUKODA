@@ -202,10 +202,13 @@ void main() {
   test('formatShort writes a bare day and a moment in the desk\'s zone', () {
     initDates();
     final now = DateTime.utc(2026, 12, 10, 10);
-    expect(formatShort('2026-12-24', 'et', now: now), '24. dets');
+    expect(formatShort('2026-12-24', 'et', now: now, country: null), '24. dets');
     // 23:30 UTC on 31 December is New Year's Day in Tallinn, and this year there
-    expect(formatShort('2026-12-31T23:30:00.000Z', 'et', now: DateTime.utc(2027, 1, 1, 9)), '1. jaan');
-    expect(formatShort('2027-09-04', 'ru', now: now), '4 сент. 2027 г.');
-    expect(formatShort('', 'et', now: now), '');
+    expect(formatShort('2026-12-31T23:30:00.000Z', 'et', now: DateTime.utc(2027, 1, 1, 9), country: null), '1. jaan');
+    expect(formatShort('2027-09-04', 'ru', now: now, country: null), '4 сент. 2027 г.');
+    expect(formatShort('', 'et', now: now, country: null), '');
+    expect(formatShort('2026-09-04', 'en', now: now, country: 'US'), 'Sep 4', reason: 'Intl\'s September in the US, „4 Sept“ in Britain');
+    expect(formatShort('2027-09-04', 'en', now: now, country: 'US'), 'Sep 4, 2027');
+    expect(formatShort('2026-09-04', 'es', now: now, country: 'US'), '4 sept');
   });
 }

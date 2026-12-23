@@ -86,7 +86,7 @@ extension Homes on DeskView {
   String roleLabel(Object? role) => _roleKeys[role] == null ? '' : t(_roleKeys[role]!);
 
   /// listDate: „2. detsember“, the year only when it is not this year
-  String listDate(Object? v) => _truthy(v) ? formatRecord(v, lang, year: 'auto', now: now, zone: zone) : '';
+  String listDate(Object? v) => _truthy(v) ? formatRecord(v, lang, year: 'auto', now: now, zone: zone, country: country) : '';
 
   /// awayLabel: away today, or from a day at most 14 days ahead
   String awayLabel(Map<String, dynamic> c) {

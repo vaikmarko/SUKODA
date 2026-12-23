@@ -1,0 +1,30 @@
+{
+  "cases": [
+    ["The e-mail address is not valid: nursery@flat", "en", "US", "The e-mail address is not valid: nursery@flat"],
+    ["Skirting boards and cupboards", "en", "US", "Baseboards and cabinets"],
+    ["Inside cupboards, radiators, skirting boards and tile grout.", "en", "US", "Inside cabinets, radiators, baseboards and tile grout."],
+    ["Flat", "en", "US", "Apartment"],
+    ["Clean the hob or hood", "en", "US", "Clean the stove or range hood"],
+    ["Washing machine service", "en", "US", "Washer care"],
+    ["Flat rate", "en", "US", "Flat rate"],
+    ["Extra clean", "en", "US", "Extra cleaning"],
+    ["Keep it clean", "en", "US", "Keep it clean"],
+    ["Write which day and time suit you", "en", "US", "Write which day and time work for you"],
+    ["Washing-machine, dishwasher and hood filters, limescale and drains.", "en", "US", "Washer, dishwasher and hood filters, mineral buildup and drains."],
+    ["1–2 rooms", "en", "US", "Studio or 1 bedroom"],
+    ["Skirting boards", "en", "EE", "Skirting boards"],
+    ["Skirting boards", "en", "GB", "Skirting boards"],
+    ["Skirting boards", "en", "", "Skirting boards"],
+    ["Skirting boards", "en", null, "Skirting boards"],
+    ["Skirting boards", "et", "US", "Skirting boards"],
+    ["Pide el primer hueco libre", "es", "US", "Pide el primer horario disponible"],
+    ["Nevera y horno", "es", "US", "Refrigerador y horno"],
+    ["Añadir una visita", "es", "US", "Agregar una visita"],
+    ["Piso", "es", "US", "Apartamento"],
+    ["Armarios por dentro, radiadores, rodapiés y juntas de los azulejos.", "es", "US", "Gabinetes por dentro, radiadores, zócalos y juntas de los azulejos."],
+    ["Filtro del lavavajillas", "es", "US", "Filtro del lavaplatos"],
+    ["L,M,X,J,V,S,D", "es", "US", "L,M,M,J,V,S,D"],
+    ["Nevera y horno", "es", "ES", "Nevera y horno"],
+    ["Añadir", "es", null, "Añadir"]
+  ]
+}

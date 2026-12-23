@@ -109,7 +109,7 @@ class _HomeUpkeepScreenState extends State<HomeUpkeepScreen> {
       helpText: label,
       cancelText: t('home.docCancel'),
       confirmText: t('desk.doneClose'),
-      locale: widget.state.lang == 'en' ? const Locale('en', 'GB') : null,
+      locale: pickerLocale(widget.state.lang, widget.home.view.country),
       initialDate: DateTime.parse(at),
       firstDate: DateTime.parse(first),
       lastDate: DateTime.parse(last),

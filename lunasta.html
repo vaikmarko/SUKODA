@@ -143,7 +143,7 @@
             joinToken: '',
             joinAddress: '',
             error: '',
-            provider: { firstName: '', name: '', businessName: '' },
+            provider: { firstName: '', name: '', businessName: '', country: '' },
             form: { name: '', email: '', phone: '', address: '', size: 'medium', weekday: 2, time: '10:00', flowerPreference: '', linens: '', contact2: { name: '', email: '' }, consent: false },
             showContact2: false,
             doneEmail: '',
@@ -200,7 +200,8 @@
             },
             t(key, vars) {
                 const row = this.T[key] || {};
-                const s = row[this.lang] || row.et || key;
+                // A US housekeeper's client reads „1 bedroom“ and the like (functions/lib/us-sonad.js)
+                const s = window.SUKODA_RIIK.countryWords(row[this.lang] || row.et || key, this.lang, this.provider.country);
                 return vars ? s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '') : s;
             },
 
@@ -230,7 +231,7 @@
 
             // Backend errors arrive as { et, en, ru } or, from older handlers, as one Estonian sentence.
             errText(err, fallbackKey) {
-                if (err && typeof err === 'object') return err[this.lang] || err.et || this.t(fallbackKey);
+                if (err && typeof err === 'object') return window.SUKODA_RIIK.countryWords(err[this.lang] || err.et || this.t(fallbackKey), this.lang, this.provider.country);
                 if (typeof err === 'string' && err.trim()) return err;
                 return this.t(fallbackKey);
             },

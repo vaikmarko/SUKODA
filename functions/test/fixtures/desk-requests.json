@@ -4490,8 +4490,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Lucía pidió el primer hueco libre.",
-                "wishMeta": "El cliente pide el primer hueco libre",
+                "proposeWished": "Lucía pidió el primer horario disponible.",
+                "wishMeta": "El cliente pide el primer horario disponible",
                 "handledWhen": "9 de diciembre",
                 "customerAddress": "Lucía García · 350 W 42nd St, New York",
                 "wishDay": ""
@@ -4520,8 +4520,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"2026-12-20","time":"09:00"},
-                "proposeWished": "Ana pidió el primer hueco libre.",
-                "wishMeta": "El cliente pide el primer hueco libre",
+                "proposeWished": "Ana pidió el primer horario disponible.",
+                "wishMeta": "El cliente pide el primer horario disponible",
                 "handledWhen": "9 de diciembre",
                 "customerAddress": "Ana Ruiz",
                 "wishDay": ""
@@ -4554,8 +4554,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Lucía pidió el primer hueco libre.",
-                "wishMeta": "El cliente pide el primer hueco libre",
+                "proposeWished": "Lucía pidió el primer horario disponible.",
+                "wishMeta": "El cliente pide el primer horario disponible",
                 "handledWhen": "Mañana 9:15 AM",
                 "customerAddress": "Lucía García · 350 W 42nd St, New York",
                 "wishDay": ""
@@ -4584,8 +4584,8 @@
                   "timeOptions": ["06:00","06:30","07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:30","11:00","11:30","12:00","12:30","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30","17:00","17:30","18:00","18:30","19:00","19:30","20:00","20:30"]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Ana pidió el primer hueco libre.",
-                "wishMeta": "El cliente pide el primer hueco libre",
+                "proposeWished": "Ana pidió el primer horario disponible.",
+                "wishMeta": "El cliente pide el primer horario disponible",
                 "handledWhen": "Hoy",
                 "customerAddress": "Ana Ruiz",
                 "wishDay": ""
@@ -7285,8 +7285,8 @@
               {"date":"2026-12-20","wd":"Sun","day":20}
             ],
             "conflictLines": [],
-            "fmtDateLong": ["Friday 11 December"],
-            "recordDate": ["11 December 2026"],
+            "fmtDateLong": ["Friday, December 11"],
+            "recordDate": ["December 11, 2026"],
             "inLang": [],
             "requests": {
               "u1": {
@@ -7344,11 +7344,11 @@
                   ]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Emma asked for: Thursday 17 December.",
-                "wishMeta": "The client asks for: Thursday 17 December · with the clean",
+                "proposeWished": "Emma asked for: Thursday, December 17.",
+                "wishMeta": "The client asks for: Thursday, December 17 · with the cleaning",
                 "handledWhen": "Today",
                 "customerAddress": "Emma Clark · 1200 Main St, Houston",
-                "wishDay": "Thursday 17 December"
+                "wishDay": "Thursday, December 17"
               },
               "u2": {
                 "statusLabel": "Waiting",
@@ -7406,11 +7406,11 @@
                   ]
                 },
                 "propose": {"date":"","time":""},
-                "proposeWished": "Emma asked for: Friday 18 December, 2:45 PM.",
-                "wishMeta": "The client asks for: Friday 18 December · 2:45 PM",
+                "proposeWished": "Emma asked for: Friday, December 18, 2:45\u00a0PM.",
+                "wishMeta": "The client asks for: Friday, December 18 · 2:45\u00a0PM",
                 "handledWhen": "Today",
                 "customerAddress": "Emma Clark · 1200 Main St, Houston",
-                "wishDay": "Friday 18 December"
+                "wishDay": "Friday, December 18"
               },
               "u3": {
                 "statusLabel": "Waiting",
@@ -7467,11 +7467,11 @@
                   ]
                 },
                 "propose": {"date":"2026-12-19","time":"16:00"},
-                "proposeWished": "Emma asked for: Friday 18 December, 8:00 AM.",
-                "wishMeta": "The client asks for: Friday 18 December · 8:00 AM",
+                "proposeWished": "Emma asked for: Friday, December 18, 8:00\u00a0AM.",
+                "wishMeta": "The client asks for: Friday, December 18 · 8:00\u00a0AM",
                 "handledWhen": "Today",
                 "customerAddress": "Emma Clark · 1200 Main St, Houston",
-                "wishDay": "Friday 18 December"
+                "wishDay": "Friday, December 18"
               }
             }
           }

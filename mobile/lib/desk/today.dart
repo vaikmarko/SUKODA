@@ -1,6 +1,7 @@
 import '../address.dart';
 import '../dates.dart';
 import '../riik.dart';
+import '../us_words.dart';
 
 /// A text by its app key with the prefix (t('desk.nowWord')), in the reader's language, {name} holes filled.
 typedef Tr = String Function(String key, [Map<String, String> vars]);
@@ -81,7 +82,7 @@ class DeskView {
   late final List<Map<String, dynamic>> maintenanceCatalogue = _list('maintenanceCatalogue');
 
   /// todayHeading in Node's form; the screen capitalises it as the web's CSS does
-  String get todayHeading => dayHeading(todayStr, lang);
+  String get todayHeading => dayHeading(todayStr, lang, country: country);
 
   bool get hasCustomers => customers.isNotEmpty;
 
@@ -105,7 +106,7 @@ class DeskView {
     return d == null ? '' : getDateString(d, zone);
   }
 
-  /// The desk's country, for its clock (provider.country)
+  /// The desk's country, for its clock, its days and its words (provider.country)
   String? get country => provider?['country'] as String?;
 
   /// „14:30“ of a moment, for values and comparisons; fmtTime and clock are what the desk shows („2:30 PM“ in the US)
@@ -177,8 +178,9 @@ class DeskView {
       return formatUpcoming(v, lang, time: time, now: now, zone: zone, country: country);
     }
     // A day with its own clock time (an offer) keeps the time after the day has passed
-    final own = v.length == 10 && time is String && RegExp(r'^\d\d:\d\d$').hasMatch(time) ? ' ${clock(time)}' : '';
-    return formatRecord(v, lang, year: 'auto', clock: time != false, now: now, zone: zone, country: country) + own;
+    final day = formatRecord(v, lang, year: 'auto', clock: time != false, now: now, zone: zone, country: country);
+    final own = v.length == 10 && time is String && RegExp(r'^\d\d:\d\d$').hasMatch(time);
+    return own ? dayAndClock(day, clock(time), country) : day;
   }
 
   /// The same at the start of a line: „Homme 10:00“
@@ -476,12 +478,12 @@ final _technical = RegExp(
 /// haldus.html errText through failText: the server's {et, en, ru} in the reader's language; a short plain sentence
 /// as it is; a technical one, or none, as `fallback` (the screen's own sentence, saveFailed when ''); a 429 without its
 /// own sentence as errMany. A dropped connection never gets here: that is netFail.
-String deskErrText(Map<String, dynamic>? data, int status, String lang, Tr t, String fallback) {
+String deskErrText(Map<String, dynamic>? data, int status, String lang, String? country, Tr t, String fallback) {
   final e = data?['error'];
   final fb = status == 429 ? t('desk.errMany') : (fallback.isNotEmpty ? fallback : t('desk.saveFailed'));
   if (e is Map) {
     for (final v in [e[lang], e['et']]) {
-      if (_truthy(v)) return '$v';
+      if (_truthy(v)) return countryWords('$v', lang, country);
     }
     return fb;
   }

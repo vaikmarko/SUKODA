@@ -1,5 +1,6 @@
-/// What a country changes on the screen: its currency and its clock. The same rules as functions/lib/riik.js, held to
-/// it by functions/test/fixtures/riik.json. Everything not named here is as in Estonia: euros and the 24-hour clock.
+/// What a country changes on the screen: its currency, its clock and its week. The same rules as functions/lib/riik.js,
+/// held to it by functions/test/fixtures/riik.json; its words are in us_words.dart. Everything not named here is as in
+/// Estonia: euros, the 24-hour clock, the week from Monday.
 library;
 
 /// The currency a housekeeper in [country] charges in. SUKODA's own prices and card payments are always in euros
@@ -46,3 +47,14 @@ String clockText(String time, String? country) {
   final h = int.parse(m[1]!);
   return '${h % 12 == 0 ? 12 : h % 12}:${m[2]}\u00a0${h < 12 ? 'AM' : 'PM'}';
 }
+
+/// A day and its clock, both as the country writes them. A comma parts „December 11“ from „2:30 PM“ in the US, where the
+/// day ends in a number
+String dayAndClock(String day, String clock, String? country) =>
+    '$day${country == 'US' && RegExp(r'\d$').hasMatch(day) ? ',' : ''} $clock';
+
+/// Seven weekdays given from Monday, in the order the country's calendar shows them: from Sunday in the US
+List<T> weekOrder<T>(List<T> days, String? country) => country == 'US' ? [days[6], ...days.take(6)] : days;
+
+/// How many empty cells stand before a month whose first day is [weekday] (0 Sunday … 6 Saturday, as the web's Date)
+int cellsBefore(int weekday, String? country) => country == 'US' ? weekday : (weekday + 6) % 7;

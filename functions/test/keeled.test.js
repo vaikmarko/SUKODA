@@ -74,7 +74,7 @@ test('every page reads the one list: no page or script keeps its own et, en, ru'
   assert.ok(main.indexOf('window.SUKODA_LANGS = LANGUAGES;') < main.indexOf('queueMicrotask(() => Alpine.start())'));
   assert.ok(main.indexOf('window.SUKODA_FIRST_LANG = () => browserLanguage(window);') < main.indexOf('queueMicrotask(() => Alpine.start())'));
   // Vite turns the CommonJS list into a module, as it does with qr.js
-  assert.match(read('vite.config.js'), /CJS_FOR_BROWSER = \['\/functions\/lib\/qr\.js', '\/functions\/lib\/keeled\.js', '\/functions\/lib\/aadress\.js', '\/functions\/lib\/riik\.js'\]/);
+  assert.match(read('vite.config.js'), /CJS_FOR_BROWSER = \['\/functions\/lib\/qr\.js', '\/functions\/lib\/keeled\.js', '\/functions\/lib\/aadress\.js', '\/functions\/lib\/riik\.js', '\/functions\/lib\/us-sonad\.js'\]/);
   assert.match(read('assets/js/kuupaev.mjs'), /import \{ localeOf \} from '\.\.\/\.\.\/functions\/lib\/keeled\.js';/);
   assert.match(read('assets/js/kaart.js'), /lang: browserLanguage\(window\),\n\s+langs: LANGUAGES,/);
 

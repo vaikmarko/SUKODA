@@ -6,6 +6,7 @@ import '../dates.dart' as dates show formatTime;
 import '../desk/today.dart' show Tr;
 import '../et_name.dart';
 import '../riik.dart';
+import '../us_words.dart';
 
 /// JavaScript truthiness, for the web's `a || b`.
 bool _truthy(Object? v) => !(v == null || v == false || v == '' || v == 0 || (v is double && v.isNaN));
@@ -32,12 +33,12 @@ final _technical = RegExp(
 
 /// minu.html failText through errText: the server's sentence in the page's language, or as it is when short and plain;
 /// otherwise `fallback`, and errMany for a 429 without its own sentence
-String homeErrText(Object? data, int status, String lang, Tr t, String fallback) {
+String homeErrText(Object? data, int status, String lang, String? country, Tr t, String fallback) {
   final e = data is Map ? data['error'] : null;
   final fb = status == 429 ? t('home.errMany') : fallback;
   if (e is Map) {
     for (final v in [e[lang], e['et']]) {
-      if (_truthy(v)) return '$v';
+      if (_truthy(v)) return countryWords('$v', lang, country);
     }
     return fb;
   }
@@ -190,13 +191,13 @@ class HomeView {
   // ---- minu.html dates, in the home's zone ----
 
   /// „teisipäev, 8. detsember“, the year only when it is not this year
-  String formatDate(Object? iso) => _truthy(iso) ? formatLongDate(iso, lang, now: now, zone: zone) : '';
+  String formatDate(Object? iso) => _truthy(iso) ? formatLongDate(iso, lang, now: now, zone: zone, country: country) : '';
 
   /// The visit card's line: the weekday and the day with a capital, never the year
   String homeWeekdayDate(Object? iso) =>
-      _truthy(iso) ? _capFirst(formatLongDate(iso, lang, year: false, now: now, zone: zone)) : '';
+      _truthy(iso) ? _capFirst(formatLongDate(iso, lang, year: false, now: now, zone: zone, country: country)) : '';
 
-  /// The home's country, for its clock
+  /// The home's country, for its clock, its days and its words
   String? get country => order['country'] as String?;
 
   String clock(String time) => clockText(time, country);
@@ -244,10 +245,10 @@ class HomeView {
   /// the home's zone a home east of UTC+12 (Auckland in summer) would show the day after. „This year“ is the home's
   /// year, also on New Year's Eve in New York and New Year's morning in Auckland.
   String pickedDay(String day) =>
-      formatRecord(day, lang, year: 'auto', now: DateTime.parse('${getDateString(now, zone)}T12:00:00Z'), zone: 'UTC');
+      formatRecord(day, lang, year: 'auto', now: DateTime.parse('${getDateString(now, zone)}T12:00:00Z'), zone: 'UTC', country: country);
 
   /// A record: „14. märts 2026“
-  String listDate(Object? v) => _truthy(v) ? formatRecord(v, lang, year: 'auto', now: now, zone: zone) : '';
+  String listDate(Object? v) => _truthy(v) ? formatRecord(v, lang, year: 'auto', now: now, zone: zone, country: country) : '';
 
   String awayRange(Map<String, dynamic> p) =>
       listDate(p['from']) + (_truthy(p['to']) && p['to'] != p['from'] ? ' – ${listDate(p['to'])}' : '');
@@ -376,7 +377,7 @@ class HomeView {
   bool canLeaveFeedback(Map<String, dynamic> b) => b['status'] != 'cancelled' && hasCleaner;
 
   /// recordDate: „8. detsember 2026“, always with the year, in the home's zone
-  String recordDate(Object? v) => _truthy(v) ? formatRecord(v, lang, now: now, zone: zone) : '';
+  String recordDate(Object? v) => _truthy(v) ? formatRecord(v, lang, now: now, zone: zone, country: country) : '';
 
   /// A category the server marks unorderable has no one for it: with no housekeeper, a note is only interest
   bool isOrderable(String category) {
@@ -487,7 +488,7 @@ class HomeView {
     final raw = '${request['preferredDate']}';
     final iso = raw.length == 10 ? '${raw}T12:00:00' : raw;
     final date = formatDate(iso);
-    return _truthy(request['preferredTime']) ? '$date ${clock('${request['preferredTime']}')}' : date;
+    return _truthy(request['preferredTime']) ? dayAndClock(date, clock('${request['preferredTime']}'), country) : date;
   }
 
   String _thenVisit() {

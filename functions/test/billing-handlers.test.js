@@ -934,10 +934,10 @@ const EST_WORDS = /[õäöüšžÕÄÖÜŠŽ]|\b(Tere|Klient|kell|Ava|töölaud|
 const CYRILLIC = /[А-Яа-яЁё]/;
 const mailText = (m) => [m.subject, String(m.html).replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' '), m.push ? `${m.push.title} ${m.push.body}` : ''].join(' ');
 
-function providerMails(lang) {
-  const E = boot({}).haldus.emails;
-  const provider = { id: 'p1', name: 'Kodukord', contactName: 'Anna', email: 'anna@example.com', ...(lang ? { lang } : {}) };
-  const order = { customer: { name: 'Mari Kask', email: 'kati@example.com', address: 'Pikk 1', phone: '+372 5555 5555' }, providerId: 'p1', inviteCode: 'AB12CD' };
+function providerMails(lang, country, deps = {}) {
+  const E = boot({}, { deps }).haldus.emails;
+  const provider = { id: 'p1', name: 'Kodukord', contactName: 'Anna', email: 'anna@example.com', ...(lang ? { lang } : {}), ...(country ? { country } : {}) };
+  const order = { customer: { name: 'Mari Kask', email: 'kati@example.com', address: 'Pikk 1', phone: '+372 5555 5555' }, providerId: 'p1', inviteCode: 'AB12CD', ...(country ? { country } : {}) };
   const start = new Date('2026-12-15T08:00:00Z');
   // Templates that take the desk's language directly get it as providerMailLang would pass it
   const L = lang || 'et';
@@ -946,16 +946,16 @@ function providerMails(lang) {
     awayRemoved: E.awayProviderEmail({ provider, order, period: { from: '2026-12-20', to: '2026-12-27' }, removed: true }),
     flowersOne: E.cleanerFlowersReminderEmail({ provider, items: [{ order, booking: { scheduledAt: start, price: '35 €' }, wish: '' }] }),
     flowersTwo: E.cleanerFlowersReminderEmail({ provider, items: [{ order, booking: { scheduledAt: start } }, { order, booking: { scheduledAt: start } }] }),
-    signIn: E.providerMagicLinkEmail('https://sukoda.ee/haldus?token=x', L),
-    wish: E.providerNewRequestEmail({ lang: L, order, request: { serviceId: 'windows', preferredDate: '2026-12-18', timeWindow: 'morning', note: 'Please', urgent: true } }),
-    placed: E.providerNewRequestEmail({ lang: L, order, request: { serviceId: 'windows' } }),
-    question: E.providerNewRequestEmail({ lang: L, order, request: { serviceId: 'home-manual', note: 'Where is the fuse box?' } }),
-    issue: E.providerNewRequestEmail({ lang: L, order, request: { serviceId: 'warranty-claim', note: 'The tap drips', targetScheduledAt: start } }),
-    reschedule: E.providerNewRequestEmail({ lang: L, order, request: { type: 'reschedule', targetScheduledAt: start } }),
+    signIn: E.providerMagicLinkEmail('https://sukoda.ee/haldus?token=x', L, country),
+    wish: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'windows', preferredDate: '2026-12-18', timeWindow: 'morning', note: 'Please', urgent: true } }),
+    placed: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'windows' } }),
+    question: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'home-manual', note: 'Where is the fuse box?' } }),
+    issue: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'warranty-claim', note: 'The tap drips', targetScheduledAt: start } }),
+    reschedule: E.providerNewRequestEmail({ lang: L, country, order, request: { type: 'reschedule', targetScheduledAt: start } }),
     digest: E.providerDigestEmail({ provider, skipped: [{ customerName: 'Mari Kask', date: '2026-12-31', taken: true }] }),
-    message: E.requestMessageEmail({ toSide: 'provider', order, request: { serviceId: 'windows' }, fromName: 'Mari', text: 'Hi', lang: L }),
-    cancelled: E.requestCancelledProviderEmail({ lang: L, request: { serviceId: 'windows', customerName: 'Mari Kask' } }),
-    accepted: E.proposalAcceptedProviderEmail({ provider, order, request: { serviceId: 'windows' }, fromName: 'Mari', start }),
+    message: E.requestMessageEmail({ toSide: 'provider', order, request: { serviceId: 'deep-clean' }, fromName: 'Mari', text: 'Hi', lang: L, country }),
+    cancelled: E.requestCancelledProviderEmail({ lang: L, country, request: { serviceId: 'deep-clean', customerName: 'Mari Kask' } }),
+    accepted: E.proposalAcceptedProviderEmail({ provider, order, request: { serviceId: 'deep-clean' }, fromName: 'Mari', start }),
     plan: E.planActivatedEmail({ provider, plan: 'pro' }),
     planEnded: E.planEndedEmail({ provider }),
     capReached: E.planCapEmail({ provider, limit: 5 }),
@@ -986,6 +986,85 @@ test('every mail and push to the housekeeper is in her desk language, and a desk
   assert.equal(et.digest.html.includes('(aeg on juba võetud)'), true);
   assert.equal(et.invoice.subject, 'SUKODA | Arve A-1 · 9,00 €');
   assert.equal(providerMails('en').invoice.subject, 'SUKODA | Invoice A-1 · 9.00 €');
+});
+
+/** Every mail a household gets, in `lang`, for a home in `country` */
+function familyMails(lang, country, deps = {}) {
+  const E = boot({}, { deps }).haldus.emails;
+  const provider = { id: 'p1', name: 'The Clean Team', email: 'anna@example.com', ...(country ? { country } : {}) };
+  const order = { customer: { name: 'Mari Kask', email: 'kati@example.com', address: 'Flat 3, 12 Pikk' }, lang, providerId: 'p1', billing: 'provider', source: 'manual', ...(country ? { country } : {}) };
+  const booking = { scheduledAt: new Date('2026-12-15T15:00:00Z'), endTime: new Date('2026-12-15T17:00:00Z'), address: 'Flat 3, 12 Pikk', serviceId: 'deep-clean', price: '$45' };
+  const base = { order, provider, providerName: provider.name, lang };
+  const request = { serviceId: 'deep-clean', note: 'Oven too', preferredDate: '2026-12-18' };
+  const period = { from: '2026-12-20', to: '2026-12-27' };
+  const items = [{ id: 'm1', catalogId: 'washer-service', nextDueAt: '2026-12-20', lastDoneAt: '2026-12-10' }, { id: 'm2', catalogId: 'dishwasher-filter', nextDueAt: '2026-12-21' }, { id: 'm3', name: 'Tick the flat cupboards', nextDueAt: '2026-12-22' }];
+  return {
+    ...Object.fromEntries(['confirmed', 'rescheduled', 'cancelled', 'reminder'].map((kind) => [kind, E.visitEmail({ ...base, kind, booking, oldStart: booking.scheduledAt, reason: 'I am ill' })])),
+    regular: E.visitEmail({ ...base, kind: 'reminder', booking: { ...booking, serviceId: null } }),
+    schedule: E.scheduleEmail({ ...base, bookings: [booking] }),
+    welcome: E.welcomeEmail({ ...base, portalUrl: 'https://sukoda.ee/minu' }),
+    welcomePartner: E.welcomeEmail({ ...base, portalUrl: 'https://sukoda.ee/minu', role: 'handyman' }),
+    join: E.joinHomeEmail({ ...base, url: 'https://sukoda.ee/lunasta' }),
+    away: E.awayCustomerEmail({ ...base, period, cancelled: [booking], by: 'customer' }),
+    received: E.requestReceivedEmail({ ...base, request }),
+    question: E.requestReceivedEmail({ ...base, request: { ...request, serviceId: 'home-manual' } }),
+    reschedule: E.requestReceivedEmail({ ...base, request: { ...request, type: 'reschedule' } }),
+    declined: E.requestDeclinedEmail({ ...base, request, message: 'A clean on Monday?' }),
+    reviewed: E.requestDeclinedEmail({ ...base, request: { ...request, serviceId: 'warranty-claim' } }),
+    answered: E.requestAnsweredEmail({ ...base, request, message: 'Yes' }),
+    issueReceived: E.requestReceivedEmail({ ...base, request: { ...request, serviceId: 'warranty-claim' } }),
+    issueAnswered: E.requestAnsweredEmail({ ...base, request: { ...request, serviceId: 'warranty-claim' }, message: 'Yes' }),
+    completed: E.requestCompletedEmail({ ...base, request, note: 'Ok' }),
+    message: E.requestMessageEmail({ toSide: 'client', ...base, request, fromName: provider.name, text: 'Hi' }),
+    providerAway: E.providerAwayMail({ ...base, period, moves: [{ from: '2026-12-21', to: '2026-12-28', time: '10:00' }], country }),
+    noEntry: E.noEntryMail({ ...base, when: 'Monday, December 28, 2026', note: 'ok', country }),
+    left: E.providerLeftEmail(base),
+    ended: E.scheduleEndedEmail({ ...base, cancelled: [booking] }),
+    done: E.visitDoneEmail({ ...base, note: 'ok', items }),
+    upkeepDone: E.maintenanceDoneEmail({ ...base, item: items[0] }),
+    upkeep: E.maintenanceReminderEmail({ ...base, items }),
+  };
+}
+
+/** A word only the US table says, in `lang`: none of SUKODA's own texts has it, so outside the US it is a leak */
+function usOnly(lang) {
+  const { US_WORDS } = require('../lib/us-sonad');
+  // The texts without comments, names in the code and Stripe's own 'canceled'
+  const ours = ['haldus.js', 'index.js', 'lib/haldus-core.js'].map((f) => require('fs').readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n').replace(/^\s*(\/\/|\/?\*).*$| \/\/ .*$|'\w+'|[\w.]+\.\w+/gm, '');
+  const alone = (text) => new RegExp(`(?<![\\p{L}\\p{N}])(${text})(?![\\p{L}\\p{N}])`, 'iu');
+  const words = US_WORDS[lang].filter(([, , whole]) => !whole).map(([, to]) => to.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).filter((to) => !alone(to).test(ours));
+  assert.ok(words.length > 20, `${lang}: ${words.length} words of the US alone`);
+  return alone([...words, 'Dec 20\\s–\\s27'].join('|'));
+}
+const timesIn = (text, part) => text.split(part).length;
+
+test('no mail or push to a US home or a US desk keeps a British or a Spain Spanish word, none elsewhere has a US one, and what a person wrote stays', () => {
+  const { countryWords } = require('../lib/us-sonad');
+  const deps = { formatDate: (d) => d.toISOString().slice(0, 10), formatTime: () => '10:00' };
+  const theirs = ['The Clean Team', 'Flat 3, 12 Pikk', 'Tick the flat cupboards', 'I am ill', 'A clean on Monday?', 'Where is the fuse box?'];
+  let changed = 0;
+  for (const mails of [familyMails, providerMails]) {
+    for (const L of ['en', 'es']) {
+      const [us, ee, es, none] = ['US', 'EE', 'ES', undefined].map((c) => mails(L, c, deps));
+      const leak = usOnly(L);
+      for (const [name, m] of Object.entries(us)) {
+        assert.equal(countryWords(mailText(m), L, 'US', theirs), mailText(m), `${L} ${name}`);
+        assert.deepEqual([ee[name], es[name]], [none[name], none[name]], `${L} ${name} outside the US`);
+        assert.doesNotMatch(mailText(none[name]), leak, `${L} ${name} outside the US`);
+        for (const own of theirs) assert.equal(timesIn(mailText(m), own), timesIn(mailText(none[name]), own), `${L} ${name}: ${own}`);
+        if (mailText(m) !== mailText(none[name])) changed += 1;
+      }
+    }
+  }
+  assert.ok(changed > 40, `${changed} mails read differently in the US`);
+  const us = familyMails('en', 'US', deps);
+  assert.match(us.cancelled.html, /The Clean Team has canceled this visit\.[\s\S]*I am ill/);
+  assert.match(us.confirmed.html, /Deep cleaning/);
+  assert.match(us.upkeep.html, /Flat 3, 12 Pikk: the upkeep below [\s\S]*check it off in the app/);
+  assert.match(us.upkeep.html, />Washer care [\s\S]*>Tick the flat cupboards /);
+  assert.match(familyMails('es', 'US', deps).schedule.html, /agrégalas/);
+  assert.match(familyMails('en', 'US', deps).providerAway.html, /The Clean Team is away Dec 20\s–\s27\./);
+  assert.match(familyMails('en', 'GB', deps).providerAway.html, /The Clean Team is away 20–27 Dec\./);
 });
 
 test('a question to a Russian desk reaches her in Russian, and SUKODA gets no copy', async () => {
@@ -1714,7 +1793,7 @@ test('no error in haldus.js, index.js or the haldus-core checks that a desk or a
     'Inactive home', 'Invalid category', 'Invalid email', 'Invalid home profile data', 'Invalid or expired token', 'Invalid preferredDate',
     'Invalid signature', 'Invalid size', 'Invalid token', 'Method not allowed', 'Missing bookingId or newStartTime', 'Missing city', 'Not found',
     'Server error', 'Subscription is already paused', 'Subscription is not active', 'Subscription is not paused', 'Unauthorized', 'Unknown action',
-    'Unknown home type', 'Unknown service', 'Webhook not configured', 'confirm', 'mail', '${core.pick(taken, lang)} ${core.pick(next, lang)}']);
+    'Unknown home type', 'Unknown service', 'Webhook not configured', 'confirm', 'mail', '${core.pick(taken, lang)} ${core.pick(next, lang, core.homeCountry(order))}']);
   // haldus-core's codes no page shows: saleCustomer's 'name' and 'email' (minu.html says its own handoverFail) and
   // toggleInvoicedHome's 'invalid' (invoices/mark answers with its own sentence)
   const coreSrc = fs.readFileSync(path.join(TREE, 'lib', 'haldus-core.js'), 'utf8');
@@ -2665,6 +2744,85 @@ test('each letter takes its reader\'s clock: a US home under an Estonian desk re
   b.db._cols.bookings = new Map([['v3', cleanAt('2026-12-10T14:30:00Z')]]);
   ok(await b.call('/api/haldus/visits/missed', { bookingId: 'v3' }, bearer(TOKEN)));
   check('no entry');
+});
+
+test('a US home under an English desk in Estonia, and the other way round: each mail has its reader\'s words', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T16:00:00Z') });
+  const US = { timeZone: 'America/Chicago', country: 'US' };
+  const says = { US: [/deep cleaning/i, /deep clean(?!ing)/i], EE: [/deep clean(?!ing)/i, /deep cleaning/i] };
+  for (const [homeIs, deskIs] of [['US', 'EE'], ['EE', 'US']]) {
+    const order = cleanHome({ ...(homeIs === 'US' ? US : {}), lang: 'en', source: 'manual', billing: 'provider', createdBy: 'provider:p1', schedule: { frequency: 'weekly', time: '10:00' } });
+    const b = boot({ services: ['cleaning'], lang: 'en', ...(deskIs === 'US' ? US : {}) }, { client: HOME, orders: { o1: order }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock } });
+    const deep = (iso) => cleanAt(iso, { serviceId: 'deep-clean', kind: 'extra' });
+    b.db._cols.bookings = new Map([['v1', deep('2026-12-15T16:00:00Z')], ['v2', deep('2026-12-10T14:30:00Z')], ['v3', deep('2026-12-21T16:00:00Z')]]);
+    const home = bearer(await ownerOf(b));
+    const ok = (r) => assert.equal(r.status, 200, JSON.stringify(r.body));
+    const read = (to, country, what) => {
+      const text = b.mails.filter((m) => m.to === to).map((m) => `${m.subject}\n${m.html}`).join('\n');
+      assert.ok(text, `${what}: no mail to ${to}`);
+      assert.doesNotMatch(text, says[country][1], `${what}, a ${country} reader`);
+      return text;
+    };
+    ok(await b.call('/api/me/requests', { serviceId: 'deep-clean', preferredDate: '2026-12-29' }, home, 'portalExtrasApi'));
+    const [requestId] = [...b.db._cols.serviceRequests.keys()];
+    assert.match(read('kati@example.com', homeIs, 'the wish'), says[homeIs][0]);
+    assert.match(read('mari@example.com', deskIs, 'the wish'), says[deskIs][0]);
+    b.mails.length = 0;
+    ok(await b.call('/api/me/requests/message', { requestId, text: 'Hello' }, home, 'portalExtrasApi'));
+    assert.match(read('mari@example.com', deskIs, 'the family writes'), says[deskIs][0]);
+    b.mails.length = 0;
+    ok(await b.call('/api/haldus/requests/message', { requestId, text: 'Hello' }, bearer(TOKEN)));
+    assert.match(read('kati@example.com', homeIs, 'the desk writes'), says[homeIs][0]);
+    b.mails.length = 0;
+    // „Dec 20 – 22“ in the US, „20–22 Dec“ elsewhere
+    ok(await b.call('/api/haldus/away', { from: '2026-12-20', to: '2026-12-22' }));
+    const away = b.mails.filter((m) => m.to === 'kati@example.com').map((m) => m.html).join('\n');
+    assert.match(away, homeIs === 'US' ? /Dec 20\s–\s22/ : /20–22 Dec/, 'the desk is away');
+  }
+});
+
+test('a US home and a US desk get the catalogue, the answers and the thread in US words; an Estonian pair reads English as before', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T16:00:00Z') });
+  const run = async (zone) => {
+    const order = cleanHome({ ...zone, lang: 'en', source: 'manual', billing: 'provider', createdBy: 'provider:p1', maintenance: [{ id: 'm1', catalogId: 'washer-service', intervalMonths: 12, nextDueAt: '2027-01-10' }, { id: 'm2', name: 'Oil the cupboards', intervalMonths: 12, nextDueAt: '2027-01-11' }] });
+    const b = boot({ services: ['cleaning'], inviteCode: 'SKKUTSE', lang: 'en', ...zone }, { client: owner(order), orders: { o1: order }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock } });
+    const wish = (more) => ({ orderId: 'o1', providerId: 'p1', serviceId: 'deep-clean', category: 'cleaning', status: 'requested', createdAt: stampAt('2026-12-09T10:00:00Z'), messages: [], ...more });
+    b.db._cols.serviceRequests = new Map([['off', wish({ status: 'cancelled' })], ['open', wish()], ['own', wish({ serviceId: null, ownService: { id: 'x', name: 'Flat deep clean' } })], ['visit', wish({ status: 'confirmed', bookingId: 'v1' })]]);
+    b.db._cols.bookings = new Map([['v1', cleanAt('2026-12-15T16:00:00Z', { serviceId: 'deep-clean', kind: 'extra', requestId: 'visit' })], ['v2', cleanAt('2026-12-16T16:00:00Z', { serviceId: 'deep-clean', title: 'Flat deep clean' })], ['v3', cleanAt('2026-12-17T16:00:00Z', { serviceId: 'deep-clean', providerId: 'p9', providerName: 'Lee' })]]);
+    const extras = await getAs(b, '/api/me/extras', 'portalExtrasApi');
+    const desk = await getAs(b, '/api/haldus/me', 'haldusApi');
+    const named = (list, id) => list.find((x) => x.id === id);
+    const clash = await b.call('/api/haldus/visits', { orderId: 'o1', date: '2026-12-17', time: core.zoneParts(new Date('2026-12-17T16:00:00Z'), core.homeZone(order)).hour + ':00' });
+    const saidOff = await b.call('/api/me/requests/message', { requestId: 'off', text: 'Hello' }, {}, 'portalExtrasApi');
+    const gone = await b.call('/api/me/requests/accept-proposal', { requestId: 'open' }, {}, 'portalExtrasApi');
+    await b.call('/api/haldus/visits/cancel', { bookingId: 'v1', reason: 'I am ill' });
+    const card = await b.call('/api/lunasta/validate', { code: 'SKKUTSE' }, {}, 'lunastaApi');
+    return {
+      family: [named(extras.catalogue, 'deep-clean').name, named(extras.catalogue, 'deep-clean').description, extras.maintenance.items.map((i) => i.name), extras.maintenance.suggestions.find((m) => m.id === 'deep-clean').name, extras.maintenance.suggestions.find((m) => m.id === 'mattress').hint, named(extras.maintenance.items, 'm1').hint,
+        named(extras.requests, 'open').serviceName, named(extras.requests, 'open').serviceNames.en, named(extras.requests, 'own').serviceNames.en],
+      desk: [named(desk.catalogue, 'deep-clean').nameEn, named(desk.catalogue, 'deep-clean').name, named(desk.maintenanceCatalogue, 'washer-service').nameEn, named(desk.bookings, 'v1').serviceNames.en, named(desk.bookings, 'v2').serviceName, named(desk.requests, 'open').serviceNames.es],
+      clash: clash.body.conflicts.map((c) => c.labels.en),
+      answers: [saidOff.body.error, gone.body.error],
+      thread: b.db._cols.serviceRequests.get('visit').messages.at(-1).text,
+      country: card.body.provider.country,
+    };
+  };
+  assert.deepEqual(await run({ timeZone: 'America/Chicago', country: 'US' }), {
+    family: ['Deep cleaning', 'Inside cabinets, radiators, baseboards and tile grout.', ['Washer care', 'Oil the cupboards'], 'Deep cleaning', 'Rotate the mattress when you change the linens.', 'Clean the filter and seal, run an empty hot cycle.', 'Deep cleaning', 'Deep cleaning', 'Flat deep clean'],
+    desk: ['Deep cleaning', 'Süvapuhastus', 'Washer care', 'Deep cleaning', 'Flat deep clean', 'Limpieza profunda'],
+    clash: ['At this home · Lee · deep cleaning'],
+    answers: ['This request is canceled. You cannot send a message anymore.', 'This suggested time is no longer available. Send a message on the request to say which time works for you.'],
+    thread: 'Visit canceled: I am ill',
+    country: 'US',
+  });
+  assert.deepEqual(await run({}), {
+    family: ['Deep clean', 'Inside cupboards, radiators, skirting boards and tile grout.', ['Washing machine service', 'Oil the cupboards'], 'Deep clean', 'Turn the mattress when you change the linen.', 'Clean the filter and seal, run an empty 90° cycle.', 'Deep clean', 'Deep clean', 'Flat deep clean'],
+    desk: ['Deep clean', 'Süvapuhastus', 'Washing machine service', 'Deep clean', 'Flat deep clean', 'Limpieza a fondo'],
+    clash: ['At this home · Lee · deep clean'],
+    answers: ['This request is cancelled. You cannot send a message any more.', 'This suggested time is no longer available. Send a message on the request to say which time suits you.'],
+    thread: 'Visit cancelled: I am ill',
+    country: 'EE',
+  });
 });
 
 test('a dollar desk: no euro guide price, and the month adds up its dollar prices', async (t) => {

@@ -260,7 +260,7 @@ class _MyAwayScreenState extends State<MyAwayScreen> with _Press {
     final v = desk.view;
     final free = desk.busyId.isEmpty;
     final periods = v.myAwayPeriods;
-    String day(String d) => d.isEmpty ? '' : formatRecord(d, widget.state.lang, year: 'auto', now: v.now, zone: v.zone);
+    String day(String d) => d.isEmpty ? '' : formatRecord(d, widget.state.lang, year: 'auto', now: v.now, zone: v.zone, country: v.country);
     Future<void> pick(String date, void Function(String) set, {bool future = false, String? from}) async {
       final picked = await pickVisitDate(context, v, date, t(from == null ? 'desk.awayFrom' : 'desk.awayTo'), future: future, from: from);
       if (picked != null && mounted) setState(() => set(picked));

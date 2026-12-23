@@ -3495,13 +3495,13 @@
             "away": "24 dic–27 dic, 5 ene 2027",
             "services": true,
             "days": [
+              {"n":7,"label":"D","long":"domingo"},
               {"n":1,"label":"L","long":"lunes"},
               {"n":2,"label":"M","long":"martes"},
-              {"n":3,"label":"X","long":"miércoles"},
+              {"n":3,"label":"M","long":"miércoles"},
               {"n":4,"label":"J","long":"jueves"},
               {"n":5,"label":"V","long":"viernes"},
-              {"n":6,"label":"S","long":"sábado"},
-              {"n":7,"label":"D","long":"domingo"}
+              {"n":6,"label":"S","long":"sábado"}
             ],
             "forms": [
               {

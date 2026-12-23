@@ -206,7 +206,7 @@ class HomeState extends ChangeNotifier {
   String get proposalError {
     final f = _proposalFail;
     if (f == null) return '';
-    return f.offline ? t('home.netFail') : homeErrText(f.data, f.status, lang(), t, t('home.proposalFailed'));
+    return f.offline ? t('home.netFail') : homeErrText(f.data, f.status, lang(), view.country, t, t('home.proposalFailed'));
   }
 
   ({Object? data, int status, bool offline})? _proposalFail;
@@ -335,7 +335,7 @@ class HomeState extends ChangeNotifier {
       }
       // Nothing was written: a cancelled or missing wish loads, so the thread shows it as it is
       if (res.status == 400 || res.status == 404) await loadExtras();
-      return homeErrText(res.data, res.status, lang(), t, t('home.telliFailed'));
+      return homeErrText(res.data, res.status, lang(), view.country, t, t('home.telliFailed'));
     } finally {
       threadBusy = null;
       notifyListeners();
@@ -364,7 +364,7 @@ class HomeState extends ChangeNotifier {
       if (request(id)?['status'] == 'cancelled') return '';
       // Without a fresh look the wish may be withdrawn already: a 400's „juba kinnitatud“ or a 5xx's line would be wrong
       if (res.offline || !read) return t('home.netFail');
-      return homeErrText(res.data, res.status, lang(), t, t('home.withdrawFail'));
+      return homeErrText(res.data, res.status, lang(), view.country, t, t('home.withdrawFail'));
     } finally {
       threadBusy = null;
       notifyListeners();
@@ -437,7 +437,7 @@ class HomeState extends ChangeNotifier {
     }
     // A refusal: Kodu and Ajad show what is true now (a visit done or dropped, a new time asked by another member)
     if (res.status != 429) await reload();
-    return homeErrText(res.data, res.status, lang(), t, t('home.telliFailed'));
+    return homeErrText(res.data, res.status, lang(), view.country, t, t('home.telliFailed'));
   }
 
   // ---- osa 6d: a note to the housekeeper ----
@@ -505,7 +505,7 @@ class HomeState extends ChangeNotifier {
       return res.offline || !read ? t('home.netFail') : t('home.telliFailed');
     }
     // A refusal wrote nothing (400 „Kirjuta oma küsimus“, a home that is not active; 429 five open wishes)
-    return homeErrText(res.data, res.status, lang(), t, t('home.telliFailed'));
+    return homeErrText(res.data, res.status, lang(), view.country, t, t('home.telliFailed'));
   }
 
   // ---- osa 7a: Konto ----
@@ -538,7 +538,7 @@ class HomeState extends ChangeNotifier {
         return res.offline || !read ? t('home.netFail') : t('home.maintFailed');
       }
       // failText, as the web's maintenanceAction
-      return homeErrText(res.data, res.status, lang(), t, t('home.maintFailed'));
+      return homeErrText(res.data, res.status, lang(), view.country, t, t('home.maintFailed'));
     } finally {
       kontoBusy = '';
       kontoWant = null;
@@ -705,7 +705,7 @@ class HomeState extends ChangeNotifier {
           unawaited(loadExtras());
         }
       }
-      return (done: '', error: homeErrText(res.data, res.status, lang(), t, t('home.awaySaveFail')));
+      return (done: '', error: homeErrText(res.data, res.status, lang(), view.country, t, t('home.awaySaveFail')));
     } finally {
       kontoBusy = '';
       _changed();
@@ -738,7 +738,7 @@ class HomeState extends ChangeNotifier {
         }
         if (lost) return (done: '', error: res.offline || !read ? t('home.netFail') : t('home.awayRemoveFail'));
       }
-      return (done: '', error: homeErrText(res.data, res.status, lang(), t, t('home.awayRemoveFail')));
+      return (done: '', error: homeErrText(res.data, res.status, lang(), view.country, t, t('home.awayRemoveFail')));
     } finally {
       kontoBusy = '';
       _changed();
@@ -798,7 +798,7 @@ class HomeState extends ChangeNotifier {
       }
       if (res.offline || res.status >= 500) unawaited(reload());
       if (res.offline) return t('home.netFail');
-      if (res.status == 400 && res.data['error'] is Map) return homeErrText(res.data, 400, lang(), t, t('home.contactsSaveFailed'));
+      if (res.status == 400 && res.data['error'] is Map) return homeErrText(res.data, 400, lang(), view.country, t, t('home.contactsSaveFailed'));
       return t(res.status == 429 ? 'home.errMany' : 'home.contactsSaveFailed');
     } finally {
       kontoBusy = '';
@@ -887,7 +887,7 @@ class HomeState extends ChangeNotifier {
         return (url: url, error: '');
       }
       if (res.offline) return (url: '', error: t('home.netFail'));
-      return (url: '', error: homeErrText(res.data, res.status, lang(), t, t('home.telliFailed')));
+      return (url: '', error: homeErrText(res.data, res.status, lang(), view.country, t, t('home.telliFailed')));
     } finally {
       kontoBusy = '';
       _changed();
@@ -940,7 +940,7 @@ class HomeState extends ChangeNotifier {
       // „See töö on juba nimekirjas“: a suggestion added by a lost answer or by another member is added
       if (res.status == 400 && body['action'] == 'add' && own == null && await _extrasFresh() && view.maintLanded(body, before)) return '';
       // failText, as the web's maintenanceAction
-      return homeErrText(res.data, res.status, lang(), t, t('home.maintFailed'));
+      return homeErrText(res.data, res.status, lang(), view.country, t, t('home.maintFailed'));
     } finally {
       kontoBusy = '';
       _changed();
@@ -1089,7 +1089,7 @@ class HomeState extends ChangeNotifier {
         }
         return (done: '', error: res.offline || !read ? t('home.netFail') : t('home.telliFailed'));
       }
-      return (done: '', error: homeErrText(res.data, res.status, lang(), t, t('home.telliFailed')));
+      return (done: '', error: homeErrText(res.data, res.status, lang(), view.country, t, t('home.telliFailed')));
     } finally {
       kontoBusy = '';
       _changed();
@@ -1149,7 +1149,7 @@ class HomeState extends ChangeNotifier {
       final r = await api.post('/api/haldus/account/delete-code');
       if (r.ok) return (sentTo: '${r.data['email'] ?? ''}', error: '');
       if (r.status == 401) return null;
-      return (sentTo: '', error: r.offline ? t('home.netFail') : homeErrText(r.data, r.status, lang(), t, t('home.deleteFail')));
+      return (sentTo: '', error: r.offline ? t('home.netFail') : homeErrText(r.data, r.status, lang(), view.country, t, t('home.deleteFail')));
     } finally {
       kontoBusy = '';
       _changed();
@@ -1172,7 +1172,7 @@ class HomeState extends ChangeNotifier {
       // As DeleteScreen: SUKODA still stands on the person's Apple account
       if (res.ok) return (end: res.data['appleManual'] == true ? 'app.deletedApple' : 'home.deleteDone', error: '');
       final said = res.data['error'] is Map;
-      final error = res.offline ? t('home.netFail') : homeErrText(res.data, res.status, lang(), t, t('home.deleteFail'));
+      final error = res.offline ? t('home.netFail') : homeErrText(res.data, res.status, lang(), view.country, t, t('home.deleteFail'));
       if (res.offline || res.status >= 500) {
         final end = said ? 'home.deleteFail' : 'home.deleteDone';
         endNote = end;
@@ -1218,7 +1218,7 @@ class HomeState extends ChangeNotifier {
   String get homesError {
     final f = _homeFail;
     if (f == null || !homes.any((h) => h['id'] == f.id)) return '';
-    return f.offline ? t('home.netFail') : homeErrText(f.data, f.status, lang(), t, t('app.openHomeFail'));
+    return f.offline ? t('home.netFail') : homeErrText(f.data, f.status, lang(), view.country, t, t('app.openHomeFail'));
   }
 
   /// Konto opened from the dock: the list as it is now, and the line of an earlier press goes. Not in loadHomes: a

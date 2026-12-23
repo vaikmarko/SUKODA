@@ -12,13 +12,13 @@ final _fixture =
     jsonDecode(File('../functions/test/fixtures/desk-today.json').readAsStringSync()) as Map<String, dynamic>;
 final _texts = Texts.parse(File('assets/texts.json').readAsStringSync());
 
-Tr _tr(String lang) =>
-    (key, [vars = const {}]) => _texts.get(key, lang, vars);
+Tr _tr(String lang, [String? country]) =>
+    (key, [vars = const {}]) => _texts.get(key, lang, vars, country);
 
 List<Map<String, dynamic>> _list(Object? v) => (v as List).cast<Map<String, dynamic>>();
 
 DeskView _view(Map<String, dynamic> me, String lang, String now, {DoneInfo? done}) =>
-    DeskView(me: me, lang: lang, now: DateTime.parse(now), t: _tr(lang), done: done);
+    DeskView(me: me, lang: lang, now: DateTime.parse(now), t: _tr(lang, (me['provider'] as Map?)?['country'] as String?), done: done);
 
 /// What Tööd, the visit card and „Jäi ära“ show for one visit, in the fixture's shape
 Map<String, dynamic> _visit(DeskView v, Map<String, dynamic> b) => {
@@ -147,7 +147,7 @@ void main() {
       final t = _tr(lang);
       final fallback = e['fallback'] == null ? '' : t('desk.${e['fallback']}');
       expect(
-        deskErrText(e['data'] as Map<String, dynamic>?, e['status'] as int, lang, t, fallback),
+        deskErrText(e['data'] as Map<String, dynamic>?, e['status'] as int, lang, e['country'] as String?, t, fallback),
         e['want'],
         reason: jsonEncode(e),
       );

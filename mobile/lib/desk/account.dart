@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import '../dates.dart';
+import '../riik.dart';
 import 'calendar.dart';
 import 'today.dart';
 
@@ -212,7 +213,7 @@ extension Account on DeskView {
       ];
 
   /// fmtDateShort in the desk's zone and language
-  String fmtDateShort(Object? v) => _truthy(v) ? formatShort(v, lang, now: now, zone: zone) : '';
+  String fmtDateShort(Object? v) => _truthy(v) ? formatShort(v, lang, now: now, zone: zone, country: country) : '';
 
   /// The card's second line (haldus.html:658): the trade and the districts, for a cleaner only
   String get accountMeta =>
@@ -233,9 +234,10 @@ extension Account on DeskView {
   String awayLine(Map<String, dynamic> ap) =>
       fmtDateShort(ap['from']) + (_truthy(ap['to']) && ap['to'] != ap['from'] ? ' – ${fmtDateShort(ap['to'])}' : '');
 
-  /// allWeekdayChoices: the short label of calWeekdays, the whole name for a screen reader. 1.1.2024 was a Monday.
+  /// allWeekdayChoices: the short label of calWeekdays, the whole name for a screen reader, in the order of the country's
+  /// week. 1.1.2024 was a Monday.
   List<({int n, String label, String long})> get weekdayChoices {
     final labels = t('desk.calWeekdays').split(',');
-    return [for (var n = 1; n <= 7; n++) (n: n, label: labels[n - 1], long: weekdayName('2024-01-0$n', lang))];
+    return [for (final n in weekOrder(const [1, 2, 3, 4, 5, 6, 7], country)) (n: n, label: labels[n - 1], long: weekdayName('2024-01-0$n', lang))];
   }
 }

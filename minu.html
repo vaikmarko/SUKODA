@@ -61,11 +61,12 @@
     bookings: [],
     activeTab: 'overview',
     locale() {
-        return (this.langs.find((l) => l.code === this.lang) || this.langs[0]).locale;
+        return window.SUKODA_RIIK.countryLocale((this.langs.find((l) => l.code === this.lang) || this.langs[0]).locale, this.order?.country);
     },
     t(key, vars) {
         const row = (window.SUKODA_MINU && window.SUKODA_MINU.dict && window.SUKODA_MINU.dict[key]) || {};
-        const s = row[this.lang] || row.et || key;
+        // „baseboards“ in a US home; before the {placeholders}, so a name stays as it was typed (functions/lib/us-sonad.js)
+        const s = window.SUKODA_RIIK.countryWords(row[this.lang] || row.et || key, this.lang, this.order?.country);
         if (!vars) return s;
         return String(s).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
     },
@@ -457,7 +458,7 @@
     /** Backend error → one plain sentence, as on the desk: { et, en, ru } in the reader's language, a legacy string as it is
         unless it is technical or one of the server's English defaults. */
     errText(e, fallback) {
-        if (e && typeof e === 'object') return e[this.lang] || e.et || fallback;
+        if (e && typeof e === 'object') return window.SUKODA_RIIK.countryWords(e[this.lang] || e.et || fallback, this.lang, this.order?.country);
         if (e && typeof e === 'string' && e.length < 200 && !/exception|firestore|undefined|token|unauthorized|forbidden|server error|too many requests|not found|method not allowed|failed|inactive home|invalid category|invalid preferreddate|unknown service|unknown action/i.test(e)) return e;
         return fallback;
     },
@@ -914,7 +915,7 @@
         return visit && visit.scheduledAt ? String(visit.scheduledAt).slice(0, 10) : '';
     },
     get telliWeekdays() {
-        return this.t('weekDays').split(' ');
+        return window.SUKODA_RIIK.weekOrder(this.t('weekDays').split(' '), this.order?.country);
     },
     get telliMonthLabel() {
         const [y, m] = this.telliCursorParts();
@@ -933,7 +934,7 @@
     },
     get telliMonthCells() {
         const [y, m] = this.telliCursorParts();
-        const pad = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+        const pad = window.SUKODA_RIIK.cellsBefore(new Date(y, m - 1, 1).getDay(), this.order?.country);
         const days = new Date(y, m, 0).getDate();
         const svc = this.serviceById(this.telliServiceId);
         const cleanLead = this.telliOpen === 'clean' || (svc && svc.category === 'cleaning');
@@ -1378,7 +1379,8 @@
         const raw = String(request.preferredDate);
         const iso = raw.length === 10 ? raw + 'T12:00:00' : raw;
         const day = this.formatDate(iso);
-        return day.charAt(0).toUpperCase() + day.slice(1) + (request.preferredTime ? ' ' + this.clock(request.preferredTime) : '');
+        const line = day.charAt(0).toUpperCase() + day.slice(1);
+        return request.preferredTime ? this.dayAt(line, request.preferredTime) : line;
     },
     get pendingReschedules() {
         return (this.extras.requests || []).filter((r) => r.type === 'reschedule' && r.status === 'requested');
@@ -1658,8 +1660,7 @@
         const firstDay = new Date(y, m - 1, 1);
         const lastDay = new Date(y, m, 0);
         const todayStr = window.SUKODA_TIME.getDateString();
-        let startDow = firstDay.getDay() - 1;
-        if (startDow < 0) startDow = 6;
+        const startDow = window.SUKODA_RIIK.cellsBefore(firstDay.getDay(), this.order?.country);
         this.rescheduleCalendarDays = [];
         for (let i = 0; i < startDow; i++) {
             this.rescheduleCalendarDays.push({ day: '', date: '', hasSlots: false, isPast: true });
@@ -1949,10 +1950,11 @@
     /** „14:30“ of a moment, for values and comparisons; formatTime is what the page shows */
     clockOf(iso) {
         if (!iso) return '';
-        return window.SUKODA_TIME.formatTime(iso, this.locale(), { hour: '2-digit', minute: '2-digit' });
+        return window.SUKODA_TIME.formatTime(iso, 'et-EE', { hour: '2-digit', minute: '2-digit' });
     },
     // The country is read from the home itself, so what was drawn before it was loaded is drawn again after
     clock(time) { return window.SUKODA_TIME.clock(time, this.order?.country); },
+    dayAt(day, time) { return window.SUKODA_RIIK.dayAndClock(day, this.clock(time), this.order?.country); },
     formatTime(iso) { return this.clock(this.clockOf(iso)); },
     /** The card's large clock: „10:30“ and, in the US, a small „PM“ after it */
     bigClock(visit) { const [time, half] = this.formatTime(visit?.scheduledAt).split('\u00A0'); return [time, half ? '\u00A0' + half : '']; },

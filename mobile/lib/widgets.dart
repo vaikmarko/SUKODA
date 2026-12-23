@@ -936,6 +936,14 @@ class PSelect extends StatelessWidget {
   }
 }
 
+/// The calendar's own locale: English as the app writes a day, „15 December“, its week from Monday; in the US both
+/// languages as the country has them, the week from Sunday. Null is the app's language
+Locale? pickerLocale(String lang, String? country) => switch ((lang, country)) {
+      ('en' || 'es', 'US') => Locale(lang, 'US'),
+      ('en', _) => const Locale('en', 'GB'),
+      _ => null,
+    };
+
 /// A choice from a list in a sheet from below: the web's <select> opened. Null when closed without a choice.
 Future<T?> pickFromList<T>(BuildContext context, {required String title, required List<T> options, required T selected, required String Function(T) label}) {
   return showModalBottomSheet<T>(

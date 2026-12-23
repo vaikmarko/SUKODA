@@ -230,7 +230,7 @@ class DeskState extends ChangeNotifier {
   }
 
   String _errOf(ApiResult r, String fallbackKey) =>
-      r.offline ? t('desk.netFail') : deskErrText(r.data, r.status, lang(), t, t(fallbackKey));
+      r.offline ? t('desk.netFail') : deskErrText(r.data, r.status, lang(), view.country, t, t(fallbackKey));
 
   /// A screen's error line for an answer it holds (the web's failText)
   String errOf(ApiResult r, String fallbackKey) => _errOf(r, fallbackKey);

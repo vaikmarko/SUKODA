@@ -56,12 +56,19 @@ double _piece(RenderParagraph p) {
 
 String _noClock(String text) => text.replaceAll(RegExp(r'\d+:\d\d(\u00A0[AP]M)?'), '').trim();
 
+/// The same line apart from its clock and the order of its day: „Tue 15 December 10:00“ and „Tue, December 15, 10:00 AM“;
+/// an Estonian day's heading carries the holiday's name after the same words
+bool _sameLine(String us, String elsewhere) {
+  Set<String> words(String s) => {for (final m in RegExp(r'[\p{L}\d]+', unicode: true).allMatches(_noClock(s))) m[0]!};
+  return elsewhere.startsWith(us) || (us.contains(RegExp(r'\p{L}', unicode: true)) && words(elsewhere).containsAll(words(us)));
+}
+
 void main() {
   setUpAll(_loadFonts);
 
   // One test per screen and width, so `--total-shards` splits the work
   for (final (key, width) in [for (final k in _shown) for (final w in [320.0, 390.0]) (k, w)]) {
-    testWidgets('$key at $width px: the 12-hour clock breaks no word the 24-hour clock keeps whole, and no 24-hour clock is left', (tester) async {
+    testWidgets('$key at $width px: a US screen breaks no word the same screen elsewhere keeps whole, and no 24-hour clock is left', (tester) async {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       var clocks = 0;
       for (final scale in [1.0, 1.35, 1.94]) {
@@ -93,9 +100,7 @@ void main() {
             }
             await tester.pumpWidget(const SizedBox());
           }
-          // The same line apart from its clock; an Estonian day's heading carries the holiday's name after the same words
-          final before = cut['EE']!.map(_noClock);
-          final more = cut['US']!.where((s) => !before.any((e) => e.startsWith(_noClock(s)) && _noClock(s).isNotEmpty)).toList();
+          final more = cut['US']!.where((s) => _noClock(s).isEmpty || !cut['EE']!.map(_noClock).any((e) => _sameLine(_noClock(s), e))).toList();
           expect(more, isEmpty, reason: '$key $lang $width ×$scale');
         }
       }

@@ -447,11 +447,11 @@ class _TelliFormState extends State<TelliForm> {
     final start = when.date.isNotEmpty && v.telliDayAllowed(open, when.date) && when.date.compareTo(last) <= 0 ? when.date : first;
     final picked = await showDatePicker(
       context: context,
-      // As „Muuda aega“ (new_time_screen.dart): the app's own words, and English from Monday
+      // As „Muuda aega“ (new_time_screen.dart): the app's own words and the country's week
       helpText: widget.state.t('home.whenWord'),
       cancelText: widget.state.t('home.docCancel'),
       confirmText: widget.state.t('desk.doneClose'),
-      locale: widget.state.lang == 'en' ? const Locale('en', 'GB') : null,
+      locale: pickerLocale(widget.state.lang, v.country),
       initialDate: day(start),
       firstDate: day(from),
       lastDate: day(last),

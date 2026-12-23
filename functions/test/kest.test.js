@@ -239,7 +239,7 @@ function redeemPage(store = {}) {
   const html = read('lunasta.html');
   const source = html.slice(html.indexOf('function lunastaApp()'), html.lastIndexOf('</script>'));
   // As main.js sets them for the page in Tallinn (functions/lib/keeled.js)
-  const window = { SUKODA_LANGS: keeled.LANGUAGES, SUKODA_FIRST_LANG: () => keeled.firstLanguage({ stored: store.sukoda_lang, timeZone: 'Europe/Tallinn' }) };
+  const window = { SUKODA_RIIK: { ...require('../lib/riik'), ...require('../lib/us-sonad') }, SUKODA_LANGS: keeled.LANGUAGES, SUKODA_FIRST_LANG: () => keeled.firstLanguage({ stored: store.sukoda_lang, timeZone: 'Europe/Tallinn' }) };
   const sandbox = { window, localStorage: { getItem: (k) => (k in store ? store[k] : null) } };
   vm.createContext(sandbox);
   vm.runInContext(source + '\nthis.app = lunastaApp();', sandbox);
@@ -255,6 +255,15 @@ test('the redeem page has one language control and the shared links', () => {
   assert.doesNotMatch(html, /@click="lang = '(et|en|ru)'"/, 'no three language buttons');
   assert.doesNotMatch(html, /underline underline-offset-4/, 'links are .p-link or .p-text-link');
   assert.equal((html.match(/class="p-text-link"/g) || []).length, 2 * keeled.LANGUAGES.length, 'the two consent links in every language');
+});
+
+test('the redeem page reads the invite in the words of the desk\'s country', () => {
+  for (const [country, size, error] of [['US', 'Studio or 1 bedroom', 'This visit is canceled'], ['EE', '1–2 rooms', 'This visit is cancelled'], [undefined, '1–2 rooms', 'This visit is cancelled']]) {
+    const { app } = redeemPage({ sukoda_lang: 'en' });
+    app.provider = { name: 'Lee', country };
+    assert.equal(app.t('sizeSmall'), size, `${country}`);
+    assert.equal(app.errText({ et: 'Tühistatud', en: 'This visit is cancelled' }), error, `${country}`);
+  }
 });
 
 test('the redeem page names a lost connection with the words of both apps', () => {

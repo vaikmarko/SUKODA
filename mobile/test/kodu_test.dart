@@ -17,14 +17,14 @@ final _texts = Texts.parse(File('assets/texts.json').readAsStringSync());
 
 bool _truthy(Object? v) => !(v == null || v == false || v == '' || v == 0);
 
-Tr _tr(String lang) => (key, [vars = const {}]) => _texts.get(key, lang, vars);
+Tr _tr(String lang, [String? country]) => (key, [vars = const {}]) => _texts.get(key, lang, vars, country);
 
 HomeView _home(Map<String, dynamic> home, String lang, String now) => HomeView(
   me: home['me'] as Map<String, dynamic>,
   extras: home['extras'] as Map<String, dynamic>?,
   lang: lang,
   now: DateTime.parse(now),
-  t: _tr(lang),
+  t: _tr(lang, ((home['me'] as Map)['order'] as Map?)?['country'] as String?),
 );
 
 /// Everything the page answered, in the fixture's shape
@@ -405,7 +405,7 @@ void main() {
     for (final c in errors) {
       final lang = c['lang'] as String;
       final t = _tr(lang);
-      expect(homeErrText(c['data'], c['status'] as int, lang, t, t('home.${c['fallback']}')), c['want'], reason: '${c['data']}');
+      expect(homeErrText(c['data'], c['status'] as int, lang, c['country'] as String?, t, t('home.${c['fallback']}')), c['want'], reason: '${c['data']}');
     }
   });
 
@@ -425,7 +425,7 @@ void main() {
             ? ''
             : status == 0
                 ? t('home.netFail')
-                : homeErrText(data, status, lang, t, t(add ? 'home.awaySaveFail' : 'home.awayRemoveFail')),
+                : homeErrText(data, status, lang, null, t, t(add ? 'home.awaySaveFail' : 'home.awayRemoveFail')),
         'request': add ? {'url': '/api/me/away', ...HomeView.awayBody('2026-12-20', '', 'Oleme maal')} : {'url': '/api/me/away/remove', 'periodId': 'p1'},
       };
       expect(said, c['want'], reason: '${c['kind']} $lang $status');
@@ -563,7 +563,7 @@ void main() {
       }
       final data = c['data'] as Map<String, dynamic>?;
       final done = status == 200 ? v.telliDoneText(open, data!) : '';
-      final said = status == 200 ? '' : status == 0 ? t('home.netFail') : homeErrText(data, status, lang, t, t('home.telliFailed'));
+      final said = status == 200 ? '' : status == 0 ? t('home.netFail') : homeErrText(data, status, lang, null, t, t('home.telliFailed'));
       expect((done, said), (want['done'], want['error']), reason: why);
       // „Muu soov“ closes once sent; another form stays open with its field empty; a refused one keeps what was written
       expect(want['open'], status == 200 && open == 'note' ? '' : open, reason: why);
@@ -665,7 +665,7 @@ void main() {
       final want = c['want'] as Map<String, dynamic>;
       expect({'url': '/api/me/maintenance', ...body}, want['request'], reason: '$kind $lang $status');
       final data = c['data'] as Map<String, dynamic>?;
-      final said = status == 200 ? '' : status == 0 ? t('home.netFail') : homeErrText(data, status, lang, t, t('home.maintFailed'));
+      final said = status == 200 ? '' : status == 0 ? t('home.netFail') : homeErrText(data, status, lang, null, t, t('home.maintFailed'));
       expect(said, want['error'], reason: '$kind $lang $status');
     }
   });

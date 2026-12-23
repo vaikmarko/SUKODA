@@ -106,7 +106,7 @@ Check the diff against `portal-html.mdc` and the plan's "Standard":
   inline ternary; a touched screen has its ternaries migrated. Backend text objects are
   `{ et, en, ru }` picked with `pick(obj, lang)`.
 - **Voice:** Estonian sina-form (check against `.claude/skills/kirjuta/SKILL.md`), English plain,
-  Russian «вы»; no exclamation marks, no emoji; dates as in `portal-html.mdc` "Dates", `HH:MM`, `229 €` (in the US `2:30 PM`, `$229`; in the UK `£229`).
+  Russian «вы»; no exclamation marks, no emoji; dates as in `portal-html.mdc` "Dates", `HH:MM`, `229 €` (in the US `2:30 PM`, `$229`, „Fri, December 11“ and the words of `functions/lib/us-sonad.js`; in the UK `£229`).
 - **Communication happens in the app:** a reply, a status or a reschedule lives on the card in the
   portal; e-mail and push only say there is something new and link to the card.
 - **Accessibility and states:** dialogs with `role="dialog"`, `aria-modal`, Escape and focus return;

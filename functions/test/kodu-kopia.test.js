@@ -46,7 +46,7 @@ function pageExpr(re, what) {
 
 const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingReschedules', 'hasCleaner', 'homeInEstonia',
   'isNotCovered', 'upcomingBookings', 'pastBookings', 'lastVisit', 'homeTitle', 'homeVisit', 'homeWeekdayDate', 'homeDay',
-  'brand', 'cleanerFirst', 'visitLabel', 'formatDate', 'clockOf', 'clock', 'formatTime', 'bigClock', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel',
+  'brand', 'cleanerFirst', 'visitLabel', 'formatDate', 'clockOf', 'clock', 'dayAt', 'formatTime', 'bigClock', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel',
   'threadMessages', 'canReplyTo', 'formatMsgTime', 'requestStatusLabel', 'shortName', 'partnerDot', 'errText', 'failText',
   'openPropose', 'minRequestDate',
   'openVisitFeedback', 'openRequest', 'serviceById', 'requestKind', 'requestNoun', 'requestNeedsNote', 'requestNoteTooShort',
@@ -760,6 +760,7 @@ async function loadPage() {
   new Function('window', 'formatUpcoming', 'formatRecord', 'clockText', main.slice(main.indexOf('const TALLINN_TIME_ZONE'), main.indexOf('window.Alpine')))(window, formatUpcoming, formatRecord, require('../lib/riik').clockText);
   window.SUKODA_SHORT_ADDRESS = require('../lib/aadress').shortAddress;
   window.SUKODA_ET = require('../lib/et-name');
+  window.SUKODA_RIIK = { ...require('../lib/riik'), ...require('../lib/us-sonad') };
   const bucket = {};
   new Function('globalThis', read('public/assets/js/minu/kodu.js'))(bucket);
   window.SUKODA_MINU = { pickNextThing: bucket.SUKODA_MINU.pickNextThing, dict: residentDict(bucket) };
@@ -913,7 +914,7 @@ function threadAnswer(p, r) {
 
 /** A server's answer as a screen says it (minu.html failText through errText); `fallback` is a dictionary key */
 function errAnswer(c) {
-  const p = homeFor({ me: { order: { timeZone: 'Europe/Tallinn' } }, extras: null }, c.lang);
+  const p = homeFor({ me: { order: { timeZone: 'Europe/Tallinn', country: c.country } }, extras: null }, c.lang);
   return p.failText({ status: c.status }, c.data, p.t(c.fallback));
 }
 

@@ -542,6 +542,21 @@ test('haldus.js makes a day or a moment without a zone no more often than it did
   }
 });
 
+test('haldus.js names no service and takes no mail text without the reader\'s country, or a US reader gets the British word', () => {
+  const read = (name) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', name), 'utf8');
+  const src = read('haldus.js');
+  const bare = (name, args) => [...src.matchAll(new RegExp(`(?<![\\w'])${name}\\(((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*)\\)`, 'g'))]
+    .filter((m) => !/function\s+$/.test(src.slice(m.index - 12, m.index)) && !/'et'$/.test(m[1]) && m[1].replace(/\([^()]*(\([^()]*\))?[^()]*\)/g, '').split(',').length < args)
+    .map((m) => `${src.slice(0, m.index).split('\n').length}: ${m[0]}`);
+  // Estonian ('et') is SUKODA's own copy. Two button labels carry no such word: portalBlock and providerWrap
+  assert.deepEqual(bare('t', 2).map((l) => l.replace(/^\d+: /, '')), ['t(lang)', 't(lang)']);
+  for (const [name, args] of [['requestName', 3], ['core\\.serviceName', 3], ['core\\.maintenanceName', 3], ['core\\.categoryLabel', 3], ['core\\.serviceDescription', 4], ['serializeBooking', 3], ['namesOf', 3], ['fieldsByLang', 3]]) {
+    const lines = bare(name, args).filter((l) => !/priceHint|serializeBooking\(doc\.id, b\)/.test(l));
+    assert.deepEqual(lines, [], name);
+  }
+  for (const text of [src, read('index.js')]) assert.doesNotMatch(text, /(\.(name|hint|description)|\bc)\[(lang|L)\]|priceHint, (lang|L)\)|\bpick\([^(){}]*\.(name|hint|description), (lang|L)\)/);
+});
+
 test('an upkeep reminder goes to a US home on its own Monday at 8, to everyone else with the Monday job', () => {
   const turn = (country, zone, hourly, iso) => core.upkeepTurn({ country, zone, hourly, nowMs: Date.parse(iso) });
   const job = '2026-12-14T06:00:00Z'; // Monday 08:00 in Tallinn, 01:00 in New York
@@ -1536,6 +1551,7 @@ test('an included service says nothing about its price in any language; elsewher
   assert.equal(core.serviceDescription(ironing, 'et', false), 'Koristuse ajal või eraldi ajal. Hind tunni järgi.');
   assert.equal(core.serviceDescription(ironing, 'et', true), 'Koristuse ajal või eraldi ajal.');
   assert.equal(core.serviceDescription(ironing, 'en', true), 'During a clean or at a separate time.');
+  assert.equal(core.serviceDescription(ironing, 'en', true, 'US'), 'During a cleaning or at a separate time.');
   assert.equal(core.serviceDescription(ironing, 'ru', true), 'Во время уборки или отдельно.');
   assert.equal(core.serviceDescription(core.getService('laundry'), 'ru', false), 'Стирка, сушка и складывание. Цена за час.');
   assert.equal(core.serviceDescription(core.getService('rugs'), 'en', false), 'Rug cleaning. The price depends on size and material.');
@@ -1701,7 +1717,7 @@ test('the resident API takes her prices only through the home-aware helpers', ()
   const cut = (from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${from} … ${to}`); return src.slice(a, b); };
   const extras = cut("'GET /api/me/extras'", "'POST /api/me/maintenance'");
   assert.match(extras, /\.\.\.core\.residentProviderPrices\(order, avail, lang\)/);
-  assert.match(extras, /description: core\.serviceDescription\(s, lang, priceLabel\.included === true\)/);
+  assert.match(extras, /description: core\.serviceDescription\(s, lang, priceLabel\.included === true, core\.homeCountry\(order\)\)/);
   assert.match(extras, /priceHint: core\.residentPriceHint\(order, avail, s, lang, showPrices\)/);
   assert.doesNotMatch(extras, /cleanerExtraPrice|residentExtraPrices|avail\.priceNote|avail\.ownServices/);
   const label = cut('function priceLabelFor', 'function effectiveCategory');

@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
 const keeled = require('../lib/keeled');
+const riik = { ...require('../lib/riik'), ...require('../lib/us-sonad') };
 
 const root = path.join(__dirname, '../..');
 const html = fs.readFileSync(path.join(root, 'minu.html'), 'utf8');
@@ -27,7 +28,7 @@ for (const rel of ['public/assets/js/minu/kodu.js', 'assets/js/minu/dict.js', 'a
 function app(over) {
   const store = {};
   // The page in Tallinn, as main.js sets the language list and the first language (functions/lib/keeled.js)
-  const win = { SUKODA_MINU: { dict }, SUKODA_LANGS: keeled.LANGUAGES, SUKODA_FIRST_LANG: () => keeled.firstLanguage({ stored: store.sukoda_lang, timeZone: 'Europe/Tallinn' }), scrollTo() {}, location: { assign() {} } };
+  const win = { SUKODA_MINU: { dict }, SUKODA_RIIK: riik, SUKODA_LANGS: keeled.LANGUAGES, SUKODA_FIRST_LANG: () => keeled.firstLanguage({ stored: store.sukoda_lang, timeZone: 'Europe/Tallinn' }), scrollTo() {}, location: { assign() {} } };
   const vm = new Function('window', 'localStorage', 'return (' + source + ');')(win, { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } });
   return Object.assign(vm, { window: win, $nextTick: (f) => f(), $refs: {} }, over);
 }
@@ -50,6 +51,23 @@ async function withFetch(answer, run) {
   try { await run(calls); } finally { globalThis.fetch = real; }
 }
 
+test('both calendars of the family stand each date under its own weekday: Sunday first in the US, Monday first elsewhere', async () => {
+  // What main.js hands the page, or the page throws on its first text
+  const handed = fs.readFileSync(path.join(root, 'assets/js/main.js'), 'utf8').match(/window\.SUKODA_RIIK = \{([^}]*)\}/)[1].split(',').map((x) => x.trim());
+  for (const page of ['haldus.html', 'minu.html', 'lunasta.html', 'public/assets/js/minu/kodu.js']) {
+    for (const [, name] of fs.readFileSync(path.join(root, page), 'utf8').matchAll(/(?:RIIK\(\)|SUKODA_RIIK)\.(\w+)/g)) assert.ok(handed.includes(name), `${page} calls ${name}`);
+  }
+  for (const [country, letters, sunday] of [['US', 'Su Mo Tu We Th Fr Sa', 0], ['EE', 'Mo Tu We Th Fr Sa Su', 6], ['ES', 'Mo Tu We Th Fr Sa Su', 6], [undefined, 'Mo Tu We Th Fr Sa Su', 6]]) {
+    const vm = await timed(app({ order: { country }, lang: 'en', telliCursor: '2026-12', rescheduleCurrentMonth: '2026-12', rescheduleSlots: {} }));
+    vm.window.SUKODA_TIME.shiftDateString = (day) => day;
+    vm.buildRescheduleCalendar();
+    assert.equal(vm.telliWeekdays.join(' '), letters, `${country}`);
+    // 6 December 2026 is a Sunday
+    assert.equal(vm.telliMonthCells.findIndex((c) => c.iso === '2026-12-06') % 7, sunday, `${country}, a new visit`);
+    assert.equal(vm.rescheduleCalendarDays.findIndex((c) => c.date === '2026-12-06') % 7, sunday, `${country}, another time`);
+  }
+});
+
 test('the resident object defines every field and method once: a second definition silently replaces the first', () => {
   const seen = {};
   for (const line of source.split('\n')) {
@@ -68,7 +86,7 @@ test('the clean shows the price the server sends, or none', () => {
 test('the language of a mailed link stays after a reload, unless the device has chosen its own', async () => {
   const open = async (search, stored) => {
     const store = stored ? { sukoda_lang: stored } : {};
-    const win = { SUKODA_MINU: { dict }, SUKODA_LANGS: keeled.LANGUAGES, location: { search, replace() {} }, history: { replaceState() {} }, scrollTo() {}, addEventListener() {},
+    const win = { SUKODA_MINU: { dict }, SUKODA_RIIK: riik, SUKODA_LANGS: keeled.LANGUAGES, location: { search, replace() {} }, history: { replaceState() {} }, scrollTo() {}, addEventListener() {},
       SUKODA_FIRST_LANG: () => keeled.firstLanguage({ stored: store.sukoda_lang, url: new URLSearchParams(search).get('lang'), browser: ['es-US'], timeZone: 'America/Chicago' }) };
     const vm = new Function('window', 'localStorage', 'document', 'return (' + source + ');')(win, { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } }, { documentElement: {} });
     vm.loadProfile = async () => {};

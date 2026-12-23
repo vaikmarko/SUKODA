@@ -311,7 +311,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
           label: t('desk.dateLabel'),
           child: PSelect(
             label: t('desk.dateLabel'),
-            value: formatRecord(f.oneOffDate, v.lang, year: 'auto', now: v.now, zone: v.zone),
+            value: formatRecord(f.oneOffDate, v.lang, year: 'auto', now: v.now, zone: v.zone, country: v.country),
             onTap: lock ? null : () => _pickDate(v),
           ),
         ),

@@ -2173,7 +2173,7 @@
               "c1": {
                 "when": "Today 12:00 PM",
                 "source": "Your client",
-                "size": "3 rooms",
+                "size": "2 bedrooms",
                 "status": "Active",
                 "profile": null,
                 "rows": true,
@@ -2182,11 +2182,11 @@
                 "away": "The client is not away.",
                 "contacts": "emma@example.test",
                 "invoice": [
-                  {"month":"November 2026","sum":"$120.00","lines":["30 November · Cleaning · $120"]},
+                  {"month":"November 2026","sum":"$120.00","lines":["November 30 · Cleaning · $120"]},
                   {
                     "month": "December 2026",
                     "sum": "$300.50",
-                    "lines": ["3 December · Cleaning · $120","10 December · Cleaning · 135.50","10 December · Windows and balcony · $45"]
+                    "lines": ["December 3 · Cleaning · $120","December 10 · Cleaning · 135.50","December 10 · Windows and balcony · $45"]
                   }
                 ],
                 "upcoming": ["v1","v2","v3","v4"],

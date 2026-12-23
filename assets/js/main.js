@@ -4,13 +4,14 @@ import { qrSvg } from '../../functions/lib/qr.js';
 import { formatUpcoming, formatRecord } from './kuupaev.mjs';
 import { LANGUAGES, browserLanguage } from '../../functions/lib/keeled.js';
 import { shortAddress } from '../../functions/lib/aadress.js';
-import { clockText, countryOfZone, currencyOf, foreignCents, moneyText } from '../../functions/lib/riik.js';
+import { cellsBefore, clockText, countryLocale, countryOfZone, currencyOf, dayAndClock, foreignCents, moneyText, weekOrder } from '../../functions/lib/riik.js';
+import { countryWords } from '../../functions/lib/us-sonad.js';
 
 window.SUKODA_QR = qrSvg;
 // A home's street and house number: one rule for the desk and the resident app (functions/lib/aadress.js)
 window.SUKODA_SHORT_ADDRESS = shortAddress;
-// What a country changes on the page: one rule for the page, the server and the app (functions/lib/riik.js)
-window.SUKODA_RIIK = { countryOfZone, currencyOf, foreignCents, moneyText };
+// What a country changes on the page: one rule for the page, the server and the app (functions/lib/riik.js, us-sonad.js)
+window.SUKODA_RIIK = { cellsBefore, countryLocale, countryOfZone, countryWords, currencyOf, dayAndClock, foreignCents, moneyText, weekOrder };
 
 // The one language list (functions/lib/keeled.js) for every picker and check on the pages. Set before Alpine starts,
 // so a page's component reads them when Alpine creates it.
@@ -21,7 +22,7 @@ const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 // The zone the page shows its days and clocks in: the desk's or the home's, as the API gives it (useZone).
 // Until then, and for every account without one, Tallinn (docs/plaanid/2026-12-09-rahvusvaheline-vundament.md, lõik 2).
 let pageZone = TALLINN_TIME_ZONE;
-// Its country decides how a clock is written („2:30 PM“ in the US); every value kept, sent or compared stays „14:30“
+// Its country decides how a day and a clock are written („Fri, December 11, 2:30 PM“ in the US); every value kept, sent or compared stays „14:30“
 let pageCountry = '';
 
 /** Show the page in `zone` and on the clock of `country`; an unknown or missing zone is Tallinn. True when the zone changed, so the page recounts today. */

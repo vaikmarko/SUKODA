@@ -196,12 +196,12 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
               ],
               const SizedBox(height: 24),
               FieldPair(
-                texts: (formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone), v.clock(_time)),
+                texts: (formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone, country: v.country), v.clock(_time)),
                 left: Labelled(
                   label: t('desk.dateLabel'),
                   child: PSelect(
                     label: t('desk.dateLabel'),
-                    value: formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone),
+                    value: formatRecord(_date, lang, year: 'auto', now: v.now, zone: v.zone, country: v.country),
                     onTap: _saving ? null : () => _pickDate(v),
                   ),
                 ),
@@ -356,7 +356,7 @@ Future<String?> pickVisitDate(BuildContext context, DeskView v, String date, Str
     helpText: label,
     cancelText: v.t('home.docCancel'),
     confirmText: v.t('desk.doneClose'),
-    locale: v.lang == 'en' ? const Locale('en', 'GB') : null,
+    locale: pickerLocale(v.lang, v.country),
     initialEntryMode: DatePickerEntryMode.calendarOnly,
     initialDate: at.isBefore(first) ? first : at,
     firstDate: first,

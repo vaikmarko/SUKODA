@@ -225,11 +225,11 @@ extension Wishes on DeskView {
   /// „neljapäev, 10. detsember“: a YYYY-MM-DD day, or a moment's day in the desk's zone, as the day heading writes it
   String fmtDateLong(String? v) {
     if (v == null || v.isEmpty) return '';
-    return dayHeading(v.length == 10 ? v : dateOf(v), lang);
+    return dayHeading(v.length == 10 ? v : dateOf(v), lang, country: country);
   }
 
   /// „14. märts 2026“
-  String recordDate(String? v) => v == null || v.isEmpty ? '' : formatRecord(v, lang, now: now, zone: zone);
+  String recordDate(String? v) => v == null || v.isEmpty ? '' : formatRecord(v, lang, now: now, zone: zone, country: country);
 
   /// A server text in every language: the desk's, else Estonian, else `fallback`
   String inLang(Object? texts, Object? fallback) =>
@@ -297,6 +297,7 @@ extension Wishes on DeskView {
     lang,
     time: false,
     now: DateTime.parse('${shiftDateString(day, -2)}T12:00:00Z'),
+    country: country,
   ).split(' ').first.replaceFirst(RegExp(r',$'), '');
 
   /// „Paku teist aega“'s lead: what the client asked for

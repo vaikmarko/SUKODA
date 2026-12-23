@@ -2239,7 +2239,7 @@
             get proposedRequests() { return this.requests.filter((r) => r.status === 'requested' && r.proposal); },
             get handledRequests() { return this.requests.filter((r) => r.status !== 'requested').slice(0, 30); },
             deskLocale() {
-                return (this.langs.find((l) => l.code === this.lang) || this.langs[0]).locale;
+                return RIIK().countryLocale((this.langs.find((l) => l.code === this.lang) || this.langs[0]).locale, this.provider?.country);
             },
             // A catalogue row carries name, nameEn, nameRu, nameEs …: the desk language's own field, else the Estonian
             ownField(row, field) {
@@ -2264,7 +2264,7 @@
             get calCells() {
                 const [y, m] = this.calMonth.split('-').map(Number);
                 const first = new Date(Date.UTC(y, m - 1, 1, 12));
-                let startDow = first.getUTCDay() - 1; if (startDow < 0) startDow = 6;
+                const startDow = RIIK().cellsBefore(first.getUTCDay(), this.provider?.country);
                 const days = new Date(Date.UTC(y, m, 0, 12)).getUTCDate();
                 const cells = [];
                 for (let i = 0; i < startDow; i++) cells.push({ date: '', day: '', items: [], holiday: null });
@@ -2433,8 +2433,8 @@
                 if (!v) return '';
                 if ((v.length === 10 ? v : this.dateOf(v)) >= T().getDateString()) return T().formatUpcoming(v, this.lang, time === undefined ? {} : { time });
                 // A day with its own clock time (an offer) keeps the time after the day has passed
-                const own = v.length === 10 && /^\d\d:\d\d$/.test(time || '') ? ' ' + this.clock(time) : '';
-                return T().formatRecord(v, this.lang, { year: 'auto', clock: time !== false }) + own;
+                const day = T().formatRecord(v, this.lang, { year: 'auto', clock: time !== false });
+                return v.length === 10 && /^\d\d:\d\d$/.test(time || '') ? RIIK().dayAndClock(day, this.clock(time), this.provider?.country) : day;
             },
             /** The same at the start of a line: „Homme 10:00“ */
             whenLine(v, time) { return this.capFirst(this.whenMid(v, time)); },
@@ -2709,7 +2709,7 @@
             errText(d, fallback) {
                 const e = d && d.error;
                 const fb = fallback || this.t('saveFailed');
-                if (e && typeof e === 'object') return e[this.lang] || e.et || fb;
+                if (e && typeof e === 'object') return RIIK().countryWords(e[this.lang] || e.et || fb, this.lang, this.provider?.country);
                 if (typeof e === 'string' && e.length < 200 && !/exception|firestore|undefined|token|unauthorized|forbidden|server error|too many requests|not found|method not allowed/i.test(e)) return e;
                 return fb;
             },
@@ -2769,11 +2769,12 @@
             },
             t(key, vars) {
                 const row = (this.T && this.T[key]) || {};
-                const s = row[this.lang] || row.et || key;
+                // „baseboards“ on a US desk; before the {placeholders}, so a name stays as it was typed (functions/lib/us-sonad.js)
+                const s = RIIK().countryWords(row[this.lang] || row.et || key, this.lang, this.provider?.country);
                 if (!vars) return s;
                 return String(s).replace(/\{(\w+)\}/g, (_, k) => (vars[k] == null ? '' : vars[k]));
             },
-            calDays() { return this.t('calWeekdays').split(','); },
+            calDays() { return RIIK().weekOrder(this.t('calWeekdays').split(','), this.provider?.country); },
             todayHeading() {
                 if (!this.todayStr) return '';
                 return T().formatDate(this.todayStr + 'T12:00:00', this.deskLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
@@ -2926,7 +2927,8 @@
             get weekdayChoices() {
                 const allLabels = this.t('calWeekdays').split(',');
                 const workDays = Array.isArray(this.availForm?.days) && this.availForm.days.length ? this.availForm.days : [1, 2, 3, 4, 5];
-                return workDays.map((n) => ({ n, label: allLabels[n - 1] || String(n) }));
+                // In the country's order, Sunday first in the US; the number kept for a day stays (1 Monday … 7 Sunday)
+                return RIIK().weekOrder([1, 2, 3, 4, 5, 6, 7], this.provider?.country).filter((n) => workDays.includes(n)).map((n) => ({ n, label: allLabels[n - 1] || String(n) }));
             },
             get hourChoices() { return ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00']; },
             get offerServices() {
@@ -3360,7 +3362,7 @@
             get allWeekdayChoices() {
                 const labels = this.t('calWeekdays').split(',');
                 // The screen reader hears the whole name: „T“ is both Tuesday and Thursday. 1.1.2024 was a Monday.
-                return [1, 2, 3, 4, 5, 6, 7].map((n, i) => ({ n, label: labels[i], long: T().formatDate(`2024-01-0${n}T12:00:00`, this.deskLocale(), { weekday: 'long' }) }));
+                return RIIK().weekOrder([1, 2, 3, 4, 5, 6, 7], this.provider?.country).map((n) => ({ n, label: labels[n - 1], long: T().formatDate(`2024-01-0${n}T12:00:00`, this.deskLocale(), { weekday: 'long' }) }));
             },
             get cleanerExtraRows() {
                 const order = ['windows', 'deep-clean', 'fridge-oven', 'appliance-care', 'linens', 'ironing', 'laundry', 'rugs', 'away-care', 'flowers', 'extra-clean'];

@@ -16,8 +16,8 @@ final _fixture =
     jsonDecode(File('../functions/test/fixtures/desk-calendar.json').readAsStringSync()) as Map<String, dynamic>;
 final _texts = Texts.parse(File('assets/texts.json').readAsStringSync());
 
-Tr _tr(String lang) =>
-    (key, [vars = const {}]) => _texts.get(key, lang, vars);
+Tr _tr(String lang, [String? country]) =>
+    (key, [vars = const {}]) => _texts.get(key, lang, vars, country);
 
 List<Map<String, dynamic>> _list(Object? v) => (v as List).cast<Map<String, dynamic>>();
 
@@ -43,7 +43,7 @@ Map<String, dynamic> _view(Map<String, dynamic> desk, Map<String, dynamic> view)
     me: desk['me'] as Map<String, dynamic>,
     lang: view['lang'] as String,
     now: DateTime.parse(view['now'] as String),
-    t: _tr(view['lang'] as String),
+    t: _tr(view['lang'] as String, ((desk['me'] as Map)['provider'] as Map?)?['country'] as String?),
   );
   final month = view['month'] as String;
   final cells = v.calCells(month);

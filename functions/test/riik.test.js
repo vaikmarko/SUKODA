@@ -45,6 +45,18 @@ test('the US reads a 12-hour clock, everyone else the time as it is stored', () 
   assert.equal(riik.clockText(undefined, 'US'), undefined);
 });
 
+test('a US week starts on Sunday, and a comma parts a US day that ends in a number from its clock; everyone else keeps the shape they had', () => {
+  for (const [day, clock, country, want] of CASES.dayAndClock) assert.equal(riik.dayAndClock(day, clock, country), want, `${country} ${day}`);
+  for (const [country, want] of CASES.weekOrder) assert.deepEqual(riik.weekOrder([1, 2, 3, 4, 5, 6, 7], country), want, String(country));
+  for (const [weekday, country, want] of CASES.cellsBefore) assert.equal(riik.cellsBefore(weekday, country), want, `${country} ${weekday}`);
+});
+
+test('English puts the month first in the US and nowhere else; the other languages keep their locale there too', () => {
+  assert.equal(riik.countryLocale('en-GB', 'US'), 'en-US');
+  for (const locale of ['et-EE', 'ru-RU', 'es-ES']) assert.equal(riik.countryLocale(locale, 'US'), locale);
+  for (const country of ['EE', 'GB', 'ES', '', undefined, null]) assert.equal(riik.countryLocale('en-GB', country), 'en-GB', String(country));
+});
+
 test('the letters\' own formatTime (index.js) writes the clock of the reader\'s country', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../index.js'), 'utf8');
   const at = src.indexOf('function formatTime(');

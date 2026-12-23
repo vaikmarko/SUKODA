@@ -1106,7 +1106,7 @@ async function sendClientMagicLink(normalizedEmail) {
                 ${haldusCore.pick({ et: 'Sinu sisenemislink', en: 'Your sign-in link', ru: 'Ваша ссылка для входа', es: 'Tu enlace de acceso' }, lang)}
               </h2>
               <p style="color: #5F5A54; line-height: 1.7; margin: 0 0 32px 0; font-size: 15px;">
-                ${haldusCore.pick({ et: 'Vajuta nuppu ja ava oma kodu rakendus.', en: 'Press the button to open your home app.', ru: 'Нажмите кнопку, чтобы открыть приложение вашего дома.', es: 'Pulsa el botón para abrir la app de tu casa.' }, lang)}
+                ${haldusCore.pick({ et: 'Vajuta nuppu ja ava oma kodu rakendus.', en: 'Press the button to open your home app.', ru: 'Нажмите кнопку, чтобы открыть приложение вашего дома.', es: 'Pulsa el botón para abrir la app de tu casa.' }, lang, haldusCore.homeCountry(order))}
               </p>
               <a href="${portalUrl}" style="display:inline-block;background:#141312;color:#FAF8F5;padding:16px 32px;border-radius:16px;text-decoration:none;font-family:Inter, -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;font-size:16px;font-weight:600;line-height:1.2;">
                 ${haldusCore.pick({ et: 'Ava rakendus', en: 'Open the app', ru: 'Открыть приложение', es: 'Abrir la app' }, lang)}
@@ -1214,7 +1214,7 @@ exports.getClientProfile = functions
             endTime: b.endTime?.toDate?.()?.toISOString(),
             kind: b.kind || (b.serviceId ? 'extra' : 'regular'),
             serviceId: b.serviceId || null,
-            serviceName: svc ? (svc.name[lang] || svc.name.et) : null,
+            serviceName: svc ? haldusCore.pick(svc.name, lang, haldusCore.homeCountry(order)) : null,
             price: b.price || null,
             customerNote: b.customerNote || '',
             completedNote: b.completedNote || '',

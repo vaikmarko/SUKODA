@@ -3256,7 +3256,7 @@
           "now": "2026-12-11T04:30:00Z",
           "want": {
             "todayStr": "2026-12-10",
-            "todayHeading": "Thursday 10 December",
+            "todayHeading": "Thursday, December 10",
             "hasCustomers": true,
             "isCleaningProvider": true,
             "todayVisits": ["e1"],
@@ -3265,18 +3265,18 @@
             "unmarkedShown": ["e3"],
             "visits": {
               "e3": {
-                "eyebrow": "9 December · 11:30 PM–1:00 AM",
+                "eyebrow": "December 9 · 11:30\u00a0PM–1:00\u00a0AM",
                 "street": "Regati pst 1",
                 "jobLine": "Cleaning",
                 "rows": [{"key":"access","label":"Access","value":"Shown 2 hours before the visit"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "",
                 "time": "11:30 PM",
                 "when": "11:30 PM–1:00 AM",
-                "whenLine": "9 December 11:30 PM",
+                "whenLine": "December 9, 11:30\u00a0PM",
                 "laterMeta": "Mark Hill · cleaning",
-                "unmarkedLine": "9 December · Mark Hill",
+                "unmarkedLine": "December 9 · Mark Hill",
                 "canMark": true,
-                "cancelSubtitle": "9 December 11:30 PM · Mark Hill",
+                "cancelSubtitle": "December 9, 11:30\u00a0PM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
                 "tel": "tel:+12125550100"
@@ -5067,7 +5067,7 @@
           "now": "2026-12-10T19:00:00.000Z",
           "want": {
             "todayStr": "2026-12-10",
-            "todayHeading": "Thursday 10 December",
+            "todayHeading": "Thursday, December 10",
             "hasCustomers": true,
             "isCleaningProvider": true,
             "todayVisits": ["v1","v2"],
@@ -5385,6 +5385,7 @@
     {"lang":"ru","status":429,"data":{},"fallback":"sendFailed","want":"Слишком много попыток. Попробуйте через несколько минут."},
     {"lang":"en","status":429,"data":{"error":{"et":"Liiga palju katseid.","en":"Too many tries.","ru":"Слишком много попыток."}},"fallback":"saveFailed","want":"Too many tries."},
     {"lang":"ru","status":500,"data":{},"fallback":"sendFailed","want":"Не удалось отправить. Попробуйте снова."},
+    {"lang":"en","country":"US","status":409,"data":{"error":{"et":"See visiit on tühistatud","en":"This visit is cancelled","ru":"Этот визит отменён"}},"fallback":"saveFailed","want":"This visit is canceled"},
     {
       "lang": "es",
       "status": 404,
