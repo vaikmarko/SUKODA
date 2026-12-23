@@ -570,6 +570,30 @@ test('a home the desk adds without a language speaks the desk\'s outside Estonia
   assert.equal(await add({ lang: 'ru' }), 'et', 'an Estonian desk read in Russian still writes to its families in Estonian');
   assert.equal(await add({ timeZone: 'Europe/Madrid', country: 'ES', lang: 'en' }, { lang: 'ru' }), 'ru', 'a language the form sends wins');
   assert.equal(await add({ timeZone: 'Europe/Madrid', country: 'ES', lang: 'es' }), 'es');
+  // In the US and the UK the family hears English unless the form says otherwise (Marko 23.12.2026)
+  assert.equal(await add({ timeZone: 'America/Chicago', country: 'US', lang: 'es' }), 'en');
+  assert.equal(await add({ timeZone: 'Europe/London', country: 'GB', lang: 'es' }), 'en');
+  assert.equal(await add({ timeZone: 'America/Chicago', country: 'US', lang: 'es' }, { lang: 'es' }), 'es');
+  assert.equal(await add({}, { lang: 'et' }), 'et', 'the Estonian form sends what it opened with');
+});
+
+test('the link to a home opens the page in the home\'s language; an Estonian home\'s link is as it was', async () => {
+  const link = async (desk, extra = {}) => {
+    const b = boot(desk);
+    const r = await b.call('/api/haldus/customers', { name: 'Emma', email: 'emma@example.com', address: '1200 Main St', sendWelcome: true, ...extra });
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    const url = r.body.inviteUrl.replace(/token=[a-f0-9]{64}/, 'token=T');
+    assert.ok(b.mails.some((m) => m.html.includes(r.body.inviteUrl) || m.html.includes(r.body.inviteUrl.replace(/&/g, '&amp;'))), 'the welcome mail carries the same link');
+    return url.slice(url.indexOf('?'));
+  };
+  assert.equal(await link({}), '?token=T&kutse=1');
+  assert.equal(await link({}, { lang: 'et' }), '?token=T&kutse=1');
+  assert.equal(await link({}, { lang: 'ru' }), '?token=T&kutse=1&lang=ru');
+  assert.equal(await link({ timeZone: 'America/Chicago', country: 'US', lang: 'es' }), '?token=T&kutse=1&lang=en');
+  // Outside Estonia the client's browser is seldom Estonian, so the link says it
+  assert.equal(await link({ timeZone: 'America/Chicago', country: 'US', lang: 'es' }, { lang: 'et' }), '?token=T&kutse=1&lang=et');
+  const src = require('fs').readFileSync(path.join(TREE, 'index.js'), 'utf8');
+  assert.match(src, /const portalUrl = `\$\{SITE_URL\}\/minu\?token=\$\{rawToken\}\$\{haldusCore\.langParam\(order\)\}`;/, 'the sign-in mail too');
 });
 
 test('a Spanish home hears its first visit as a Spanish date, in the home\'s zone', async () => {
@@ -607,6 +631,7 @@ test('the desk is told its zone and country; a desk from before is Tallinn and E
   assert.deepEqual([old.timeZone, old.country], ['Europe/Tallinn', 'EE']);
   const ny = await me({ timeZone: 'America/New_York', country: 'US' });
   assert.deepEqual([ny.timeZone, ny.country], ['America/New_York', 'US']);
+  assert.deepEqual([old.clientLang, (await me({ lang: 'ru' })).clientLang, ny.clientLang], ['et', 'et', 'en']);
 });
 
 test('a visit is „future“ and its extras share its day by the home\'s own calendar: New York at 20:00', async (t) => {

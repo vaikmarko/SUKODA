@@ -7,6 +7,9 @@ import 'today.dart';
 class ClientForm {
   String name = '', email = '', phone = '', address = '', size = 'medium', frequency = 'biweekly', oneOffDate = '', time = '10:00';
   String price = '', contact2Name = '', contact2Email = '';
+
+  /// Empty when the server names no language (one from before the language row): the row stays hidden and the server picks
+  String lang = '';
   int weekday = 2;
   List<String> services = [];
   bool showContact2 = false, force = false;
@@ -69,7 +72,8 @@ extension AddClient on DeskView {
     return ClientForm()
       ..weekday = days.contains(2) ? 2 : days.first
       ..frequency = isCleaningProvider ? 'biweekly' : 'once'
-      ..oneOffDate = shiftDateString(todayStr, 1);
+      ..oneOffDate = shiftDateString(todayStr, 1)
+      ..lang = provider?['clientLang'] as String? ?? '';
   }
 
   List<(String, String)> get sizeChoices => const [('small', 'desk.sizeSmall'), ('medium', 'desk.sizeMed'), ('large', 'desk.sizeLarge')];
@@ -150,6 +154,7 @@ extension AddClient on DeskView {
       'size': f.size,
       'sendWelcome': true,
       'force': f.force,
+      if (f.lang.isNotEmpty) 'lang': f.lang,
       'contacts': [
         if (f.showContact2 && (f.contact2Name.isNotEmpty || f.contact2Email.isNotEmpty))
           {'name': f.contact2Name, 'email': f.contact2Email, 'notify': true},

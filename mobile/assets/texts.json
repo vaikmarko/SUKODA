@@ -1817,6 +1817,12 @@
     "ru": "Размер дома",
     "es": "Tamaño de la casa"
   },
+  "desk.clientLangLabel": {
+    "et": "Kliendi keel",
+    "en": "Client’s language",
+    "ru": "Язык клиента",
+    "es": "Idioma del cliente"
+  },
   "desk.sizeSmall": {
     "et": "1–2 tuba",
     "en": "1–2 rooms",

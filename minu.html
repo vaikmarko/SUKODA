@@ -284,6 +284,8 @@
                     const data = await res.json();
                     this.token = data.token;
                     localStorage.setItem('sukoda_portal_token', data.token);
+                    // The link's language leaves the address with the token: keep it, unless this device has chosen its own
+                    if (urlParams.get('lang') === this.lang && !localStorage.getItem('sukoda_lang')) localStorage.setItem('sukoda_lang', this.lang);
                     const tab = urlParams.get('tab');
                     window.history.replaceState({}, '', tab ? `/minu?tab=${encodeURIComponent(tab)}` : '/minu');
                 } else {

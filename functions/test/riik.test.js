@@ -1,0 +1,46 @@
+/** functions/lib/riik.js: what a country changes on the screen. Plan: docs/plaanid/2026-12-23-usa-valmis.md */
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const riik = require('../lib/riik');
+const CASES = require('./fixtures/riik.json');
+
+const NB = '\u00A0';
+
+test('every zone of the United States and the United Kingdom names its country', () => {
+  const us = ['America/New_York', 'America/Chicago', 'America/Puerto_Rico', 'America/Juneau', 'America/Kentucky/Louisville', 'America/Louisville', 'America/Indiana/Knox', 'America/North_Dakota/Center'];
+  for (const z of us) assert.equal(riik.countryOfZone(z), 'US', z);
+  for (const z of ['Europe/London', 'Europe/Belfast']) assert.equal(riik.countryOfZone(z), 'GB', z);
+  for (const z of ['America/Toronto', 'America/Mexico_City', 'UTC', '', undefined]) assert.equal(riik.countryOfZone(z), '', String(z));
+  // A name Intl does not know would never match a browser's zone
+  for (const z of Object.keys(riik.ZONE_COUNTRY)) assert.doesNotThrow(() => new Intl.DateTimeFormat('en', { timeZone: z }), z);
+});
+
+test('dollars in the US, pounds in the UK, euros everywhere else, an account without a country included', () => {
+  for (const [country, want] of CASES.currency) assert.equal(riik.currencyOf(country), want, String(country));
+  assert.equal(riik.currencyOf(undefined), 'EUR');
+});
+
+test('a euro sum is written exactly as the desk wrote it before', () => {
+  // haldus.html euroShort and euroLabel as they stood on 23.12.2026
+  const short = (cents) => { const n = (Number(cents) || 0) / 100; return (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + ' €'; };
+  const label = (cents) => ((Number(cents) || 0) / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, NB) + ' €';
+  for (let c = 0; c <= 200000; c += 1) {
+    if (riik.moneyText(c, 'EUR') !== short(c) || riik.moneyText(c, 'EUR', { cents: true }) !== label(c)) assert.fail(String(c));
+  }
+  for (const odd of [null, undefined, '', 'x', 123456789]) assert.equal(riik.moneyText(odd), short(odd));
+  assert.equal(riik.moneyText(120000), `1${NB}200 €`);
+});
+
+test('a sum: the euro as before, a dollar or pound with its sign in front, a comma in thousands and a point before the cents', () => {
+  for (const [value, currency, cents, want] of CASES.money) assert.equal(riik.moneyText(value, currency, { cents }), want, `${value} ${currency}`);
+});
+
+test('a typed dollar or pound price is read when it is one plain sum, and left out of the month when it is not', () => {
+  for (const [text, currency, want] of CASES.typed) assert.equal(riik.foreignCents(text, currency), want, `${currency} ${text}`);
+  assert.equal(riik.foreignCents(null, 'USD'), null);
+});
+
+test('the US reads a 12-hour clock, everyone else the time as it is stored', () => {
+  for (const [time, country, want] of CASES.clock) assert.equal(riik.clockText(time, country), want, `${country} ${time}`);
+  assert.equal(riik.clockText(undefined, 'US'), undefined);
+});

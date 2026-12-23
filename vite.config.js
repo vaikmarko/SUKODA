@@ -6,7 +6,7 @@ import { resolve } from 'path';
 /* Firebase cleanUrls serves /app as public/app.html. Vite has no such alias,
    so /app fell through to the marketing index. Rewrite before the SPA fallback. */
 /** Browser pages import the QR encoder, the language list and the short address; Node tests keep the CommonJS files. */
-const CJS_FOR_BROWSER = ['/functions/lib/qr.js', '/functions/lib/keeled.js', '/functions/lib/aadress.js'];
+const CJS_FOR_BROWSER = ['/functions/lib/qr.js', '/functions/lib/keeled.js', '/functions/lib/aadress.js', '/functions/lib/riik.js'];
 function qrForBrowser() {
   return {
     name: 'sukoda-qr-esm',

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
 import '../dates.dart';
+import '../languages.dart';
 import '../theme.dart';
 import '../widgets.dart';
 import 'add_client.dart';
@@ -245,6 +246,12 @@ class _AddClientScreenState extends State<AddClientScreen> {
           autofillHints: const [AutofillHints.email],
         ),
       ),
+      if (f.lang.isNotEmpty) ...[
+        const SizedBox(height: 20),
+        Eyebrow(t('desk.clientLangLabel')),
+        const SizedBox(height: 10),
+        pills([for (final l in languages) (l.code, l.name)], f.lang, (code) => f.lang = code as String),
+      ],
       const SizedBox(height: 20),
       Labelled(
         label: t('desk.addressReq'),

@@ -2580,9 +2580,10 @@ module.exports = function createHaldus(deps) {
     const exp = new Date();
     exp.setDate(exp.getDate() + days);
     // Read after the caller's writes: the owner's address as it is now
-    const raw = await issueOwnerSession(orderRef.id, primaryEmail((await orderRef.get()).data()), exp);
+    const order = (await orderRef.get()).data();
+    const raw = await issueOwnerSession(orderRef.id, primaryEmail(order), exp);
     // kutse=1: the resident app greets with "{cleaner} invited you" on this link (Kutse.html).
-    return `${PORTAL_URL}?token=${raw}${greet ? '&kutse=1' : ''}`;
+    return `${PORTAL_URL}?token=${raw}${greet ? '&kutse=1' : ''}${core.langParam(order)}`;
   }
 
   async function sendProviderMagicLink(providerDoc) {
@@ -2614,6 +2615,8 @@ module.exports = function createHaldus(deps) {
       // The desk shows its days and clocks in this zone and marks holidays of this country
       timeZone: core.zoneOf(p),
       country: core.countryOf(p),
+      // „Lisa klient“ opens with this language picked
+      clientLang: core.clientLang(p),
       createdAt: tsToIso(p.createdAt),
       lastLoginAt: tsToIso(p.lastLoginAt),
     };
@@ -3222,8 +3225,8 @@ module.exports = function createHaldus(deps) {
     const phone = str(b.phone, 40);
     const address = str(b.address, 500);
     const size = core.ORDER_SIZES.includes(b.size) ? b.size : 'medium';
-    // The desk's form sends no language: outside Estonia the family hears the desk's, in Estonia Estonian (Marko 9.12.2026)
-    const lang = core.langOf({ lang: b.lang || (core.countryOf(provider) !== 'EE' ? provider.lang : '') });
+    // An app from before the form's language row sends none
+    const lang = core.langOf({ lang: b.lang || core.clientLang(provider) });
     if (!name) throw new HomeError(400, { error: ERR.name });
     if (!core.isValidEmail(email)) throw new HomeError(400, { error: ERR.email });
     if (!address) throw new HomeError(400, { error: ERR.address });

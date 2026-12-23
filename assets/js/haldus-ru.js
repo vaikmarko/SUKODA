@@ -167,6 +167,7 @@ export const haldusRu = {
   addressReq: 'Адрес',
   addressPh: 'Улица, дом, квартира, город',
   sizeLabel: 'Размер дома',
+  clientLangLabel: 'Язык клиента',
   sizeSmall: '1–2 комн.',
   sizeMed: '3 комн.',
   sizeLarge: '4+ комн.',

@@ -972,6 +972,14 @@
                             <label class="eyebrow" for="add-client-email" x-text="t('emailReq')"></label>
                             <input id="add-client-email" type="email" x-model="customerModal.form.email" required class="p-field" :placeholder="t('emailPh')" autocomplete="email">
                         </div>
+                        <div x-show="customerModal.form.lang">
+                            <p class="eyebrow" x-text="t('clientLangLabel')"></p>
+                            <div class="flex flex-wrap gap-2 mt-2.5" role="group" :aria-label="t('clientLangLabel')">
+                                <template x-for="l in langs" :key="l.code">
+                                    <button type="button" @click="customerModal.form.lang = l.code" class="p-chip" :class="customerModal.form.lang === l.code ? 'is-on' : ''" :aria-pressed="customerModal.form.lang === l.code" :lang="l.code" x-text="l.name"></button>
+                                </template>
+                            </div>
+                        </div>
                         <div>
                             <label class="eyebrow" for="add-client-address" x-text="t('addressReq')"></label>
                             <input id="add-client-address" type="text" x-model="customerModal.form.address" required class="p-field" :placeholder="t('addressPh')" autocomplete="street-address">
@@ -1529,6 +1537,7 @@
             addressReq: { et: 'Aadress', en: 'Address' },
             addressPh: { et: 'Tänav, maja, korter, linn', en: 'Street, building, flat, city' },
             sizeLabel: { et: 'Kodu suurus', en: 'Home size' },
+            clientLangLabel: { et: 'Kliendi keel', en: 'Client’s language' },
             sizeSmall: { et: '1–2 tuba', en: '1–2 rooms' },
             sizeMed: { et: '3 tuba', en: '3 rooms' },
             sizeLarge: { et: '4+ tuba', en: '4+ rooms' },
@@ -2981,7 +2990,9 @@
                 const weekday = days.includes(2) ? 2 : days[0];
                 const freq = this.isCleaningProvider ? 'biweekly' : 'once';
                 const tomorrow = T().shiftDateString(this.todayStr || new Date().toISOString().slice(0, 10), 1);
-                return { name: '', email: '', phone: '', address: '', size: 'medium', frequency: freq, weekday, oneOffDate: tomorrow, time: '10:00', price: '', services: [], showContact2: false, contact2: { name: '', email: '' }, force: false };
+                return { name: '', email: '', phone: '', address: '', size: 'medium', frequency: freq, weekday, oneOffDate: tomorrow, time: '10:00', price: '', services: [], showContact2: false, contact2: { name: '', email: '' }, force: false,
+                    // A server from before the language row names none: the row stays hidden and the server picks
+                    ...(this.provider?.clientLang ? { lang: this.provider.clientLang } : {}) };
             },
             get sizeChoices() { return [{ id: 'small', key: 'sizeSmall' }, { id: 'medium', key: 'sizeMed' }, { id: 'large', key: 'sizeLarge' }]; },
             get rhythmChoices() {
@@ -3101,7 +3112,7 @@
                 }
                 const body = {
                     name: String(f.name || '').trim(), email: f.email, phone: f.phone, address: String(f.address || '').trim(), size: f.size,
-                    sendWelcome: true, force: f.force, contacts,
+                    sendWelcome: true, force: f.force, contacts, ...(f.lang ? { lang: f.lang } : {}),
                     ...(hasSchedule ? { schedule: { frequency: f.frequency, anchorDate: anchor, time: f.time, durationMin: this.durationForSize(f.size), price: f.price || '' } } : {}),
                     ...(isOnce && f.oneOffDate ? { oneOffVisit: { date: f.oneOffDate, time: f.time, price: f.price || '' } } : {}),
                 };

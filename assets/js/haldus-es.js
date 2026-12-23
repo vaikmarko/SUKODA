@@ -167,6 +167,7 @@ export const haldusEs = {
   addressReq: 'Dirección',
   addressPh: 'Calle, número, piso, ciudad',
   sizeLabel: 'Tamaño de la casa',
+  clientLangLabel: 'Idioma del cliente',
   sizeSmall: 'Estudio o 1 dormitorio',
   sizeMed: '2 dormitorios',
   sizeLarge: '3+ dormitorios',

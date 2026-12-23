@@ -7,6 +7,7 @@
 
 const { CODES: LANGS } = require('./keeled');
 const { shortAddress } = require('./aadress');
+const { countryOfZone } = require('./riik');
 
 const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 
@@ -17,6 +18,17 @@ const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 function langOf(source) {
   const lang = source && typeof source === 'object' ? source.lang : source;
   return LANGS.includes(lang) ? lang : 'et';
+}
+
+/** The end of a link that opens the resident page in the home's language; an Estonian-language home's link in Estonia stays as it was */
+function langParam(order) {
+  const lang = langOf(order);
+  return lang === 'et' && homeCountry(order) === 'EE' ? '' : `&lang=${lang}`;
+}
+
+/** „a las 10:00“, „a las 2:00 PM“, but „a la 1:00 PM“: Spanish takes the singular for one o'clock */
+function esHour(time) {
+  return `${/^1:/.test(time) ? 'a la' : 'a las'} ${time}`;
 }
 
 /**
@@ -1130,22 +1142,6 @@ function icsLocalTime(date, zone = TALLINN_TIME_ZONE) {
   return `${String(p.year).padStart(4, '0')}${pad(p.month + 1)}${pad(p.day)}T${pad(p.hour)}${pad(p.minute)}00`;
 }
 
-// The plan's markets (docs/plaanid/2026-12-09-kasv-masinatega.md). A zone outside them names no country.
-// Browsers name Kyiv either way, depending on their time zone data.
-const ZONE_COUNTRY = {
-  'Europe/Tallinn': 'EE', 'Europe/Riga': 'LV', 'Europe/Helsinki': 'FI',
-  'Europe/Madrid': 'ES', 'Atlantic/Canary': 'ES', 'Africa/Ceuta': 'ES',
-  'Europe/Lisbon': 'PT', 'Atlantic/Madeira': 'PT', 'Atlantic/Azores': 'PT',
-  'America/Sao_Paulo': 'BR', 'America/Bahia': 'BR', 'America/Fortaleza': 'BR', 'America/Recife': 'BR', 'America/Belem': 'BR',
-  'America/Maceio': 'BR', 'America/Manaus': 'BR', 'America/Cuiaba': 'BR', 'America/Campo_Grande': 'BR', 'America/Porto_Velho': 'BR',
-  'America/New_York': 'US', 'America/Chicago': 'US', 'America/Denver': 'US', 'America/Phoenix': 'US', 'America/Los_Angeles': 'US',
-  'America/Anchorage': 'US', 'Pacific/Honolulu': 'US', 'America/Detroit': 'US', 'America/Boise': 'US', 'America/Indiana/Indianapolis': 'US',
-  'Europe/Warsaw': 'PL', 'Europe/Berlin': 'DE', 'Europe/Kyiv': 'UA', 'Europe/Kiev': 'UA', 'Europe/London': 'GB',
-};
-function countryOfZone(zone) {
-  return ZONE_COUNTRY[zone] || '';
-}
-
 /** The time zone of a desk or a home: its own when it has a valid one, else Europe/Tallinn */
 function zoneOf(x) {
   return x && isTimeZone(x.timeZone) ? x.timeZone : TALLINN_TIME_ZONE;
@@ -1164,6 +1160,16 @@ function countryOf(x) {
  */
 const homeZone = (order) => zoneOf(order);
 const homeCountry = (order) => countryOf(order);
+
+/**
+ * The language a new client's mail comes in until the desk picks another: Estonian in Estonia, English in the US and
+ * the UK, where most families speak it whatever their housekeeper speaks, elsewhere the desk's own (Marko 9. and 23.12.2026).
+ */
+function clientLang(provider) {
+  const country = countryOf(provider);
+  if (country === 'EE') return 'et';
+  return country === 'US' || country === 'GB' ? 'en' : langOf(provider);
+}
 
 /**
  * Zone and country a home takes from a desk: only a home that has none yet and no desk in any role, from a desk that has
@@ -2856,6 +2862,7 @@ module.exports = {
   morningStatsText,
   LANGS,
   langOf,
+  langParam,
   pick,
   ruWeekdayOrdinal,
   ruPlural,
@@ -3029,6 +3036,7 @@ module.exports = {
   countryOf,
   homeZone,
   homeCountry,
+  clientLang,
   homeZonePatch,
   shortAddress,
   morningRecipients,

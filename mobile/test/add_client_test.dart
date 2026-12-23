@@ -29,6 +29,7 @@ Map<String, dynamic> _formOf(ClientForm f) => {
       'showContact2': f.showContact2,
       'contact2': {'name': f.contact2Name, 'email': f.contact2Email},
       'force': f.force,
+      if (f.lang.isNotEmpty) 'lang': f.lang,
     };
 
 void _set(ClientForm f, Map<String, dynamic> set) {
@@ -44,6 +45,8 @@ void _set(ClientForm f, Map<String, dynamic> set) {
         f.address = value as String;
       case 'size':
         f.size = value as String;
+      case 'lang':
+        f.lang = value as String;
       case 'frequency':
         f.frequency = value as String;
       case 'weekday':

@@ -60,6 +60,23 @@ test('the resident object defines every field and method once: a second definiti
   assert.deepEqual(Object.keys(seen).filter((k) => seen[k] > 1), []);
 });
 
+test('the language of a mailed link stays after a reload, unless the device has chosen its own', async () => {
+  const open = async (search, stored) => {
+    const store = stored ? { sukoda_lang: stored } : {};
+    const win = { SUKODA_MINU: { dict }, SUKODA_LANGS: keeled.LANGUAGES, location: { search, replace() {} }, history: { replaceState() {} }, scrollTo() {}, addEventListener() {},
+      SUKODA_FIRST_LANG: () => keeled.firstLanguage({ stored: store.sukoda_lang, url: new URLSearchParams(search).get('lang'), browser: ['es-US'], timeZone: 'America/Chicago' }) };
+    const vm = new Function('window', 'localStorage', 'document', 'return (' + source + ');')(win, { getItem: (k) => store[k] || null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } }, { documentElement: {} });
+    vm.loadProfile = async () => {};
+    await withFetch(reply(200, { token: 't2' }), () => vm.init());
+    assert.equal(store.sukoda_portal_token, 't2');
+    return [vm.lang, store.sukoda_lang];
+  };
+  assert.deepEqual(await open('?token=t1&kutse=1&lang=en'), ['en', 'en']);
+  assert.deepEqual(await open('?token=t1&lang=en', 'es'), ['es', 'es'], 'her own choice wins');
+  assert.deepEqual(await open('?token=t1&kutse=1'), ['es', undefined], 'an Estonian home\'s link stores nothing, as before');
+  assert.deepEqual(await open('?token=t1&lang=xx'), ['es', undefined]);
+});
+
 test('a server error is one plain sentence in the reader\'s language; a 429 says errMany', () => {
   const vm = app({ lang: 'ru' });
   assert.equal(vm.errText({ et: 'Vali kuupäev', en: 'Choose a date', ru: 'Выберите дату' }, 'fb'), 'Выберите дату');

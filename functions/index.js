@@ -1091,7 +1091,7 @@ async function sendClientMagicLink(normalizedEmail) {
       await haldus.issueOwnerSession(orderDoc.id, normalizedEmail, tokenExpiry, { token: { raw: rawToken, hash: tokenHash }, verified: true });
     }
 
-    const portalUrl = `${SITE_URL}/minu?token=${rawToken}`;
+    const portalUrl = `${SITE_URL}/minu?token=${rawToken}${haldusCore.langParam(order)}`;
     await sendEmail({
       to: normalizedEmail,
       subject: haldusCore.pick({ et: 'SUKODA | Sinu sisenemislink', en: 'SUKODA | Your sign-in link', ru: 'SUKODA | Ваша ссылка для входа', es: 'SUKODA | Tu enlace de acceso' }, lang),
