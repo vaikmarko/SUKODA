@@ -1697,6 +1697,21 @@ function hashLoginCode(email, code) {
   return crypto.createHash('sha256').update(key).digest('hex');
 }
 
+/**
+ * Whether a sign-in code may be mailed now. A minute between two mails, so a double press sends one; after five in an
+ * hour, ten minutes, as long as the last code is valid. The old fixed ten minutes left a person who had just signed
+ * out, or used up their tries, waiting for a mail that never went out. A used code clears `lastSent` (login/verify).
+ */
+function loginCodeSend(record, now) {
+  const ms = (v) => (v && typeof v.toMillis === 'function' ? v.toMillis() : v instanceof Date ? v.getTime() : 0);
+  const nowMs = new Date(now).getTime();
+  const sameHour = nowMs - ms(record?.hourFrom) < 3600000;
+  const inHour = sameHour ? Number(record?.inHour) || 0 : 0;
+  const quietMs = inHour >= 5 ? LOGIN_CODE_TTL_MS : 60000;
+  if (nowMs - ms(record?.lastSent) < quietMs) return { send: false };
+  return { send: true, inHour: inHour + 1, hourFrom: sameHour ? new Date(ms(record.hourFrom)) : new Date(nowMs) };
+}
+
 function loginCodeExpiresAt(now, ttlMs = LOGIN_CODE_TTL_MS) {
   return new Date(new Date(now).getTime() + ttlMs);
 }
@@ -2851,6 +2866,7 @@ module.exports = {
   generateLoginCode,
   hashLoginCode,
   loginCodeExpiresAt,
+  loginCodeSend,
   sessionExpiresAt,
   clientAddress,
   checkLoginCode,

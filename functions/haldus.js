@@ -1746,6 +1746,8 @@ module.exports = function createHaldus(deps) {
 
   // Errors that repeat across handlers, in every language; the desk (haldus.html errText) and the family pages
   // (lunasta.html, minu.html errText) show their own. One table, so the same sentence reads the same everywhere.
+  // sendEmail answered false: Resend refused the letter the person is waiting for
+  const MAIL_REFUSED = { error: { et: 'Kirja ei õnnestunud saata. Proovi uuesti.', en: 'The e-mail could not be sent. Try again.', ru: 'Письмо не удалось отправить. Попробуйте снова.', es: 'No se ha podido enviar el correo. Inténtalo de nuevo.' } };
   const ERR = {
     client: { et: 'Klienti ei leitud', en: 'Client not found.', ru: 'Клиент не найден.', es: 'No se ha encontrado al cliente.' },
     visit: { et: 'Visiiti ei leitud', en: 'Visit not found.', ru: 'Визит не найден.', es: 'No se ha encontrado la visita.' },
@@ -4231,10 +4233,11 @@ module.exports = function createHaldus(deps) {
       }
       const rl = db.collection('rateLimits').doc(`login_code_${sha256(email)}`);
       const rlDoc = await rl.get();
-      const lastSent = toDate(rlDoc.data()?.lastSent) || new Date(0);
-      if (lastSent > new Date(Date.now() - 10 * 60 * 1000)) return res.status(200).json({ sent: true });
+      const turn = core.loginCodeSend(rlDoc.data(), new Date());
+      if (!turn.send) return res.status(200).json({ sent: true });
       const target = await findLoginTarget(email);
-      await rl.set({ lastSent: FieldValue.serverTimestamp(), count: FieldValue.increment(1) }, { merge: true });
+      // Written before the answer is known, so an address with no account is told the same thing as one with
+      await rl.set({ lastSent: Timestamp.fromDate(new Date()), inHour: turn.inHour, hourFrom: Timestamp.fromDate(turn.hourFrom), count: FieldValue.increment(1) }, { merge: true });
       if (!target) return res.status(200).json({ sent: true });
       const code = core.generateLoginCode(crypto.randomInt(0, 1000000));
       if (!code) {
@@ -4247,11 +4250,11 @@ module.exports = function createHaldus(deps) {
         audience: target.audience,
         createdAt: FieldValue.serverTimestamp(),
       });
-      try {
-        await sendEmail({ to: email, ...loginCodeEmail(code, target.lang) });
-      } catch (e) {
+      // sendEmail never throws: false is a letter Resend refused
+      if (await sendEmail({ to: email, ...loginCodeEmail(code, target.lang) }) === false) {
         console.error('login code mail failed', sha256(email));
-        return res.status(500).json({ error: { et: 'Kirja ei õnnestunud saata. Proovi uuesti.', en: 'The e-mail could not be sent. Try again.', ru: 'Письмо не удалось отправить. Попробуйте снова.', es: 'No se ha podido enviar el correo. Inténtalo de nuevo.' } });
+        await rl.update({ lastSent: FieldValue.delete() }); // so the next press sends
+        return res.status(500).json(MAIL_REFUSED);
       }
       res.status(200).json({ sent: true });
     },
@@ -4303,6 +4306,9 @@ module.exports = function createHaldus(deps) {
         await claimPartnerInvites(target.providerDoc);
       }
       const session = await issueLoginSession(target, email);
+      // The code is used up: signing out and in again, or on a second phone, gets a new one at once
+      await db.collection('rateLimits').doc(`login_code_${sha256(email)}`).set({ lastSent: FieldValue.delete() }, { merge: true })
+        .catch((e) => console.error('login wait not cleared', e)); // the session is made and the code used: she is in
       res.status(200).json({ token: session.token, desk: session.desk });
     },
 
@@ -4363,11 +4369,11 @@ module.exports = function createHaldus(deps) {
         createdAt: FieldValue.serverTimestamp(),
       });
       if (review) return res.status(200).json({ sent: true, email: acc.email });
-      try {
-        await sendEmail({ to: acc.email, ...deleteCodeEmail(code, acc.lang) });
-      } catch (e) {
+      // sendEmail never throws: false is a letter Resend refused
+      if (await sendEmail({ to: acc.email, ...deleteCodeEmail(code, acc.lang) }) === false) {
         console.error('delete code mail failed', sha256(acc.email));
-        return res.status(500).json({ error: { et: 'Kirja ei õnnestunud saata. Proovi uuesti.', en: 'The e-mail could not be sent. Try again.', ru: 'Письмо не удалось отправить. Попробуйте снова.', es: 'No se ha podido enviar el correo. Inténtalo de nuevo.' } });
+        await ref.delete(); // so the next press sends
+        return res.status(500).json(MAIL_REFUSED);
       }
       res.status(200).json({ sent: true, email: acc.email });
     },
@@ -4481,7 +4487,7 @@ module.exports = function createHaldus(deps) {
           audience: 'desk',
           createdAt: FieldValue.serverTimestamp(),
         });
-        await sendEmail({ to: email, ...loginCodeEmail(code, core.langOf(dup.docs[0].data())) });
+        if (await sendEmail({ to: email, ...loginCodeEmail(code, core.langOf(dup.docs[0].data())) }) === false) return res.status(500).json(MAIL_REFUSED);
         await rl.set({ lastSent: FieldValue.serverTimestamp(), count: FieldValue.increment(1) }, { merge: true });
         return res.status(200).json({ sent: true, codeSent: true, existing: true });
       } else {
@@ -4529,6 +4535,7 @@ module.exports = function createHaldus(deps) {
 
       const rawToken = await issueProviderToken(providerDoc.ref);
       const url = `${HALDUS_URL}?token=${rawToken}${kutse ? `&kutse=${kutse}` : ''}`;
+      let sent;
       const code = core.generateLoginCode(crypto.randomInt(0, 1000000));
       if (code) {
         await db.collection('loginCodes').doc(sha256(email)).set({
@@ -4538,10 +4545,12 @@ module.exports = function createHaldus(deps) {
           audience: 'desk',
           createdAt: FieldValue.serverTimestamp(),
         });
-        await sendEmail({ to: email, ...providerSignupAccessEmail({ code, url, lang: lang || langOf(providerDoc.data()) }) });
+        sent = await sendEmail({ to: email, ...providerSignupAccessEmail({ code, url, lang: lang || langOf(providerDoc.data()) }) });
       } else {
-        await sendEmail({ to: email, ...providerMagicLinkEmail(url, lang || langOf(providerDoc.data())) });
+        sent = await sendEmail({ to: email, ...providerMagicLinkEmail(url, lang || langOf(providerDoc.data())) });
       }
+      // The desk is made: the next press finds it and sends the sign-in code
+      if (sent === false) return res.status(500).json(MAIL_REFUSED);
       await rl.set({ lastSent: FieldValue.serverTimestamp(), count: FieldValue.increment(1) }, { merge: true });
       res.status(200).json({ sent: true, codeSent: Boolean(code), existing: false });
     },

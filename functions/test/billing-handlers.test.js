@@ -51,7 +51,9 @@ function makeDb(seed) {
         }
         m.set(id, row);
       },
-      async set(v) { m.set(id, v); },
+      async set(v, opts) {
+        if (opts && opts.merge) { if (!m.has(id)) m.set(id, {}); await this.update(v); } else m.set(id, v);
+      },
       async delete() { m.delete(id); },
     });
     // A dotted field reads a nested value, and 'in' and 'array-contains' match as in Firestore (findLoginTarget uses both).
@@ -1954,4 +1956,46 @@ test('a notice goes to the home\'s present people only, and a dead token leaves 
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-09T07:00:00Z') });
   assert.equal((await r.haldus.sendVisitReminders()).sent, 1);
   assert.deepEqual(tokensOn(r), [phone('b'), phone('c')]);
+});
+
+test('a second code comes a minute after the first, at once after signing in, and after a letter that failed', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
+  const mail = { ok: true, codes: [] };
+  const b = boot({}, { deps: { sendEmail: async (m) => { if (!mail.ok) return false; mail.codes.push(m.html.match(/letter-spacing:0\.12em;">(\d{6})</)[1]); return true; } } });
+  const ask = () => b.call('/api/haldus/login/code', { email: 'mari@example.com' }, { authorization: '' });
+  const later = (s) => t.mock.timers.tick(s * 1000);
+  await ask();
+  assert.equal((await ask()).status, 200, 'the second press is told the same');
+  assert.equal(mail.codes.length, 1, 'a double press sends one letter');
+  later(61);
+  await ask();
+  assert.equal(mail.codes.length, 2);
+  const signed = await b.call('/api/haldus/login/verify', { email: 'mari@example.com', code: mail.codes[1], app: 'desk' }, { authorization: '' });
+  assert.equal(signed.status, 200, JSON.stringify(signed.body));
+  await ask();
+  assert.equal(mail.codes.length, 3, 'signed out and in again within the minute');
+  later(61);
+  mail.ok = false;
+  const failed = await ask();
+  assert.equal(failed.status, 500);
+  assert.deepEqual(Object.keys(failed.body.error), core.LANGS);
+  mail.ok = true;
+  assert.equal((await ask()).status, 200);
+  assert.equal(mail.codes.length, 4, 'the next press sends at once');
+});
+
+test('a refused code letter is said at once, in signup and in deleting the account, and the next press sends again', async () => {
+  const mail = { ok: false, sent: 0 };
+  const b = boot({}, { deps: { sendEmail: async () => { if (!mail.ok) return false; mail.sent += 1; return true; } } });
+  const del = () => b.call('/api/haldus/account/delete-code', {});
+  const signup = (email) => b.call('/api/haldus/signup', { email, name: 'Ana', lang: 'et' }, { authorization: '' });
+  for (const ask of [del, () => signup('mari@example.com'), () => signup('uus@example.com')]) {
+    mail.ok = false; mail.sent = 0;
+    const failed = await ask();
+    assert.equal(failed.status, 500);
+    assert.deepEqual(Object.keys(failed.body.error), core.LANGS);
+    mail.ok = true;
+    assert.equal((await ask()).status, 200);
+    assert.equal(mail.sent, 1);
+  }
 });

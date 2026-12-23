@@ -2225,3 +2225,21 @@ test('a statement line carries the names of a catalogue service in every languag
   ], { months: ['2026-10'] });
   assert.deepEqual(months[0].homes[0].lines.map((l) => l.names), [names, null]);
 });
+
+test('a sign-in code: a minute between two, ten after five in an hour, and the hour starts over', () => {
+  const T0 = Date.parse('2026-12-10T10:00:00Z');
+  const stamp = (ms) => ({ toMillis: () => ms });
+  let row = {}; let sent = 0;
+  const ask = (s) => {
+    const turn = core.loginCodeSend(row, new Date(T0 + s * 1000));
+    if (turn.send) { sent += 1; row = { lastSent: stamp(T0 + s * 1000), inHour: turn.inHour, hourFrom: stamp(turn.hourFrom.getTime()) }; }
+    return turn.send;
+  };
+  assert.deepEqual([ask(0), ask(30), ask(60), ask(120), ask(180), ask(240)], [true, false, true, true, true, true]);
+  assert.equal(sent, 5);
+  assert.deepEqual([ask(310), ask(800), ask(841)], [false, false, true], 'the sixth waits ten minutes');
+  assert.equal(ask(3661), true);
+  assert.equal(row.inHour, 1, 'a new hour');
+  // A record from before this rule has only lastSent
+  assert.deepEqual([core.loginCodeSend({ lastSent: stamp(T0) }, T0 + 59000).send, core.loginCodeSend({ lastSent: stamp(T0) }, T0 + 61000).send, core.loginCodeSend(undefined, T0).send], [false, true, true]);
+});

@@ -218,11 +218,12 @@ async function handleSubscriptionCancelled(subscription) {
 const { SITE_URL, MAIL_FROM_ADDRESS } = require('./lib/site');
 const EMAIL_FROM = `SUKODA <${MAIL_FROM_ADDRESS}>`;
 
+/** Never throws. False: the letter did not go out and is kept in `mail` with the reason. */
 async function sendEmail({ to, subject, html, replyTo, from }) {
   // Validate recipient email
   if (!to || typeof to !== 'string' || !to.includes('@')) {
     console.error('sendEmail: invalid or missing recipient:', to);
-    return;
+    return false;
   }
   // White-label sender name (e.g. "Arco Vara järelteenindus <tere@…>") — the address stays on our verified domain
   const fromHeader = from && from.endsWith(`<${MAIL_FROM_ADDRESS}>`) ? from : EMAIL_FROM;
@@ -235,7 +236,7 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
       replyTo: replyTo || null,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
-    return;
+    return true;
   }
 
   let attempts = 0;
@@ -270,9 +271,10 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
         attempts,
         createdAt: admin.firestore.FieldValue.serverTimestamp(),
       });
-    } else {
-      console.log('Email sent:', data?.id);
+      return false;
     }
+    console.log('Email sent:', data?.id);
+    return true;
   } catch (error) {
     console.error('Email send error:', error);
     await slack.mailFailed(error);
@@ -285,6 +287,7 @@ async function sendEmail({ to, subject, html, replyTo, from }) {
       attempts,
       createdAt: admin.firestore.FieldValue.serverTimestamp(),
     });
+    return false;
   }
 }
 
