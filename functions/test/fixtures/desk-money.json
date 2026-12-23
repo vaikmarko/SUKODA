@@ -2,7 +2,7 @@
   "about": "Desks as GET /api/haldus/me gives them (invoice from core.invoiceSummary, billing as billingView with X-Sukoda-App) and what haldus.html shows on them at a moment in a language: Konto's month, plan and colleague rows, every month of Kuu kokkuvõte with its statement file, Pakett's line and invoices, and Kutsu kolleeg; then the example prices in the desk's empty price fields and countWord. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/money_test.dart runs mobile/lib/desk/money.dart; when the web changes, write its new answer here and change the app until its test is green. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 5c.",
   "desks": [
     {
-      "name": "Mari: own homes in two months, free plan, two colleagues",
+      "name": "Mari: homes in two months, free plan, two colleagues",
       "me": {
         "provider": {
           "id": "p-mari",
@@ -11,7 +11,7 @@
           "services": ["cleaning"],
           "invoicedMonths": {"2026-11":["o2"],"2026-10":["o9"]}
         },
-        "customers": [{"id":"o1","ownHome":true},{"id":"o2","ownHome":true},{"id":"o3","ownHome":false},{"id":"o4","ownHome":true}],
+        "customers": [{"id":"o1","ownHome":true},{"id":"o2","ownHome":true},{"id":"o3","ownHome":true},{"id":"o4","ownHome":true}],
         "bookings": [],
         "requests": [],
         "invoice": {
@@ -1998,10 +1998,10 @@
       ]
     },
     {
-      "name": "Liis: a free month from a colleague, no own homes",
+      "name": "Liis: a free month from a colleague, no homes yet",
       "me": {
         "provider": {"id":"p-liis","name":"Liis","timeZone":"Europe/Tallinn","services":["handyman"]},
-        "customers": [{"id":"x1","ownHome":false}],
+        "customers": [],
         "bookings": [],
         "requests": [],
         "invoice": {"months":[]},
@@ -2010,7 +2010,7 @@
           "planName": "Pro",
           "planNames": {"et":"Pro","en":"Pro","ru":"Pro","es":"Pro"},
           "grantUntil": "2027-01-10",
-          "homes": 1,
+          "homes": 0,
           "limit": null,
           "status": null,
           "periodEnd": null,
@@ -2028,7 +2028,7 @@
           "lang": "et",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"plan":"Pro · 1 kodu","colleague":"Kuu tasuta mõlemale"},
+            "konto": {"month":null,"plan":"Pro · 0 kodu","colleague":"Kuu tasuta mõlemale"},
             "opens": 0,
             "months": [
               {
@@ -2043,7 +2043,7 @@
                 "statement": null
               }
             ],
-            "plan": {"line":"Pro · 1 kodu · tasuta kuni 10. jaan 2027","invoices":[]},
+            "plan": {"line":"Pro · 0 kodu · tasuta kuni 10. jaan 2027","invoices":[]},
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
               "rows": [{"name":"Mari Maasikas","side":"Liitus · tasuta kuu on sinu"}]
@@ -2055,7 +2055,7 @@
           "lang": "en",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"plan":"Pro · 1 home","colleague":"A free month each"},
+            "konto": {"month":null,"plan":"Pro · 0 homes","colleague":"A free month each"},
             "opens": 0,
             "months": [
               {
@@ -2070,7 +2070,7 @@
                 "statement": null
               }
             ],
-            "plan": {"line":"Pro · 1 home · free until 10 Jan 2027","invoices":[]},
+            "plan": {"line":"Pro · 0 homes · free until 10 Jan 2027","invoices":[]},
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
               "rows": [{"name":"Mari Maasikas","side":"Joined · the free month is yours"}]
@@ -2082,7 +2082,7 @@
           "lang": "ru",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"plan":"Pro · 1 дом","colleague":"Обоим месяц бесплатно"},
+            "konto": {"month":null,"plan":"Pro · 0 домов","colleague":"Обоим месяц бесплатно"},
             "opens": 0,
             "months": [
               {
@@ -2097,7 +2097,7 @@
                 "statement": null
               }
             ],
-            "plan": {"line":"Pro · 1 дом · бесплатно до 10 янв. 2027 г.","invoices":[]},
+            "plan": {"line":"Pro · 0 домов · бесплатно до 10 янв. 2027 г.","invoices":[]},
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
               "rows": [{"name":"Mari Maasikas","side":"Уже с нами · бесплатный месяц ваш"}]
@@ -2109,7 +2109,7 @@
           "lang": "es",
           "now": "2026-12-15T10:00:00.000Z",
           "want": {
-            "konto": {"month":null,"plan":"Pro · 1 casa","colleague":"Un mes gratis para ambos"},
+            "konto": {"month":null,"plan":"Pro · 0 casas","colleague":"Un mes gratis para ambos"},
             "opens": 0,
             "months": [
               {
@@ -2124,7 +2124,7 @@
                 "statement": null
               }
             ],
-            "plan": {"line":"Pro · 1 casa · gratis hasta el 10 ene 2027","invoices":[]},
+            "plan": {"line":"Pro · 0 casas · gratis hasta el 10 ene 2027","invoices":[]},
             "colleague": {
               "link": "sukoda.ee/haldus?alusta&kolleeg=SK-LIIS0001",
               "rows": [{"name":"Mari Maasikas","side":"Se unió · el mes gratis es tuyo"}]

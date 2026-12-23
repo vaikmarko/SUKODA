@@ -298,7 +298,7 @@ class DeskAccount extends StatelessWidget {
           if (v != null) ...[
             PRows(children: [
               // Kuu kokkuvõte (haldus.html, osa 5c)
-              if (v.hasOwnClients) PRow(name: v.monthRowLabel, side: v.sumShort(v.currentMonthCents), trailing: chev, onTap: () => open(AccountPart.month)),
+              if (v.customers.isNotEmpty) PRow(name: v.monthRowLabel, side: v.sumShort(v.currentMonthCents), trailing: chev, onTap: () => open(AccountPart.month)),
               // Teenused ja hinnad: a cleaner's own prices (haldus.html:672, osa 5b)
               if (v.isCleaningProvider) PRow(name: s.t('desk.servicesTitle'), trailing: chev, onTap: () => open(AccountPart.services)),
               PRow(name: s.t('desk.workTitle'), side: v.workSide, trailing: chev, onTap: () => open(AccountPart.work)),

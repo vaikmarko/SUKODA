@@ -3,6 +3,9 @@
 **Kuupäev:** 22.09.2026
 
 > **Seis 23.11.2026:** Arco Varaga koostöö jäi lõplikult ära. Kõik selle plaani Arco, arendaja, garantii ja kodu kausta osad on kehtetud ja eemaldatakse koodist plaani `docs/plaanid/2026-11-22-arco-ja-arendaja-valja.md` järgi. Kehtima jäävad „Standard“, §0 põhimõtted, §3.8 tehniline hügieen ning koristaja ja elaniku teekond. Uus suund: koristaja pakub teenust oma klientidele, igas riigis, eesti, inglise ja vene keeles.
+>
+> **Seis 23.12.2026:** Eemaldamine on lõpetatud: koodis ei ole enam valget silti, garantii ja maja kategooriaid, kodu tingimusi, cal.com-i broneerimist, pausikaarti ega ootejärjekorda. Iga pere on koduhoidja enda klient, iga aja paneb paika koduhoidja. Kus neid allpool veel mainitakse, on see ajalugu.
+
 **Eesmärk:** platvorm, millega Arco Vara annab Kodulahe (Iili 6/8/10) ja Spordi 3a/3b kodud üle SUKODA kaudu, Cristelle juhib oma tööd ja kliente telefonist, elanik saab kõik koduasjad ühest kohast. Valmimisel sõlmime esimese arendajalepingu.
 **Tähtaeg, mis loeb:** Arco võtmed novembris–detsembris 2026. Leping/LOI tuleb allkirjastada oktoobri keskel, pilootkodud peavad töötama esimeste võtmete ajaks.
 
@@ -73,7 +76,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 | Sakk | Sisu | Peamine tegevus |
 |---|---|---|
 | **Kodu** | Järgmine asi (visiit / vastus / maksmata rida) · Viimane visiit („Tehtud, Kristi, teisipäev: koristus, ahi, voodipesu“) · Kodu rütm lugemisvaates: mida koduhoidja teeb ja millal järgmine | Üks nupp: *Teata probleemist* (rike/garantii — üks lause + foto) |
-| **Telli** | Koristus (üks kord / rütm), lisad lülititena (lilled, voodipesu, aknad, kodumasinad), Remondimees, Garantii ja maja (küsimus / pöördumine) | Hind ekraanil enne makset; kuupäevad alates tegija etteteatamisest (Cristelle 14 p) |
+| **Telli** | Koristus (üks kord / rütm), lisad lülititena (lilled, voodipesu, aknad, kodumasinad), Remondimees. | Hinna määrab koduhoidja ise; kuupäevad alates tegija etteteatamisest (Cristelle 14 p) |
 | **Kaust** | Kodupass (küte, filter, vesi, elekter, garantii lõpp — iga fakt viitega faili leheküljele) · Dokumendid kategooriates (arendaja omad + enda lisatud) · *Küsi* — otsing dokumentidest, vastus koos allikaga, kui ei leia → pöördumine | Otsi, ava, lisa |
 | **Minu** | Pere kontaktid, sissepääs (kood/võti, krüpteeritud), eemalolek, maksevahend, keel, teavitused, ekspordi kodu | Sea kord, unusta |
 

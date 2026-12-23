@@ -18,7 +18,6 @@ add({
   doneWord: { et: 'Tehtud', en: 'Done', ru: 'Сделано', es: 'Hecho' },
   otherDate: { et: 'Muu kuupäev', en: 'Other date', ru: 'Другая дата', es: 'Otra fecha' },
   wantDoer: { et: 'Soovin tellida', en: 'I would like to book this', ru: 'Хочу заказать', es: 'Quiero solicitarlo' },
-  agreeTime: { et: 'Lepi aeg kokku', en: 'Agree a time', ru: 'Согласовать время', es: 'Acordar una hora' },
   orderVerb: { et: 'Telli', en: 'Book', ru: 'Заказать', es: 'Solicitar' },
   doneByPrefix: { et: 'Teeb ', en: 'Give to ', ru: 'Делает ', es: 'Lo hace ' },
   housekeeper: { et: 'Koduhoidja', en: 'Housekeeper', ru: 'Специалист по дому', es: 'Limpiadora' },
@@ -110,7 +109,6 @@ add({
   notifyOff: { et: 'Väljas', en: 'Off', ru: 'Выключены', es: 'Desactivados' },
   priceWord: { et: 'Hind', en: 'Price', ru: 'Цена', es: 'Precio' },
   rhythmWord: { et: 'Rütm', en: 'How often', ru: 'Частота', es: 'Frecuencia' },
-  includedLabel: { et: 'Hinnas sees', en: 'Included', ru: 'Включено в цену', es: 'Incluido en el precio' },
   pricePerVisit: { et: '{amount} kord', en: '{amount} a visit', ru: '{amount} за раз', es: '{amount} por visita' },
   alsoEach: { et: 'Igal visiidil lisaks', en: 'With every visit', ru: 'К каждому визиту', es: 'Con cada visita' },
   writeIfChanges: { et: 'Kirjuta {name}, kui midagi muutub', en: 'Message {name} if something changes', ru: 'Написать об изменениях: {name}', es: 'Escribir a {name} si algo cambia' },
@@ -228,10 +226,6 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                     <span class="text-muted" x-text="t('priceWord')"></span>
                                     <span class="font-medium text-right" x-text="dealPrice"></span>
                                 </div>
-                                <div class="px-5 py-4" x-show="dealIncludes">
-                                    <p class="text-muted" x-text="t('includedLabel')"></p>
-                                    <p class="mt-1.5" x-text="dealIncludes"></p>
-                                </div>
                             </div>
                             <p class="eyebrow mt-5" x-show="serviceById('flowers')" x-text="t('alsoEach')"></p>
                             <div class="p-rows mt-2.5" x-show="serviceById('flowers')">
@@ -318,7 +312,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                 <button type="button" class="p-link mt-2" @click="profileEditing = true" x-text="t('edit')"></button>
                             </div>
                             <form x-show="profileEditing" x-cloak @submit.prevent="saveHomeProfile()">
-                                <div x-show="!brand" class="grid grid-cols-3 gap-2 mt-5">
+                                <div class="grid grid-cols-3 gap-2 mt-5">
                                     <template x-for="kind in ['apartment', 'house', 'summer']" :key="kind">
                                         <button type="button" class="p-seg" :class="maintenance.homeType === kind ? 'is-on' : ''" :aria-pressed="maintenance.homeType === kind" @click="setHomeType(kind)" x-text="homeTypeLabel(kind)"></button>
                                     </template>
@@ -369,7 +363,7 @@ export const minuHtml = `<div x-show="activeTab === 'mine'" x-transition:enter="
                                                 <div class="flex flex-wrap items-center gap-x-4 mt-2">
                                                     <button type="button" class="p-link" @click="markMaintenanceDone(item)" :disabled="!!maintBusy" x-text="t('doneWord')"></button>
                                                     <button type="button" class="p-link" :aria-expanded="maintDoneFor === item.id" @click="maintDoneFor = maintDoneFor === item.id ? null : item.id; maintDoneDate = maintenance.today" x-text="t('otherDate')"></button>
-                                                    <button type="button" class="p-link" x-show="item.serviceId" @click="orderMaintenance(item)" x-text="!item.orderable ? (t('wantDoer')) : item.doerCategory === 'warranty' ? (t('agreeTime')) : (t('orderVerb'))"></button>
+                                                    <button type="button" class="p-link" x-show="item.serviceId" @click="orderMaintenance(item)" x-text="!item.orderable ? (t('wantDoer')) : (t('orderVerb'))"></button>
                                                     <button type="button" class="p-link" x-show="maintenance.provider && item.doer !== 'partner'" @click="assignMaintenance(item, 'provider')" :disabled="!!maintBusy" x-text="(t('doneByPrefix')) + providerFirstName"></button>
                                                     <button type="button" class="p-link" @click="removeMaintenance(item)" x-text="t('docRemove')"></button>
                                                 </div>

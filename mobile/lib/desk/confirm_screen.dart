@@ -88,13 +88,12 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
   @override
   Widget build(BuildContext context) {
     final t = widget.state.t;
-    // What the price rows show is what is sent: both by the terms as the screen opened
+    // What the price rows show is what is sent: both by the list as the screen opened
     final v = _opened;
     final r = widget.r;
-    final terms = v.termsLine(r);
     final moves = r['type'] == 'reschedule';
     final included = !moves && v.priceIncluded(r);
-    final priced = !moves && !v.priceIncluded(r) && v.priceApplies(r, r['serviceId']);
+    final priced = !moves && !included;
     final lang = widget.state.lang;
     return PopScope(
       // The way back waits for the answer, as the web's back button is disabled while it saves
@@ -110,16 +109,6 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
               Semantics(header: true, child: PTitle(t('desk.confirmTime'))),
               const SizedBox(height: 8),
               Text('${v.nameOf(r)} · ${r['customerName'] ?? ''}', style: Txt.lead),
-              if (terms.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                PSheet(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  child: Text.rich(TextSpan(children: [
-                    TextSpan(text: '${t('desk.forClient')}: ', style: sans(14, color: C.muted)),
-                    TextSpan(text: terms, style: sans(14)),
-                  ])),
-                ),
-              ],
               const SizedBox(height: 12),
               Text(t(priced ? 'desk.confirmLead' : 'desk.confirmLeadTime'), style: sans(14, color: C.muted)),
               const SizedBox(height: 24),
@@ -181,16 +170,13 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                               constraints: const BoxConstraints(minHeight: 52),
                               child: Align(
                                 alignment: Alignment.centerLeft,
-                                child: Text(
-                                  r['kind'] == 'issue' || r['category'] == 'warranty' ? t('desk.warrantyFree') : t('desk.includedPrice'),
-                                  style: sans(16),
-                                ),
+                                child: Text(t('desk.includedPrice'), style: sans(16)),
                               ),
                             ),
                           )
                         : const SizedBox.shrink(),
               ),
-              if (!moves && !v.priceIncluded(r) && v.ownClientRequest(r)) ...[
+              if (priced) ...[
                 const SizedBox(height: 8),
                 Text(t('desk.priceToInvoice'), style: sans(14, color: C.muted)),
               ],

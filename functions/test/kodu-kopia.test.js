@@ -45,14 +45,14 @@ function pageExpr(re, what) {
 }
 
 const METHODS = ['t', 'locale', 'nextThing', 'pendingRescheduleIds', 'pendingReschedules', 'hasCleaner', 'homeInEstonia',
-  'isNotCovered', 'upcomingBookings', 'pastBookings', 'lastVisit', 'homeTitle', 'homeVisit', 'homeWeekdayDate', 'homeDay',
-  'brand', 'cleanerFirst', 'visitLabel', 'formatDate', 'clockOf', 'clock', 'dayAt', 'formatTime', 'bigClock', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel',
+  'upcomingBookings', 'pastBookings', 'lastVisit', 'homeTitle', 'homeVisit', 'homeWeekdayDate', 'homeDay',
+  'cleanerFirst', 'visitLabel', 'formatDate', 'clockOf', 'clock', 'dayAt', 'formatTime', 'bigClock', 'whenMid', 'whenLine', 'listDate', 'awayRange', 'askedLabel',
   'threadMessages', 'canReplyTo', 'formatMsgTime', 'requestStatusLabel', 'shortName', 'partnerDot', 'errText', 'failText',
   'openPropose', 'minRequestDate',
   'openVisitFeedback', 'openRequest', 'serviceById', 'requestKind', 'requestNoun', 'requestNeedsNote', 'requestNoteTooShort',
   'requestPlaceholder', 'resolveAccess', 'requestFootKey', 'isOrderable', 'partnerNameFor', 'providerFace', 'requestDoneBody',
   'recordDate', 'cleanerTo', 'submitRequest',
-  'nameIn', 'providerFirstName', 'maintenance', 'minePaneTitle', 'getPackageName', 'dealRhythm', 'dealPrice', 'dealIncludes', 'notifyState',
+  'nameIn', 'providerFirstName', 'maintenance', 'minePaneTitle', 'getPackageName', 'dealRhythm', 'dealPrice', 'notifyState',
   'partners', 'invitableRoles', 'langName', 'profileFields', 'profileFilled', 'homeTypeLabel',
   'todayStr', 'presetAwayMonth', 'awayRowValue', 'addAway', 'removeAway',
   'peopleRowValue', 'addContact', 'removeContact', 'saveContacts', 'caughtText', 'disconnectPartner', 'sendHomeInvite', 'copyHomeInvite',
@@ -74,7 +74,6 @@ const EXPR = {
   pendingLine: pageExpr(/x-for="request in pendingReschedules"[\s\S]*?<p class="text-sm[^"]*" x-text="([^"]*)"/, 'the pending row'),
   timesEmpty: pageExpr(/<div x-show="([^"]*)" class="px-6 py-10">/, 'the empty upcoming list'),
   upcomingMeta: pageExpr(/x-for="booking in upcomingBookings"[\s\S]*?<p class="text-sm[^"]*" x-text="([^"]*)"/, 'the upcoming row'),
-  emergency: pageExpr(/<p x-show="([^"]*)" x-cloak class="text-sm text-muted font-sans font-light mt-6">\s*<span x-text="t\('emergency'\)/, 'the emergency line'),
   visitClock: pageExpr(/x-show="homeVisit\(\)" x-cloak>[\s\S]*?<p class="p-clock"><span x-text="([^"]*)\[0\]"/, 'the visit clock'),
   visitDay: pageExpr(/x-show="homeVisit\(\)" x-cloak>[\s\S]*?<p class="mt-1\.5 text-lg" x-text="([^"]*)"/, 'the visit day'),
   visitAway: pageExpr(/<p x-show="(nextThing\.away)" x-cloak/, 'the away line'),
@@ -120,7 +119,7 @@ const THREAD = {
 };
 
 /** „Muuda aega“'s dialog (osa 6c): the visit's line over the fields */
-const proposeHtml = html.slice(html.indexOf('aria-labelledby="propose-modal-title"'), html.indexOf('<!-- Reschedule modal'));
+const proposeHtml = html.slice(html.indexOf('aria-labelledby="propose-modal-title"'), html.length);
 const PROPOSE = {
   when: (proposeHtml.match(/<span class="text-black" x-text="([^"]*)"><\/span><span x-text="([^"]*)"><\/span>/) || []).slice(1),
 };
@@ -183,8 +182,6 @@ const MINE = {
   },
   rhythm: mineExpr(mineDeal, /t\('rhythmWord'\)"><\/span>\s*<span class="font-medium text-right" x-text="([^"]*)"/, 'the rhythm'),
   price: mineExpr(mineDeal, /t\('priceWord'\)"><\/span>\s*<span class="font-medium text-right" x-text="([^"]*)"/, 'the price'),
-  includesShown: mineExpr(mineDeal, /<div class="px-5 py-4" x-show="([^"]*)">/, 'the included box'),
-  includes: mineExpr(mineDeal, /t\('includedLabel'\)"><\/p>\s*<p class="mt-1\.5" x-text="([^"]*)"/, 'the included line'),
   write: mineExpr(mineDeal, /<button type="button" class="p-go-2 is-wide mt-5" @click="openVisitFeedback\(\)" x-text="([^"]*)"/, 'the deal\'s Kirjuta'),
   lead: mineExpr(mineShare, /<p class="text-sm text-muted mt-3" x-text="([^"]*)"/, 'the share lead'),
   shareInitial: mineExpr(mineShare, /<span class="font-serif text-2xl w-14 h-14[^"]*" x-text="([^"]*)"/, 'the friend card\'s initial'),
@@ -201,7 +198,6 @@ const MINE = {
   filled: mineExpr(mineNotes, /<template x-for="f in ([^"]*)" :key="f\.key">\s*<div :class/, 'the filled fields'),
   filledLabel: mineExpr(mineNotes, /<dt class="eyebrow mb-1" x-text="([^"]*)"/, 'a filled field\'s label'),
   filledText: mineExpr(mineNotes, /<dd class="text-sm leading-relaxed whitespace-pre-line" x-text="([^"]*)"/, 'a filled field\'s text'),
-  segShown: mineExpr(mineNotes, /<div x-show="([^"]*)" class="grid grid-cols-3/, 'the segments'),
   segKinds: mineExpr(mineNotes, /<template x-for="kind in (\[[^\]]*\])"/, 'the segment kinds'),
   segOn: mineExpr(mineNotes, /<button type="button" class="p-seg" :class="([^"]*)"/, 'a chosen segment'),
   segLabel: mineExpr(mineNotes, /@click="setHomeType\(kind\)" x-text="([^"]*)"/, 'a segment\'s label'),
@@ -291,7 +287,7 @@ assert.deepEqual([...mineUpkeep.matchAll(/(x-show|x-text|:class|:disabled|x-for|
   '@click markMaintenanceDone(item, maintDoneDate)', ':disabled !!maintBusy', "x-text t('markIt')",
   '@click markMaintenanceDone(item)', ':disabled !!maintBusy', "x-text t('doneWord')",
   '@click maintDoneFor = maintDoneFor === item.id ? null : item.id; maintDoneDate = maintenance.today', "x-text t('otherDate')",
-  'x-show item.serviceId', '@click orderMaintenance(item)', "x-text !item.orderable ? (t('wantDoer')) : item.doerCategory === 'warranty' ? (t('agreeTime')) : (t('orderVerb'))",
+  'x-show item.serviceId', '@click orderMaintenance(item)', "x-text !item.orderable ? (t('wantDoer')) : (t('orderVerb'))",
   "x-show maintenance.provider && item.doer !== 'partner'", "@click assignMaintenance(item, 'provider')", ':disabled !!maintBusy',
   "x-text (t('doneByPrefix')) + providerFirstName", '@click removeMaintenance(item)', "x-text t('docRemove')",
   'x-show maintProviderItems.length', "x-text providerFirstName || (t('housekeeper'))", 'x-for item in maintProviderItems',
@@ -340,7 +336,7 @@ function upkeepView(p) {
       lastDone: r('item.lastDoneAt', { item }) ? cap(r('lastDoneLabel(item)', { item })) : null,
       give: r("maintenance.provider && item.doer !== 'partner'", { item }) ? r("(t('doneByPrefix')) + providerFirstName", { item }) : null,
       order: r('item.serviceId', { item })
-        ? r("!item.orderable ? (t('wantDoer')) : item.doerCategory === 'warranty' ? (t('agreeTime')) : (t('orderVerb'))", { item }) : null,
+        ? r("!item.orderable ? (t('wantDoer')) : (t('orderVerb'))", { item }) : null,
     })) : [],
     theirs: r('maintProviderItems.length') ? {
       title: r("providerFirstName || (t('housekeeper'))"),
@@ -452,7 +448,7 @@ assert.deepEqual(telliAttrs(after(pageSrc, 'x-show="upcomingBookings.length === 
   'x-show upcomingBookings.length === 0 && pendingReschedules.length === 0', "x-text t('upcomingEmpty')", "@click activeTab = 'extras'; openTelli('clean')", "x-text t('orderCleanBtn')"
 ], 'Ajad\'s empty list changed: TimesScreen copies it');
 assert.deepEqual(telliAttrs(after(minuSrc, 'x-show="item.serviceId"', '</button>')), [
-  'x-show item.serviceId', '@click orderMaintenance(item)', "x-text !item.orderable ? (t('wantDoer')) : item.doerCategory === 'warranty' ? (t('agreeTime')) : (t('orderVerb'))"
+  'x-show item.serviceId', '@click orderMaintenance(item)', "x-text !item.orderable ? (t('wantDoer')) : (t('orderVerb'))"
 ], 'Hooldus\' „Telli“ changed: UpkeepScreen copies it');
 
 /** Telli (osa 7f) as telli.js draws it: the list, the offers with their lines and prices, „Rohkem lisateenuseid“ open and
@@ -557,7 +553,7 @@ function mineAnswer(p) {
       partners: run(p, MINE.rowName('partners')), upkeep: run(p, MINE.rowName('upkeep')) },
     titles: { deal: title('deal'), away: title('away'), notes: title('notes'), share: title('share'), notify: title('notify'), lang: title('lang'),
       people: title('people'), partners: title('partners'), upkeep: title('upkeep'), none: title('') },
-    deal: { rhythm: run(p, MINE.rhythm), price: run(p, MINE.price), includes: run(p, MINE.includesShown) ? run(p, MINE.includes) : null, write: run(p, MINE.write) },
+    deal: { rhythm: run(p, MINE.rhythm), price: run(p, MINE.price), write: run(p, MINE.write) },
     share: { lead: run(p, MINE.lead), initial: run(p, MINE.shareInitial), name: run(p, MINE.shareName) || '',
       recommends: run(p, MINE.recommendsShown) ? run(p, MINE.recommends) : null, link: run(p, MINE.linkShown) ? run(p, MINE.link) : null,
       noLink: Boolean(run(p, MINE.noLink)) },
@@ -566,9 +562,7 @@ function mineAnswer(p) {
       lead: run(p, MINE.notesLead),
       filled: run(p, MINE.filledShown) ? run(p, MINE.filled).map((f) => ({ label: run(p, MINE.filledLabel, { f }), text: run(p, MINE.filledText, { f }) })) : [],
       fields: run(p, MINE.fields).map((f) => ({ key: f.key, label: run(p, MINE.fieldLabel, { f }), hint: run(p, MINE.fieldHint, { f }), long: Boolean(run(p, MINE.fieldLong, { f })) })),
-      segments: run(p, MINE.segShown)
-        ? run(p, MINE.segKinds).map((kind) => ({ label: run(p, MINE.segLabel, { kind }), on: run(p, MINE.segOn, { kind }) === 'is-on' }))
-        : null,
+      segments: run(p, MINE.segKinds).map((kind) => ({ label: run(p, MINE.segLabel, { kind }), on: run(p, MINE.segOn, { kind }) === 'is-on' })),
     },
     people: peopleView(p),
     partners: partnersView(p),
@@ -804,7 +798,6 @@ function viewAnswers(home, view, setNow) {
   return {
     title: p.homeTitle(),
     shown: { title: run(p, EXPR.titleShown), visit: Boolean(run(p, EXPR.visitShown)), next: run(p, EXPR.nextShown), calendar: Boolean(run(p, EXPR.calendarBox) && run(p, EXPR.calendarShown)) },
-    emergency: run(p, EXPR.emergency) || null,
     next: p.nextThing,
     visit: visit && { id: visit.id, clock: run(p, EXPR.visitClock).join(''), day: run(p, EXPR.visitDay), cleaner: p.cleanerFirst(visit), label: p.visitLabel(visit) },
     last: p.lastVisit ? p.lastVisit.id : null,
@@ -976,7 +969,7 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   for (const c of FIXTURE.dates) assert.deepEqual(dateAnswer(c, setNow), c.want, `${c.lang} ${c.at} ${c.zone}`);
   // Osa 6b: a thread in every state, a specialist's message in its box, and the error sentences
   const threads = views.flatMap((v) => v.want.threads);
-  for (const s of ['Ootab vastust', 'Kinnitatud', 'Tehtud', 'Vastatud', 'Vajab uut aega', 'Üle vaadatud', 'Tühistatud']) {
+  for (const s of ['Ootab vastust', 'Kinnitatud', 'Tehtud', 'Vastatud', 'Vajab uut aega', 'Tühistatud']) {
     assert.ok(threads.some((th) => th.eyebrow.startsWith(s)), `a thread „${s}“`);
   }
   assert.ok(threads.some((th) => th.messages.some((m) => m.boxed)));
@@ -1041,15 +1034,13 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   assert.ok(mine.filter((m) => m.lang !== 'et').every((m) => !/Peetri|Kristi(ga|t|l|le)\b|Toomase/.test(JSON.stringify(m))), 'no Estonian case in another language');
   assert.ok(mine.some((m) => m.lang === 'et' && m.deal.rhythm === 'Igal nädalal, esmaspäev 10:00') && mine.some((m) => m.deal.rhythm === 'Kaks korda kuus')
     && mine.some((m) => m.deal.rhythm === 'Kokkuleppel') && mine.some((m) => m.deal.rhythm === 'Kolmapäev 08:30'), 'the rhythm');
-  assert.ok(mine.some((m) => m.deal.price === '45 € kord') && mine.some((m) => m.deal.price === 'Sisaldub paketis') && mine.some((m) => m.deal.price === ''), 'the price');
-  assert.ok(mine.some((m) => m.deal.includes === '4 tundi korraga') && mine.some((m) => m.deal.includes === null));
+  assert.ok(mine.some((m) => m.deal.price === '45 € kord') && mine.some((m) => m.deal.price === ''), 'the price');
   assert.ok(mine.some((m) => m.names.notifySide === 'Väljas' && !m.notify) && mine.some((m) => m.notify), 'the reminders off and on');
   assert.ok(mine.some((m) => m.share.link) && mine.some((m) => m.share.noLink) && mine.some((m) => m.share.recommends === null), 'a link and none');
   assert.ok(mine.some((m) => m.card.address === null) && mine.some((m) => m.card.initial === '?') && mine.some((m) => m.share.initial === '?'));
   // Review 7a: each branch named by its home, so a condition cannot change while another home keeps the floor green
   const homeMine = (name) => FIXTURE.homes.find((h) => h.name === name).views.map((v) => v.want.mine);
-  assert.ok(homeMine('konto: an hourly price and an unknown rhythm').every((m) => m.deal.price === '35 € tund' && m.deal.includes === null
-    && ['Kokkuleppel', 'As agreed'].includes(m.deal.rhythm)), 'a price not in the package is not „included“; an unknown rhythm reads „Kokkuleppel“');
+  assert.ok(homeMine('konto: an unknown rhythm').every((m) => ['Kokkuleppel', 'As agreed'].includes(m.deal.rhythm)), 'an unknown rhythm reads „Kokkuleppel“');
   assert.ok(homeMine('konto: partners from the server alone').every((m) => m.rows.partners && m.third && !m.rows.deal), 'partners from the server\'s list alone');
   assert.ok(homeMine('konto: an owner who can invite').every((m) => m.rows.partners && !m.rows.deal), 'an owner with roles to invite and no partners');
   assert.ok(['once', 'weekly'].every((p) => FIXTURE.homes.some((h) => h.me.order && h.me.order.package === p && !h.me.order.schedule)), 'the named packages with no schedule');
@@ -1142,5 +1133,5 @@ test('the app\'s copy of Kodu and Ajad answers as minu.html does', async (t) => 
   for (const open of ['clean', 'flowers']) assert.ok(buttons.some((c) => c.open === open && c.status === 200 && c.data.request), `${open} 200`);
   assert.ok(buttons.some((c) => c.open === 'flowers' && c.want.request === null), 'one letter of „Oma valik“ does not send');
   const upkeep = FIXTURE.homes.find((h) => h.name === 'hooldus: a catalogue to order from').views[0].want.mine.upkeep;
-  assert.deepEqual(upkeep.mine.map((m) => m.order), ['Telli', 'Telli', 'Lepi aeg kokku', 'Lepi aeg kokku', 'Soovin tellida', 'Soovin tellida']);
+  assert.deepEqual(upkeep.mine.map((m) => m.order), ['Telli', 'Telli', null, null, 'Soovin tellida', 'Soovin tellida']);
 });

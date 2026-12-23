@@ -53,7 +53,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
   late String _time = _d.time;
   late int _duration = _d.durationMin;
   late String _serviceId = _d.serviceId;
-  // Empty, as the web's openVisitModal: the list price comes with a new client or type (syncVisitPrice)
+  // Empty, as the web's openVisitModal: the list price comes with a new type (syncVisitPrice)
   final _price = TextEditingController();
   late final _note = TextEditingController(text: _d.note);
   final _message = TextEditingController();
@@ -83,16 +83,13 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
         _force = false;
       });
 
-  /// syncVisitPrice on a new client or type
-  void _syncPrice() => _price.text = widget.desk.view.syncVisitPrice(_orderId, _serviceId, _price.text);
-
   Future<void> _pickDate(DeskView v) async {
     final picked = await pickVisitDate(context, v, _date, v.t('desk.dateLabel'), future: _moves);
     if (picked == null || !mounted) return;
     _change(() => _date = picked);
   }
 
-  Future<void> _save(bool past, bool priced) async {
+  Future<void> _save(bool past) async {
     if (_saving) return;
     setState(() {
       _saving = true;
@@ -106,8 +103,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
       time: _time,
       durationMin: _duration,
       serviceId: _serviceId,
-      // A hidden field sends nothing: the web sends what it held for another client
-      price: priced ? _price.text : '',
+      price: _price.text,
       note: _note.text,
       customerNote: _moves || past ? '' : _message.text,
       force: _force,
@@ -139,8 +135,6 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
     // Counted on every tick: a time that passes while the form is open is added as done
     final past = !_moves && v.isPastStart(_date, _time);
     final holiday = v.holidayName(_date);
-    final home = {'orderId': _orderId};
-    final priced = !_moves && v.priceApplies(home, _serviceId);
     final client = v.activeCustomers.where((c) => c['id'] == _orderId).firstOrNull;
     final title = v.visitTitle(_d, past: past);
     final types = [if (v.isCleaningProvider) '', for (final s in v.catalogue) '${s['id']}'];
@@ -185,10 +179,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
                               },
                             );
                             if (picked != null && mounted) {
-                              _change(() {
-                                _orderId = picked;
-                                _syncPrice();
-                              });
+                              _change(() => _orderId = picked);
                             }
                           },
                   ),
@@ -259,21 +250,21 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
                                   if (picked != null && mounted) {
                                     setState(() {
                                       _serviceId = picked;
-                                      _syncPrice();
+                                      _price.text = v.syncVisitPrice(_serviceId, _price.text);
                                     });
                                   }
                                 },
                         ),
                       ),
               ),
-              if (priced) ...[
+              if (!_moves) ...[
                 const SizedBox(height: 24),
                 Labelled(
                   label: t('desk.priceClientOpt'),
                   // The server keeps 60 characters of the price (functions/haldus.js visits)
                   child: PField(controller: _price, hint: widget.desk.view.pricePh, label: t('desk.priceClientOpt'), maxLength: 60),
                 ),
-                if (v.ownClientOrder(_orderId)) ...[
+                if (_orderId.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(t('desk.priceToInvoice'), style: sans(14, color: C.muted)),
                 ],
@@ -326,7 +317,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
               PGo(
                 label: _saving ? t('desk.savingProfile') : t('desk.save'),
                 // Another action running („Tehtud“ on Tööd) would make the save answer nothing: it waits for its end
-                onPressed: _saving || !ready || widget.desk.busyId.isNotEmpty ? null : () => _save(past, priced),
+                onPressed: _saving || !ready || widget.desk.busyId.isNotEmpty ? null : () => _save(past),
               ),
             ]),
           ),

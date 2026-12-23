@@ -72,7 +72,6 @@ test('a time control shows the country\'s clock and keeps HH:MM as its value; th
   assert.equal((desk.match(/<option :value="tm" x-text="clock\(tm\)">/g) || []).length, 3);
   assert.match(desk, /@click="customerModal\.form\.time = tm"[^>]*x-text="clock\(tm\)"/);
   assert.match(desk, /@click="propose\.time = c;[^>]*x-text="clock\(c\)"/);
-  assert.match(home, /@click="rescheduleTime = time"[^>]*x-text="clock\(time\)"/);
   assert.equal((home.match(/<small x-text="bigClock\((?:nextCleanVisit|homeVisit\(\))\)\[1\]"><\/small>/g) || []).length, 2);
   assert.match(desk, /<div x-show="customerModal\.form\.lang">[\s\S]{0,500}@click="customerModal\.form\.lang = l\.code"/);
 });

@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 import 'package:sukoda/app_state.dart';
 import 'package:sukoda/desk/home_parts.dart';
 import 'package:sukoda/desk/homes.dart';
-import 'package:sukoda/desk/requests.dart';
 import 'package:sukoda/session.dart';
 
 import 'fakes.dart';
@@ -60,7 +59,6 @@ void main() {
         var notes = '${home()['providerNotes'] ?? ''}';
         if (view == 'schedule') {
           expect(f.toJson(), want['form']);
-          expect(v.priceApplies({'orderId': id}, null), want['price']);
           expect(v.schedulePreview(f), want['preview']);
         }
         if (view == 'contacts') expect([for (final r in rows) _rowOf(r)], want['rows']);
@@ -179,7 +177,6 @@ void main() {
               }
             }
             expect(state.view.schedulePreview(f), w['preview'], reason: 'step $i');
-            expect(state.view.priceApplies({'orderId': id}, null), w['price'], reason: 'step $i');
           } else if (step['edit'] case final Map<String, dynamic> edit) {
             final r = rows[edit['i'] as int];
             if (edit['name'] case final String s) r.name = s;

@@ -51,20 +51,18 @@ async function withFetch(answer, run) {
   try { await run(calls); } finally { globalThis.fetch = real; }
 }
 
-test('both calendars of the family stand each date under its own weekday: Sunday first in the US, Monday first elsewhere', async () => {
+test('the calendar of the family stands each date under its own weekday: Sunday first in the US, Monday first elsewhere', async () => {
   // What main.js hands the page, or the page throws on its first text
   const handed = fs.readFileSync(path.join(root, 'assets/js/main.js'), 'utf8').match(/window\.SUKODA_RIIK = \{([^}]*)\}/)[1].split(',').map((x) => x.trim());
   for (const page of ['haldus.html', 'minu.html', 'lunasta.html', 'public/assets/js/minu/kodu.js']) {
     for (const [, name] of fs.readFileSync(path.join(root, page), 'utf8').matchAll(/(?:RIIK\(\)|SUKODA_RIIK)\.(\w+)/g)) assert.ok(handed.includes(name), `${page} calls ${name}`);
   }
   for (const [country, letters, sunday] of [['US', 'Su Mo Tu We Th Fr Sa', 0], ['EE', 'Mo Tu We Th Fr Sa Su', 6], ['ES', 'Mo Tu We Th Fr Sa Su', 6], [undefined, 'Mo Tu We Th Fr Sa Su', 6]]) {
-    const vm = await timed(app({ order: { country }, lang: 'en', telliCursor: '2026-12', rescheduleCurrentMonth: '2026-12', rescheduleSlots: {} }));
+    const vm = await timed(app({ order: { country }, lang: 'en', telliCursor: '2026-12' }));
     vm.window.SUKODA_TIME.shiftDateString = (day) => day;
-    vm.buildRescheduleCalendar();
     assert.equal(vm.telliWeekdays.join(' '), letters, `${country}`);
     // 6 December 2026 is a Sunday
     assert.equal(vm.telliMonthCells.findIndex((c) => c.iso === '2026-12-06') % 7, sunday, `${country}, a new visit`);
-    assert.equal(vm.rescheduleCalendarDays.findIndex((c) => c.date === '2026-12-06') % 7, sunday, `${country}, another time`);
   }
 });
 
@@ -166,18 +164,15 @@ test('removing an away period marks that one row busy, so „Eemalda“ says „
   assert.deepEqual([vm.awayProcessing, vm.awayRemoving, vm.awayError], [false, '', dict.netFail.et]);
 });
 
-test('changing a visit time never shows the time helper\'s English: a failure says rescheduleFail, a lost connection netFail', async () => {
-  const vm = app({ token: 't', rescheduleBookingId: 'b1', rescheduleDate: '2026-12-10', rescheduleTime: '9:00' });
-  vm.window.SUKODA_TIME = { tallinnDateTimeToIso() { throw new Error('Invalid date or time'); } };
-  await vm.confirmReschedule();
-  assert.equal(vm.rescheduleError, dict.rescheduleFail.et);
-  assert.equal(vm.rescheduleProcessing, false);
-  vm.window.SUKODA_TIME = { tallinnDateTimeToIso: () => '2026-12-10T07:00:00.000Z' };
-  await withFetch(new TypeError('Failed to fetch'), () => vm.confirmReschedule());
-  assert.equal(vm.rescheduleError, dict.netFail.et);
+test('asking for another visit time says errMany on a 429 and netFail without a connection', async () => {
+  const vm = app({ token: 't', proposeBooking: { id: 'b1' }, proposeDate: '2026-12-10', proposeTime: '10:00' });
+  await withFetch(reply(429, { error: 'Too many requests' }), () => vm.submitPropose());
+  assert.deepEqual([vm.proposeError, vm.proposeProcessing, vm.proposeSuccess], [dict.errMany.et, false, false]);
+  await withFetch(new TypeError('Failed to fetch'), () => vm.submitPropose());
+  assert.deepEqual([vm.proposeError, vm.proposeProcessing], [dict.netFail.et, false]);
 });
 
-test('handing the home over, saving the people and changing a time say errMany on a 429 and netFail without a connection', async () => {
+test('handing the home over and saving the people say errMany on a 429 and netFail without a connection', async () => {
   const limited = reply(429, { error: 'Too many requests. Please try again later.' });
   const offline = new TypeError('Failed to fetch');
   const h = app({ token: 't', viewer: { primary: true } });
@@ -192,10 +187,6 @@ test('handing the home over, saving the people and changing a time say errMany o
   assert.deepEqual([c.contactsError, c.contactsSaving], [dict.errMany.et, false]);
   await withFetch(offline, () => c.saveContacts());
   assert.equal(c.contactsError, dict.netFail.et);
-  const r = app({ token: 't', rescheduleBookingId: 'b1', rescheduleDate: '2026-12-10', rescheduleTime: '10:00' });
-  r.window.SUKODA_TIME = { tallinnDateTimeToIso: () => '2026-12-10T08:00:00.000Z' };
-  await withFetch(limited, () => r.confirmReschedule());
-  assert.deepEqual([r.rescheduleError, r.rescheduleProcessing], [dict.errMany.et, false]);
 });
 
 test('a refusal reaches the line in the reader\'s language at each place that shows one', async () => {
@@ -268,14 +259,14 @@ test('the entry screen has one language control that names the language in itsel
 });
 
 test('a dialog takes the focus to its title and gives it back to what opened it', () => {
-  for (const key of ['request', 'thread', 'propose', 'reschedule']) {
+  for (const key of ['request', 'thread', 'propose']) {
     assert.match(markup, new RegExp(`id="${key}-modal-title" tabindex="-1"`), key);
     assert.match(markup, new RegExp(`aria-labelledby="${key}-modal-title"`), key);
   }
-  for (const [open, key] of [['openRequest', 'request'], ['openThread', 'thread'], ['openPropose', 'propose'], ['openReschedule', 'reschedule']]) {
+  for (const [open, key] of [['openRequest', 'request'], ['openThread', 'thread'], ['openPropose', 'propose']]) {
     assert.match(source, new RegExp(`${open}\\([^)]*\\) \\{[\\s\\S]{0,260}?this\\.dialogOpened\\('${key}'\\);`), open);
   }
-  for (const [close, key] of [['closeRequest', 'request'], ['closeThread', 'thread'], ['closePropose', 'propose'], ['closeReschedule', 'reschedule']]) {
+  for (const [close, key] of [['closeRequest', 'request'], ['closeThread', 'thread'], ['closePropose', 'propose']]) {
     assert.match(source, new RegExp(`${close}\\(\\) \\{[^}]*this\\.dialogClosed\\('${key}'\\);`), close);
   }
   const focused = [];
@@ -318,27 +309,25 @@ test('the page keeps to the one look: no retired control, hand link, small icon 
   assert.doesNotMatch(markup, /<button[^>]*\bw-10 h-10\b/);
   // Loading spinners stay only where a screen loads, never as a button's whole label
   for (const m of markup.matchAll(/<button\b[\s\S]*?<\/button>/g)) assert.doesNotMatch(m[0], /animate-spin/);
-  // Every icon-only close button has its name, and the month arrows are the shared stepper
+  // Every icon-only close button has its name
   assert.equal(markup.match(/class="p-icon-btn"/g).length, markup.match(/:aria-label="t\('docClose'\)" class="p-icon-btn"/g).length);
-  assert.match(markup, /@click="reschedulePrevMonth\(\)" :aria-label="t\('monthPrev'\)" class="p-stepper-btn"/);
-  assert.match(markup, /@click="rescheduleNextMonth\(\)" :aria-label="t\('monthNext'\)" class="p-stepper-btn"/);
   // An error is announced; none is plain red text
-  for (const name of ['loginError', 'awayError', 'pauseError', 'requestError', 'threadError', 'proposeError', 'rescheduleError', 'proposalError']) {
+  for (const name of ['loginError', 'awayError', 'requestError', 'threadError', 'proposeError', 'proposalError']) {
     for (const m of markup.matchAll(new RegExp(`<p x-show="${name}"[^>]*>`, 'g'))) assert.match(m[0], /text-err[^>]*role="alert"/, name);
   }
   // The pressed button says its own verb
-  for (const pair of [["awayProcessing && !awayRemoving ? t('marking') : t('awaySave')"], ["awayRemoving === p.id ? t('removing') : t('docRemove')"], ["pauseProcessing ? t('pausing') : t('pauseBtn')"], ["resumeProcessing ? t('resuming') : t('resumeBtn')"], ["rescheduleProcessing ? t('confirming') : t('confirmWord')"], ["threadSending ? t('telliSending') : t('sendWord')"], ["proposeProcessing ? t('telliSending') : t('sendWord')"]]) assert.ok(markup.includes(pair[0]), pair[0]);
-  for (const key of ['confirming', 'pausing', 'resuming', 'removing', 'errMany', 'navMain']) assert.ok(dict[key] && dict[key].et && dict[key].en && dict[key].ru, key);
+  for (const pair of [["awayProcessing && !awayRemoving ? t('marking') : t('awaySave')"], ["awayRemoving === p.id ? t('removing') : t('docRemove')"], ["threadSending ? t('telliSending') : t('sendWord')"], ["proposeProcessing ? t('telliSending') : t('sendWord')"]]) assert.ok(markup.includes(pair[0]), pair[0]);
+  for (const key of ['removing', 'errMany', 'navMain']) assert.ok(dict[key] && dict[key].et && dict[key].en && dict[key].ru, key);
   assert.doesNotMatch(markup, /aria-label="(Main|Mobile) navigation"/);
 });
 
 test('in a dialog the black button comes first, the away shortcuts are links on both screens and the push offer stays off sub-screens', () => {
-  // „Saada“ / „Kinnita“ before „Võta tagasi“ / „Loobu“, as on the desk and the Kodu card (portal-html.mdc, One look)
-  for (const [first, second] of [['threadSending ?', "t('withdraw')"], ['proposeProcessing ?', '@click="closePropose()" class="p-go-2'], ['@click="confirmReschedule()"', '@click="closeReschedule()" class="p-go-2']]) {
+  // „Saada“ before „Võta tagasi“ / „Loobu“, as on the desk and the Kodu card (portal-html.mdc, One look)
+  for (const [first, second] of [['threadSending ?', "t('withdraw')"], ['proposeProcessing ?', '@click="closePropose()" class="p-go-2']]) {
     assert.ok(markup.indexOf(first) > 0 && markup.indexOf(first) < markup.indexOf(second), first);
   }
-  // All four dialogs rise from the bottom on a phone
-  assert.equal((markup.match(/flex items-end sm:items-center justify-center sm:p-4 bg-black\/40" role="dialog"/g) || []).length, 4);
+  // All three dialogs rise from the bottom on a phone
+  assert.equal((markup.match(/flex items-end sm:items-center justify-center sm:p-4 bg-black\/40" role="dialog"/g) || []).length, 3);
   const minuJs = fs.readFileSync(path.join(root, 'assets/js/minu/minu.js'), 'utf8');
   for (const src of [markup, minuJs]) assert.match(src, /presetAwayMonth\(1\)[^>]*class="p-link"|class="p-link"[^>]*presetAwayMonth\(1\)/);
   assert.doesNotMatch(minuJs, /placeholder="nimi@/);
@@ -363,10 +352,8 @@ test('her own service shows the server\'s „Hinnas sees“ label, else her pric
   assert.equal(foot({ id: 'linens', priceLabel: { text: 'Hinnas sees', included: true } }), 'footVisitIncluded');
   assert.equal(foot({ id: 'linens', priceLabel: { text: '20 €', included: false } }), 'footVisit');
   assert.equal(foot({ id: 'linens' }), 'footVisit');
-  // A question is „free“ and so marked included, but keeps its own sentence; so do an issue, a note and a service nobody offers yet
-  assert.equal(foot({ id: 'home-manual', priceLabel: { text: 'Tasuta', included: true } }, 'question'), 'footQuestion');
-  assert.equal(foot({ id: 'warranty-claim', priceLabel: { included: true } }, 'issue'), 'footIssue');
-  assert.equal(foot({ id: 'cleaning-note', priceLabel: { included: true } }), '', 'her lead already says who answers');
+  // A note to her and a service nobody offers yet keep their own sentence
+  assert.equal(foot({ id: 'cleaning-note', priceLabel: { included: true } }, 'question'), '', 'her lead already says who answers');
   assert.equal(foot({ id: 'linens', priceLabel: { included: true } }, 'visit', false), 'footInterest');
   assert.equal(dict.footVisitIncluded.et, 'Lõplik aeg kinnitatakse vastuses. Vastus tuleb siia.');
   for (const lang of keeled.CODES) assert.doesNotMatch(dict.footVisitIncluded[lang], /hind|price|цена|precio/i, lang);
@@ -389,9 +376,8 @@ test('a busy button says its own verb, and the same action carries the same word
   assert.match(lunasta, /opening: \{ et: 'Avan…', en: 'Opening…', ru: 'Открытие…', es: 'Abriendo…' \}/);
   assert.match(lunasta, /this\.error = this\.errText\(r\.data\.error, 'errFail'\)/, 'a refusal without a reason is not called a lost connection');
   assert.doesNotMatch(lunasta, /Saadan…/);
-  // Ajad has one black button at most: „Telli koristus“. Marking away dates and resuming are secondary there.
+  // Ajad has one black button at most: „Telli koristus“. Marking away dates is secondary there.
   assert.match(markup, /@click="addAway\(\)" :disabled="awayProcessing \|\| !awayFrom" class="p-go-2 is-wide mt-5"/);
-  assert.match(markup, /@click="resumeSubscription\(\)" :disabled="resumeProcessing" class="p-go-2 is-wide"/);
 });
 
 test('no home is told to pay by card: „Telli“ on the button and her own price on the bar, no price from SUKODA', () => {
@@ -428,15 +414,13 @@ test('every function a template calls is on the page: removing a method that onl
   assert.deepEqual([...called].filter((name) => !members.has(name) && !known.has(name)).sort(), []);
 });
 
-test('a role dot and the label on the home photo use the palette', () => {
+test('a role dot uses the palette', () => {
   const page = fs.readFileSync(path.join(__dirname, '../../minu.html'), 'utf8');
-  const css = fs.readFileSync(path.join(__dirname, '../../assets/css/main.css'), 'utf8');
   const dot = page.match(/partnerDot\(category\) \{ return (.*); \},/);
   assert.ok(dot, 'partnerDot not found');
-  assert.deepEqual(dot[1].match(/'bg-[^']+'/g), ["'bg-black'", "'bg-accent'", "'bg-muted'", "'bg-muted-light'"]);
-  // .eyebrow is unlayered: a Tailwind colour on it does nothing, so the photo label has its own modifier
-  assert.ok(!/class="eyebrow [^"]*text-paper/.test(page) && page.includes('<p class="eyebrow is-light" x-text="brand?.project"></p>'));
-  assert.match(css, /\.eyebrow\.is-light \{ color: var\(--color-paper\); \}/);
+  assert.deepEqual(dot[1].match(/'bg-[^']+'/g), ["'bg-black'", "'bg-muted'", "'bg-muted-light'"]);
+  // .eyebrow is unlayered: a Tailwind colour on it does nothing
+  assert.ok(!/class="eyebrow [^"]*text-paper/.test(page));
 });
 
 test('the invite to a household\'s own person: owner only, one link kept on screen, never the browser\'s own words', async () => {

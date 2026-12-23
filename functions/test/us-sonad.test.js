@@ -64,7 +64,7 @@ test('a server text picked without the reader\'s country has no word the US says
 test('what a person wrote stays as they wrote it', () => {
   const says = (text, own, lang = 'en') => countryWords(text, lang, 'US', own);
   assert.equal(says('The Clean Team has cancelled this visit.', ['The Clean Team']), 'The Clean Team has canceled this visit.');
-  assert.equal(says('Flat 3, 12 Cupboard Lane: tick it off when it suits.', ['Flat 3, 12 Cupboard Lane']), 'Flat 3, 12 Cupboard Lane: check it off when convenient.');
+  assert.equal(says('Flat 3, 12 Cupboard Lane: tick it off, the visit is cancelled.', ['Flat 3, 12 Cupboard Lane']), 'Flat 3, 12 Cupboard Lane: check it off, the visit is canceled.');
   assert.equal(says('Visit cancelled: I am ill', ['I am ill']), 'Visit canceled: I am ill');
   // A short name does not stop the word it happens to stand in, and an empty one stops nothing
   assert.equal(says('ed cancelled the visit.', ['ed', '', null, undefined]), 'ed canceled the visit.');

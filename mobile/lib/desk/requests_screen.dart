@@ -90,9 +90,7 @@ class _Pending extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = state.t;
     final v = desk.view;
-    final kind = r['kind'];
-    final question = kind == 'question';
-    final issue = kind == 'issue';
+    final question = r['kind'] == 'question';
     final meta = v.wishMeta(r);
     final thread = v.threadMessages(r);
     final moves = r['type'] == 'reschedule' && _str(r['targetScheduledAt']).isNotEmpty;
@@ -116,8 +114,6 @@ class _Pending extends StatelessWidget {
         const SizedBox(height: 16),
         if (question)
           PGo(label: t('desk.reply'), small: true, onPressed: free ? () => askReply(context, state, desk, r) : null)
-        else if (issue)
-          PGo(label: t('desk.confirmShort'), small: true, onPressed: free ? () => openConfirm(context, state, desk, r) : null)
         else
           PPair(
             PGo(label: t('desk.confirmShort'), small: true, onPressed: free ? () => openConfirm(context, state, desk, r) : null),
@@ -127,7 +123,7 @@ class _Pending extends StatelessWidget {
           const SizedBox(height: 4),
           Wrap(spacing: 20, children: [
             PLink(label: t('desk.reply'), onPressed: free ? () => askReply(context, state, desk, r) : null),
-            PLink(label: issue ? t('desk.notWarranty') : t('desk.decline'), onPressed: free ? () => askDecline(context, state, desk, r) : null),
+            PLink(label: t('desk.decline'), onPressed: free ? () => askDecline(context, state, desk, r) : null),
           ]),
         ],
       ]),
@@ -286,21 +282,20 @@ Future<void> askMessage(BuildContext context, AppState state, DeskState desk, Ma
   );
 }
 
-/// „Ütle ära“, on an issue „Pole garantii“ (haldus.html:3686): an issue needs the reason, a visit may go without
+/// „Ütle ära“ (haldus.html declineRequest): the reason may stay empty
 Future<void> askDecline(BuildContext context, AppState state, DeskState desk, Map<String, dynamic> r) {
   final t = state.t;
-  final issue = r['kind'] == 'issue';
   final key = DeskState.sheetKey('decline', r['id']);
   return showMsgSheet(
     context,
-    title: issue ? t('desk.notWarranty') : t('desk.decline'),
+    title: t('desk.decline'),
     subtitle: '${desk.view.nameOf(r)} · ${r['customerName'] ?? ''}',
-    hint: issue ? t('desk.declineIssueHint') : t('desk.declineHint'),
-    placeholder: issue ? t('desk.declinePhIssue') : t('desk.declinePhTime'),
+    hint: t('desk.declineHint'),
+    placeholder: t('desk.declinePhTime'),
     button: t('desk.sendToClient'),
     busy: t('desk.sending'),
     dismiss: t('desk.cancel'),
-    required: issue,
+    required: false,
     // The server keeps 600 characters of the reason (functions/haldus.js requests/decline)
     maxLength: 600,
     initial: desk.sheetTexts[key] ?? '',

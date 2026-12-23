@@ -85,11 +85,9 @@ void main() {
     expect(rig.state.desk!.invoices, hasLength(2));
   });
 
-  testWidgets('Konto with no own home and no colleague link has none of those rows', (tester) async {
+  testWidgets('Konto with no home and no colleague link has none of those rows', (tester) async {
     final me = deskKonto();
-    for (final c in me['customers'] as List) {
-      c['ownHome'] = false;
-    }
+    me['customers'] = <Map<String, dynamic>>[];
     final rig = await onKonto(tester, me: me);
     final t = rig.state.t;
     expect(find.textContaining('kokkuvõte'), findsNothing);

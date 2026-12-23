@@ -33,7 +33,7 @@ class DoneInfo {
   /// The home's next visit without the flowers, as whenLine writes it; '' when there is none
   final String next;
 
-  /// What goes into her month: the day's prices on an own client's home, 0 on a SUKODA home
+  /// What goes into her month: the day's prices
   final int cents;
 }
 
@@ -405,13 +405,6 @@ class DeskView {
   String get pricePh => t('desk.pricePh', {'sum': sumShort(4500)});
   String get priceNotePh => t('desk.priceNotePh', {'a': sumShort(4500), 'b': sumShort(6000), 'c': sumShort(2500)});
 
-  bool ownClientOrder(Object? orderId) {
-    for (final c in customers) {
-      if (c['id'] == orderId) return _truthy(c['ownHome']);
-    }
-    return false;
-  }
-
   /// markTodayDone: the home and its money from this view, before the reload; „next time“ from `after`, the view
   /// built on the reload. `res` is the server's answer to POST /api/haldus/visits/{id}/done.
   DoneInfo doneInfo(Map<String, dynamic> b, Map<String, dynamic> res, DeskView after) {
@@ -419,8 +412,7 @@ class DeskView {
     final sameDay = bookings.where(
       (o) => o['orderId'] == b['orderId'] && o['status'] != 'cancelled' && dateOf(o['scheduledAt']) == day,
     );
-    // Only her own client's prices go into her month
-    final cents = ownClientOrder(b['orderId']) ? sameDay.fold(0, (sum, o) => sum + priceCents(o['price'])) : 0;
+    final cents = sameDay.fold(0, (sum, o) => sum + priceCents(o['price']));
     final name = _str(b['customerName']);
     final n = after.now.millisecondsSinceEpoch;
     final next = after

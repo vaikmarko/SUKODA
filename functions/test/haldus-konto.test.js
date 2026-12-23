@@ -1253,17 +1253,16 @@ test('the client card is a sub-screen in the shared classes, with one row per pa
 /** A desk that prices wishes as the page does */
 function pricingDesk(extra = {}) {
   const d = desk({
-    customers: [{ id: 'own', ownHome: true, role: 'cleaning' }, { id: 'suk', ownHome: false, role: 'cleaning' }, { id: 'fix', ownHome: false, role: 'handyman' }],
+    customers: [{ id: 'own', role: 'cleaning' }],
     provider: { availability: { includedExtras: ['linens'], ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }, { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' }] } },
     availForm: { extraPrices: { ironing: '30 €/h', linens: '25 €' } },
-    termsFor() { return null; },
     ...extra,
   });
-  for (const name of ['customerOf', 'termsIncluded', 'priceIncluded', 'priceApplies', 'listPriceFor', 'syncVisitPrice', 'requestPriceShown', 'requestPriceSent', 'ownClientOrder', 'ownClientRequest', 'clientSource']) d[name] = deskMethod(name);
+  for (const name of ['priceIncluded', 'listPriceFor', 'syncVisitPrice', 'requestPriceShown', 'requestPriceSent']) d[name] = deskMethod(name);
   return d;
 }
 
-test('a wish for her own ticked service is „Hinnas sees“ on the desk and sends no price, in her own client\'s home only', () => {
+test('a wish for her own ticked service is „Hinnas sees“ on the desk and sends no price', () => {
   const d = pricingDesk();
   const ticked = { orderId: 'own', serviceId: 'other', ownService: { id: 'own-ab12cd', name: 'Triikimine kodus' } };
   assert.equal(d.priceIncluded(ticked), true);
@@ -1281,68 +1280,39 @@ test('a wish for her own ticked service is „Hinnas sees“ on the desk and sen
   assert.equal(d.priceIncluded(before), false, 'so the confirm window shows the price field, not „Hinnas sees“ over a price it would send');
   assert.equal(d.requestPriceShown(before), '15 €');
   assert.equal(d.requestPriceSent(before, '15 €'), '15 €');
-  // The tick does not count in a home that came through SUKODA
-  assert.equal(d.priceIncluded({ ...ticked, orderId: 'suk' }), false);
   // A plain "other" wish is not her own service
   assert.equal(d.priceIncluded({ orderId: 'own', serviceId: 'other' }), false);
   // The catalogue tick still counts, as before
   assert.equal(d.priceIncluded({ orderId: 'own', serviceId: 'linens' }), true);
-  assert.equal(d.priceIncluded({ orderId: 'suk', serviceId: 'linens' }), false);
   // The confirm window asks before a wish is chosen
   assert.equal(d.priceIncluded(null), false);
 });
 
-test('her list price is pre-filled only for her own client; a home that came through SUKODA gets an empty price field', () => {
+test('her list price fills the price field of a wish and of „Lisa visiit“, a „Hinnas sees“ row never does', () => {
   const d = pricingDesk();
   assert.equal(d.requestPriceShown({ orderId: 'own', serviceId: 'ironing' }), '30 €/h');
-  assert.equal(d.requestPriceShown({ orderId: 'suk', serviceId: 'ironing' }), '');
-  assert.equal(d.requestPriceShown({ orderId: 'gone', serviceId: 'ironing' }), '', 'a home she no longer has');
-  // A ticked catalogue row is never pre-filled; flowers are hers in every home
-  assert.equal(d.listPriceFor({ orderId: 'own' }, 'linens'), '');
+  // A ticked catalogue row keeps its typed price stored and is never pre-filled
+  assert.equal(d.listPriceFor('linens'), '');
   d.availForm.extraPrices.flowers = '40 €';
-  assert.equal(d.listPriceFor({ orderId: 'suk' }, 'flowers'), '40 €');
-  // „Lisa visiit“ follows the same rule on both selects: the service fills it, a change of client to a SUKODA home empties it
+  assert.equal(d.listPriceFor('flowers'), '40 €');
   assert.match(html, /<select id="visit-type" x-model="visitModal\.serviceId" @change="syncVisitPrice\(\)"/);
-  assert.match(html, /<select id="visit-client" x-model="visitModal\.orderId" @change="syncVisitPrice\(\)"/);
   d.visitModal = { orderId: 'own', serviceId: 'ironing', price: '' };
   d.syncVisitPrice();
   assert.equal(d.visitModal.price, '30 €/h');
-  d.visitModal.orderId = 'suk';
-  d.syncVisitPrice();
-  assert.equal(d.visitModal.price, '', 'her list price does not follow to a home that pays the SUKODA price');
   d.visitModal.price = '50 €';
   d.syncVisitPrice();
   assert.equal(d.visitModal.price, '50 €', 'a price she typed herself stays');
-  d.visitModal = { orderId: 'suk', serviceId: 'ironing', price: '' };
-  d.syncVisitPrice();
-  assert.equal(d.visitModal.price, '');
 });
 
-test('the price field is offered only where her price counts: her own client\'s home, and flowers anywhere', () => {
-  const d = pricingDesk();
-  assert.equal(d.priceApplies({ orderId: 'own' }, 'windows'), true);
-  assert.equal(d.priceApplies({ orderId: 'suk' }, 'windows'), false, 'the card took SUKODA\'s price there and the server drops a second one');
-  assert.equal(d.priceApplies({ orderId: 'suk' }, 'flowers'), true);
-  assert.equal(d.priceApplies({ orderId: '' }, 'windows'), true, '„Lisa visiit“ before a client is chosen');
-  assert.equal(d.priceApplies(null, undefined), true, 'the closed confirm window');
-  assert.equal(d.priceApplies({ orderId: 'fix' }, 'small-repairs'), true, 'a partner of another trade keeps the field');
-  assert.equal(d.priceApplies({ orderId: 'gone' }, 'windows'), false, 'a home she no longer has');
-  // The standing schedule's price per visit follows the same rule
-  assert.match(html, /<div class="sm:col-span-2" x-show="priceApplies\(\{ orderId: detail\.customer\?\.id \}, null\)"><label class="eyebrow" for="sched-price"/);
-  // „Tehtud“ counts into her month only what her own client owes her
-  assert.match(html, /const cents = this\.ownClientOrder\(b\.orderId\) \? sameDay\.reduce\(\(sum, o\) => sum \+ \(this\.priceCents\(o\.price\) \|\| 0\), 0\) : 0;/);
-  assert.match(html, /<div x-show="confirmModal\.request\?\.type !== 'reschedule' && !priceIncluded\(confirmModal\.request\) && priceApplies\(confirmModal\.request, confirmModal\.request\?\.serviceId\)">\s*<label class="eyebrow" for="confirm-price"/);
-  assert.match(html, /<div x-show="!visitModal\.bookingId && priceApplies\(visitModal, visitModal\.serviceId\)" class="mt-6">\s*<label class="eyebrow" for="visit-price"/);
-  // One rule for "her own client" on the desk: the server's ownHome, for the hint, the label and the month row alike
-  assert.equal(d.ownClientOrder('own'), true);
-  assert.equal(d.ownClientOrder('suk'), false);
-  assert.equal(d.ownClientRequest({ orderId: 'own' }), true);
-  assert.equal(d.clientSource({ ownHome: true }), T.ownClient.et);
-  assert.equal(d.clientSource({ ownHome: false, source: 'manual' }), T.sukodaClient.et);
-  const hasOwn = deskMethod('hasOwnClients');
-  assert.equal(hasOwn.call({ customers: [{ ownHome: false, billing: 'provider', source: 'manual' }] }), false);
-  assert.equal(hasOwn.call({ customers: [{ ownHome: true }] }), true);
-  assert.doesNotMatch(html.slice(html.indexOf('get hasOwnClients()'), html.indexOf('sumLabel(cents)')), /billing|source/);
+test('every home is her own client: the price fields are always there and every price counts into her month', () => {
+  assert.match(html, /<div class="sm:col-span-2"><label class="eyebrow" for="sched-price"/);
+  assert.match(html, /<div x-show="!visitModal\.bookingId" class="mt-6">\s*<label class="eyebrow" for="visit-price"/);
+  assert.match(html, /<div x-show="confirmModal\.request\?\.type !== 'reschedule' && !priceIncluded\(confirmModal\.request\)">\s*<label class="eyebrow" for="confirm-price"/);
+  assert.match(html, /const cents = sameDay\.reduce\(\(sum, o\) => sum \+ \(this\.priceCents\(o\.price\) \|\| 0\), 0\);/);
+  assert.match(html, /id="acc-row-month" x-show="customers\.length"/);
+  assert.match(html, /x-text="t\('ownClient'\)"/);
+  // Nothing on the desk asks who brought the home or what a developer promised it
+  assert.doesNotMatch(html, /ownHome|sukodaClient|termsFor|warranty|garantii|\.brand\b|pausedAt/i);
 });
 
 test('her own service row has the „Hinnas sees“ tick under its name, the price field hides when ticked and the lead explains the tick', async () => {
@@ -1554,7 +1524,7 @@ test('a long toast stays long enough to read, and a newer toast is not cut short
   d.showToast('Salvestatud');
   t.mock.timers.tick(3199); assert.equal(d.toast, 'Salvestatud');
   t.mock.timers.tick(1); assert.equal(d.toast, '');
-  const long = 'See klient tuli SUKODA kaudu, seega saab koostöö lõpetada ainult SUKODA. Kirjuta tere@sukoda.ee.';
+  const long = T.awaySaved.et;
   d.showToast(long);
   t.mock.timers.tick(3200); assert.equal(d.toast, long);
   t.mock.timers.tick(9000); assert.equal(d.toast, '');

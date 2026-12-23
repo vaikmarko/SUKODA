@@ -2,7 +2,7 @@
   "about": "Desks as GET /api/haldus/me gives them and what haldus.html's Kalender and visit form show on them at a moment in a language and a month: the grid with its holidays and chips, every visit in the month (its row, its tone, whether it is live or past, the form it opens), the forms a day or a client opens, the price after a change, saveVisit's past check, holidayName, the visit types; then easter, holidays and the month heading. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/calendar_test.dart runs mobile/lib/desk/calendar.dart; when the web changes, write its new answer here and change the app until its test is green. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 4a.",
   "desks": [
     {
-      "name": "a cleaner in Tallinn: own clients, a SUKODA home, extras riding along, flowers, five visits on a day, holidays, a visit past midnight",
+      "name": "a cleaner in Tallinn: extras riding along, flowers, five visits on a day, holidays, a visit past midnight",
       "me": {
         "provider": {
           "id": "p1",
@@ -25,7 +25,7 @@
             "size": "medium",
             "schedule": {"time":"09:00","durationMin":150}
           },
-          {"id":"o2","role":"cleaning","name":"Jaan Kask","phone":"","address":"Narva mnt 7, 10117 Tallinn","status":"paid","homeProfile":{},"size":"large"},
+          {"id":"o2","role":"cleaning","name":"Jaan Kask","phone":"","address":"Narva mnt 7, 10117 Tallinn","status":"paid","homeProfile":{},"size":"large","ownHome":true},
           {
             "id": "o3",
             "role": "cleaning",
@@ -38,7 +38,7 @@
             "size": "small",
             "schedule": {"time":"09:15"}
           },
-          {"id":"o4","role":"cleaning","name":"Peeter Paju","phone":"","address":"Kadaka tee 1, Tallinn","status":"cancelled","homeProfile":{},"size":"medium"},
+          {"id":"o4","role":"cleaning","name":"Peeter Paju","phone":"","address":"Kadaka tee 1, Tallinn","status":"cancelled","homeProfile":{},"size":"medium","ownHome":true},
           {
             "id": "o5",
             "role": "cleaning",
@@ -971,16 +971,16 @@
               }
             ],
             "prices": [
-              {"price":"55 €","applies":true,"own":true},
-              {"price":"","applies":false,"own":false},
-              {"price":"","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":false},
-              {"price":"","applies":true,"own":true},
-              {"price":"","applies":true,"own":true},
-              {"price":"60 €","applies":true,"own":true},
-              {"price":"","applies":true,"own":false},
-              {"price":"35 €","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":true}
+              "55 €",
+              "55 €",
+              "55 €",
+              "40 €",
+              "",
+              "",
+              "60 €",
+              "55 €",
+              "35 €",
+              "40 €"
             ],
             "isPast": [true,false,false,true,false,true,false],
             "holidays": ["Jõululaupäev","1. jõulupüha","2. jõulupüha","Suur reede","Ülestõusmispüha","Nelipüha",null,"Uusaasta","Võidupüha",null,null],
@@ -1210,16 +1210,16 @@
               }
             ],
             "prices": [
-              {"price":"55 €","applies":true,"own":true},
-              {"price":"","applies":false,"own":false},
-              {"price":"","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":false},
-              {"price":"","applies":true,"own":true},
-              {"price":"","applies":true,"own":true},
-              {"price":"60 €","applies":true,"own":true},
-              {"price":"","applies":true,"own":false},
-              {"price":"35 €","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":true}
+              "55 €",
+              "55 €",
+              "55 €",
+              "40 €",
+              "",
+              "",
+              "60 €",
+              "55 €",
+              "35 €",
+              "40 €"
             ],
             "isPast": [true,false,false,true,false,true,false],
             "holidays": ["Jõululaupäev","1. jõulupüha","2. jõulupüha","Suur reede","Ülestõusmispüha","Nelipüha",null,"Uusaasta","Võidupüha",null,null],
@@ -1435,16 +1435,16 @@
               }
             ],
             "prices": [
-              {"price":"55 €","applies":true,"own":true},
-              {"price":"","applies":false,"own":false},
-              {"price":"","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":false},
-              {"price":"","applies":true,"own":true},
-              {"price":"","applies":true,"own":true},
-              {"price":"60 €","applies":true,"own":true},
-              {"price":"","applies":true,"own":false},
-              {"price":"35 €","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":true}
+              "55 €",
+              "55 €",
+              "55 €",
+              "40 €",
+              "",
+              "",
+              "60 €",
+              "55 €",
+              "35 €",
+              "40 €"
             ],
             "isPast": [true,true,true,true,false,true,false],
             "holidays": ["Jõululaupäev","1. jõulupüha","2. jõulupüha","Suur reede","Ülestõusmispüha","Nelipüha",null,"Uusaasta","Võidupüha",null,null],
@@ -1667,16 +1667,16 @@
               }
             ],
             "prices": [
-              {"price":"55 €","applies":true,"own":true},
-              {"price":"","applies":false,"own":false},
-              {"price":"","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":false},
-              {"price":"","applies":true,"own":true},
-              {"price":"","applies":true,"own":true},
-              {"price":"60 €","applies":true,"own":true},
-              {"price":"","applies":true,"own":false},
-              {"price":"35 €","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":true}
+              "55 €",
+              "55 €",
+              "55 €",
+              "40 €",
+              "",
+              "",
+              "60 €",
+              "55 €",
+              "35 €",
+              "40 €"
             ],
             "isPast": [true,false,false,true,false,true,false],
             "holidays": ["Jõululaupäev","1. jõulupüha","2. jõulupüha","Suur reede","Ülestõusmispüha","Nelipüha",null,"Uusaasta","Võidupüha",null,null],
@@ -1875,16 +1875,16 @@
               }
             ],
             "prices": [
-              {"price":"55 €","applies":true,"own":true},
-              {"price":"","applies":false,"own":false},
-              {"price":"","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":false},
-              {"price":"","applies":true,"own":true},
-              {"price":"","applies":true,"own":true},
-              {"price":"60 €","applies":true,"own":true},
-              {"price":"","applies":true,"own":false},
-              {"price":"35 €","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":true}
+              "55 €",
+              "55 €",
+              "55 €",
+              "40 €",
+              "",
+              "",
+              "60 €",
+              "55 €",
+              "35 €",
+              "40 €"
             ],
             "isPast": [true,true,true,true,false,true,false],
             "holidays": ["Jõululaupäev","1. jõulupüha","2. jõulupüha","Suur reede","Ülestõusmispüha","Nelipüha",null,"Uusaasta","Võidupüha",null,null],
@@ -2395,16 +2395,16 @@
               }
             ],
             "prices": [
-              {"price":"55 €","applies":true,"own":true},
-              {"price":"","applies":false,"own":false},
-              {"price":"","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":false},
-              {"price":"","applies":true,"own":true},
-              {"price":"","applies":true,"own":true},
-              {"price":"60 €","applies":true,"own":true},
-              {"price":"","applies":true,"own":false},
-              {"price":"35 €","applies":false,"own":false},
-              {"price":"40 €","applies":true,"own":true}
+              "55 €",
+              "55 €",
+              "55 €",
+              "40 €",
+              "",
+              "",
+              "60 €",
+              "55 €",
+              "35 €",
+              "40 €"
             ],
             "isPast": [true,true,true,true,false,true,false],
             "holidays": ["Jõululaupäev","1. jõulupüha","2. jõulupüha","Suur reede","Ülestõusmispüha","Nelipüha",null,"Uusaasta","Võidupüha",null,null],
@@ -2447,7 +2447,7 @@
       "days": ["2026-12-24","2026-12-25","2026-12-26","2027-03-26","2027-03-28","2027-05-16","2026-12-23","2027-01-01","2027-06-23","","x"]
     },
     {
-      "name": "a handyman in Tallinn: no cleaning, the first type of visit, an hour, a SUKODA home of her trade keeps its price field",
+      "name": "a handyman in Tallinn: no cleaning, the first type of visit, an hour",
       "me": {
         "provider": {
           "id": "p2",
@@ -2459,7 +2459,7 @@
         },
         "customers": [
           {"id":"h1","role":"handyman","name":"Anne Lepp","phone":"","address":"Kalamaja 4, Tallinn","status":"paid","homeProfile":{},"ownHome":true},
-          {"id":"h2","role":"handyman","name":"Urmas Kuusk","phone":"","address":"Kopli 10, Tallinn","status":"paid","homeProfile":{}}
+          {"id":"h2","role":"handyman","name":"Urmas Kuusk","phone":"","address":"Kopli 10, Tallinn","status":"paid","homeProfile":{},"ownHome":true}
         ],
         "bookings": [
           {
@@ -2693,10 +2693,10 @@
               }
             ],
             "prices": [
-              {"price":"35 €","applies":true,"own":true},
-              {"price":"","applies":true,"own":false},
-              {"price":"","applies":true,"own":false},
-              {"price":"35 €","applies":true,"own":true}
+              "35 €",
+              "35 €",
+              "",
+              "35 €"
             ],
             "isPast": [true,false],
             "holidays": ["Jõululaupäev","Iseseisvuspäev"],
@@ -2865,10 +2865,10 @@
               }
             ],
             "prices": [
-              {"price":"35 €","applies":true,"own":true},
-              {"price":"","applies":true,"own":false},
-              {"price":"","applies":true,"own":false},
-              {"price":"35 €","applies":true,"own":true}
+              "35 €",
+              "35 €",
+              "",
+              "35 €"
             ],
             "isPast": [true,false],
             "holidays": ["Jõululaupäev","Iseseisvuspäev"],
@@ -3037,10 +3037,10 @@
               }
             ],
             "prices": [
-              {"price":"35 €","applies":true,"own":true},
-              {"price":"","applies":true,"own":false},
-              {"price":"","applies":true,"own":false},
-              {"price":"35 €","applies":true,"own":true}
+              "35 €",
+              "35 €",
+              "",
+              "35 €"
             ],
             "isPast": [true,true],
             "holidays": ["Jõululaupäev","Iseseisvuspäev"],
@@ -3251,7 +3251,7 @@
                 "subtitle": ""
               }
             ],
-            "prices": [{"price":"","applies":true,"own":true}],
+            "prices": [""],
             "isPast": [false,true],
             "holidays": [null,null],
             "services": ["Akende pesu","Flores","Külmik ja ahi"]
@@ -3344,7 +3344,7 @@
                 "subtitle": ""
               }
             ],
-            "prices": [{"price":"","applies":true,"own":true}],
+            "prices": [""],
             "isPast": [false,true],
             "holidays": [null,null],
             "services": ["Window cleaning","Flowers","Fridge and oven"]
@@ -3360,7 +3360,7 @@
       "name": "a desk from before the country was stored, with no zone: Tallinn and Estonian holidays",
       "me": {
         "provider": {"id":"p4","name":"Ene Org"},
-        "customers": [{"id":"n1","role":"cleaning","name":"Kalle Kivi","phone":"","address":"Tähe 3, Tartu","status":"paid","homeProfile":{},"size":"small"}],
+        "customers": [{"id":"n1","role":"cleaning","name":"Kalle Kivi","phone":"","address":"Tähe 3, Tartu","status":"paid","homeProfile":{},"size":"small","ownHome":true}],
         "bookings": [
           {
             "id": "e1",
@@ -3585,7 +3585,7 @@
       "name": "a desk in London with the country null and no services: holidays stay, a cleaner's defaults",
       "me": {
         "provider": {"id":"p5","name":"Kate Moss","country":null,"timeZone":"Europe/London"},
-        "customers": [{"id":"l1","role":"cleaning","name":"Tom Hill","phone":"","address":"5 Baker St, London","status":"paid","homeProfile":{},"size":"medium"}],
+        "customers": [{"id":"l1","role":"cleaning","name":"Tom Hill","phone":"","address":"5 Baker St, London","status":"paid","homeProfile":{},"size":"medium","ownHome":true}],
         "bookings": [
           {
             "id": "x1",
@@ -3781,13 +3781,11 @@
             "size": "medium",
             "source": "manual",
             "status": "paid",
-            "pausedAt": null,
             "contacts": [],
             "schedule": {"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
             "awayPeriods": [],
             "homeProfile": null,
             "providerNotes": "",
-            "brand": null,
             "maintenance": [],
             "country": "US",
             "ownHome": true
@@ -4034,7 +4032,7 @@
                 "subtitle": ""
               }
             ],
-            "prices": [{"price":"","applies":true,"own":true}],
+            "prices": [""],
             "isPast": [true,false],
             "holidays": [null],
             "services": ["Akende pesu","Flores","Külmik ja ahi"]
@@ -4180,7 +4178,7 @@
                   "serviceId": "",
                   "note": "",
                   "title": "Change the visit time",
-                  "subtitle": "Emma Clark · booked for Thu, December 17, 2:30\u00a0PM"
+                  "subtitle": "Emma Clark · booked for Thu, December 17, 2:30 PM"
                 }
               }
             },
@@ -4199,7 +4197,7 @@
                 "subtitle": ""
               }
             ],
-            "prices": [{"price":"","applies":true,"own":true}],
+            "prices": [""],
             "isPast": [true,false],
             "holidays": [null],
             "services": ["Window cleaning","Flowers","Fridge and oven"]

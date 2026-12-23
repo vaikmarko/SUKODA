@@ -138,7 +138,7 @@ async function main() {
     const schedule = { active: true, frequency: h.frequency, anchorDate: day(h.first), weekday: new Date(`${day(h.first)}T00:00:00Z`).getUTCDay(), time: h.time, durationMin: 120, price: h.price, providerId: deskId };
     // The fields of createHome and createVisit in functions/haldus.js: the desk and the hourly schedule read them
     await db.collection('orders').doc(homeId(n)).set({
-      status: 'paid', subscriptionStatus: 'active', type: 'subscription', source: 'manual', billing: 'provider', ownerKind: 'provider-invited',
+      status: 'paid', subscriptionStatus: 'active', type: 'subscription', source: 'manual', billing: 'provider',
       package: core.FREQUENCY_TO_PACKAGE[h.frequency] || 'custom', paidAt: born, createdAt: born, lang, timeZone: zone, country, size: 'medium',
       providerId: deskId, providerName: x.desk, createdBy: `provider:${deskId}`, customer, schedule, totalVisits: 3,
       scheduleRunFor: today, // the hourly schedule leaves the home alone today, also while this script is still writing

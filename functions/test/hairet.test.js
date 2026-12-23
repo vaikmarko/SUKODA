@@ -178,8 +178,8 @@ test('alert: a Firestore failure still sends, at most once an hour from this ins
   db.failCreate = Object.assign(new Error('14 UNAVAILABLE'), { code: 14 });
   const f = fakeFetch();
   const slack = createSlack({ db, fetchImpl: f, env: ENV, now: () => NOW });
-  await slack.serverError('waitlist', new Error('x'));
-  await slack.serverError('waitlist', new Error('x'));
+  await slack.serverError('validateToken', new Error('x'));
+  await slack.serverError('validateToken', new Error('x'));
   assert.equal(f.calls.length, 1);
 });
 
@@ -286,9 +286,8 @@ test('a 500 waits for its alert before the answer, keyed by function or handler 
   // In index.js every 500 alerts on the line before it
   const lines = index.split('\n');
   const answers = lines.map((l, i) => [l, i]).filter(([l]) => /^\s+(return )?res\.status\(500\)/.test(l));
-  assert.equal(answers.length, 14);
-  for (const [, i] of answers) assert.match(lines[i - 1], /^\s+await slack\.(serverError\('[A-Za-z]+', (error|calErr)\)|stripeAlert\('(secret|queue)'(, \{ error \})?\));$/, lines[i]);
-  assert.match(index, /console\.error\('Cal\.com booking creation failed:', calErr\);\n\s+await slack\.serverError\('clientReschedule', calErr\);\n\s+return res\.status\(500\)/);
+  assert.equal(answers.length, 7);
+  for (const [, i] of answers) assert.match(lines[i - 1], /^\s+await slack\.(serverError\('[A-Za-z]+', error\)|stripeAlert\('(secret|queue)'(, \{ error \})?\));$/, lines[i]);
   // The explicit 500s of haldus.js that are not a letter (a letter alerts in sendEmail)
   for (const where of ['login verify', 'account delete', 'handover mail']) {
     assert.match(haldus, new RegExp(`\\n\\s+await slack\\.serverError\\('${where}', (e|err)\\);\\n`), where);

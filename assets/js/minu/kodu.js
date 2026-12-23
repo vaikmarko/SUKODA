@@ -10,7 +10,6 @@ Object.assign(dict, {
   hello: { et: 'Tere, ', en: 'Hello, ', ru: 'Здравствуйте, ', es: 'Hola, ' },
   logOut: { et: 'Logi välja', en: 'Sign out', ru: 'Выйти', es: 'Cerrar sesión' },
   nextEyebrow: { et: 'Järgmine', en: 'Next', ru: 'Дальше', es: 'Lo siguiente' },
-  notCoveredBody: { et: 'Probleem ei kuulu garantii alla. Ava vastus ja otsusta, mida edasi teha.', en: 'The problem is not covered by the warranty. Open the reply and decide what to do next.', ru: 'Гарантия на эту проблему не распространяется. Откройте ответ и решите, что делать дальше.', es: 'El problema no entra en la garantía. Abre la respuesta y decide qué hacer.' },
   needsNewTime: { et: 'Pakutud aeg ei sobinud. Paku teist aega.', en: 'The suggested time did not work. Suggest another time.', ru: 'Предложенное время не подошло. Предложите другое время.', es: 'La hora que pediste no está disponible. Propón otra.' },
   openReply: { et: 'Ava vastus', en: 'Open the reply', ru: 'Открыть ответ', es: 'Abrir respuesta' },
   openIt: { et: 'Ava', en: 'Open', ru: 'Открыть', es: 'Abrir' },
@@ -59,10 +58,8 @@ Object.assign(dict, {
   allClearTitle: { et: 'Järgmist visiiti ei ole plaanis', en: 'No visit is planned', ru: 'Визитов пока не запланировано', es: 'No hay ninguna visita prevista' },
   allClearOrderBody: { et: 'Kui soovid midagi tellida, ava Telli.', en: 'If you would like to book something, open the Book tab.', ru: 'Если хотите что-то заказать, откройте «Услуги».', es: 'Si quieres pedir algo, abre Servicios.' },
   orderService: { et: 'Telli teenus', en: 'Book a service', ru: 'Заказать услугу', es: 'Solicitar servicio' },
-  reportProblem: { et: 'Teata probleemist', en: 'Report a problem', ru: 'Сообщить о проблеме', es: 'Comunicar una incidencia' },
   loadingTitle: { et: 'Vaatan, mis sind ootab', en: 'Checking what is waiting for you', ru: 'Проверяем, что вас ждёт', es: 'Comprobando qué te espera' },
   loadingBody: { et: 'Üks hetk.', en: 'One moment.', ru: 'Одну секунду.', es: 'Un momento.' },
-  emergency: { et: 'Avarii 24h', en: 'Emergency 24h', ru: 'Аварийная служба 24 ч', es: 'Urgencias 24 h' },
   cleaning: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка', es: 'Limpieza' },
   flowers: { et: 'Lilled', en: 'Flowers', ru: 'Цветы', es: 'Flores' },
   replyTitle: { et: 'Vastus', en: 'Reply', ru: 'Ответ', es: 'Respuesta' },
@@ -76,13 +73,10 @@ Object.assign(dict, {
   statusAnswered: { et: 'Vastatud', en: 'Answered', ru: 'Есть ответ', es: 'Respondida' },
   statusDeclined: { et: 'Vajab uut aega', en: 'Needs a new time', ru: 'Нужно новое время', es: 'Necesita otra hora' },
   statusCancelled: { et: 'Tühistatud', en: 'Cancelled', ru: 'Отменено', es: 'Cancelada' },
-  statusReviewed: { et: 'Üle vaadatud', en: 'Reviewed', ru: 'Рассмотрено', es: 'Revisada' },
   notedOpen: { et: 'Panime soovi kirja. Seda teenust sinu kodul veel ei ole.', en: 'We noted your request. This service is not available for your home yet.', ru: 'Мы записали ваше пожелание. Для вашего дома этой услуги пока нет.', es: 'Hemos anotado tu solicitud. Este servicio aún no está disponible para tu casa.' },
   questionIn: { et: 'Küsimus on kirjas. Vastus tuleb siia.', en: 'Your question has been received. The reply comes here.', ru: 'Вопрос записан. Ответ придёт сюда.', es: 'Hemos recibido tu pregunta. La respuesta te llega aquí.' },
-  issueIn: { et: 'Probleem on kirjas. Vastus tuleb siia.', en: 'The problem is noted. The reply comes here.', ru: 'Проблема записана. Ответ придёт сюда.', es: 'Incidencia anotada. La respuesta te llega aquí.' },
   visitIn: { et: 'Soov on kirjas. Kui aeg on kinnitatud, näed aega Kodu vaates.', en: 'The request is noted. Once the time is confirmed, you will see it on the Home tab.', ru: 'Заявка записана. Когда время подтвердят, вы увидите его на вкладке «Главная».', es: 'Solicitud anotada. Cuando se confirme la hora, la verás en la pestaña Casa.' },
   questionNamed: { et: '{name} vastab kirjalikult. Vastus tuleb siia.', en: '{name} answers in writing. The reply comes here.', ru: '{name} ответит письменно. Ответ придёт сюда.', es: '{name} te responde por escrito. La respuesta te llega aquí.' },
-  issueNamed: { et: '{name} vaatab probleemi üle. Vastus tuleb siia.', en: '{name} reviews the problem. The reply comes here.', ru: '{name} рассмотрит проблему. Ответ придёт сюда.', es: '{name} revisa el problema. La respuesta te llega aquí.' },
   visitNamed: { et: '{name} kinnitab aja. Kinnitus tuleb siia.', en: '{name} confirms the time. The confirmation comes here.', ru: '{name} подтвердит время. Подтверждение придёт сюда.', es: '{name} confirma la hora. La confirmación te llega aquí.' },
   proposeQuiet: { et: 'Uus aeg ootab kinnitust. Senine aeg jääb ära.', en: 'The new time is waiting for confirmation. The previous time is cancelled.', ru: 'Новое время ждёт подтверждения. Прежнее время отменяется.', es: 'La nueva hora está pendiente de confirmación. La hora anterior se cancela.' },
 });
@@ -124,7 +118,7 @@ function thenVisit(vm) {
 }
 
 function waitingQuestion(requests) {
-  return (requests || []).find((r) => r.status === 'requested' && (r.kind === 'question' || r.kind === 'issue'));
+  return (requests || []).find((r) => r.status === 'requested' && r.kind === 'question');
 }
 
 /**
@@ -173,15 +167,14 @@ function pickNextThing(vm) {
 
   const declined = vm.extrasLoaded && requests.find((r) => r.status === 'declined');
   if (declined) {
-    const notCovered = typeof vm.isNotCovered === 'function' && vm.isNotCovered(declined);
     return {
       kind: 'request',
       refId: declined.id,
       pending: false,
       eyebrow: t('nextEyebrow'),
       title: reqTitle(vm, declined),
-      body: notCovered ? t('notCoveredBody') : t('needsNewTime'),
-      action: notCovered ? t('openReply') : t('suggestDay'),
+      body: t('needsNewTime'),
+      action: t('suggestDay'),
       thenLine: thenVisit(vm),
     };
   }

@@ -101,7 +101,9 @@ test('maintenance catalogue: et+en, valid interval, serviceId exists in the serv
     assert.ok(m.name?.et && m.name?.en && m.name?.ru, `${m.id}: name`);
     assert.ok(m.hint?.et && m.hint?.en && m.hint?.ru, `${m.id}: hint`);
     assert.ok(core.MAINTENANCE_INTERVALS.includes(m.intervalMonths), `${m.id}: interval ${m.intervalMonths}`);
-    assert.ok(core.getService(m.serviceId), `${m.id}: serviceId ${m.serviceId} not in catalogue`);
+    // The two rows of the demo home alone name no service
+    if (m.serviceId === null) assert.ok(['warranty-inspection', 'sealant-check'].includes(m.id), m.id);
+    else assert.ok(core.getService(m.serviceId), `${m.id}: serviceId ${m.serviceId} not in catalogue`);
     for (const t of m.homeTypes) assert.ok(core.HOME_TYPES.includes(t), `${m.id}: home type ${t}`);
   }
 });
@@ -174,10 +176,9 @@ test('pick returns the asked language and falls back to et', () => {
   assert.equal(core.pick('Tere', 'ru'), undefined);
 });
 
-test('serviceKind defaults to visit; question/issue kinds are explicit', () => {
+test('serviceKind defaults to visit; a written question is explicit', () => {
   assert.equal(core.serviceKind('extra-clean'), 'visit');
-  assert.equal(core.serviceKind('home-manual'), 'question');
-  assert.equal(core.serviceKind('warranty-claim'), 'issue');
+  assert.equal(core.serviceKind('cleaning-note'), 'question');
   assert.equal(core.serviceKind('does-not-exist'), 'visit');
   assert.equal(core.serviceName('flowers', 'en'), 'Fresh flowers');
   assert.equal(core.serviceName('flowers', 'ru'), 'Свежие цветы');
@@ -206,15 +207,6 @@ test('serviceKind defaults to visit; question/issue kinds are explicit', () => {
   assert.equal(core.timeWindowLabel('morning', 'en', 'US'), 'Morning (9\u00a0AM–12\u00a0PM)');
   assert.equal(core.timeWindowLabel('afternoon', 'es', 'US'), 'Tarde (12\u00a0PM–5\u00a0PM)');
   assert.equal(core.timeWindowLabel('any', 'en', 'US'), 'Any time');
-  assert.equal(core.providerBroughtHome({ createdBy: 'provider:kristi' }), true);
-  assert.equal(core.providerBroughtHome({ createdBy: 'invite:card1' }), true);
-  assert.equal(core.providerBroughtHome({ inviteCardId: 'card1' }), true);
-  assert.equal(core.providerBroughtHome({ ownerKind: 'provider-invited', brand: { name: 'Arco Vara' } }), true);
-  assert.equal(core.providerBroughtHome({ ownerKind: 'developer', createdBy: 'provider:kristi' }), false);
-  assert.equal(core.providerBroughtHome({ createdBy: 'welcome:SK', brand: { name: 'Arco Vara' } }), false);
-  assert.equal(core.providerBroughtHome({ billing: 'provider', source: 'manual' }), true);
-  assert.equal(core.providerBroughtHome({ source: 'stripe', providerName: 'Kristi Kask' }), false);
-  assert.equal(core.providerBroughtHome(null), false);
 });
 
 test('parseEuroCents reads a typed price and leaves a range or an agreement alone', () => {
@@ -506,10 +498,9 @@ test('every place haldus.js ties a desk to a home also hands the home its zone',
   const declared = [...src.matchAll(/const zonePatch = ([^;]+);/g)].map((m) => m[1]);
   assert.ok(declared.length >= 4, `the guard finds the patches (${declared.length})`);
   for (const d of declared) assert.match(d, /^(provider \? )?core\.homeZonePatch\(/, `const zonePatch = ${d}`);
-  // The resident app gets the home's zone and country, and a resident's new time is read in the home's zone
+  // The resident app gets the home's zone and country
   const index = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
   assert.match(index, /timeZone: haldusCore\.homeZone\(order\),\s*country: haldusCore\.homeCountry\(order\),/);
-  assert.match(index, /tallinnLocalDateTimeToISOString\(newDate, newLocalTime, haldusCore\.homeZone\(order\)\)/);
 });
 
 test('haldus.js makes a day or a moment without a zone no more often than it did at lõik 2 (the count may only fall)', () => {
@@ -643,7 +634,7 @@ test('07:00 cron reads only visits that can still block a date and does not make
   assert.ok(digestAt > 0 && cron.indexOf('await morning') > digestAt, 'the push is awaited only after the digest');
   // The list is read a page at a time with only the fields that say whether a home is due
   const list = cron.slice(cron.indexOf("db.collection('orders')"), digestAt);
-  assert.match(list, /\.orderBy\('__name__'\)\s*\.select\('status', 'pausedAt', 'timeZone', 'scheduleRunFor', 'providerId', 'schedule\.providerId'\)\s*\.limit\(SCHEDULE_PAGE\)/);
+  assert.match(list, /\.orderBy\('__name__'\)\s*\.select\('status', 'timeZone', 'scheduleRunFor', 'providerId', 'schedule\.providerId'\)\s*\.limit\(SCHEDULE_PAGE\)/);
   assert.match(list, /q\.startAfter\(last\)/);
   assert.match(list, /core\.scheduleDue\(\{ zone: core\.homeZone\(/, 'the home\'s own zone, the same rule as its letters');
   assert.match(list, /core\.runGroups\(core\.scheduleGroups\(due\), topUp, \{ concurrency: SCHEDULE_DESKS_AT_ONCE, stopAtMs \}\)/);
@@ -819,25 +810,22 @@ test('both hourly jobs run every hour for up to 540 s, and a reminder is taken b
   assert.doesNotMatch(remind, /reminderSent: false/, 'a failure after the take keeps the marker');
   assert.match(remind, /core\.reminderDue\(\{ visitMs, zone: core\.homeZone\(order\)/, 'the home\'s own zone, the same rule as its letters');
   // Every write that puts a visit back to waiting for its reminder says when
-  for (const [name, src] of [['haldus.js', haldus], ['index.js', index]]) {
-    const writes = [...src.matchAll(/reminderSent: false/g)];
-    assert.ok(writes.length >= 3, `${name}: ${writes.length}`);
-    for (const m of writes) {
-      const around = src.slice(m.index, m.index + 260);
-      assert.match(around, /reminderArmedAt: (admin\.firestore\.)?FieldValue\.serverTimestamp\(\)/, `${name}:${src.slice(0, m.index).split('\n').length}`);
-    }
+  const writes = [...haldus.matchAll(/reminderSent: false/g)];
+  assert.ok(writes.length >= 3, `haldus.js: ${writes.length}`);
+  for (const m of writes) {
+    const around = haldus.slice(m.index, m.index + 260);
+    assert.match(around, /reminderArmedAt: FieldValue\.serverTimestamp\(\)/, `haldus.js:${haldus.slice(0, m.index).split('\n').length}`);
   }
+  assert.doesNotMatch(index, /reminderSent: false/, 'index.js writes no visits');
   // A letter Resend refused with 429 is tried again, and a failed one is kept with its number of tries
   const send = cut(index, 'async function sendEmail', '\n}\n');
   assert.match(send, /haldusCore\.mailRetry\(\{ status, idempotent: false \}\)/);
   assert.equal(send.split('attempts,').length - 1, 2);
   // A move re-arms the reminder also within 48 h, where reminderSent stays: a visit moved to tomorrow after 08:00
   // waits like a new one instead of being reminded by the next hour on its creation time
-  for (const [src, from, to] of [[haldus, 'async function rescheduleVisit', 'const updated ='], [index, 'exports.clientReschedule', 'Household contacts']]) {
-    const move = cut(src, from, to);
-    assert.match(move, /^\s*reminderArmedAt: (admin\.firestore\.)?FieldValue\.serverTimestamp\(\),$/m, `${from}: on every move`);
-    assert.doesNotMatch(move, /\?\s*\{[^}]*reminderArmedAt/, `${from}: not only when the reminder is reset`);
-  }
+  const move = cut(haldus, 'async function rescheduleVisit', 'const updated =');
+  assert.match(move, /^\s*reminderArmedAt: FieldValue\.serverTimestamp\(\),$/m, 'on every move');
+  assert.doesNotMatch(move, /\?\s*\{[^}]*reminderArmedAt/, 'not only when the reminder is reset');
 });
 
 // index.js loads Firebase and Stripe, so its sendEmail runs here on its own with a fake Resend
@@ -1061,20 +1049,14 @@ test('sanitizeContacts normalises, dedupes and caps', () => {
   assert.equal(core.sanitizeContacts([{ name: 'Mari', email: 'mari@kodu.ee', role: 'owner' }]).contacts[0].role, 'household');
 });
 
-test('a tenant does not see ownership documents; other roles do', () => {
+test('the role of a person at home: owner, tenant or member', () => {
   const order = {
     customer: { email: 'omanik@kodu.ee', address: 'Iili 8-14' },
     contacts: [{ email: 'uur@kodu.ee', role: 'tenant' }, { email: 'pere@kodu.ee', role: 'household' }],
-    documents: [{ id: 'a', category: 'ownership', title: 'Müügileping' }, { id: 'b', category: 'appliances', title: 'Pliit' }],
-    buildingDocuments: [{ id: 'c', category: 'ownership', title: 'Maa' }],
   };
   assert.equal(core.viewerRole(order, 'omanik@kodu.ee'), 'owner');
   assert.equal(core.viewerRole(order, 'uur@kodu.ee'), 'tenant');
   assert.equal(core.viewerRole(order, 'pere@kodu.ee'), 'member');
-  const hidden = core.withoutOwnership(order);
-  assert.deepEqual(hidden.documents.map((d) => d.id), ['b']);
-  assert.deepEqual(hidden.buildingDocuments, []);
-  assert.equal(order.documents.length, 2);
 });
 
 test('one e-mail lists each paid home it can open', () => {
@@ -1256,9 +1238,8 @@ test('the plan limit mail is due once a day', () => {
   assert.equal(core.planCapMailDue(new Date(now - 24 * 3600e3), now), true);
 });
 
-test('booking notice, warranty end, the days she works, a handover code and the visit window', () => {
+test('booking notice, the days she works, a handover code and the visit window', () => {
   assert.equal(core.earliestBookableDate('2026-09-23', 14), '2026-10-07');
-  assert.equal(core.warrantyUntilDate('2026-11-01'), '2028-11-01');
   assert.equal(core.weekdayOfDateStr('2026-10-13'), 2);
   const avail = core.sanitizeAvailability({ days: [1, 1, 8], leadDays: 14, maxPerDay: 3, districts: ['Kristiine'] });
   assert.deepEqual(avail.days, [1]);
@@ -1361,7 +1342,7 @@ test('included extras: offered rows only, never the clean or flowers; the typed 
   // A provider doc stored before the field, read raw by the desk, the quote and the request
   const stored = { offeredExtras: ['linens'], extraPrices: { linens: '20 €' } };
   assert.equal(core.cleanerExtraPrice(stored, 'linens'), '20 €');
-  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, stored, 'linens'), false);
+  assert.equal(core.cleanerIncludedFor(stored, 'linens'), false);
 
   // Marko 2.12.2026: every row but the clean and the flowers can be ticked
   assert.deepEqual(core.sanitizeAvailability({ includedExtras: core.CLEANER_EXTRA_IDS }).includedExtras,
@@ -1383,28 +1364,22 @@ test('the desk save keeps stored ticks for a page without the field; a body with
   assert.deepEqual(core.availabilityUpdate(undefined, body).includedExtras, [], 'a cleaner who never saved');
 });
 
-test('the resident sees "Hinnas sees" in their language only where the tick counts, and never the hidden price', () => {
+test('the resident sees "Hinnas sees" in their language on a ticked row, and never the hidden price', () => {
   const av = core.sanitizeAvailability({ offeredExtras: ['linens', 'windows'], includedExtras: ['linens'], extraPrices: { linens: '25 €', windows: '45 €' } });
-  const own = { ownerKind: 'provider-invited' };
-  assert.deepEqual(core.cleanerIncludedLabel(own, av, 'linens', 'et'), { text: 'Hinnas sees', included: true });
-  assert.deepEqual(core.cleanerIncludedLabel(own, av, 'linens', 'en'), { text: 'Included', included: true });
-  assert.deepEqual(core.cleanerIncludedLabel(own, av, 'linens', 'ru'), { text: 'Включено в цену', included: true });
-  assert.equal(core.cleanerIncludedLabel({ ownerKind: 'sukoda' }, av, 'linens', 'et'), null, 'a SUKODA home gets the guide price, never the hidden 25 €');
-  assert.equal(core.cleanerIncludedLabel(own, av, 'windows', 'et'), null, 'an unticked row keeps her price');
+  assert.deepEqual(core.cleanerIncludedLabel(av, 'linens', 'et'), { text: 'Hinnas sees', included: true });
+  assert.deepEqual(core.cleanerIncludedLabel(av, 'linens', 'en'), { text: 'Included', included: true });
+  assert.deepEqual(core.cleanerIncludedLabel(av, 'linens', 'ru'), { text: 'Включено в цену', included: true });
+  assert.equal(core.cleanerIncludedLabel(av, 'windows', 'et'), null, 'an unticked row keeps her price');
   assert.deepEqual(core.residentExtraPrices(av), { windows: '45 €' });
   assert.deepEqual(core.residentExtraPrices(undefined), {});
 });
 
-test('cleanerIncludedFor holds only in a home the cleaner brought', () => {
+test('cleanerIncludedFor follows the tick alone', () => {
   const av = core.sanitizeAvailability({ offeredExtras: ['linens', 'ironing'], includedExtras: ['linens'] });
-  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, av, 'linens'), true);
-  assert.equal(core.cleanerIncludedFor({ createdBy: 'invite:abc' }, av, 'linens'), true);
-  assert.equal(core.cleanerIncludedFor({ ownerKind: 'sukoda' }, av, 'linens'), false, 'a SUKODA home pays the guide price by card');
-  assert.equal(core.cleanerIncludedFor({ ownerKind: 'developer' }, av, 'linens'), false);
-  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, av, 'ironing'), false, 'not ticked');
-  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, null, 'linens'), false);
-  assert.equal(core.cleanerIncludedFor({ ownerKind: 'provider-invited' }, av, null), false);
-  assert.equal(core.cleanerIncludedFor(null, av, 'linens'), false);
+  assert.equal(core.cleanerIncludedFor(av, 'linens'), true);
+  assert.equal(core.cleanerIncludedFor(av, 'ironing'), false, 'not ticked');
+  assert.equal(core.cleanerIncludedFor(null, 'linens'), false);
+  assert.equal(core.cleanerIncludedFor(av, null), false);
 });
 
 test('resolveRequestRecipients includes notifying household members and the submitting family member', () => {
@@ -1583,14 +1558,13 @@ test('the "Hinnas sees" tick on her own service is kept only as true, and the pr
   assert.deepEqual(core.availabilityUpdate(av, { ownServices: [{ ...av.ownServices[0], included: false }] }).ownServices, [{ id: 'own-ab12cd', name: 'Triikimine', price: '15 €' }]);
 });
 
-test('her prices reach only a home she brought; a ticked own service never sends its hidden price', () => {
+test('her prices reach the resident; a ticked own service never sends its hidden price', () => {
   const av = core.sanitizeAvailability({
     priceNote: '1–2 tuba 45 €', offeredExtras: ['linens', 'windows', 'ironing'], includedExtras: ['linens'],
     extraPrices: { linens: '25 €', windows: '45 €', ironing: '30 €/h' },
     ownServices: [{ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }, { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' }, { id: 'own-qq11qq', name: 'Lillede kastmine' }],
   });
-  const own = { ownerKind: 'provider-invited' };
-  assert.deepEqual(core.residentProviderPrices(own, av, 'et'), {
+  assert.deepEqual(core.residentProviderPrices(av, 'et'), {
     priceNote: '1–2 tuba 45 €',
     extraPrices: { windows: '45 €', ironing: '30 €/h' },
     ownServices: [
@@ -1599,61 +1573,19 @@ test('her prices reach only a home she brought; a ticked own service never sends
       { id: 'own-qq11qq', name: 'Lillede kastmine', price: '' },
     ],
   });
-  assert.equal(core.residentProviderPrices(own, av, 'en').ownServices[0].priceLabel.text, 'Included');
-  assert.equal(core.residentProviderPrices(own, av, 'ru').ownServices[0].priceLabel.text, 'Включено в цену');
-  assert.doesNotMatch(JSON.stringify(core.residentProviderPrices(own, av, 'et')), /15 €|25 €/, 'a hidden price never leaves the desk');
-  // A home that came through SUKODA or a developer pays the SUKODA price by card: none of her prices go there
-  for (const order of [{ ownerKind: 'sukoda' }, { ownerKind: 'developer' }, { brand: { name: 'Arco' }, billing: 'provider', source: 'manual' }, {}]) {
-    const out = core.residentProviderPrices(order, av, 'et');
-    assert.deepEqual(out, { priceNote: '', extraPrices: {}, ownServices: [] }, 'the services she named cannot be ordered there, so they are not listed');
-    assert.doesNotMatch(JSON.stringify(out), /€/);
-  }
+  assert.equal(core.residentProviderPrices(av, 'en').ownServices[0].priceLabel.text, 'Included');
+  assert.equal(core.residentProviderPrices(av, 'ru').ownServices[0].priceLabel.text, 'Включено в цену');
+  assert.doesNotMatch(JSON.stringify(core.residentProviderPrices(av, 'et')), /15 €|25 €/, 'a hidden price never leaves the desk');
   // A provider document from before these fields
-  assert.deepEqual(core.residentProviderPrices(own, null, 'et'), { priceNote: '', extraPrices: {}, ownServices: [] });
-  assert.deepEqual(core.residentProviderPrices(own, { extraPrices: { windows: '45 €' } }, 'et'), { priceNote: '', extraPrices: { windows: '45 €' }, ownServices: [] });
+  assert.deepEqual(core.residentProviderPrices(null, 'et'), { priceNote: '', extraPrices: {}, ownServices: [] });
+  assert.deepEqual(core.residentProviderPrices({ extraPrices: { windows: '45 €' } }, 'et'), { priceNote: '', extraPrices: { windows: '45 €' }, ownServices: [] });
 });
 
-test('her typed price for a catalogue row counts only in a home she brought; elsewhere the guide price stands', () => {
-  const av = core.sanitizeAvailability({ offeredExtras: ['linens', 'ironing'], includedExtras: ['linens'], extraPrices: { linens: '25 €', ironing: '30 €/h' } });
-  assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, av, 'ironing'), '30 €/h');
-  assert.equal(core.cleanerPriceFor({ createdBy: 'provider:p1' }, av, 'ironing'), '30 €/h');
-  assert.equal(core.cleanerPriceFor({ ownerKind: 'sukoda' }, av, 'ironing'), '', 'such a home reads the guide price');
-  assert.equal(core.cleanerPriceFor({ ownerKind: 'developer' }, av, 'ironing'), '');
-  assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, av, 'linens'), '', 'a ticked row shows no price');
-  assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, av, 'windows'), '');
-  assert.equal(core.cleanerPriceFor({ ownerKind: 'provider-invited' }, null, 'ironing'), '');
-  assert.equal(core.cleanerPriceFor(null, av, 'ironing'), '');
-  // Flowers are hers everywhere: she buys them and the resident settles with her
-  const fl = core.sanitizeAvailability({ offeredExtras: ['flowers', 'ironing'], extraPrices: { flowers: '40 €', ironing: '30 €/h' } });
-  assert.equal(core.cleanerPriceFor({ ownerKind: 'sukoda' }, fl, 'flowers'), '40 €');
-  assert.deepEqual(core.residentProviderPrices({ ownerKind: 'sukoda' }, fl, 'et').extraPrices, { flowers: '40 €' });
-});
-
-test('beside a catalogue row a SUKODA home reads the guide price in its language, her own client reads her price', () => {
-  const av = core.sanitizeAvailability({ offeredExtras: ['linens', 'ironing', 'windows'], includedExtras: ['linens'], extraPrices: { linens: '25 €', ironing: '30 €/h' } });
-  const ironing = core.getService('ironing');
-  for (const order of [{ ownerKind: 'sukoda' }, { ownerKind: 'developer' }, { ownerKind: 'sukoda', inviteCardId: 'card1' }]) {
-    assert.equal(core.residentPriceHint(order, av, ironing, 'et', true), '25 €/h');
-    assert.equal(core.residentPriceHint(order, av, ironing, 'ru', true), '25 €/ч');
-    assert.equal(core.residentPriceHint(order, av, ironing, 'en', true), '25 €/h');
-  }
-  const own = { ownerKind: 'provider-invited' };
-  assert.equal(core.residentPriceHint(own, av, ironing, 'et', false), '30 €/h');
-  assert.equal(core.residentPriceHint(own, av, core.getService('windows'), 'et', false), null, 'no price of hers and no guide price for her own client');
-  assert.equal(core.residentPriceHint(own, av, core.getService('linens'), 'et', false), null, 'a ticked row');
-  // A home that is not hers and is shown no guide prices reads nothing, never her price
-  assert.equal(core.residentPriceHint({ ownerKind: 'developer', billing: 'provider' }, av, ironing, 'et', false), null);
-});
-
-test('a wish for her own service carries her price only in a home she brought and only when the row is not ticked', () => {
-  const priced = { id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' };
-  const ticked = { id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true };
-  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'provider-invited' }, priced), '20 €');
-  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'provider-invited' }, ticked), '');
-  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'sukoda' }, priced), '');
-  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'developer' }, priced), '');
-  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'provider-invited' }, { id: 'own-qq11qq', name: 'Kastmine', price: '' }), '');
-  assert.equal(core.ownServiceRequestPrice({ ownerKind: 'provider-invited' }, null), '');
+test('a wish for her own service carries her price only when the row is not ticked', () => {
+  assert.equal(core.ownServiceRequestPrice({ id: 'own-xy34xy', name: 'Rõdu pesu', price: '20 €' }), '20 €');
+  assert.equal(core.ownServiceRequestPrice({ id: 'own-ab12cd', name: 'Triikimine kodus', price: '15 €', included: true }), '');
+  assert.equal(core.ownServiceRequestPrice({ id: 'own-qq11qq', name: 'Kastmine', price: '' }), '');
+  assert.equal(core.ownServiceRequestPrice(null), '');
 });
 
 test('an offered time must be a real day ahead with a clock time; duration is optional', () => {
@@ -1687,7 +1619,7 @@ test('an offer waits for the client until its start, then lapses; a closed or le
 test('a visit made by accepting an offer keeps a price: the offer\'s, then the wish\'s', () => {
   assert.equal(core.acceptedPrice({ price: '35 €', proposal: { price: '40 €' } }), '40 €');
   assert.equal(core.acceptedPrice({ price: '35 €', proposal: { price: '' } }), '35 €');
-  assert.equal(core.acceptedPrice({ proposal: { price: '' } }), null, 'included in the home terms: no invented price');
+  assert.equal(core.acceptedPrice({ proposal: { price: '' } }), null, 'nothing agreed: no invented price');
   assert.equal(core.acceptedPrice(null), null);
 });
 
@@ -1712,76 +1644,34 @@ test('only the subscription the provider is on can end the plan', () => {
   assert.equal(core.subscriptionEndsPlan({ planSubscriptionId: 'a' }, { id: 'a', status: 'active' }), false);
 });
 
-test('the resident API takes her prices only through the home-aware helpers', () => {
+test('the resident API takes her prices only through the helpers that hide the price of a ticked row', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
   const cut = (from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${from} … ${to}`); return src.slice(a, b); };
   const extras = cut("'GET /api/me/extras'", "'POST /api/me/maintenance'");
-  assert.match(extras, /\.\.\.core\.residentProviderPrices\(order, avail, lang\)/);
+  assert.match(extras, /\.\.\.core\.residentProviderPrices\(avail, lang\)/);
   assert.match(extras, /description: core\.serviceDescription\(s, lang, priceLabel\.included === true, core\.homeCountry\(order\)\)/);
-  assert.match(extras, /priceHint: core\.residentPriceHint\(order, avail, s, lang, showPrices\)/);
-  assert.doesNotMatch(extras, /cleanerExtraPrice|residentExtraPrices|avail\.priceNote|avail\.ownServices/);
-  const label = cut('function priceLabelFor', 'function effectiveCategory');
-  assert.match(label, /core\.cleanerPriceFor\(order, availability, svc\.id\)/);
-  assert.doesNotMatch(label, /cleanerExtraPrice/);
-  // A wish for her own service carries her price only through the helper that knows whose home it is
+  assert.match(extras, /priceHint: core\.cleanerExtraPrice\(avail, s\.id\) \|\| null/);
+  assert.doesNotMatch(extras, /residentExtraPrices|extraPrices\[|avail\.priceNote|avail\.ownServices/);
+  const label = cut('function priceLabelFor', '\n  }\n');
+  assert.match(label, /core\.cleanerExtraPrice\(availability, svc\.id\)/);
+  // A wish for her own service carries her price only through the helper that knows the tick
   const wish = cut("'POST /api/me/requests'", "'POST /api/me/requests/reschedule'");
-  assert.match(wish, /core\.ownServiceRequestPrice\(order, ownService\)/);
+  assert.match(wish, /core\.ownServiceRequestPrice\(ownService\)/);
   assert.doesNotMatch(wish, /ownService\.price/);
-});
-
-test('a visit she places carries her typed price only in her own client\'s home, and for flowers anywhere', () => {
-  const own = { ownerKind: 'provider-invited' };
-  const suk = { ownerKind: 'sukoda' };
-  // Her own client: what she typed, or nothing
-  assert.equal(core.placedPrice(own, { serviceId: 'windows' }, ' 47 € '), '47 €');
-  assert.equal(core.placedPrice(own, { serviceId: 'windows' }, ''), null);
-  assert.equal(core.placedPrice({ createdBy: 'provider:p1' }, { serviceId: 'other' }, '20 €'), '20 €', 'a home from before ownerKind');
-  // A home that came through SUKODA or a developer: never her typed price
-  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '47 €'), null);
-  assert.equal(core.placedPrice({ ownerKind: 'developer' }, { serviceId: 'windows' }, '47 €'), null);
-  assert.equal(core.placedPrice({}, null, '47 €'), null);
-  // Flowers are hers in every home: she buys and bills them
-  assert.equal(core.placedPrice(suk, { serviceId: 'flowers' }, '40 €'), '40 €');
-  // A partner of another trade keeps what they type, as before; the rule is about the cleaner's price list
-  assert.equal(core.placedPrice(suk, { serviceId: 'small-repairs' }, '135 €', 'handyman'), '135 €');
-  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '135 €', 'garden'), '135 €');
-  assert.equal(core.placedPrice(suk, { serviceId: 'windows' }, '47 €', 'cleaning'), null);
-  // The standing schedule asks the same question with no wish
-  assert.equal(core.placedPrice(suk, null, '65 €'), null);
-  assert.equal(core.placedPrice(own, null, '65 €'), '65 €');
-});
-
-test('the desk handlers store a price only through placedPrice', () => {
-  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '../haldus.js'), 'utf8');
-  const cut = (from, to) => { const a = src.indexOf(from); const b = src.indexOf(to, a); assert.ok(a > 0 && b > a, `${from} … ${to}`); return src.slice(a, b); };
-  const visit = cut("'POST /api/haldus/visits'", "'POST /api/haldus/visits/");
-  assert.match(visit, /const price = core\.placedPrice\(order, \{ serviceId \}, str\(b\.price, 60\), acc\.role\);/);
-  assert.match(visit, /serviceId, price, included: core\.visitIncluded\(order, provider, \{ serviceId \}, price\),/);
-  const confirm = cut("'POST /api/haldus/requests/confirm'", "'POST /api/haldus/requests/propose'");
-  assert.match(confirm, /price: core\.placedPrice\(order, claim\.request, str\(b\.price, 60\), acc\.role\)/);
-  const propose = cut("'POST /api/haldus/requests/propose'", "'POST /api/haldus/requests/message'");
-  assert.match(propose, /price: core\.placedPrice\(order, request, clean\.proposal\.price, acc\.role\) \|\| ''/);
-  // The standing schedule is the fourth place a typed price is stored
-  const schedule = cut("'POST /api/haldus/schedule'", 'const defaultServiceId');
-  assert.match(schedule, /if \(s\.schedule\.price && !core\.placedPrice\(order, null, s\.schedule\.price, acc\.role\)\) delete s\.schedule\.price;/);
-  for (const part of [visit, confirm, propose]) assert.doesNotMatch(part, /price: str\(b\.price/);
 });
 
 // ------------------------------------------------------------
 // „Hinnas sees“ in the month summary (docs/plaanid/2026-12-02-hinnas-sees.md, lõik 2)
 // ------------------------------------------------------------
 
-test('a visit for a service she ticked is "included": only her own home, only without a price, only her own tick', () => {
-  const own = { providerId: 'p1', ownerKind: 'provider-invited' };
-  const suk = { providerId: 'p1', ownerKind: 'sukoda' };
+test('a visit for a service she ticked is "included": only without a price, only her own tick', () => {
+  const own = { providerId: 'p1' };
   const liis = { id: 'p1', availability: { includedExtras: ['ironing'], ownServices: [{ id: 'own-aaaaaa', name: 'Rõdu pesu', price: '23 €', included: true }, { id: 'own-bbbbbb', name: 'Koer', price: '10 €' }] } };
   assert.equal(core.visitIncluded(own, liis, { serviceId: 'ironing' }, null), true);
   assert.equal(core.visitIncluded(own, liis, { serviceId: 'windows' }, null), false, 'a row without the tick');
   assert.equal(core.visitIncluded(own, liis, { serviceId: 'ironing' }, '31 €/h'), false, 'the price the client saw when ordering wins');
-  assert.equal(core.visitIncluded(suk, liis, { serviceId: 'ironing' }, null), false, 'a home that came through SUKODA pays the SUKODA price');
   assert.equal(core.visitIncluded(own, liis, { serviceId: 'other', ownService: { id: 'own-aaaaaa' } }, null), true);
   assert.equal(core.visitIncluded(own, liis, { serviceId: 'other', ownService: { id: 'own-bbbbbb' } }, null), false);
-  assert.equal(core.visitIncluded(suk, liis, { serviceId: 'other', ownService: { id: 'own-aaaaaa' } }, null), false);
   // A partner of another trade in her home is not the one who ticked
   assert.equal(core.visitIncluded(own, { id: 'p9', availability: { includedExtras: ['ironing'] } }, { serviceId: 'ironing' }, null), false);
   assert.equal(core.visitIncluded(own, null, { serviceId: 'ironing' }, null), false);
@@ -1865,7 +1755,7 @@ test('flowers are a wish the housekeeper brings: no shop is ordered from, tied o
   for (const key of ['connect', 'disconnect']) {
     const at = src.indexOf(`'POST /api/me/providers/${key}': async`);
     assert.ok(at > 0, key);
-    assert.match(src.slice(at, at + 900), /if \(!catDef \|\| category === 'warranty' \|\| category === 'building' \|\| category === 'flowers'\) \{\n\s+return res\.status\(400\)\.json\(\{ error: 'Invalid category' \}\);/, key);
+    assert.match(src.slice(at, at + 900), /if \(!catDef \|\| category === 'flowers'\) \{\n\s+return res\.status\(400\)\.json\(\{ error: 'Invalid category' \}\);/, key);
   }
   // A shop deleting its account still takes its name off the homes it was tied to, though the tie gives no access
   assert.match(src, /async function deleteDeskAccount\(provider\) \{[\s\S]{0,600}where\('floristId', '==', provider\.id\)[\s\S]{0,300}core\.providerLeavePatch\(order, provider\.id\)/);
@@ -1893,11 +1783,11 @@ test('a flower shop cannot become a provider: not at signup, by invite, by the r
   // Signup, profile and admin keep only services a provider can hold
   const openDesk = src.slice(src.indexOf('async function openDesk('), src.indexOf('async function openDesk(') + 2500);
   assert.match(openDesk, /\.filter\(\(s\) => core\.canHoldCategory\(s\)\)/);
-  assert.match(handler('POST /api/haldus/profile', 4000), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) && s !== 'warranty' && s !== 'building'\)/);
+  assert.match(handler('POST /api/haldus/profile', 4000), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\)\)/);
   assert.match(handler('POST /api/admin/providers'), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) \|\| s === 'other'\)/);
   assert.match(handler('POST /api/admin/providers/update'), /b\.services\.filter\(\(s\) => core\.canHoldCategory\(s\) \|\| s === 'other'\)/);
   // An invite's role is one a provider can hold, else cleaning, so a flowers role makes nobody a shop
-  assert.match(handler('POST /api/haldus/invite-partner'), /const role = core\.canHoldCategory\(b\.role\) && b\.role !== 'warranty' && b\.role !== 'building' \? b\.role : 'cleaning';/);
+  assert.match(handler('POST /api/haldus/invite-partner'), /const role = core\.canHoldCategory\(b\.role\) \? b\.role : 'cleaning';/);
   // The operator sets only the housekeeper, as a support step; no other trade and no terms are set by hand per home
   assert.match(handler('POST /api/admin/assign-provider'), /const role = 'cleaning';\n\s+const field = 'providerId';\n\s+const nameField = 'providerName';/);
   assert.equal(src.includes("'POST /api/admin/home-terms'"), false);
@@ -2109,26 +1999,6 @@ test('the Nordic upkeep is offered in Estonia only, a developer\'s warranty jobs
   for (const id of warranty) assert.ok(core.maintenanceName({ catalogId: id }, 'en').length > 3, id);
 });
 
-test('a branded sender keeps its name only on the mail domain of lib/site.js', async () => {
-  const fs = require('node:fs'); const path = require('node:path'); const vm = require('node:vm');
-  const site = require('../lib/site');
-  const src = fs.readFileSync(path.join(__dirname, '../index.js'), 'utf8');
-  const from = src.indexOf('async function sendEmail('); const to = src.indexOf('\n}\n', from);
-  const send = async (fromHeader) => {
-    const sent = [];
-    const sandbox = { haldusCore: core, EMAIL_FROM: `SUKODA <${site.MAIL_FROM_ADDRESS}>`, MAIL_FROM_ADDRESS: site.MAIL_FROM_ADDRESS, console: { log() {}, error() {} }, setTimeout: (fn) => fn(),
-      getResend: () => ({ emails: { send: async (m) => { sent.push(m.from); return { data: { id: 'm1' }, error: null }; } } }) };
-    vm.createContext(sandbox);
-    vm.runInContext(`${src.slice(from, to + 2)}\nthis.sendEmail = sendEmail;`, sandbox);
-    await sandbox.sendEmail({ to: 'kati@example.com', subject: 'x', html: '<p>x</p>', from: fromHeader });
-    return sent[0];
-  };
-  const brand = `Arco Vara garantiimeeskond <${site.MAIL_FROM_ADDRESS}>`;
-  assert.equal(await send(brand), brand);
-  assert.equal(await send('Arco Vara <info@arcovara.ee>'), `SUKODA <${site.MAIL_FROM_ADDRESS}>`);
-  assert.equal(await send(undefined), `SUKODA <${site.MAIL_FROM_ADDRESS}>`);
-});
-
 test('a statement line carries the names of a catalogue service in every language, and none for a name she wrote', () => {
   const names = { et: 'Aknad ja rõdu', en: 'Windows and balcony' };
   const { months } = core.invoiceSummary([
@@ -2160,11 +2030,6 @@ test('Apple\'s hidden address is told from a real one', () => {
   assert.deepEqual(['X7@PrivateRelay.AppleID.com ', 'x7@private.icloud.com', 'a@privaterelay.appleid.com.ee', 'a@notprivate.icloud.com', 'mari@icloud.com', undefined].map(core.isHiddenEmail), [true, true, false, false, false, false]);
   const desk = { email: 'x7_k2@icloud.com', emailHidden: true };
   assert.deepEqual([core.hidesEmail(desk, 'X7_k2@icloud.com'), core.hidesEmail(desk, 'mari@example.com'), core.hidesEmail({ email: 'mari@icloud.com' }, 'mari@icloud.com'), core.hidesEmail(null, '')], [true, false, false, false]);
-});
-
-test('a family that moves its own visit gets no push about it (functions/index.js clientReschedule)', () => {
-  const src = require('fs').readFileSync(require('path').join(__dirname, '../index.js'), 'utf8');
-  assert.match(src, /sendVisitNotification\('rescheduled', \{[^;]*?byFamily: true/);
 });
 
 test('extrasGoing: an extra goes with its visit unless another visit that stays that day holds it', () => {

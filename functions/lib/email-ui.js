@@ -28,23 +28,20 @@ const P_STYLE = `color:${C.muted};font-family:${SANS};font-size:16px;line-height
 
 const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** The wordmark, set like the app's entry screens. `name` is a white-label brand, already trusted text. */
-function header(name) {
+/** The wordmark, set like the app's entry screens. */
+function header() {
   return `
     <div style="padding:32px 24px 0;">
-      <p style="margin:0;color:${C.black};font-family:${SERIF};font-size:24px;line-height:1;letter-spacing:0.08em;font-weight:400;">${name ? esc(name) : 'SUKODA'}</p>
+      <p style="margin:0;color:${C.black};font-family:${SERIF};font-size:24px;line-height:1;letter-spacing:0.08em;font-weight:400;">SUKODA</p>
     </div>`;
 }
 
 const QUESTIONS = { et: 'Küsimuste korral', en: 'Questions', ru: 'Если есть вопросы', es: 'Para cualquier consulta' };
-const APP_BY = { et: 'Rakendust pakub', en: 'App by', ru: 'Приложение от', es: 'Una app de' };
 
-function footer(lang, brandName) {
+function footer(lang) {
   const l = QUESTIONS[lang] ? lang : 'et';
   const link = `color:${C.black};text-decoration:underline;`;
-  const line = brandName
-    ? `${esc(brandName)} · ${APP_BY[l]} <a href="${SITE_URL}" style="${link}">SUKODA</a>`
-    : `${QUESTIONS[l]}: <a href="mailto:${MAIL_FROM_ADDRESS}" style="${link}">${MAIL_FROM_ADDRESS}</a> · <a href="${SITE_URL}" style="${link}">${SITE_URL.replace('https://', '')}</a>`;
+  const line = `${QUESTIONS[l]}: <a href="mailto:${MAIL_FROM_ADDRESS}" style="${link}">${MAIL_FROM_ADDRESS}</a> · <a href="${SITE_URL}" style="${link}">${SITE_URL.replace('https://', '')}</a>`;
   return `
     <div style="margin:0 24px;padding:20px 0 32px;border-top:1px solid ${C.line};">
       <p style="margin:0;color:${C.muted};font-family:${SANS};font-size:13px;line-height:1.6;">${line}</p>
@@ -52,13 +49,13 @@ function footer(lang, brandName) {
 }
 
 /** A whole letter: wordmark, body, footer on the paper background. */
-function shell(inner, lang, brandName) {
+function shell(inner, lang) {
   return `<!DOCTYPE html><html>${HEAD}
 <body style="margin:0;padding:0;background:${C.paper};font-family:${SANS};">
   <div style="max-width:560px;margin:0 auto;background:${C.paper};">
-    ${header(brandName)}
+    ${header()}
     <div style="padding:28px 24px 32px;">${inner}</div>
-    ${footer(lang, brandName)}
+    ${footer(lang)}
   </div>
 </body></html>`;
 }

@@ -329,12 +329,6 @@
     "ru": "Дальше",
     "es": "Lo siguiente"
   },
-  "home.notCoveredBody": {
-    "et": "Probleem ei kuulu garantii alla. Ava vastus ja otsusta, mida edasi teha.",
-    "en": "The problem is not covered by the warranty. Open the reply and decide what to do next.",
-    "ru": "Гарантия на эту проблему не распространяется. Откройте ответ и решите, что делать дальше.",
-    "es": "El problema no entra en la garantía. Abre la respuesta y decide qué hacer."
-  },
   "home.needsNewTime": {
     "et": "Pakutud aeg ei sobinud. Paku teist aega.",
     "en": "The suggested time did not work. Suggest another time.",
@@ -551,12 +545,6 @@
     "ru": "Одну секунду.",
     "es": "Un momento."
   },
-  "home.emergency": {
-    "et": "Avarii 24h",
-    "en": "Emergency 24h",
-    "ru": "Аварийная служба 24 ч",
-    "es": "Urgencias 24 h"
-  },
   "home.cleaning": {
     "et": "Koristus",
     "en": "Cleaning",
@@ -586,12 +574,6 @@
     "en": "Write which day and time suit you",
     "ru": "Напишите, какой день и время вам подходят",
     "es": "Escribe qué día y a qué hora te viene bien"
-  },
-  "home.confirming": {
-    "et": "Kinnitan…",
-    "en": "Confirming…",
-    "ru": "Подтверждение…",
-    "es": "Confirmando…"
   },
   "home.sentLabel": {
     "et": "Saadetud",
@@ -724,12 +706,6 @@
     "en": "Cancelled",
     "ru": "Отменено",
     "es": "Cancelada"
-  },
-  "home.statusReviewed": {
-    "et": "Üle vaadatud",
-    "en": "Reviewed",
-    "ru": "Рассмотрено",
-    "es": "Revisada"
   },
   "app.loadFail": {
     "et": "Andmeid ei õnnestunud laadida. Proovi uuesti.",
@@ -1061,12 +1037,6 @@
     "ru": "вместе с уборкой",
     "es": "con la limpieza"
   },
-  "desk.urgent": {
-    "et": "Kiire",
-    "en": "Urgent",
-    "ru": "Срочно",
-    "es": "Urgente"
-  },
   "desk.you": {
     "et": "Sina",
     "en": "You",
@@ -1090,12 +1060,6 @@
     "en": "Reply",
     "ru": "Ответить",
     "es": "Responder"
-  },
-  "desk.notWarranty": {
-    "et": "Ei kuulu garantii alla",
-    "en": "Not covered by warranty",
-    "ru": "Негарантийный случай",
-    "es": "No entra en la garantía"
   },
   "desk.decline": {
     "et": "Ütle ära",
@@ -1139,12 +1103,6 @@
     "ru": "Написать клиенту",
     "es": "Escribir al cliente"
   },
-  "desk.statusReviewed": {
-    "et": "Üle vaadatud",
-    "en": "Reviewed",
-    "ru": "Рассмотрено",
-    "es": "Revisada"
-  },
   "desk.statusNewTime": {
     "et": "Vajab uut aega",
     "en": "Needs a new time",
@@ -1187,41 +1145,11 @@
     "ru": "включено в цену",
     "es": "incluido en el precio"
   },
-  "desk.termsWarrantyOk": {
-    "et": "garantii korras",
-    "en": "under warranty",
-    "ru": "по гарантии",
-    "es": "en garantía"
-  },
-  "desk.termsUntil": {
-    "et": "kuni {date}",
-    "en": "until {date}",
-    "ru": "до {date}",
-    "es": "hasta el {date}"
-  },
-  "desk.termsWarrantyEnded": {
-    "et": "garantii kehtis kuni {date}",
-    "en": "warranty ended {date}",
-    "ru": "гарантия закончилась {date}",
-    "es": "la garantía terminó el {date}"
-  },
-  "desk.termsIncludedEnded": {
-    "et": "oli hinnas sees kuni {date}",
-    "en": "was included until {date}",
-    "ru": "было включено до {date}",
-    "es": "estuvo incluido hasta el {date}"
-  },
   "desk.confirmTime": {
     "et": "Kinnita aeg",
     "en": "Confirm a time",
     "ru": "Подтвердить время",
     "es": "Confirmar hora"
-  },
-  "desk.forClient": {
-    "et": "Kliendi tingimused",
-    "en": "Client’s terms",
-    "ru": "Условия клиента",
-    "es": "Condiciones del cliente"
   },
   "desk.confirmLead": {
     "et": "Sina määrad aja. Kui töö ei ole kokkulepitud hinna sees, kirjuta hind.",
@@ -1276,12 +1204,6 @@
     "en": "Month,Client,Date,Service,Amount,Status",
     "ru": "Месяц,Клиент,Дата,Услуга,Сумма,Статус",
     "es": "Mes,Cliente,Fecha,Servicio,Importe,Estado"
-  },
-  "desk.warrantyFree": {
-    "et": "Garantii korras, kliendile tasuta",
-    "en": "Under warranty, free for the client",
-    "ru": "По гарантии, бесплатно для клиента",
-    "es": "En garantía, gratis para el cliente"
   },
   "desk.includedPrice": {
     "et": "Hinnas sees",
@@ -1469,23 +1391,11 @@
     "ru": "Сообщение отправлено.",
     "es": "Mensaje enviado."
   },
-  "desk.declineIssueHint": {
-    "et": "Kirjuta kliendile, miks see rike ei kuulu garantii alla. Klient näeb vastust rakenduses.",
-    "en": "Tell the client why this fault is not covered by the warranty. The client sees the reply in the app.",
-    "ru": "Объясните клиенту, почему гарантия на этот случай не распространяется. Клиент увидит ответ в приложении.",
-    "es": "Explica al cliente por qué esta avería no entra en la garantía. Verá la respuesta en la app."
-  },
   "desk.declineHint": {
     "et": "Kirjuta kliendile põhjus. Klient näeb põhjust rakenduses ja saab pakkuda uut aega.",
     "en": "Tell the client why. The client sees the reason in the app and can suggest a new time.",
     "ru": "Укажите причину для клиента. Клиент увидит её в приложении и сможет предложить другое время.",
     "es": "Escribe el motivo para el cliente. Lo verá en la app y podrá proponer otra hora."
-  },
-  "desk.declinePhIssue": {
-    "et": "Kraanide lupjumine tuleb kasutamisest ega kuulu garantii alla.",
-    "en": "Limescale on taps comes from use and is not covered by the warranty.",
-    "ru": "Известковый налёт возникает при использовании, гарантия на него не распространяется.",
-    "es": "La cal en los grifos viene del uso y no entra en la garantía."
   },
   "desk.declinePhTime": {
     "et": "Sel nädalal on kõik ajad täis. Järgmisel nädalal sobib iga hommik.",
@@ -1751,12 +1661,6 @@
     "ru": "Пригласить по ссылке или QR-коду",
     "es": "Compartir el enlace o el código QR"
   },
-  "desk.routeWarranty": {
-    "et": "Garantii",
-    "en": "Warranty",
-    "ru": "Гарантия",
-    "es": "Garantía"
-  },
   "desk.roleHandyman": {
     "et": "Remondimees",
     "en": "Handyman",
@@ -1774,12 +1678,6 @@
     "en": "Pet care",
     "ru": "Животные",
     "es": "Mascotas"
-  },
-  "desk.roleBuilding": {
-    "et": "Haldur",
-    "en": "Property manager",
-    "ru": "Управляющий",
-    "es": "Administración"
   },
   "desk.roleGarden": {
     "et": "Aed",
@@ -1834,12 +1732,6 @@
     "en": "Your client",
     "ru": "Ваш клиент",
     "es": "Tu cliente"
-  },
-  "desk.sukodaClient": {
-    "et": "SUKODA klient",
-    "en": "SUKODA client",
-    "ru": "Клиент SUKODA",
-    "es": "Cliente de SUKODA"
   },
   "desk.emailLabel": {
     "et": "E-post",
@@ -1900,12 +1792,6 @@
     "en": "Ended",
     "ru": "Сотрудничество завершено",
     "es": "Colaboración terminada"
-  },
-  "desk.clientPaused": {
-    "et": "Pausil",
-    "en": "Paused",
-    "ru": "На паузе",
-    "es": "En pausa"
   },
   "desk.clientActive": {
     "et": "Aktiivne",
@@ -3389,12 +3275,6 @@
     "ru": "Цена",
     "es": "Precio"
   },
-  "home.includedLabel": {
-    "et": "Hinnas sees",
-    "en": "Included",
-    "ru": "Включено в цену",
-    "es": "Incluido en el precio"
-  },
   "home.pricePerVisit": {
     "et": "{amount} kord",
     "en": "{amount} a visit",
@@ -4420,12 +4300,6 @@
     "en": "Extras",
     "ru": "Дополнительно",
     "es": "Extras"
-  },
-  "home.agreeTime": {
-    "et": "Lepi aeg kokku",
-    "en": "Agree a time",
-    "ru": "Согласовать время",
-    "es": "Acordar una hora"
   },
   "home.alsoEach": {
     "et": "Igal visiidil lisaks",

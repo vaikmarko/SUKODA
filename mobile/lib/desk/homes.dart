@@ -30,11 +30,9 @@ String _isoOf(DateTime at) {
 
 const _freqKeys = {'weekly': 'desk.schedWeek', 'biweekly': 'desk.schedTwo', 'monthly': 'desk.schedMonth'};
 const _roleKeys = {
-  'warranty': 'desk.routeWarranty',
   'handyman': 'desk.roleHandyman',
   'childcare': 'desk.roleChildcare',
   'pets': 'desk.rolePets',
-  'building': 'desk.roleBuilding',
   'garden': 'desk.roleGarden',
   'cleaning': 'desk.roleCleaning',
 };
@@ -125,24 +123,13 @@ extension Homes on DeskView {
     return capFirst(parts.where((p) => p.isNotEmpty).join(' · '));
   }
 
-  /// clientSource: the developer's project and name, else her own client or one SUKODA sent
-  String clientSource(Map<String, dynamic> c) {
-    final brand = c['brand'];
-    if (_truthy(brand) && brand is Map) {
-      final s = [brand['project'], brand['name']].where(_truthy).join(' · ');
-      return s.isNotEmpty ? s : t('desk.sukodaClient');
-    }
-    return _truthy(c['ownHome']) ? t('desk.ownClient') : t('desk.sukodaClient');
-  }
-
   String sizeLabel(Object? s) {
     const keys = {'small': 'desk.sizeSmall', 'medium': 'desk.sizeMed', 'large': 'desk.sizeLarge'};
     return keys[s] != null ? t(keys[s]!) : _str(s);
   }
 
   /// The status line of the card
-  String statusText(Map<String, dynamic> c) =>
-      c['status'] != 'paid' ? t('desk.clientEnded') : (_truthy(c['pausedAt']) ? t('desk.clientPaused') : t('desk.clientActive'));
+  String statusText(Map<String, dynamic> c) => t(c['status'] == 'paid' ? 'desk.clientActive' : 'desk.clientEnded');
 
   /// scheduleLabel: „Iga 2 nädala tagant, teisipäev kell 10:00 · 180 min · 60 €“
   String scheduleLabel(Object? s) {
@@ -197,8 +184,8 @@ extension Homes on DeskView {
   bool homeRows(Map<String, dynamic> c) => _truthy(c['canEditHome']);
   bool scheduleRows(Map<String, dynamic> c) => _truthy(c['canEditHome']) && c['status'] == 'paid';
   bool canAddVisit(Map<String, dynamic> c) => c['status'] == 'paid';
-  bool canResend(Map<String, dynamic> c) => c['source'] == 'manual' && _truthy(c['canEditHome']);
-  bool canEnd(Map<String, dynamic> c) => c['status'] == 'paid' && (c['source'] == 'manual' || !_truthy(c['canEditHome']));
+  bool canResend(Map<String, dynamic> c) => _truthy(c['canEditHome']);
+  bool canEnd(Map<String, dynamic> c) => c['status'] == 'paid';
 
   List<InvoiceBlock> homeInvoice(Object? orderId) {
     final inv = me['invoice'];

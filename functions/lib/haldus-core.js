@@ -86,13 +86,10 @@ function ruPlural(n, one, few, many) {
  */
 const SERVICE_CATEGORIES = {
   cleaning: { et: 'Koristus', en: 'Cleaning', ru: 'Уборка', es: 'Limpieza', orderField: 'providerId', nameField: 'providerName' },
-  // Developer after-sales: the builder's warranty team handles defects, inspections and "how does this work"
-  warranty: { et: 'Garantii ja maja', en: 'Warranty & building', ru: 'Гарантия и дом', es: 'Garantía y vivienda', orderField: 'warrantyId', nameField: 'warrantyName' },
   flowers: { et: 'Lilled', en: 'Flowers', ru: 'Цветы', es: 'Flores', orderField: 'floristId', nameField: 'floristName' },
   handyman: { et: 'Remondimees', en: 'Handyman', ru: 'Мастер', es: 'Reparaciones', orderField: 'handymanId', nameField: 'handymanName' },
   childcare: { et: 'Lapsehoid', en: 'Childcare', ru: 'Няня', es: 'Cuidado de niños', orderField: 'childcareId', nameField: 'childcareName' },
   pets: { et: 'Lemmikloomad', en: 'Pet care', ru: 'Питомцы', es: 'Mascotas', orderField: 'petcareId', nameField: 'petcareName' },
-  building: { et: 'Maja ja haldur', en: 'Building & manager', ru: 'Дом и управляющий', es: 'Edificio y administrador', orderField: 'managerId', nameField: 'managerName' },
   garden: { et: 'Aed ja õu', en: 'Garden and outdoors', ru: 'Сад и двор', es: 'Jardín y exterior', orderField: 'gardenerId', nameField: 'gardenerName' },
 };
 
@@ -227,78 +224,6 @@ const SERVICE_CATALOGUE = [
     },
     priceHint: { et: 'alates 35 €', en: 'from 35 €', ru: 'от 35 €', es: 'desde 35 €' },
     durationMin: 0,
-  },
-  // — Garantii ja maja (arendaja järelteenindus) —
-  {
-    id: 'warranty-claim',
-    kind: 'issue', // a defect: description first, an inspection time is optional
-    category: 'warranty',
-    name: { et: 'Garantiiviga', en: 'Warranty claim', ru: 'Гарантийный случай', es: 'Defecto en garantía' },
-    description: {
-      et: 'Pragu, vuuk, uks või aken, niiskus, müra. Kahtluse korral küsi ikka.',
-      en: 'A crack, a joint, a door or window, damp, noise. If in doubt, ask anyway.', ru: 'Трещина, шов, дверь или окно, сырость, шум. Если сомневаетесь, всё равно спросите.', es: 'Una grieta, una junta, una puerta o ventana, humedad, ruido. Si tienes dudas, pregunta igualmente.',
-    },
-    priceHint: { et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии', es: 'Cubierto por la garantía' },
-    durationMin: 60,
-  },
-  {
-    id: 'warranty-inspection',
-    category: 'warranty',
-    name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр', es: 'Revisión de garantía' },
-    description: {
-      et: 'Garantiimeeskond käib kodu üle 1. ja 2. aasta lõpus.',
-      en: 'The warranty team walks through the home at the end of year 1 and year 2.', ru: 'Гарантийная команда осматривает дом в конце 1-го и 2-го года.', es: 'El equipo de garantía revisa la casa al final del primer y del segundo año.',
-    },
-    priceHint: { et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии', es: 'Cubierto por la garantía' },
-    durationMin: 90,
-  },
-  {
-    id: 'systems-tuning',
-    category: 'warranty',
-    name: { et: 'Kütte ja ventilatsiooni seadistus', en: 'Heating and ventilation setup', ru: 'Настройка отопления и вентиляции', es: 'Ajuste de calefacción y ventilación' },
-    description: {
-      et: 'Ventilatsiooni režiimid ja põrandakütte ajakavad sinu elurütmi järgi.',
-      en: 'Ventilation modes and floor-heating schedules set to your routine.', ru: 'Режимы вентиляции и расписание тёплого пола под ваш ритм.', es: 'Modos de la ventilación y horarios del suelo radiante, según tu rutina.',
-    },
-    priceHint: { et: 'Garantii korras', en: 'Under warranty', ru: 'По гарантии', es: 'Cubierto por la garantía' },
-    durationMin: 60,
-  },
-  {
-    id: 'home-manual',
-    kind: 'question', // answered in writing — no visit, no time
-    category: 'warranty',
-    name: { et: 'Küsimus kodu kohta', en: 'A question about the home', ru: 'Вопрос о доме', es: 'Pregunta sobre la casa' },
-    description: {
-      et: 'Ventilatsioon, peakraan, seadmete garantii. Vastame kirjalikult.',
-      en: 'Ventilation, the stopcock, appliance warranties. We reply in writing.', ru: 'Вентиляция, главный кран, гарантия на технику. Ответим письменно.', es: 'Ventilación, llave de paso general, garantía de los electrodomésticos. Respondemos por escrito.',
-    },
-    priceHint: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно', es: 'Gratis' },
-    durationMin: 30,
-  },
-  {
-    id: 'building-question',
-    kind: 'question', // answered in writing — no visit, no time
-    category: 'building',
-    name: { et: 'Küsimus maja ja ühistu kohta', en: 'A question about the building and the association', ru: 'Вопрос о доме и товариществе', es: 'Pregunta sobre el edificio y la comunidad' },
-    description: {
-      et: 'Parkimine, panipaik, võtmed, kodukord, arved. Haldur vastab kirjalikult.',
-      en: 'Parking, storage, keys, house rules, bills. The manager replies in writing.', ru: 'Парковка, кладовая, ключи, правила дома, счета. Управляющий ответит письменно.', es: 'Garaje, trastero, llaves, normas de la comunidad, recibos. El administrador responde por escrito.',
-    },
-    priceHint: { et: 'Tasuta', en: 'Free', ru: 'Бесплатно', es: 'Gratis' },
-    durationMin: 30,
-  },
-  {
-    id: 'extra-works',
-    kind: 'question', // a quote first — the builder's team replies in writing, the work is agreed from there
-    pricing: 'quote', // not free: the price label shows the hint, not “Tasuta”
-    category: 'warranty',
-    name: { et: 'Lisatööd ehitajalt', en: 'Extra works from the builder', ru: 'Дополнительные работы от застройщика', es: 'Trabajos adicionales de la constructora' },
-    description: {
-      et: 'Rõdu klaasimine, jahutus, lisapistikud. Ehitaja saadab enne hinnapakkumise.',
-      en: 'Balcony glazing, cooling, extra sockets. The builder sends a quote first.', ru: 'Остекление балкона, охлаждение, розетки. Застройщик сначала пришлёт смету.', es: 'Cerramiento del balcón, aire acondicionado, enchufes extra. La constructora te envía antes un presupuesto.',
-    },
-    priceHint: { et: 'Hinnapakkumine', en: 'Quote', ru: 'Смета', es: 'Presupuesto' },
-    durationMin: 30,
   },
   // — Remondimees —
   {
@@ -500,7 +425,7 @@ function getService(serviceId) {
   return SERVICE_BY_ID[serviceId] || null;
 }
 
-/** 'visit' (needs a time) · 'issue' (defect, time optional) · 'question' (answered in writing) */
+/** 'visit' (needs a time) · 'question' (answered in writing) */
 function serviceKind(serviceId) {
   const s = getService(serviceId);
   return (s && s.kind) || 'visit';
@@ -609,21 +534,6 @@ function requestedTimeLabel(preferredTime, timeWindow, lang, country) {
   return timeWindowLabel(timeWindow, lang, country);
 }
 
-/**
- * The resident sees the person who brought them. A developer or SUKODA home
- * stays one service; we do not replace the provider the household already has.
- */
-function providerBroughtHome(order) {
-  if (!order || typeof order !== 'object') return false;
-  const kind = order.ownerKind;
-  if (kind === 'provider-invited') return true;
-  if (kind === 'sukoda' || kind === 'developer') return false;
-  const by = String(order.createdBy || '');
-  if (by.startsWith('provider:') || by.startsWith('invite:') || order.inviteCardId) return true;
-  if ((order.brand && order.brand.name) || order.source === 'welcome' || by.startsWith('welcome:')) return false;
-  return order.billing === 'provider' && (order.source === 'manual' || order.source === 'provider');
-}
-
 // ------------------------------------------------------------
 // Contacts + notification recipients
 // ------------------------------------------------------------
@@ -723,12 +633,6 @@ function viewerRole(order, email) {
   if (normalizeEmail(order?.customer?.email) === e) return 'owner';
   const hit = (order?.contacts || []).find((c) => normalizeEmail(c?.email) === e);
   return hit?.role === 'tenant' ? 'tenant' : 'member';
-}
-
-/** A tenant sees the rhythm and the folder, not ownership papers. */
-function withoutOwnership(order) {
-  const drop = (list) => (Array.isArray(list) ? list.filter((d) => d && d.category !== 'ownership') : []);
-  return { ...(order || {}), documents: drop(order?.documents), buildingDocuments: drop(order?.buildingDocuments) };
 }
 
 /**
@@ -1497,9 +1401,9 @@ function postponeVisits(visits, from, to) {
  */
 const MAINTENANCE_CATALOGUE = [
   { id: 'vent-filters', name: { et: 'Ventilatsiooni filtrid', en: 'Ventilation filters', ru: 'Фильтры вентиляции', es: 'Filtros de ventilación' }, hint: { et: 'Vaheta või pese filtrid. Must filter annab kehva õhu ja suurema elektriarve.', en: 'Replace or wash the filters. A dirty filter means poor air and a higher electricity bill.', ru: 'Замените или промойте фильтры. Грязный фильтр даёт плохой воздух и больший счёт за электричество.', es: 'Cambia o lava los filtros. Un filtro sucio empeora el aire y sube la factura de electricidad.' }, intervalMonths: 6, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], byProvider: false },
-  // Two rows of a developer's new-build home, offered in no country; the demo home that has them keeps their names
-  { id: 'warranty-inspection', name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр', es: 'Revisión de garantía' }, hint: { et: 'Enne 1. ja 2. aasta lõppu. Kõik puudused lähevad ühte akti.', en: 'Before the end of year 1 and year 2. All defects go into one report.', ru: 'До конца 1-го и 2-го года. Все недостатки попадают в один акт.', es: 'Antes de que terminen el primer y el segundo año. Todos los defectos van en un solo informe.' }, intervalMonths: 12, serviceId: 'warranty-inspection', homeTypes: ['apartment', 'house'], countries: [] },
-  { id: 'sealant-check', name: { et: 'Silikoonvuukide kontroll', en: 'Silicone seal check', ru: 'Проверка силиконовых швов', es: 'Revisión de las juntas de silicona' }, hint: { et: 'Vannituba ja köök: pragunenud vuuk laseb vett läbi. Garantiiajal parandab ehitaja, hiljem tehnik.', en: 'Bathroom and kitchen: a cracked seal lets water through. The builder fixes it under warranty, the technician after that.', ru: 'Ванная и кухня: треснувший шов пропускает воду. По гарантии чинит застройщик, после гарантии техник.', es: 'Baño y cocina: una junta agrietada deja pasar el agua. Durante la garantía la repara la constructora; después, un técnico.' }, intervalMonths: 12, serviceId: 'warranty-claim', homeTypes: ['apartment', 'house', 'summer'], countries: [] },
+  // Two rows of the Arco demo home, offered in no country: an item stores no name, so they go when that home is deleted
+  { id: 'warranty-inspection', name: { et: 'Garantiiülevaatus', en: 'Warranty inspection', ru: 'Гарантийный осмотр', es: 'Revisión de garantía' }, hint: { et: 'Enne 1. ja 2. aasta lõppu. Kõik puudused lähevad ühte akti.', en: 'Before the end of year 1 and year 2. All defects go into one report.', ru: 'До конца 1-го и 2-го года. Все недостатки попадают в один акт.', es: 'Antes de que terminen el primer y el segundo año. Todos los defectos van en un solo informe.' }, intervalMonths: 12, serviceId: null, homeTypes: ['apartment', 'house'], countries: [] },
+  { id: 'sealant-check', name: { et: 'Silikoonvuukide kontroll', en: 'Silicone seal check', ru: 'Проверка силиконовых швов', es: 'Revisión de las juntas de silicona' }, hint: { et: 'Vannituba ja köök: pragunenud vuuk laseb vett läbi. Garantiiajal parandab ehitaja, hiljem tehnik.', en: 'Bathroom and kitchen: a cracked seal lets water through. The builder fixes it under warranty, the technician after that.', ru: 'Ванная и кухня: треснувший шов пропускает воду. По гарантии чинит застройщик, после гарантии техник.', es: 'Baño y cocina: una junta agrietada deja pasar el agua. Durante la garantía la repara la constructora; después, un técnico.' }, intervalMonths: 12, serviceId: null, homeTypes: ['apartment', 'house', 'summer'], countries: [] },
   { id: 'floor-heating', name: { et: 'Põrandakütte termostaadid', en: 'Floor-heating thermostats', ru: 'Термостаты тёплого пола', es: 'Termostatos del suelo radiante' }, hint: { et: 'Vaata enne kütteperioodi režiimid ja ajakavad üle. Tehnik teeb koos filtritega.', en: 'Check the modes and schedules before the heating season. The technician does it together with the filters.', ru: 'Проверьте режимы и расписание перед отопительным сезоном. Техник делает это вместе с фильтрами.', es: 'Revisa los modos y los horarios antes de la temporada de calefacción. El técnico lo hace junto con los filtros.' }, intervalMonths: 12, serviceId: 'vent-filters', homeTypes: ['apartment', 'house'], countries: ['EE'] },
   { id: 'washer-service', name: { et: 'Pesumasina hooldus', en: 'Washing machine service', ru: 'Обслуживание стиральной машины', es: 'Mantenimiento de la lavadora' }, hint: { et: 'Puhasta filter ja tihend, käivita tühi 90° programm.', en: 'Clean the filter and seal, run an empty 90° cycle.', ru: 'Очистите фильтр и уплотнитель, запустите пустую программу 90°.', es: 'Limpia el filtro y la goma de la puerta, y pon un programa en vacío a 90°.' }, intervalMonths: 3, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
   { id: 'dishwasher-filter', name: { et: 'Nõudepesumasina filter', en: 'Dishwasher filter', ru: 'Фильтр посудомоечной машины', es: 'Filtro del lavavajillas' }, hint: { et: 'Loputa filter ja pihustid, kontrolli soola ja loputusvahendit.', en: 'Rinse the filter and spray arms, check the salt and rinse aid.', ru: 'Промойте фильтр и разбрызгиватели, проверьте соль и ополаскиватель.', es: 'Enjuaga el filtro y los brazos aspersores, y revisa la sal y el abrillantador.' }, intervalMonths: 1, serviceId: 'appliance-care', homeTypes: ['apartment', 'house', 'summer'], byProvider: true },
@@ -1861,14 +1765,6 @@ function planCapMailDue(lastAt, nowMs) {
   return last == null || nowMs - last >= PLAN_CAP_MAIL_MS;
 }
 
-function ownerKindOf(order) {
-  const kind = order?.ownerKind;
-  if (kind === 'provider-invited' || kind === 'sukoda' || kind === 'developer') return kind;
-  if (order?.source === 'provider' || order?.source === 'invite') return 'provider-invited';
-  if (order?.brand?.name || order?.source === 'developer') return 'developer';
-  return 'sukoda';
-}
-
 /** A price the cleaner typed, such as "45 €" or "45,50". A range or "kokkuleppel" is not a sum. */
 function parseEuroCents(value) {
   const text = String(value || '').trim().toLowerCase().replace(/\s+/g, '');
@@ -2048,7 +1944,7 @@ function publicProviderCard(provider, stats = {}) {
   const avail = sanitizeAvailability(provider.availability || {});
   if (!avail.openForNewClients) return null;
   const services = (Array.isArray(provider.services) && provider.services.length ? provider.services : ['cleaning'])
-    .filter((s) => canHoldCategory(s) && s !== 'warranty' && s !== 'building');
+    .filter((s) => canHoldCategory(s));
   if (!services.length) return null;
   const area = [...new Set([String(provider.city || '').trim(), ...avail.districts].filter(Boolean))].join(', ');
   return {
@@ -2079,9 +1975,9 @@ function cleanerExtraPrice(availability, serviceId) {
   return String(availability.extraPrices[id] || '').trim();
 }
 
-/** "Hinnas sees" counts only in a home the cleaner brought: she bills it herself and SUKODA charges no card there. */
-function cleanerIncludedFor(order, availability, serviceId) {
-  if (!serviceId || !providerBroughtHome(order)) return false;
+/** The cleaner ticked "Hinnas sees" on this service */
+function cleanerIncludedFor(availability, serviceId) {
+  if (!serviceId) return false;
   return Array.isArray(availability?.includedExtras) && availability.includedExtras.includes(String(serviceId));
 }
 
@@ -2090,12 +1986,12 @@ function availabilityUpdate(stored, body) {
   return sanitizeAvailability({ includedExtras: stored?.includedExtras, ...(body || {}) });
 }
 
-/** The resident's label for a service in the price: the same words for the home's terms and the cleaner's own tick */
+/** The resident's label for a service in the price */
 const INCLUDED_LABEL = { et: 'Hinnas sees', en: 'Included', ru: 'Включено в цену', es: 'Incluido en el precio' };
 
-/** The cleaner's own "Hinnas sees" for this service in this home, in the resident's language, or null where it does not count */
-function cleanerIncludedLabel(order, availability, serviceId, lang) {
-  return cleanerIncludedFor(order, availability, serviceId) ? { text: pick(INCLUDED_LABEL, lang), included: true } : null;
+/** The cleaner's "Hinnas sees" for this service in the resident's language, or null */
+function cleanerIncludedLabel(availability, serviceId, lang) {
+  return cleanerIncludedFor(availability, serviceId) ? { text: pick(INCLUDED_LABEL, lang), included: true } : null;
 }
 
 /** The cleaner's typed prices a resident may receive: a "Hinnas sees" row's hidden price never leaves the desk */
@@ -2109,51 +2005,23 @@ function residentExtraPrices(availability) {
 }
 
 /**
- * Her typed price for a catalogue row, where it counts: a home she brought, which she bills herself.
- * A home that came through SUKODA or a developer is shown the guide price (Marko 3.12.2026).
- * Flowers are hers in every home: she buys them and the resident settles with her.
- */
-function cleanerPriceFor(order, availability, serviceId) {
-  return serviceId === 'flowers' || providerBroughtHome(order) ? cleanerExtraPrice(availability, serviceId) : '';
-}
-
-/** The price a resident reads beside a catalogue row: her price where it counts, else the guide price where this home is shown one */
-function residentPriceHint(order, availability, svc, lang, showPrices) {
-  return cleanerPriceFor(order, availability, svc?.id) || (showPrices ? pick(svc?.priceHint, lang, homeCountry(order)) || null : null);
-}
-
-/**
  * What a resident receives of the cleaner's own pricing: her price line, her catalogue prices and the services she named.
- * Only a home she brought gets prices; a ticked own service gets the "Hinnas sees" label instead of its stored price.
- * The services she named are hers to sell to her own clients: a home that came through SUKODA cannot order them, so it is not shown them.
+ * A ticked own service gets the "Hinnas sees" label instead of its stored price.
  */
-function residentProviderPrices(order, availability, lang) {
-  const mine = providerBroughtHome(order);
+function residentProviderPrices(availability, lang) {
   const rows = Array.isArray(availability?.ownServices) ? availability.ownServices : [];
   return {
-    priceNote: mine ? String(availability?.priceNote || '') : '',
-    extraPrices: Object.fromEntries(Object.keys(residentExtraPrices(availability)).map((id) => [id, cleanerPriceFor(order, availability, id)]).filter(([, price]) => price)),
-    ownServices: !mine ? [] : rows.map((o) => (o.included === true
+    priceNote: String(availability?.priceNote || ''),
+    extraPrices: residentExtraPrices(availability),
+    ownServices: rows.map((o) => (o.included === true
       ? { id: o.id, name: o.name, price: '', priceLabel: { text: pick(INCLUDED_LABEL, lang), included: true } }
       : { id: o.id, name: o.name, price: String(o.price || '') })),
   };
 }
 
-/**
- * The price a visit carries when the cleaner places it (confirm, „Lisa visiit“, an offer, the standing schedule). What she
- * typed counts in her own client's home, and for flowers anywhere, because she buys and bills them herself. In a home that
- * came through SUKODA the family was shown the guide price, so the visit carries none of hers.
- * A partner of another trade (handyman, garden…) keeps what they type, as before: their final price is not decided here.
- */
-function placedPrice(order, request, typed, role = 'cleaning') {
-  const r = request || {};
-  if (role !== 'cleaning' || providerBroughtHome(order) || r.serviceId === 'flowers') return String(typed || '').trim() || null;
-  return null;
-}
-
-/** The price a wish for her own service carries: hers, in a home she brought, unless the row is "Hinnas sees" */
-function ownServiceRequestPrice(order, row) {
-  if (!row || row.included === true || !providerBroughtHome(order)) return '';
+/** The price a wish for her own service carries: hers, unless the row is "Hinnas sees" */
+function ownServiceRequestPrice(row) {
+  if (!row || row.included === true) return '';
   return String(row.price || '').trim();
 }
 
@@ -2166,11 +2034,10 @@ function visitIncluded(order, provider, request, price) {
   if (price || !order || !provider || !provider.id || order.providerId !== provider.id) return false;
   const r = request || {};
   if (r.ownService) {
-    if (!providerBroughtHome(order)) return false;
     const row = sanitizeAvailability(provider.availability || {}).ownServices.find((x) => x.id === String(r.ownService.id || ''));
     return !!row && row.included === true;
   }
-  return cleanerIncludedFor(order, provider.availability, r.serviceId);
+  return cleanerIncludedFor(provider.availability, r.serviceId);
 }
 
 /** A catalogue description as the resident reads it: the sentence about the price is left out where the service is in the price */
@@ -2254,8 +2121,8 @@ function resolveServiceRoutes(order, provider) {
  * bypasses the new-booking notice window (`leadDays`), because the cleaner is
  * already coming to this home on that day.
  */
-function isDateAllowedForRequest({ preferredDate, timeWindow, todayStr, leadDays, category, kind, urgent, upcomingVisitDates }) {
-  if (!preferredDate || (kind || 'visit') !== 'visit' || urgent) return true;
+function isDateAllowedForRequest({ preferredDate, timeWindow, todayStr, leadDays, category, kind, upcomingVisitDates }) {
+  if (!preferredDate || (kind || 'visit') !== 'visit') return true;
   if (todayStr && preferredDate < todayStr) return false;
   if (timeWindow === 'with-visit') return true;
   if (Array.isArray(upcomingVisitDates) && upcomingVisitDates.includes(preferredDate)) return true;
@@ -2274,14 +2141,6 @@ function visitWindowOpen(scheduledAt, endTime, now, windowMs = 2 * 60 * 60 * 100
   if (!Number.isFinite(t)) return false;
   const close = Number.isFinite(end) ? Math.max(end, start) : start;
   return t >= start - windowMs && t <= close + windowMs;
-}
-
-function warrantyUntilDate(handoverAt, months = 24) {
-  const start = parseDateStr(handoverAt);
-  if (!start) return null;
-  const n = Number(months);
-  const span = Number.isInteger(n) && n > 0 && n <= 60 ? n : 24;
-  return toDateStr(addMonths(start, span));
 }
 
 /**
@@ -2483,37 +2342,6 @@ function withoutMember(order, email) {
   const contacts = (order?.contacts || []).filter((c) => normalizeEmail(c?.email) !== e);
   const contactEmails = (order?.contactEmails || []).filter((x) => normalizeEmail(x) !== e);
   return { contacts, contactEmails, ...devicesWithout(order, email) };
-}
-
-/**
- * A developer's apartment outlives its buyer: the record stays for the next owner, the buyer's own data
- * goes. Every other home is removed. Files the developer or the building added stay with a kept home.
- */
-function keepsHomeRecord(order) {
-  return ownerKindOf(order) === 'developer';
-}
-function residentFilesToDelete(order) {
-  const docs = Array.isArray(order?.documents) ? order.documents : [];
-  return docs
-    .filter((d) => d && d.file && d.file.path && (!keepsHomeRecord(order) || (d.source || 'home') === 'home'))
-    .map((d) => d.file.path);
-}
-function residentRecordPatch(order) {
-  const keep = (order?.documents || []).filter((d) => d && (d.source || 'home') !== 'home');
-  const address = String(order?.customer?.address || order?.recipient?.address || '').trim();
-  return {
-    customer: address ? { address, city: String(order?.customer?.city || '').trim() } : {},
-    recipient: null,
-    contacts: [],
-    contactEmails: [],
-    homeProfile: {},
-    documents: keep,
-    pushSubscriptions: [],
-    pushTokens: [],
-    stripeCustomerId: null,
-    stripeSubscriptionId: null,
-    residentSeenAt: null,
-  };
 }
 
 // ------------------------------------------------------------
@@ -2793,7 +2621,6 @@ module.exports = {
   portalViewer,
   reviewCode,
   planCapMailDue,
-  ownerKindOf,
   residentVisitPatch,
   providerVisitPatch,
   providerRequestPatch,
@@ -2802,9 +2629,6 @@ module.exports = {
   deletionRole,
   withoutMember,
   devicesWithout,
-  keepsHomeRecord,
-  residentFilesToDelete,
-  residentRecordPatch,
   parseEuroCents,
   deskCurrency,
   monthKey,
@@ -2822,12 +2646,9 @@ module.exports = {
   cleanerIncludedFor,
   availabilityUpdate,
   INCLUDED_LABEL,
-  cleanerPriceFor,
-  residentPriceHint,
   residentProviderPrices,
   ownServiceRequestPrice,
   visitIncluded,
-  placedPrice,
   serviceDescription,
   cleanerIncludedLabel,
   residentExtraPrices,
@@ -2835,7 +2656,6 @@ module.exports = {
   HELD_CATEGORIES,
   isDateAllowedForRequest,
   visitWindowOpen,
-  warrantyUntilDate,
   flowerPrice,
   FLOWER_REMINDER_DAYS,
   flowerReminderDue,
@@ -2883,7 +2703,6 @@ module.exports = {
   acceptedPrice,
   proposalState,
   interestSummary,
-  providerBroughtHome,
   MAX_CONTACTS,
   normalizeEmail,
   isHiddenEmail,
@@ -2895,7 +2714,6 @@ module.exports = {
   viewerRole,
   ownerEmail,
   homePeople,
-  withoutOwnership,
   homesForEmail,
   saleCustomer,
   FREQUENCIES,

@@ -30,7 +30,6 @@ function portal(over) {
     awayRange: (p) => p.from + (p.to && p.to !== p.from ? ' – ' + p.to : ''),
     visitLabel: () => 'Koristus',
     showProvider: true,
-    isNotCovered: (r) => r.outcome === 'not_covered',
     ...over,
   };
 }

@@ -114,7 +114,7 @@ Map<String, dynamic> deskMe(List<Map<String, dynamic>> bookings, {String zone = 
       'provider': {'name': 'Mari Maasikas', 'services': ['cleaning'], 'timeZone': zone},
       'customers': [
         {'id': 'o1', 'name': 'Kristiina Tammekivi', 'status': 'paid', 'ownHome': true, 'size': 'medium', 'address': 'Pärnu mnt 12-5, Tallinn', 'phone': '+372 5555 1234'},
-        {'id': 'o2', 'name': 'Jaan Kask', 'status': 'paid', 'ownHome': false, 'size': 'large', 'address': 'Tartu mnt 3-1, Tallinn'},
+        {'id': 'o2', 'name': 'Jaan Kask', 'status': 'paid', 'ownHome': true, 'size': 'large', 'address': 'Tartu mnt 3-1, Tallinn'},
       ],
       'bookings': bookings,
       'requests': [],
@@ -204,7 +204,6 @@ Map<String, dynamic> deskWishes() {
         'preferredTime': '10:15',
         'timeWindow': 'morning',
         'note': '',
-        'urgent': false,
         'access': '',
         'createdAt': '2026-12-09T10:00:00.000Z',
         'messages': [said('client', 'Palun pesta kõik aknad ka seestpoolt, rõdu uks samuti, ja vaadake üle kraan köögis.', '2026-12-09T10:00:00.000Z')],
@@ -212,7 +211,6 @@ Map<String, dynamic> deskWishes() {
       };
   me['requests'] = [
     w('w1', extra: {
-      'urgent': true,
       'access': 'Võti postkastis, kood 4512#',
       'flowerPrice': '35 €',
       'messages': [
@@ -221,7 +219,7 @@ Map<String, dynamic> deskWishes() {
         said('client', 'Laupäev sobib, kell kümme või hiljem.', '2026-12-09T10:00:00.000Z'),
       ],
     }),
-    w('w2', kind: 'issue', extra: {'serviceId': 'repair', 'serviceName': 'Kraan lekib', 'category': 'warranty', 'preferredDate': null, 'preferredTime': ''}),
+    w('w2', extra: {'serviceId': 'small-repairs', 'serviceName': 'Kraan lekib', 'category': 'handyman', 'preferredDate': null, 'preferredTime': ''}),
     w('w3', kind: 'question', extra: {'serviceName': 'Küsimus', 'preferredDate': null}),
     w('w4', type: 'reschedule', extra: {
       'targetBookingId': 'v3',
@@ -231,7 +229,7 @@ Map<String, dynamic> deskWishes() {
     }),
     w('w5', extra: {'proposal': {'date': '2026-12-14', 'time': '11:00', 'startAt': '2026-12-14T09:00:00.000Z', 'price': ''}}),
     w('w6', status: 'confirmed', extra: {'scheduledAt': '2026-12-15T08:00:00.000Z', 'confirmedAt': '2026-12-09T12:00:00.000Z'}),
-    w('w7', status: 'declined', kind: 'issue', extra: {'outcome': 'not_covered', 'declinedAt': '2026-12-09T12:00:00.000Z'}),
+    w('w7', status: 'declined', extra: {'declinedAt': '2026-12-09T12:00:00.000Z'}),
     // A visit wish declined: the longest chip, „НУЖНО НОВОЕ ВРЕМЯ“
     w('w9', status: 'declined', extra: {'declinedAt': '2026-12-09T11:00:00.000Z'}),
     w('w8', status: 'answered', kind: 'question', extra: {

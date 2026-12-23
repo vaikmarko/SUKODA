@@ -8,7 +8,6 @@ import '../dates.dart';
 import 'account.dart';
 import 'add_client.dart';
 import 'home_parts.dart';
-import 'requests.dart';
 import 'calendar.dart';
 import 'homes.dart';
 import 'today.dart';
@@ -1003,12 +1002,12 @@ class DeskState extends ChangeNotifier {
 
   /// The schedule `rule` landed: switched on, its updatedAt moved from `before` and the rule is the one sent; switched
   /// off, it is off. The server keeps the rule as sent (haldus-core.js sanitizeSchedule), so strings and an int compare.
-  /// The price it keeps trimmed and cut to 60, and only where it is hers to set (placedPrice, the app's priceApplies).
+  /// The price it keeps trimmed and cut to 60.
   bool _scheduleLanded(Object? id, Object? before, Map<String, dynamic> rule) {
     final s = view.customer(id)?['schedule'];
     if (s is! Map) return false;
     if (rule['active'] == false) return s['active'] == false;
-    var price = view.priceApplies({'orderId': id}, null) ? '${rule['price'] ?? ''}'.trim() : '';
+    var price = '${rule['price'] ?? ''}'.trim();
     if (price.length > 60) price = price.substring(0, 60);
     return s['active'] != false &&
         s['updatedAt'] != before &&

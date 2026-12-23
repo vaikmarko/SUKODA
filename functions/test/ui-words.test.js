@@ -61,7 +61,7 @@ const WORDS = [
   { word: ['Loobu', 'Cancel', 'Отмена'], desk: ['cancel'], resident: ['docCancel'] },
   { word: ['Sulge', 'Close', 'Закрыть'], desk: ['close'], resident: ['docClose'] },
   { word: ['Valmis', 'Done', 'Готово'], desk: ['doneClose'], resident: [] },
-  { word: ['Kinnita', 'Confirm', 'Подтвердить'], desk: ['confirmShort', 'confirmNotify'], resident: ['confirmWord'] },
+  { word: ['Kinnita', 'Confirm', 'Подтвердить'], desk: ['confirmShort', 'confirmNotify'], resident: [] },
   { word: ['Sobib', 'That works', 'Подходит'], desk: [], resident: ['proposalFits'] },
   { word: ['Paku teist aega', 'Suggest another time', 'Предложить другое время'], desk: ['proposeTime', 'proposeTitle'], resident: ['proposalOther', 'suggestDay', 'proposeTitle'] },
   { word: ['Muuda', 'Edit', 'Изменить'], desk: [], resident: ['edit'] },
@@ -82,7 +82,7 @@ const WORDS = [
   { word: ['Kustutan…', 'Deleting…', 'Удаление…'], desk: ['deleting'], resident: ['deleting'] },
   { word: ['Avan…', 'Opening…', 'Открытие…'], desk: ['opening'], resident: [] },
   { word: ['Vahetan…', 'Switching…', 'Смена тарифа…'], desk: ['switching'], resident: [] },
-  { word: ['Jätkan…', 'Resuming…', 'Возобновление…'], desk: ['resuming'], resident: ['resuming'] },
+  { word: ['Jätkan…', 'Resuming…', 'Возобновление…'], desk: ['resuming'], resident: [] },
   { word: ['Eemaldan…', 'Removing…', 'Удаление…'], desk: ['removing'], resident: ['removing'] },
   { word: ['Tühistan…', 'Cancelling…', 'Отмена визита…'], desk: ['cancellingVisit'], resident: [] },
   // The common errors (rule 4)

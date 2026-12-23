@@ -104,8 +104,6 @@ body {
   text-transform: uppercase;
   color: var(--color-muted);
 }
-/* On a photo. A modifier, because a Tailwind colour utility loses to the unlayered .eyebrow */
-.eyebrow.is-light { color: var(--color-paper); }
 /* Card that holds something the home already has (vs. something it can order) */
 .p-have { border-left: 2px solid var(--color-accent); }
 /* Kodu: the single next thing */

@@ -75,12 +75,12 @@ final screens = <String, Widget Function(AppState s)>{
   },
   'home': (s) => _home(s, extras: _homeExtras()),
   // Kodu (osa 6a): the visit card with the longest names, the away line and a question waiting under it
-  'kodu, the visit card': (s) => _home(s, extras: _homeExtras(away: [{'from': '2026-12-14', 'to': '2026-12-16'}], requests: [_waitingIssue])),
+  'kodu, the visit card': (s) => _home(s, extras: _homeExtras(away: [{'from': '2026-12-14', 'to': '2026-12-16'}], requests: [_waitingWish])),
   'kodu, an offer': (s) => _home(s, bookings: const [], extras: _homeExtras(requests: [_offer])),
   'kodu, a new time waiting': (s) => _home(s, extras: _homeExtras(requests: [_newTime])),
   'kodu, the extras failed': (s) => _home(s, bookings: const [], extras: null, error: s.t('app.loadFail')),
   'kodu, a visit with no name': (s) => _home(s, order: {'provider': null}, bookings: [{..._homeVisit, 'providerName': null}], extras: {..._homeExtras(), 'provider': null}),
-  'kodu, calm with the emergency line': (s) => _home(s, bookings: [_homeDone], extras: _homeExtras(brand: {'emergencyPhone': '+372 5555 0101'})),
+  'kodu, calm with a visit done': (s) => _home(s, bookings: [_homeDone], extras: _homeExtras()),
   'vestlus, confirmed with every fact': (s) => _home(s, extras: _homeExtras(requests: [_confirmedWish])),
   'vestlus, waiting with the form': (s) => _home(s, bookings: const [], extras: _homeExtras(requests: [_offer])),
   'ajad, every row': (s) => _home(s, bookings: [_homeVisit, _homeExtra, _homeDone], extras: _homeExtras(requests: [_newTime])),
@@ -702,7 +702,7 @@ const _spanish = {
   'kodu, a new time waiting',
   'kodu, the extras failed',
   'kodu, a visit with no name',
-  'kodu, calm with the emergency line',
+  'kodu, calm with a visit done',
   'vestlus, confirmed with every fact',
   'vestlus, waiting with the form',
   'ajad, every row',
@@ -974,8 +974,8 @@ Widget _home(
   return SukodaApp(state: s);
 }
 
-Map<String, dynamic> _homeExtras({List<Map<String, dynamic>> requests = const [], List<Map<String, dynamic>> away = const [], Map<String, dynamic>? brand}) =>
-    {'requests': requests, 'away': away, 'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}, 'brand': brand};
+Map<String, dynamic> _homeExtras({List<Map<String, dynamic>> requests = const [], List<Map<String, dynamic>> away = const []}) =>
+    {'requests': requests, 'away': away, 'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}};
 
 /// The server's 200 to „Muuda aega“ of the next visit (functions/haldus.js:6722)
 const _newTimeAsked = {
@@ -1096,12 +1096,7 @@ Map<String, dynamic> _kontoExtras({bool link = true, bool reminders = false}) =>
   'provider': {'name': 'Kristiina Tammekivi-Lepasaar', if (link) 'inviteUrl': _kontoLink},
   'maintenance': {'homeType': 'house', 'remindersEnabled': reminders, 'provider': {'name': 'Kristiina Tammekivi-Lepasaar'}},
   'categories': [
-    {
-      'id': 'cleaning',
-      'orderable': true,
-      'terms': {'quota': 'Kuni neli tundi korraga: köök, vannituba, magamistoad ja elutuba'},
-      'priceLabel': {'text': '35 € tund', 'included': false},
-    },
+    {'id': 'cleaning', 'orderable': true},
   ],
 };
 
@@ -1280,7 +1275,7 @@ const _homeDoneShort = {
   'kind': 'regular',
   'price': '60 €',
 };
-const _waitingIssue = {'id': 'r1', 'type': 'issue', 'kind': 'issue', 'status': 'requested', 'serviceName': 'Köögikraan tilgub ööpäevaringselt'};
+const _waitingWish = {'id': 'r1', 'type': 'visit', 'kind': 'question', 'status': 'requested', 'serviceName': 'Köögikraan tilgub ööpäevaringselt'};
 const _offer = {
   'id': 'r2',
   'type': 'visit',
@@ -2464,18 +2459,6 @@ void main() {
       expect(find.textContaining(factsLine('240 min · 70 €')), findsOneWidget);
     });
 
-    testWidgets('a home whose price is SUKODA\'s has no price field on its schedule', (tester) async {
-      final me = deskHomes();
-      (me['customers'] as List<Map<String, dynamic>>).first['ownHome'] = false;
-      final rig = await onHomes(tester, me: me);
-      final t = rig.state.t;
-      await openCard(tester, 'Kristiina Tammekivi-Lepasaar');
-      await _tapText(tester, t('desk.scheduleTitle'));
-      expect(eyebrow(t('desk.rhythmLabel')), findsOneWidget);
-      expect(eyebrow(t('desk.cleanPriceOpt')), findsNothing);
-      expect(find.byType(TextField), findsNothing);
-    });
-
     testWidgets('a form left with back saves nothing and opens again from what is saved', (tester) async {
       final rig = await onHomes(tester);
       final t = rig.state.t;
@@ -3266,7 +3249,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('three groups in the web\'s order, the dot on the dock, no Paku on an issue, the time now on a time change', (tester) async {
+    testWidgets('three groups in the web\'s order, the dot on the dock, a question answered in writing, the time now on a time change', (tester) async {
       final rig = await onWishes(tester);
       final t = rig.state.t;
       final v = rig.state.desk!.view;
@@ -3274,10 +3257,10 @@ void main() {
       expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.hint == t('app.wishesDot', {'n': '4'})), findsOneWidget, reason: 'the dot is read out');
       double top(String key) => tester.getTopLeft(find.text(t(key).toUpperCase()).first).dy;
       expect(top('desk.wishesWaiting') < top('desk.proposedWaiting'), isTrue);
-      final issue = cardOf('Kraan lekib');
-      expect(find.descendant(of: issue, matching: find.text(t('desk.confirmShort'))), findsOneWidget);
-      expect(find.descendant(of: issue, matching: find.text(t('desk.proposeTime'))), findsNothing, reason: 'the server answers an issue in writing');
-      expect(find.descendant(of: issue, matching: find.text(t('desk.notWarranty'))), findsOneWidget);
+      final repair = cardOf('Kraan lekib');
+      for (final label in ['desk.confirmShort', 'desk.proposeTime', 'desk.reply', 'desk.decline']) {
+        expect(find.descendant(of: repair, matching: find.text(t(label))), findsOneWidget, reason: label);
+      }
       final question = cardOf('Küsimus');
       expect(find.descendant(of: question, matching: find.widgetWithText(PGo, t('desk.reply'))), findsOneWidget);
       expect(find.descendant(of: question, matching: find.text(t('desk.confirmShort'))), findsNothing);
@@ -3286,7 +3269,7 @@ void main() {
       expect(find.descendant(of: move, matching: find.text(t('app.wishWas', {'when': v.whenMid(deskMorning.add(const Duration(hours: 25)).toIso8601String())}))), findsOneWidget);
       await tester.scrollUntilVisible(find.text(t('desk.proposeEdit')), 300);
       expect(find.text(t('desk.proposedLine', {'when': v.whenMid('2026-12-14', '11:00')})), findsOneWidget);
-      await tester.scrollUntilVisible(find.text(v.requestStatusLabel('declined', rig.state.desk!.wish('w7')).toUpperCase()), 300);
+      await tester.scrollUntilVisible(find.text(v.requestStatusLabel('declined', rig.state.desk!.wish('w7')).toUpperCase()).first, 300);
       expect(top('desk.proposedWaiting') < top('desk.handled'), isTrue);
       expect(find.text(t('desk.newMessage').toUpperCase()), findsOneWidget, reason: 'the client wrote after the answer');
       // An answered wish opens one at a time, with „Kirjuta kliendile“
@@ -3446,16 +3429,14 @@ void main() {
       expect(find.byWidgetPredicate((w) => w is Semantics && (w.properties.hint ?? '').startsWith(dot)), findsNothing);
     });
 
-    testWidgets('Pole garantii needs a reason, Ütle ära on a visit does not', (tester) async {
+    testWidgets('Ütle ära goes without a reason', (tester) async {
       final rig = await onWishes(tester);
       final t = rig.state.t;
-      for (final (card, label, needs) in [('Kraan lekib', t('desk.notWarranty'), true), ('Laupäev sobib, kell kümme või hiljem.', t('desk.decline'), false)]) {
-        await tapIn(tester, card, label);
-        final send = find.descendant(of: find.byType(BottomSheet), matching: find.byType(PGo));
-        expect(tester.widget<PGo>(send).onPressed == null, needs);
-        await tester.tap(find.text(t('desk.cancel')));
-        await tester.pumpAndSettle();
-      }
+      await tapIn(tester, 'Kraan lekib', t('desk.decline'));
+      final send = find.descendant(of: find.byType(BottomSheet), matching: find.byType(PGo));
+      expect(tester.widget<PGo>(send).onPressed, isNotNull);
+      await tester.tap(find.text(t('desk.cancel')));
+      await tester.pumpAndSettle();
     });
   });
 
@@ -3979,7 +3960,6 @@ void main() {
       expect(tester.getSemantics(find.byType(PGo2)), isSemantics(isButton: true, isEnabled: true, hasTapAction: true, label: 'Muuda aega'));
       expect(find.bySemanticsLabel(RegExp(r'Kristiina.*Muuda aega', dotAll: true)), findsNothing);
       expect(find.text('Vaata aegu'), findsOneWidget);
-      expect(find.textContaining('Avarii'), findsNothing, reason: 'no emergency number in this home');
       // Read out as one card; the initial's circle is not a word of its own
       expect(find.bySemanticsLabel(RegExp(r'^Järgmine visiit.*10:00.*Teisipäev, 15\. detsember.*Kristiina', dotAll: true)), findsOneWidget);
       expect(find.bySemanticsLabel(RegExp(r'\nK\n')), findsNothing);
@@ -4726,7 +4706,7 @@ void main() {
       expect(find.text('Kristiina Tammekivi-Lepasaare põik 112-45'), findsOneWidget);
       expect(find.text('Andmeid ei õnnestunud laadida. Proovi uuesti.'), findsOneWidget);
       expect(tester.widget<PLink>(find.widgetWithText(PLink, 'Proovi uuesti')).onPressed, isNull);
-      reply.complete(json(200, _homeExtras(requests: [_waitingIssue])));
+      reply.complete(json(200, _homeExtras(requests: [_waitingWish])));
       await tester.pumpAndSettle();
       expect(rig.paths, ['GET /api/me/extras']);
       expect(rig.calls.single.url.queryParameters['lang'], 'et');
@@ -4741,11 +4721,10 @@ void main() {
       expect(find.text('Vaatan, mis sind ootab'), findsNothing);
     });
 
-    testWidgets('calm: the card with „Telli teenus“, which opens Telli (minu.html:103); „Vaata aegu“ for the visits done and the emergency number', (tester) async {
-      await open(tester, screens['kodu, calm with the emergency line']!);
+    testWidgets('calm: the card with „Telli teenus“, which opens Telli (minu.html:103); „Vaata aegu“ for the visits done', (tester) async {
+      await open(tester, screens['kodu, calm with a visit done']!);
       expect(find.text('Järgmist visiiti ei ole plaanis'), findsOneWidget);
       expect(find.text(_calmBody), findsOneWidget);
-      expect(find.text('Avarii 24h: +372 5555 0101'), findsOneWidget);
       await press(tester, find.text('Vaata aegu'));
       await tester.pumpAndSettle();
       expect(find.text('Tehtud visiidid'.toUpperCase()), findsOneWidget);
@@ -4760,35 +4739,9 @@ void main() {
       expect(find.text('Järgmist visiiti ei ole plaanis'), findsNothing);
     });
 
-    testWidgets('the emergency number calls, from anywhere on its line, as the web\'s tel: link', (tester) async {
-      final was = UrlLauncherPlatform.instance;
-      final opened = _Launcher();
-      UrlLauncherPlatform.instance = opened;
-      addTearDown(() => UrlLauncherPlatform.instance = was);
-      final handle = tester.ensureSemantics();
-      await open(tester, screens['kodu, calm with the emergency line']!);
-      final line = find.text('Avarii 24h: +372 5555 0101');
-      await tester.ensureVisible(line);
-      await tester.pumpAndSettle();
-      expect(tester.getSemantics(line).getSemanticsData().flagsCollection.isLink, isTrue);
-      expect(tester.getSize(find.ancestor(of: line, matching: find.byType(ConstrainedBox)).first).height, greaterThanOrEqualTo(48));
-      final number = (tester.widget<Text>(line).textSpan! as TextSpan).children!.last as TextSpan;
-      expect([number.text, number.style?.decoration], ['+372 5555 0101', TextDecoration.underline], reason: 'a link in a sentence is underlined');
-      // „Avarii 24h:“ at the line's start opens it too, not only the number, and so does the line's empty space
-      final box = tester.getRect(find.ancestor(of: line, matching: find.byType(GestureDetector)).first);
-      final text = tester.getRect(line);
-      await tester.tapAt(Offset(box.left + 4, box.center.dy));
-      final empty = text.right < box.right - 8 ? Offset(box.right - 4, box.center.dy) : Offset(box.left + 4, (box.top + text.top) / 2);
-      expect(box.contains(empty) && !text.contains(empty), isTrue, reason: 'a point on the line outside its text');
-      await tester.tapAt(empty);
-      await tester.pumpAndSettle();
-      expect(opened.urls, ['tel:+37255550101', 'tel:+37255550101']);
-      handle.dispose();
-    });
-
     testWidgets('calm: „Telli teenus“ clears the line of a failed „Sobib“, as the web\'s runNext', (tester) async {
       late Rig rig;
-      rig = await open(tester, screens['kodu, calm with the emergency line']!, answer: (req) async => switch (req.url.path) {
+      rig = await open(tester, screens['kodu, calm with a visit done']!, answer: (req) async => switch (req.url.path) {
         '/api/me/requests/accept-proposal' => json(409, {'error': {'et': 'Aega kinnitatakse just praegu. Proovi hetke pärast uuesti.'}}),
         '/api/me' => json(200, rig.state.home!.me),
         _ => json(200, rig.state.home!.extras!),
@@ -5700,17 +5653,6 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('Kokkulepe with nothing included shows no „Sisaldub“ line; an hourly price is the price', (tester) async {
-      final extras = _kontoExtras()
-        ..['categories'] = [
-          {'id': 'cleaning', 'orderable': true, 'priceLabel': {'text': '35 € tund', 'included': false}},
-        ];
-      final rig = await open(tester, order: {..._kontoOrder, 'schedule': {'frequency': 'weekly', 'active': true}}, extras: extras);
-      await _push(tester, DealScreen(state: rig.state, home: rig.state.home!));
-      expect(find.text(rig.state.t('home.includedLabel')), findsNothing);
-      expect(find.widgetWithText(PLine, '35 € tund'), findsOneWidget);
-    });
-
     testWidgets('each row opens its screen with its title and „‹ Konto“, which goes back to Konto', (tester) async {
       await open(tester);
       await tapText(tester, 'Konto');
@@ -5725,13 +5667,11 @@ void main() {
       }
     });
 
-    testWidgets('Kokkulepe: the rhythm, the price and what is included; „Kirjuta …“ opens the note with no visit, back to Kokkulepe', (tester) async {
+    testWidgets('Kokkulepe: the rhythm and the price; „Kirjuta …“ opens the note with no visit, back to Kokkulepe', (tester) async {
       final rig = await open(tester);
       await _push(tester, DealScreen(state: rig.state, home: rig.state.home!));
       expect(find.widgetWithText(PLine, 'Üle nädala, kolmapäev 10:00'), findsOneWidget);
       expect(find.widgetWithText(PLine, '145,50 € kord'), findsOneWidget);
-      expect(find.text(rig.state.t('home.includedLabel')), findsOneWidget);
-      expect(find.text('Kuni neli tundi korraga: köök, vannituba, magamistoad ja elutuba'), findsOneWidget);
       // Igal visiidil lisaks · Lilled is a row that leads to Telli (osa 7f)
       expect(find.byType(PRow), findsNothing);
       await tapText(tester, 'Kirjuta Kristiinale, kui midagi muutub');
@@ -5991,7 +5931,7 @@ void main() {
       expect(find.text(rig.state.t('home.saveFailed')), findsNothing);
     });
 
-    testWidgets('Juhised: a segment shows the press at once and sends once; a refusal puts the server\'s back with a line; a developer\'s home has none', (tester) async {
+    testWidgets('Juhised: a segment shows the press at once and sends once; a refusal puts the server\'s back with a line', (tester) async {
       var hold = Completer<http.Response>();
       final rig = await open(tester, answer: (req) => req.url.path == '/api/me/home-type' ? hold.future : Future.value(json(200, {})));
       await _push(tester, HomeNotesScreen(state: rig.state, home: rig.state.home!, edit: true));
@@ -6011,11 +5951,6 @@ void main() {
       await tester.pumpAndSettle();
       expect([for (final l in ['Korter', 'Maja', 'Suvila']) seg(tester, l).on], [true, false, false]);
       expect(find.text(rig.state.t('home.saveFailed')), findsOneWidget);
-      // A developer's home: its type is the developer's (minu.js x-show="!brand")
-      final branded = await open(tester, extras: {..._kontoExtras(), 'brand': {'name': 'Arendaja OÜ'}});
-      await _push(tester, HomeNotesScreen(state: branded.state, home: branded.state.home!, edit: true));
-      expect(find.byType(PChoice), findsNothing);
-      expect(find.byType(TextField), findsNWidgets(7));
     });
 
     testWidgets('Juhised before the extras: the segments show the order\'s type and rest, a failed load says so with „Proovi uuesti“, and the fields still save', (tester) async {
@@ -7414,7 +7349,6 @@ void main() {
         'timeWindow': 'with-visit',
         'note': 'Palun ka rõdu klaasid.',
         'access': 'Võti postkastis',
-        'urgent': false,
         'addonIds': <Object>[],
       });
       expect(find.text(s.home!.view.telliDoneText('windows', {'providerName': 'Kristi Kask'})), findsOneWidget);
@@ -7915,16 +7849,16 @@ void main() {
       final s = rig.state, t = s.t;
       final v = s.home!.view;
       await _push(tester, HomeUpkeepScreen(state: s, home: s.home!));
-      // A warranty defect and a service the catalogue lacks have no „Telli“
+      // A service the catalogue lacks and an item with no service have no „Telli“
       for (final (name, link) in [
         ('Silikoonvuukide kontroll', null),
         ('Ventilatsiooni filtrid', null),
-        ('Garantiiülevaatus', t('home.agreeTime')),
+        ('Garantiiülevaatus', null),
         ('Muru niitmine', t('home.wantDoer')),
         ('Pesumasina hooldus', t('home.orderVerb')),
       ]) {
         await tapText(tester, name);
-        for (final word in [t('home.orderVerb'), t('home.agreeTime'), t('home.wantDoer')]) {
+        for (final word in [t('home.orderVerb'), t('home.wantDoer')]) {
           expect(find.widgetWithText(PLink, word), word == link ? findsOneWidget : findsNothing, reason: '$name $word');
         }
       }

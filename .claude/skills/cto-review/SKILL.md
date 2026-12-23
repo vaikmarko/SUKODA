@@ -101,7 +101,7 @@ Then the platform, read-only:
 `(cd functions && npm ls --package-lock-only --depth=0; npm outdated; npm audit --omit=dev)`. In a
 fresh worktree without `functions/node_modules`, `npm outdated` shows the current version as
 MISSING: `npm ls` reads it from the lockfile, and so does the audit. A high or critical advisory in a
-direct dependency that reads request bodies (`zod`, `cors`) outranks the rest. Then the support
+direct dependency that reads requests (`cors`) outranks the rest. Then the support
 dates of the Node runtime in `firebase.json` `functions.runtime` (it overrides `engines`; a
 mismatch with `engines` or with the CI Node is a finding) and of the `firebase-functions` major in
 use, from Google's runtime support page, with the date read. A decommissioned runtime blocks every
@@ -129,10 +129,10 @@ git diff "$prev"..HEAD -- package.json functions/package.json | grep '^[+-] '
 Read every new or changed route in full:
 - **Auth first, then body.** `authenticateProvider(req)` on desk routes, the client session on
   portal routes; every query scoped to `provider.id` or the session's `orderId`; an `orderId` from
-  the body checked against the caller. Pre-session routes (sign-in, signup, lunasta, the Stripe and
-  Cal webhooks) are legitimate exceptions: list each with its guard (rate limit, signature), never
+  the body checked against the caller. Pre-session routes (sign-in, signup, lunasta, the Stripe
+  webhook) are legitimate exceptions: list each with its guard (rate limit, signature), never
   skip one silently.
-- **Input capped:** `str(v, max)`, `core.sanitize*` or a Zod schema from `functions/lib/schemas.js`.
+- **Input capped:** `str(v, max)` or `core.sanitize*`.
 - **Errors** as `{ error: { et, en, ru } }`; no `err.message`, stack, Firestore path or Stripe body
   reaches the client.
 - **Idempotent** where the UI can double-submit (redeem, confirm, complete, pay, invite): state
@@ -203,8 +203,8 @@ Then answer:
   the catalogue)? Name the coupling.
 - What is solved twice (an `api()` helper per page, `langOf` in core and in `haldus.js`, date
   formatting per page)? 3+ copies → name the shared helper and sketch it; 2 → note it.
-- What legacy still runs (Cal.com, the archived subscription flow, Arco remnants per
-  `docs/plaanid/2026-11-22-arco-ja-arendaja-valja.md`, `admin.html` endpoints in `index.js`)?
+- What legacy still runs (the archived subscription flow, the printed gift codes, `admin.html`
+  endpoints in `index.js`)?
 - What must change before the decided builds: the Flutter app on the same API; Finland with a fourth
   language and an invoice that shows the labour share?
 - What is good and should be copied? Name the cleanest recent piece and why.

@@ -17,10 +17,10 @@ const { emails } = require('../functions/haldus')({
   getStripe: () => null,
   formatDate: (d, lang) => new Intl.DateTimeFormat(loc(lang), { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ }).format(d),
   formatTime: (d) => new Intl.DateTimeFormat('et-EE', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(d),
-  tallinnLocalDateTimeToISOString: (d, t) => `${d}T${t}:00+02:00`, tallinnParts: () => ({}), escapeHtml: esc, calService: null, NOTIFICATION_EMAIL: 'x@example.com',
+  tallinnLocalDateTimeToISOString: (d, t) => `${d}T${t}:00+02:00`, tallinnParts: () => ({}), escapeHtml: esc, NOTIFICATION_EMAIL: 'x@example.com',
 });
 
-const order = { customerName: 'Mari Tamm', customer: { name: 'Mari Tamm', email: 'mari@example.com' }, customerAddress: 'Pirita tee 12, Tallinn', address: 'Pirita tee 12, Tallinn', lang: 'et', ownerKind: 'provider-invited', providerName: 'Kristi Kask' };
+const order = { customerName: 'Mari Tamm', customer: { name: 'Mari Tamm', email: 'mari@example.com' }, customerAddress: 'Pirita tee 12, Tallinn', address: 'Pirita tee 12, Tallinn', lang: 'et', providerName: 'Kristi Kask' };
 const start = new Date('2026-12-08T08:00:00Z');
 const booking = { scheduledAt: start, endTime: new Date('2026-12-08T10:00:00Z'), address: order.address, price: '60 €' };
 const provider = { id: 'p1', name: 'Kristi Kask', email: 'kristi@example.com', services: ['cleaning'], lang: 'et' };

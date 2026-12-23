@@ -14,7 +14,6 @@ alwaysApply: false
 | Portal / desk / admin / lunasta handlers, e-mail templates, crons | `functions/haldus.js` (factory, receives `sendEmail`, `db`) | `/verify` against emulator or demo account |
 | Landing checkout, Stripe webhooks, gift cards, legacy client portal | `functions/index.js` | `/verify` |
 | Shared config, rate limit, secrets | `functions/lib/config.js` | — |
-| Zod schemas for request bodies | `functions/lib/schemas.js` | unit test if non-trivial |
 | New integrations (Hausing, Graph, push) | `functions/lib/<name>.js` — one file per external system, credentials via `SECRETS`, defensive parsing, never leaks upstream errors to the client | unit test for mapping/parsing with fixtures |
 
 Never add Firebase or network calls to `haldus-core.js`. If a helper needs `db`, it belongs in `haldus.js`.
@@ -23,7 +22,7 @@ Never add Firebase or network calls to `haldus-core.js`. If a helper needs `db`,
 
 - Routes are keys `'METHOD /api/…'` in `haldusHandlers`, `portalHandlers`, `adminHandlers`, `lunastaHandlers`; each router has a rate limit. New route → same map, same shape.
 - **Auth first, then body.** Provider routes: `authenticateProvider(req)`; portal routes: the client session helper. Every Firestore query is scoped to `provider.id` or the session's `orderId`. Never trust an `orderId` from the body without checking it belongs to the caller.
-- Input: `str(v, max)` and `core.sanitize*` helpers, or a Zod schema from `lib/schemas.js`. Cap every string and array.
+- Input: `str(v, max)` and `core.sanitize*` helpers. Cap every string and array.
 - **Languages are `et | en | ru`.** `langOf(order)` returns one of the three (extend it when you touch it; today it knows only et/en). Every user-facing text object is `{ et, en, ru }`; pick with one helper `pick(obj, lang)` that falls back to `et`. Never `const et = lang !== 'en'` in new code — that pattern is binary and is why the templates cannot do Russian today.
 - Error responses: `res.status(4xx).json({ error: { et: '…', en: '…', ru: '…' } })` for new handlers — plain sentences for the screen ("Nimi on kohustuslik" / "Name is required" / "Укажите имя"). Legacy handlers return a single Estonian string; convert them when touched. Never leak stack traces, Firestore paths or Stripe error bodies.
 - Success responses: `{ success: true, … }` or the serialized object (`serializeBooking`, `serializeRequest`, `serializeCustomer`). Reuse the serializers; do not hand-build a second shape of the same object.

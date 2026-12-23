@@ -28,7 +28,6 @@ Map<String, dynamic> _view(Map<String, dynamic> desk, Map<String, dynamic> view)
   for (final c in v.customers) {
     homes['${c['id']}'] = {
       'when': v.homeWhen(c),
-      'source': v.clientSource(c),
       'size': v.sizeLabel(c['size']),
       'status': v.statusText(c),
       'profile': v.hasHomeProfile(c) ? [for (final r in v.profileRows(c)) [r.$1, r.$2]] : null,
