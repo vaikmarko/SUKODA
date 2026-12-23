@@ -29,7 +29,7 @@ Järjekord:
 
 ## 3. App Store
 
-Rakendus on Epic Ship OÜ enda Apple'i arendajakontol. Seis 23.12.2026: App ID `ee.sukoda.app` koos teavitustega, rakenduse kirje SUKODA (põhikeel English (U.K.)), App Store Connecti API võti ja APNs-võti on tehtud. Ehitus 1.1.0 (1) on TestFlightis ja valmis testimiseks. Testijate rühma veel ei ole.
+Rakendus on Epic Ship OÜ enda Apple'i arendajakontol. Seis 23.12.2026: App ID `ee.sukoda.app` koos teavitustega, rakenduse kirje SUKODA (põhikeel English (U.K.)), App Store Connecti API võti ja APNs-võti on tehtud. Ehitus 1.1.1 (2) on TestFlightis ja valmis testimiseks. Google Play sisemisel rajal on veel 1.1.0, ilma viimase ülevaatuse parandusteta. Testijate rühma veel ei ole.
 
 Marko teeb:
 - laeb APNs-võtme (`.p8`) Firebase'i (Project settings → Cloud Messaging → APNs Authentication Key), nii arenduse kui ka toodangu reale;
