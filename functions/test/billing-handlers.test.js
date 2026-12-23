@@ -939,7 +939,7 @@ function providerMails(lang, country, deps = {}) {
   const provider = { id: 'p1', name: 'Kodukord', contactName: 'Anna', email: 'anna@example.com', ...(lang ? { lang } : {}), ...(country ? { country } : {}) };
   const order = { customer: { name: 'Mari Kask', email: 'kati@example.com', address: 'Pikk 1', phone: '+372 5555 5555' }, providerId: 'p1', inviteCode: 'AB12CD', ...(country ? { country } : {}) };
   const start = new Date('2026-12-15T08:00:00Z');
-  // Templates that take the desk's language directly get it as providerMailLang would pass it
+  // Templates that take the desk's language directly get it as deskVoice would pass it
   const L = lang || 'et';
   return {
     away: E.awayProviderEmail({ provider, order, period: { from: '2026-12-20', to: '2026-12-27', note: 'Key next door' }, cancelled: [{ scheduledAt: start }] }),
@@ -1113,7 +1113,7 @@ test('a housekeeper with no address of her own: the notice reaches SUKODA\'s inb
     return b.mails.map((m) => [m.to, m.subject]);
   };
   assert.deepEqual(await cancel({ lang: 'ru' }), [['mari@example.com', 'SUKODA | Заявка отменена: Окна и балкон — Kati']]);
-  assert.deepEqual(await cancel({ lang: 'ru', email: '' }), [['x@example.com', 'SUKODA | Soov tühistatud: Aknad ja rõdu — Kati']]);
+  assert.deepEqual(await cancel({ lang: 'ru', email: '' }), [['x@example.com', 'SUKODA | Soov tühistatud: Aknad ja rõdu — Kati (suunamata — SUKODA käsitleb)']]);
 });
 
 test('the time the housekeeper confirms is written into the family\'s thread in the family\'s language', async (t) => {
@@ -2521,6 +2521,42 @@ test('a family\'s wish goes to its housekeeper and SUKODA gets no copy; a questi
   assert.match(ours.subject, /suunamata/);
   assert.ok(!CYRILLIC.test(ours.subject));
   assert.doesNotMatch(ours.html, /Võti matt/, 'the way in is for a housekeeper only');
+});
+
+test('what a family writes later goes where its wish goes: to the desk, or to SUKODA when nobody can answer there', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
+  const wish = (more) => ({ orderId: 'o1', providerId: 'p1', status: 'requested', serviceId: 'windows', customerName: 'Kati', messages: [], ...more });
+  const does = {
+    message: ['/api/me/requests/message', { requestId: 'r1', text: 'Kas tuled homme?' }],
+    cancel: ['/api/me/requests/cancel', { requestId: 'r1' }],
+    'new time': ['/api/me/requests/reschedule', { bookingId: 'v1', preferredDate: '2026-12-17', preferredTime: '10:00' }],
+    // Asked before SUKODA let the old time go at once: opening the page lets it go and tells the desk
+    'old time let go': ['/api/me/extras', undefined],
+  };
+  for (const [what, [path, body]] of Object.entries(does)) {
+    const run = async (desk) => {
+      const b = boot({ services: ['cleaning'], lang: 'ru', ...desk }, { client: HOME, orders: { o1: cleanHome() }, deps: { formatDate: wordDate, formatTime: clock } });
+      b.db._cols.bookings = new Map([['v1', { ...cleanAt('2026-12-15T08:00:00Z'), orderId: 'o1', providerId: 'p1' }]]);
+      b.db._cols.serviceRequests = new Map([['r1', wish(what === 'old time let go' ? { type: 'reschedule', targetBookingId: 'v1', preferredDate: '2026-12-17' } : {})]]);
+      const r = await b.call(path, body, bearer(await ownerOf(b)), 'portalExtrasApi', body ? 'POST' : 'GET');
+      assert.equal(r.status, 200, `${what}: ${JSON.stringify(r.body)}`);
+      return b.mails.filter((m) => m.to !== 'kati@example.com');
+    };
+    const hers = await run({});
+    assert.deepEqual(hers.map((m) => m.to), ['mari@example.com'], what);
+    assert.match(hers[0].subject, CYRILLIC, `${what}: in her language`);
+    if (what === 'message') assert.doesNotMatch(hers[0].html, /Pikk 1|kati@example\.com/, 'she answers on her desk');
+    for (const desk of [{ status: 'disabled' }, { email: '' }, { status: 'disabled', country: 'US' }]) {
+      const news = await run(desk);
+      const where = `${what} ${JSON.stringify(desk)}`;
+      assert.deepEqual(news.map((m) => m.to), ['x@example.com'], where);
+      assert.match(news[0].subject, /suunamata — SUKODA käsitleb/, where);
+      assert.doesNotMatch(news[0].subject + news[0].html, CYRILLIC, where);
+      // SUKODA has no desk to answer on: its letter says whose home it is and how to reach them
+      assert.match(news[0].html, /Pikk 1[\s\S]*kati@example\.com/, where);
+      assert.doesNotMatch(news[0].html, /Vasta töölaual|\d [AP]M/, where);
+    }
+  }
 });
 
 test('flowers ordered with an extra clean go where it goes and close with it, and the wish shows the new time', async (t) => {

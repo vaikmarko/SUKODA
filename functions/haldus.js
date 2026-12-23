@@ -175,7 +175,7 @@ module.exports = function createHaldus(deps) {
   }
 
   // ============================================================
-  // Email copy: the resident's in the home's language (langOf(order)), the housekeeper's in her desk's (providerMailLang)
+  // Email copy: the resident's in the home's language (langOf(order)), the housekeeper's in her desk's (deskVoice)
   // ============================================================
 
   const T = {
@@ -1420,9 +1420,9 @@ module.exports = function createHaldus(deps) {
     return { reminded };
   }
 
-  /** The housekeeper's mail language: her desk's; a mail that goes to SUKODA's inbox instead (no address of hers) is Estonian */
-  function providerMailLang(provider) {
-    return providerReplyTo(provider) ? langOf(provider) : 'et';
+  /** How a letter to the housekeeper is written: in her desk's language and country; SUKODA's copy (mailAnswerer) in Estonian, `ours` */
+  function deskVoice(provider) {
+    return answererTo(provider) ? { lang: langOf(provider), country: core.countryOf(provider) } : { lang: 'et', ours: true };
   }
 
   // Provider-facing, in `lang` (the desk's); the button opens the desk unless `cta` says otherwise
@@ -1444,7 +1444,11 @@ module.exports = function createHaldus(deps) {
     };
   }
 
-  /** `lang` and `country`: providerMailLang(provider) and her desk's country for her; 'et' and no country for SUKODA's copy */
+  /** Whose home it is and how to reach them */
+  const homeRows = (order, tt) => ROW(tt.address, escapeHtml(primaryAddress(order) || '-'))
+    + ROW(tt.pRowContact, `${escapeHtml(primaryEmail(order))}${order.customer?.phone ? ' · ' + escapeHtml(order.customer.phone) : ''}`);
+
+  /** `lang` and `country`: deskVoice(provider) */
   function providerNewRequestEmail({ order, request, lang, country }) {
     const L = langOf(lang);
     const tt = t(L, country);
@@ -1480,8 +1484,7 @@ module.exports = function createHaldus(deps) {
           ${request.flowerPrice ? ROW(tt.pRowFlowerSum, escapeHtml(request.flowerPrice)) : ''}
           ${request.access ? ROW(tt.pRowAccess, escapeHtml(request.access)) : ''}
           ${request.note ? ROW(kind === 'question' ? tt.pRowQuestion : tt.note, escapeHtml(request.note)) : ''}
-          ${ROW(tt.address, escapeHtml(primaryAddress(order) || '-'))}
-          ${ROW(tt.pRowContact, `${escapeHtml(primaryEmail(order))}${order.customer?.phone ? ' · ' + escapeHtml(order.customer.phone) : ''}`)}
+          ${homeRows(order, tt)}
         </div>`,
         { href: `${HALDUS_URL}?tab=requests` }, L),
     };
@@ -1595,6 +1598,15 @@ module.exports = function createHaldus(deps) {
   function providerReplyTo(provider) {
     const e = core.normalizeEmail(provider?.notifyEmail || provider?.email);
     return core.isValidEmail(e) ? e : undefined;
+  }
+  /** Where a family's wish is answered: the desk's address, or none when nobody can answer there (no address, or suspended: that desk cannot be opened) */
+  function answererTo(provider) {
+    return provider?.status === 'disabled' ? undefined : providerReplyTo(provider);
+  }
+  /** What a family writes on a wish: to its desk, or to SUKODA, which answers when the desk cannot */
+  async function mailAnswerer(provider, mail) {
+    const to = answererTo(provider);
+    await sendEmail(to ? { to, ...mail } : { to: NOTIFICATION_EMAIL, ...mail, subject: `${mail.subject} (suunamata — SUKODA käsitleb)` });
   }
   /** The desk's address for a family's answer; not a hidden one, because Apple passes on only the letters SUKODA sends. */
   function familyReplyTo(provider) {
@@ -2016,8 +2028,7 @@ module.exports = function createHaldus(deps) {
       const released = await releaseVisitForNewTime(ref, doc.data());
       if (!released) continue;
       const provider = await loadProvider(request.providerId);
-      const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to, ...providerNewRequestEmail({ order, request, lang: providerMailLang(provider), country: core.countryOf(provider) }) });
+      await mailAnswerer(provider, providerNewRequestEmail({ order, request, ...deskVoice(provider) }));
     }
   }
 
@@ -2858,9 +2869,9 @@ module.exports = function createHaldus(deps) {
     return msg;
   }
 
-  /** To the housekeeper: the resident cancelled a wish she had not answered yet. `lang`: providerMailLang(provider) */
+  /** To the housekeeper: the resident cancelled a wish she had not answered yet. `lang`, `country`, `ours`: deskVoice(provider) */
   /** `extras`: confirmed visits that go with the wish, each as its own line, so she does not buy the flowers */
-  function requestCancelledProviderEmail({ request, lang, extras = [], zone, country }) {
+  function requestCancelledProviderEmail({ order, request, lang, ours, extras = [], zone, country }) {
     const L = langOf(lang);
     const tt = t(L, country);
     const svc = requestName(request, L, country);
@@ -2870,7 +2881,7 @@ module.exports = function createHaldus(deps) {
     }).join('');
     return {
       subject: tt.pCancelSubj(svc, request.customerName || request.customerEmail),
-      html: providerWrap(tt.pCancelTitle, tt.pCancelIntro(escapeHtml(request.customerName || tt.pClient), escapeHtml(svc)), rows ? `<table style="width:100%;border-collapse:collapse;">${rows}</table>` : '', undefined, L),
+      html: providerWrap(tt.pCancelTitle, tt.pCancelIntro(escapeHtml(request.customerName || tt.pClient), escapeHtml(svc)), (rows ? `<table style="width:100%;border-collapse:collapse;">${rows}</table>` : '') + (ours ? homeRows(order, tt) : ''), undefined, L),
     };
   }
 
@@ -2885,16 +2896,19 @@ module.exports = function createHaldus(deps) {
     return mail;
   }
 
-  function requestMessageEmail({ toSide, order, request, requestId, fromName, text, lang, country = core.homeCountry(order) }) {
+  function requestMessageEmail({ toSide, order, request, requestId, fromName, text, lang, ours, country = core.homeCountry(order) }) {
     const svc = requestName(request, lang, country);
     const title = core.pick({ et: `Uus sõnum: ${svc}`, en: `New message: ${svc}`, ru: `Новое сообщение: ${svc}`, es: `Nuevo mensaje: ${svc}` }, lang);
     if (toSide === 'provider') {
-      // `lang` is the desk's here (providerMailLang)
+      // `lang` is the desk's here (deskVoice)
       const pt = t(lang, country);
+      const from = escapeHtml(fromName || primaryName(order) || pt.pClient);
+      // SUKODA answers outside the desk, so its copy says whose home it is and how to reach them
+      const intro = ours ? `${from} kirjutas teemal „${escapeHtml(svc)}“. Tegija seda kirja ei saa. Vasta kliendile ise.` : pt.pMsgIntro(from, escapeHtml(svc));
       return {
         subject: pt.pMsgSubj(svc, primaryName(order) || primaryEmail(order)),
-        html: providerWrap(pt.pMsgTitle, pt.pMsgIntro(escapeHtml(fromName || primaryName(order) || pt.pClient), escapeHtml(svc)),
-          `<div style="background:#FFFFFF;padding:20px 24px;margin:16px 0;font-size:15px;line-height:1.6;color:#141312;border: 1px solid #E6E0D8;border-radius: 20px;">${escapeHtml(text).replace(/\n/g, '<br>')}</div>`,
+        html: providerWrap(pt.pMsgTitle, intro,
+          `<div style="background:#FFFFFF;padding:20px 24px;margin:16px 0;font-size:15px;line-height:1.6;color:#141312;border: 1px solid #E6E0D8;border-radius: 20px;">${escapeHtml(text).replace(/\n/g, '<br>')}</div>${ours ? homeRows(order, pt) : ''}`,
           { href: `${HALDUS_URL}?tab=requests` }, langOf(lang)),
       };
     }
@@ -3427,8 +3441,7 @@ module.exports = function createHaldus(deps) {
         `<div style="background:#FFFFFF;padding:28px;border: 1px solid #E6E0D8;border-radius: 20px;">
           ${LABEL(tt.pHome)}
           <p style="margin:0;font-weight: 400;color:#141312;font-size:20px;font-family:'Cormorant Garamond', Georgia, 'Times New Roman', serif;">${escapeHtml(name)}</p>
-          ${ROW(tt.address, escapeHtml(primaryAddress(order) || '-'))}
-          ${ROW(tt.pRowContact, `${escapeHtml(primaryEmail(order))}${order.customer?.phone ? ' · ' + escapeHtml(order.customer.phone) : ''}`)}
+          ${homeRows(order, tt)}
           ${ROW(tt.pInviteCode, escapeHtml(order.inviteCode || ''))}
         </div>`,
         { href: `${HALDUS_URL}?tab=customers` }, L),
@@ -6007,20 +6020,17 @@ module.exports = function createHaldus(deps) {
   }
 
   async function finishRequest({ order, provider, ref, request, lang }) {
-    // A suspended desk cannot be opened, so nobody would answer there
-    const providerTo = provider?.status === 'disabled' ? '' : providerReplyTo(provider);
     // Who answers the family: the letter and the page name them. Null when SUKODA does, so nobody is promised
-    const answeredBy = providerTo ? (provider.name || null) : null;
+    const answeredBy = answererTo(provider) ? (provider.name || null) : null;
     await notifyRequest(order, request, requestReceivedEmail({ order, request, requestId: ref.id, providerName: answeredBy || '', lang }), { replyTo: PORTAL_REPLY_TO });
-    if (providerTo) {
-      const providerMail = providerNewRequestEmail({ order, request, lang: providerMailLang(provider), country: core.countryOf(provider) });
-      await sendEmail({ to: providerTo, ...providerMail });
+    if (answererTo(provider)) {
+      const providerMail = providerNewRequestEmail({ order, request, ...deskVoice(provider) });
+      await mailAnswerer(provider, providerMail);
       await deliverMailPush('providers', provider, providerMail);
       return answeredBy;
     }
     // Nobody to answer at the home (no housekeeper, or her desk is suspended): SUKODA does. It has no way in: the family writes that for the housekeeper only
-    const opsMail = providerNewRequestEmail({ order, request: { ...request, access: '' }, lang: 'et' });
-    await sendEmail({ to: NOTIFICATION_EMAIL, ...opsMail, subject: `${opsMail.subject} (suunamata — SUKODA käsitleb)` });
+    await mailAnswerer(null, providerNewRequestEmail({ order, request: { ...request, access: '' }, lang: 'et' }));
     return answeredBy;
   }
 
@@ -6643,9 +6653,8 @@ module.exports = function createHaldus(deps) {
       await releaseVisitForNewTime(bookingRef, booking);
 
       await notifyRequest(order, request, requestReceivedEmail({ order, request, requestId: ref.id, providerName: provider?.name || '', lang }), { replyTo: PORTAL_REPLY_TO });
-      const providerMail = providerNewRequestEmail({ order, request, lang: providerMailLang(provider), country: core.countryOf(provider) });
-      const providerTo = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to: providerTo, ...providerMail });
+      const providerMail = providerNewRequestEmail({ order, request, ...deskVoice(provider) });
+      await mailAnswerer(provider, providerMail);
       if (provider) await deliverMailPush('providers', provider, providerMail);
 
       res.status(200).json({ success: true, request: { ...serializeRequest(ref.id, request, { country: core.homeCountry(order) }), serviceName: requestName(request, lang, core.homeCountry(order)), createdAt: new Date().toISOString() }, providerName: provider?.name || null });
@@ -6676,8 +6685,7 @@ module.exports = function createHaldus(deps) {
         await ref.update({ proposal: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() });
       }
       const provider = await loadProvider(r.providerId);
-      const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to, ...requestMessageEmail({ toSide: 'provider', order, request: r, fromName: name, text, lang: providerMailLang(provider), country: core.countryOf(provider) }) });
+      await mailAnswerer(provider, requestMessageEmail({ toSide: 'provider', order, request: r, fromName: name, text, ...deskVoice(provider) }));
       const fresh = await ref.get();
       res.status(200).json({ success: true, request: { ...serializeRequest(ref.id, fresh.data(), { country: core.homeCountry(order) }), serviceName: requestName(fresh.data(), langOf(order), core.homeCountry(order)) }, message: { ...msg, at: msg.at.toISOString() } });
     },
@@ -6707,8 +6715,7 @@ module.exports = function createHaldus(deps) {
       // The specialist turned it down herself: nothing to tell her, unless flowers she has confirmed go too
       if (r.status === 'declined' && !extras.length) return res.status(200).json({ success: true });
       const provider = await loadProvider(r.providerId);
-      const to = providerReplyTo(provider) || NOTIFICATION_EMAIL;
-      await sendEmail({ to, ...requestCancelledProviderEmail({ request: r, lang: providerMailLang(provider), extras: extras.map((x) => x.data()), zone: core.homeZone(order), country: core.countryOf(provider) }) });
+      await mailAnswerer(provider, requestCancelledProviderEmail({ order, request: r, ...deskVoice(provider), extras: extras.map((x) => x.data()), zone: core.homeZone(order) }));
       res.status(200).json({ success: true });
     },
     /**
