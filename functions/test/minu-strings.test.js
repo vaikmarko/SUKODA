@@ -31,13 +31,10 @@ test('the home actions open the screen they name', () => {
   assert.doesNotMatch(writeChunk, /lastVisit/);
   assert.match(html, /kind === 'profile'\) \{ this\.activeTab = 'mine'; this\.openMine\('notes'\); this\.profileEditing = true; return; \}/);
   assert.match(html, /x-show="nextThing\.away"/);
-  const dealAt = html.indexOf('get dealIncludes');
-  assert.doesNotMatch(html.slice(dealAt, dealAt + 450), /includedShort/);
 
   const mine = read('assets/js/minu/minu.js');
   assert.match(mine, /openTelli\('flowers'\)/);
   assert.doesNotMatch(mine, /setTelliOpen\('flowers'\)/);
-  assert.match(mine, /x-show="dealIncludes"/);
 
   const desk = read('haldus.html');
   const tomorrowAt = desk.indexOf('tomorrowVisits');

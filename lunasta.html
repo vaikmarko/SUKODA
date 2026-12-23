@@ -253,8 +253,7 @@
                     this.code = r.data.code || code;
                     if (r.data.provider) this.provider = r.data.provider;
                     if (r.data.state === 'invite') { this.state = 'invite'; }
-                    // 'welcome' was the developer's handover card. Those cards are no longer honoured.
-                    else if (r.data.state === 'notfound' || r.data.state === 'welcome' || !r.data.state) { this.error = this.t('errNotFound'); this.state = 'input'; }
+                    else if (r.data.state === 'notfound' || !r.data.state) { this.error = this.t('errNotFound'); this.state = 'input'; }
                     else this.state = r.data.state;
                 } catch (e) {
                     this.error = this.t('errNet');
@@ -270,7 +269,7 @@
                     const r = await this.post('/api/lunasta/redeem', { code: this.code, lang: this.lang, ...this.form });
                     if (r.status === 429) { this.error = this.t('errMany'); this.state = 'invite'; return; }
                     if (r.ok) { this.doneEmail = r.data.email || this.form.email; this.state = 'done'; return; }
-                    if (r.data.state && r.data.state !== 'invite' && r.data.state !== 'welcome' && r.data.state !== 'notfound') { this.state = r.data.state; return; }
+                    if (r.data.state && r.data.state !== 'invite' && r.data.state !== 'notfound') { this.state = r.data.state; return; }
                     this.error = this.errText(r.data.error, 'errFail');
                     this.state = 'invite';
                 } catch (e) {

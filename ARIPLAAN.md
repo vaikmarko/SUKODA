@@ -206,7 +206,6 @@ Automaatne: Stripe sooduskoodid, Firestore jälgimine, e-kirja teavitus.
 | Andmebaas | Firebase Firestore | €0 |
 | Maksed | Stripe (automaatne) | 1.4% + €0.25 |
 | E-kirjad | Resend | €0-20/kuu |
-| Broneerimine | Cal.com | €0 |
 | Domeen | sukoda.ee | €15/aasta |
 
 Automatiseeritud: checkout → makse → e-kirjad → broneerimine → follow-up → soovituskood.

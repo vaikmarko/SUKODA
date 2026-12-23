@@ -105,6 +105,8 @@ Marko otsus 23.11: Cristelle kahe kodu Arco pärandväljad ei loe, tema lisatud 
 - Neli üldist sõnastikuvõtit (Salvestan, Loobu, Eemalda, Sulge) kolisid kausta moodulist ühisesse sõnastikku, sest neid kasutavad ka teised vaated.
 - Kontrollitud: taustateenus laeb, `npm run check` roheline (96 testi; kausta ja SharePointi testid läksid koos koodiga). Emulaatoris ega brauseris sisselogituna kontrollimata.
 
-### Lõik 5c (ootab Marko otsust)
+### Lõik 5c (valge silt ja garantii eemaldatud 23.12.2026)
 - **Lepingulise partneri pakett.** `effectivePlan` loeb lepinguliseks iga koristaja, kelle konto lõi admin. Selline koristaja ei saa praegu ise kliente lisada, tal ei ole kutselinki ega paketi valikut. Paketi eemaldamine paneb ta tasuta paketile (kuni 3 kodu). Kui Cristelle konto on admini loodud, muudab see tema piiranguid ja arveldust.
-- Valge silt (`order.brand`), kategooriad `warranty` ja `building`, garantiivisiidi meeldetuletus, omaniku liik `developer` makse jagamises (`splitVisitPayment`, sponsori eelarve) ja `terms.quota`.
+- **Välja võetud 23.12.2026:** valge silt (`order.brand`), kategooriad `warranty` ja `building` koos kuue teenusega kataloogis (`warranty-claim`, `warranty-inspection`, `systems-tuning`, `home-manual`, `building-question`, `extra-works`), kodu tingimused (`terms`, `terms.quota`), „Kiire“ ja „Ei kuulu garantii alla“, töölaua silt „SUKODA klient“. Iga pere on koduhoidja enda klient. Makse jagamine eemaldati juba varem (`d3b479f`).
+- **Alles teadlikult:** kodu hooldusrütmi (teine kataloog) read `warranty-inspection` ja `sealant-check` (nende järgi ei saa midagi tellida ja uutele kodudele neid ei pakuta), sest Arco näidiskodu kasutab neid päriskeskkonnas. Kui Marko laseb näidiskodu kustutada, lähevad ka need. Server vastab endiselt `ownHome: true`, sest poodi saadetud rakendus 1.2.1 vajab seda välja.
+- Andmete kontroll 23.12.2026 (ainult lugedes): valge silt, tingimused ja `warrantyId` on ainult Arco näidiskodul, kus visiite ei ole. Päris andmeid ei muudetud.

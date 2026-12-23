@@ -80,33 +80,6 @@ test('owner takes the home, a member only leaves it, a stranger is nobody', () =
   assert.deepEqual(left, { contacts: [], contactEmails: [], pushTokens: devices.pushTokens.slice(1), pushSubscriptions: [] });
 });
 
-test('a developer apartment stays for the next owner, only the buyer\'s own files go', () => {
-  const order = {
-    brand: { name: 'Arco' },
-    customer: { name: 'Anna', email: 'anna@example.com', phone: '+372', address: 'Iili 8-12', city: 'Tallinn' },
-    contacts: [{ email: 'jaan@example.com' }],
-    documents: [
-      { id: 'a', source: 'developer', file: { path: 'homes/o1/a/plan.pdf' } },
-      { id: 'b', source: 'home', file: { path: 'homes/o1/b/receipt.pdf' } },
-      { id: 'c', file: { path: 'homes/o1/c/photo.jpg' } },
-    ],
-  };
-  assert.equal(core.keepsHomeRecord(order), true);
-  assert.deepEqual(core.residentFilesToDelete(order), ['homes/o1/b/receipt.pdf', 'homes/o1/c/photo.jpg']);
-  const patch = core.residentRecordPatch(order);
-  assert.deepEqual(patch.customer, { address: 'Iili 8-12', city: 'Tallinn' });
-  assert.deepEqual(patch.contacts, []);
-  assert.deepEqual(patch.documents.map((d) => d.id), ['a']);
-  assert.deepEqual(patch.homeProfile, {});
-  assert.equal(patch.residentSeenAt, null, 'when the removed resident last opened the home stays with them');
-});
-
-test('any other home is removed with all of its files', () => {
-  const order = { ownerKind: 'provider-invited', documents: [{ id: 'a', source: 'provider', file: { path: 'homes/o2/a/x.pdf' } }] };
-  assert.equal(core.keepsHomeRecord(order), false);
-  assert.deepEqual(core.residentFilesToDelete(order), ['homes/o2/a/x.pdf']);
-});
-
 test('only the store apps are store apps', () => {
   assert.equal(core.storeApp('ios'), true);
   assert.equal(core.storeApp(' Android '), true);

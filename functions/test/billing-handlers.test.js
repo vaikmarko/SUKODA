@@ -152,7 +152,7 @@ function boot(provider, { client = null, orders = {}, deps = {} } = {}) {
     authenticateAdmin: async () => null, authenticateClient: client === HOME ? (req) => haldus.authenticateHome(req) : async () => client,
     sendEmail: async (m) => { log.push('mail: ' + m.subject); mails.push(m); }, sendClientMagicLink: async () => {},
     getStripe: () => stripe, formatDate: () => '', formatTime: () => '', tallinnLocalDateTimeToISOString: () => '', tallinnParts: () => ({}),
-    escapeHtml: (s) => String(s), calService: {}, NOTIFICATION_EMAIL: 'x@example.com',
+    escapeHtml: (s) => String(s), NOTIFICATION_EMAIL: 'x@example.com',
     ...deps,
   });
   async function call(pathname, body, headers = {}, fn = 'haldusApi', method = 'POST') {
@@ -947,10 +947,9 @@ function providerMails(lang, country, deps = {}) {
     flowersOne: E.cleanerFlowersReminderEmail({ provider, items: [{ order, booking: { scheduledAt: start, price: '35 €' }, wish: '' }] }),
     flowersTwo: E.cleanerFlowersReminderEmail({ provider, items: [{ order, booking: { scheduledAt: start } }, { order, booking: { scheduledAt: start } }] }),
     signIn: E.providerMagicLinkEmail('https://sukoda.ee/haldus?token=x', L, country),
-    wish: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'windows', preferredDate: '2026-12-18', timeWindow: 'morning', note: 'Please', urgent: true } }),
+    wish: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'windows', preferredDate: '2026-12-18', timeWindow: 'morning', note: 'Please' } }),
     placed: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'windows' } }),
-    question: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'home-manual', note: 'Where is the fuse box?' } }),
-    issue: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'warranty-claim', note: 'The tap drips', targetScheduledAt: start } }),
+    question: E.providerNewRequestEmail({ lang: L, country, order, request: { serviceId: 'cleaning-note', note: 'Where is the fuse box?' } }),
     reschedule: E.providerNewRequestEmail({ lang: L, country, order, request: { type: 'reschedule', targetScheduledAt: start } }),
     digest: E.providerDigestEmail({ provider, skipped: [{ customerName: 'Mari Kask', date: '2026-12-31', taken: true }] }),
     message: E.requestMessageEmail({ toSide: 'provider', order, request: { serviceId: 'deep-clean' }, fromName: 'Mari', text: 'Hi', lang: L, country }),
@@ -1007,13 +1006,10 @@ function familyMails(lang, country, deps = {}) {
     join: E.joinHomeEmail({ ...base, url: 'https://sukoda.ee/lunasta' }),
     away: E.awayCustomerEmail({ ...base, period, cancelled: [booking], by: 'customer' }),
     received: E.requestReceivedEmail({ ...base, request }),
-    question: E.requestReceivedEmail({ ...base, request: { ...request, serviceId: 'home-manual' } }),
+    question: E.requestReceivedEmail({ ...base, request: { ...request, serviceId: 'cleaning-note' } }),
     reschedule: E.requestReceivedEmail({ ...base, request: { ...request, type: 'reschedule' } }),
     declined: E.requestDeclinedEmail({ ...base, request, message: 'A clean on Monday?' }),
-    reviewed: E.requestDeclinedEmail({ ...base, request: { ...request, serviceId: 'warranty-claim' } }),
     answered: E.requestAnsweredEmail({ ...base, request, message: 'Yes' }),
-    issueReceived: E.requestReceivedEmail({ ...base, request: { ...request, serviceId: 'warranty-claim' } }),
-    issueAnswered: E.requestAnsweredEmail({ ...base, request: { ...request, serviceId: 'warranty-claim' }, message: 'Yes' }),
     completed: E.requestCompletedEmail({ ...base, request, note: 'Ok' }),
     message: E.requestMessageEmail({ toSide: 'client', ...base, request, fromName: provider.name, text: 'Hi' }),
     providerAway: E.providerAwayMail({ ...base, period, moves: [{ from: '2026-12-21', to: '2026-12-28', time: '10:00' }], country }),
@@ -1068,10 +1064,9 @@ test('no mail or push to a US home or a US desk keeps a British or a Spain Spani
 });
 
 test('a question to a Russian desk reaches her in Russian, and SUKODA gets no copy', async () => {
-  // A question goes to the home's warranty contact; here that is her
-  const order = { status: 'paid', providerId: 'p1', warrantyId: 'p1', lang: 'en', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
+  const order = { status: 'paid', providerId: 'p1', lang: 'en', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
   const b = boot({ lang: 'ru', name: 'Nadežda' }, { client: owner(order), orders: { o1: order } });
-  const r = await b.call('/api/me/requests', { serviceId: 'home-manual', note: 'Where is the fuse box?' }, {}, 'portalExtrasApi');
+  const r = await b.call('/api/me/requests', { serviceId: 'cleaning-note', note: 'Where is the fuse box?' }, {}, 'portalExtrasApi');
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const toHer = b.mails.find((m) => m.to === 'mari@example.com');
   assert.match(toHer.subject, /Вопрос/);
@@ -1663,6 +1658,55 @@ test('a family request carries its service name in every language of the list', 
   assert.equal(byId.r2.serviceNames.ru, 'Перенос визита');
 });
 
+test('the price the housekeeper types is the price that is kept: a visit, a confirmed wish, an offered time and the rhythm', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
+  const order = { status: 'paid', providerId: 'p1', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
+  const kept = async (price) => {
+    const b = boot({}, { orders: { o1: order }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+    const wish = { orderId: 'o1', providerId: 'p1', status: 'requested', serviceId: 'windows', customerName: 'Kati' };
+    b.db._cols.serviceRequests = new Map([['r1', { ...wish }], ['r2', { ...wish }]]);
+    const ok = async (path, body) => { const r = await b.call(path, body); assert.equal(r.status, 200, JSON.stringify(r.body)); };
+    await ok('/api/haldus/visits', { orderId: 'o1', date: '2026-12-14', time: '10:00', serviceId: 'windows', price });
+    await ok('/api/haldus/requests/confirm', { requestId: 'r1', date: '2026-12-15', time: '10:00', price });
+    await ok('/api/haldus/requests/propose', { requestId: 'r2', date: '2026-12-16', time: '10:00', price });
+    const visits = [...b.db._cols.bookings.values()].map((x) => x.price);
+    await ok('/api/haldus/schedule', { orderId: 'o1', schedule: { frequency: 'weekly', anchorDate: '2026-12-17', time: '10:00', durationMin: 120, price } });
+    return [visits, b.db._cols.serviceRequests.get('r2').proposal.price, b.db._cols.orders.get('o1').schedule.price];
+  };
+  assert.deepEqual(await kept(' 47 € '), [['47 €', '47 €'], '47 €', '47 €']);
+  assert.deepEqual(await kept(''), [[null, null], '', undefined]);
+});
+
+test('a family reads „Hinnas sees“ for an extra her visit price covers, and the housekeeper\'s own price for the others', async () => {
+  const order = { ...home(), providerId: 'p1' };
+  const availability = { offeredExtras: ['linens', 'windows'], includedExtras: ['linens'], extraPrices: { linens: '25 €', windows: '45 €' } };
+  const b = boot({ availability }, { client: owner(order), orders: { o1: order } });
+  const body = await getAs(b, '/api/me/extras', 'portalExtrasApi');
+  const label = (id) => body.catalogue.find((s) => s.id === id)?.priceLabel;
+  assert.deepEqual([label('linens'), label('windows')], [{ text: 'Hinnas sees', included: true }, { text: '45 €', included: false }]);
+});
+
+test('every home on the desk still carries ownHome: the phone app 1.2.1 reads its price field and month from it', async () => {
+  const order = { status: 'paid', providerId: 'p1', customer: { name: 'Kati', email: 'kati@example.com' } };
+  const b = boot({}, { orders: { o1: order, o2: { ...order, source: 'manual' } }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso } });
+  const { customers } = await getAs(b, '/api/haldus/me', 'haldusApi');
+  assert.deepEqual(customers.map((c) => c.ownHome), [true, true]);
+});
+
+test('an apartment nobody works in is offered no garden jobs, so its empty Telli shows the invite', async () => {
+  const garden = async (order, providers = {}) => {
+    const b = boot({}, { client: owner(order), orders: { o1: order } });
+    for (const [id, p] of Object.entries(providers)) b.db._cols.providers.set(id, p);
+    const body = await getAs(b, '/api/me/extras', 'portalExtrasApi');
+    assert.ok(body.catalogue.some((s) => s.id === 'small-repairs'), 'the catalogue was read');
+    return [body.categories.some((c) => c.id === 'garden'), body.catalogue.some((s) => s.category === 'garden')];
+  };
+  const flat = (more) => ({ ...home(), providerId: null, homeProfile: { homeType: 'apartment' }, ...more });
+  assert.deepEqual(await garden(flat()), [false, false]);
+  assert.deepEqual(await garden(flat({ gardenerId: 'g1' }), { g1: { name: 'Aed', category: 'garden', services: ['garden'], status: 'active' } }), [true, true]);
+  assert.deepEqual(await garden(flat({ homeProfile: { homeType: 'house' } })), [true, true]);
+});
+
 test('a desk answering a wish hears what went wrong in every language, so a Spanish desk reads Spanish', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
   const order = { status: 'paid', providerId: 'p1', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
@@ -1763,12 +1807,11 @@ test('the desk\'s client, visit and sign-in errors read in every language', asyn
   assert.deepEqual(rows.v4.labels, { et: 'Selles kodus · teine spetsialist · koristus', en: 'At this home · another specialist · cleaning', ru: 'В этом доме · другой специалист · уборка', es: 'En esta casa · otro profesional · limpieza' });
   // A name the provider typed stays as she typed it
   assert.deepEqual([rows.v5.labels.et, rows.v5.labels.en], ['Selles kodus · Mari · IKEA kapp', 'At this home · Mari · IKEA kapp']);
-  // The client is away that day; a home that came through SUKODA is ended by SUKODA
+  // The client is away that day
   order.awayPeriods = [{ id: 'a1', from: '2030-01-10', to: '2030-01-10' }];
   const away = await b.call('/api/haldus/visits', { orderId: 'o1', date: '2030-01-10', time: '10:00' });
   assert.deepEqual([away.status, away.body.code], [409, 'AWAY']);
   inEvery(away, 'Klient on sel päeval eemal. Vali teine päev või salvesta siiski.');
-  inEvery(await b.call('/api/haldus/customers/archive', { orderId: 'o1' }), 'See klient tuli SUKODA kaudu, seega saab koostöö lõpetada ainult SUKODA. Kirjuta tere@sukoda.ee.');
 });
 
 test('a family removing an away period that is gone reads it in its own language', async () => {
@@ -1789,10 +1832,10 @@ test('no error in haldus.js, index.js or the haldus-core checks that a desk or a
   const index = fs.readFileSync(path.join(TREE, 'index.js'), 'utf8');
   // The only plain strings left: technical English the pages replace with their own sentence (errText, failText),
   // and the family's accept-proposal answer, picked in the home's language before it is sent.
-  const TECHNICAL = new Set(['Active subscription', 'Booking not found', 'Failed to create new booking', 'Failed to queue webhook event', 'Forbidden',
+  const TECHNICAL = new Set(['Active subscription', 'Booking not found', 'Failed to queue webhook event', 'Forbidden',
     'Inactive home', 'Invalid category', 'Invalid email', 'Invalid home profile data', 'Invalid or expired token', 'Invalid preferredDate',
-    'Invalid signature', 'Invalid size', 'Invalid token', 'Method not allowed', 'Missing bookingId or newStartTime', 'Missing city', 'Not found',
-    'Server error', 'Subscription is already paused', 'Subscription is not active', 'Subscription is not paused', 'Unauthorized', 'Unknown action',
+    'Invalid token', 'Method not allowed', 'Not found',
+    'Server error', 'Unauthorized', 'Unknown action',
     'Unknown home type', 'Unknown service', 'Webhook not configured', 'confirm', 'mail', '${core.pick(taken, lang)} ${core.pick(next, lang, core.homeCountry(order))}']);
   // haldus-core's codes no page shows: saleCustomer's 'name' and 'email' (minu.html says its own handoverFail) and
   // toggleInvoicedHome's 'invalid' (invoices/mark answers with its own sentence)
@@ -1922,7 +1965,8 @@ test('a join link whose mail failed holds no new link back', async () => {
 });
 
 test('a deleted resident leaves no open join link', async () => {
-  const bucket = { deleteFiles: async () => {}, file: () => ({ delete: async () => {} }) };
+  const emptied = [];
+  const bucket = { deleteFiles: async ({ prefix }) => { emptied.push(prefix); }, file: () => ({ delete: async () => {} }) };
   const b = boot(handyDesk, { client: HOME, orders: { v1: herHome() }, deps: { admin: { storage: () => ({ bucket: () => bucket }) } } });
   await redeem(b);
   assert.equal(b.db._cols.homeJoins.size, 1);
@@ -1931,6 +1975,8 @@ test('a deleted resident leaves no open join link', async () => {
   const r = await b.call('/api/haldus/account/delete', { code: '654321' }, bearer(tok));
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(b.db._cols.homeJoins.size, 0);
+  assert.equal(b.db._cols.orders.has('v1'), false, 'the home goes with its owner');
+  assert.deepEqual(emptied, ['homes/v1/'], 'and so do all of its files');
 });
 
 test('invoices/mark with invoiced: true twice keeps the mark, as the app sends it again after a lost answer; the web\'s press without it toggles', async () => {
@@ -2387,9 +2433,9 @@ test('every time the housekeeper sets, moves or drops rings in the family\'s pho
   assert.deepEqual(away.slice(0, 2), ['visit_time', 'Visiidi aeg muutus']);
   const [schedule] = await run('/api/haldus/schedule', { orderId: 'o1', schedule: { frequency: 'weekly', anchorDate: '2026-12-17', time: '10:00', durationMin: 120 } }, {}, {});
   assert.deepEqual(schedule, ['visit_time', 'Sinu järgmised koristusajad', 'Neljapäev, 17. detsember, 10:00']);
-  assert.deepEqual(await run('/api/haldus/customers/away', { orderId: 'o1', from: '2026-12-15', to: '2026-12-15' }), [['visit_time', 'Eemalolek on kirjas', 'Sel ajal visiite ei toimu.']]);
+  assert.deepEqual(await run('/api/haldus/customers/away', { orderId: 'o1', from: '2026-12-15', to: '2026-12-15' }), [['visit_time', 'Eemalolek on kirjas', 'Mari märkis, et oled eemal. Sel ajal visiite ei toimu.']]);
   const period = { awayPeriods: [{ id: 'a1', from: '2026-12-15', to: '2026-12-15', createdBy: 'provider' }] };
-  assert.deepEqual(await run('/api/haldus/customers/away/remove', { orderId: 'o1', periodId: 'a1' }, period), [['visit_time', 'Eemalolek on eemaldatud', 'Visiidid jätkuvad tavapäraselt.']]);
+  assert.deepEqual(await run('/api/haldus/customers/away/remove', { orderId: 'o1', periodId: 'a1' }, period), [['visit_time', 'Eemalolek on eemaldatud', 'Mari teab, et oled siiski kodus. Visiidid jätkuvad tavapäraselt.']]);
   const weekly = { orderId: 'o1', schedule: { frequency: 'weekly', anchorDate: '2026-12-17', time: '10:00', durationMin: 120 } };
   for (const [path, body] of [['/api/haldus/visits', { orderId: 'o1', date: '2026-12-18', time: '10:00' }], ['/api/haldus/visits/reschedule', { bookingId: 'clean', date: '2026-12-17', time: '12:00' }], ['/api/haldus/visits/cancel', { bookingId: 'clean' }], ['/api/haldus/schedule', weekly]]) {
     assert.deepEqual(await run(path, { ...body, notify: false }), [], path);

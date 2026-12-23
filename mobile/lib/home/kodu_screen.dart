@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../app_state.dart';
-import '../desk/today_screen.dart' show openLink;
 import '../theme.dart';
 import '../widgets.dart';
 import 'home_state.dart';
@@ -14,7 +13,7 @@ import 'note_screen.dart';
 import 'thread_screen.dart';
 
 /// Kodu of the family (minu.html 2194–2251, plan osa 6a): the address, the next visit or the one thing that waits, „Ava
-/// kalender“ and the developer's emergency line. Only buttons whose screen exists are drawn: the offer and the thread
+/// kalender“. Only buttons whose screen exists are drawn: the offer and the thread
 /// since 6b, „Muuda aega“ since 6c, the last visit and „Kirjuta {nimi}“ since 6d, „Täida“ since 7b, away and Telli in
 /// slice 7.
 class KoduTab extends StatelessWidget {
@@ -67,8 +66,8 @@ class KoduTab extends StatelessWidget {
                   if (n.kind == 'proposal' && action != null) ...[
                     const SizedBox(height: 24),
                     _TwoAnswers(
-                      yes: home.proposalBusy ? t('home.confirming') : n.action,
-                      yesWords: '${n.action} ${t('home.confirming')}',
+                      yes: home.proposalBusy ? t('desk.confirming') : n.action,
+                      yesWords: '${n.action} ${t('desk.confirming')}',
                       other: n.action2 ?? '',
                       onYes: home.proposalBusy ? null : action,
                       onOther: home.proposalBusy ? null : _other(context, n),
@@ -111,36 +110,6 @@ class KoduTab extends StatelessWidget {
           if (v.calendarShown) ...[
             const SizedBox(height: 24),
             PLink(label: t('home.seeCalendar'), onPressed: () => openTimes(context, state, home)),
-          ],
-          if (v.emergencyPhone.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            // The web's tel: link (minu.html:2248); the whole line is the target, at least 48 px high
-            Semantics(
-              link: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => openLink(v.emergencyHref),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: '${t('home.emergency')}: '),
-                          // Underlined as a link in a sentence (.p-text-link); the web's line has no underline
-                          TextSpan(
-                            text: v.emergencyPhone,
-                            style: const TextStyle(color: C.black, decoration: TextDecoration.underline),
-                          ),
-                        ],
-                      ),
-                      style: Txt.quiet,
-                    ),
-                  ),
-                ),
-              ),
-            ),
           ],
         ],
       );

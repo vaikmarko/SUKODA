@@ -33,8 +33,8 @@ HomeView _home(Map<String, dynamic> home, String lang, String now) => HomeView(
 /// closed fields are turned; [turned] counts them, so the case cannot fall out of the fixture unseen
 var _turned = 0;
 
-/// The difference of osa 7f2 (plan, Veebist erineb), counted: Hooldus' „Telli“ is not there for a warranty defect or a service the
-/// home's catalogue lacks, where the web's link does nothing
+/// The difference of osa 7f2 (plan, Veebist erineb), counted: Hooldus' „Telli“ is not there for a service the home's
+/// catalogue lacks, where the web's link does nothing
 var _noOrder = 0;
 
 Map<String, dynamic> _onPurpose(Map<String, dynamic> home, Map<String, dynamic> want) {
@@ -48,7 +48,7 @@ Map<String, dynamic> _onPurpose(Map<String, dynamic> home, Map<String, dynamic> 
       for (final row in (upkeep['mine'] as List).cast<Map<String, dynamic>>())
         () {
           final id = items.cast<Map>().firstWhere((x) => x['name'] == row['name'])['serviceId'];
-          if (row['order'] != null && (id == 'warranty-claim' || !catalogue.contains(id))) {
+          if (row['order'] != null && !catalogue.contains(id)) {
             _noOrder++;
             return {...row, 'order': null};
           }
@@ -84,7 +84,6 @@ Map<String, dynamic> _view(Map<String, dynamic> home, Map<String, dynamic> view)
   return {
     'title': v.homeTitle(),
     'shown': {'title': v.titleShown, 'visit': visit != null, 'next': v.nextShown, 'calendar': v.calendarShown},
-    'emergency': v.emergencyPhone.isEmpty ? null : v.emergencyPhone,
     'next': v.nextThing.toJson(),
     'visit': visit == null
         ? null
@@ -161,7 +160,7 @@ Map<String, dynamic> _telli(HomeView v) {
 
   final offers = [
     for (final s in [...v.telliPrimaryExtras, ...v.telliConnectedPartnerServices]) offer(s),
-    if (v.telliFixRow) {'id': 'fix', 'name': v.t('home.orderFix'), 'meta': v.offerBlurb('small-repairs'), 'side': v.addonPrice('small-repairs')},
+    if (v.canOrderFixRow) {'id': 'fix', 'name': v.t('home.orderFix'), 'meta': v.offerBlurb('small-repairs'), 'side': v.addonPrice('small-repairs')},
     if (v.hasCleaner) {'id': 'note', 'name': v.t('home.otherWish'), 'meta': v.offerBlurb('note'), 'side': ''},
   ];
   final more = [for (final s in v.telliMoreExtras) offer(s)];
@@ -187,9 +186,14 @@ Map<String, dynamic> _telli(HomeView v) {
   }
 
   return {
-    'empty': v.extrasLoaded && v.serviceRows.isEmpty,
+    'empty': v.extrasLoaded && v.telliHasOffers && v.serviceRows.isEmpty,
     'rows': [for (final r in v.serviceRows) {'id': r.id, 'name': r.name, 'meta': r.meta, 'status': r.status, 'opens': r.request != null}],
-    'eyebrow': v.providerFirstName.isNotEmpty ? v.t('home.offersBy', {'name': v.providerFirstName}) : v.t('home.offersPlain'),
+    'noOffers': !v.extrasLoaded || v.telliHasOffers
+        ? null
+        : {'eyebrow': v.t('home.cleaning'), 'invite': v.telliInvites, 'text': v.t(v.telliInvites ? 'home.inviteLead' : 'home.inviteByOwner')},
+    'eyebrow': !v.telliHasOffers
+        ? null
+        : v.providerFirstName.isNotEmpty ? v.t('home.offersBy', {'name': v.providerFirstName}) : v.t('home.offersPlain'),
     'priceNote': v.telliPriceNote.isEmpty ? null : v.telliPriceNote,
     'cleanRow': v.canOrderCleanRow,
     'offers': offers,
@@ -252,7 +256,7 @@ Map<String, dynamic> _mine(HomeView v) => {
     for (final p in ['deal', 'away', 'notes', 'share', 'notify', 'lang', 'people', 'partners', 'upkeep']) p: v.minePaneTitle(p),
     'none': v.minePaneTitle(''),
   },
-  'deal': {'rhythm': v.dealRhythm, 'price': v.dealPrice, 'includes': v.dealIncludes.isEmpty ? null : v.dealIncludes, 'write': v.dealWrite},
+  'deal': {'rhythm': v.dealRhythm, 'price': v.dealPrice, 'write': v.dealWrite},
   'share': {
     'lead': v.shareLead,
     'initial': v.shareInitial,
@@ -267,7 +271,7 @@ Map<String, dynamic> _mine(HomeView v) => {
     'lead': v.t('home.keeperSees'),
     'filled': [for (final f in v.profileFilled) {'label': f.label, 'text': v.profileText(f.key)}],
     'fields': [for (final f in v.profileFields) {'key': f.key, 'label': f.label, 'hint': f.hint, 'long': f.long}],
-    'segments': v.homeTypeShown ? [for (final k in homeTypes) {'label': v.homeTypeLabel(k), 'on': v.maintenance['homeType'] == k}] : null,
+    'segments': [for (final k in homeTypes) {'label': v.homeTypeLabel(k), 'on': v.maintenance['homeType'] == k}],
   },
   // Pere (osa 7d): the cards, and the form as „Muuda“ opens it. The app draws the fields for the owner while the form is
   // open; the web also for a card whose id starts with „new-“ (its own id for a new card, which the server keeps)
@@ -619,14 +623,6 @@ void main() {
     expect((nameless.telliConfirms('clean'), nameless.telliConfirms('flowers')), ('', ''));
   });
 
-  test('Hooldus\' „Telli“ is not there for a warranty defect, also where the home\'s catalogue has the claim (osa 7f2)', () {
-    final v = telliView('hooldus: a catalogue to order from', change: (e) {
-      (e['catalogue'] as List).add({'id': 'warranty-claim', 'kind': 'issue', 'category': 'warranty', 'name': 'Garantiiviga', 'priceHint': 'Garantii korras'});
-    });
-    expect(v.serviceById('warranty-claim'), isNotNull);
-    final claim = v.maintHomeItems.firstWhere((i) => i['serviceId'] == 'warranty-claim');
-    expect(v.upkeepOrderLabel(claim), isNull);
-  });
   test('Telli\'s button waits for five letters of „Muu soov“ also when it gathers (osa 7f)', () {
     Map<String, dynamic> home(String name) =>
         jsonDecode(jsonEncode((_fixture['homes'] as List).cast<Map<String, dynamic>>().firstWhere((h) => h['name'] == name))) as Map<String, dynamic>;

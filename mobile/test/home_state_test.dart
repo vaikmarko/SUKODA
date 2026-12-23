@@ -996,7 +996,6 @@ void main() {
           'timeWindow': 'any',
           'note': want,
           'access': '',
-          'urgent': false,
         });
       }
     });
@@ -2731,7 +2730,7 @@ void main() {
     test('unread extras are read before the press; a failed read sends nothing', () async {
       final h = await withTelli(extras: false);
       expect(h.home.view.extrasLoaded, isFalse);
-      final b = {'serviceId': 'windows', 'preferredDate': '2026-12-20', 'timeWindow': 'afternoon', 'note': 'x', 'access': '', 'urgent': false, 'addonIds': <String>[]};
+      final b = {'serviceId': 'windows', 'preferredDate': '2026-12-20', 'timeWindow': 'afternoon', 'note': 'x', 'access': '', 'addonIds': <String>[]};
       final sent = h.home.sendTelli('windows', b);
       await settle();
       expect(h.paths, ['GET /api/me/extras?lang=et']);

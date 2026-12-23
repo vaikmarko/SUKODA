@@ -122,15 +122,6 @@ class HomeView {
   bool get hasCleaner => _truthy(order['provider']) || _truthy(extras?['provider']);
   bool get homeInEstonia => order['country'] == null || order['country'] == 'EE';
 
-  /// The order's developer brand with the extras' over it
-  Map<String, dynamic>? get brand {
-    final a = order['brand'], b = extras?['brand'];
-    return _truthy(a) || _truthy(b) ? {..._map(a), ..._map(b)} : null;
-  }
-
-  bool isNotCovered(Map<String, dynamic>? r) =>
-      r != null && r['status'] == 'declined' && (r['outcome'] == 'not_covered' || (!_truthy(r['outcome']) && r['kind'] == 'issue'));
-
   late final List<Map<String, dynamic>> upcomingBookings = () {
     final ids = pendingRescheduleIds;
     final list = [
@@ -305,10 +296,7 @@ class HomeView {
       nextThing.kind != 'away' &&
       !(nextThing.kind == 'visit' && nextThing.pending) &&
       (upcomingBookings.isNotEmpty || pastBookings.isNotEmpty);
-  /// „Avarii 24h“: the developer's number, which only the extras' brand carries
-  String get emergencyPhone => _str(brand?['emergencyPhone']);
-  /// Its call link as the web writes it (minu.html:2248): the number without spaces
-  String get emergencyHref => emergencyPhone.isEmpty ? '' : 'tel:${emergencyPhone.replaceAll(RegExp(r'\s+'), '')}';
+
   String get pendingLine => '${t('home.pendingTitle')}. ${t('home.pendingDroppedShort')}';
   bool get timesEmpty => upcomingBookings.isEmpty && pendingReschedules.isEmpty;
   String bookingMeta(Map<String, dynamic> b) => [visitLabel(b), _str(b['price'])].where((s) => s.isNotEmpty).join(' · ');
@@ -337,12 +325,8 @@ class HomeView {
     'cancelled': 'home.statusCancelled',
   };
 
-  /// requestStatusLabel: a declined issue with no outcome was reviewed, as one declined not_covered
   String requestStatusLabel(Map<String, dynamic>? r) {
     final status = r?['status'];
-    if (status == 'declined' && r != null && (r['outcome'] == 'not_covered' || (!_truthy(r['outcome']) && r['kind'] == 'issue'))) {
-      return t('home.statusReviewed');
-    }
     // A new time that was confirmed is confirmed: the visit itself is still to come
     if (status == 'completed' && r?['type'] == 'reschedule') return t('home.statusConfirmed');
     final key = _statusKeys[status];
@@ -426,7 +410,7 @@ class HomeView {
 
   /// The body of POST /api/me/requests for a note, as submitRequest sends it (minu.html:1461–1468)
   static Map<String, dynamic> noteBody(String note) =>
-      {'serviceId': 'cleaning-note', 'preferredDate': null, 'timeWindow': 'any', 'note': note, 'access': '', 'urgent': false};
+      {'serviceId': 'cleaning-note', 'preferredDate': null, 'timeWindow': 'any', 'note': note, 'access': ''};
 
   /// The web's requestNoteTooShort: under five characters once trimmed
   static bool noteShort(String text) => text.trim().length < 5;
@@ -441,7 +425,6 @@ class HomeView {
   /// partnerDot: the colour class of the wish's category; the screen draws the token it names
   static String partnerDot(Object? category) => switch (category) {
     'cleaning' => 'bg-black',
-    'warranty' => 'bg-accent',
     'handyman' => 'bg-muted',
     _ => 'bg-muted-light',
   };
@@ -498,7 +481,7 @@ class HomeView {
   }
 
   Map<String, dynamic>? _waitingQuestion() => requests
-      .where((r) => r['status'] == 'requested' && (r['kind'] == 'question' || r['kind'] == 'issue'))
+      .where((r) => r['status'] == 'requested' && r['kind'] == 'question')
       .firstOrNull;
 
   // kodu.js dayOf: the first ten characters of the ISO moment, its UTC day
@@ -565,14 +548,13 @@ class HomeView {
 
     final declined = !extrasLoaded ? null : requests.where((r) => r['status'] == 'declined').firstOrNull;
     if (declined != null) {
-      final notCovered = isNotCovered(declined);
       return NextThing(
         kind: 'request',
         refId: _str(declined['id']),
         eyebrow: eyebrow,
         title: _reqTitle(declined),
-        body: t(notCovered ? 'home.notCoveredBody' : 'home.needsNewTime'),
-        action: t(notCovered ? 'home.openReply' : 'home.suggestDay'),
+        body: t('home.needsNewTime'),
+        action: t('home.suggestDay'),
         thenLine: _thenVisit(),
       );
     }
@@ -776,8 +758,6 @@ class HomeView {
     return {'weekly': names['weekly'], 'biweekly': names['twice'], 'monthly': names['once']}[f] ?? t('home.pkgAgreed');
   }
 
-  Map<String, dynamic>? get _cleaningCategory => _maps(extras?['categories']).where((c) => c['id'] == 'cleaning').firstOrNull;
-
   /// Kokkulepe's rhythm: the schedule's frequency, its weekday and its time (minu.html:1948)
   String get dealRhythm {
     final s = order['schedule'];
@@ -800,20 +780,10 @@ class HomeView {
     return out.isEmpty ? t('home.pkgAgreed') : out[0].toUpperCase() + out.substring(1);
   }
 
-  /// The schedule's price a visit, else the cleaning price line the server gives
+  /// The schedule's price a visit
   String get dealPrice {
     final amount = _map(order['schedule'])['price'];
-    if (_truthy(amount)) return t('home.pricePerVisit', {'amount': '$amount'});
-    return _str(_map(_cleaningCategory?['priceLabel'])['text']);
-  }
-
-  /// A quota, or a price line the server marked as included; a visit note is not the price
-  String get dealIncludes {
-    final c = _cleaningCategory;
-    final quota = _map(c?['terms'])['quota'];
-    if (_truthy(quota)) return '$quota';
-    final label = _map(c?['priceLabel']);
-    return _truthy(label['included']) && _truthy(label['text']) ? '${label['text']}' : '';
+    return _truthy(amount) ? t('home.pricePerVisit', {'amount': '$amount'}) : '';
   }
 
   String get dealWrite {
@@ -860,9 +830,6 @@ class HomeView {
 
   /// What the read view says of a field: the door code stays off the screen
   String profileText(String key) => key == 'access' ? t('home.accessSaved') : _str(homeProfile[key]);
-
-  /// The segments: a developer's home has its type from the developer (minu.js x-show="!brand")
-  bool get homeTypeShown => brand == null;
 
   String homeTypeLabel(String kind) => switch (kind) {
     'apartment' => t('home.homeFlat'),
@@ -1031,12 +998,11 @@ class HomeView {
       _truthy(maintenance['provider']) && item['doer'] != 'partner' ? t('home.doneByPrefix') + providerFirstName : null;
 
   /// The third link of a household upkeep row (minu.js:370), where the home's catalogue has its service: Telli's form
-  /// for it (osa 7f2). A warranty defect (kind issue) comes with the request dialog later
+  /// for it (osa 7f2)
   String? upkeepOrderLabel(Map<String, dynamic> item) {
     final id = _str(item['serviceId']);
-    if (id.isEmpty || id == 'warranty-claim' || serviceById(id) == null) return null;
-    if (!_truthy(item['orderable'])) return t('home.wantDoer');
-    return t(item['doerCategory'] == 'warranty' ? 'home.agreeTime' : 'home.orderVerb');
+    if (id.isEmpty || serviceById(id) == null) return null;
+    return t(_truthy(item['orderable']) ? 'home.orderVerb' : 'home.wantDoer');
   }
 
   /// The Telli form an upkeep row's service opens: Remondimees for small repairs, else the service's own
@@ -1142,7 +1108,17 @@ class HomeView {
   ], serviceOrderable);
 
   /// The Remondimees row (telli.js): where someone does small repairs for the home
-  bool get telliFixRow => serviceOrderable(serviceById('small-repairs'));
+  bool get canOrderFixRow {
+    final s = serviceById('small-repairs');
+    return s != null && serviceOrderable(s);
+  }
+
+  /// False in a home whose housekeeper closed the account and where nobody else is connected: Telli invites then
+  bool get telliHasOffers =>
+      hasCleaner || canOrderCleanRow || canOrderFixRow || telliPrimaryExtras.isNotEmpty || telliConnectedPartnerServices.isNotEmpty;
+
+  /// The owner invites the housekeeper there; the others read that the home has no one for it yet
+  bool get telliInvites => !telliHasOffers && _primary;
 
   bool get canOrderCleanRow {
     final s = serviceById('extra-clean');
@@ -1215,7 +1191,7 @@ class HomeView {
     return nextCleanDay.isNotEmpty &&
         open.isNotEmpty &&
         (cat == 'cleaning' || cat == 'flowers') &&
-        !const ['clean', 'fix', 'warranty', 'away-care', 'note'].contains(open);
+        !const ['clean', 'fix', 'away-care', 'note'].contains(open);
   }
 
   String get nextCleanShort => nextCleanDay.isEmpty ? '' : whenMid(nextCleanDay, false);
@@ -1234,14 +1210,14 @@ class HomeView {
   /// The catalogue id a form sends (minu.html:805)
   static String telliServiceId(String open) {
     if (open.isEmpty || open == 'clean') return 'extra-clean';
-    final mapped = const {'warranty': 'warranty-claim', 'fix': 'small-repairs', 'note': 'cleaning-note'}[open];
+    final mapped = const {'fix': 'small-repairs', 'note': 'cleaning-note'}[open];
     if (open.startsWith('own-')) return 'other';
     return mapped ?? open;
   }
 
   /// No one for this service yet: the press records interest, it does not book a visit (minu.html:812)
   bool telliGathering(String open) {
-    if (open.isEmpty || open == 'warranty' || open == 'note') return false;
+    if (open.isEmpty || open == 'note') return false;
     final service = serviceById(telliServiceId(open));
     return service != null && !serviceOrderable(service);
   }
@@ -1399,7 +1375,6 @@ class HomeView {
       'timeWindow': withNext ? 'with-visit' : (window.isEmpty ? 'any' : window),
       'note': serverCut(said, 500),
       'access': access.isNotEmpty ? access : t('home.telliHome'),
-      'urgent': false,
       'addonIds': ids,
       if (flowers) 'flowerAmount': flowerAmount,
       if (open.startsWith('own-')) 'ownServiceId': open,

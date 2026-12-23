@@ -457,7 +457,7 @@
                                         </div>
                                         <p class="text-sm font-sans font-light mt-3 leading-relaxed" x-show="lastThreadText(r)" x-text="lastThreadText(r)"></p>
                                         <p class="text-xs text-muted font-sans font-light mt-2" x-show="r.kind !== 'question'">
-                                            <span x-text="r.preferredDate ? t('wishDate', { date: fmtDateLong(r.preferredDate) }) : t('earliest')"></span><span x-show="r.preferredTime" x-text="' · ' + clock(r.preferredTime)"></span><span x-show="!r.preferredTime && r.timeWindow === 'with-visit'" x-text="' · ' + t('withVisitTag')"></span><span x-show="r.urgent" x-text="' · ' + t('urgent')"></span><span x-show="r.serviceId === 'flowers' && r.price" x-text="' · ' + t('flowersWord') + ' ' + r.price"></span><span x-show="r.flowerPrice" x-text="' · ' + t('flowersWord') + ' ' + r.flowerPrice"></span>
+                                            <span x-text="r.preferredDate ? t('wishDate', { date: fmtDateLong(r.preferredDate) }) : t('earliest')"></span><span x-show="r.preferredTime" x-text="' · ' + clock(r.preferredTime)"></span><span x-show="!r.preferredTime && r.timeWindow === 'with-visit'" x-text="' · ' + t('withVisitTag')"></span><span x-show="r.serviceId === 'flowers' && r.price" x-text="' · ' + t('flowersWord') + ' ' + r.price"></span><span x-show="r.flowerPrice" x-text="' · ' + t('flowersWord') + ' ' + r.flowerPrice"></span>
                                         </p>
                                         <p x-show="r.access" class="text-xs text-muted font-sans font-light mt-1"><span x-text="t('access') + ': '"></span><span x-text="r.access"></span></p>
                                         <template x-if="threadMessages(r).length > 1">
@@ -474,7 +474,7 @@
                                         </div>
                                         <div class="flex flex-wrap items-center gap-x-5 mt-1" x-show="r.kind !== 'question'">
                                             <button type="button" @click="replyRequest(r)" class="p-link" x-text="t('reply')"></button>
-                                            <button type="button" @click="declineRequest(r)" class="p-link" x-text="r.kind === 'issue' ? t('notWarranty') : t('decline')"></button>
+                                            <button type="button" @click="declineRequest(r)" class="p-link" x-text="t('decline')"></button>
                                         </div>
                                     </div>
                                 </template>
@@ -654,7 +654,7 @@
                             <p class="p-row-meta" x-text="[t('svcSignCleaning'), availForm.districtsText].filter(Boolean).join(' · ')" x-show="isCleaningProvider"></p>
                         </div>
                         <div class="p-rows mt-3">
-                            <button type="button" class="p-row" id="acc-row-month" x-show="hasOwnClients" @click="monthIndex = -1; openView('month')">
+                            <button type="button" class="p-row" id="acc-row-month" x-show="customers.length" @click="monthIndex = -1; openView('month')">
                                 <span class="p-row-name" x-text="capFirst(t('monthRow', { month: monthGenitive(currentMonthKey) }))"></span>
                                 <span class="p-row-side text-muted"><span x-text="sumShort(currentMonthCents)"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
                             </button>
@@ -884,7 +884,7 @@
                     <form @submit.prevent="saveVisit()" class="font-sans">
                         <div x-show="!visitModal.bookingId" class="mt-6">
                             <label class="eyebrow" for="visit-client" x-text="t('clientLabel')"></label>
-                            <select id="visit-client" x-model="visitModal.orderId" @change="syncVisitPrice()" required class="p-field">
+                            <select id="visit-client" x-model="visitModal.orderId" required class="p-field">
                                 <option value="" x-text="t('pickClient')"></option>
                                 <template x-for="c in activeCustomers" :key="c.id"><option :value="c.id" x-text="c.name + ' · ' + c.address"></option></template>
                             </select>
@@ -907,10 +907,10 @@
                                 </select>
                             </div>
                         </div>
-                        <div x-show="!visitModal.bookingId && priceApplies(visitModal, visitModal.serviceId)" class="mt-6">
+                        <div x-show="!visitModal.bookingId" class="mt-6">
                             <label class="eyebrow" for="visit-price" x-text="t('priceClientOpt')"></label>
                             <input id="visit-price" type="text" x-model="visitModal.price" :placeholder="pricePh" class="p-field">
-                            <p x-show="ownClientOrder(visitModal.orderId)" class="text-sm text-muted mt-2" x-text="t('priceToInvoice')"></p>
+                            <p x-show="visitModal.orderId" class="text-sm text-muted mt-2" x-text="t('priceToInvoice')"></p>
                         </div>
                         <div class="mt-6"><label class="eyebrow" for="visit-note" x-text="t('noteSelf')"></label><input id="visit-note" type="text" x-model="visitModal.note" :placeholder="t('noteSelfPh')" class="p-field"></div>
                         <div x-show="!visitModal.completed" class="mt-6"><label class="eyebrow" for="visit-msg" x-text="t('messageClient')"></label><input id="visit-msg" type="text" x-model="visitModal.customerNote" :placeholder="t('visitMsgPh')" class="p-field"></div>
@@ -1074,13 +1074,13 @@
                         <button type="button" class="p-back" @click="detailBack()" :disabled="detail.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabHomes')"></span></button>
                         <h3 id="detail-title" tabindex="-1" class="p-sub-title" x-text="detail.customer?.name"></h3>
                         <p class="text-muted mt-1.5" x-text="detail.customer?.address"></p>
-                        <p class="eyebrow mt-2" x-text="clientSource(detail.customer)"></p>
+                        <p class="eyebrow mt-2" x-text="t('ownClient')"></p>
 
                         <div class="p-rows mt-5">
                             <div class="p-line h-pad is-static"><span class="text-muted" x-text="t('emailLabel')"></span><a :href="'mailto:' + detail.customer?.email" class="p-link break-all text-right" x-text="detail.customer?.email"></a></div>
                             <div class="p-line h-pad is-static"><span class="text-muted" x-text="t('phoneLabel')"></span><a x-show="detail.customer?.phone" :href="telHref(detail.customer?.phone)" class="p-link" x-text="detail.customer?.phone"></a><span x-show="!detail.customer?.phone" class="text-muted text-right" x-text="t('noPhone')"></span></div>
                             <div class="p-line h-pad is-static"><span class="text-muted" x-text="t('sizeLabel')"></span><span x-text="sizeLabel(detail.customer?.size)"></span></div>
-                            <div class="p-line h-pad is-static"><span class="text-muted" x-text="t('statusLabel')"></span><span x-text="detail.customer?.status !== 'paid' ? t('clientEnded') : (detail.customer?.pausedAt ? t('clientPaused') : t('clientActive'))"></span></div>
+                            <div class="p-line h-pad is-static"><span class="text-muted" x-text="t('statusLabel')"></span><span x-text="detail.customer?.status !== 'paid' ? t('clientEnded') : t('clientActive')"></span></div>
                         </div>
 
                         <div x-show="hasHomeProfile(detail.customer)">
@@ -1160,14 +1160,14 @@
                             </template>
                         </div>
 
-                        <div x-show="detail.customer?.source === 'manual' && detail.customer?.canEditHome" class="mt-6">
+                        <div x-show="detail.customer?.canEditHome" class="mt-6">
                             <button type="button" @click="resendPortal()" :disabled="detail.sendingLink" class="p-go-2 is-wide" x-text="detail.sendingLink ? t('sending') : t('sendAppLink')"></button>
                             <div x-show="detail.inviteUrl" x-cloak class="p-sheet mt-2.5 py-1.5 pl-5 pr-1.5 flex items-center justify-between gap-3">
                                 <span class="min-w-0 truncate select-all" x-text="(detail.inviteUrl || '').replace(/^https?:\/\//, '')"></span>
                                 <button type="button" class="p-go-2 shrink-0" @click="copyInvite(detail.inviteUrl)" x-text="t('copyWord')"></button>
                             </div>
                         </div>
-                        <div class="text-center mt-3" x-show="detail.customer?.status === 'paid' && (detail.customer?.source === 'manual' || !detail.customer?.canEditHome)">
+                        <div class="text-center mt-3" x-show="detail.customer?.status === 'paid'">
                             <button type="button" @click="archiveCustomer()" :disabled="detail.saving" class="p-link" x-text="t('endClient')"></button>
                         </div>
                     </div>
@@ -1188,7 +1188,7 @@
                             <div><label class="eyebrow" for="sched-dur" x-text="t('durationLabel')"></label>
                                 <select id="sched-dur" x-model.number="detail.scheduleForm.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
                             </div>
-                            <div class="sm:col-span-2" x-show="priceApplies({ orderId: detail.customer?.id }, null)"><label class="eyebrow" for="sched-price" x-text="t('cleanPriceOpt')"></label>
+                            <div class="sm:col-span-2"><label class="eyebrow" for="sched-price" x-text="t('cleanPriceOpt')"></label>
                                 <input id="sched-price" type="text" x-model="detail.scheduleForm.price" maxlength="40" :placeholder="sumShort(6500)" class="p-field">
                             </div>
                             <p class="sm:col-span-2 text-sm text-muted" x-text="schedulePreview(detail.scheduleForm)"></p>
@@ -1298,8 +1298,7 @@
                     <button type="button" class="p-back" @click="closeForm('confirmModal')" :disabled="confirmModal.saving"><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 6l-6 6 6 6"/></svg><span x-text="t('tabWishes')"></span></button>
                     <h3 id="confirm-title" tabindex="-1" class="p-sub-title" x-text="t('confirmTime')"></h3>
                     <p class="text-muted mt-2"><span x-text="nameOf(confirmModal.request)"></span> · <span x-text="confirmModal.request?.customerName"></span></p>
-                    <p x-show="termsLine(confirmModal.request)" class="p-sheet px-4 py-3 mt-4 text-sm"><span class="text-muted" x-text="t('forClient') + ':'"></span> <span x-text="termsLine(confirmModal.request)"></span></p>
-                    <p class="text-sm text-muted mt-3" x-text="t(confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request) && priceApplies(confirmModal.request, confirmModal.request?.serviceId) ? 'confirmLead' : 'confirmLeadTime')"></p>
+                    <p class="text-sm text-muted mt-3" x-text="t(confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request) ? 'confirmLead' : 'confirmLeadTime')"></p>
                     <form @submit.prevent="confirmRequest()" class="font-sans">
                         <div class="grid grid-cols-2 gap-3 mt-6">
                             <div><label class="eyebrow" for="confirm-date" x-text="t('dateLabel')"></label><input id="confirm-date" type="date" x-model="confirmModal.date" :min="todayStr" required class="p-field"></div>
@@ -1307,13 +1306,13 @@
                         </div>
                         <div class="grid grid-cols-2 gap-3 mt-6">
                             <div><label class="eyebrow" for="confirm-dur" x-text="t('durationLabel')"></label><select id="confirm-dur" x-model.number="confirmModal.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select></div>
-                            <div x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request) && priceApplies(confirmModal.request, confirmModal.request?.serviceId)">
+                            <div x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request)">
                                 <label class="eyebrow" for="confirm-price" x-text="t('priceLabel')"></label>
                                 <input id="confirm-price" type="text" x-model="confirmModal.price" :placeholder="pricePh" class="p-field">
                             </div>
-                            <div x-show="confirmModal.request?.type !== 'reschedule' && priceIncluded(confirmModal.request)"><p class="eyebrow" x-text="t('priceLabel')"></p><p class="mt-2 min-h-[3.25rem] flex items-center" x-text="confirmModal.request?.kind === 'issue' || confirmModal.request?.category === 'warranty' ? t('warrantyFree') : t('includedPrice')"></p></div>
+                            <div x-show="confirmModal.request?.type !== 'reschedule' && priceIncluded(confirmModal.request)"><p class="eyebrow" x-text="t('priceLabel')"></p><p class="mt-2 min-h-[3.25rem] flex items-center" x-text="t('includedPrice')"></p></div>
                         </div>
-                        <p x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request) && ownClientRequest(confirmModal.request)" class="text-sm text-muted mt-2" x-text="t('priceToInvoice')"></p>
+                        <p x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request)" class="text-sm text-muted mt-2" x-text="t('priceToInvoice')"></p>
                         <div class="mt-6"><label class="eyebrow" for="confirm-msg" x-text="t('messageClient')"></label><input id="confirm-msg" type="text" x-model="confirmModal.message" class="p-field" :placeholder="isCleaningProvider ? t('msgPhClean') : t('msgPhVisit')"></div>
                         <div x-show="confirmModal.conflicts.length" x-cloak class="p-sheet p-4 mt-4 text-sm" role="alert">
                             <p class="mb-2" x-text="t('overlap')"></p>
@@ -1566,7 +1565,6 @@
             homesEmpty: { et: 'Sul pole veel ühtki kodu', en: 'You have no homes yet' },
             homesNoMatch: { et: 'Sellise nime või aadressiga kodu ei ole', en: 'No home matches that name or address' },
             ownClient: { et: 'Sinu klient', en: 'Your client' },
-            sukodaClient: { et: 'SUKODA klient', en: 'SUKODA client' },
             archived: { et: 'Koostöö lõppenud', en: 'Ended' },
             noSchedule: { et: 'Graafikut pole. Lisa visiidid ükshaaval.', en: 'No schedule. Add visits one by one.' },
             schedWeek: { et: 'Iga nädal', en: 'Every week' },
@@ -1576,14 +1574,12 @@
             atTime: { et: 'kell', en: 'at' },
             minutes: { et: 'min', en: 'min' },
             roleHandyman: { et: 'Remondimees', en: 'Handyman' },
-            roleBuilding: { et: 'Haldur', en: 'Property manager' },
             roleGarden: { et: 'Aed', en: 'Garden' },
             roleCleaning: { et: 'Koristus', en: 'Cleaning' },
             awayRange: { et: 'Eemal {range}', en: 'Away {range}' },
             noPhone: { et: 'Telefoni pole kirjas', en: 'No phone on file' },
             statusLabel: { et: 'Seis', en: 'Status' },
             clientActive: { et: 'Aktiivne', en: 'Active' },
-            clientPaused: { et: 'Pausil', en: 'Paused' },
             clientEnded: { et: 'Koostöö lõppenud', en: 'Ended' },
             homeProfile: { et: 'Kodu kohta (kliendi kirjutatud)', en: 'About the home (written by the client)' },
             pets: { et: 'Lemmikloomad', en: 'Pets' },
@@ -1654,7 +1650,6 @@
             wishDate: { et: 'Klient soovib: {date}', en: 'The client asks for: {date}' },
             withVisitTag: { et: 'koos koristusega', en: 'with the clean' },
             earliest: { et: 'Klient soovib esimest vaba aega', en: 'The client asks for the first available time' },
-            urgent: { et: 'Kiire', en: 'Urgent' },
             confirmTime: { et: 'Kinnita aeg', en: 'Confirm a time' },
             confirmShort: { et: 'Kinnita', en: 'Confirm' },
             confirmLead: { et: 'Sina määrad aja. Kui töö ei ole kokkulepitud hinna sees, kirjuta hind.', en: 'You set the time. If the work is not covered by the agreed price, enter the price.' },
@@ -1665,7 +1660,6 @@
             agreedPrice: { et: 'hind kokkuleppel', en: 'price as agreed' },
             reply: { et: 'Vasta', en: 'Reply' },
             decline: { et: 'Ütle ära', en: 'Decline' },
-            notWarranty: { et: 'Ei kuulu garantii alla', en: 'Not covered by warranty' },
             handled: { et: 'Vastatud', en: 'Answered' },
             newMessage: { et: 'uus sõnum', en: 'new message' },
             you: { et: 'Sina', en: 'You' },
@@ -1675,19 +1669,12 @@
             statusDone: { et: 'Tehtud', en: 'Done' },
             statusAnswered: { et: 'Vastatud', en: 'Answered' },
             statusNewTime: { et: 'Vajab uut aega', en: 'Needs a new time' },
-            statusReviewed: { et: 'Üle vaadatud', en: 'Reviewed' },
             statusCancelled: { et: 'Tühistatud', en: 'Cancelled' },
-            forClient: { et: 'Kliendi tingimused', en: 'Client’s terms' },
-            termsWarrantyOk: { et: 'garantii korras', en: 'under warranty' },
             termsIncluded: { et: 'hinnas sees', en: 'included in the price' },
-            termsUntil: { et: 'kuni {date}', en: 'until {date}' },
-            termsWarrantyEnded: { et: 'garantii kehtis kuni {date}', en: 'warranty ended {date}' },
-            termsIncludedEnded: { et: 'oli hinnas sees kuni {date}', en: 'was included until {date}' },
             dateLabel: { et: 'Kuupäev', en: 'Date' },
             timeLabel: { et: 'Kell', en: 'Time' },
             durationLabel: { et: 'Kestus', en: 'Duration' },
             priceLabel: { et: 'Hind', en: 'Price' },
-            warrantyFree: { et: 'Garantii korras, kliendile tasuta', en: 'Under warranty, free for the client' },
             includedPrice: { et: 'Hinnas sees', en: 'Included in the price' },
             messageClient: { et: 'Sõnum kliendile (valikuline)', en: 'Message to the client (optional)' },
             confirmAnyway: { et: 'Kinnita siiski', en: 'Confirm anyway' },
@@ -1722,8 +1709,6 @@
             send: { et: 'Saada', en: 'Send' },
             messageSent: { et: 'Sõnum on saadetud.', en: 'Message sent.' },
             declineHint: { et: 'Kirjuta kliendile põhjus. Klient näeb põhjust rakenduses ja saab pakkuda uut aega.', en: 'Tell the client why. The client sees the reason in the app and can suggest a new time.' },
-            declineIssueHint: { et: 'Kirjuta kliendile, miks see rike ei kuulu garantii alla. Klient näeb vastust rakenduses.', en: 'Tell the client why this fault is not covered by the warranty. The client sees the reply in the app.' },
-            declinePhIssue: { et: 'Kraanide lupjumine tuleb kasutamisest ega kuulu garantii alla.', en: 'Limescale on taps comes from use and is not covered by the warranty.' },
             declinePhTime: { et: 'Sel nädalal on kõik ajad täis. Järgmisel nädalal sobib iga hommik.', en: 'I am fully booked this week. Any morning next week works.' },
             sendToClient: { et: 'Saada kliendile', en: 'Send to the client' },
             sentToClient: { et: 'Kliendile saadetud. Klient sai teate.', en: 'Sent to the client. The client was notified.' },
@@ -1811,7 +1796,6 @@
             csvHead: { et: 'Kuu,Klient,Kuupäev,Teenus,Summa,Staatus', en: 'Month,Client,Date,Service,Amount,Status' },
             nameLabel: { et: 'Nimi', en: 'Name' },
             emailLabel: { et: 'E-post', en: 'E-mail' },
-            routeWarranty: { et: 'Garantii', en: 'Warranty' },
             clientWord: { et: 'klient', en: 'client' },
             myDetails: { et: 'Minu andmed', en: 'My details' },
             companyLabel: { et: 'Ettevõte (arvel ja kirjades)', en: 'Company (on invoices and in e-mails)' },
@@ -2346,12 +2330,11 @@
             customerUpcoming(orderId) { const now = new Date().toISOString(); return this.liveBookings.filter((b) => b.orderId === orderId && b.scheduledAt > now).sort(this.byTime); },
             chipClass(b) { if (b.status === 'completed') return 'p-badge-ok'; if (b.kind === 'extra') return 'p-badge-warn'; return 'bg-accent/15 text-black'; },
             requestChip(s) { return { confirmed: 'p-badge-ok', completed: 'p-badge-ok', answered: 'p-badge-ok', declined: 'p-badge-neutral', cancelled: 'p-badge-neutral' }[s] || 'p-badge-warn'; },
-            // Same words as the portal and the e-mails (in Russian the family reads «Есть ответ», she «Отвечено»): Ootab vastust · Kinnitatud · Vastatud · Tehtud · Vajab uut aega / Üle vaadatud · Tühistatud
+            // Same words as the portal and the e-mails (in Russian the family reads «Есть ответ», she «Отвечено»): Ootab vastust · Kinnitatud · Vastatud · Tehtud · Vajab uut aega · Tühistatud
             requestStatusLabel(s, r) {
-                if (s === 'declined') return (r && (r.outcome === 'not_covered' || (!r.outcome && r.kind === 'issue'))) ? this.t('statusReviewed') : this.t('statusNewTime');
                 // A new time she confirmed is confirmed: the visit itself is still to come
                 if (s === 'completed' && r && r.type === 'reschedule') return this.t('statusConfirmed');
-                const keys = { requested: 'statusWaiting', confirmed: 'statusConfirmed', completed: 'statusDone', answered: 'statusAnswered', cancelled: 'statusCancelled' };
+                const keys = { requested: 'statusWaiting', confirmed: 'statusConfirmed', completed: 'statusDone', answered: 'statusAnswered', declined: 'statusNewTime', cancelled: 'statusCancelled' };
                 return keys[s] ? this.t(keys[s]) : (s || '');
             },
             /** Thread for a request; legacy records without `messages` fall back to note + providerMessage */
@@ -2374,57 +2357,22 @@
                 const ref = [acted, lastProvider].filter(Boolean).sort().pop();
                 return !ref || last.at > ref;
             },
-            /** Terms the home has for this request's category, in one line the partner can say out loud to the client */
-            termsFor(r) {
-                if (!r) return null;
-                const c = this.customers.find((x) => x.id === r.orderId);
-                const cat = r.category || (this.catalogue.find((s) => s.id === r.serviceId)?.category) || this.provider?.services?.[0] || 'cleaning';
-                const t = c?.terms?.[cat];
-                if (!t || typeof t !== 'object') return null;
-                const svcOk = !Array.isArray(t.services) || !t.services.length || !r.serviceId || t.services.includes(r.serviceId);
-                const live = !t.until || t.until >= this.todayStr;
-                return { ...t, cat, included: t.included === true && svcOk && live, expired: t.included === true && svcOk && !live };
-            },
-            termsIncluded(r) { return !!this.termsFor(r)?.included; },
-            /** Included by the home's terms, or by her own saved "Hinnas sees" tick in her own client's home: what that client was shown */
+            /** Included by her own saved "Hinnas sees" tick: what the client was shown */
             priceIncluded(r) {
-                if (this.termsIncluded(r)) return true;
-                if (!r || !this.customerOf(r)?.ownHome) return false;
                 // Her own service is ordered as "other": the tick sits on its row in her saved list.
                 // A wish made before she ticked it carries the price the client was shown, and keeps it.
                 if (r?.ownService) return !r.price && (this.provider?.availability?.ownServices || []).some((o) => o.id === r.ownService.id && o.included === true);
                 return !!(r?.serviceId && (this.provider?.availability?.includedExtras || []).includes(r.serviceId));
             },
-            /** Her list price where it counts: her own client's home, and flowers anywhere, because she buys and bills them herself.
-                A "Hinnas sees" row keeps its typed price stored but hidden, so it is never pre-filled. */
-            listPriceFor(b, serviceId) {
+            /** Her list price. A "Hinnas sees" row keeps its typed price stored but hidden, so it is never pre-filled. */
+            listPriceFor(serviceId) {
                 if (!serviceId || (this.provider?.availability?.includedExtras || []).includes(serviceId)) return '';
-                if (serviceId !== 'flowers' && !this.customerOf(b)?.ownHome) return '';
                 return this.availForm?.extraPrices?.[serviceId] || '';
             },
-            /** Whether a price she types counts in this home: her own client's, and flowers anywhere. The server drops
-                one typed elsewhere, so the field is not offered there. */
-            priceApplies(b, serviceId) {
-                if (serviceId === 'flowers' || !b || !b.orderId) return true;
-                const c = this.customerOf(b);
-                // A partner of another trade keeps their price field, as before
-                return !!c && (c.ownHome || c.role !== 'cleaning');
-            },
-            /** „Lisa visiit“: the list price fills an empty field, and leaves it again when the client changes to a home it does not count in */
+            /** „Lisa visiit“: the list price fills an empty field */
             syncVisitPrice() {
                 const m = this.visitModal;
-                const list = this.listPriceFor(m, m.serviceId);
-                if (!m.price) m.price = list;
-                else if (!list && m.price === (this.availForm?.extraPrices?.[m.serviceId] || null)) m.price = '';
-            },
-            termsLine(r) {
-                const t = this.termsFor(r); if (!t) return '';
-                if (t.included && t.quota) return t.quota;
-                const parts = [];
-                if (t.included) parts.push(this.t(t.cat === 'warranty' ? 'termsWarrantyOk' : 'termsIncluded') + (t.until ? ' ' + this.t('termsUntil', { date: this.recordDate(t.until) }) : ''));
-                else if (t.expired) parts.push(this.t(t.cat === 'warranty' ? 'termsWarrantyEnded' : 'termsIncludedEnded', { date: this.recordDate(t.until) }));
-                if (t.after) parts.push(t.after);
-                return parts.join(' · ');
+                if (!m.price) m.price = this.listPriceFor(m.serviceId);
             },
             greetName() { const p = this.provider; if (!p) return ''; return p.contactName || p.name || ''; },
             /** The date shapes (portal-html.mdc "Dates") as a sentence writes them: today and later „homme 10:00“, the past „2. detsember 14:32“.
@@ -2451,7 +2399,7 @@
             /** A home's or a desk's country as the server gives it; an answer from before without one is Estonia */
             inEstonia(country) { return country == null || country === 'EE'; },
             roleLabel(role) {
-                const keys = { warranty: 'routeWarranty', handyman: 'roleHandyman', childcare: 'roleChildcare', pets: 'rolePets', building: 'roleBuilding', garden: 'roleGarden', cleaning: 'roleCleaning' };
+                const keys = { handyman: 'roleHandyman', childcare: 'roleChildcare', pets: 'rolePets', garden: 'roleGarden', cleaning: 'roleCleaning' };
                 return keys[role] ? this.t(keys[role]) : '';
             },
             /** The second line of a home's row: the next visit, or the rhythm when no visit is in the loaded range */
@@ -2595,8 +2543,7 @@
                 // Captured before the reload: the Tehtud screen names the home and what goes into the month
                 const day = this.dateOf(b.scheduledAt);
                 const sameDay = this.bookings.filter((o) => o.orderId === b.orderId && o.status !== 'cancelled' && this.dateOf(o.scheduledAt) === day);
-                // Only her own client's prices go into her month
-                const cents = this.ownClientOrder(b.orderId) ? sameDay.reduce((sum, o) => sum + (this.priceCents(o.price) || 0), 0) : 0;
+                const cents = sameDay.reduce((sum, o) => sum + (this.priceCents(o.price) || 0), 0);
                 const info = { id: b.id, orderId: b.orderId, street: this.streetTitle(b), name: b.customerName || '', firstName: String(b.customerName || '').trim().split(/\s+/)[0] || '', cents };
                 const d = await this.completeVisit(b, this.todayNotes[b.id], true);
                 if (!d) return;
@@ -3126,12 +3073,6 @@
                 const p = ps.find((x) => x.from <= today && today <= x.to) || ps.find((x) => x.from > today && (new Date(x.from) - new Date(today)) / 86400000 <= 14);
                 return p ? this.t('awayRange', { range: this.listDate(p.from) + (p.to !== p.from ? ' – ' + this.listDate(p.to) : '') }) : '';
             },
-            /** Own client vs. one SUKODA (or a developer) sent — shown on the list card and in the detail head */
-            clientSource(c) {
-                if (!c) return '';
-                if (c.brand) return [c.brand.project, c.brand.name].filter(Boolean).join(' · ') || this.t('sukodaClient');
-                return c.ownHome ? this.t('ownClient') : this.t('sukodaClient');
-            },
             maintName(it) {
                 if (!it) return '';
                 if (this.lang === 'et') return it.name;
@@ -3225,14 +3166,6 @@
             async loadInvoices() {
                 try { const res = await this.api('/api/haldus/billing/invoices'); const d = await res.json(); if (res.ok) this.invoices = d.invoices || []; } catch (e) {}
             },
-            get hasOwnClients() {
-                return (this.customers || []).some((c) => c.ownHome);
-            },
-            ownClientOrder(orderId) {
-                const c = (this.customers || []).find((x) => x.id === orderId);
-                return !!(c && c.ownHome);
-            },
-            ownClientRequest(request) { return !!(request && this.ownClientOrder(request.orderId)); },
             sumLabel(cents) {
                 return RIIK().moneyText(cents, this.currency, { cents: true });
             },
@@ -3523,12 +3456,11 @@
             requestPriceShown(r) {
                 // Flowers carry the amount the client chose; that is what she spends and bills
                 const chosenFlowers = r.price && (r.serviceId === 'flowers' || r.ownService) ? r.price : '';
-                const includedPrice = !chosenFlowers && this.priceIncluded(r) && r.kind !== 'issue' && r.category !== 'warranty' ? this.t('termsIncluded') : '';
-                // Her list price is for her own clients: a home that came through SUKODA was shown, and pays, the SUKODA price
-                const customPrice = !includedPrice ? this.listPriceFor(r, r.serviceId) : '';
+                const includedPrice = !chosenFlowers && this.priceIncluded(r) ? this.t('termsIncluded') : '';
+                const customPrice = !includedPrice ? this.listPriceFor(r.serviceId) : '';
                 return chosenFlowers || includedPrice || customPrice;
             },
-            /** What is sent: included by the home's terms → the client already sees "hinnas sees"; never send an invented price */
+            /** What is sent: included → the client already sees "hinnas sees"; never send an invented price */
             requestPriceSent(r, shown) {
                 return this.priceIncluded(r) && !(r.price && (r.serviceId === 'flowers' || r.ownService)) ? '' : shown;
             },
@@ -3552,7 +3484,7 @@
             async confirmRequest() {
                 const m = this.confirmModal; if (m.saving) return; m.saving = true; m.error = '';
                 try {
-                    // Included by the home's terms → the client already sees "hinnas sees"; never send an invented price
+                    // Included → the client already sees "hinnas sees"; never send an invented price
                     const res = await this.api('/api/haldus/requests/confirm', { method: 'POST', body: JSON.stringify({ requestId: m.request.id, date: m.date, time: m.time, durationMin: m.durationMin, price: this.requestPriceSent(m.request, m.price), message: m.message, force: m.force }) });
                     const d = await res.json().catch(() => ({}));
                     if (res.status === 409 && d.code === 'CONFLICT') { m.conflicts = d.conflicts || []; return; }
@@ -3626,12 +3558,11 @@
                 });
             },
             declineRequest(r) {
-                const issue = r.kind === 'issue';
                 this.openMsgModal({
-                    title: issue ? this.t('notWarranty') : this.t('decline'),
+                    title: this.t('decline'),
                     subtitle: `${this.nameOf(r)} · ${r.customerName}`,
-                    hint: issue ? this.t('declineIssueHint') : this.t('declineHint'),
-                    placeholder: issue ? this.t('declinePhIssue') : this.t('declinePhTime'), button: this.t('sendToClient'), required: issue,
+                    hint: this.t('declineHint'),
+                    placeholder: this.t('declinePhTime'), button: this.t('sendToClient'), required: false,
                     submit: async (message) => {
                         const res = await this.api('/api/haldus/requests/decline', { method: 'POST', body: JSON.stringify({ requestId: r.id, message }) });
                         await this.okJson(res, this.t('sendFailed'));

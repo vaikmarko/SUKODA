@@ -245,7 +245,7 @@ void main() {
 
   test('Ütle ära sends the reason; a lost answer landed by her words, though the family wrote right after', () async {
     for (final declined in [true, false]) {
-      final rig = await wishRig([wish('w1', kind: 'issue')], answer: (req, list) {
+      final rig = await wishRig([wish('w1')], answer: (req, list) {
         if (req.url.path != '/api/haldus/requests/decline') return null;
         if (declined) {
           // Declined, and the family wrote back at once: the wish is requested again (functions/haldus.js:6742)
@@ -397,7 +397,7 @@ void main() {
   });
 
   test('a lost Ütle ära does not count as landed from a decline made on the web meanwhile', () async {
-    final rig = await wishRig([wish('w1', kind: 'issue')], answer: (req, list) {
+    final rig = await wishRig([wish('w1')], answer: (req, list) {
       if (req.url.path != '/api/haldus/requests/decline') return null;
       // Unseen by the app: the web declined, the family wrote back, the wish waits again (functions/haldus.js:6742).
       // The app's own decline never got there.

@@ -43,9 +43,9 @@
             "email": "kati@example.test",
             "address": "Pärnu mnt 10-5, Tallinn",
             "status": "paid",
-            "source": "stripe",
+            "source": "manual",
             "role": "cleaning",
-            "ownHome": false,
+            "ownHome": true,
             "canEditHome": true,
             "size": "medium",
             "contacts": [],
@@ -135,14 +135,14 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Üle nädala reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette.","price":true},
-              {"preview":"Üle nädala pühapäeval kell 09:30, esimene visiit 13. detsember. Ajad tekivad 45 päeva ette.","price":true},
-              {"preview":"Igal reedel kell 09:30, esimene visiit 18. detsember. Ajad tekivad 45 päeva ette.","price":true},
-              {"preview":"Igal esmaspäeval kell 09:30, esimene visiit 7. detsember. Ajad tekivad 45 päeva ette.","price":true},
-              {"preview":"Igal kolmapäeval kell 09:30, esimene visiit 9. detsember. Ajad tekivad 45 päeva ette.","price":true},
-              {"preview":"Igal laupäeval kell 09:30, esimene visiit 12. detsember. Ajad tekivad 45 päeva ette.","price":true},
-              {"preview":"Iga kuu 5. teisipäev kell 09:30. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.","price":true},
-              {"preview":"Iga kuu 5. teisipäev kell 14:00. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate.","price":true},
+              {"preview":"Üle nädala reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."},
+              {"preview":"Üle nädala pühapäeval kell 09:30, esimene visiit 13. detsember. Ajad tekivad 45 päeva ette."},
+              {"preview":"Igal reedel kell 09:30, esimene visiit 18. detsember. Ajad tekivad 45 päeva ette."},
+              {"preview":"Igal esmaspäeval kell 09:30, esimene visiit 7. detsember. Ajad tekivad 45 päeva ette."},
+              {"preview":"Igal kolmapäeval kell 09:30, esimene visiit 9. detsember. Ajad tekivad 45 päeva ette."},
+              {"preview":"Igal laupäeval kell 09:30, esimene visiit 12. detsember. Ajad tekivad 45 päeva ette."},
+              {"preview":"Iga kuu 5. teisipäev kell 09:30. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate."},
+              {"preview":"Iga kuu 5. teisipäev kell 14:00. Ajad tekivad 45 päeva ette. Riigipühale langev aeg jääb vahele ja sa saad teate."},
               {
                 "calls": [
                   {
@@ -162,7 +162,6 @@
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
-            "price": true,
             "preview": "Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."
           }
         },
@@ -222,7 +221,6 @@
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
-            "price": true,
             "preview": "Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."
           }
         },
@@ -264,7 +262,7 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette.","price":true},
+              {"preview":"Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."},
               {
                 "calls": [
                   {
@@ -284,7 +282,6 @@
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
-            "price": true,
             "preview": "Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."
           }
         },
@@ -308,7 +305,6 @@
               }
             ],
             "form": {"active":false,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
-            "price": true,
             "preview": "Üle nädala neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette."
           }
         },
@@ -322,7 +318,7 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Üle nädala neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette.","price":false},
+              {"preview":"Üle nädala neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette."},
               {
                 "calls": [
                   {
@@ -342,7 +338,6 @@
               }
             ],
             "form": {"active":false,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
-            "price": false,
             "preview": "Üle nädala neljapäeval kell 10:00, esimene visiit 17. detsember. Ajad tekivad 45 päeva ette."
           }
         },
@@ -375,7 +370,6 @@
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
-            "price": true,
             "preview": "Igal reedel kell 09:30, esimene visiit 4. detsember. Ajad tekivad 45 päeva ette."
           }
         },
@@ -423,28 +417,23 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Every other Thursday at 10:00, from 17 December. Visits are added 45 days ahead.","price":false},
+              {"preview":"Every other Thursday at 10:00, from 17 December. Visits are added 45 days ahead."},
               {
-                "preview": "Every month on the 1st Friday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
-                "price": false
+                "preview": "Every month on the 1st Friday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified."
               },
               {
-                "preview": "Every month on the 2nd Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
-                "price": false
+                "preview": "Every month on the 2nd Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified."
               },
               {
-                "preview": "Every month on the 3rd Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
-                "price": false
+                "preview": "Every month on the 3rd Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified."
               },
               {
-                "preview": "Every month on the 4th Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
-                "price": false
+                "preview": "Every month on the 4th Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified."
               },
               {
-                "preview": "Every month on the 5th Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified.",
-                "price": false
+                "preview": "Every month on the 5th Tuesday at 10:00. Visits are added 45 days ahead. A visit on a public holiday is skipped and you are notified."
               },
-              {"preview":"Every Tuesday at 10:00, from 29 December. Visits are added 45 days ahead.","price":false},
+              {"preview":"Every Tuesday at 10:00, from 29 December. Visits are added 45 days ahead."},
               {
                 "calls": [
                   {
@@ -464,7 +453,6 @@
               }
             ],
             "form": {"active":false,"frequency":"biweekly","anchorDate":"2026-12-17","time":"10:00","durationMin":180,"price":""},
-            "price": false,
             "preview": "Every other Thursday at 10:00, from 17 December. Visits are added 45 days ahead."
           }
         },
@@ -513,14 +501,14 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Каждый месяц, 1-е воскресенье в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
-              {"preview":"Каждый месяц, 1-й понедельник в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
-              {"preview":"Каждый месяц, 2-й вторник в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
-              {"preview":"Каждый месяц, 2-я среда в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
-              {"preview":"Каждый месяц, 2-й четверг в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
-              {"preview":"Каждый месяц, 2-я пятница в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
-              {"preview":"Каждый месяц, 2-я суббота в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление.","price":true},
-              {"preview":"Раз в две недели (суббота) в 09:30, начиная с 12 декабря. Визиты создаются на 45 дней вперёд.","price":true},
+              {"preview":"Каждый месяц, 1-е воскресенье в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление."},
+              {"preview":"Каждый месяц, 1-й понедельник в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление."},
+              {"preview":"Каждый месяц, 2-й вторник в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление."},
+              {"preview":"Каждый месяц, 2-я среда в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление."},
+              {"preview":"Каждый месяц, 2-й четверг в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление."},
+              {"preview":"Каждый месяц, 2-я пятница в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление."},
+              {"preview":"Каждый месяц, 2-я суббота в 09:30. Визиты создаются на 45 дней вперёд. Если визит выпадает на праздник, он пропускается, и вы получите уведомление."},
+              {"preview":"Раз в две недели (суббота) в 09:30, начиная с 12 декабря. Визиты создаются на 45 дней вперёд."},
               {
                 "calls": [
                   {
@@ -540,7 +528,6 @@
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
-            "price": true,
             "preview": "Каждую неделю (пятница) в 09:30, начиная с 4 декабря. Визиты создаются на 45 дней вперёд."
           }
         },
@@ -585,14 +572,12 @@
             "view": "schedule",
             "steps": [
               {
-                "preview": "El tercer miércoles de cada mes, 09:30. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso.",
-                "price": true
+                "preview": "El tercer miércoles de cada mes, 09:30. Las visitas se crean con 45 días de antelación. Si una cae en festivo, se omite y recibes un aviso."
               },
               {
-                "preview": "Cada dos semanas, el miércoles, 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación.",
-                "price": true
+                "preview": "Cada dos semanas, el miércoles, 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación."
               },
-              {"preview":"Cada miércoles, 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación.","price":true},
+              {"preview":"Cada miércoles, 09:30, a partir del 16 de diciembre. Las visitas se crean con 45 días de antelación."},
               {
                 "calls": [
                   {
@@ -612,7 +597,6 @@
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-04","time":"09:30","durationMin":240,"price":"55 €"},
-            "price": true,
             "preview": "Cada viernes, 09:30, a partir del 4 de diciembre. Las visitas se crean con 45 días de antelación."
           }
         },
@@ -923,9 +907,9 @@
             "email": "kati@example.test",
             "address": "Pärnu mnt 10-5, Tallinn",
             "status": "paid",
-            "source": "stripe",
+            "source": "manual",
             "role": "handyman",
-            "ownHome": false,
+            "ownHome": true,
             "canEditHome": true,
             "size": "medium",
             "contacts": [],
@@ -979,7 +963,7 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Раз в две недели (четверг) в 10:00, начиная с 7 января 2027 г.. Визиты создаются на 45 дней вперёд.","price":true},
+              {"preview":"Раз в две недели (четверг) в 10:00, начиная с 7 января 2027 г.. Визиты создаются на 45 дней вперёд."},
               {
                 "calls": [
                   {
@@ -999,7 +983,6 @@
               }
             ],
             "form": {"active":false,"frequency":"biweekly","anchorDate":"2027-01-07","time":"10:00","durationMin":180,"price":""},
-            "price": true,
             "preview": "Раз в две недели (четверг) в 10:00, начиная с 7 января 2027 г.. Визиты создаются на 45 дней вперёд."
           }
         }
@@ -2990,13 +2973,11 @@
             "size": "medium",
             "source": "manual",
             "status": "paid",
-            "pausedAt": null,
             "contacts": [],
             "schedule": {"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
             "awayPeriods": [],
             "homeProfile": null,
             "providerNotes": "",
-            "brand": null,
             "maintenance": [],
             "country": "US",
             "ownHome": true
@@ -3097,15 +3078,13 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Cada jueves, 2:30\u00a0PM, a partir del 17 de diciembre. Las visitas se crean con 45 días de anticipación.","price":true},
+              {"preview": "Cada jueves, 2:30 PM, a partir del 17 de diciembre. Las visitas se crean con 45 días de anticipación."},
               {
-                "preview": "El tercer jueves de cada mes, 9:00\u00a0AM. Las visitas se crean con 45 días de anticipación. Si una cae en feriado, se omite y recibes un aviso.",
-                "price": true
+                "preview": "El tercer jueves de cada mes, 9:00 AM. Las visitas se crean con 45 días de anticipación. Si una cae en feriado, se omite y recibes un aviso."
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
-            "price": true,
-            "preview": "Cada jueves, 2:30\u00a0PM, a partir del 3 de diciembre. Las visitas se crean con 45 días de anticipación."
+            "preview": "Cada jueves, 2:30 PM, a partir del 3 de diciembre. Las visitas se crean con 45 días de anticipación."
           }
         },
         {
@@ -3121,15 +3100,13 @@
           "want": {
             "view": "schedule",
             "steps": [
-              {"preview":"Every Thursday at 2:30\u00a0PM, from December 17. Visits are added 45 days ahead.","price":true},
+              {"preview": "Every Thursday at 2:30 PM, from December 17. Visits are added 45 days ahead."},
               {
-                "preview": "Every month on the 3rd Thursday at 9:00\u00a0AM. Visits are added 45 days ahead. A visit on a holiday is skipped and you are notified.",
-                "price": true
+                "preview": "Every month on the 3rd Thursday at 9:00 AM. Visits are added 45 days ahead. A visit on a holiday is skipped and you are notified."
               }
             ],
             "form": {"active":true,"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
-            "price": true,
-            "preview": "Every Thursday at 2:30\u00a0PM, from December 3. Visits are added 45 days ahead."
+            "preview": "Every Thursday at 2:30 PM, from December 3. Visits are added 45 days ahead."
           }
         }
       ]

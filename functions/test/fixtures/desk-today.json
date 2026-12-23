@@ -2,7 +2,7 @@
   "about": "Desks as GET /api/haldus/me gives them and what haldus.html shows on them at a moment in a language: Tööd, the visit card, Tehtud, the toast of Tehtud on an unmarked row, the server errors and a service's name (nameOf). Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/today_test.dart runs mobile/lib/desk/today.dart; when the web changes, write its new answer here and change the app until its test is green. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, lõik 3.",
   "desks": [
     {
-      "name": "a cleaner in Tallinn: the window washing and the flowers ride along with the clean, an own client and a SUKODA home, upkeep due, yesterday unmarked",
+      "name": "a cleaner in Tallinn: the window washing and the flowers ride along with the clean, upkeep due, yesterday unmarked",
       "me": {
         "provider": {"id":"p1","name":"Kati Kask","services":["cleaning"],"timeZone":"Europe/Tallinn","country":"EE"},
         "maintenanceCatalogue": [
@@ -86,7 +86,7 @@
             "phone": "",
             "address": "Narva mnt 7, Tallinn",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"","pets":"","allergies":"Tolm","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -1356,10 +1356,10 @@
             }
           ],
           "want": {
-            "doneInfo": {"id":"b4","orderId":"o2","street":"Narva mnt 7","name":"Jaan Kask","firstName":"Jaan","cents":0,"notified":false,"next":"Сегодня 15:30"},
+            "doneInfo": {"id":"b4","orderId":"o2","street":"Narva mnt 7","name":"Jaan Kask","firstName":"Jaan","cents":8000,"notified":false,"next":"Сегодня 15:30"},
             "subtitle": "Narva mnt 7 · Jaan Kask",
             "notice": "Клиент не получил уведомление",
-            "cents": "+0 €",
+            "cents": "+80 €",
             "nextHome": null,
             "nextHomeLabel": ""
           }
@@ -1889,7 +1889,7 @@
             "phone": "+372 5222 3344",
             "address": "Tartu mnt 52-14, 10115 Tallinn",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":" B-2207 ","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -1900,7 +1900,7 @@
             "phone": "",
             "address": "Viimsi",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"  ","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -1911,7 +1911,7 @@
             "phone": "",
             "address": "Kadaka küla, Viimsi vald",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"7788","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -2928,7 +2928,7 @@
             "phone": "+372 5333 2211",
             "address": "Sõpruse pst 200-15, Tallinn",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"Kood 1999","pets":"","allergies":"","flowerPreference":"","linens":"Kapis","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -3059,7 +3059,7 @@
             "phone": "+372 5444 1122",
             "address": "Tartu mnt 52 - 14, Tallinn",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"","pets":"Papagoi","allergies":"","flowerPreference":"Tulbid","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -3186,7 +3186,7 @@
             "phone": "+1 212 555 0100",
             "address": "Regati pst 1, Pirita, 11911 Tallinn",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"0000","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": [],
             "country": "EE",
@@ -3265,18 +3265,18 @@
             "unmarkedShown": ["e3"],
             "visits": {
               "e3": {
-                "eyebrow": "December 9 · 11:30\u00a0PM–1:00\u00a0AM",
+                "eyebrow": "December 9 · 11:30 PM–1:00 AM",
                 "street": "Regati pst 1",
                 "jobLine": "Cleaning",
                 "rows": [{"key":"access","label":"Access","value":"Shown 2 hours before the visit"},{"key":"job","label":"Job","value":"Cleaning"}],
                 "code": "",
                 "time": "11:30 PM",
                 "when": "11:30 PM–1:00 AM",
-                "whenLine": "December 9, 11:30\u00a0PM",
+                "whenLine": "December 9, 11:30 PM",
                 "laterMeta": "Mark Hill · cleaning",
                 "unmarkedLine": "December 9 · Mark Hill",
                 "canMark": true,
-                "cancelSubtitle": "December 9, 11:30\u00a0PM · Mark Hill",
+                "cancelSubtitle": "December 9, 11:30 PM · Mark Hill",
                 "phone": "+1 212 555 0100",
                 "address": "Regati pst 1, Pirita, 11911 Tallinn",
                 "tel": "tel:+12125550100"
@@ -3477,7 +3477,7 @@
             "phone": "",
             "address": "Pirita tee 12, Tallinn",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"1122","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -3728,7 +3728,7 @@
             "phone": "",
             "address": "Fagatogo, Pago Pago",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"55","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -3874,7 +3874,7 @@
             "phone": "",
             "address": "Rue de Sébastopol 12, Nouméa",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"9090","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -4056,7 +4056,7 @@
             "phone": "",
             "address": "Mustamäe, 12618 Tallinn",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -4067,7 +4067,7 @@
             "phone": "",
             "address": "Kesklinn, 5-3",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           },
@@ -4078,7 +4078,7 @@
             "phone": "",
             "address": "Calle de Alcalá, 45, 2º",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {"access":"","pets":"","allergies":"","flowerPreference":"","linens":"","towels":"","specialRequests":""},
             "maintenance": []
           }
@@ -4624,7 +4624,7 @@
             "phone": "",
             "address": "Mustamäe, 12618 Tallinn",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {
               "access": "",
               "pets": "",
@@ -4643,7 +4643,7 @@
             "phone": "",
             "address": "Kesklinn, 5-3",
             "status": "paid",
-            "ownHome": false,
+            "ownHome": true,
             "homeProfile": {
               "access": "",
               "pets": "",
@@ -4776,13 +4776,11 @@
             "size": "medium",
             "source": "manual",
             "status": "paid",
-            "pausedAt": null,
             "contacts": [],
             "schedule": {"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
             "awayPeriods": [],
             "homeProfile": null,
             "providerNotes": "",
-            "brand": null,
             "maintenance": [],
             "country": "US",
             "ownHome": true

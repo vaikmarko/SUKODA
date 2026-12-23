@@ -11,9 +11,8 @@ import '../theme.dart';
 import '../widgets.dart';
 import 'home_state.dart';
 
-/// „Muuda aega“ (minu.html changeTime → openPropose; plan osa 6c): a new time asked of the specialist for a visit.
-/// The cal.com calendar the web opens for a cal.com or demo visit is not built (Marko 30.11.2026). `back` is the key of
-/// the screen it was opened from, for the back link. The line of a failed „Sobib“ goes, as the web's runNext clears it.
+/// „Muuda aega“ (minu.html openPropose; plan osa 6c): a new time asked of the specialist for a visit. `back` is the key
+/// of the screen it was opened from, for the back link. The line of a failed „Sobib“ goes, as the web's runNext clears it.
 void openNewTime(BuildContext context, AppState state, HomeState home, Map<String, dynamic> b, {required String back}) {
   home.clearProposalError();
   Navigator.of(context).push(

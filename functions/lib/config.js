@@ -19,8 +19,6 @@ const SECRETS = [
   'STRIPE_SECRET_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'RESEND_API_KEY',
-  'CAL_API_KEY',
-  'CAL_WEBHOOK_SECRET',
   'ADMIN_PASSWORD',
   // The #häired alerts and the #hommik counts (lib/slack.js)
   'SLACK_BOT_TOKEN',
@@ -46,8 +44,6 @@ function getResend() {
 }
 
 const NOTIFICATION_EMAIL = process.env.NOTIFICATION_EMAIL || 'tere@sukoda.ee';
-const MIN_BOOKING_LEAD_HOURS = 24;
-const LAUNCH_DATE = '2026-02-25';
 
 function authenticateAdmin(req) {
   const adminPassword = (process.env.ADMIN_PASSWORD || '').trim();
@@ -112,8 +108,6 @@ module.exports = {
   getStripe,
   getResend,
   NOTIFICATION_EMAIL,
-  MIN_BOOKING_LEAD_HOURS,
-  LAUNCH_DATE,
   authenticateAdmin,
   checkRateLimit,
 };

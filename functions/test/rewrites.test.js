@@ -28,6 +28,8 @@ const ARCHIVED = [
   'PRICE_IDS', 'PACKAGES', 'SIZE_CALENDAR_CODES', 'checkoutSchema', 'bookSubscriptionSchema',
   'autoScheduleVisits', 'scheduleNextVisit', 'generateNextVisitEmail', 'processFollowups',
   'generateSubscriberFirstVisitEmail', 'generateReminderEmail',
+  // Taken out 23.12.2026: Cal.com, the pause and the waitlist
+  'calService', 'calWebhook', 'getPublicSlots', 'clientReschedule', 'pauseSubscription', 'resumeSubscription', 'waitlistSchema',
 ];
 
 test('the archived purchase flow is not exported', () => {
@@ -102,7 +104,7 @@ test('no function file reads a name that is not declared', (t) => {
 
 test('nothing in the backend still names an archived function, constant or schema', () => {
   const dir = path.join(root, 'functions');
-  const files = ['index.js', 'haldus.js', 'push.js', 'cal-service.js']
+  const files = ['index.js', 'haldus.js', 'push.js']
     .concat(fs.readdirSync(path.join(dir, 'lib')).map((f) => `lib/${f}`));
   for (const file of files) {
     const src = fs.readFileSync(path.join(dir, file), 'utf8');

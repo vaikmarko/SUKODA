@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sukoda/dates.dart';
 import 'package:sukoda/desk/calendar.dart';
-import 'package:sukoda/desk/requests.dart';
 import 'package:sukoda/desk/today.dart';
 import 'package:sukoda/languages.dart';
 import 'package:sukoda/texts.dart';
@@ -85,12 +84,7 @@ Map<String, dynamic> _view(Map<String, dynamic> desk, Map<String, dynamic> view)
         _form(v, v.openVisitModal(date: f['date'] as String?, orderId: f['orderId'] as String?)),
     ],
     'prices': [
-      for (final p in _list(desk['prices']))
-        {
-          'price': v.syncVisitPrice(p['orderId'] as String, p['serviceId'] as String, p['price'] as String),
-          'applies': v.priceApplies(p, p['serviceId']),
-          'own': v.ownClientOrder(p['orderId']),
-        },
+      for (final p in _list(desk['prices'])) v.syncVisitPrice(p['serviceId'] as String, p['price'] as String),
     ],
     'isPast': [for (final m in _list(desk['moments'])) v.isPastStart(m['date'] as String, m['time'] as String)],
     'holidays': [for (final d in (desk['days'] as List)) v.holidayName(d as String)],

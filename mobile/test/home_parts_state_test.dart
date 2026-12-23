@@ -94,9 +94,9 @@ class Server {
               'weekday': 2,
               'updatedAt': '2026-12-10T07:00:0$writes.000Z',
             };
-      // A SUKODA home pays SUKODA's price: the server drops hers (placedPrice), and an empty one is not kept
+      // An empty price is not kept
       final kept = home['schedule'] as Map<String, dynamic>;
-      if (kept['price'] == '' || (home['ownHome'] != true && home['role'] == 'cleaning')) kept.remove('price');
+      if (kept['price'] == '') kept.remove('price');
       reply = {'success': true, 'schedule': home['schedule'], 'created': [{'id': 'v1'}, {'id': 'v2'}], 'removed': 3, 'notified': true};
     } else {
       // The owner's own e-mail is taken off the list (haldus.js:4829)
@@ -195,21 +195,6 @@ void main() {
     expect(await desk.saveSchedule(desk.view.customer('h1')!, f), rig.state.t('desk.netFail'));
   });
 
-  test('on a SUKODA home the price the server drops does not keep a landed save from being seen', () async {
-    final s = Server()..mode = 'lost';
-    s.home
-      ..['ownHome'] = false
-      ..['source'] = 'stripe';
-    final rig = await rigFor(s);
-    final desk = rig.state.desk!;
-    // The form still holds the saved price; the server keeps none
-    final f = desk.view.scheduleFormFor(desk.view.customer('h1')!)..time = '11:00';
-    expect(f.price, '55 €');
-    expect(await desk.saveSchedule(desk.view.customer('h1')!, f), isNull);
-    expect(desk.toast, 'Salvestatud');
-    expect(desk.view.customer('h1')!['schedule'].containsKey('price'), isFalse);
-  });
-
   test('a lost save whose price the server cut to 60 is seen landed', () async {
     final s = Server()..mode = 'lost';
     final rig = await rigFor(s);
@@ -295,21 +280,17 @@ void main() {
     expect(s.writes, 1);
   });
 
-  for (final (name, sukoda, price) in [
-    ('a SUKODA home with an old price', true, null),
-    ('a price with a space after it', false, '60 eurot '),
+  for (final (name, price, kept) in [
+    ('a price taken away', '', ''),
+    ('a price with a space after it', '60 eurot ', '60 eurot'),
   ]) {
     test('a lost save that landed late is found by the reopened form: $name', () async {
       final s = Server()..mode = 'late';
-      if (sukoda) {
-        s.home
-          ..['ownHome'] = false
-          ..['source'] = 'stripe';
-      }
       final rig = await rigFor(s);
       final desk = rig.state.desk!;
-      final f = desk.view.scheduleFormFor(desk.view.customer('h1')!)..time = '11:00';
-      if (price != null) f.price = price;
+      final f = desk.view.scheduleFormFor(desk.view.customer('h1')!)
+        ..time = '11:00'
+        ..price = price;
       expect(await desk.saveSchedule(desk.view.customer('h1')!, f), rig.state.t('desk.netFail'));
       s
         ..land()
@@ -317,7 +298,7 @@ void main() {
       await desk.load();
       // The form opened again brings the price as the server kept it: none, or trimmed
       final again = desk.view.scheduleFormFor(desk.view.customer('h1')!);
-      expect(again.price, sukoda ? '' : '60 eurot');
+      expect(again.price, kept);
       expect(await desk.saveSchedule(desk.view.customer('h1')!, again), isNull);
       expect(desk.toast, 'Salvestatud');
       expect(s.writes, 1);

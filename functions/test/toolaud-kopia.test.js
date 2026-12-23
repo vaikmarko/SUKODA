@@ -49,7 +49,7 @@ const METHODS = ['t', 'capFirst', 'byTime', 'dateOf', 'clockOf', 'clock', 'fmtTi
   'tomorrowVisits', 'unmarkedPast', 'isCleaningProvider', 'customerOf', 'visitWhen', 'visitEyebrow', 'visitJobLine', 'todayTasks', 'nameOf',
   'maintName', 'addressFor', 'streetTitle', 'hasAccess', 'accessVisible', 'entranceCode', 'visitRows', 'bringValue', 'bringLine',
   'jobText', 'jobRequest', 'standingNote', 'todayHeading', 'residentPhone',
-  'telHref', 'mapsHref', 'currency', 'priceCents', 'sumShort', 'pricePh', 'nextHomeVisit', 'ownClientOrder', 'markTodayDone', 'completeVisit', 'errText',
+  'telHref', 'mapsHref', 'currency', 'priceCents', 'sumShort', 'pricePh', 'nextHomeVisit', 'markTodayDone', 'completeVisit', 'errText',
   'failText', 'cancelVisit'];
 
 /** An expression of the page's markup, found by what stands around it; a template edit fails here or in the answers */
@@ -218,8 +218,8 @@ const PAGE = (() => {
 })();
 
 const WISH_METHODS = ['pendingRequests', 'proposedRequests', 'handledRequests', 'requestStatusLabel', 'requestChip', 'threadMessages',
-  'lastThreadText', 'hasNewClientMessage', 'termsFor', 'termsIncluded', 'priceIncluded', 'listPriceFor', 'priceApplies', 'termsLine',
-  'requestPriceShown', 'requestPriceSent', 'ownClientRequest', 'fmtDateLong', 'recordDate', 'inLang', 'openConfirmRequest', 'proposeDays',
+  'lastThreadText', 'hasNewClientMessage', 'priceIncluded', 'listPriceFor',
+  'requestPriceShown', 'requestPriceSent', 'fmtDateLong', 'recordDate', 'inLang', 'openConfirmRequest', 'proposeDays',
   'proposeWished', 'openPropose', 'availFormFrom'];
 
 /** An expression the page writes in more than one place: every place must say the same, since the app repeats it once */
@@ -278,9 +278,8 @@ function wishAnswers(d, r) {
   return {
     statusLabel: d.requestStatusLabel(r.status, r), chip: d.requestChip(r.status).replace('p-badge-', ''), thread,
     speakers: thread.map((m) => run(d, WISH_EXPR.speakerOf, { m, r })), lastThreadText: d.lastThreadText(r), hasNewClientMessage: d.hasNewClientMessage(r),
-    termsFor: d.termsFor(r), termsIncluded: d.termsIncluded(r), termsLine: d.termsLine(r), priceIncluded: d.priceIncluded(r),
-    listPrice: d.listPriceFor(r, r.serviceId), priceApplies: d.priceApplies(r, r.serviceId), priceShown: shown, priceSent: d.requestPriceSent(r, shown),
-    ownClient: d.ownClientRequest(r),
+    priceIncluded: d.priceIncluded(r),
+    listPrice: d.listPriceFor(r.serviceId), priceShown: shown, priceSent: d.requestPriceSent(r, shown),
     confirm: { date: c.date, time: c.time, durationMin: c.durationMin, price: c.price, timeOptions: d.timeOptions },
     propose: { date: d.propose.date, time: d.propose.time }, proposeWished: d.proposeWished(),
     wishMeta: run(d, WISH_EXPR.wishMeta, { r }), handledWhen: run(d, WISH_EXPR.handledWhen, { r }), customerAddress: run(d, WISH_EXPR.customerAddress, { r }),
@@ -372,7 +371,7 @@ function calView(desk, view, setNow) {
     prices: desk.prices.map((p) => {
       d.visitModal = { ...p };
       d.syncVisitPrice();
-      return { price: d.visitModal.price, applies: d.priceApplies(p, p.serviceId), own: d.ownClientOrder(p.orderId) };
+      return d.visitModal.price;
     }),
     // saveVisit's own line: T there is the page's global, not the desk's T
     isPast: desk.moments.map((v) => new Function('v', `return (${CAL_EXPR.isPast});`)(v)),
@@ -381,7 +380,7 @@ function calView(desk, view, setNow) {
   };
 }
 
-const HOME_METHODS = ['filteredCustomers', 'homeWhen', 'roleLabel', 'nextVisitFor', 'customerUpcoming', 'awayLabel', 'listDate', 'clientSource',
+const HOME_METHODS = ['filteredCustomers', 'homeWhen', 'roleLabel', 'nextVisitFor', 'customerUpcoming', 'awayLabel', 'listDate',
   'sizeLabel', 'scheduleLabel', 'visibleHomeProfileFields', 'inEstonia', 'hasHomeProfile', 'rhythmLine', 'awayLine', 'contactsLine', 'homeInvoice',
   'invoiceMonthLabel', 'sumLabel', 'sumWord', 'invoiceLine'];
 
@@ -426,7 +425,7 @@ function homeView(desk, view, setNow) {
     d.detail.customer = c;
     const shown = (expr) => Boolean(run(d, expr));
     homes[c.id] = {
-      when: d.homeWhen(c), source: d.clientSource(c), size: d.sizeLabel(c.size), status: run(d, HOME_EXPR.status),
+      when: d.homeWhen(c), size: d.sizeLabel(c.size), status: run(d, HOME_EXPR.status),
       profile: d.hasHomeProfile(c) ? d.visibleHomeProfileFields.filter((f) => c.homeProfile?.[f.key]).map((f) => [d.t(f.key), c.homeProfile[f.key]]) : null,
       rows: shown(HOME_EXPR.rows), schedule: shown(HOME_EXPR.schedule) ? d.scheduleLabel(c.schedule) : null,
       rhythm: shown(HOME_EXPR.rhythm) ? d.rhythmLine(c) : null, away: shown(HOME_EXPR.away) ? d.awayLine(c) : null,
@@ -520,7 +519,6 @@ const AWAY_RANGE = html.match(/<p><span x-text="(recordDate\(p\.from\))"><\/span
 assert.ok(AWAY_RANGE, 'an away row\'s dates are not found in haldus.html');
 
 const PART_EXPR = {
-  price: pageExpr(/<div class="sm:col-span-2" x-show="([^"]*)"><label class="eyebrow" for="sched-price"/, 'the schedule\'s price field'),
   addRow: pageExpr(/<button type="button" @click="(detail\.contactsForm\.push\([^"]*\))" class="p-link mt-2"/, 'Lisa rida'),
   removeRow: pageExpr(/<button type="button" @click="(detail\.contactsForm\.splice\([^"]*\))" class="p-link"/, 'a contact\'s Eemalda'),
   dot: pageExpr(/<span class="mt-2 w-2 h-2 rounded-full shrink-0" :class="([^"]*)"><\/span>/, 'a rhythm row\'s dot'),
@@ -572,7 +570,7 @@ async function partView(desk, kase, setNow) {
   const rows = () => d.detail.contactsForm.map(({ _k, ...r }) => r);
   const card = () => ({ schedule: d.scheduleLabel(d.detail.customer.schedule), contacts: d.contactsLine(d.detail.customer), notes: d.detail.customer.providerNotes || '' });
   const want = { view: d.detail.view, steps: [] };
-  if (kase.view === 'schedule') Object.assign(want, { form: { ...d.detail.scheduleForm }, price: Boolean(run(d, PART_EXPR.price)), preview: d.schedulePreview(d.detail.scheduleForm) });
+  if (kase.view === 'schedule') Object.assign(want, { form: { ...d.detail.scheduleForm }, preview: d.schedulePreview(d.detail.scheduleForm) });
   if (kase.view === 'contacts') want.rows = rows();
   if (kase.view === 'notes') want.notes = d.detail.notes;
   const rhythm = () => ({
@@ -619,7 +617,7 @@ async function partView(desk, kase, setNow) {
       await press(step, () => d.removeCustomerAway(d.detail.customer.awayPeriods.find((p) => p.id === step.removeAway)));
     } else if (step.set) {
       Object.assign(d.detail.scheduleForm, step.set);
-      want.steps.push({ preview: d.schedulePreview(d.detail.scheduleForm), price: Boolean(run(d, PART_EXPR.price)) });
+      want.steps.push({ preview: d.schedulePreview(d.detail.scheduleForm) });
     } else if (step.edit) {
       const { i, ...fields } = step.edit;
       Object.assign(d.detail.contactsForm[i], fields);
@@ -796,7 +794,7 @@ async function accountView(desk, kase, setNow) {
   return JSON.parse(JSON.stringify(want));
 }
 
-const MONEY_METHODS = ['hasOwnClients', 'invoiceMonthLabel', 'isInvoiced', 'downloadInvoiceCsv', 'currentMonthKey', 'monthChoices',
+const MONEY_METHODS = ['invoiceMonthLabel', 'isInvoiced', 'downloadInvoiceCsv', 'currentMonthKey', 'monthChoices',
   'monthPos', 'monthBlock', 'currentMonthCents', 'monthGenitive', 'monthCountLine', 'homeCountLine', 'countWord', 'sumWord', 'inLang', 'planHomes',
   'planRowText', 'planRenewal', 'fmtDateShort'];
 
@@ -1130,7 +1128,7 @@ test('the app\'s copies of the desk\'s month, plan and colleague logic answer as
   const homes = months.flatMap((m) => m.homes);
   for (const [what, ok] of [['a marked home', homes.some((h) => h.sent)], ['a home to mark', homes.some((h) => h.mark)],
     ['a home that cannot be marked', homes.some((h) => !h.sent && !h.mark)], ['a month with no work', months.some((m) => m.empty)],
-    ['two months', cases.some((c) => c.want.months.length === 2)], ['no own homes', cases.some((c) => !c.want.konto.month)],
+    ['two months', cases.some((c) => c.want.months.length === 2)], ['no homes', cases.some((c) => !c.want.konto.month)],
     ['no colleague row', cases.some((c) => !c.want.konto.colleague)],
     ['a deleted home to mark', homes.some((h) => h.name === 'Kustutatud kodu' && h.mark)],
     ['a line with no name', MONEY.desks.some((d) => (d.me.invoice.months || []).some((m) => m.homes.some((h) => h.lines.some((l) => !l.name))))],

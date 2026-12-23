@@ -245,16 +245,8 @@ extension Calendar on DeskView {
     );
   }
 
-  /// The price after the client or the visit type changed (haldus.html syncVisitPrice): an empty field takes her list
-  /// price; her list price of a type where none applies any more is taken away
-  String syncVisitPrice(String orderId, String serviceId, String price) {
-    final list = listPriceFor({'orderId': orderId}, serviceId);
-    if (price.isEmpty) return list;
-    final prices = (provider?['availability'] as Map?)?['extraPrices'];
-    final own = prices is Map ? _str(prices[serviceId]) : '';
-    if (list.isEmpty && own.isNotEmpty && price == own) return '';
-    return price;
-  }
+  /// The price after the visit type changed (haldus.html syncVisitPrice): an empty field takes her list price
+  String syncVisitPrice(String serviceId, String price) => price.isEmpty ? listPriceFor(serviceId) : price;
 
   /// A day and a clock in the desk's zone that have already passed: the visit is added as done (haldus.html saveVisit)
   bool isPastStart(String date, String time) {

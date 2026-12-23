@@ -10,7 +10,6 @@ import 'desk_state.dart';
 import 'home_parts.dart';
 import 'homes.dart';
 import 'homes_screen.dart' show adaptiveAction;
-import 'requests.dart';
 import 'visit_form_screen.dart';
 
 /// The screens behind a home's card (haldus.html:1175–1290). The forms of osa 4d are built from what is saved when they
@@ -134,7 +133,6 @@ class _ScheduleScreenState extends State<ScheduleScreen> with _Saves {
     final t = widget.state.t;
     final v = widget.desk.view;
     String freq(String f) => _freqKeys[f] == null ? f : t(_freqKeys[f]!);
-    final priced = v.priceApplies({'orderId': widget.home['id']}, null);
     final lock = saving;
     Future<void> pick<T>(String label, List<T> options, T selected, String Function(T) name, void Function(T) set) async {
       final picked = await pickFromList(context, title: label, options: options, selected: selected, label: name);
@@ -208,14 +206,12 @@ class _ScheduleScreenState extends State<ScheduleScreen> with _Saves {
                       (d) => _f.durationMin = d),
             ),
           ),
-          if (priced) ...[
-            const SizedBox(height: 20),
-            Labelled(
-              label: t('desk.cleanPriceOpt'),
-              // The web's maxlength="40"
-              child: PField(controller: _price, hint: v.sumShort(6500), label: t('desk.cleanPriceOpt'), maxLength: 40),
-            ),
-          ],
+          const SizedBox(height: 20),
+          Labelled(
+            label: t('desk.cleanPriceOpt'),
+            // The web's maxlength="40"
+            child: PField(controller: _price, hint: v.sumShort(6500), label: t('desk.cleanPriceOpt'), maxLength: 40),
+          ),
           const SizedBox(height: 20),
           Text(v.schedulePreview(_f), style: sans(14, color: C.muted)),
         ],

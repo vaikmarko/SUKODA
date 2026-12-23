@@ -22,7 +22,7 @@ Map<String, dynamic> _view(Map<String, dynamic> me, Map<String, dynamic> k) {
   final n = v.monthChoices.length;
   return {
     'konto': {
-      'month': v.hasOwnClients ? {'label': v.monthRowLabel, 'side': v.sumShort(v.currentMonthCents)} : null,
+      'month': v.customers.isNotEmpty ? {'label': v.monthRowLabel, 'side': v.sumShort(v.currentMonthCents)} : null,
       'plan': v.planRowText,
       'colleague': v.colleagueUrl != null ? v.t('desk.colleagueSub') : null,
     },

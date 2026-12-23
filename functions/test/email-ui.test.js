@@ -12,12 +12,6 @@ test('a letter carries the wordmark, the body and the footer in the reader langu
   assert.doesNotMatch(html, /Küsimuste korral/);
 });
 
-test('a white-label letter shows the developer name and says who runs the app', () => {
-  const html = ui.shell('x', 'et', 'Arco <Vara>');
-  assert.match(html, /Arco &lt;Vara&gt;/);
-  assert.match(html, /Rakendust pakub/);
-});
-
 test('the one-time code is escaped', () => {
   assert.match(ui.CODE('<1>'), /&lt;1&gt;/);
 });

@@ -21,7 +21,6 @@ extension Money on DeskView {
   /// /me's invoice: last month and this month in the desk's zone, own homes only (core.invoiceSummary)
   List<Map<String, dynamic>> get invoiceMonths => _maps((me['invoice'] as Map?)?['months']);
 
-  bool get hasOwnClients => customers.any((c) => _truthy(c['ownHome']));
   String get currentMonthKey => todayStr.length < 7 ? '' : todayStr.substring(0, 7);
 
   /// The months the arrows walk: the answer's and this month, sorted

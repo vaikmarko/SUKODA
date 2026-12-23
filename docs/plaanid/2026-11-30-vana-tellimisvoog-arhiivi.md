@@ -72,13 +72,16 @@ Failid: `functions/index.js`, `admin.html`, `firebase.json`.
 - Alles jääb admin-lehel: tellimuste ja visiitide nimekiri (ainult vaatamine), tegijad, kinkekaartide loomine, kodu tingimused, tegija määramine.
 - `cancelOrder` puudutab raha (tagasimakse vanale tellimusele): eemaldamine ei tee ühtegi makset, aga nupp kaob. Tagasimakse jääb Stripe'i töölauale.
 
-### Lõik 4: cal.com (pärast Marko jah-sõna)
+### Lõik 4: cal.com (eemaldatud 23.12.2026)
 Failid: `functions/index.js`, `functions/haldus.js`, `functions/cal-service.js` (kustutatakse), `minu.html`, `firebase.json`, `scripts/setup-cal-events.js`, `scripts/setup-cal-webhooks.js` (kustutatakse).
 
 - Eemaldada: `calWebhook` ja selle kolm käsitlejat, `sendAdminBookingNotification`, `generateAdminBookingEmail`, `getPublicSlots`, `clientReschedule` tervikuna koos rewrite'iga `/api/me/reschedule` (see laseb kliendil visiiti otse nihutada ilma koduhoidja kinnituseta; pärast vaate eemaldamist jääks see avatud, kuid kasutamata uks), `haldus.js`-i neli `calService` kutset, `pauseSubscription`-i cal-kutse, `require('./cal-service')`, `calService` haldus-sõltuvustest (`index.js`, `haldus.js`, `scripts/email-preview.js`), väli `hasCal` `getClientProfile`-ist ja `serializeBooking`-ust, `minu.html`-ist `openReschedule` ja selle kalendrivaade (jääb `/api/me/requests/reschedule`).
-- Demokodu: `scripts/seed-demo-account.js` annab demokodule koduhoidja (`providerId`), muidu vastab „Muuda aega“ demos veaga. Lõik ei alga enne.
+- Demokodu: `scripts/seed-demo-account.js` annab demokodule koduhoidja (`providerId`), muidu vastab „Muuda aega“ demos veaga. Lõik ei alga enne. **23.12.2026: tegemata.** See kodu on päriskeskkonnas alles ja koduhoidjat tal ei ole. Marko otsustab enne deploy'd, kas kodu kustutatakse või saab ta koduhoidja.
 - Enne ehitamist: Firestore'i päring `bookings` kogusse, kas mõnel tulevasel visiidil on `calBookingUid`. Kui on, lõik ootab.
 - cal.com-i kontot ja webhook'i seal ei puuduta kood; selle sulgeb Marko.
+- **Eemaldatud 23.12.2026** koos pausikaardi (`pauseSubscription`, `resumeSubscription`), ootejärjekorra (`waitlist`) ja `functions/lib/schemas.js`-iga. Kontroll enne: ühelgi tuleval visiidil ei ole cal.com-i broneeringut, ükski kodu ei ole pausil, ootejärjekord on tühi. Pärast deploy'd jäävad pilve kuus funktsiooni, mida koodis enam ei ole: `calWebhook`, `getPublicSlots`, `clientReschedule`, `pauseSubscription`, `resumeSubscription`, `waitlist`. Need ja saladused `CAL_API_KEY` ning `CAL_WEBHOOK_SECRET` kustutatakse eraldi, Marko loal.
+- **Lõigu 4 deploy järjekord:** 1) Marko sulgeb cal.com-i konto, sest privaatsusleht seda enam ei nimeta; 2) `npm run deploy`; 3) nimeliselt kõik funktsioonid, mis loevad ühist saladuste nimekirja: `stripeWebhook`, `processStripeWebhookEvent`, `sendVisitReminders`, `calendarEvent`, `validatePortalToken`, `sendMagicLink`, `getClientProfile`, `updateHomeProfile`, `logoutAllDevices`, `haldusApi`, `portalExtrasApi`, `adminProvidersApi`, `lunastaApi`, `generateScheduledVisits`, `sendFlowerOrders`, `sendMaintenanceReminders`; 4) kuue vana funktsiooni kustutamine; 5) alles siis kaks saladust. Funktsioon, mis jääb uuendamata, on seotud kustutatud saladusega ega pruugi käivituda.
+- Reegel `firestore.rules` → `waitlist` jääb praegu alles: reegleid ei muudeta muu töö käigus.
 
 ### Deploy (iga lõigu järel, Marko käsul)
 Järjekord, et ükski leht ei viitaks hetkekski kustutatud funktsioonile: 1) `npm run deploy` (lehed ja rewrite'id ei viita enam eemaldatavale), 2) `firebase deploy --only functions:<muudetud>` nimeliselt (lõigus 1: `functions:processStripeWebhookEvent,functions:stripeWebhook`; mitte `npm run deploy:functions`, mis küsiks kustutamist ja viiks muudatuse korraga kõigile funktsioonidele), 3) `firebase functions:delete <nimed> --region europe-west1`, 4) logi kontroll funktsioonil, mille käitumine muutus (lõigus 1 `processStripeWebhookEvent`). Pärast lõiku 1: `firebase functions:log --only processStripeWebhookEvent` ja üks proovimakse tegija paketile testrežiimis.
@@ -92,8 +95,7 @@ Marko, 30.11.2026:
 - Tehniline valik (Claude): vanad funktsioonid kustutatakse Firebase'ist pärast iga lõigu deploy'd, mitte ühe korraga lõpus, et vahepeal ei jääks tööle funktsioone, mille koodi enam ei ole.
 
 ## Väljaspool skoopi
-- Avalehe peidetud müügiplokk, `assets/js/checkout.js`, `TEST_GUIDE.md` ja `SETUP.md` eemaldati 30.11.2026 Marko otsusel eraldi commit'iga. Pärast seda ei kutsu ükski leht aadresse `/api/waitlist` ja `/api/estate-inquiry`; nende funktsioonide saatus on Marko otsus.
-- `pauseSubscription` ja `resumeSubscription` Stripe'i-haru (`order.stripeSubscriptionId`): surnud tingimus kasutusel olevas funktsioonis, jääb.
+- Avalehe peidetud müügiplokk, `assets/js/checkout.js`, `TEST_GUIDE.md` ja `SETUP.md` eemaldati 30.11.2026 Marko otsusel eraldi commit'iga. Pärast seda ei kutsu ükski leht aadresse `/api/waitlist` ja `/api/estate-inquiry`; nende funktsioonide saatus on Marko otsus. (23.12.2026: mõlemad on koodist väljas, vt lõik 4.)
 - Vanad Stripe'i tooted ja hinnad Stripe'i töölaual.
 - `followups`, vanade `orders` ja `bookings` kirjete kustutamine andmebaasist.
 - Demokonto (`demo-maria-tamm`) ümbertegemine uut tüüpi koduks.

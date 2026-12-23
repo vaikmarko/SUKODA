@@ -53,9 +53,6 @@ extension Wishes on DeskView {
 
   Map? get _availability => provider?['availability'] as Map?;
 
-  Map<String, dynamic>? _homeOf(Map? r) =>
-      r == null ? null : customers.where((c) => c['id'] == r['orderId']).firstOrNull;
-
   // A wish with an open offer waits for the client, not for her: it leaves the dock's dot and the first list
   List<Map<String, dynamic>> get pendingRequests =>
       requests.where((r) => r['status'] == 'requested' && !_truthy(r['proposal'])).toList();
@@ -76,18 +73,15 @@ extension Wishes on DeskView {
       }[s] ??
       'warn';
 
-  /// The portal's and the e-mails' words; a declined fault is „Üle vaadatud“, any other declined wish „Vajab uut aega“
+  /// The portal's and the e-mails' words; a declined wish „Vajab uut aega“
   String requestStatusLabel(Object? s, [Map? r]) {
-    if (s == 'declined') {
-      final reviewed = r != null && (r['outcome'] == 'not_covered' || (!_truthy(r['outcome']) && r['kind'] == 'issue'));
-      return t(reviewed ? 'desk.statusReviewed' : 'desk.statusNewTime');
-    }
     // A new time she confirmed is confirmed: the visit itself is still to come
     if (s == 'completed' && r?['type'] == 'reschedule') return t('desk.statusConfirmed');
     final key = const {
       'requested': 'desk.statusWaiting',
       'confirmed': 'desk.statusConfirmed',
       'completed': 'desk.statusDone',
+      'declined': 'desk.statusNewTime',
       'answered': 'desk.statusAnswered',
       'cancelled': 'desk.statusCancelled',
     }[s];
@@ -137,30 +131,9 @@ extension Wishes on DeskView {
     return ref == null || '${last['at']}'.compareTo(ref) > 0;
   }
 
-  /// The home's terms for the wish's category, with `cat`, `included` (by service and day) and `expired`
-  Map<String, dynamic>? termsFor(Map? r) {
-    if (r == null) return null;
-    final c = _homeOf(r);
-    final svc = _catalogue.where((s) => s['id'] == r['serviceId']).firstOrNull;
-    final services = provider?['services'];
-    final first = services is List && services.isNotEmpty ? services.first : null;
-    final cat = '${_or(_or(_or(r['category'], svc?['category']), first), 'cleaning')}';
-    final terms = c?['terms'];
-    final tm = terms is Map ? terms[cat] : null;
-    if (tm is! Map) return null;
-    final list = tm['services'];
-    final svcOk = list is! List || list.isEmpty || !_truthy(r['serviceId']) || list.contains(r['serviceId']);
-    final live = !_truthy(tm['until']) || '${tm['until']}'.compareTo(todayStr) >= 0;
-    final included = tm['included'] == true && svcOk;
-    return {...tm.cast<String, dynamic>(), 'cat': cat, 'included': included && live, 'expired': included && !live};
-  }
-
-  bool termsIncluded(Map? r) => termsFor(r)?['included'] == true;
-
-  /// Included by the home's terms, or by her own „Hinnas sees“ tick in her own client's home: what that client was shown
+  /// Included by her own „Hinnas sees“ tick: what the client was shown
   bool priceIncluded(Map? r) {
-    if (termsIncluded(r)) return true;
-    if (r == null || !_truthy(_homeOf(r)?['ownHome'])) return false;
+    if (r == null) return false;
     // Her own service is ordered as "other": the tick sits on its row in her saved list. A wish made before she ticked
     // it carries the price the client was shown, and keeps it.
     final own = r['ownService'];
@@ -172,55 +145,26 @@ extension Wishes on DeskView {
     return _truthy(r['serviceId']) && _listOf(_availability?['includedExtras']).contains(r['serviceId']);
   }
 
-  /// Her list price where it counts: her own client's home, and flowers anywhere. The web reads availForm.extraPrices,
-  /// which outside the Tööaeg form is availFormFrom(provider.availability).
-  String listPriceFor(Map? b, Object? serviceId) {
+  /// Her list price. The web reads availForm.extraPrices, which outside the Tööaeg form is
+  /// availFormFrom(provider.availability).
+  String listPriceFor(Object? serviceId) {
     if (!_truthy(serviceId) || _listOf(_availability?['includedExtras']).contains(serviceId)) return '';
-    if (serviceId != 'flowers' && !_truthy(_homeOf(b)?['ownHome'])) return '';
     final prices = _availability?['extraPrices'];
     return prices is Map ? _str(prices[serviceId]) : '';
-  }
-
-  /// A cleaner's own price counts in her own client's home, and for flowers anywhere; a home of another trade keeps its
-  /// price field
-  bool priceApplies(Map? b, Object? serviceId) {
-    if (serviceId == 'flowers' || b == null || !_truthy(b['orderId'])) return true;
-    final c = _homeOf(b);
-    return c != null && (_truthy(c['ownHome']) || c['role'] != 'cleaning');
-  }
-
-  /// The terms in one line she can say out loud: the quota, „hinnas sees kuni …“ or „oli hinnas sees kuni …“, then `after`
-  String termsLine(Map? r) {
-    final tm = termsFor(r);
-    if (tm == null) return '';
-    if (tm['included'] == true && _truthy(tm['quota'])) return _str(tm['quota']);
-    final warranty = tm['cat'] == 'warranty';
-    final until = _str(tm['until']);
-    final parts = <String>[
-      if (tm['included'] == true)
-        t(warranty ? 'desk.termsWarrantyOk' : 'desk.termsIncluded') +
-            (until.isNotEmpty ? ' ${t('desk.termsUntil', {'date': recordDate(until)})}' : '')
-      else if (tm['expired'] == true)
-        t(warranty ? 'desk.termsWarrantyEnded' : 'desk.termsIncludedEnded', {'date': recordDate(until)}),
-      if (_truthy(tm['after'])) _str(tm['after']),
-    ];
-    return parts.join(' · ');
   }
 
   bool _chosenPrice(Map r) => _truthy(r['price']) && (r['serviceId'] == 'flowers' || _truthy(r['ownService']));
 
   /// The price field's first value: the amount the client chose (flowers, her own service), „hinnas sees“, or her list
-  /// price in her own client's home
+  /// price
   String requestPriceShown(Map r) {
     if (_chosenPrice(r)) return _str(r['price']);
-    if (priceIncluded(r) && r['kind'] != 'issue' && r['category'] != 'warranty') return t('desk.termsIncluded');
-    return listPriceFor(r, r['serviceId']);
+    if (priceIncluded(r)) return t('desk.termsIncluded');
+    return listPriceFor(r['serviceId']);
   }
 
   /// What is sent: nothing where the price is included (the client already sees „hinnas sees“), never an invented one
   String requestPriceSent(Map r, String shown) => priceIncluded(r) && !_chosenPrice(r) ? '' : shown;
-
-  bool ownClientRequest(Map? r) => r != null && ownClientOrder(r['orderId']);
 
   /// „neljapäev, 10. detsember“: a YYYY-MM-DD day, or a moment's day in the desk's zone, as the day heading writes it
   String fmtDateLong(String? v) {
@@ -317,7 +261,7 @@ extension Wishes on DeskView {
 
   // ---- The template expressions the screens repeat (haldus.html:446–527, 587, 1320) ----
 
-  /// A waiting wish's line: the asked day or „esimesel võimalusel“, the clock, „koos koristusega“, „Kiire“, the flowers'
+  /// A waiting wish's line: the asked day or „esimesel võimalusel“, the clock, „koos koristusega“, the flowers'
   /// price; '' for a question
   String wishMeta(Map r) {
     if (r['kind'] == 'question') return '';
@@ -326,7 +270,6 @@ extension Wishes on DeskView {
       date.isNotEmpty ? t('desk.wishDate', {'date': fmtDateLong(date)}) : t('desk.earliest'),
       if (_truthy(r['preferredTime'])) clock(_str(r['preferredTime'])),
       if (!_truthy(r['preferredTime']) && r['timeWindow'] == 'with-visit') t('desk.withVisitTag'),
-      if (_truthy(r['urgent'])) t('desk.urgent'),
       if (r['serviceId'] == 'flowers' && _truthy(r['price'])) '${t('desk.flowersWord')} ${r['price']}',
       if (_truthy(r['flowerPrice'])) '${t('desk.flowersWord')} ${r['flowerPrice']}',
     ].join(' · ');

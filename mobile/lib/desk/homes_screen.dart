@@ -219,7 +219,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 6),
               Text('${c['address'] ?? ''}', style: sans(16, color: C.muted)),
               const SizedBox(height: 8),
-              Eyebrow(v.clientSource(c)),
+              Eyebrow(t('desk.ownClient')),
               const SizedBox(height: 20),
               PRows(children: [
                 _Fact(label: t('desk.emailLabel'), value: email, href: email.isEmpty ? null : 'mailto:$email'),

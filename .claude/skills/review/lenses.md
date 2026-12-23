@@ -80,7 +80,7 @@ The rules in `functions.mdc` and the stop conditions in `sukoda.mdc` §4 are the
 - **Any change to prices, splits, refunds or payouts** is "needs Marko".
 - **Who is notified:** recipients through `core.resolveRecipients(order)`, never
   `order.customer.email` directly; a change in who receives an e-mail or push is "needs Marko".
-- **Input:** every string and array capped (`str(v, max)`, `core.sanitize*`, a Zod schema).
+- **Input:** every string and array capped (`str(v, max)`, `core.sanitize*`).
 - **Nothing leaks:** no stack trace, Firestore path or Stripe error body in a response; no request
   body or token in a log; no secret outside Firebase secrets.
 - **Firestore rules** untouched unless that is the task.

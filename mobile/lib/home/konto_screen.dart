@@ -268,18 +268,6 @@ class DealScreen extends StatelessWidget {
             children: [
               PLine(label: t('home.rhythmWord'), value: v.dealRhythm),
               PLine(label: t('home.priceWord'), value: v.dealPrice),
-              if (v.dealIncludes.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(t('home.includedLabel'), style: sans(16, color: C.muted)),
-                      const SizedBox(height: 6),
-                      Text(v.dealIncludes, style: sans(16)),
-                    ],
-                  ),
-                ),
             ],
           ),
           if (v.serviceById('flowers') != null) ...[
@@ -887,16 +875,14 @@ class _HomeNotesScreenState extends State<HomeNotesScreen> {
               }),
             ),
           ] else ...[
-            if (v.homeTypeShown) ...[
-              const SizedBox(height: 20),
-              _segments(context, home, v),
-              if (_typeError.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                ErrLine(_typeError),
-              ] else if (!v.extrasLoaded && home.extrasError.isNotEmpty && !home.extrasLoading) ...[
-                const SizedBox(height: 12),
-                ..._failed(widget.state, home),
-              ],
+            const SizedBox(height: 20),
+            _segments(context, home, v),
+            if (_typeError.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              ErrLine(_typeError),
+            ] else if (!v.extrasLoaded && home.extrasError.isNotEmpty && !home.extrasLoading) ...[
+              const SizedBox(height: 12),
+              ..._failed(widget.state, home),
             ],
             for (final f in v.profileFields) ...[
               const SizedBox(height: 20),
