@@ -3605,7 +3605,7 @@ void main() {
       expect(tester.getTopLeft(find.text('Koristus')).dy, lessThan(tester.getTopLeft(find.text('Aknad ja rõdu')).dy));
       // A catalogue field's hint is its guide price, an own row's the web's placeholder
       expect(tester.widget<TextField>(priceOf('Süvapuhastus')).decoration!.hintText, '89 €');
-      expect(tester.widget<TextField>(priceOf('Kardinate pesemine ja triikimine kevadel')).decoration!.hintText, rig.state.t('desk.ownPricePh'));
+      expect(tester.widget<TextField>(priceOf('Kardinate pesemine ja triikimine kevadel')).decoration!.hintText, '20 €');
       // Linens and Taimede kastmine are ticked: no price field; a typed price stays in the form
       expect(priceOf('Voodipesu vahetus'), findsNothing);
       expect(priceOf('Taimede kastmine'), findsNothing);

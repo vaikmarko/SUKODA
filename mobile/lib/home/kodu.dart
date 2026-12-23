@@ -1212,9 +1212,9 @@ class HomeView {
     return _truthy(quota) ? '$quota' : '';
   }
 
-  /// The clean form's sum on its bar. A SUKODA home sees the quote's sum as the web's cleanShownPrice (minu.html:889);
-  /// the housekeeper's own client sees her row's price, as the list: the quote is SUKODA's guide price, which the
-  /// server keeps from such a home (showPrices, haldus.js:6025)
+  /// cleanShownPrice (minu.html:893), the clean form's sum on its bar. A SUKODA home sees the quote's sum; the
+  /// housekeeper's own client sees her row's price, as the list: the quote is SUKODA's guide price, which the server
+  /// keeps from such a home (showPrices, haldus.js:6025)
   String cleanShownPrice(Map<String, dynamic>? quote) {
     if (showProvider) return cleanShelfPrice;
     final sum = telliSumAmount(quote);

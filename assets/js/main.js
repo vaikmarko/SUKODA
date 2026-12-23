@@ -4,10 +4,13 @@ import { qrSvg } from '../../functions/lib/qr.js';
 import { formatUpcoming, formatRecord } from './kuupaev.mjs';
 import { LANGUAGES, browserLanguage } from '../../functions/lib/keeled.js';
 import { shortAddress } from '../../functions/lib/aadress.js';
+import { countryOfZone, currencyOf, foreignCents, moneyText } from '../../functions/lib/riik.js';
 
 window.SUKODA_QR = qrSvg;
 // A home's street and house number: one rule for the desk and the resident app (functions/lib/aadress.js)
 window.SUKODA_SHORT_ADDRESS = shortAddress;
+// What a country changes on the page: one rule for the page, the server and the app (functions/lib/riik.js)
+window.SUKODA_RIIK = { countryOfZone, currencyOf, foreignCents, moneyText };
 
 // The one language list (functions/lib/keeled.js) for every picker and check on the pages. Set before Alpine starts,
 // so a page's component reads them when Alpine creates it.

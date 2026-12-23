@@ -1,11 +1,9 @@
 import '../address.dart';
 import '../dates.dart';
+import '../riik.dart';
 
 /// A text by its app key with the prefix (t('desk.nowWord')), in the reader's language, {name} holes filled.
 typedef Tr = String Function(String key, [Map<String, String> vars]);
-
-/// „12 345,67“: a space that never breaks between the thousands, as every sum in the app is written
-String groupThousands(String number) => number.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => '\u00a0');
 
 /// One row of the visit card (haldus.html visitRows): door code, job, what to bring, standing note, water, breaker.
 class VisitRow {
@@ -446,7 +444,11 @@ class DeskView {
 
   // ---- Tehtud ----
 
+  /// What she charges in; a server from before the field names none, and those desks are in euros
+  String get currency => provider?['currency'] as String? ?? 'EUR';
+
   int priceCents(Object? text) {
+    if (currency != 'EUR') return foreignCents(_str(text), currency) ?? 0;
     final m = RegExp(
       r'^(\d+(?:[.,]\d{1,2})?)(?:€|eur)?$',
       caseSensitive: false,
@@ -454,10 +456,11 @@ class DeskView {
     return m == null ? 0 : (double.parse(m[1]!.replaceFirst(',', '.')) * 100).round();
   }
 
-  String euroShort(int cents) {
-    final n = cents / 100;
-    return '${groupThousands(cents % 100 == 0 ? '${cents ~/ 100}' : n.toStringAsFixed(2).replaceFirst('.', ','))} €';
-  }
+  String sumShort(int cents) => moneyText(cents, currency);
+
+  /// An example price in an empty field: „nt 45 €“
+  String get pricePh => t('desk.pricePh', {'sum': sumShort(4500)});
+  String get priceNotePh => t('desk.priceNotePh', {'a': sumShort(4500), 'b': sumShort(6000), 'c': sumShort(2500)});
 
   bool ownClientOrder(Object? orderId) {
     for (final c in customers) {
@@ -506,7 +509,7 @@ class DeskView {
   String doneNotice(DoneInfo d) => d.notified ? t('desk.doneNotified', {'name': d.firstName}) : t('desk.doneNoNotice');
 
   /// The month line's amount; the screen shows the line only when cents > 0
-  String doneCents(DoneInfo d) => '+${euroShort(d.cents)}';
+  String doneCents(DoneInfo d) => '+${sumShort(d.cents)}';
 
   String nextHomeLabel(Map<String, dynamic> b) => t('desk.nextHome', {'street': streetTitle(b)});
 

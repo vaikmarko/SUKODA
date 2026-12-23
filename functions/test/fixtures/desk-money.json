@@ -1,5 +1,5 @@
 {
-  "about": "Desks as GET /api/haldus/me gives them (invoice from core.invoiceSummary, billing as billingView with X-Sukoda-App) and what haldus.html shows on them at a moment in a language: Konto's month, earned, plan and colleague rows, every month of Kuu kokkuvõte with its statement file, Pakett's line and invoices, and Kutsu kolleeg; then countWord. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/money_test.dart runs mobile/lib/desk/money.dart; when the web changes, write its new answer here and change the app until its test is green. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 5c.",
+  "about": "Desks as GET /api/haldus/me gives them (invoice from core.invoiceSummary, billing as billingView with X-Sukoda-App) and what haldus.html shows on them at a moment in a language: Konto's month, earned, plan and colleague rows, every month of Kuu kokkuvõte with its statement file, Pakett's line and invoices, and Kutsu kolleeg; then the example prices in the desk's empty price fields and countWord. Every want was written by the page's own methods. functions/test/toolaud-kopia.test.js runs haldus.html on these cases and mobile/test/money_test.dart runs mobile/lib/desk/money.dart; when the web changes, write its new answer here and change the app until its test is green. Plan docs/plaanid/2026-12-10-mobiilirakendus.md, osa 5c.",
   "desks": [
     {
       "name": "Mari: own homes in two months, free plan, two colleagues",
@@ -2610,7 +2610,442 @@
           }
         }
       ]
+    },
+    {
+      "name": "Rosa in Houston: her clients pay in dollars, card money stays in euros",
+      "me": {
+        "provider": {"id":"p-rosa","name":"Rosa Reyes","services":["cleaning"],"timeZone":"America/Chicago","country":"US","currency":"USD","clientLang":"en"},
+        "maintenanceCatalogue": [],
+        "customers": [{"id":"c1","ownHome":true},{"id":"c2","ownHome":true}],
+        "bookings": [],
+        "requests": [],
+        "invoice": {
+          "months": [
+            {
+              "month": "2026-11",
+              "cents": 12000,
+              "homes": [
+                {
+                  "orderId": "c1",
+                  "customerName": "Emma Clark",
+                  "lines": [
+                    {
+                      "id": "a7",
+                      "at": "2026-12-01T04:30:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 12000,
+                      "price": "$120",
+                      "included": false
+                    }
+                  ],
+                  "cents": 12000,
+                  "unpriced": 0,
+                  "included": 0
+                }
+              ]
+            },
+            {
+              "month": "2026-12",
+              "cents": 150050,
+              "homes": [
+                {
+                  "orderId": "c2",
+                  "customerName": "Bill \"Buzz\" Hall, Jr.",
+                  "lines": [
+                    {
+                      "id": "a4",
+                      "at": "2026-12-05T15:00:00.000Z",
+                      "name": "Move-out cleaning",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "extra",
+                      "cents": 120000,
+                      "price": "$1,200",
+                      "included": false
+                    },
+                    {
+                      "id": "a5",
+                      "at": "2026-12-08T15:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "a6",
+                      "at": "2026-12-09T15:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": true
+                    }
+                  ],
+                  "cents": 120000,
+                  "unpriced": 1,
+                  "included": 1
+                },
+                {
+                  "orderId": "c1",
+                  "customerName": "Emma Clark",
+                  "lines": [
+                    {
+                      "id": "a1",
+                      "at": "2026-12-03T16:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 12000,
+                      "price": "$120",
+                      "included": false
+                    },
+                    {
+                      "id": "a2",
+                      "at": "2026-12-10T16:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 13550,
+                      "price": "135.50",
+                      "included": false
+                    },
+                    {
+                      "id": "a3",
+                      "at": "2026-12-10T19:00:00.000Z",
+                      "name": "Aknad ja rõdu",
+                      "names": {"et":"Aknad ja rõdu","en":"Windows and balcony","ru":"Окна и балкон","es":"Ventanas y balcón"},
+                      "serviceId": "windows",
+                      "kind": "extra",
+                      "cents": 4500,
+                      "price": "$45",
+                      "included": false
+                    }
+                  ],
+                  "cents": 30050,
+                  "unpriced": 0,
+                  "included": 0
+                }
+              ]
+            }
+          ]
+        },
+        "billing": {
+          "plan": "free",
+          "planName": "Tasuta",
+          "planNames": {"et":"Tasuta","en":"Free","ru":"Бесплатный","es":"Gratis"},
+          "homes": 2,
+          "limit": 5,
+          "hasSubscription": false,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": null,
+        "colleagues": []
+      },
+      "cases": [
+        {
+          "name": "es",
+          "lang": "es",
+          "now": "2026-12-10T22:00:00.000Z",
+          "earned": 4550,
+          "want": {
+            "konto": {"month":{"label":"Resumen de diciembre","side":"$1,500.50"},"earned":"45,50 €","plan":"Gratis · 2 / 5 casas","colleague":null},
+            "opens": 1,
+            "months": [
+              {
+                "month": "2026-11",
+                "title": "noviembre de 2026",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "$120",
+                "count": "1 visita · 1 casa",
+                "empty": false,
+                "homes": [{"name":"Emma Clark","meta":"1 vez","sum":"$120","sent":false,"mark":true}],
+                "statement": {
+                  "text": "﻿\"Mes\",\"Cliente\",\"Fecha\",\"Servicio\",\"Importe USD\",\"Estado\"\r\n\"2026-11\",\"Emma Clark\",\"2026-11-30\",\"Limpieza\",\"120.00\",\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-11.csv"
+                }
+              },
+              {
+                "month": "2026-12",
+                "title": "diciembre de 2026",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "$1,500.50",
+                "count": "6 visitas · 2 casas",
+                "empty": false,
+                "homes": [
+                  {"name":"Bill \"Buzz\" Hall, Jr.","meta":"3 veces","sum":"$1,200","sent":false,"mark":true},
+                  {"name":"Emma Clark","meta":"3 veces","sum":"$300.50","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Mes\",\"Cliente\",\"Fecha\",\"Servicio\",\"Importe USD\",\"Estado\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-05\",\"Move-out cleaning\",\"1200.00\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-08\",\"Limpieza\",\"\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-09\",\"Limpieza\",\"Incluido en el precio\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-03\",\"Limpieza\",\"120.00\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Limpieza\",\"135.50\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Ventanas y balcón\",\"45.00\",\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Gratis · 2 / 5 casas","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "en",
+          "lang": "en",
+          "now": "2026-12-10T22:00:00.000Z",
+          "want": {
+            "konto": {"month":{"label":"December summary","side":"$1,500.50"},"earned":null,"plan":"Free · 2 / 5 homes","colleague":null},
+            "opens": 1,
+            "months": [
+              {
+                "month": "2026-11",
+                "title": "November 2026",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "$120",
+                "count": "1 visit · 1 home",
+                "empty": false,
+                "homes": [{"name":"Emma Clark","meta":"1 time","sum":"$120","sent":false,"mark":true}],
+                "statement": {
+                  "text": "﻿\"Month\",\"Client\",\"Date\",\"Service\",\"Amount USD\",\"Status\"\r\n\"2026-11\",\"Emma Clark\",\"2026-11-30\",\"Cleaning\",\"120.00\",\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-11.csv"
+                }
+              },
+              {
+                "month": "2026-12",
+                "title": "December 2026",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "$1,500.50",
+                "count": "6 visits · 2 homes",
+                "empty": false,
+                "homes": [
+                  {"name":"Bill \"Buzz\" Hall, Jr.","meta":"3 times","sum":"$1,200","sent":false,"mark":true},
+                  {"name":"Emma Clark","meta":"3 times","sum":"$300.50","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Month\",\"Client\",\"Date\",\"Service\",\"Amount USD\",\"Status\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-05\",\"Move-out cleaning\",\"1200.00\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-08\",\"Cleaning\",\"\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-09\",\"Cleaning\",\"Included in the price\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-03\",\"Cleaning\",\"120.00\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Cleaning\",\"135.50\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Windows and balcony\",\"45.00\",\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Free · 2 / 5 homes","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "et",
+          "lang": "et",
+          "now": "2026-12-10T22:00:00.000Z",
+          "want": {
+            "konto": {"month":{"label":"Detsembri kokkuvõte","side":"$1,500.50"},"earned":null,"plan":"Tasuta · 2 / 5 kodu","colleague":null},
+            "opens": 1,
+            "months": [
+              {
+                "month": "2026-11",
+                "title": "november 2026",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "$120",
+                "count": "1 visiit · 1 kodu",
+                "empty": false,
+                "homes": [{"name":"Emma Clark","meta":"1 kord","sum":"$120","sent":false,"mark":true}],
+                "statement": {
+                  "text": "﻿\"Kuu\",\"Klient\",\"Kuupäev\",\"Teenus\",\"Summa USD\",\"Staatus\"\r\n\"2026-11\",\"Emma Clark\",\"2026-11-30\",\"Koristus\",\"120.00\",\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-11.csv"
+                }
+              },
+              {
+                "month": "2026-12",
+                "title": "detsember 2026",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "$1,500.50",
+                "count": "6 visiiti · 2 kodu",
+                "empty": false,
+                "homes": [
+                  {"name":"Bill \"Buzz\" Hall, Jr.","meta":"3 korda","sum":"$1,200","sent":false,"mark":true},
+                  {"name":"Emma Clark","meta":"3 korda","sum":"$300.50","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Kuu\",\"Klient\",\"Kuupäev\",\"Teenus\",\"Summa USD\",\"Staatus\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-05\",\"Move-out cleaning\",\"1200.00\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-08\",\"Koristus\",\"\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-09\",\"Koristus\",\"Hinnas sees\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-03\",\"Koristus\",\"120.00\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Koristus\",\"135.50\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Aknad ja rõdu\",\"45.00\",\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Tasuta · 2 / 5 kodu","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        },
+        {
+          "name": "ru",
+          "lang": "ru",
+          "now": "2026-12-10T22:00:00.000Z",
+          "want": {
+            "konto": {"month":{"label":"Сводка за декабрь","side":"$1,500.50"},"earned":null,"plan":"Бесплатный · 2 / 5 домов","colleague":null},
+            "opens": 1,
+            "months": [
+              {
+                "month": "2026-11",
+                "title": "ноябрь 2026 г.",
+                "prevOff": true,
+                "nextOff": false,
+                "total": "$120",
+                "count": "1 визит · 1 дом",
+                "empty": false,
+                "homes": [{"name":"Emma Clark","meta":"1 раз","sum":"$120","sent":false,"mark":true}],
+                "statement": {
+                  "text": "﻿\"Месяц\",\"Клиент\",\"Дата\",\"Услуга\",\"Сумма USD\",\"Статус\"\r\n\"2026-11\",\"Emma Clark\",\"2026-11-30\",\"Уборка\",\"120.00\",\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-11.csv"
+                }
+              },
+              {
+                "month": "2026-12",
+                "title": "декабрь 2026 г.",
+                "prevOff": false,
+                "nextOff": true,
+                "total": "$1,500.50",
+                "count": "6 визитов · 2 дома",
+                "empty": false,
+                "homes": [
+                  {"name":"Bill \"Buzz\" Hall, Jr.","meta":"3 раза","sum":"$1,200","sent":false,"mark":true},
+                  {"name":"Emma Clark","meta":"3 раза","sum":"$300.50","sent":false,"mark":true}
+                ],
+                "statement": {
+                  "text": "﻿\"Месяц\",\"Клиент\",\"Дата\",\"Услуга\",\"Сумма USD\",\"Статус\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-05\",\"Move-out cleaning\",\"1200.00\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-08\",\"Уборка\",\"\",\"\"\r\n\"2026-12\",\"Bill \"\"Buzz\"\" Hall, Jr.\",\"2026-12-09\",\"Уборка\",\"Включено в цену\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-03\",\"Уборка\",\"120.00\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Уборка\",\"135.50\",\"\"\r\n\"2026-12\",\"Emma Clark\",\"2026-12-10\",\"Окна и балкон\",\"45.00\",\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Бесплатный · 2 / 5 домов","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        }
+      ]
+    },
+    {
+      "name": "Grace in Leeds: pounds",
+      "me": {
+        "provider": {"id":"p-grace","name":"Grace Hill","services":["cleaning"],"timeZone":"Europe/London","country":"GB","currency":"GBP","clientLang":"en"},
+        "customers": [{"id":"g1","ownHome":true}],
+        "bookings": [],
+        "requests": [],
+        "billing": {
+          "plan": "free",
+          "planName": "Tasuta",
+          "planNames": {"et":"Tasuta","en":"Free","ru":"Бесплатный","es":"Gratis"},
+          "homes": 2,
+          "limit": 5,
+          "hasSubscription": false,
+          "purchase": false,
+          "plans": []
+        },
+        "colleagueUrl": null,
+        "colleagues": [],
+        "invoice": {
+          "months": [
+            {
+              "month": "2026-12",
+              "cents": 12250,
+              "homes": [
+                {
+                  "orderId": "g1",
+                  "customerName": "Tom Webb",
+                  "lines": [
+                    {
+                      "id": "b1",
+                      "at": "2026-12-04T10:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 6000,
+                      "price": "£60",
+                      "included": false
+                    },
+                    {
+                      "id": "b2",
+                      "at": "2026-12-11T10:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 6250,
+                      "price": "62.50 £",
+                      "included": false
+                    }
+                  ],
+                  "cents": 12250,
+                  "unpriced": 0,
+                  "included": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "cases": [
+        {
+          "name": "en",
+          "lang": "en",
+          "now": "2026-12-12T12:00:00.000Z",
+          "want": {
+            "konto": {"month":{"label":"December summary","side":"£122.50"},"earned":null,"plan":"Free · 2 / 5 homes","colleague":null},
+            "opens": 0,
+            "months": [
+              {
+                "month": "2026-12",
+                "title": "December 2026",
+                "prevOff": true,
+                "nextOff": true,
+                "total": "£122.50",
+                "count": "2 visits · 1 home",
+                "empty": false,
+                "homes": [{"name":"Tom Webb","meta":"2 times","sum":"£122.50","sent":false,"mark":true}],
+                "statement": {
+                  "text": "﻿\"Month\",\"Client\",\"Date\",\"Service\",\"Amount GBP\",\"Status\"\r\n\"2026-12\",\"Tom Webb\",\"2026-12-04\",\"Cleaning\",\"60.00\",\"\"\r\n\"2026-12\",\"Tom Webb\",\"2026-12-11\",\"Cleaning\",\"62.50\",\"\"",
+                  "type": "text/csv;charset=utf-8",
+                  "name": "sukoda-2026-12.csv"
+                }
+              }
+            ],
+            "plan": {"line":"Free · 2 / 5 homes","invoices":[]},
+            "colleague": {"link":"","rows":[]}
+          }
+        }
+      ]
     }
+  ],
+  "placeholders": [
+    {"lang":"et","want":{"visit":"nt 45 €","confirm":"nt 45 €","client":"65 €","schedule":"65 €","own":"20 €","note":"1–2 tuba 45 €, 3 tuba 60 €, aknad 25 €"}},
+    {"lang":"en","want":{"visit":"e.g. 45 €","confirm":"e.g. 45 €","client":"65 €","schedule":"65 €","own":"20 €","note":"1–2 rooms 45 €, 3 rooms 60 €, oven 25 €"}},
+    {"lang":"ru","want":{"visit":"напр. 45 €","confirm":"напр. 45 €","client":"65 €","schedule":"65 €","own":"20 €","note":"1–2 комн. 45 €, 3 комн. 60 €, окна 25 €"}},
+    {"lang":"es","want":{"visit":"p. ej., 45 €","confirm":"p. ej., 45 €","client":"65 €","schedule":"65 €","own":"20 €","note":"1 dorm. 45 €, 2 dorm. 60 €, horno 25 €"}},
+    {"currency":"USD","lang":"et","want":{"visit":"nt $45","confirm":"nt $45","client":"$65","schedule":"$65","own":"$20","note":"1–2 tuba $45, 3 tuba $60, aknad $25"}},
+    {"currency":"USD","lang":"en","want":{"visit":"e.g. $45","confirm":"e.g. $45","client":"$65","schedule":"$65","own":"$20","note":"1–2 rooms $45, 3 rooms $60, oven $25"}},
+    {"currency":"USD","lang":"ru","want":{"visit":"напр. $45","confirm":"напр. $45","client":"$65","schedule":"$65","own":"$20","note":"1–2 комн. $45, 3 комн. $60, окна $25"}},
+    {"currency":"USD","lang":"es","want":{"visit":"p. ej., $45","confirm":"p. ej., $45","client":"$65","schedule":"$65","own":"$20","note":"1 dorm. $45, 2 dorm. $60, horno $25"}},
+    {"currency":"GBP","lang":"et","want":{"visit":"nt £45","confirm":"nt £45","client":"£65","schedule":"£65","own":"£20","note":"1–2 tuba £45, 3 tuba £60, aknad £25"}},
+    {"currency":"GBP","lang":"en","want":{"visit":"e.g. £45","confirm":"e.g. £45","client":"£65","schedule":"£65","own":"£20","note":"1–2 rooms £45, 3 rooms £60, oven £25"}},
+    {"currency":"GBP","lang":"ru","want":{"visit":"напр. £45","confirm":"напр. £45","client":"£65","schedule":"£65","own":"£20","note":"1–2 комн. £45, 3 комн. £60, окна £25"}},
+    {"currency":"GBP","lang":"es","want":{"visit":"p. ej., £45","confirm":"p. ej., £45","client":"£65","schedule":"£65","own":"£20","note":"1 dorm. £45, 2 dorm. £60, horno £25"}}
   ],
   "counts": [
     {"lang":"et","kind":"visit","n":0,"want":"0 visiiti"},

@@ -73,8 +73,8 @@
                         <input x-ref="signupOwn" x-show="signupOwnOpen && signupForm.services.includes('cleaning')" x-cloak type="text" maxlength="60" x-model="signupOwn" class="p-field" :placeholder="t('ownServicePh')" :aria-label="t('ownServicePh')">
                         <label class="eyebrow mt-5" for="signup-city" x-text="t('areaLabel')"></label>
                         <input id="signup-city" type="text" x-model="signupForm.city" autocomplete="address-level2" class="p-field" :placeholder="t('areaPh')">
-                        <!-- Alusta.html: the currency is shown and locked, the platform bills in euros only. -->
-                        <div class="p-rows mt-5"><div class="p-line h-pad" x-show="signupPlan" x-cloak><span x-text="t('planLabel')"></span><span class="text-muted" x-text="t('planPickPro')"></span></div><div class="p-line h-pad"><span x-text="t('currencyLabel')"></span><span class="text-muted">EUR</span></div></div>
+                        <!-- Alusta.html: the currency is shown and locked, the platform bills in euros only. Where she charges in dollars or pounds it is about Pro alone. -->
+                        <div class="p-rows mt-5" x-show="signupPlan || signupInEuros"><div class="p-line h-pad" x-show="signupPlan" x-cloak><span x-text="t('planLabel')"></span><span class="text-muted" x-text="t('planPickPro')"></span></div><div class="p-line h-pad"><span x-text="t('currencyLabel')"></span><span class="text-muted">EUR</span></div></div>
                         <p x-show="loginError" x-cloak class="text-sm text-err mt-3" x-text="loginError" role="alert"></p>
                     </form>
                 </div>
@@ -330,7 +330,7 @@
                                 </div>
                                 <div class="p-line h-pad" x-show="doneInfo.cents">
                                     <span x-text="t('toMonthSummary')"></span>
-                                    <span class="font-medium shrink-0" x-text="'+' + euroShort(doneInfo.cents)"></span>
+                                    <span class="font-medium shrink-0" x-text="'+' + sumShort(doneInfo.cents)"></span>
                                 </div>
                             </div>
                             <div class="p-order-bar is-stack text-center">
@@ -538,7 +538,7 @@
                         </div>
                         <div class="p-sheet p-6 mt-5">
                             <p class="eyebrow" x-text="t('monthTotal')"></p>
-                            <p class="h-big-sum mt-2" x-text="euroShort(monthBlock.cents)"></p>
+                            <p class="h-big-sum mt-2" x-text="sumShort(monthBlock.cents)"></p>
                             <p class="text-muted mt-2" x-show="monthBlock.homes.length" x-text="monthCountLine(monthBlock)"></p>
                         </div>
                         <p x-show="!monthBlock.homes.length" class="text-sm text-muted mt-5" x-text="t('monthEmpty')"></p>
@@ -550,7 +550,7 @@
                                         <span class="p-row-meta" x-text="homeCountLine(home)"></span>
                                     </span>
                                     <span class="h-month-side">
-                                        <span class="block font-medium" x-text="home.cents ? euroShort(home.cents) : sumWord(home)"></span>
+                                        <span class="block font-medium" x-text="home.cents ? sumShort(home.cents) : sumWord(home)"></span>
                                         <span x-show="home.orderId && isInvoiced(monthBlock.month, home.orderId)" class="block text-sm text-muted mt-0.5" x-text="t('invoiceSentDone')"></span>
                                         <button type="button" x-show="home.orderId && !isInvoiced(monthBlock.month, home.orderId)" class="p-link text-right" @click="toggleInvoiceSent(monthBlock.month, home.orderId)" x-text="t('markInvoicedLong')"></button>
                                     </span>
@@ -619,7 +619,7 @@
                                         <input type="text" maxlength="60" class="block w-full bg-transparent border-0 p-0 text-base" :placeholder="t('ownServicePh')" :aria-label="t('ownServicePh')" x-model="own.name">
                                         <label class="flex items-start gap-2 py-3 text-base text-muted"><input type="checkbox" class="mt-1 accent-black" x-model="own.included" :aria-label="(own.name || t('ownServicePh')) + ': ' + t('includedPrice')"> <span x-text="t('includedPrice')"></span></label>
                                     </div>
-                                    <input x-show="!own.included" type="text" maxlength="40" class="h-price-in" :placeholder="t('ownPricePh')" :aria-label="(own.name || t('ownServicePh')) + ' ' + t('priceLabel')" x-model="own.price">
+                                    <input x-show="!own.included" type="text" maxlength="40" class="h-price-in" :placeholder="sumShort(2000)" :aria-label="(own.name || t('ownServicePh')) + ' ' + t('priceLabel')" x-model="own.price">
                                     <button type="button" class="w-11 h-11 flex items-center justify-center text-muted shrink-0" @click="availForm.ownServices.splice(i, 1)" :aria-label="t('removeService', { name: own.name || t('ownServicePh') })"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" d="M6 18L18 6M6 6l12 12"/></svg></button>
                                 </div>
                             </template>
@@ -660,7 +660,7 @@
                         <div class="p-rows mt-3">
                             <button type="button" class="p-row" id="acc-row-month" x-show="hasOwnClients" @click="monthIndex = -1; openView('month')">
                                 <span class="p-row-name" x-text="capFirst(t('monthRow', { month: monthGenitive(currentMonthKey) }))"></span>
-                                <span class="p-row-side text-muted"><span x-text="euroShort(currentMonthCents)"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
+                                <span class="p-row-side text-muted"><span x-text="sumShort(currentMonthCents)"></span><svg class="p-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></svg></span>
                             </button>
                             <div class="p-line h-pad" x-show="earnedCents > 0">
                                 <span class="p-row-name" x-text="t('earned')"></span>
@@ -730,7 +730,7 @@
                         <label class="eyebrow mt-5" for="work-districts" x-text="t('districtsLabel')"></label>
                         <input id="work-districts" type="text" class="p-field" x-model="availForm.districtsText" :placeholder="t('districtsPh')">
                         <label class="eyebrow mt-5" for="work-price-note" x-text="t('priceNoteLabel')"></label>
-                        <input id="work-price-note" type="text" class="p-field" maxlength="240" x-model="availForm.priceNote" :placeholder="t('priceNotePh')">
+                        <input id="work-price-note" type="text" class="p-field" maxlength="240" x-model="availForm.priceNote" :placeholder="t('priceNotePh', { a: sumShort(4500), b: sumShort(6000), c: sumShort(2500) })">
                         <p x-show="availError" x-cloak class="text-sm text-err mt-3" x-text="availError" role="alert"></p>
                         <button type="submit" class="p-go is-wide mt-6" :disabled="availSaving" x-text="availSaving ? t('savingProfile') : t('save')"></button>
                     </form>
@@ -917,7 +917,7 @@
                         </div>
                         <div x-show="!visitModal.bookingId && priceApplies(visitModal, visitModal.serviceId)" class="mt-6">
                             <label class="eyebrow" for="visit-price" x-text="t('priceClientOpt')"></label>
-                            <input id="visit-price" type="text" x-model="visitModal.price" :placeholder="t('pricePh')" class="p-field">
+                            <input id="visit-price" type="text" x-model="visitModal.price" :placeholder="pricePh" class="p-field">
                             <p x-show="ownClientOrder(visitModal.orderId)" class="text-sm text-muted mt-2" x-text="t('priceToInvoice')"></p>
                         </div>
                         <div class="mt-6"><label class="eyebrow" for="visit-note" x-text="t('noteSelf')"></label><input id="visit-note" type="text" x-model="visitModal.note" :placeholder="t('noteSelfPh')" class="p-field"></div>
@@ -1028,7 +1028,7 @@
                         <div x-show="customerModal.form.frequency !== 'none'" class="grid sm:grid-cols-2 gap-4 items-end">
                             <div>
                                 <label class="eyebrow" for="add-client-price" x-text="t('visitPriceOpt')"></label>
-                                <input id="add-client-price" type="text" x-model="customerModal.form.price" maxlength="40" :placeholder="t('cleanPricePh')" class="p-field">
+                                <input id="add-client-price" type="text" x-model="customerModal.form.price" maxlength="40" :placeholder="sumShort(6500)" class="p-field">
                             </div>
                             <p class="text-sm text-muted pb-2" x-text="firstVisitLine()"></p>
                         </div>
@@ -1132,7 +1132,7 @@
                                 <div class="mb-4">
                                     <div class="flex items-baseline justify-between gap-4">
                                         <p class="text-sm first-letter:uppercase" x-text="invoiceMonthLabel(block.month)"></p>
-                                        <p class="font-serif" x-text="block.cents ? euroLabel(block.cents) : sumWord(block)"></p>
+                                        <p class="font-serif" x-text="block.cents ? sumLabel(block.cents) : sumWord(block)"></p>
                                     </div>
                                     <template x-for="line in block.lines" :key="line.id">
                                         <p class="text-sm text-muted mt-1" x-text="invoiceLine(line)"></p>
@@ -1197,7 +1197,7 @@
                                 <select id="sched-dur" x-model.number="detail.scheduleForm.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select>
                             </div>
                             <div class="sm:col-span-2" x-show="priceApplies({ orderId: detail.customer?.id }, null)"><label class="eyebrow" for="sched-price" x-text="t('cleanPriceOpt')"></label>
-                                <input id="sched-price" type="text" x-model="detail.scheduleForm.price" maxlength="40" :placeholder="t('cleanPricePh')" class="p-field">
+                                <input id="sched-price" type="text" x-model="detail.scheduleForm.price" maxlength="40" :placeholder="sumShort(6500)" class="p-field">
                             </div>
                             <p class="sm:col-span-2 text-sm text-muted" x-text="schedulePreview(detail.scheduleForm)"></p>
                         </div>
@@ -1317,7 +1317,7 @@
                             <div><label class="eyebrow" for="confirm-dur" x-text="t('durationLabel')"></label><select id="confirm-dur" x-model.number="confirmModal.durationMin" class="p-field"><template x-for="d in durationOptions" :key="d"><option :value="d" x-text="d + ' ' + t('minutes')"></option></template></select></div>
                             <div x-show="confirmModal.request?.type !== 'reschedule' && !priceIncluded(confirmModal.request) && priceApplies(confirmModal.request, confirmModal.request?.serviceId)">
                                 <label class="eyebrow" for="confirm-price" x-text="t('priceLabel')"></label>
-                                <input id="confirm-price" type="text" x-model="confirmModal.price" :placeholder="t('pricePh')" class="p-field">
+                                <input id="confirm-price" type="text" x-model="confirmModal.price" :placeholder="pricePh" class="p-field">
                             </div>
                             <div x-show="confirmModal.request?.type !== 'reschedule' && priceIncluded(confirmModal.request)"><p class="eyebrow" x-text="t('priceLabel')"></p><p class="mt-2 min-h-[3.25rem] flex items-center" x-text="confirmModal.request?.kind === 'issue' || confirmModal.request?.category === 'warranty' ? t('warrantyFree') : t('includedPrice')"></p></div>
                         </div>
@@ -1367,6 +1367,7 @@
         const T = () => window.SUKODA_TIME;
         // A home's street and house number (functions/lib/aadress.js, set by main.js)
         const shortAddress = (address) => window.SUKODA_SHORT_ADDRESS(address);
+        const RIIK = () => window.SUKODA_RIIK;
         // The control that opened a form screen; a DOM node, so it stays out of the Alpine state
         let formOpener = null;
         let detailOpener = null;
@@ -1837,11 +1838,10 @@
             districtsLabel: { et: 'Linnaosad', en: 'Districts' },
             districtsPh: { et: 'Kristiine, Kesklinn', en: 'Districts, separated by commas' },
             priceNoteLabel: { et: 'Hinnad (sinu klient näeb)', en: 'Prices (your clients see this)' },
-            priceNotePh: { et: '1–2 tuba 45 €, 3 tuba 60 €, aknad 25 €', en: '1–2 rooms 45 €, 3 rooms 60 €, windows 25 €' },
+            priceNotePh: { et: '1–2 tuba {a}, 3 tuba {b}, aknad {c}', en: '1–2 rooms {a}, 3 rooms {b}, oven {c}' },
             // Sample prices in the dictionary, so a language added later can show its own
-            pricePh: { et: 'nt 45 €', en: 'e.g. 45 €' },
-            cleanPricePh: { et: '65 €', en: '65 €' },
-            ownPricePh: { et: '20 €', en: '20 €' },
+            pricePh: { et: 'nt {sum}', en: 'e.g. {sum}' },
+            csvHead: { et: 'Kuu,Klient,Kuupäev,Teenus,Summa,Staatus', en: 'Month,Client,Date,Service,Amount,Status' },
             extrasOfferTitle: { et: 'Lisateenused ja hinnad', en: 'Extra services and prices' },
             extrasOfferLead: { et: 'Märgi lisateenused, mida sinu kliendid saavad rakenduses tellida, ja kirjuta soovi korral oma hind.', en: 'Tick the extra services your clients can order in the app, and write your price if you wish.' },
             nameLabel: { et: 'Nimi', en: 'Name' },
@@ -2078,6 +2078,7 @@
             /** Outside Estonia the desk is a housekeeper's desk (lõik 5.1): no trade to pick, so the desk opens for cleaning */
             get signupTrades() { return this.zoneInEstonia(Intl.DateTimeFormat().resolvedOptions().timeZone) ? this.signupServices : []; },
             /** Whether the server stores EE for this browser zone (core.isPlaceZone, core.countryOfZone): Tallinn, or a zone that names no place (UTC), which stores nothing */
+            get signupInEuros() { return RIIK().currencyOf(RIIK().countryOfZone(Intl.DateTimeFormat().resolvedOptions().timeZone)) === 'EUR'; },
             zoneInEstonia(zone) { const z = String(zone || ''); return z === 'Europe/Tallinn' || !z.includes('/') || z.startsWith('Etc/'); },
             toggleSignupService(id) {
                 const i = this.signupForm.services.indexOf(id);
@@ -2286,7 +2287,8 @@
             nameOf(x) { return (x && ((x.serviceNames || x.names || {})[this.lang] || x.serviceName || x.name)) || ''; },
             svcHint(s) { return this.ownField(s, 'priceHint'); },
             /** The price field's example is the hint's sum alone („alates 35 €“ → „35 €“): the whole hint is cut in a field this narrow */
-            svcSumHint(s) { const m = this.svcHint(s).match(/\d+\s?€(\/[hч])?/); return m ? m[0] : this.t('pricePh'); },
+            svcSumHint(s) { const m = this.svcHint(s).match(/\d+\s?€(\/[hч])?/); return m ? m[0] : this.pricePh; },
+            get pricePh() { return this.t('pricePh', { sum: this.sumShort(4500) }); },
             get calMonthLabel() {
                 const [y, m] = this.calMonth.split('-').map(Number);
                 if (this.lang !== 'et') {
@@ -2673,13 +2675,15 @@
                 if (!line) return '';
                 return [this.t('flowersWord')].concat(line.split(' · ').slice(1)).join(' · ');
             },
+            /** What she charges in; a server from before the field names none, and those desks are in euros */
+            get currency() { return this.provider?.currency || 'EUR'; },
             priceCents(text) {
+                if (this.currency !== 'EUR') return RIIK().foreignCents(text, this.currency) || 0;
                 const m = String(text || '').replace(/\s/g, '').match(/^(\d+(?:[.,]\d{1,2})?)(?:€|eur)?$/i);
                 return m ? Math.round(Number(m[1].replace(',', '.')) * 100) : 0;
             },
-            euroShort(cents) {
-                const n = (Number(cents) || 0) / 100;
-                return (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + ' €';
+            sumShort(cents) {
+                return RIIK().moneyText(cents, this.currency);
             },
             async markNoEntry(b) {
                 if (!b || this.todaySavingId) return;
@@ -3325,8 +3329,8 @@
                 return !!(c && c.ownHome);
             },
             ownClientRequest(request) { return !!(request && this.ownClientOrder(request.orderId)); },
-            euroLabel(cents) {
-                return ((Number(cents) || 0) / 100).toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '\u00A0') + ' €';
+            sumLabel(cents) {
+                return RIIK().moneyText(cents, this.currency, { cents: true });
             },
             invoiceMonthLabel(month) {
                 if (!month) return '';
@@ -3347,14 +3351,20 @@
             downloadInvoiceCsv(block) {
                 if (!block || !Array.isArray(block.homes)) return;
                 const escCsv = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-                const rows = [['Kuu', 'Klient', 'Kuupäev', 'Teenus', 'Summa EUR', 'Staatus'].map(escCsv).join(';')];
+                // A spreadsheet where the point is the decimal mark splits columns at the comma
+                const euro = this.currency === 'EUR';
+                const sep = euro ? ';' : ',';
+                const head = euro ? ['Kuu', 'Klient', 'Kuupäev', 'Teenus', 'Summa EUR', 'Staatus']
+                    : this.t('csvHead').split(',').map((h, i) => (i === 4 ? h + ' ' + this.currency : h));
+                const rows = [head.map(escCsv).join(sep)];
                 for (const home of block.homes) {
                     const sent = this.isInvoiced(block.month, home.orderId) ? this.t('invoiceSentDone') : '';
                     for (const line of (home.lines || [])) {
                         const date = this.dateOf(line.at);
-                        const svc = line.name || this.t('svcSignCleaning');
-                        const eur = line.cents ? (line.cents / 100).toFixed(2).replace('.', ',') : (line.included ? this.t('includedPrice') : '');
-                        rows.push([block.month, home.customerName, date, svc, eur, sent].map(escCsv).join(';'));
+                        const svc = (euro ? line.name : this.nameOf(line)) || this.t('svcSignCleaning');
+                        const digits = (Number(line.cents) / 100).toFixed(2);
+                        const sum = line.cents ? (euro ? digits.replace('.', ',') : digits) : (line.included ? this.t('includedPrice') : '');
+                        rows.push([block.month, home.customerName, date, svc, sum, sent].map(escCsv).join(sep));
                     }
                 }
                 const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -3429,7 +3439,7 @@
             get addableRows() { return this.cleanerExtraRows.filter((ex) => !this.availForm.offeredExtras.includes(ex.id)); },
             invoiceLine(line) {
                 const name = this.nameOf(line) || this.t('svcSignCleaning');
-                const price = line.cents ? (line.price || this.euroLabel(line.cents)) : this.t(line.included ? 'includedPrice' : 'agreedPrice');
+                const price = line.cents ? (line.price || this.sumLabel(line.cents)) : this.t(line.included ? 'includedPrice' : 'agreedPrice');
                 return [this.listDate(line.at), name, price].filter(Boolean).join(' · ');
             },
             /** A home's month with no sum: "Hinnas sees" when every line is in her price, otherwise the price is still to agree */

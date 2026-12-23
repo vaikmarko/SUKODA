@@ -5000,6 +5000,586 @@
           "want": {"todayStr":"2026-12-10","todayHeading":"четверг, 10 декабря","hasCustomers":true,"isCleaningProvider":true,"todayVisits":["x1","x3","x4"],"tomorrowVisits":[],"unmarkedPast":[],"unmarkedShown":[],"visits":{"x1":{"eyebrow":"Сегодня · 10:00","street":"Mustamäe","jobLine":"Дополнительная уборка","rows":[{"key":"job","label":"Работа","value":"Дополнительная уборка · Köök põhjalikult"},{"key":"bring","label":"Взять с собой","value":"Цветы · 45 €"}],"code":"","time":"10:00","when":"10:00","whenLine":"Сегодня 10:00","laterMeta":"Ülle Uus · дополнительная уборка","unmarkedLine":"Сегодня · Ülle Uus","canMark":true,"cancelSubtitle":"Сегодня 10:00 · Ülle Uus","phone":"","address":"Mustamäe, 12618 Tallinn","tel":"","photo":"","floorPlan":""},"x3":{"eyebrow":"Сегодня · 14:00","street":"Kesklinn, 5-3","jobLine":"Уборка","rows":[{"key":"job","label":"Работа","value":"Уборка"}],"code":"","time":"14:00","when":"14:00","whenLine":"Сегодня 14:00","laterMeta":"Vello Vaher · уборка","unmarkedLine":"Сегодня · Vello Vaher","canMark":true,"cancelSubtitle":"Сегодня 14:00 · Vello Vaher","phone":"","address":"Kesklinn, 5-3","tel":"","photo":"","floorPlan":""},"x4":{"eyebrow":"Сегодня · 16:00","street":"Vello Vaher","jobLine":"","rows":[{"key":"bring","label":"Взять с собой","value":"Цветы"}],"code":"","time":"16:00","when":"16:00","whenLine":"Сегодня 16:00","laterMeta":"Vello Vaher","unmarkedLine":"Сегодня · Vello Vaher","canMark":true,"cancelSubtitle":"Сегодня 16:00 · Vello Vaher","phone":"","address":"","tel":"","photo":"","floorPlan":""}}}
         }
       ]
+    },
+    {
+      "name": "a cleaner in Houston: the clean and the windows of one day are one sum in dollars",
+      "me": {
+        "provider": {"id":"p-rosa","name":"Rosa Reyes","services":["cleaning"],"timeZone":"America/Chicago","country":"US","currency":"USD","clientLang":"en"},
+        "maintenanceCatalogue": [],
+        "customers": [
+          {
+            "id": "c1",
+            "role": "cleaning",
+            "canEditHome": true,
+            "name": "Emma Clark",
+            "email": "emma@example.test",
+            "phone": "",
+            "address": "1200 Main St, Houston",
+            "size": "medium",
+            "source": "manual",
+            "status": "paid",
+            "pausedAt": null,
+            "contacts": [],
+            "schedule": {"frequency":"weekly","anchorDate":"2026-12-03","time":"14:30","durationMin":180,"price":"$120"},
+            "awayPeriods": [],
+            "homeProfile": null,
+            "providerNotes": "",
+            "brand": null,
+            "maintenance": [],
+            "country": "US",
+            "ownHome": true
+          }
+        ],
+        "bookings": [
+          {
+            "id": "v1",
+            "orderId": "c1",
+            "customerName": "Emma Clark",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-10T18:00:00.000Z",
+            "endTime": "2026-12-10T21:00:00.000Z",
+            "status": "scheduled",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "serviceNames": null,
+            "price": "$120",
+            "note": "",
+            "customerNote": "",
+            "requestId": null
+          },
+          {
+            "id": "v2",
+            "orderId": "c1",
+            "customerName": "Emma Clark",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-10T21:00:00.000Z",
+            "endTime": "2026-12-10T22:00:00.000Z",
+            "status": "scheduled",
+            "kind": "extra",
+            "serviceId": "windows",
+            "serviceName": "Aknad ja rõdu",
+            "serviceNames": {"et":"Aknad ja rõdu","en":"Windows and balcony","ru":"Окна и балкон","es":"Ventanas y balcón"},
+            "price": "$45.50",
+            "note": "",
+            "customerNote": "",
+            "requestId": null
+          },
+          {
+            "id": "v3",
+            "orderId": "c1",
+            "customerName": "Emma Clark",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-11T06:30:00.000Z",
+            "endTime": "2026-12-11T07:30:00.000Z",
+            "status": "scheduled",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "serviceNames": null,
+            "price": "",
+            "note": "",
+            "customerNote": "",
+            "requestId": null
+          },
+          {
+            "id": "v4",
+            "orderId": "c1",
+            "customerName": "Emma Clark",
+            "customerPhone": "",
+            "address": "",
+            "scheduledAt": "2026-12-17T20:30:00.000Z",
+            "endTime": "2026-12-17T23:30:00.000Z",
+            "status": "scheduled",
+            "kind": "regular",
+            "serviceId": null,
+            "serviceName": null,
+            "serviceNames": null,
+            "price": "$120",
+            "note": "",
+            "customerNote": "",
+            "requestId": null
+          }
+        ],
+        "requests": [],
+        "invoice": {
+          "months": [
+            {
+              "month": "2026-11",
+              "cents": 12000,
+              "homes": [
+                {
+                  "orderId": "c1",
+                  "customerName": "Emma Clark",
+                  "lines": [
+                    {
+                      "id": "a7",
+                      "at": "2026-12-01T04:30:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 12000,
+                      "price": "$120",
+                      "included": false
+                    }
+                  ],
+                  "cents": 12000,
+                  "unpriced": 0,
+                  "included": 0
+                }
+              ]
+            },
+            {
+              "month": "2026-12",
+              "cents": 150050,
+              "homes": [
+                {
+                  "orderId": "c2",
+                  "customerName": "Bill \"Buzz\" Hall, Jr.",
+                  "lines": [
+                    {
+                      "id": "a4",
+                      "at": "2026-12-05T15:00:00.000Z",
+                      "name": "Move-out cleaning",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "extra",
+                      "cents": 120000,
+                      "price": "$1,200",
+                      "included": false
+                    },
+                    {
+                      "id": "a5",
+                      "at": "2026-12-08T15:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": false
+                    },
+                    {
+                      "id": "a6",
+                      "at": "2026-12-09T15:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": null,
+                      "price": null,
+                      "included": true
+                    }
+                  ],
+                  "cents": 120000,
+                  "unpriced": 1,
+                  "included": 1
+                },
+                {
+                  "orderId": "c1",
+                  "customerName": "Emma Clark",
+                  "lines": [
+                    {
+                      "id": "a1",
+                      "at": "2026-12-03T16:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 12000,
+                      "price": "$120",
+                      "included": false
+                    },
+                    {
+                      "id": "a2",
+                      "at": "2026-12-10T16:00:00.000Z",
+                      "name": "",
+                      "names": null,
+                      "serviceId": null,
+                      "kind": "regular",
+                      "cents": 13550,
+                      "price": "135.50",
+                      "included": false
+                    },
+                    {
+                      "id": "a3",
+                      "at": "2026-12-10T19:00:00.000Z",
+                      "name": "Aknad ja rõdu",
+                      "names": {"et":"Aknad ja rõdu","en":"Windows and balcony","ru":"Окна и балкон","es":"Ventanas y balcón"},
+                      "serviceId": "windows",
+                      "kind": "extra",
+                      "cents": 4500,
+                      "price": "$45",
+                      "included": false
+                    }
+                  ],
+                  "cents": 30050,
+                  "unpriced": 0,
+                  "included": 0
+                }
+              ]
+            }
+          ]
+        },
+        "billing": {
+          "plan": "free",
+          "planName": "Tasuta",
+          "planNames": {"et":"Tasuta","en":"Free","ru":"Бесплатный","es":"Gratis"},
+          "homes": 2,
+          "limit": 5,
+          "hasSubscription": false,
+          "purchase": false,
+          "plans": []
+        }
+      },
+      "views": [
+        {
+          "lang": "es",
+          "now": "2026-12-10T19:00:00.000Z",
+          "want": {
+            "todayStr": "2026-12-10",
+            "todayHeading": "jueves, 10 de diciembre",
+            "hasCustomers": true,
+            "isCleaningProvider": true,
+            "todayVisits": ["v1","v2"],
+            "tomorrowVisits": ["v3"],
+            "unmarkedPast": [],
+            "unmarkedShown": [],
+            "visits": {
+              "v1": {
+                "eyebrow": "Ahora · 12:00–15:00",
+                "street": "1200 Main St",
+                "jobLine": "Limpieza · ventanas y balcón",
+                "rows": [{"key":"job","label":"Trabajo","value":"Limpieza · ventanas y balcón"}],
+                "code": "",
+                "time": "12:00",
+                "when": "12:00–15:00",
+                "whenLine": "Hoy 12:00",
+                "laterMeta": "Emma Clark · limpieza · ventanas y balcón",
+                "unmarkedLine": "Hoy · Emma Clark",
+                "canMark": true,
+                "cancelSubtitle": "Hoy 12:00 · Emma Clark",
+                "phone": "",
+                "address": "1200 Main St, Houston",
+                "tel": "",
+                "photo": "",
+                "floorPlan": ""
+              },
+              "v2": {
+                "eyebrow": "Hoy · 15:00–16:00",
+                "street": "1200 Main St",
+                "jobLine": "Ventanas y balcón",
+                "rows": [{"key":"job","label":"Trabajo","value":"Ventanas y balcón"}],
+                "code": "",
+                "time": "15:00",
+                "when": "15:00–16:00",
+                "whenLine": "Hoy 15:00",
+                "laterMeta": "Emma Clark · ventanas y balcón",
+                "unmarkedLine": "Hoy · Emma Clark",
+                "canMark": true,
+                "cancelSubtitle": "Hoy 15:00 · Emma Clark",
+                "phone": "",
+                "address": "1200 Main St, Houston",
+                "tel": "",
+                "photo": "",
+                "floorPlan": ""
+              },
+              "v3": {
+                "eyebrow": "Mañana · 00:30–01:30",
+                "street": "1200 Main St",
+                "jobLine": "Limpieza",
+                "rows": [{"key":"job","label":"Trabajo","value":"Limpieza"}],
+                "code": "",
+                "time": "00:30",
+                "when": "00:30–01:30",
+                "whenLine": "Mañana 00:30",
+                "laterMeta": "Emma Clark · limpieza",
+                "unmarkedLine": "Mañana · Emma Clark",
+                "canMark": false,
+                "cancelSubtitle": "Mañana 00:30 · Emma Clark",
+                "phone": "",
+                "address": "1200 Main St, Houston",
+                "tel": "",
+                "photo": "",
+                "floorPlan": ""
+              }
+            }
+          }
+        },
+        {
+          "lang": "en",
+          "now": "2026-12-10T19:00:00.000Z",
+          "want": {
+            "todayStr": "2026-12-10",
+            "todayHeading": "Thursday 10 December",
+            "hasCustomers": true,
+            "isCleaningProvider": true,
+            "todayVisits": ["v1","v2"],
+            "tomorrowVisits": ["v3"],
+            "unmarkedPast": [],
+            "unmarkedShown": [],
+            "visits": {
+              "v1": {
+                "eyebrow": "Now · 12:00–15:00",
+                "street": "1200 Main St",
+                "jobLine": "Cleaning · windows and balcony",
+                "rows": [{"key":"job","label":"Job","value":"Cleaning · windows and balcony"}],
+                "code": "",
+                "time": "12:00",
+                "when": "12:00–15:00",
+                "whenLine": "Today 12:00",
+                "laterMeta": "Emma Clark · cleaning · windows and balcony",
+                "unmarkedLine": "Today · Emma Clark",
+                "canMark": true,
+                "cancelSubtitle": "Today 12:00 · Emma Clark",
+                "phone": "",
+                "address": "1200 Main St, Houston",
+                "tel": "",
+                "photo": "",
+                "floorPlan": ""
+              },
+              "v2": {
+                "eyebrow": "Today · 15:00–16:00",
+                "street": "1200 Main St",
+                "jobLine": "Windows and balcony",
+                "rows": [{"key":"job","label":"Job","value":"Windows and balcony"}],
+                "code": "",
+                "time": "15:00",
+                "when": "15:00–16:00",
+                "whenLine": "Today 15:00",
+                "laterMeta": "Emma Clark · windows and balcony",
+                "unmarkedLine": "Today · Emma Clark",
+                "canMark": true,
+                "cancelSubtitle": "Today 15:00 · Emma Clark",
+                "phone": "",
+                "address": "1200 Main St, Houston",
+                "tel": "",
+                "photo": "",
+                "floorPlan": ""
+              },
+              "v3": {
+                "eyebrow": "Tomorrow · 00:30–01:30",
+                "street": "1200 Main St",
+                "jobLine": "Cleaning",
+                "rows": [{"key":"job","label":"Job","value":"Cleaning"}],
+                "code": "",
+                "time": "00:30",
+                "when": "00:30–01:30",
+                "whenLine": "Tomorrow 00:30",
+                "laterMeta": "Emma Clark · cleaning",
+                "unmarkedLine": "Tomorrow · Emma Clark",
+                "canMark": false,
+                "cancelSubtitle": "Tomorrow 00:30 · Emma Clark",
+                "phone": "",
+                "address": "1200 Main St, Houston",
+                "tel": "",
+                "photo": "",
+                "floorPlan": ""
+              }
+            }
+          }
+        }
+      ],
+      "done": [
+        {
+          "lang": "es",
+          "now": "2026-12-10T21:30:00.000Z",
+          "visit": "v1",
+          "res": {"success":true,"notified":true},
+          "after": [
+            {
+              "id": "v1",
+              "orderId": "c1",
+              "customerName": "Emma Clark",
+              "customerPhone": "",
+              "address": "",
+              "scheduledAt": "2026-12-10T18:00:00.000Z",
+              "endTime": "2026-12-10T21:00:00.000Z",
+              "status": "completed",
+              "kind": "regular",
+              "serviceId": null,
+              "serviceName": null,
+              "serviceNames": null,
+              "price": "$120",
+              "note": "",
+              "customerNote": "",
+              "requestId": null
+            },
+            {
+              "id": "v2",
+              "orderId": "c1",
+              "customerName": "Emma Clark",
+              "customerPhone": "",
+              "address": "",
+              "scheduledAt": "2026-12-10T21:00:00.000Z",
+              "endTime": "2026-12-10T22:00:00.000Z",
+              "status": "completed",
+              "kind": "extra",
+              "serviceId": "windows",
+              "serviceName": "Aknad ja rõdu",
+              "serviceNames": {"et":"Aknad ja rõdu","en":"Windows and balcony","ru":"Окна и балкон","es":"Ventanas y balcón"},
+              "price": "$45.50",
+              "note": "",
+              "customerNote": "",
+              "requestId": null
+            },
+            {
+              "id": "v3",
+              "orderId": "c1",
+              "customerName": "Emma Clark",
+              "customerPhone": "",
+              "address": "",
+              "scheduledAt": "2026-12-11T06:30:00.000Z",
+              "endTime": "2026-12-11T07:30:00.000Z",
+              "status": "scheduled",
+              "kind": "regular",
+              "serviceId": null,
+              "serviceName": null,
+              "serviceNames": null,
+              "price": "",
+              "note": "",
+              "customerNote": "",
+              "requestId": null
+            },
+            {
+              "id": "v4",
+              "orderId": "c1",
+              "customerName": "Emma Clark",
+              "customerPhone": "",
+              "address": "",
+              "scheduledAt": "2026-12-17T20:30:00.000Z",
+              "endTime": "2026-12-17T23:30:00.000Z",
+              "status": "scheduled",
+              "kind": "regular",
+              "serviceId": null,
+              "serviceName": null,
+              "serviceNames": null,
+              "price": "$120",
+              "note": "",
+              "customerNote": "",
+              "requestId": null
+            }
+          ],
+          "want": {
+            "doneInfo": {
+              "id": "v1",
+              "orderId": "c1",
+              "street": "1200 Main St",
+              "name": "Emma Clark",
+              "firstName": "Emma",
+              "cents": 16550,
+              "notified": true,
+              "next": "Mañana 00:30"
+            },
+            "subtitle": "1200 Main St · Emma Clark",
+            "notice": "Emma ha recibido el aviso",
+            "cents": "+$165.50",
+            "nextHome": null,
+            "nextHomeLabel": ""
+          }
+        },
+        {
+          "lang": "en",
+          "now": "2026-12-10T21:30:00.000Z",
+          "visit": "v1",
+          "res": {"success":true,"notified":true},
+          "after": [
+            {
+              "id": "v1",
+              "orderId": "c1",
+              "customerName": "Emma Clark",
+              "customerPhone": "",
+              "address": "",
+              "scheduledAt": "2026-12-10T18:00:00.000Z",
+              "endTime": "2026-12-10T21:00:00.000Z",
+              "status": "completed",
+              "kind": "regular",
+              "serviceId": null,
+              "serviceName": null,
+              "serviceNames": null,
+              "price": "$120",
+              "note": "",
+              "customerNote": "",
+              "requestId": null
+            },
+            {
+              "id": "v2",
+              "orderId": "c1",
+              "customerName": "Emma Clark",
+              "customerPhone": "",
+              "address": "",
+              "scheduledAt": "2026-12-10T21:00:00.000Z",
+              "endTime": "2026-12-10T22:00:00.000Z",
+              "status": "completed",
+              "kind": "extra",
+              "serviceId": "windows",
+              "serviceName": "Aknad ja rõdu",
+              "serviceNames": {"et":"Aknad ja rõdu","en":"Windows and balcony","ru":"Окна и балкон","es":"Ventanas y balcón"},
+              "price": "$45.50",
+              "note": "",
+              "customerNote": "",
+              "requestId": null
+            },
+            {
+              "id": "v3",
+              "orderId": "c1",
+              "customerName": "Emma Clark",
+              "customerPhone": "",
+              "address": "",
+              "scheduledAt": "2026-12-11T06:30:00.000Z",
+              "endTime": "2026-12-11T07:30:00.000Z",
+              "status": "scheduled",
+              "kind": "regular",
+              "serviceId": null,
+              "serviceName": null,
+              "serviceNames": null,
+              "price": "",
+              "note": "",
+              "customerNote": "",
+              "requestId": null
+            },
+            {
+              "id": "v4",
+              "orderId": "c1",
+              "customerName": "Emma Clark",
+              "customerPhone": "",
+              "address": "",
+              "scheduledAt": "2026-12-17T20:30:00.000Z",
+              "endTime": "2026-12-17T23:30:00.000Z",
+              "status": "scheduled",
+              "kind": "regular",
+              "serviceId": null,
+              "serviceName": null,
+              "serviceNames": null,
+              "price": "$120",
+              "note": "",
+              "customerNote": "",
+              "requestId": null
+            }
+          ],
+          "want": {
+            "doneInfo": {
+              "id": "v1",
+              "orderId": "c1",
+              "street": "1200 Main St",
+              "name": "Emma Clark",
+              "firstName": "Emma",
+              "cents": 16550,
+              "notified": true,
+              "next": "Tomorrow 00:30"
+            },
+            "subtitle": "1200 Main St · Emma Clark",
+            "notice": "Emma was notified",
+            "cents": "+$165.50",
+            "nextHome": null,
+            "nextHomeLabel": ""
+          }
+        }
+      ]
     }
   ],
   "toasts": [

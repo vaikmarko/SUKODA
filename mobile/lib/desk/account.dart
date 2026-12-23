@@ -205,7 +205,7 @@ extension Account on DeskView {
   }
 
   /// svcSumHint: the price field's example, the hint's sum alone („alates 35 €“ → „35 €“)
-  String svcSumHint(Map s) => RegExp(r'\d+\s?€(/[hч])?').firstMatch(svcHint(s))?[0] ?? t('desk.pricePh');
+  String svcSumHint(Map s) => RegExp(r'\d+\s?€(/[hч])?').firstMatch(svcHint(s))?[0] ?? pricePh;
 
   List<Map<String, dynamic>> get myAwayPeriods => [
         for (final x in (provider?['awayPeriods'] as List?) ?? const []) if (x is Map<String, dynamic>) x,

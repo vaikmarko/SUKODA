@@ -1,4 +1,5 @@
 import '../dates.dart';
+import '../riik.dart';
 import 'account.dart';
 import 'homes.dart';
 import 'requests.dart';
@@ -93,7 +94,7 @@ extension Money on DeskView {
 
   /// A home's side: its sum, or „Hinnas sees“ / „hind kokkuleppel“
   String homeSum(Map<String, dynamic> block, Map<String, dynamic> home) => _truthy(home['cents'])
-      ? euroShort(_cents(home['cents']))
+      ? sumShort(_cents(home['cents']))
       : sumWord(InvoiceBlock(_str(block['month']), home['cents'], _lines(home)));
 
   bool isInvoiced(String month, Object? orderId) {
@@ -106,27 +107,33 @@ extension Money on DeskView {
   bool homeSent(String month, Map<String, dynamic> home) => _truthy(home['orderId']) && isInvoiced(month, home['orderId']);
   bool homeToMark(String month, Map<String, dynamic> home) => _truthy(home['orderId']) && !isInvoiced(month, home['orderId']);
 
-  /// downloadInvoiceCsv (3319): every cell quoted, `;` between, CRLF lines, the header in Estonian in every language and
-  /// a catalogue service by its Estonian name, as the web writes it
+  /// downloadInvoiceCsv (3319): every cell quoted, CRLF lines. In euros `;` between, the header in Estonian in every
+  /// language and a catalogue service by its Estonian name; in dollars and pounds a comma, and all in the desk's language
   Statement statement(Map<String, dynamic> block) {
     String cell(Object? v) => '"${(v ?? '').toString().replaceAll('"', '""')}"';
     final month = _str(block['month']);
-    final rows = [['Kuu', 'Klient', 'Kuupäev', 'Teenus', 'Summa EUR', 'Staatus'].map(cell).join(';')];
+    final euro = currency == 'EUR';
+    final sep = euro ? ';' : ',';
+    final head = euro ? ['Kuu', 'Klient', 'Kuupäev', 'Teenus', 'Summa EUR', 'Staatus'] : t('desk.csvHead').split(',');
+    if (!euro) head[4] = '${head[4]} $currency';
+    final rows = [head.map(cell).join(sep)];
     for (final home in monthHomes(block)) {
       final sent = isInvoiced(month, home['orderId']) ? t('desk.invoiceSentDone') : '';
       for (final line in _lines(home)) {
-        final svc = _truthy(line['name']) ? line['name'] : t('desk.svcSignCleaning');
-        final eur = _truthy(line['cents'])
-            ? (_cents(line['cents']) / 100).toStringAsFixed(2).replaceFirst('.', ',')
+        final name = euro ? line['name'] : nameOf(line);
+        final svc = _truthy(name) ? name : t('desk.svcSignCleaning');
+        final digits = (_cents(line['cents']) / 100).toStringAsFixed(2);
+        final sum = _truthy(line['cents'])
+            ? (euro ? digits.replaceFirst('.', ',') : digits)
             : (_truthy(line['included']) ? t('desk.includedPrice') : '');
-        rows.add([month, home['customerName'], dateOf(line['at']), svc, eur, sent].map(cell).join(';'));
+        rows.add([month, home['customerName'], dateOf(line['at']), svc, sum, sent].map(cell).join(sep));
       }
     }
     return (name: 'sukoda-$month.csv', text: '\uFEFF${rows.join('\r\n')}');
   }
 
-  /// Teenitud's side (3279): money paid in the app, always with its cents
-  String earnedLabel(int cents) => euroLabel(cents);
+  /// Teenitud's side (3279): card money, which SUKODA takes in euros in every country, always with its cents
+  String earnedLabel(int cents) => moneyText(cents, 'EUR', withCents: true);
 
   /// „· 2 / 5 kodu“, the word agreeing with the last number
   String get planHomes {

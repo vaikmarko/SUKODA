@@ -59,6 +59,7 @@ const ok = (body) => ({ ok: true, status: 200, json: async () => body });
 const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
 // haldusApp's shortAddress, as main.js gives it (functions/lib/aadress.js); the desk methods run here at the top level
 globalThis.shortAddress = require('../lib/aadress').shortAddress;
+globalThis.RIIK = () => require('../lib/riik');
 
 test('only the pressed plan button says what it is doing, and every plan button waits for it', () => {
   // Decision 1: „Avan…“ opens the payment page, „Vahetan…“ switches or goes free, „Jätkan…“ resumes
@@ -1049,7 +1050,7 @@ test('the card writes its dates long and its row lines from the saved home', asy
     const { d, time } = await dateDesk('et', '2026-12-03');
     globalThis.T = () => time;
     globalThis.WEEKDAYS = ['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'];
-    d.todayStr = '2026-12-03'; d.euroLabel = (c) => c / 100 + ' €'; d.maintName = (it) => it.name;
+    d.todayStr = '2026-12-03'; d.sumLabel = (c) => c / 100 + ' €'; d.maintName = (it) => it.name;
     for (const name of ['listDate', 'nameOf', 'invoiceLine', 'maintDueLabel', 'awayLine', 'contactsLine', 'rhythmLine', 'schedulePreview']) d[name] = deskMethod(name);
     assert.deepEqual([d.listDate('2026-12-02'), d.listDate('2025-03-14'), d.listDate('')], ['2. detsember', '14. märts 2025', ''], 'listDate');
     assert.equal(d.invoiceLine({ at: '2026-12-02T10:00:00Z', name: 'Koristus', cents: 6500 }), '2. detsember · Koristus · 65 €', 'invoiceLine');
@@ -1341,7 +1342,7 @@ test('the price field is offered only where her price counts: her own client\'s 
   const hasOwn = deskMethod('hasOwnClients');
   assert.equal(hasOwn.call({ customers: [{ ownHome: false, billing: 'provider', source: 'manual' }] }), false);
   assert.equal(hasOwn.call({ customers: [{ ownHome: true }] }), true);
-  assert.doesNotMatch(html.slice(html.indexOf('get hasOwnClients()'), html.indexOf('euroLabel(cents)')), /billing|source/);
+  assert.doesNotMatch(html.slice(html.indexOf('get hasOwnClients()'), html.indexOf('sumLabel(cents)')), /billing|source/);
 });
 
 test('her own service row has the „Hinnas sees“ tick under its name, the price field hides when ticked and the lead says whom it is for', async () => {
@@ -1376,7 +1377,7 @@ test('a toast says only what happened: no confirmation claimed with the tick off
 });
 
 test('the month says „Hinnas sees“ for a visit in her price: on the line, as the home\'s sum and in the CSV', () => {
-  const d = desk({ listDate: () => '3.12', euroLabel: (c) => (c / 100) + ' €' });
+  const d = desk({ listDate: () => '3.12', sumLabel: (c) => (c / 100) + ' €' });
   d.invoiceLine = deskMethod('invoiceLine');
   d.nameOf = deskMethod('nameOf');
   d.sumWord = deskMethod('sumWord');
@@ -1391,9 +1392,9 @@ test('the month says „Hinnas sees“ for a visit in her price: on the line, as
   d.lang = 'ru';
   assert.equal(d.sumWord({ lines: [inc] }), 'Включено в цену');
   // Both sums and the CSV go through the same words
-  assert.match(html, /x-text="home\.cents \? euroShort\(home\.cents\) : sumWord\(home\)"/);
-  assert.match(html, /x-text="block\.cents \? euroLabel\(block\.cents\) : sumWord\(block\)"/);
-  assert.match(html, /const eur = line\.cents \? \(line\.cents \/ 100\)\.toFixed\(2\)\.replace\('\.', ','\) : \(line\.included \? this\.t\('includedPrice'\) : ''\);/);
+  assert.match(html, /x-text="home\.cents \? sumShort\(home\.cents\) : sumWord\(home\)"/);
+  assert.match(html, /x-text="block\.cents \? sumLabel\(block\.cents\) : sumWord\(block\)"/);
+  assert.match(html, /const sum = line\.cents \? \(euro \? digits\.replace\('\.', ','\) : digits\) : \(line\.included \? this\.t\('includedPrice'\) : ''\);/);
 });
 
 test('saving the schedule claims a mail only when the server sent one', () => {
@@ -1469,6 +1470,16 @@ test('outside Estonia the signup asks no trade: the desk reads the country the s
   assert.deepEqual(signupTrades.call({ signupServices: trades, zoneInEstonia: () => true }), trades, 'Estonia picks a trade as before');
   assert.deepEqual(signupTrades.call({ signupServices: trades, zoneInEstonia: () => false }), [], 'elsewhere no trade, so the desk stays cleaning');
   assert.match(html, /<template x-for="o in signupTrades" :key="o\.id">/);
+  // „Valuuta EUR“ is about Pro: where she charges in dollars or pounds it shows only beside a picked Pro
+  assert.match(html, /<div class="p-rows mt-5" x-show="signupPlan \|\| signupInEuros">/);
+  const inEuros = deskMethod('signupInEuros');
+  const real = Intl.DateTimeFormat;
+  try {
+    for (const [timeZone, want] of [['Europe/Tallinn', true], ['Europe/Madrid', true], ['UTC', true], ['America/Chicago', false], ['Europe/London', false]]) {
+      Intl.DateTimeFormat = () => ({ resolvedOptions: () => ({ timeZone }) });
+      assert.equal(inEuros.call({}), want, timeZone);
+    }
+  } finally { Intl.DateTimeFormat = real; }
   assert.match(html, /signupForm: \{ name: '', businessName: '', email: '', phone: '', services: \['cleaning'\],/);
 });
 

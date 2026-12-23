@@ -271,7 +271,7 @@ class _VisitFormScreenState extends State<VisitFormScreen> {
                 Labelled(
                   label: t('desk.priceClientOpt'),
                   // The server keeps 60 characters of the price (functions/haldus.js visits)
-                  child: PField(controller: _price, hint: t('desk.pricePh'), label: t('desk.priceClientOpt'), maxLength: 60),
+                  child: PField(controller: _price, hint: widget.desk.view.pricePh, label: t('desk.priceClientOpt'), maxLength: 60),
                 ),
                 if (v.ownClientOrder(_orderId)) ...[
                   const SizedBox(height: 8),

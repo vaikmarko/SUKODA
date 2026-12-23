@@ -891,6 +891,8 @@
         return (row && row.name) || this.t('tabServices');
     },
     get cleanShownPrice() {
+        // Her own client pays her, so the sum is hers or none: the quote is SUKODA's guide price
+        if (this.showProvider) return this.cleanShelfPrice;
         if (this.telliSumAmount && !this.quoteHasFloor) return this.telliSumAmount;
         return this.cleanShelfPrice || '';
     },

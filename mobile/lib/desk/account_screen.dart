@@ -219,7 +219,7 @@ class _WorkScreenState extends State<WorkScreen> with _Press {
         child: PField(
           controller: _priceNote,
           label: t('desk.priceNoteLabel'),
-          hint: t('desk.priceNotePh'),
+          hint: widget.desk.view.priceNotePh,
           maxLength: 240,
           onChanged: (s) => _f.priceNote = s,
         ),
@@ -573,7 +573,7 @@ class _ServicesScreenState extends State<ServicesScreen> with _Press {
                     ? null
                     : _PriceIn(
                         controller: _field('price:$id', own['price']),
-                        hint: t('desk.ownPricePh'),
+                        hint: v.sumShort(2000),
                         label: '$named ${t('desk.priceLabel')}',
                         free: free,
                         onChanged: (s) => own['price'] = s,

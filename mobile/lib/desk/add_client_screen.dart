@@ -327,7 +327,7 @@ class _AddClientScreenState extends State<AddClientScreen> {
           // The server keeps 40 characters of the price (haldus.html maxlength)
           child: PField(
             controller: _price,
-            hint: t('desk.cleanPricePh'),
+            hint: v.sumShort(6500),
             label: t('desk.visitPriceOpt'),
             maxLength: 40,
           ),

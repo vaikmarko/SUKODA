@@ -213,7 +213,7 @@ class _ScheduleScreenState extends State<ScheduleScreen> with _Saves {
             Labelled(
               label: t('desk.cleanPriceOpt'),
               // The web's maxlength="40"
-              child: PField(controller: _price, hint: t('desk.cleanPricePh'), label: t('desk.cleanPriceOpt'), maxLength: 40),
+              child: PField(controller: _price, hint: v.sumShort(6500), label: t('desk.cleanPriceOpt'), maxLength: 40),
             ),
           ],
           const SizedBox(height: 20),

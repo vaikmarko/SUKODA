@@ -23,7 +23,7 @@ Map<String, dynamic> _view(Map<String, dynamic> me, Map<String, dynamic> k) {
   final n = v.monthChoices.length;
   return {
     'konto': {
-      'month': v.hasOwnClients ? {'label': v.monthRowLabel, 'side': v.euroShort(v.currentMonthCents)} : null,
+      'month': v.hasOwnClients ? {'label': v.monthRowLabel, 'side': v.sumShort(v.currentMonthCents)} : null,
       'earned': earned != null && earned > 0 ? v.earnedLabel(earned) : null,
       'plan': v.planRowText,
       'colleague': v.colleagueUrl != null ? v.t('desk.colleagueSub') : null,
@@ -41,7 +41,7 @@ Map<String, dynamic> _view(Map<String, dynamic> me, Map<String, dynamic> k) {
             'title': v.invoiceMonthLabel(month),
             'prevOff': v.monthPos(i) <= 0,
             'nextOff': v.monthPos(i) >= n - 1,
-            'total': v.euroShort((block['cents'] as num).round()),
+            'total': v.sumShort((block['cents'] as num).round()),
             'count': homes.isEmpty ? null : v.monthCountLine(block),
             'empty': homes.isEmpty,
             'homes': [
@@ -77,8 +77,9 @@ void main() {
 
   test('the fixture has its floor', () {
     final cases = [for (final d in desks) ...(d['cases'] as List).cast<Map<String, dynamic>>()];
-    expect(desks.length, greaterThanOrEqualTo(8));
-    expect(cases.length, greaterThanOrEqualTo(31));
+    expect(desks.length, greaterThanOrEqualTo(10));
+    expect(cases.length, greaterThanOrEqualTo(36));
+    expect((_fixture['placeholders'] as List).length, greaterThanOrEqualTo(12));
     expect((_fixture['counts'] as List).length, greaterThanOrEqualTo(180));
     for (final lang in ['et', 'en', 'ru', 'es']) {
       expect(cases.any((c) => c['lang'] == lang && (c['want']['months'] as List).any((m) => m['statement'] != null)), isTrue, reason: lang);
@@ -102,6 +103,16 @@ void main() {
       });
     }
   }
+
+  test('an empty price field\'s example is in what she charges in', () {
+    for (final c in (_fixture['placeholders'] as List).cast<Map<String, dynamic>>()) {
+      final me = {'provider': {if (c['currency'] != null) 'currency': c['currency']}};
+      final v = DeskView(me: me, lang: c['lang'] as String, now: DateTime.utc(2026), t: _tr(c['lang'] as String));
+      final want = c['want'] as Map<String, dynamic>;
+      expect([v.pricePh, v.pricePh, v.sumShort(6500), v.sumShort(6500), v.sumShort(2000), v.priceNotePh],
+          [for (final k in ['visit', 'confirm', 'client', 'schedule', 'own', 'note']) want[k]], reason: '$c');
+    }
+  });
 
   test('countWord: the number and its word in every language', () {
     for (final c in (_fixture['counts'] as List).cast<Map<String, dynamic>>()) {

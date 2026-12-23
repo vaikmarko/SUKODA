@@ -53,9 +53,10 @@ function moneyText(value, currency, { cents = false } = {}) {
  * digits starts the cents. A euro price keeps its own reader (parseEuroCents).
  */
 function foreignCents(text, currency) {
-  const own = { USD: /^(?:us)?\$|(?:\$|usd)$/i, GBP: /^£|(?:£|gbp)$/i }[currency];
-  if (!own) return null;
-  const bare = String(text || '').trim().replace(own, '').trim();
+  // „$45 USD“ and „USD 45“ too: the word and the sign, each once
+  const [word, sign] = { USD: [/^usd|usd$/i, /^(?:us)?\$|\$$/i], GBP: [/^gbp|gbp$/i, /^£|£$/] }[currency] || [];
+  if (!sign) return null;
+  const bare = String(text || '').trim().replace(word, '').trim().replace(sign, '').trim();
   if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:[.,]\d{1,2})?$/.test(bare)) return null;
   const n = Number(bare.replace(/,(?=\d{3}(?:\D|$))/g, '').replace(',', '.'));
   return n > 0 && n <= 10000 ? Math.round(n * 100) : null;

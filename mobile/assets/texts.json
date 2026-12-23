@@ -1224,10 +1224,16 @@
     "es": "Precio"
   },
   "desk.pricePh": {
-    "et": "nt 45 €",
-    "en": "e.g. 45 €",
-    "ru": "напр. 45 €",
-    "es": "p. ej., 45 €"
+    "et": "nt {sum}",
+    "en": "e.g. {sum}",
+    "ru": "напр. {sum}",
+    "es": "p. ej., {sum}"
+  },
+  "desk.csvHead": {
+    "et": "Kuu,Klient,Kuupäev,Teenus,Summa,Staatus",
+    "en": "Month,Client,Date,Service,Amount,Status",
+    "ru": "Месяц,Клиент,Дата,Услуга,Сумма,Статус",
+    "es": "Mes,Cliente,Fecha,Servicio,Importe,Estado"
   },
   "desk.warrantyFree": {
     "et": "Garantii korras, kliendile tasuta",
@@ -2189,12 +2195,6 @@
     "ru": "Цена визита (необязательно)",
     "es": "Precio de la visita (opcional)"
   },
-  "desk.cleanPricePh": {
-    "et": "65 €",
-    "en": "65 €",
-    "ru": "65 €",
-    "es": "65 €"
-  },
   "desk.firstVisit": {
     "et": "Esimene kord: {when} kell {time}. Kestus {hours} tundi.",
     "en": "First visit: {when} at {time}. It takes {hours} hours.",
@@ -2649,7 +2649,7 @@
     "et": "Kristiine, Kesklinn",
     "en": "Districts, separated by commas",
     "ru": "Районы через запятую",
-    "es": "Chamberí, Salamanca"
+    "es": "Barrios, separados por comas"
   },
   "desk.priceNoteLabel": {
     "et": "Hinnad (sinu klient näeb)",
@@ -2658,10 +2658,10 @@
     "es": "Precios (los ven tus clientes)"
   },
   "desk.priceNotePh": {
-    "et": "1–2 tuba 45 €, 3 tuba 60 €, aknad 25 €",
-    "en": "1–2 rooms 45 €, 3 rooms 60 €, windows 25 €",
-    "ru": "1–2 комн. 45 €, 3 комн. 60 €, окна 25 €",
-    "es": "Estudio/1 dorm. 45 €, 2 dorm. 60 €, ventanas 25 €"
+    "et": "1–2 tuba {a}, 3 tuba {b}, aknad {c}",
+    "en": "1–2 rooms {a}, 3 rooms {b}, oven {c}",
+    "ru": "1–2 комн. {a}, 3 комн. {b}, окна {c}",
+    "es": "1 dorm. {a}, 2 dorm. {b}, horno {c}"
   },
   "desk.awayTitle": {
     "et": "Puhkus või eemalolek",
@@ -2800,12 +2800,6 @@
     "en": "Service name",
     "ru": "Название услуги",
     "es": "Nombre del servicio"
-  },
-  "desk.ownPricePh": {
-    "et": "20 €",
-    "en": "20 €",
-    "ru": "20 €",
-    "es": "20 €"
   },
   "desk.removeService": {
     "et": "Eemalda {name}",

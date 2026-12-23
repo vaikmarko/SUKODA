@@ -7,7 +7,7 @@
 
 const { CODES: LANGS } = require('./keeled');
 const { shortAddress } = require('./aadress');
-const { countryOfZone } = require('./riik');
+const { countryOfZone, currencyOf, foreignCents } = require('./riik');
 
 const TALLINN_TIME_ZONE = 'Europe/Tallinn';
 
@@ -1885,6 +1885,9 @@ function parseEuroCents(value) {
   return Math.round(n * 100);
 }
 
+/** What her clients pay her in: dollars in the US, pounds in the UK, euros elsewhere. Pro and card payments stay in euros */
+const deskCurrency = (provider) => currencyOf(countryOf(provider));
+
 /** YYYY-MM of a moment in the desk's time zone */
 function monthKey(iso, zone = TALLINN_TIME_ZONE) {
   const d = new Date(iso);
@@ -1907,13 +1910,14 @@ function shiftMonthKey(month, delta) {
 function invoiceSummary(rows, options) {
   const months = Array.isArray(options?.months) ? options.months.filter(Boolean) : null;
   const byMonth = new Map();
+  const currency = options?.currency || 'EUR';
   for (const row of rows || []) {
     if (!row || row.status !== 'completed') continue;
     if (Number(row.paymentCents) > 0) continue;
     const month = monthKey(row.scheduledAt, options?.zone);
     if (!month) continue;
     if (months && !months.includes(month)) continue;
-    const cents = parseEuroCents(row.price);
+    const cents = currency === 'EUR' ? parseEuroCents(row.price) : foreignCents(row.price, currency);
     if (!byMonth.has(month)) byMonth.set(month, new Map());
     const homes = byMonth.get(month);
     const key = row.orderId || row.customerName || 'home';
@@ -2918,6 +2922,7 @@ module.exports = {
   splitVisitPayment,
   earnedCents,
   parseEuroCents,
+  deskCurrency,
   monthKey,
   shiftMonthKey,
   invoiceSummary,

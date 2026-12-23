@@ -33,11 +33,10 @@ HomeView _home(Map<String, dynamic> home, String lang, String now) => HomeView(
 /// closed fields are turned; [turned] counts them, so the case cannot fall out of the fixture unseen
 var _turned = 0;
 
-/// The differences of osa 7f2 (plan, Veebist erineb), each counted: the clean's bar in the housekeeper's own home shows
-/// her row's price, where the web shows SUKODA's quote; the bouquet on the clean starts from the flowers' price, where the
+/// The differences of osa 7f2 (plan, Veebist erineb), each counted: the bouquet on the clean starts from the flowers' price, where the
 /// web's starts from the clean's sum (140 €); Hooldus' „Telli“ is not there for a warranty defect or a service the
 /// home's catalogue lacks, where the web's link does nothing
-var _shelf = 0, _bouquet = 0, _noOrder = 0;
+var _bouquet = 0, _noOrder = 0;
 
 Map<String, dynamic> _onPurpose(Map<String, dynamic> home, Map<String, dynamic> want) {
   final extras = home['extras'] as Map<String, dynamic>?;
@@ -45,17 +44,8 @@ Map<String, dynamic> _onPurpose(Map<String, dynamic> home, Map<String, dynamic> 
   final telli = want['telli'] as Map<String, dynamic>?;
   final clean = telli?['clean'] as Map<String, dynamic>?;
   if (clean != null) {
-    final quotes = {...clean['quotes'] as Map<String, dynamic>};
-    if (extras?['showProvider'] == true) {
-      final shelf = '${(extras!['catalogue'] as List).cast<Map>().firstWhere((s) => s['id'] == 'extra-clean')['priceHint'] ?? ''}'.trim();
-      for (final k in quotes.keys.toList()) {
-        final q = quotes[k] as Map<String, dynamic>;
-        if (q['shown'] != shelf) _shelf++;
-        quotes[k] = {...q, 'shown': shelf};
-      }
-    }
     if (clean['sumCard'] != clean['sum']) _bouquet++;
-    want = {...want, 'telli': {...telli!, 'clean': {...clean, 'quotes': quotes, 'sumCard': clean['sum']}}};
+    want = {...want, 'telli': {...telli!, 'clean': {...clean, 'sumCard': clean['sum']}}};
   }
   final mine = want['mine'] as Map<String, dynamic>?;
   final upkeep = mine?['upkeep'] as Map<String, dynamic>?;
@@ -448,7 +438,7 @@ void main() {
     expect(n, greaterThanOrEqualTo(40));
     expect(_turned, greaterThanOrEqualTo(2), reason: 'the web\'s „new-“ card is in the fixture');
     // The differences of osa 7f2 are in the fixture
-    for (final n in [_shelf, _bouquet, _noOrder]) {
+    for (final n in [_bouquet, _noOrder]) {
       expect(n, greaterThanOrEqualTo(4));
     }
   });

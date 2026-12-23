@@ -1,4 +1,5 @@
 import '../dates.dart';
+import '../riik.dart';
 import 'requests.dart';
 import 'today.dart';
 
@@ -210,23 +211,23 @@ extension Homes on DeskView {
 
   String invoiceMonthLabel(String month) => month.length < 7 ? '' : monthYear(month, lang);
 
-  /// euroLabel: „120,00 €“
-  String euroLabel(Object? cents) {
+  /// sumLabel: „120,00 €“
+  String sumLabel(Object? cents) {
     final n = cents is num ? cents : num.tryParse('$cents') ?? 0;
-    return '${groupThousands((n / 100).toStringAsFixed(2).replaceAll('.', ','))} €';
+    return moneyText(n, currency, withCents: true);
   }
 
   /// A month with no sum: „Hinnas sees“ when every line is in her price, otherwise the price is still to agree
   String sumWord(InvoiceBlock b) =>
       t(b.lines.isNotEmpty && b.lines.every((l) => _truthy(l['included'])) ? 'desk.includedPrice' : 'desk.agreedPrice');
 
-  String invoiceSum(InvoiceBlock b) => _truthy(b.cents) ? euroLabel(b.cents) : sumWord(b);
+  String invoiceSum(InvoiceBlock b) => _truthy(b.cents) ? sumLabel(b.cents) : sumWord(b);
 
   /// invoiceLine: „2. detsember · Koristus · 60 €“
   String invoiceLine(Map<String, dynamic> line) {
     final name = nameOf(line).isNotEmpty ? nameOf(line) : t('desk.svcSignCleaning');
     final price = _truthy(line['cents'])
-        ? (_truthy(line['price']) ? '${line['price']}' : euroLabel(line['cents']))
+        ? (_truthy(line['price']) ? '${line['price']}' : sumLabel(line['cents']))
         : t(_truthy(line['included']) ? 'desk.includedPrice' : 'desk.agreedPrice');
     return [listDate(line['at']), name, price].where((s) => s.isNotEmpty).join(' · ');
   }

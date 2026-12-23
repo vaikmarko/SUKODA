@@ -172,7 +172,7 @@ class _ConfirmScreenState extends State<ConfirmScreen> {
                     ? Labelled(
                         label: t('desk.priceLabel'),
                         // The server keeps 60 characters of the price (functions/haldus.js requests/confirm)
-                        child: PField(controller: _price, hint: t('desk.pricePh'), label: t('desk.priceLabel'), maxLength: 60),
+                        child: PField(controller: _price, hint: widget.desk.view.pricePh, label: t('desk.priceLabel'), maxLength: 60),
                       )
                     : included
                         ? Labelled(

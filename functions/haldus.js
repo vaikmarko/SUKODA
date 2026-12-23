@@ -2617,6 +2617,7 @@ module.exports = function createHaldus(deps) {
       country: core.countryOf(p),
       // „Lisa klient“ opens with this language picked
       clientLang: core.clientLang(p),
+      currency: core.deskCurrency(p),
       createdAt: tsToIso(p.createdAt),
       lastLoginAt: tsToIso(p.lastLoginAt),
     };
@@ -4818,7 +4819,7 @@ module.exports = function createHaldus(deps) {
           scheduledAt: tsToIso(b.scheduledAt),
           paymentCents: Number(b.payment?.providerCents) || 0,
         };
-      }).filter((row) => ownIds.has(row.orderId) || row.deletedOwnHome), { months: [core.shiftMonthKey(nowKey, -1), nowKey], zone: deskZone });
+      }).filter((row) => ownIds.has(row.orderId) || row.deletedOwnHome), { months: [core.shiftMonthKey(nowKey, -1), nowKey], zone: deskZone, currency: core.deskCurrency(provider) });
       const requests = requestSnap.docs.filter((d) => d.data().status !== 'awaiting_payment').map((d) => serializeRequest(d.id, d.data(), { forDesk: true }));
 
       // Keep lightweight retention stats fresh on the provider doc for trust badges
@@ -4842,7 +4843,8 @@ module.exports = function createHaldus(deps) {
           id: s.id,
           category: s.category,
           ...fieldsByLang('name', s.name),
-          ...fieldsByLang('priceHint', s.priceHint),
+          // SUKODA's guide prices are Estonian euros: a desk that charges in dollars or pounds gets none
+          ...fieldsByLang('priceHint', core.deskCurrency(provider) === 'EUR' ? s.priceHint : {}),
           customPrice: core.cleanerExtraPrice(provider.availability, s.id),
           durationMin: s.durationMin,
         })),

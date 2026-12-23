@@ -144,7 +144,7 @@ class _MonthScreenState extends State<MonthScreen> {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(v.euroShort((block['cents'] as num? ?? 0).round()), maxLines: 1, style: Txt.bigSum),
+              child: Text(v.sumShort((block['cents'] as num? ?? 0).round()), maxLines: 1, style: Txt.bigSum),
             ),
             if (homes.isNotEmpty) ...[const SizedBox(height: 8), Text(v.monthCountLine(block), style: sans(16, color: C.muted))],
           ]),

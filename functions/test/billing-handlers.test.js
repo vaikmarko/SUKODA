@@ -632,6 +632,7 @@ test('the desk is told its zone and country; a desk from before is Tallinn and E
   const ny = await me({ timeZone: 'America/New_York', country: 'US' });
   assert.deepEqual([ny.timeZone, ny.country], ['America/New_York', 'US']);
   assert.deepEqual([old.clientLang, (await me({ lang: 'ru' })).clientLang, ny.clientLang], ['et', 'et', 'en']);
+  assert.deepEqual([old.currency, ny.currency], ['EUR', 'USD']);
 });
 
 test('a visit is „future“ and its extras share its day by the home\'s own calendar: New York at 20:00', async (t) => {

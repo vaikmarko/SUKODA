@@ -60,6 +60,15 @@ test('the resident object defines every field and method once: a second definiti
   assert.deepEqual(Object.keys(seen).filter((k) => seen[k] > 1), []);
 });
 
+test('a housekeeper\'s own client reads her price for a clean or none, never SUKODA\'s guide price from the quote', () => {
+  const quote = { residentCents: 14000, cardRequired: true, unpriced: false, lines: [{ covered: false, hint: '140 €' }] };
+  const shown = (extras) => app({ extras: { catalogue: [{ id: 'extra-clean', priceHint: extras.priceHint }], ...extras }, telliQuote: quote }).cleanShownPrice;
+  assert.equal(shown({ showProvider: true, priceHint: '60 €' }), '60 €');
+  assert.equal(shown({ showProvider: true, priceHint: '$120' }), '$120');
+  assert.equal(shown({ showProvider: true, priceHint: null }), '');
+  assert.equal(shown({ showProvider: false, priceHint: '140 €' }), '140 €', 'a SUKODA home still sees what its card pays');
+});
+
 test('the language of a mailed link stays after a reload, unless the device has chosen its own', async () => {
   const open = async (search, stored) => {
     const store = stored ? { sukoda_lang: stored } : {};

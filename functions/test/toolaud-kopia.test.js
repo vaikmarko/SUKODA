@@ -49,7 +49,7 @@ const METHODS = ['t', 'capFirst', 'byTime', 'dateOf', 'fmtTime', 'whenMid', 'whe
   'tomorrowVisits', 'unmarkedPast', 'isCleaningProvider', 'customerOf', 'visitWhen', 'visitEyebrow', 'visitJobLine', 'todayTasks', 'nameOf',
   'maintName', 'addressFor', 'streetTitle', 'hasAccess', 'accessVisible', 'entranceCode', 'visitRows', 'bringValue', 'bringLine',
   'jobText', 'jobRequest', 'standingNote', 'passFact', 'todayHeading', 'httpsUrl', 'floorPlanFor', 'jobPhoto', 'residentPhone',
-  'telHref', 'mapsHref', 'priceCents', 'euroShort', 'nextHomeVisit', 'ownClientOrder', 'markTodayDone', 'completeVisit', 'errText',
+  'telHref', 'mapsHref', 'currency', 'priceCents', 'sumShort', 'pricePh', 'nextHomeVisit', 'ownClientOrder', 'markTodayDone', 'completeVisit', 'errText',
   'failText', 'cancelVisit'];
 
 /** An expression of the page's markup, found by what stands around it; a template edit fails here or in the answers */
@@ -91,6 +91,7 @@ async function loadPage() {
   globalThis.window = window;
   globalThis.T = () => window.SUKODA_TIME;
   globalThis.shortAddress = require('../lib/aadress').shortAddress;
+  globalThis.RIIK = () => require('../lib/riik');
 }
 
 /** A desk as loadData leaves it: the page's zone is the desk's, today is counted in it, the clock ticked just now */
@@ -383,7 +384,7 @@ function calView(desk, view, setNow) {
 
 const HOME_METHODS = ['filteredCustomers', 'homeWhen', 'roleLabel', 'nextVisitFor', 'customerUpcoming', 'awayLabel', 'listDate', 'clientSource',
   'sizeLabel', 'scheduleLabel', 'visibleHomeProfileFields', 'inEstonia', 'hasHomeProfile', 'rhythmLine', 'awayLine', 'contactsLine', 'homeInvoice',
-  'invoiceMonthLabel', 'euroLabel', 'sumWord', 'invoiceLine'];
+  'invoiceMonthLabel', 'sumLabel', 'sumWord', 'invoiceLine'];
 
 const HOME_EXPR = {
   empty: pageExpr(/<p x-show="filteredCustomers\.length === 0"[^>]* x-text="([^"]*)"/, 'the empty Kodud line'),
@@ -431,7 +432,7 @@ function homeView(desk, view, setNow) {
       rows: shown(HOME_EXPR.rows), schedule: shown(HOME_EXPR.schedule) ? d.scheduleLabel(c.schedule) : null,
       rhythm: shown(HOME_EXPR.rhythm) ? d.rhythmLine(c) : null, away: shown(HOME_EXPR.away) ? d.awayLine(c) : null,
       contacts: shown(HOME_EXPR.rows) ? d.contactsLine(c) : null,
-      invoice: d.homeInvoice(c.id).map((b) => ({ month: d.invoiceMonthLabel(b.month), sum: b.cents ? d.euroLabel(b.cents) : d.sumWord(b), lines: b.lines.map((l) => d.invoiceLine(l)) })),
+      invoice: d.homeInvoice(c.id).map((b) => ({ month: d.invoiceMonthLabel(b.month), sum: b.cents ? d.sumLabel(b.cents) : d.sumWord(b), lines: b.lines.map((l) => d.invoiceLine(l)) })),
       upcoming: ids(d.customerUpcoming(c.id)), addVisit: shown(HOME_EXPR.addVisit), resend: shown(HOME_EXPR.resend), end: shown(HOME_EXPR.end),
     };
   }
@@ -908,6 +909,17 @@ function moneyView(desk, kase, setNow) {
   }));
 }
 
+/** The example prices in the desk's empty price fields, in what she charges in */
+const PLACEHOLDERS = {
+  visit: pageExpr(/<input id="visit-price"[^>]*:placeholder="([^"]*)"/, 'Lisa visiit\'s price'),
+  confirm: pageExpr(/<input id="confirm-price"[^>]*:placeholder="([^"]*)"/, 'a wish\'s price'),
+  client: pageExpr(/<input id="add-client-price"[^>]*:placeholder="([^"]*)"/, 'Lisa klient\'s price'),
+  schedule: pageExpr(/<input id="sched-price"[^>]*:placeholder="([^"]*)"/, 'the schedule\'s price field\'s example'),
+  own: pageExpr(/:placeholder="([^"]*)" :aria-label="\(own\.name/, 'an own service\'s price'),
+  note: pageExpr(/<input id="work-price-note"[^>]*:placeholder="([^"]*)"/, 'the price line'),
+};
+const placeholderAnswer = (d) => Object.fromEntries(Object.entries(PLACEHOLDERS).map(([k, expr]) => [k, run(d, expr)]));
+
 /** countWord: the number and its word in the desk's language */
 function countAnswer(c) {
   const d = deskFor({ provider: {}, customers: [], bookings: [], requests: [] }, c.lang);
@@ -1111,7 +1123,8 @@ test('the app\'s copies of the desk\'s month, plan and colleague logic answer as
   const setNow = (ms) => t.mock.timers.setTime(ms);
   // Every list has a floor: an emptied list would pass on both sides
   const cases = MONEY.desks.flatMap((d) => d.cases);
-  assert.ok(MONEY.desks.length >= 8 && cases.length >= 31);
+  assert.ok(MONEY.desks.length >= 10 && cases.length >= 36);
+  for (const currency of ['USD', 'GBP']) assert.ok(MONEY.desks.some((d) => d.me.provider.currency === currency), currency);
   for (const { code } of LANGUAGES) {
     assert.ok(cases.some((c) => c.lang === code && c.want.konto.month && c.want.months.some((m) => m.statement)), `a month with a statement in ${code}`);
     assert.ok(cases.some((c) => c.lang === code && c.want.plan.invoices.length), `invoices in ${code}`);
@@ -1131,6 +1144,11 @@ test('the app\'s copies of the desk\'s month, plan and colleague logic answer as
       ['a free month beside a subscription', (b) => b.grantUntil && b.hasSubscription]].map(([what, is]) => [what, MONEY.desks.some((d) => d.me.billing.hasSubscription !== undefined && is(d.me.billing))]),
     ['an invoice with no day and no PDF', cases.some((c) => c.want.plan.invoices.some((i) => i.line.startsWith(' · ') && !i.href.endsWith('/pdf')))], ['a failed payment', cases.some((c) => c.want.plan.line.includes(' · ') && c.want.konto.plan === c.want.konto.plan.charAt(0).toLocaleUpperCase() + c.want.konto.plan.slice(1) && !/\d/.test(c.want.konto.plan))]]) {
     assert.ok(ok, what);
+  }
+  // Dollars, pounds and a server from before the field, which is euros
+  for (const currency of ['USD', 'GBP', undefined]) assert.ok(MONEY.placeholders.some((c) => c.currency === currency), `placeholders in ${currency}`);
+  for (const c of MONEY.placeholders) {
+    assert.deepEqual(placeholderAnswer(deskFor({ provider: { currency: c.currency }, customers: [], bookings: [], requests: [] }, c.lang)), c.want, `${c.currency} ${c.lang}`);
   }
   assert.ok(MONEY.counts.length >= 180);
   for (const desk of MONEY.desks) {

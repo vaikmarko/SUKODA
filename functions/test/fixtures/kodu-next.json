@@ -58886,7 +58886,7 @@
                 "confirms": "Kristi kinnitab aja",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Telli","gift":false},
-                  "card": {"shown":"140 €","button":"Telli","gift":false},
+                  "card": {"shown":"60 €","button":"Telli","gift":false},
                   "gift": {"shown":"60 €","button":"Telli","gift":true},
                   "floor": {"shown":"60 €","button":"Telli","gift":false},
                   "unpriced": {"shown":"60 €","button":"Telli","gift":false}
@@ -59595,7 +59595,7 @@
                 "confirms": "Kristi confirms the time",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Book","gift":false},
-                  "card": {"shown":"140 €","button":"Book","gift":false},
+                  "card": {"shown":"60 €","button":"Book","gift":false},
                   "gift": {"shown":"60 €","button":"Book","gift":true},
                   "floor": {"shown":"60 €","button":"Book","gift":false},
                   "unpriced": {"shown":"60 €","button":"Book","gift":false}
@@ -60298,7 +60298,7 @@
                 "confirms": "Kristi подтвердит время",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Заказать","gift":false},
-                  "card": {"shown":"140 €","button":"Заказать","gift":false},
+                  "card": {"shown":"60 €","button":"Заказать","gift":false},
                   "gift": {"shown":"60 €","button":"Заказать","gift":true},
                   "floor": {"shown":"60 €","button":"Заказать","gift":false},
                   "unpriced": {"shown":"60 €","button":"Заказать","gift":false}
@@ -61024,7 +61024,7 @@
                 "confirms": "Kristi confirmará la hora",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Solicitar","gift":false},
-                  "card": {"shown":"140 €","button":"Solicitar","gift":false},
+                  "card": {"shown":"60 €","button":"Solicitar","gift":false},
                   "gift": {"shown":"60 €","button":"Solicitar","gift":true},
                   "floor": {"shown":"60 €","button":"Solicitar","gift":false},
                   "unpriced": {"shown":"60 €","button":"Solicitar","gift":false}
@@ -61716,7 +61716,7 @@
                 "confirms": "Kristi kinnitab aja",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Telli","gift":false},
-                  "card": {"shown":"140 €","button":"Telli","gift":false},
+                  "card": {"shown":"60 €","button":"Telli","gift":false},
                   "gift": {"shown":"60 €","button":"Telli","gift":true},
                   "floor": {"shown":"60 €","button":"Telli","gift":false},
                   "unpriced": {"shown":"60 €","button":"Telli","gift":false}
@@ -62408,7 +62408,7 @@
                 "confirms": "Kristi подтвердит время",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Заказать","gift":false},
-                  "card": {"shown":"140 €","button":"Заказать","gift":false},
+                  "card": {"shown":"60 €","button":"Заказать","gift":false},
                   "gift": {"shown":"60 €","button":"Заказать","gift":true},
                   "floor": {"shown":"60 €","button":"Заказать","gift":false},
                   "unpriced": {"shown":"60 €","button":"Заказать","gift":false}
@@ -66274,7 +66274,7 @@
                 "confirms": "Kristi confirms the time",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Book","gift":false},
-                  "card": {"shown":"140 €","button":"Book","gift":false},
+                  "card": {"shown":"60 €","button":"Book","gift":false},
                   "gift": {"shown":"60 €","button":"Book","gift":true},
                   "floor": {"shown":"60 €","button":"Book","gift":false},
                   "unpriced": {"shown":"60 €","button":"Book","gift":false}
@@ -66813,7 +66813,7 @@
                 "confirms": "Kristi kinnitab aja",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Telli","gift":false},
-                  "card": {"shown":"140 €","button":"Telli","gift":false},
+                  "card": {"shown":"60 €","button":"Telli","gift":false},
                   "gift": {"shown":"60 €","button":"Telli","gift":true},
                   "floor": {"shown":"60 €","button":"Telli","gift":false},
                   "unpriced": {"shown":"60 €","button":"Telli","gift":false}
@@ -69248,7 +69248,7 @@
                 "confirms": "Kristi confirmará la hora",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Solicitar","gift":false},
-                  "card": {"shown":"140 €","button":"Solicitar","gift":false},
+                  "card": {"shown":"60 €","button":"Solicitar","gift":false},
                   "gift": {"shown":"60 €","button":"Solicitar","gift":true},
                   "floor": {"shown":"60 €","button":"Solicitar","gift":false},
                   "unpriced": {"shown":"60 €","button":"Solicitar","gift":false}
@@ -70064,7 +70064,7 @@
                 "confirms": "Kristi kinnitab aja",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Telli","gift":false},
-                  "card": {"shown":"140 €","button":"Telli","gift":false},
+                  "card": {"shown":"60 €","button":"Telli","gift":false},
                   "gift": {"shown":"60 €","button":"Telli","gift":true},
                   "floor": {"shown":"60 €","button":"Telli","gift":false},
                   "unpriced": {"shown":"60 €","button":"Telli","gift":false}
@@ -70580,7 +70580,7 @@
                 "confirms": "Kristi confirms the time",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Book","gift":false},
-                  "card": {"shown":"140 €","button":"Book","gift":false},
+                  "card": {"shown":"60 €","button":"Book","gift":false},
                   "gift": {"shown":"60 €","button":"Book","gift":true},
                   "floor": {"shown":"60 €","button":"Book","gift":false},
                   "unpriced": {"shown":"60 €","button":"Book","gift":false}
@@ -71456,7 +71456,7 @@
                 "confirms": "Kristi kinnitab aja",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Telli","gift":false},
-                  "card": {"shown":"140 €","button":"Telli","gift":false},
+                  "card": {"shown":"60 €","button":"Telli","gift":false},
                   "gift": {"shown":"60 €","button":"Telli","gift":true},
                   "floor": {"shown":"60 €","button":"Telli","gift":false},
                   "unpriced": {"shown":"60 €","button":"Telli","gift":false}
@@ -72000,7 +72000,7 @@
                 "confirms": "Kristi подтвердит время",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Заказать","gift":false},
-                  "card": {"shown":"140 €","button":"Заказать","gift":false},
+                  "card": {"shown":"60 €","button":"Заказать","gift":false},
                   "gift": {"shown":"60 €","button":"Заказать","gift":true},
                   "floor": {"shown":"60 €","button":"Заказать","gift":false},
                   "unpriced": {"shown":"60 €","button":"Заказать","gift":false}
@@ -72881,7 +72881,7 @@
                 "confirms": "Kristi confirms the time",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Book","gift":false},
-                  "card": {"shown":"140 €","button":"Book","gift":false},
+                  "card": {"shown":"60 €","button":"Book","gift":false},
                   "gift": {"shown":"60 €","button":"Book","gift":true},
                   "floor": {"shown":"60 €","button":"Book","gift":false},
                   "unpriced": {"shown":"60 €","button":"Book","gift":false}
@@ -75972,7 +75972,7 @@
                 "confirms": "Kristi kinnitab aja",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Telli","gift":false},
-                  "card": {"shown":"140 €","button":"Telli","gift":false},
+                  "card": {"shown":"60 €","button":"Telli","gift":false},
                   "gift": {"shown":"60 €","button":"Telli","gift":true},
                   "floor": {"shown":"60 €","button":"Telli","gift":false},
                   "unpriced": {"shown":"60 €","button":"Telli","gift":false}
@@ -76564,7 +76564,7 @@
                 "confirms": "Kristi подтвердит время",
                 "quotes": {
                   "none": {"shown":"60 €","button":"Заказать","gift":false},
-                  "card": {"shown":"140 €","button":"Заказать","gift":false},
+                  "card": {"shown":"60 €","button":"Заказать","gift":false},
                   "gift": {"shown":"60 €","button":"Заказать","gift":true},
                   "floor": {"shown":"60 €","button":"Заказать","gift":false},
                   "unpriced": {"shown":"60 €","button":"Заказать","gift":false}

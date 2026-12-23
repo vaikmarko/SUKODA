@@ -221,6 +221,20 @@ test('parseEuroCents reads a typed price and leaves a range or an agreement alon
   assert.equal(core.parseEuroCents(''), null);
 });
 
+test('a month in dollars or pounds adds up her typed prices; a euro desk reads prices as before', () => {
+  const rows = ['$120', '135.50', '1,200', '45 €', 'by the hour'].map((price, i) => (
+    { id: `v${i}`, orderId: 'o1', customerName: 'Emma', status: 'completed', price, scheduledAt: '2026-12-03T16:00:00.000Z' }));
+  const sum = (currency) => core.invoiceSummary(rows, { currency }).months[0];
+  assert.deepEqual([sum('USD').cents, sum('USD').homes[0].unpriced], [145550, 2]);
+  assert.deepEqual(sum('USD').homes[0].lines.map((l) => l.price), ['$120', '135.50', '1,200', null, null]);
+  assert.equal(core.deskCurrency({ country: 'US' }), 'USD');
+  assert.equal(core.deskCurrency({ timeZone: 'Europe/London' }), 'GBP');
+  for (const p of [{}, { country: 'EE' }, { timeZone: 'Europe/Madrid', country: 'ES' }, { country: '' }]) assert.equal(core.deskCurrency(p), 'EUR');
+  // No currency given is euros: the same answer as before this rule
+  assert.deepEqual(sum(undefined), sum('EUR'));
+  assert.deepEqual([sum('EUR').cents, sum('EUR').homes[0].unpriced], [13550 + 4500, 3]);
+});
+
 test('invoiceSummary groups finished own-client work and keeps app payments out', () => {
   const summary = core.invoiceSummary([
     { id: 'a', orderId: 'home-1', customerName: 'Mari', serviceName: 'Aknad ja rõdu', kind: 'extra', price: '45 €', status: 'completed', scheduledAt: '2026-10-14T07:00:00.000Z' },
