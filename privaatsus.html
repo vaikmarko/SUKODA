@@ -13,10 +13,9 @@
     <!-- Meta Pixel -->
     <script src="/assets/js/tracking.js"></script>
     <script type="module" src="/assets/js/main.js"></script>
-    <meta name="description" content="Milliseid andmeid SUKODA koduportaal hoiab, kes neid näeb ja kuidas sa neid ise kontrollid. Vastutav töötleja Epic Ship OÜ.">
+    <meta name="description" content="Milliseid andmeid SUKODA hoiab, kes neid näeb ja kuidas sa neid ise muudad ja kustutad. Vastutav töötleja Epic Ship OÜ.">
     <link rel="canonical" href="https://sukoda.ee/privaatsus">
     <link rel="alternate" hreflang="et" href="https://sukoda.ee/privaatsus">
-    <link rel="alternate" hreflang="en" href="https://sukoda.ee/en/privaatsus">
     <link rel="alternate" hreflang="x-default" href="https://sukoda.ee/privaatsus">
     <link rel="preload" href="/assets/fonts/cormorant-garamond-400.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/assets/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -63,8 +62,8 @@
             <div class="accent-line mb-6"></div>
             <h1 class="font-serif text-4xl md:text-5xl font-light mb-4" x-text="lang === 'et' ? 'Privaatsuspoliitika' : 'Privacy Policy'">Privaatsuspoliitika</h1>
             <p class="text-base text-muted font-sans font-light leading-relaxed mb-12 max-w-xl">
-                <span x-show="lang === 'et'">Kodu on eraasi. Siin on kirjas, milliseid andmeid SUKODA hoiab, kes neid näeb ja kuidas sa neid ise kontrollid.</span>
-                <span x-show="lang === 'en'" x-cloak>A home is a private matter. This describes what data SUKODA keeps, who can see it and how you stay in control.</span>
+                <span x-show="lang === 'et'">Kodu on eraasi. Siin on kirjas, milliseid andmeid SUKODA hoiab, kes neid näeb ja kuidas sa neid ise muudad ja kustutad.</span>
+                <span x-show="lang === 'en'" x-cloak>A home is a private matter. This describes what data SUKODA keeps, who can see it and how you change and delete it yourself.</span>
             </p>
 
             <div class="space-y-10 text-muted font-sans font-light leading-relaxed text-[15px]">
@@ -81,125 +80,143 @@
                         <p class="mb-1"><strong class="text-black font-normal">Epic Ship OÜ</strong> (brand SUKODA)</p>
                         <p class="mb-1">Registration code: 14713548</p>
                         <p class="mb-1">Address: Kiikri tn 6/2, Tallinn 10159, Estonia</p>
-                        <p>Email: <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a></p>
+                        <p>E-mail: <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a></p>
                     </div>
                 </div>
 
                 <div>
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '2. Milliseid andmeid me hoiame' : '2. What data we keep'">2. Milliseid andmeid me hoiame</h2>
                     <div x-show="lang === 'et'">
-                        <p class="mb-3"><strong class="text-black font-normal">Kodu ja pere.</strong> Nimi, e-post, telefon, aadress; pere kontaktid, kelle koduomanik on lisanud; kodu profiil (kodu tüüp, sisenemisjuhised, eelistused, märkused teenusepakkujale); visiitide ajad ja ajalugu; eemalolekud; hooldusrütmi kirjed ja kuupäevad; dokumentide pealkirjad, märkmed ja lingid (faile me ei hoia); portaalist saadetud soovid ja huvi teenuste vastu; millal kodu portaalis või äpis viimati avati.</p>
-                        <p class="mb-3"><strong class="text-black font-normal">Teenusepakkuja.</strong> Nimi, ettevõte, e-post, telefon, piirkond, pakutavad teenused; klientide nimekiri ja visiidid, mida ta töölaual haldab; töölaua allikas (kampaanialingi märgend, pere kutse või kolleegi link).</p>
-                        <p class="mb-3"><strong class="text-black font-normal">Tehniline.</strong> Sisenemislinkide ja sessioonide kirjed, saadetud e-kirjade logi (kellele, millal, mis teemal), turvalisuse tagamiseks vajalikud päringuandmed.</p>
-                        <p class="mb-3"><strong class="text-black font-normal">Apple’i või Google’i konto.</strong> Kui sisened äpis Apple’i või Google’i nupuga, saame sealt sinu nime, e-posti aadressi ja konto tunnuse. Apple’i puhul võid oma aadressi peita; kui avad nii uue töölaua, saadame kirjad Apple’i antud aadressile. Hoiame alles, millise SUKODA konto see nupp avab ja millal seda viimati kasutati, ning Apple’i antud loa. Kui kustutad oma SUKODA konto ja sama e-posti aadressiga ei ole teist kodu ega töölauda, kustutame need andmed ja tühistame Apple’i loa.</p>
-                        <p><strong class="text-black font-normal">Maksed.</strong> Kui SUKODA müüb ise kinkekaarti või paketti, töötleb makset Stripe. Kaardiandmed ei jõua meieni; meil on ostu summa, aeg ja Stripe’i viide.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Pere ja kodu.</strong> Nimi, e-post, telefon ja aadress; pereliikmed, kelle omanik või koduhoidja on lisanud; kodu profiil (kodu tüüp, sissepääsu juhis, lemmikloomad, allergiad, lillede ja pesu eelistused, erisoovid), kui see on täidetud; koduhoidja märkmed kodu kohta; visiidid; eemalolekud; hooldustööd ja nende kuupäevad; soovid ja sõnumid; huvi teenuse vastu, mida kodul veel ei ole; millal kodu SUKODA-s viimati avati.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Koduhoidja.</strong> Nimi, ettevõte, e-post, telefon, piirkond, riik ja keel; teenused, nende hinnad ja puhkused; kliendid ja visiidid, mida ta töölaual hoiab; kust ta SUKODA leidis (kampaania link, pere kutse või kolleegi link).</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Tehniline.</strong> Sisenemiste kirjed; kirjad, mille saatmine ei õnnestunud; andmed, mida on vaja, et väärkasutust märgata.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Apple’i või Google’i konto.</strong> Kui sisened rakenduses Apple’i või Google’i nupuga, saame sealt sinu nime, e-posti aadressi ja konto tunnuse. Apple’i puhul võid oma aadressi peita; kui avad nii uue töölaua, saadame kirjad Apple’i antud aadressile. Hoiame alles, millise SUKODA konto see nupp avab ja millal seda viimati kasutati, ning Apple’i antud loa. Kui kustutad oma SUKODA konto ja sama e-posti aadressiga ei ole teist kodu ega töölauda, kustutame need andmed ja tühistame Apple’i loa.</p>
+                        <p><strong class="text-black font-normal">Maksed.</strong> Pro eest maksab koduhoidja Stripe’i kaudu. Kaardi numbrit me ei näe. Meil on kirjas tema pakett ja Stripe’i teated maksete kohta, kus on tema nimi, kontaktid ja summa. Varem ostetud kinkekaartide kohta on meil ostja ja saaja kontakt, summa, aeg ja Stripe’i viide.</p>
                     </div>
                     <div x-show="lang === 'en'" x-cloak>
-                        <p class="mb-3"><strong class="text-black font-normal">Home and household.</strong> Name, e-mail, phone, address; household contacts the homeowner has added; home profile (home type, entry instructions, preferences, notes to the provider); visit times and history; away periods; upkeep items and dates; document titles, notes and links (we do not store files); requests sent from the portal and interest in services; when the home was last opened in the portal or the app.</p>
-                        <p class="mb-3"><strong class="text-black font-normal">Service provider.</strong> Name, company, e-mail, phone, area, services offered; the list of clients and visits they manage on their desk; the desk’s source (the tag on a campaign link, a household’s invite or a colleague’s link).</p>
-                        <p class="mb-3"><strong class="text-black font-normal">Technical.</strong> Records of sign-in links and sessions, a log of e-mails sent (to whom, when, subject), request data needed for security.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Household and home.</strong> Name, e-mail, phone and address; household members added by the owner or the housekeeper; the home profile (home type, access note, pets, allergies, flower and linen preferences, special requests), if it has been filled in; the housekeeper’s notes about the home; visits; away dates; upkeep jobs and their dates; requests and messages; interest in a service the home does not have yet; when the home was last opened in SUKODA.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Housekeeper.</strong> Name, company, e-mail, phone, area, country and language; services, their prices and holidays; the clients and visits they keep on the desk; where they found SUKODA (a campaign link, a household’s invitation or a colleague’s link).</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Technical.</strong> Sign-in records; e-mails that could not be sent; data needed to notice misuse.</p>
                         <p class="mb-3"><strong class="text-black font-normal">Apple or Google account.</strong> If you sign in to the app with the Apple or Google button, we receive your name, e-mail address and account identifier from them. With Apple you can hide your address; if you open a new desk that way, we write to the address Apple gives us. We keep a record of which SUKODA account the button opens and when it was last used, and the permission Apple gives us. When you delete your SUKODA account and there is no other home or desk with the same e-mail address, we delete this data and revoke the permission Apple gave us.</p>
-                        <p><strong class="text-black font-normal">Payments.</strong> Where SUKODA itself sells a gift card or package, Stripe processes the payment. Card details never reach us; we hold the amount, time and a Stripe reference.</p>
+                        <p><strong class="text-black font-normal">Payments.</strong> A housekeeper pays for Pro through Stripe. We never see the card number. We keep a record of their plan and Stripe’s payment notices, which contain their name, contact details and the amount. For gift cards bought earlier we hold the buyer’s and the recipient’s contact details, the amount, the time and a Stripe reference.</p>
                     </div>
                 </div>
 
                 <div>
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '3. Milleks ja millisel alusel' : '3. Why, and on what basis'">3. Milleks ja millisel alusel</h2>
                     <div x-show="lang === 'et'">
-                        <ul class="list-disc list-inside space-y-2">
-                            <li><strong class="text-black font-normal">Portaali toimimine</strong> — ajad, kalendrikutsed, teavitused, soovide edastamine, kontaktide ja kodu profiili hoidmine. Alus: leping sinuga (tingimused).</li>
-                            <li><strong class="text-black font-normal">Meeldetuletused</strong> — visiidi eel ja hooldusrütmi kirjete tähtajal. Alus: leping; hooldusrütmi meeldetuletusi saab portaalis välja lülitada.</li>
-                            <li><strong class="text-black font-normal">Turvalisus ja väärkasutuse tõkestamine</strong> — sisenemislinkide kontroll, päringute piiramine, logid. Alus: õigustatud huvi.</li>
-                            <li><strong class="text-black font-normal">Raamatupidamine</strong> — kui SUKODA müüb ise. Alus: seadusest tulenev kohustus.</li>
-                            <li><strong class="text-black font-normal">Teenuse arendamine</strong> — loeme kokku, mitu uut töölauda igast allikast lisandub ja mitu neist on 28 päeva pärast veel kasutusel. Selleks kasutame töölaua allikat ja seda, millal kodu portaalis või äpis viimati avati. Tulemuseks on ainult koondarvud. Alus: õigustatud huvi.</li>
-                            <li><strong class="text-black font-normal">Turundusküpsised</strong> — ainult sinu nõusolekul (vt punkt 8).</li>
+                        <ul class="list-disc list-inside space-y-2 mb-3">
+                            <li><strong class="text-black font-normal">Et SUKODA töötaks:</strong> ajad, soovid, kirjad, teavitused, kontaktid ja kodu profiil. Alus: leping sinuga (<a href="/tingimused" class="text-black border-b border-accent hover:text-accent transition-colors">tingimused</a>).</li>
+                            <li><strong class="text-black font-normal">Meeldetuletused</strong> enne visiiti ja kuni kaks nädalat enne hooldustöö tähtaega. Alus: leping. Pere saab hooldustööde meeldetuletused välja lülitada.</li>
+                            <li><strong class="text-black font-normal">Turvalisus:</strong> sisenemiste kontroll, päringute piiramine ja logid. Alus: õigustatud huvi.</li>
+                            <li><strong class="text-black font-normal">Raamatupidamine:</strong> Pro arved ja varem ostetud kinkekaardid. Alus: seadusest tulenev kohustus.</li>
+                            <li><strong class="text-black font-normal">Teenuse arendamine:</strong> loeme kokku, mitu töölauda igast allikast lisandub ja mitu neist on 28 päeva pärast veel kasutusel. Tulemuseks on ainult koondarvud. Alus: õigustatud huvi.</li>
+                            <li><strong class="text-black font-normal">Statistika- ja turundusküpsised:</strong> ainult sinu nõusolekul (punkt 8).</li>
                         </ul>
-                        <p class="mt-3">Me ei müü andmeid ega kasuta neid profileerimiseks. Turunduskirju saadame ainult siis, kui oled selleks eraldi soovi avaldanud.</p>
+                        <p class="mb-3">Allergiad on kirjas ainult siis, kui pere on need ise kirja pannud või koduhoidjale öelnud. Saad need igal ajal kustutada.</p>
+                        <p>Me ei müü andmeid ega koosta nende põhjal profiile. Turunduskirju saadame ainult siis, kui oled seda eraldi soovinud.</p>
                     </div>
                     <div x-show="lang === 'en'" x-cloak>
-                        <ul class="list-disc list-inside space-y-2">
-                            <li><strong class="text-black font-normal">Running the portal</strong> — times, calendar invites, notifications, relaying requests, keeping contacts and the home profile. Basis: our contract with you (the terms).</li>
-                            <li><strong class="text-black font-normal">Reminders</strong> — before a visit and when an upkeep item falls due. Basis: contract; upkeep reminders can be switched off in the portal.</li>
-                            <li><strong class="text-black font-normal">Security and abuse prevention</strong> — checking sign-in links, rate limiting, logs. Basis: legitimate interest.</li>
-                            <li><strong class="text-black font-normal">Accounting</strong> — where SUKODA sells directly. Basis: legal obligation.</li>
-                            <li><strong class="text-black font-normal">Improving the service</strong> — we count how many new desks come from each source and how many of them are still in use 28 days later. For this we use each desk’s source and when each home was last opened in the portal or the app. The results are totals only. Basis: legitimate interest.</li>
-                            <li><strong class="text-black font-normal">Marketing cookies</strong> — only with your consent (see section 8).</li>
+                        <ul class="list-disc list-inside space-y-2 mb-3">
+                            <li><strong class="text-black font-normal">To run SUKODA:</strong> visits, requests, e-mails, notifications, contacts and the home profile. Basis: our contract with you (<a href="/tingimused" class="text-black border-b border-accent hover:text-accent transition-colors">terms</a>).</li>
+                            <li><strong class="text-black font-normal">Reminders</strong> before a visit and up to two weeks before an upkeep job is due. Basis: contract. The household can switch off upkeep reminders.</li>
+                            <li><strong class="text-black font-normal">Security:</strong> checking sign-ins, rate limits and logs. Basis: legitimate interest.</li>
+                            <li><strong class="text-black font-normal">Accounting:</strong> Pro invoices and gift cards bought earlier. Basis: legal obligation.</li>
+                            <li><strong class="text-black font-normal">Improving the service:</strong> we count how many desks come from each source and how many of them are still in use 28 days later. The results are totals only. Basis: legitimate interest.</li>
+                            <li><strong class="text-black font-normal">Statistics and marketing cookies:</strong> only with your consent (section 8).</li>
                         </ul>
-                        <p class="mt-3">We do not sell data or use it for profiling. We send marketing e-mails only if you have separately asked for them.</p>
+                        <p class="mb-3">Allergies are kept only if the household has written them down or told the housekeeper about them. You can delete them at any time.</p>
+                        <p>We do not sell data or build profiles from it. We send marketing e-mails only if you have separately asked for them.</p>
                     </div>
                 </div>
 
                 <div>
-                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '4. Kes kodu andmeid näeb' : '4. Who can see home data'">4. Kes kodu andmeid näeb</h2>
+                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '4. Kes andmeid näeb' : '4. Who can see the data'">4. Kes andmeid näeb</h2>
                     <div x-show="lang === 'et'">
-                        <ul class="list-disc list-inside space-y-2">
-                            <li><strong class="text-black font-normal">Pere</strong> — kontaktid, kelle koduomanik on portaalis lisanud. Nad näevad ja saavad muuta kodu andmeid samamoodi nagu omanik.</li>
-                            <li><strong class="text-black font-normal">Teenusepakkuja</strong>, kes su kodu teenindab — nimi, aadress, kontaktid, sisenemisjuhised, eelistused ja visiidid. Ainult see, mida teenus nõuab; mitte dokumente ega hooldusrütmi, kui sa pole sealt talle soovi saatnud.</li>
-                            <li><strong class="text-black font-normal">Soovi täitja</strong> — kui saadad soovi lilledele, remondile vm, jõuab tegijani aadress, kontakt, aeg ja soovi sisu.</li>
-                            <li><strong class="text-black font-normal">SUKODA meeskond</strong> — portaali hoolduseks ja toe andmiseks, vajaduspõhiselt.</li>
+                        <ul class="list-disc list-inside space-y-2 mb-3">
+                            <li><strong class="text-black font-normal">Pereliikmed,</strong> kes on kodu juurde lisatud, näevad ja saavad muuta samu kodu andmeid mis omanik. Perest muudab pereliikmete kontakte ainult omanik; neid saab muuta ka kodu püsiv koduhoidja.</li>
+                            <li><strong class="text-black font-normal">Kodu püsiv koduhoidja</strong> näeb kontakte, aadressi, aegu, eemalolekuid, kogu kodu profiili koos sissepääsu juhisega, hooldustöid, talle saadetud soove ja koduhoidja märkmeid, ka eelmise koduhoidja omi.</li>
+                            <li><strong class="text-black font-normal">Teine spetsialist,</strong> näiteks aednik või remondimees, näeb kontakte, aadressi, aegu, eemalolekuid, lemmikloomi, allergiaid ja erisoove. Sissepääsu juhist näeb ta siis, kui kirjutad selle talle saadetud soovi juurde.</li>
+                            <li><strong class="text-black font-normal">SUKODA meeskond</strong> näeb andmeid siis, kui see on abi andmiseks või vea parandamiseks vajalik. Kui kodul ei ole koduhoidjat või on tema töölaud suletud, jõuab pere soov meile. Uue kodu, uue töölaua ja teenusehuvi kohta saame kirja koos nime ja kontaktidega.</li>
+                            <li><strong class="text-black font-normal">Koduhoidja andmeid</strong> näevad tema kliendid: nime, ettevõtet, telefoni ja e-posti. Inimene, kelle ta SUKODA-sse kutsub, ja kolleeg, kes tema kutsus, näevad nime ja ettevõtet.</li>
+                            <li><strong class="text-black font-normal">Uus omanik.</strong> Kui annad kodu üle, jäävad talle visiidid, hooldustööd ja kodu profiil ilma sissepääsu juhiseta. Muu, mida sa edasi anda ei soovi, kustuta profiilist enne.</li>
                         </ul>
-                        <p class="mt-3">Teenusepakkuja on oma arvelduse ja oma klienditöö osas iseseisev vastutav töötleja; portaalis hoitavaid andmeid töötleb SUKODA.</p>
+                        <p>Oma arvete ja klienditöö eest vastutab koduhoidja ise eraldi vastutava töötlejana. SUKODA-s hoitavaid andmeid töötleb SUKODA.</p>
                     </div>
                     <div x-show="lang === 'en'" x-cloak>
-                        <ul class="list-disc list-inside space-y-2">
-                            <li><strong class="text-black font-normal">Household</strong> — contacts the homeowner has added in the portal. They see and can change home data just like the owner.</li>
-                            <li><strong class="text-black font-normal">The service provider</strong> serving your home — name, address, contacts, entry instructions, preferences and visits. Only what the service requires; not documents or the upkeep rhythm unless you sent a request from there.</li>
-                            <li><strong class="text-black font-normal">Whoever fulfils a request</strong> — when you send a request for flowers, a repair etc., the address, contact, time and request details reach that person.</li>
-                            <li><strong class="text-black font-normal">The SUKODA team</strong> — for maintenance and support, on a need-to-know basis.</li>
+                        <ul class="list-disc list-inside space-y-2 mb-3">
+                            <li><strong class="text-black font-normal">Household members</strong> added to the home see and can change the same home data as the owner. Within the household, only the owner changes the household members’ contacts; the home’s regular housekeeper can change them too.</li>
+                            <li><strong class="text-black font-normal">The home’s regular housekeeper</strong> sees the contacts, address, visits, away dates, the whole home profile with the access note, the upkeep jobs, the requests sent to them and the housekeeper’s notes, including those of a previous housekeeper.</li>
+                            <li><strong class="text-black font-normal">Another specialist,</strong> such as a gardener or a handyman, sees the contacts, address, visits, away dates, pets, allergies and special requests. They see the access note when you write it into a request sent to them.</li>
+                            <li><strong class="text-black font-normal">The SUKODA team</strong> sees data when it is needed to give support or fix a fault. If the home has no housekeeper, or their desk is closed, the household’s request comes to us. We receive an e-mail about each new home, new desk and interest in a service, with the name and contact details.</li>
+                            <li><strong class="text-black font-normal">The housekeeper’s data</strong> is seen by their clients: the name, company, phone and e-mail. A person they invite to SUKODA, and the colleague who invited them, see the name and company.</li>
+                            <li><strong class="text-black font-normal">A new owner.</strong> If you hand the home over, the visits, the upkeep jobs and the home profile without the access note stay with them. Delete from the profile beforehand anything else you do not want to pass on.</li>
                         </ul>
-                        <p class="mt-3">For their own invoicing and client work the provider is an independent controller; data held in the portal is processed by SUKODA.</p>
+                        <p>For their own invoices and client work the housekeeper is a separate controller. Data kept in SUKODA is processed by SUKODA.</p>
                     </div>
                 </div>
 
                 <div>
-                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '5. Volitatud töötlejad' : '5. Processors we use'">5. Volitatud töötlejad</h2>
+                    <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '5. Teenused, mida kasutame' : '5. Services we use'">5. Teenused, mida kasutame</h2>
                     <div x-show="lang === 'et'">
-                        <p class="mb-3">Portaal töötab järgmistel teenustel, mis töötlevad andmeid meie nimel ja lepingu alusel:</p>
-                        <ul class="list-disc list-inside space-y-2">
-                            <li><strong class="text-black font-normal">Google Firebase</strong> (andmebaas ja majutus, Euroopa Liidu piirkond) — kodu, pere ja teenusepakkuja andmed.</li>
-                            <li><strong class="text-black font-normal">Resend</strong> — e-kirjade saatmine.</li>
-                            <li><strong class="text-black font-normal">Cal.eu</strong> — kalender ja ajabroneeringud SUKODA enda müüdud teenuste puhul.</li>
-                            <li><strong class="text-black font-normal">Stripe</strong> — maksed, kui SUKODA müüb ise.</li>
-                            <li><strong class="text-black font-normal">Meta</strong> — turundusküpsis, ainult nõusolekul.</li>
+                        <p class="mb-3">Need teenused töötlevad andmeid meie nimel ja lepingu alusel:</p>
+                        <ul class="list-disc list-inside space-y-2 mb-3">
+                            <li><strong class="text-black font-normal">Google Firebase:</strong> andmebaas, server, veebileht ja teavitused. Andmebaas asub Ameerika Ühendriikides, server Euroopa Liidus.</li>
+                            <li><strong class="text-black font-normal">Resend:</strong> kirjade saatmine. Kirjad ja nende saatmise andmed asuvad Ameerika Ühendriikides.</li>
+                            <li><strong class="text-black font-normal">Stripe:</strong> koduhoidja Pro maksed.</li>
+                            <li><strong class="text-black font-normal">Google Analytics ja Meta:</strong> avalike lehtede statistika ja turundus, ainult sinu nõusolekul.</li>
                         </ul>
-                        <p class="mt-3"><strong class="text-black font-normal">Teavitused.</strong> Kui lubad teavitused, hoiame selle telefoni või brauseri teavituste aadressi. Teavituse tekst jõuab sinuni Google’i, Apple’i või sinu brauseri tootja kaudu, kelle serverid võivad olla ka väljaspool Euroopa Liitu. Kui logid välja App Store’ist või Google Playst laaditud äpist, eemaldame selle telefoni teavituste aadressi.</p>
+                        <p class="mb-3">Google’i ja Resendi lepingud sisaldavad Euroopa Komisjoni tüüptingimusi, mis kaitsevad andmeid väljaspool Euroopa Liitu.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Teavitused.</strong> Kui lubad teavitused, hoiame selle telefoni või brauseri teavituste aadressi. Teavituse tekst jõuab sinuni Google’i, Apple’i või sinu brauseri tootja kaudu, kelle serverid võivad olla ka väljaspool Euroopa Liitu. Kui logid telefonirakendusest välja, eemaldame selle telefoni teavituste aadressi. Brauseris saad teavitused välja lülitada brauseri seadetes.</p>
+                        <p><strong class="text-black font-normal">Kaart ja kalender.</strong> Kui avad aadressi kaardil või lisad aja oma kalendrisse, saab aadressi ka see kaart või kalender, mille ise avad.</p>
                     </div>
                     <div x-show="lang === 'en'" x-cloak>
-                        <p class="mb-3">The portal runs on the following services, which process data on our behalf under contract:</p>
-                        <ul class="list-disc list-inside space-y-2">
-                            <li><strong class="text-black font-normal">Google Firebase</strong> (database and hosting, EU region) — home, household and provider data.</li>
-                            <li><strong class="text-black font-normal">Resend</strong> — sending e-mail.</li>
-                            <li><strong class="text-black font-normal">Cal.eu</strong> — calendar and bookings for services SUKODA sells directly.</li>
-                            <li><strong class="text-black font-normal">Stripe</strong> — payments where SUKODA sells directly.</li>
-                            <li><strong class="text-black font-normal">Meta</strong> — marketing cookie, only with consent.</li>
+                        <p class="mb-3">These services process data on our behalf under contract:</p>
+                        <ul class="list-disc list-inside space-y-2 mb-3">
+                            <li><strong class="text-black font-normal">Google Firebase:</strong> database, server, website and notifications. The database is in the United States, the server in the European Union.</li>
+                            <li><strong class="text-black font-normal">Resend:</strong> sending e-mails. The e-mails and their delivery data are in the United States.</li>
+                            <li><strong class="text-black font-normal">Stripe:</strong> housekeepers’ Pro payments.</li>
+                            <li><strong class="text-black font-normal">Google Analytics and Meta:</strong> statistics and marketing on the public pages, only with your consent.</li>
                         </ul>
-                        <p class="mt-3"><strong class="text-black font-normal">Notifications.</strong> If you allow notifications, we keep the notification address of that phone or browser. The text of a notification reaches you through Google, Apple or the maker of your browser, whose servers may also be outside the European Union. When you log out of the app installed from the App Store or Google Play, we remove that phone’s notification address.</p>
+                        <p class="mb-3">Our contracts with Google and Resend contain the European Commission’s standard contractual clauses, which protect data outside the European Union.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Notifications.</strong> If you allow notifications, we keep the notification address of that phone or browser. The text of a notification reaches you through Google, Apple or the maker of your browser, whose servers may also be outside the European Union. When you log out of the phone app, we remove that phone’s notification address. In a browser you can switch notifications off in the browser’s settings.</p>
+                        <p><strong class="text-black font-normal">Map and calendar.</strong> When you open an address on a map or add a visit to your calendar, the map or calendar you open also receives the address.</p>
                     </div>
                 </div>
 
                 <div>
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '6. Kui kaua' : '6. How long'">6. Kui kaua</h2>
-                    <p x-show="lang === 'et'">Kodu andmeid hoiame seni, kuni kodu on portaalis, ja seejärel kuni 12 kuud, et vajadusel ajalugu taastada. Sisenemine aegub, kui portaali ei ole 90 päeva kasutatud. Raamatupidamisdokumente hoiame seaduses nõutud 7 aastat. Kui palud kodu eemaldada, kustutame kodu andmed 30 päeva jooksul, välja arvatud see, mida seadus nõuab säilitada.</p>
-                    <p x-show="lang === 'en'" x-cloak>We keep home data for as long as the home is in the portal, and up to 12 months after so history can be restored if needed. Sign-in expires after 90 days without using the portal. Accounting records are kept for the 7 years the law requires. If you ask for a home to be removed, we delete its data within 30 days except what the law requires us to keep.</p>
+                    <div x-show="lang === 'et'">
+                        <p class="mb-3">Kodu andmeid hoiame seni, kuni kodu on SUKODA-s, ja pärast seda kuni 12 kuud, et kodu saaks vajadusel taastada. Kirju, mille saatmine ei õnnestunud, hoiame kuni 12 kuud. Sisselogimine aegub hiljemalt siis, kui viimasest kasutusest on möödas 90 päeva. Raamatupidamise dokumente hoiame 7 aastat, nagu seadus nõuab.</p>
+                        <p>Kui kustutad konto ise, kustuvad punktis 7 loetletud andmed kohe. Kui palud seda meilt, kustutame need 30 päeva jooksul, välja arvatud see, mida peame seaduse järgi säilitama.</p>
+                    </div>
+                    <div x-show="lang === 'en'" x-cloak>
+                        <p class="mb-3">We keep the home’s data for as long as the home is in SUKODA, and for up to 12 months after that so the home can be restored if needed. E-mails that could not be sent are kept for up to 12 months. A sign-in expires at the latest 90 days after it was last used. Accounting records are kept for 7 years, as the law requires.</p>
+                        <p>If you delete your account yourself, the data listed in section 7 is deleted at once. If you ask us to do it, we delete it within 30 days, except what the law requires us to keep.</p>
+                    </div>
                 </div>
 
                 <div>
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '7. Sinu õigused' : '7. Your rights'">7. Sinu õigused</h2>
-                    <p x-show="lang === 'et'">Suure osa andmeid — kontaktid, kodu profiil, hooldusrütm, dokumendid, eemalolekud — muudad ja kustutad ise portaalis. Lisaks on sul õigus küsida koopiat oma andmetest, nõuda parandamist või kustutamist, piirata töötlemist, võtta nõusolek tagasi ja esitada kaebus Andmekaitse Inspektsioonile (<a href="https://www.aki.ee" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">aki.ee</a>). Kirjuta <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a> — vastame 30 päeva jooksul.</p>
-                    <p x-show="lang === 'en'" x-cloak>Most data — contacts, home profile, upkeep rhythm, documents, away periods — you change and delete yourself in the portal. You also have the right to a copy of your data, to correction or deletion, to restrict processing, to withdraw consent and to complain to the Estonian Data Protection Inspectorate (<a href="https://www.aki.ee" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">aki.ee</a>). Write to <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a> — we reply within 30 days.</p>
+                    <div x-show="lang === 'et'">
+                        <p>Pere saab kodu profiili, hooldustöid ja eemalolekuid SUKODA-s ise muuta ja kustutada, pereliikmeid lisab ja eemaldab omanik; omaniku nime, telefoni ja aadressi parandab koduhoidja või meie. Koduhoidja muudab oma andmeid töölaual. Sul on ka õigus küsida oma andmetest koopiat, nõuda nende parandamist või kustutamist, piirata töötlemist, esitada vastuväide, võtta nõusolek tagasi ja esitada kaebus Andmekaitse Inspektsioonile (<a href="https://www.aki.ee" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">aki.ee</a>). Kirjuta <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a> ja vastame 30 päeva jooksul.</p>
+                    </div>
+                    <div x-show="lang === 'en'" x-cloak>
+                        <p>The household can itself change and delete the home profile, upkeep jobs and away dates in SUKODA, and the owner adds and removes household members; the owner’s name, phone and address are corrected by the housekeeper or by us. A housekeeper changes their own details on the desk. You also have the right to a copy of your data, to have it corrected or deleted, to restrict or object to processing, to withdraw consent and to complain to the Estonian Data Protection Inspectorate (<a href="https://www.aki.ee" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">aki.ee</a>). Write to <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a> and we will reply within 30 days.</p>
+                    </div>
                 </div>
 
                 <!-- Google Play asks for this address: the account is deleted on the web too, without the app (docs/POOD.md) -->
                 <div id="konto-kustutamine" class="scroll-mt-24">
                     <div x-show="lang === 'et'">
-                        <p class="mb-3"><strong class="text-black font-normal">SUKODA konto kustutamine.</strong> Koduhoidja siseneb aadressil <a href="/too" class="text-black border-b border-accent hover:text-accent transition-colors">sukoda.ee/too</a>, pere aadressil <a href="/app" class="text-black border-b border-accent hover:text-accent transition-colors">sukoda.ee/app</a>. Ava Konto, vali „Kustuta konto“ ja sisesta kood, mille saadame sinu e-postile. Konto kustub kohe. Sama rida on ka äpis. Kui sa sisse ei saa, kirjuta oma konto e-postiaadressilt <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a> ja kustutame konto 30 päeva jooksul.</p>
-                        <p class="mb-3"><strong class="text-black font-normal">Mis kustub.</strong> Koduhoidjal konto, kliendinimekiri ja kalender; kodud jäävad peredele. Perel konto, kontaktid, dokumendid, soovid ja pereliikmete ligipääs. Pereliikmel tema ligipääs ja kontaktandmed; kodu jääb teistele alles.</p>
-                        <p><strong class="text-black font-normal">Mis jääb alles.</strong> Tehtud visiidid jäävad koduhoidja arvestusse ilma pere nime ja aadressita, koos märkusega, mille koduhoidja visiidi kohta kirjutas. Kui koduhoidja kustutab oma konto, jäävad tehtud visiidid kodu juurde ilma tema nimeta ja tema märkmed kodu kohta jäävad alles. Soovid, millele koduhoidja vastas, ja pereliikme saadetud soovid jäävad kodu juurde koos sõnumite ja kirjutajate nimedega. Kui tahad ka need eemaldada, kirjuta meile. Arendaja antud kodul jäävad alles aadress ja arendaja dokumendid järgmise omaniku jaoks. Raamatupidamisdokumente hoiame seaduses nõutud 7 aastat.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">SUKODA konto kustutamine.</strong> Koduhoidja siseneb aadressil <a href="/too" class="text-black border-b border-accent hover:text-accent transition-colors">sukoda.ee/too</a>, pere aadressil <a href="/app" class="text-black border-b border-accent hover:text-accent transition-colors">sukoda.ee/app</a>. Ava Konto, vali „Kustuta konto“ ja sisesta kood, mille saadame sinu e-postile. Konto kustub kohe. Sama rida on ka rakenduses. Kui sa sisse ei saa, kirjuta oma konto e-postiaadressilt <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a> ja kustutame konto 30 päeva jooksul.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Mis kustub.</strong> Koduhoidjal konto, kliendinimekiri ja kalender; kodud jäävad peredele. Omanikul konto, kodu, kontaktid, soovid, huvi teenuste vastu ja pereliikmete ligipääs. Pereliikmel tema ligipääs ja kontaktandmed; kodu jääb teistele alles.</p>
+                        <p><strong class="text-black font-normal">Mis jääb alles.</strong> Tehtud visiidid jäävad koduhoidja arvestusse ilma pere nime ja aadressita, koos märkusega, mille koduhoidja visiidi kohta kirjutas. Kui koduhoidja kustutab oma konto, jäävad tehtud visiidid kodu juurde ilma tema nimeta ja tema märkmed kodu kohta jäävad alles. Kui konto kustutab koduhoidja või pereliige, jäävad ka soovid kodu juurde koos sõnumite ja kirjutajate nimedega. Kui tahad ka need eemaldada, kirjuta meile. Raamatupidamise dokumente hoiame 7 aastat, nagu seadus nõuab.</p>
                     </div>
                     <div x-show="lang === 'en'" x-cloak>
-                        <p class="mb-3"><strong class="text-black font-normal">Deleting a SUKODA account.</strong> Housekeepers sign in at <a href="/too" class="text-black border-b border-accent hover:text-accent transition-colors">sukoda.ee/too</a> and households at <a href="/app" class="text-black border-b border-accent hover:text-accent transition-colors">sukoda.ee/app</a>. Open Account, choose “Delete the account” and enter the code we send to your e-mail. The account is deleted at once. You can do the same in the app. If you cannot sign in, write to <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a> from your account’s e-mail address and we delete the account within 30 days.</p>
-                        <p class="mb-3"><strong class="text-black font-normal">What is deleted.</strong> For a housekeeper: the account, client list and calendar; the homes stay with the households. For a household: the account, contacts, documents, requests and the household members’ access. For a household member: their access and contact details; the home stays for the others.</p>
-                        <p><strong class="text-black font-normal">What stays.</strong> Completed visits stay in the housekeeper’s records without the household’s name or address, with any note the housekeeper wrote about the visit. When a housekeeper deletes their account, completed visits stay with the home without their name, and their notes about the home are kept. Requests a housekeeper has answered and requests a household member has sent stay with the home, with the messages and their writers’ names. If you want these removed too, write to us. For a home handed over by a developer, the address and the developer’s documents stay for the next owner. Accounting records are kept for the 7 years the law requires.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">Deleting a SUKODA account.</strong> Housekeepers sign in at <a href="/too" class="text-black border-b border-accent hover:text-accent transition-colors">sukoda.ee/too</a> and households at <a href="/app" class="text-black border-b border-accent hover:text-accent transition-colors">sukoda.ee/app</a>. Open Account, choose “Delete the account” and enter the code we send to your e-mail. The account is deleted at once. You can do the same in the app. If you cannot sign in, write to <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a> from your account’s e-mail address and we will delete the account within 30 days.</p>
+                        <p class="mb-3"><strong class="text-black font-normal">What is deleted.</strong> For a housekeeper: the account, client list and calendar; the homes stay with the households. For an owner: the account, the home, contacts, requests, interest in services and the household members’ access. For a household member: their access and contact details; the home stays for the others.</p>
+                        <p><strong class="text-black font-normal">What stays.</strong> Completed visits stay in the housekeeper’s records without the household’s name or address, with any note the housekeeper wrote about the visit. When a housekeeper deletes their account, completed visits stay with the home without their name, and their notes about the home are kept. When a housekeeper or a household member deletes their account, requests also stay with the home, with the messages and their writers’ names. If you want these removed too, write to us. Accounting records are kept for 7 years, as the law requires.</p>
                     </div>
                 </div>
 
@@ -207,48 +224,55 @@
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '8. Küpsised' : '8. Cookies'">8. Küpsised</h2>
                     <div x-show="lang === 'et'">
                         <ul class="list-disc list-inside space-y-2 mb-3">
-                            <li><strong class="text-black font-normal">Vajalikud</strong> — keele-eelistus ja küpsiste nõusolek (localStorage, <span class="font-mono text-xs">sukoda_consent</span>); portaalis sisselogimise sessioon.</li>
-                            <li><strong class="text-black font-normal">Turundus</strong> — Meta Pixel avalikel lehtedel kampaaniate mõõtmiseks. Laetakse ainult siis, kui vajutad „Nõustun“. Portaalis (<span class="font-mono text-xs">/minu</span>, <span class="font-mono text-xs">/haldus</span>) turundusküpsiseid ei ole.</li>
+                            <li><strong class="text-black font-normal">Vajalikud:</strong> sinu keel, sisselogimine ja vastus küpsiste küsimusele. Vastust hoiame ühe aasta.</li>
+                            <li><strong class="text-black font-normal">Statistika ja turundus:</strong> Google Analytics ja Meta Pixel avalikel lehtedel, et näha, kust külastajad tulevad. Need laetakse ainult siis, kui vajutad „Nõustun“. Pere vaates ja töölaual neid ei ole.</li>
+                            <li><strong class="text-black font-normal">Kampaania link:</strong> kui tuled meie juurde sellise lingiga, hoiab brauser lingi andmeid kuni vahelehe sulgemiseni.</li>
                         </ul>
-                        <p>Nõusoleku saad tagasi võtta, kustutades brauseris küpsised — bänner küsib uuesti. Meta privaatsuspoliitika: <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">facebook.com/privacy/policy</a></p>
+                        <p>Nõusoleku saad tagasi võtta, kui kustutad brauseris sukoda.ee küpsised. Siis küsime uuesti. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">Google’i</a> ja <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">Meta</a> privaatsuspoliitika.</p>
                     </div>
                     <div x-show="lang === 'en'" x-cloak>
                         <ul class="list-disc list-inside space-y-2 mb-3">
-                            <li><strong class="text-black font-normal">Necessary</strong> — language preference and cookie consent (localStorage, <span class="font-mono text-xs">sukoda_consent</span>); the portal sign-in session.</li>
-                            <li><strong class="text-black font-normal">Marketing</strong> — Meta Pixel on public pages to measure campaigns. Loaded only if you click “Accept”. No marketing cookies inside the portal (<span class="font-mono text-xs">/minu</span>, <span class="font-mono text-xs">/haldus</span>).</li>
+                            <li><strong class="text-black font-normal">Necessary:</strong> your language, your sign-in and your answer about cookies. We keep the answer for one year.</li>
+                            <li><strong class="text-black font-normal">Statistics and marketing:</strong> Google Analytics and Meta Pixel on the public pages, to see where visitors come from. They load only if you press “Accept”. There are none in the household’s view or on the desk.</li>
+                            <li><strong class="text-black font-normal">Campaign link:</strong> if you come to us through one, your browser keeps the link’s details until you close the tab.</li>
                         </ul>
-                        <p>Withdraw consent by clearing cookies in your browser — the banner will ask again. Meta’s privacy policy: <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">facebook.com/privacy/policy</a></p>
+                        <p>To withdraw consent, delete the sukoda.ee cookies in your browser. We will then ask again. Privacy policies of <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">Google</a> and <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener" class="text-black border-b border-accent hover:text-accent transition-colors">Meta</a>.</p>
                     </div>
                 </div>
 
                 <div>
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '9. Turvalisus' : '9. Security'">9. Turvalisus</h2>
-                    <p x-show="lang === 'et'">Ühendused on krüpteeritud, andmed asuvad Euroopa Liidu andmekeskustes, sisenemine toimub isikliku lingiga, mida ei saa ära arvata, ja päringuid piiratakse väärkasutuse vastu. Ligipääs on ainult neil, kelle oled ise kodu juurde lisanud, ning meeskonnal hoolduse vajaduseks.</p>
-                    <p x-show="lang === 'en'" x-cloak>Connections are encrypted, data sits in EU data centres, sign-in uses a personal, unguessable link and requests are rate-limited against abuse. Access is limited to the people you have added to the home and to the team as needed for maintenance.</p>
+                    <div x-show="lang === 'et'">
+                        <p>Ühendused on krüpteeritud. Sisse saab ainult koodi või lingiga, mille saadame sinu e-postile, või sinu enda Apple’i või Google’i kontoga. Linki, mis kodu avab, näeb ka koduhoidja, kes kodu lisas, et ta saaks selle perele edasi saata. Sisenemise katseid piirame.</p>
+                    </div>
+                    <div x-show="lang === 'en'" x-cloak>
+                        <p>Connections are encrypted. You can sign in only with a code or a link we send to your e-mail, or with your own Apple or Google account. The link that opens the home is also shown to the housekeeper who added it, so they can pass it on to the household. We limit sign-in attempts.</p>
+                    </div>
                 </div>
 
                 <div>
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '10. Muudatused' : '10. Changes'">10. Muudatused</h2>
-                    <p x-show="lang === 'et'">Kui poliitika muutub oluliselt, anname portaali kasutajatele e-postiga teada. Kehtiv versioon on alati sellel lehel.</p>
-                    <p x-show="lang === 'en'" x-cloak>If this policy changes materially, we tell portal users by e-mail. The current version is always on this page.</p>
+                    <div x-show="lang === 'et'">
+                        <p>Kui see poliitika oluliselt muutub, teatame sellest kasutajatele e-postiga. Kehtiv tekst on alati sellel lehel.</p>
+                    </div>
+                    <div x-show="lang === 'en'" x-cloak>
+                        <p>If this policy changes materially, we tell users by e-mail. The current text is always on this page.</p>
+                    </div>
                 </div>
 
                 <div>
                     <h2 class="font-serif text-2xl font-light mb-4 text-black" x-text="lang === 'et' ? '11. Kontakt' : '11. Contact'">11. Kontakt</h2>
                     <div x-show="lang === 'et'">
-                        <p class="mb-3">Küsimused andmete kohta: <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a></p>
-                        <p>Epic Ship OÜ · Registrikood 14713548 · Kiikri tn 6/2, Tallinn 10159</p>
+                        <p>Küsimused andmete kohta: <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a></p>
                     </div>
                     <div x-show="lang === 'en'" x-cloak>
-                        <p class="mb-3">Questions about your data: <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a></p>
-                        <p>Epic Ship OÜ · Registration code 14713548 · Kiikri tn 6/2, Tallinn 10159</p>
+                        <p>Questions about your data: <a href="mailto:tere@sukoda.ee" class="text-black border-b border-accent hover:text-accent transition-colors">tere@sukoda.ee</a></p>
                     </div>
                 </div>
-
             </div>
 
             <div class="mt-12 pt-8 border-t border-[#E8E3DD]">
-                <p class="text-xs text-muted/60 font-sans" x-text="lang === 'et' ? 'Viimati uuendatud: detsember 2026' : 'Last updated: December 2026'">Viimati uuendatud: detsember 2026</p>
+                <p class="text-xs text-muted/60 font-sans" x-text="lang === 'et' ? 'Viimati uuendatud: 23. detsember 2026' : 'Last updated: 23 December 2026'">Viimati uuendatud: 23. detsember 2026</p>
             </div>
         </section>
 

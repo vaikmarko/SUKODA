@@ -1919,12 +1919,12 @@ test('a flower shop cannot become a provider: not at signup, by invite, by the r
   // The home card sets only the housekeeper; the per-category partners and the terms form are gone
   assert.doesNotMatch(admin, /partnerCategories|termsCategories|termsForm|saveTerms|home-terms/);
   assert.ok(admin.includes('body: JSON.stringify({ orderId: order.id, providerId: providerId || null, notify })'));
-  // The terms no longer name a florist or relay orders to a third party, and their cross-reference follows the renumbering
+  // The terms name no florist and relay no orders to a third party
   const terms = fs.readFileSync(path.join(__dirname, '../../tingimused.html'), 'utf8');
   assert.doesNotMatch(terms, /florist|Soovide ja tellimuste edastamine|lillede kohaletoomist|flower delivery/i);
   const heads = [...terms.matchAll(/x-text="lang === 'et' \? '(\d+)\. /g)].map((m) => Number(m[1]));
   assert.deepEqual(heads, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
-  assert.ok(terms.includes('Erand on punktis 6 kirjeldatud') && terms.includes('described in section 6,') && /'6\. Kui SUKODA müüb ise/.test(terms));
+  assert.ok(/'6\. Varem ostetud kinkekaart/.test(terms));
 });
 
 test('a housekeeper change hands the schedule to the new one without the old price and moves only her own and unassigned visits', () => {
