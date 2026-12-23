@@ -41,7 +41,20 @@ Väljalase käib Marko Macist. Võtmed on seal kaustas `~/.sukoda` ja Apple anna
 3. `bundle exec fastlane ios texts version:1.1.0` saadab tekstid, pildid, ülevaatuse märkused ja ülevaatuse sisselogimise.
 4. App Store Connectis: tasuta hind, kategooria Business, privaatsuse ja vanusepiiri vormid (vastused on jaotises „Vastused vormidele“), ehituse valimine, kontaktisik (nimi, telefon, e-post), „Submit for Review“.
 
-## 4. Vastused vormidele
+## 4. Poe lehtede keeled
+
+| Pood | Lehed | Kellele |
+|---|---|---|
+| Google Play | `et`, `en-GB`, `ru-RU` | Eesti ja Euroopa |
+| Google Play | `en-US`, `es-US`, `es-419` | USA; `es-419` on Play ühine leht Ladina-Ameerika hispaania keele jaoks |
+| App Store | `en-GB`, `ru` | Euroopa (eesti keelt App Store ei toeta) |
+| App Store | `en-US`, `es-MX` | USA; muud hispaania keelt Apple USA poes ei näita |
+
+- USA lehtedel on „house cleaner“ ja „limpieza de casas“, sest nii otsitakse. `en-GB` jääb sõnale „housekeeper“, nagu rakendus ise.
+- `es-US` ja `es-419` failid on ühesugused. Kui üks muutub, muutub ka teine.
+- USA lehtede pildid tehakse USA näidistöölaual: `node scripts/seed-review.js google … en --us` ja sama `es` jaoks, emulaatoris. Seal on dollarid ja kell „2:30 PM“.
+
+## 5. Vastused vormidele
 
 Samad andmed on kirjas failis `mobile/ios/Runner/PrivacyInfo.xcprivacy`. Kui üks muutub, muutuvad ka teised.
 

@@ -4,12 +4,13 @@
  * the home over. Run again before each submission, also after a reviewer has deleted the account: it deletes and rewrites
  * only its own homes (ids review-<store>…) and those the reviewer added on this desk.
  *
- *   node scripts/seed-review.js <apple|google> <desk e-mail> <family e-mail> <owner e-mail> [et|en|ru] [phone]
+ *   node scripts/seed-review.js <apple|google> <desk e-mail> <family e-mail> <owner e-mail> [et|en|ru|es] [phone] [--us]
  *
  * The owner e-mail receives what the families would get; it is made into one address per home (name+apple1@…). The two
  * sign-in addresses also go into APP_REVIEW_EMAILS in functions/.env, never into this public repository. All three must be
  * real mailboxes: the desk and the families get the ordinary mails. The phone is the clients' „Helista“ number; without it
  * the homes have none, because an invented number could be somebody's.
+ * With --us the desk and its homes are in the United States, for the pictures of the US store pages: dollars and „2:30 PM“.
  * With FIRESTORE_EMULATOR_HOST it writes to the emulator. Production needs --production and
  * `gcloud auth application-default login`.
  */
@@ -20,7 +21,8 @@ const core = require(path.join(fn, 'lib', 'haldus-core'));
 
 const args = process.argv.slice(2);
 const production = args.includes('--production');
-const [store, deskMail, familyMail, ownerMail, lang = 'en', phone = ''] = args.filter((a) => a !== '--production');
+const us = args.includes('--us');
+const [store, deskMail, familyMail, ownerMail, lang = 'en', phone = ''] = args.filter((a) => !a.startsWith('--'));
 const emulator = !!process.env.FIRESTORE_EMULATOR_HOST;
 
 const TEXT = {
@@ -39,11 +41,25 @@ const TEXT = {
     access: 'Код входной двери 4521, ключ в почтовом ящике.', pets: 'Кошка Мийсу, боится пылесоса.', linens: 'Постельное бельё в шкафу в прихожей.',
     done: 'Кухня и ванная убраны. В ванной капает кран.', ask: 'Успеете помыть окна до праздников?', move: 'В этот день нас не будет дома.',
   },
+  es: {
+    desk: 'Mari Maasikas', member: 'Jaan Tamm', names: ['Kristiina Tamm', 'Mart Kask', 'Liina Saar', 'Kati Lepp'],
+    access: 'El código de la puerta es 4521, la llave está en el buzón.', pets: 'A la gata Miisu le da miedo la aspiradora.', linens: 'La ropa de cama está en el armario del pasillo.',
+    done: 'La cocina y el baño quedaron limpios. La llave del baño gotea.', ask: '¿Podrías limpiar las ventanas antes de las fiestas?', move: 'Ese día no estamos en casa.',
+  },
 };
+const US_PEOPLE = { desk: 'Rosa Reyes', member: 'Daniel Clark', names: ['Ella Clark', 'Laura Bennett', 'Mark Hayes', 'Olivia Brooks'] };
+// The words an American home would use
+const US_WORDS = {
+  en: {
+    pets: 'Our cat Milo is afraid of the vacuum.', linens: 'Sheets are in the hall closet.', done: 'The kitchen and bathroom are clean. The bathroom faucet is dripping.',
+    ask: 'Could you do the windows next time?', move: "We'll be away that day.",
+  },
+  es: { pets: 'A la gata Luna le da miedo la aspiradora.', linens: 'Las sábanas están en el clóset del pasillo.', ask: '¿Podrías limpiar las ventanas la próxima vez?' },
+}[lang];
 
 const stop = (why) => { console.error(why); process.exit(1); };
 if (!['apple', 'google'].includes(store) || !TEXT[lang] || [deskMail, familyMail, ownerMail].some((e) => !core.isValidEmail(e))) {
-  stop('node scripts/seed-review.js <apple|google> <desk e-mail> <family e-mail> <owner e-mail> [et|en|ru] [phone]');
+  stop('node scripts/seed-review.js <apple|google> <desk e-mail> <family e-mail> <owner e-mail> [et|en|ru|es] [phone] [--us]');
 }
 if (core.normalizeEmail(deskMail) === core.normalizeEmail(familyMail)) stop('The desk and the family need two addresses: a home opens before a desk');
 if (!emulator && !production) stop('This would write to production: add --production');
@@ -52,8 +68,9 @@ admin.initializeApp({ projectId: emulator ? (process.env.GCLOUD_PROJECT || 'demo
 const db = admin.firestore();
 const { Timestamp } = admin.firestore;
 
-const x = TEXT[lang];
-const zone = 'Europe/Tallinn';
+const x = { ...TEXT[lang], ...(us ? { ...US_PEOPLE, ...US_WORDS } : {}) };
+const zone = us ? 'America/New_York' : 'Europe/Tallinn';
+const country = us ? 'US' : 'EE';
 const deskId = `review-${store}`;
 const homeId = (n) => `${deskId}-kodu${n}`;
 const desk = core.normalizeEmail(deskMail), family = core.normalizeEmail(familyMail);
@@ -62,7 +79,12 @@ const DAY = 24 * 60 * 60 * 1000;
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: zone });
 const day = (n) => new Date(Date.parse(`${today}T12:00:00Z`) + n * DAY).toISOString().slice(0, 10);
 
-const HOMES = [
+const HOMES = us ? [
+  { address: '12 Maple Ave, Apt 4, Maplewood, NJ', price: '$140', frequency: 'weekly', time: '10:00', first: 0 },
+  { address: '305 Linden St, Maplewood, NJ', price: '$180', frequency: 'biweekly', time: '14:00', first: 0 },
+  { address: '8 Birch Ln, Apt 2, Maplewood, NJ', price: '$120', frequency: 'biweekly', time: '10:00', first: 1 },
+  { address: '21 Spruce Ct, Maplewood, NJ', price: '$160', frequency: 'weekly', time: '12:00', first: 3 },
+] : [
   { address: 'Kase tee 12-4, 10141 Tallinn', price: '65 €', frequency: 'weekly', time: '10:00', first: 0 },
   { address: 'Pärna 3, 10115 Tallinn', price: '80 €', frequency: 'biweekly', time: '14:00', first: 0 },
   { address: 'Vahtra 8-2, 10120 Tallinn', price: '55 €', frequency: 'biweekly', time: '10:00', first: 1 },
@@ -105,8 +127,8 @@ async function main() {
   // Two months old, so the daily numbers do not count it as a new desk
   const born = Timestamp.fromMillis(Date.now() - 60 * DAY);
   await db.collection('providers').doc(deskId).set({
-    email: desk, name: x.desk, phone, status: 'active', lang, services: ['cleaning'], city: 'Tallinn',
-    timeZone: zone, country: 'EE', source: 'review', createdAt: born,
+    email: desk, name: x.desk, phone, status: 'active', lang, services: ['cleaning'], city: us ? 'Maplewood' : 'Tallinn',
+    timeZone: zone, country, source: 'review', createdAt: born,
   });
   let asked = null; // the visit the third family wants to move
   for (const [i, h] of HOMES.entries()) {
@@ -117,7 +139,7 @@ async function main() {
     // The fields of createHome and createVisit in functions/haldus.js: the desk and the hourly schedule read them
     await db.collection('orders').doc(homeId(n)).set({
       status: 'paid', subscriptionStatus: 'active', type: 'subscription', source: 'manual', billing: 'provider', ownerKind: 'provider-invited',
-      package: core.FREQUENCY_TO_PACKAGE[h.frequency] || 'custom', paidAt: born, createdAt: born, lang, timeZone: zone, country: 'EE', size: 'medium',
+      package: core.FREQUENCY_TO_PACKAGE[h.frequency] || 'custom', paidAt: born, createdAt: born, lang, timeZone: zone, country, size: 'medium',
       providerId: deskId, providerName: x.desk, createdBy: `provider:${deskId}`, customer, schedule, totalVisits: 3,
       scheduleRunFor: today, // the hourly schedule leaves the home alone today, also while this script is still writing
       contacts: member ? [{ name: x.member, email: family, notify: false }] : [],
@@ -143,7 +165,7 @@ async function main() {
       });
     }
     // As far ahead as the hourly schedule goes (45 days), so its next run has no visits to make
-    const ahead = core.generateOccurrences(schedule, day(0), day(45)).filter((d) => !core.holidayName(d, 'EE'));
+    const ahead = core.generateOccurrences(schedule, day(0), day(45)).filter((d) => !core.holidayName(d, country));
     for (const date of ahead) {
       const made = await visit(date);
       if (n === 3 && date > day(1) && !asked) asked = made;

@@ -12,8 +12,8 @@ const size = (...p) => {
   assert.strictEqual(b.toString('latin1', 1, 4), 'PNG', p.join('/'));
   return { w: b.readUInt32BE(16), h: b.readUInt32BE(20), alpha: b[25] === 6 || b[25] === 4 };
 };
-const PLAY = ['et', 'en-GB', 'ru-RU'];
-const APPLE = ['en-GB', 'ru'];
+const PLAY = ['et', 'en-GB', 'ru-RU', 'en-US', 'es-US', 'es-419'];
+const APPLE = ['en-GB', 'ru', 'en-US', 'es-MX'];
 
 test('Play texts fit the store', () => {
   for (const l of PLAY) {
@@ -38,7 +38,7 @@ test('App Store texts fit the store, the keywords in bytes', () => {
 test('no store text speaks of the paid plan or a price (Apple 3.1.3(f))', () => {
   const texts = [...PLAY.map((l) => ['android', l]), ...APPLE.map((l) => ['ios', l])]
     .flatMap(([s, l]) => fs.readdirSync(path.join(root, 'metadata', s, l)).filter((f) => f.endsWith('.txt')).map((f) => [s, l, f]));
-  for (const p of texts) assert.doesNotMatch(read('metadata', ...p), /€|\bPro\b|pakett|\bplan\b|тариф/i, p.join('/'));
+  for (const p of texts) assert.doesNotMatch(read('metadata', ...p), /[€$£]|\bPro\b|pakett|\bplan\b|paquete|тариф/i, p.join('/'));
 });
 
 test('the pictures have the sizes the stores take', () => {

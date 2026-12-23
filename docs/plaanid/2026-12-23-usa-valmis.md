@@ -1,6 +1,6 @@
 # USA koduhoidja näeb dollareid ja oma kella, tema klient saab kirja oma keeles
 
-**Seis 23.12.2026:** lõigud 1–3 on `main`-is, üle vaadatud (`/review`, `/keelekontroll`) ja läbi proovitud (`/verify`, vaata lõpust). Välja pandud need ei ole. Lõigu 4 tekstid on valmis, pildid on tegemata. Vastaskontroll tehti plaanile samal päeval ja selle 12 parandust on lõikudes sees. Read on tööpuust 23.12.2026 ja võivad nihkuda, seepärast on juures ka nimed.
+**Seis 23.12.2026:** kõik neli lõiku on `main`-is. Lõigud 1–3 on üle vaadatud (`/review`, `/keelekontroll`) ja läbi proovitud (`/verify`, vaata lõpust). Lõigu 4 tekstid ja pildid on mõlema poe jaoks valmis. Välja ei ole pandud ega poodidesse saadetud veel midagi. Vastaskontroll tehti plaanile samal päeval ja selle 12 parandust on lõikudes sees. Read on tööpuust 23.12.2026 ja võivad nihkuda, seepärast on juures ka nimed.
 
 ## TL;DR
 🎯 USA hispaaniakeelne koduhoidja saab SUKODA-t kasutada nii, et tema ingliskeelne klient saab ingliskeelse kirja, hinnad on dollarites ja kell on „2:30 PM“.
@@ -142,5 +142,5 @@ Enne paigaldust on vaja vaadata päris andmetest, kas mõni USA või Suurbritann
 - Töölaua riigi muutmine pärast registreerumist.
 - Näidistekstid, kus kell on lause sees („not before 10:00“).
 - Apple'i ja Google'iga sisenemine: eraldi töö. 10.12.2026 otsus „alles pärast ülekannet“ põhines sõbra Apple'i kontol, nüüd on konto Epic Ship OÜ oma.
-- USA sõnad pere vaates ja suurustes: inglise keeles on „Flat“ ja „1–2 rooms“ (USA-s „Apartment“ ja „1 bedroom“), hispaania keeles „Piso“ (USA-s „Apartamento“). Need tekstid on samad ka Euroopas, nii et see on eraldi muudatus.
+- USA sõnad pere vaates ja suurustes: inglise keeles on „Flat“ ja „1–2 rooms“ (USA-s „Apartment“ ja „1 bedroom“), hispaania keeles „Piso“ (USA-s „Apartamento“). Poe piltidel paistavad veel „Wednesday 23 December“ (USA-s „Wednesday, December 23“), „skirting boards“ (USA-s „baseboards“) ja kolmapäeva täht „X“ (Ladina-Ameerikas „M“). Need tekstid on samad ka Euroopas, nii et see on eraldi muudatus.
 - Poe vormide esitamine ja kõik, mis vajab Marko parooli või nõusolekut (`docs/POOD.md`).
