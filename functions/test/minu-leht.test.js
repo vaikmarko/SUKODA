@@ -172,6 +172,78 @@ test('asking for another visit time says errMany on a 429 and netFail without a 
   assert.deepEqual([vm.proposeError, vm.proposeProcessing], [dict.netFail.et, false]);
 });
 
+test('„Tühista visiit“ asks in the same dialog: „Loobu“ brings the form back, the black button cancels once and says so', async () => {
+  const focused = [];
+  const env = { document: globalThis.document, raf: globalThis.requestAnimationFrame, timeout: globalThis.setTimeout };
+  globalThis.requestAnimationFrame = (f) => f();
+  globalThis.document = { activeElement: null, getElementById: (id) => ({ focus: () => focused.push(id) }) };
+  const closing = [];
+  globalThis.setTimeout = (f, ms) => { closing.push(ms); };
+  try {
+    const visit = { id: 'b1', scheduledAt: '2026-12-15T08:00:00Z' };
+    const open = async (over) => timed(app({ token: 't', proposeBooking: visit, proposeDate: '2026-12-16', proposeTime: '11:00', proposeNote: 'Oleme reisil', loadProfile: async () => {}, ...over }));
+    // No native confirm: the question is the dialog's own second state
+    const real = globalThis.confirm;
+    globalThis.confirm = () => { throw new Error('the browser\'s own confirm was asked'); };
+    try {
+      const vm = await open();
+      await withFetch(reply(200, {}), async (calls) => {
+        vm.askCancelVisit();
+        assert.deepEqual([vm.proposeAsking, focused.pop()], [true, 'propose-modal-title']);
+        vm.keepVisit();
+        assert.deepEqual([vm.proposeAsking, vm.proposeNote, vm.proposeDate, vm.proposeTime, focused.pop()], [false, 'Oleme reisil', '2026-12-16', '11:00', 'propose-modal-title']);
+        assert.deepEqual(calls, [], 'keeping the visit sends nothing');
+        await vm.cancelVisit();
+        assert.deepEqual(calls, [], 'nothing is cancelled before the question is on screen');
+
+        vm.askCancelVisit();
+        let during = null;
+        const sent = vm.cancelVisit();
+        during = [vm.proposeCancelling, vm.proposeBooking && vm.closePropose(), vm.proposeBooking && vm.proposeBooking.id];
+        vm.cancelVisit(); // a second press while the first is on its way
+        await sent;
+        assert.deepEqual(during, [true, undefined, 'b1'], 'the dialog cannot be closed while the cancel is on its way');
+        assert.deepEqual(calls, [['/api/me/requests/cancel-visit', { bookingId: 'b1', note: 'Oleme reisil' }]]);
+      });
+      assert.deepEqual([vm.proposeCancelled, vm.proposeSuccess, vm.proposeCancelling, vm.proposeSentBody], [true, true, false, dict.cancelVisitTold.et]);
+      assert.deepEqual(closing, [2500]);
+
+      const refused = await open({ proposeAsking: true });
+      const sentence = 'Seda visiiti ei saa enam muuta. Visiit on tehtud või tühistatud.';
+      await withFetch(reply(400, { error: sentence }), () => refused.cancelVisit());
+      assert.deepEqual([refused.proposeError, refused.proposeSuccess, refused.proposeCancelled, refused.proposeCancelling, refused.proposeNote], [sentence, false, false, false, 'Oleme reisil']);
+
+      // A dialog opened again starts from the form
+      refused.window.SUKODA_TIME.getDateParts = () => null;
+      Object.defineProperty(refused, 'minRequestDate', { value: '2026-12-04' });
+      const realWindow = globalThis.window; globalThis.window = refused.window;
+      try { refused.openPropose(visit); } finally { globalThis.window = realWindow; }
+      assert.deepEqual([refused.proposeAsking, refused.proposeError, refused.proposeCancelled], [false, '', false]);
+    } finally { globalThis.confirm = real; }
+  } finally { globalThis.document = env.document; globalThis.requestAnimationFrame = env.raf; globalThis.setTimeout = env.timeout; }
+});
+
+test('the cancel question is a second state of the propose dialog: one black button a state, no „Cancel“ over „Cancel visit“', () => {
+  const dialog = markup.slice(markup.indexOf('aria-labelledby="propose-modal-title"'), markup.indexOf('<!-- Footer'));
+  assert.match(dialog, /id="propose-modal-title" tabindex="-1"[^>]*x-text="t\(proposeAsking \? 'cancelVisitTitle' : 'proposeTitle'\)"/);
+  const form = dialog.slice(dialog.indexOf('x-show="!proposeAsking"'), dialog.indexOf('x-show="proposeAsking"'));
+  const ask = dialog.slice(dialog.indexOf('x-show="proposeAsking"'));
+  assert.ok(form.length > 0 && ask.length > 0);
+  for (const [name, part] of [['form', form], ['question', ask]]) assert.equal((part.match(/class="p-go /g) || []).length, 1, name);
+  // Words rule 2: the form is left by its X; „Loobu“ / „Cancel“ never stands over „Tühista visiit“ / „Cancel visit“
+  assert.doesNotMatch(dialog, /docCancel/);
+  assert.match(form, /@click="askCancelVisit\(\)" :disabled="proposeProcessing" class="p-link" x-text="t\('cancelVisitTitle'\)"/);
+  // The same 12 px over the link as in the app (NewTimeScreen)
+  assert.match(form, /<div class="mt-3 text-center">\s*<button type="button" @click="askCancelVisit\(\)"/);
+  assert.match(ask, /x-text="t\('cancelVisitAsk', \{ when: whenLine\(proposeBooking\?\.scheduledAt\) \}\)"/);
+  assert.match(ask, /@click="cancelVisit\(\)" :disabled="proposeCancelling" class="p-go is-sm flex-1" x-text="proposeCancelling \? t\('cancellingVisit'\) : t\('cancelVisitTitle'\)"/);
+  assert.match(ask, /@click="keepVisit\(\)" :disabled="proposeCancelling" class="p-go-2 is-sm" x-text="t\('keepVisit'\)"/);
+  // While the cancel is on its way nothing else in the dialog answers
+  assert.match(dialog, /@click="closePropose\(\)" :disabled="proposeCancelling" :aria-label="t\('docClose'\)" class="p-icon-btn"/);
+  assert.match(form, /:disabled="!proposeDate \|\| !proposeTime \|\| proposeSame \|\| proposeProcessing \|\| proposeCancelling" class="p-go is-sm flex-1"/);
+  assert.doesNotMatch(source, /confirm\(this\.t\('cancelVisitAsk'/);
+});
+
 test('handing the home over and saving the people say errMany on a 429 and netFail without a connection', async () => {
   const limited = reply(429, { error: 'Too many requests. Please try again later.' });
   const offline = new TypeError('Failed to fetch');
@@ -323,7 +395,7 @@ test('the page keeps to the one look: no retired control, hand link, small icon 
 
 test('in a dialog the black button comes first, the away shortcuts are links on both screens and the push offer stays off sub-screens', () => {
   // „Saada“ before „Võta tagasi“ / „Loobu“, as on the desk and the Kodu card (portal-html.mdc, One look)
-  for (const [first, second] of [['threadSending ?', "t('withdraw')"], ['proposeProcessing ?', '@click="closePropose()" class="p-go-2']]) {
+  for (const [first, second] of [['threadSending ?', "t('withdraw')"], ['proposeCancelling ?', '@click="keepVisit()"']]) {
     assert.ok(markup.indexOf(first) > 0 && markup.indexOf(first) < markup.indexOf(second), first);
   }
   // All three dialogs rise from the bottom on a phone

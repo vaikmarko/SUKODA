@@ -24,7 +24,8 @@ void openNewTime(BuildContext context, AppState state, HomeState home, Map<Strin
 }
 
 /// The web's propose dialog (minu.html:2572–2610) as a screen of its own (portal-html.mdc rule 5: more than one field):
-/// the visit's line, a new day, a time and a note, „Saada“ and „Loobu“; then the web's check, which closes by itself.
+/// the visit's line, a new day, a time and a note, „Saada“ and under it „Tühista visiit“; then the web's check, which
+/// closes by itself. The way out is the back link: a „Loobu“ / „Cancel“ over „Cancel visit“ would break the words rule 2.
 class NewTimeScreen extends StatefulWidget {
   const NewTimeScreen({super.key, required this.state, required this.home, required this.booking, required this.back});
   final AppState state;
@@ -181,7 +182,6 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
               builder: (context, box) {
                 final ts = MediaQuery.textScalerOf(context);
                 final button = math.max(48.0, ts.scale(15) * 1.2 + 16);
-                final stacked = _NewTimeButtons.stacks(context, box.maxWidth - 2 * pageSide, t);
                 // The error line stands between the note and the buttons: its gap (24) and its lines count in the room
                 final err = _error.isEmpty ? 0.0 : 24 + _height(context, _error, Txt.small, box.maxWidth - 2 * pageSide);
                 return SingleChildScrollView(
@@ -244,17 +244,20 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
                             hint: t('home.proposeNotePh'),
                             maxLength: 300,
                             // „Saada“ stays above the keyboard: the field's padding under the caret (14), an error line,
-                            // the gap (32), a button, the second where they stand one under the other, the edge (20)
-                            scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, 14 + err + 32 + button + (stacked ? 12 + button : 0) + 20),
+                            // the gap (32), the button, the edge (20)
+                            scrollPadding: EdgeInsets.fromLTRB(20, 20, 20, 14 + err + 32 + button + 20),
                           ),
                         ),
                         if (_error.isNotEmpty) ...[const SizedBox(height: 24), ErrLine(_error)],
                         const SizedBox(height: 32),
-                        _NewTimeButtons(
-                          t: t,
-                          busy: _busy && !_cancelling,
-                          onSend: _busy || _date.isEmpty || _time.isEmpty || v.isOwnTime(b, _date, _time) ? null : _send,
-                          onCancel: _busy ? null : () => Navigator.of(context).maybePop(),
+                        // The web's `p-go is-sm flex-1` alone in its row
+                        SizedBox(
+                          width: double.infinity,
+                          child: PGo(
+                            label: t(_busy && !_cancelling ? 'home.telliSending' : 'home.sendWord'),
+                            small: true,
+                            onPressed: _busy || _date.isEmpty || _time.isEmpty || v.isOwnTime(b, _date, _time) ? null : _send,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         Center(
@@ -271,46 +274,6 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
             ),
           ),
         ),
-      );
-    },
-  );
-}
-
-/// The web's `flex gap-3`: „Saada“ takes the row (`p-go is-sm flex-1`), „Loobu“ its own width (`p-go-2 is-sm`).
-/// „Saada“ is at least as wide as „Saadan…“, so the pressed button keeps its width (the words rule 3). Where the two do
-/// not fit one row, they stand one under the other, full width.
-class _NewTimeButtons extends StatelessWidget {
-  const _NewTimeButtons({required this.t, required this.busy, required this.onSend, required this.onCancel});
-  final String Function(String key, [Map<String, String> vars]) t;
-  final bool busy;
-  final VoidCallback? onSend, onCancel;
-
-  /// A label on one line, the small button's padding (2 × 12) and PGo2's border (2 × 1)
-  static double _width(BuildContext context, List<String> labels, TextStyle style) =>
-      labels.map((l) => drawnWord(context, l, style, whole: true)).reduce(math.max).ceilToDouble() + 26;
-  static final _sendStyle = Txt.go.copyWith(fontSize: 15, height: 1.2), _cancelStyle = Txt.go2.copyWith(height: 1.2);
-
-  /// Whether they stand one under the other in a row this wide (the note's room over the keyboard asks it too)
-  static bool stacks(BuildContext context, double width, String Function(String key, [Map<String, String> vars]) t) =>
-      _width(context, [t('home.sendWord'), t('home.telliSending')], _sendStyle) +
-          12 +
-          _width(context, [t('home.docCancel')], _cancelStyle) >
-      width;
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final send = PGo(label: busy ? t('home.telliSending') : t('home.sendWord'), small: true, onPressed: onSend);
-      final cancel = PGo2(label: t('home.docCancel'), small: true, onPressed: onCancel);
-      if (stacks(context, box.maxWidth, t)) {
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [send, const SizedBox(height: 12), cancel]);
-      }
-      return Row(
-        children: [
-          Expanded(child: send),
-          const SizedBox(width: 12),
-          SizedBox(width: _width(context, [t('home.docCancel')], _cancelStyle), child: cancel),
-        ],
       );
     },
   );

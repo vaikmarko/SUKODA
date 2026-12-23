@@ -4216,8 +4216,12 @@ void main() {
       expect(find.text('KELLAAEG'), findsOneWidget);
       expect(find.text('MÄRKUS'), findsOneWidget);
       expect(find.widgetWithText(PGo, 'Saada'), findsOneWidget);
-      expect(find.widgetWithText(PGo2, 'Loobu'), findsOneWidget);
-      await tester.tap(find.text('Loobu'));
+      // No „Loobu“ / „Cancel“ over „Tühista visiit“ / „Cancel visit“ (the words rule 2): the way out is the back link
+      expect(find.descendant(of: find.byType(NewTimeScreen), matching: find.byType(PGo2)), findsNothing);
+      expect(tester.getSize(find.byType(PGo)).width, tester.getSize(find.byType(NewTimeScreen)).width - 2 * pageSide);
+      await tester.ensureVisible(find.byType(PBack));
+      await tester.pump();
+      await tester.tap(find.byType(PBack));
       await tester.pumpAndSettle();
       expect(find.byType(NewTimeScreen), findsNothing);
     });
@@ -4348,7 +4352,6 @@ void main() {
       expect(tester.widget<PLink>(find.byType(PLink)).onPressed, isNull);
       expect(find.widgetWithText(PGo, 'Saada'), findsOneWidget);
       expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
-      expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
       await tester.binding.handlePopRoute();
       await tester.pump();
       expect(find.byType(NewTimeScreen), findsOneWidget);
@@ -4390,7 +4393,7 @@ void main() {
       }
     });
 
-    testWidgets('„Saadan…“ rests „Loobu“, the back link, the way back and the fields until the answer', (tester) async {
+    testWidgets('„Saadan…“ rests the back link, the way back and the fields until the answer', (tester) async {
       final answer = Completer<http.Response>();
       final rig = await open(tester, screens['ajad, every row']!, answer: newTimeServer(post: () => answer.future));
       await actions['ajad, every row']!(tester, rig.state);
@@ -4402,7 +4405,6 @@ void main() {
       await tester.pump();
       expect(find.widgetWithText(PGo, 'Saadan…'), findsOneWidget);
       expect(tester.widget<PGo>(find.byType(PGo)).onPressed, isNull);
-      expect(tester.widget<PGo2>(find.byType(PGo2)).onPressed, isNull);
       expect([for (final w in tester.widgetList<PSelect>(find.byType(PSelect))) w.onTap], [null, null]);
       await tester.ensureVisible(find.byType(PBack));
       await tester.pump();
@@ -4509,9 +4511,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'После обеда');
       await tester.pumpAndSettle();
-      for (final b in [find.byType(PGo), find.byType(PGo2)]) {
-        expect(tester.getBottomLeft(b).dy, lessThanOrEqualTo(568 - 260));
-      }
+      expect(tester.getBottomLeft(find.byType(PGo)).dy, lessThanOrEqualTo(568 - 260));
       tester.view.resetViewInsets();
     });
 
@@ -4531,10 +4531,7 @@ void main() {
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField), 'Tere');
         await tester.pumpAndSettle();
-        // „Saada“ always; „Loobu“ too where they stand side by side. Stacked in Russian, the field, a line of four rows
-        // and two buttons are taller than the 308 px over the keyboard
         expect(tester.getBottomLeft(find.byType(PGo)).dy, lessThanOrEqualTo(568 - 260), reason: lang);
-        if (lang == 'et') expect(tester.getBottomLeft(find.byType(PGo2)).dy, lessThanOrEqualTo(568 - 260), reason: lang);
         tester.view.resetViewInsets();
         await tester.pumpWidget(const SizedBox());
       }
