@@ -77425,7 +77425,7 @@
           "urgent": false,
           "addonIds": []
         },
-        "done": "Panime sinu huvi kirja. Seda teenust veel ei ole. Anname teada, kui seda tellida saab.",
+        "done": "Panime sinu huvi kirja. Seda teenust veel ei ole.",
         "error": "",
         "open": "dog-walk",
         "note": "",
@@ -77865,7 +77865,7 @@
           "urgent": false,
           "addonIds": []
         },
-        "done": "Мы отметили, что эта услуга вам нужна. Пока её нет. Мы сообщим, когда её можно будет заказать.",
+        "done": "Мы отметили, что эта услуга вам нужна. Пока её нет.",
         "error": "",
         "open": "babysitting",
         "note": "",
@@ -78305,7 +78305,7 @@
           "urgent": false,
           "addonIds": []
         },
-        "done": "Hemos anotado tu interés. Este servicio aún no está disponible. Te avisaremos cuando lo esté.",
+        "done": "Hemos anotado tu interés. Este servicio aún no está disponible.",
         "error": "",
         "open": "lawn",
         "note": "",
@@ -83865,7 +83865,7 @@
           "urgent": false,
           "addonIds": []
         },
-        "done": "Panime sinu huvi kirja. Seda teenust veel ei ole. Anname teada, kui seda tellida saab.",
+        "done": "Panime sinu huvi kirja. Seda teenust veel ei ole.",
         "error": "",
         "open": "clean",
         "note": "",
@@ -85575,7 +85575,7 @@
           "addonIds": [],
           "flowerAmount": 35
         },
-        "done": "Мы отметили, что эта услуга вам нужна. Пока её нет. Мы сообщим, когда её можно будет заказать.",
+        "done": "Мы отметили, что эта услуга вам нужна. Пока её нет.",
         "error": "",
         "open": "flowers",
         "note": "",

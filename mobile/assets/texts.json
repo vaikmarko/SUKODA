@@ -4194,10 +4194,10 @@
     "es": "¿Qué necesitas?"
   },
   "home.noted": {
-    "et": "Panime sinu huvi kirja. Seda teenust veel ei ole. Anname teada, kui seda tellida saab.",
-    "en": "We noted your interest. This service is not available yet. We will tell you when you can book it.",
-    "ru": "Мы отметили, что эта услуга вам нужна. Пока её нет. Мы сообщим, когда её можно будет заказать.",
-    "es": "Hemos anotado tu interés. Este servicio aún no está disponible. Te avisaremos cuando lo esté."
+    "et": "Panime sinu huvi kirja. Seda teenust veel ei ole.",
+    "en": "We noted your interest. This service is not available yet.",
+    "ru": "Мы отметили, что эта услуга вам нужна. Пока её нет.",
+    "es": "Hemos anotado tu interés. Este servicio aún no está disponible."
   },
   "home.offersBy": {
     "et": "{name} pakub",
