@@ -1779,7 +1779,7 @@ module.exports = function createHaldus(deps) {
     email: { et: 'E-posti aadress ei ole õige', en: 'The e-mail address is not valid.', ru: 'Адрес эл. почты указан неверно.', es: 'La dirección de correo no es válida.' },
     address: { et: 'Aadress on kohustuslik', en: 'Address is required.', ru: 'Укажите адрес.', es: 'Escribe la dirección.' },
     code: { et: 'Sisesta kood', en: 'Enter the code.', ru: 'Введите код.', es: 'Escribe el código.' },
-    signIn: { et: 'Sisenemine ei õnnestunud. Proovi uuesti.', en: 'Sign-in failed. Try again.', ru: 'Вход не удался. Попробуйте снова.', es: 'No se ha podido entrar. Inténtalo de nuevo.' },
+    signIn: { et: 'Sisenemine ei õnnestunud. Proovi uuesti.', en: 'Sign-in did not work. Try again.', ru: 'Войти не удалось. Попробуйте снова.', es: 'No se ha podido iniciar sesión. Inténtalo de nuevo.' },
   };
 
   // The desk's answers about a wish, in every language; the desk shows its own (haldus.html errText)

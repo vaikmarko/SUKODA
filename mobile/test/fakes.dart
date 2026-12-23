@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:sukoda/api.dart';
 import 'package:sukoda/app_state.dart';
+import 'package:sukoda/identity.dart';
 import 'package:sukoda/push.dart';
 import 'package:sukoda/session.dart';
 import 'package:sukoda/texts.dart';
@@ -60,6 +61,7 @@ class Rig {
     DateTime Function()? clock,
     FakeMessaging? messaging,
     String platform = 'ios',
+    FakeIdentity? identity,
   })  : store = store ?? MemoryStore(session),
         prefs = MemoryPrefs(prefs) {
     api = Api(
@@ -79,6 +81,7 @@ class Rig {
       deviceLanguages: languages,
       clock: clock,
       messaging: messaging,
+      identity: identity,
     );
   }
 
@@ -385,4 +388,26 @@ class FakeMessaging implements Messaging {
   Future<String?> firstTap() async => first;
   @override
   Stream<String> get onTap => taps.stream;
+}
+
+/// Apple's and Google's sheets without a phone: `answer` is what the person does with the next one
+class FakeIdentity implements Identity {
+  FakeIdentity({this.providers = const [IdProvider.apple, IdProvider.google], this.answer = give});
+
+  @override
+  final List<IdProvider> providers;
+  Future<Proof?> Function(IdProvider provider) answer;
+  int signOuts = 0;
+
+  static Future<Proof?> give(IdProvider p) async => Proof(
+        provider: p,
+        idToken: '${p.name}-token',
+        nonce: 'n1',
+        code: p == IdProvider.apple ? 'c1' : null,
+      );
+
+  @override
+  Future<Proof?> ask(IdProvider provider) => answer(provider);
+  @override
+  Future<void> signOut() async => signOuts++;
 }

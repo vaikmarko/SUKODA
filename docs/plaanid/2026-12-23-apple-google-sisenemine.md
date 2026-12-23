@@ -9,7 +9,7 @@ Visuaalne mõju: rakenduse sisenemise ja liitumise ekraanile tulevad valged nupu
 Mida testida (lõik 2, aadressiga, millel ei ole kodu ega töölauda): vajuta „Uus spetsialist?“ → „Jätka Google'iga“ ja oled töölaual. Logi välja, vajuta sama nuppu ja jõuad samale töölauale. Sisene sama aadressiga koodi abil ja näed sama töölauda.
 🚨 Sinu otsus: tehtud 23.12.2026, vaata jaotist „Otsused“. Sammud 1–6 on tehtud. Enne poodi saatmist jäävad Google'i nimekontroll (samm 4) ja samm 7.
 
-**Seis 23.12.2026:** lõik 1 (server) on valmis harul `claude/sisenemine-ehitus`, välja ei ole pandud midagi. Marko ütles 23.12.2026, et ehitaksin kõik valmis. USA lõigud ja sessiooni „Apple arendaja konto seadistus“ töö ei ole veel `main`-is, seepärast algab haru nende ühisest hetkeseisust `6d03020`. Kui mõlemad on `main`-is, tõstan sinna ainult selle töö commit'id: `git rebase --onto main 6d03020 claude/sisenemine-ehitus`. Haru ennast ei tohi pushida ega tervikuna ühendada, sest selles on ka teiste pooleli töö.
+**Seis 23.12.2026:** lõigud 1 (server) ja 2 (rakendus) on valmis harul `claude/sisenemine-ehitus`, mis seisab `main`-i peal. Välja ega poodi ei ole pandud midagi. Marko ütles 23.12.2026, et ehitaksin kõik valmis. Kõigepealt läheb välja server, siis rakenduse uus ehitus: server ilma nuppudeta ei muuda midagi, aga nupud ilma serverita ei tööta.
 
 ## Lähtekoht
 
@@ -84,7 +84,7 @@ Rakendus on enne veebi, sest telefon kinnitab seal ühe puutega. Facebooki sisem
 - `a home owner linked by code opens a desk on the same address, and the button still opens the home`
 - `a new housekeeper's desk carries the same fields as the form's signup` (keel, ajavöönd, riik, allikas, kolleeg)
 - `a desk opened with the button opens with the e-mail code too`
-- `pressing twice opens one desk` · `a suspended desk's address opens no new desk`
+- `two presses at once open one desk and send one letter` · `a suspended desk's address opens no new desk`
 - `an unknown person gets no desk, no session and no stored identity`
 - `a hidden address linked by one code opens the same home next time`
 - `an account linked by code needs a code again after 90 days without a press`
@@ -92,14 +92,14 @@ Rakendus on enne veebi, sest telefon kinnitab seal ühe puutega. Facebooki sisem
 - `a broken identity in login/verify still signs in` · `an Apple timeout keeps the earlier token`
 - `a removed household member's linked account opens nothing`
 - `families never see or reply to a hidden address`
-- `a hidden address still gets the new wish, the message and the accepted offer, by mail and push`
+- `a hidden address still gets the new wish, the message and the accepted offer` (soov ja vastu võetud pakkumine ka teavitusena, sõnum ainult kirjaga, nagu igale töölauale)
 - `deleting the account revokes Apple and removes the identities; an Apple failure still deletes the account`
 - `deleting the desk keeps the button for a home on the same address`
 - `the reviewer's fixed code still works` (olemasolevad testid, muutmata)
 
 Testid, mis loevad `signup`-i lähtekoodi (`kasv.test.js`, `haldus-core.test.js`), hakkavad lugema `openDesk`-i. `billing-handlers.test.js` võltsandmebaas saab juurde ilma ID-ta `doc()`, `set(…, { merge: true })` ja `batch.update`. Topeltvajutust kontrollib päris tehinguga `/verify` emulaatoris.
 
-**Failid:** `functions/lib/identiteet.js`, `functions/lib/haldus-core.js` (`isHiddenEmail`), `functions/haldus.js` (sisenemise, liitumise ja kustutamise plokk, `router()`, kuus vastuse aadressi, pere vastused), `functions/index.js` (seadistus ja `GET /api/me`), testid, `docs/NATIIVNE-RAKENDUS.md` (sisenemise leping), `PLATVORMIPLAAN_2026.md` §3.1 (üks lause: Google ja Apple ei ole enam „kui keegi küsib“).
+**Failid:** `functions/lib/identiteet.js`, `functions/lib/haldus-core.js` (`isHiddenEmail`, `hidesEmail`), `functions/haldus.js` (sisenemise, liitumise ja kustutamise plokk, `router()`, kuus vastuse aadressi, pere vastused), `functions/index.js` (seadistus ja `GET /api/me`), testid, `docs/NATIIVNE-RAKENDUS.md` (sisenemise leping), `PLATVORMIPLAAN_2026.md` §3.1 (üks lause: Google ja Apple ei ole enam „kui keegi küsib“).
 
 **Väljapanek** (Marko sõnaga): `haldusApi`, `portalExtrasApi`, `adminProvidersApi`, `lunastaApi`, `getClientProfile`, `logoutAllDevices`, põhikaustast, sest `functions/.env` on seal.
 
@@ -107,12 +107,12 @@ Testid, mis loevad `signup`-i lähtekoodi (`kasv.test.js`, `haldus-core.test.js`
 
 - Paketid `google_sign_in` 7.2 ja `sign_in_with_apple` 8.2, mõlemad võtavad vastu `nonce`-i. Uus `mobile/lib/identity.dart` liidese taga nagu `push.dart`, testis on võlts.
 - **Nupud** `sign_in.dart`-is: iPhone'is Apple ja selle all Google, Androidis Google. Ühesuurused, valged, äärejoonega, tootja logo muutmata, sama kõrged kui „Saada kood“. Must nupp jääb ekraani ainsaks põhinupuks. Kaks võrdset nuppu on erand reeglist „Never two equal buttons side by side“ (`portal-html.mdc`), sest Apple ega Google ei luba oma nuppu teisest väiksemaks teha.
-- Kui kliendi ID puudub, seda nuppu ei ole. iPhone'is ei ole Google'it ka siis, kui puudub Apple (reegel 4.8).
+- iPhone'is ei ole Google'it kunagi ilma Apple'ita (reegel 4.8).
 - **Sisenemine:** nupp → telefoni kinnitus → töölaud või kodu. `needCode`: rakendus küsib koodi ise ja avab koodi sammu.
 - **Tundmatu konto:** ekraan ütleb, et selle kontoga ei ole veel kodu ega töölauda, ja küsib, kes inimene on. „Olen koduhoidja“ avab töölaua, ka peidetud aadressiga. „Mul on juba kodu või töölaud“ küsib e-posti ja koodi; koodiga läheb kaasa `identity` ja järgmine kord piisab nupust.
 - **Liitumine:** nupud on vormi alguses (Eestis valdkondade all, sest valik läheb kaasa), siis „või e-postiga“, nimi, e-post ja piirkond. Nupp avab töölaua kohe, piirkonna saab lisada hiljem. Kui `existing` on `false` ja valitud on koristus, kirjutab rakendus vastuse `email`-i `signupKey` alla enne töölaua avamist, et hinnasamm tuleks nagu praegu.
 - Kinnitus on ainult mälus ja kaob, kui rakendus suletakse. „Logi välja“ logib välja ka Google'i pakist, et järgmine kord saaks valida teise konto.
-- iOS: õigus `com.apple.developer.applesignin`, `Info.plist`-is `GIDClientID` ja Google'i tagasipöördumise skeem. `PrivacyInfo.xcprivacy` saab juurde `NSPrivacyCollectedDataTypeUserID`.
+- iOS: õigus `com.apple.developer.applesignin`, `Info.plist`-is Google'i tagasipöördumise skeem. Kliendi ID-d on koodis (`mobile/lib/identity.dart`), sest need ei ole saladused ja ehituse lisaseadet ei saa nii unustada. `PrivacyInfo.xcprivacy` saab juurde `NSPrivacyCollectedDataTypeUserID`.
 - **Tekstid** et, en, ru, es võtmetega `app.*` (`shell.*` võti peab olema ka `public/app.js`-is; sinna lähevad tekstid lõigus 3). Apple'i nupul on lubatud ainult Apple'i enda kolm teksti ja nende tõlked, meie kasutame „Continue with Apple“. Kõik läbi `/keelekontroll`.
 - **`privaatsus.html`:** Apple ja Google sisenemisel, mida neilt saame (nimi, e-post, konto tunnus) ja mis konto kustutamisel juhtub. **`docs/POOD.md`** vormid: rida „Apple'i või Google'i konto tunnus“ (Apple: User ID; Play: User IDs; rakenduse töö), Play küsimuses konto loomise viiside kohta ka „OAuth“, ülevaatuse märkustes üks lause nuppude kohta.
 - Testid: nupud platvormi järgi, iPhone'is mitte kunagi Google ilma Apple'ita, sisenemine, liitumine, hinnasamm, `needCode`, tundmatu konto, katkestatud kinnitus (vaikus, viga ei näidata), ühenduseta, ülevoolu maatriks neljas keeles.

@@ -1,8 +1,11 @@
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart' show AppleLogoPainter;
 
 import 'app_state.dart';
 import 'desk/account.dart' show editableServices;
+import 'identity.dart';
 import 'languages.dart';
 import 'signup.dart';
 import 'theme.dart';
@@ -10,7 +13,8 @@ import 'widgets.dart';
 
 /// Sisene: e-mail, then the six-digit code, as public/app.html and public/app.js. The view (desk or home) follows
 /// the server's answer, so one screen serves both. „Oled koduhoidja?“ turns the e-mail step into Ava oma töölaud
-/// (haldus.html:60–111, plan osa 5e), whose code step is this one.
+/// (haldus.html:60–111, plan osa 5e), whose code step is this one. „Jätka Apple'iga“ and Google's stand over both; an
+/// account neither a home nor a desk knows is asked who it is.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.state});
   final AppState state;
@@ -62,7 +66,44 @@ class _SignInScreenState extends State<SignInScreen> {
           ? s.signUp(name: _name.text, value: _email.text, services: [..._services], city: _city.text)
           : s.sendCode(_email.text);
 
-  bool get _filled => _name.text.trim().isNotEmpty && _email.text.trim().isNotEmpty;
+  /// The account's own address needs no field: the desk waits only for a name
+  bool get _onlyName => s.linking && s.proven;
+  bool get _filled => _name.text.trim().isNotEmpty && (_onlyName || _email.text.trim().isNotEmpty);
+
+  Map<String, Object?> get _form => {'name': _name.text.trim(), 'services': [..._services], 'city': _city.text.trim()};
+
+  Future<void> _continueWith(IdProvider provider) async {
+    await s.continueWith(provider, form: s.signup ? _form : null);
+    _fill();
+  }
+
+  /// What the account told goes into the fields; what the person wrote stays
+  void _fill() {
+    if (!mounted || !s.linking) return;
+    _email.text = s.email.isNotEmpty || !s.signup ? s.email : s.idEmail;
+    if (_name.text.trim().isEmpty) _name.text = s.idName;
+  }
+
+  Future<void> _newDesk() async {
+    await s.openNewDesk();
+    _fill();
+  }
+
+  void _linkExisting() {
+    _email.clear();
+    s.linkExisting();
+  }
+
+  void _haveAccess() {
+    // The account's own address has no desk: a code asked for it would never come
+    if (s.linking && _email.text == s.idEmail) _email.clear();
+    s.openSignup(false);
+  }
+
+  void _forget() {
+    _email.clear();
+    s.forgetProof();
+  }
 
   void _backToEmail() {
     _code.clear();
@@ -83,9 +124,23 @@ class _SignInScreenState extends State<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (s.step == SignStep.who) return _who();
     final code = s.step == SignStep.code;
     final signup = s.signup && !code;
     final t = s.t;
+    // The buttons stand over the e-mail until one of them has an account waiting for its code or its name
+    final buttons = code || s.linking ? const <Widget>[] : _identityButtons();
+    final lead = code
+        ? t('shell.codeWhere', {'email': s.email})
+        : signup
+            // The web's signup has no lead under its title
+            ? (s.linking ? t(s.proven ? 'app.idName' : 'app.idCheck') : '')
+            : s.linking
+                ? t('app.idLink')
+                // With the buttons the lead would stand over them and speak of the field below
+                : buttons.isNotEmpty
+                    ? ''
+                    : (s.email.isEmpty ? t('shell.signLead') : t('shell.signReady', {'email': s.email}));
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       body: SafeArea(
@@ -101,23 +156,18 @@ class _SignInScreenState extends State<SignInScreen> {
                   header: true,
                   child: PTitle(t(code ? 'shell.codeTitle' : (signup ? 'desk.signupTitle' : 'shell.signTitle')), Txt.homeTitle),
                 ),
-                // The web's signup has no lead under its title
-                if (!signup) ...[
+                if (lead.isNotEmpty) ...[
                   const SizedBox(height: 10),
-                  Text(
-                    code
-                        ? t('shell.codeWhere', {'email': s.email})
-                        : (s.email.isEmpty ? t('shell.signLead') : t('shell.signReady', {'email': s.email})),
-                    style: Txt.lead,
-                  ),
+                  Text(lead, style: Txt.lead),
                 ],
-                if (!code && !signup && s.signNote.isNotEmpty) ...[
+                if (!code && !signup && !s.linking && s.signNote.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Semantics(liveRegion: true, child: Text(t(s.signNote), style: Txt.small.copyWith(color: C.muted))),
                 ],
                 if (signup)
-                  ..._signupFields()
+                  ..._signupFields(buttons)
                 else ...[
+                  ...buttons,
                   const SizedBox(height: 18),
                   Eyebrow(t(code ? 'shell.codeLabel' : 'shell.emailLabel')),
                   // .field-wrap 8 px, and the cells 16 px more (app-shell.css)
@@ -137,7 +187,10 @@ class _SignInScreenState extends State<SignInScreen> {
                 ] else if (signup) ...[
                   // haldus.html:109–111: the way back, the fields kept
                   const SizedBox(height: 12),
-                  PLink(label: t('desk.haveAccess'), onPressed: s.busy ? null : () => s.openSignup(false)),
+                  PLink(label: t('desk.haveAccess'), onPressed: s.busy ? null : _haveAccess),
+                ] else if (s.linking) ...[
+                  const SizedBox(height: 4),
+                  PLink(label: t('app.back'), onPressed: s.busy ? null : _forget),
                 ] else ...[
                   const SizedBox(height: 4),
                   _signupLine(),
@@ -155,7 +208,8 @@ class _SignInScreenState extends State<SignInScreen> {
             padding: EdgeInsets.fromLTRB(pageSide, 16, pageSide, bottom > 24 ? bottom : 24),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               PGo(
-                label: s.busy
+                // While a button over the e-mail works, this one only rests
+                label: s.busy && s.pressed == null
                     ? t(code ? 'shell.checking' : (signup ? 'desk.opening' : 'shell.sending'))
                     : t(code
                         ? 'shell.enter'
@@ -172,6 +226,65 @@ class _SignInScreenState extends State<SignInScreen> {
             ]),
           ),
         ]),
+      ),
+    );
+  }
+
+  /// „Jätka Apple'iga“, „Jätka Google'iga“ and „või e-postiga“. Two equal buttons, against portal-html.mdc: neither Apple
+  /// nor Google lets its own be the smaller one. The black button stays the screen's only one.
+  List<Widget> _identityButtons() {
+    final providers = s.identity?.providers ?? const [];
+    if (providers.isEmpty) return const [];
+    return [
+      for (final (i, p) in providers.indexed) ...[
+        SizedBox(height: i == 0 ? 18 : 10),
+        _IdentityButton(
+          provider: p,
+          label: s.t(s.pressed == p ? 'shell.checking' : (p == IdProvider.apple ? 'app.withApple' : 'app.withGoogle')),
+          onPressed: s.busy ? null : () => _continueWith(p),
+        ),
+      ],
+      const SizedBox(height: 18),
+      Center(child: Text(s.t('app.orEmail'), style: Txt.small.copyWith(color: C.muted))),
+    ];
+  }
+
+  /// An Apple or Google account with no home and no desk yet: who is this? Two rows, a tap each, and no black button
+  Widget _who() {
+    final t = s.t;
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(pageSide, 24, pageSide, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const WLogo(),
+            const SizedBox(height: 24),
+            Semantics(header: true, child: PTitle(t('app.whoTitle'), Txt.homeTitle)),
+            const SizedBox(height: 10),
+            Text(s.idEmail.isEmpty ? t('app.whoLeadHidden') : t('app.whoLead', {'email': s.idEmail}), style: Txt.lead),
+            const SizedBox(height: 18),
+            PRows(children: [
+              PRow(
+                name: t('app.whoNew'),
+                meta: [t(s.busy ? 'desk.opening' : 'app.whoNewMeta')],
+                trailing: const Icon24(Icons24.chevRight),
+                onTap: s.busy ? null : _newDesk,
+              ),
+              PRow(
+                name: t('app.whoHave'),
+                meta: [t('app.whoHaveMeta')],
+                trailing: const Icon24(Icons24.chevRight),
+                onTap: s.busy ? null : _linkExisting,
+              ),
+            ]),
+            if (s.signError.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Semantics(liveRegion: true, child: Text(s.signError, style: Txt.small.copyWith(color: C.err))),
+            ],
+            const SizedBox(height: 12),
+            PLink(label: t('app.back'), onPressed: s.busy ? null : _forget),
+          ]),
+        ),
       ),
     );
   }
@@ -232,23 +345,13 @@ class _SignInScreenState extends State<SignInScreen> {
 
   /// Ava oma töölaud's fields (haldus.html:60–80): name, e-mail, in Estonia the trades, the area. No plan, no price
   /// and no currency: the app sells nothing (3.1.3(f)). Its own service is added on the price step that follows.
-  List<Widget> _signupFields() {
+  /// The trades come first: „Jätka Apple'iga“ under them sends the choice along.
+  List<Widget> _signupFields(List<Widget> buttons) {
     final t = s.t;
     return [
-      const SizedBox(height: 18),
-      Eyebrow(t('desk.nameLabel')),
-      const SizedBox(height: 8),
-      Semantics(
-        label: t('desk.nameLabel'),
-        child: _field(_name, keyboard: TextInputType.name, autofill: const [AutofillHints.name], hint: t('desk.namePh')),
-      ),
-      const SizedBox(height: 20),
-      Eyebrow(t('desk.emailLabel')),
-      const SizedBox(height: 8),
-      Semantics(label: t('desk.emailLabel'), child: _emailField(action: TextInputAction.next, next: _cityFocus)),
       // Outside Estonia the desk is a housekeeper's desk (lõik 5.1): no trade to pick
       if (zoneInEstonia(s.zone)) ...[
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
         Eyebrow(t('desk.offerLabel')),
         const SizedBox(height: 10),
         Wrap(spacing: 8, runSpacing: 8, children: [
@@ -259,6 +362,20 @@ class _SignInScreenState extends State<SignInScreen> {
               onTap: s.busy ? null : () => setState(() => toggleTrade(_services, id)),
             ),
         ]),
+      ],
+      ...buttons,
+      const SizedBox(height: 18),
+      Eyebrow(t('desk.nameLabel')),
+      const SizedBox(height: 8),
+      Semantics(
+        label: t('desk.nameLabel'),
+        child: _field(_name, keyboard: TextInputType.name, autofill: const [AutofillHints.name], hint: t('desk.namePh')),
+      ),
+      if (!_onlyName) ...[
+        const SizedBox(height: 20),
+        Eyebrow(t('desk.emailLabel')),
+        const SizedBox(height: 8),
+        Semantics(label: t('desk.emailLabel'), child: _emailField(action: TextInputAction.next, next: _cityFocus)),
       ],
       const SizedBox(height: 20),
       Eyebrow(t('desk.areaLabel')),
@@ -402,4 +519,56 @@ class _SignInScreenState extends State<SignInScreen> {
           ]),
         ],
       ]);
+}
+
+/// White with a border, the maker's own mark unchanged, as high as the black button: the look Apple and Google allow
+/// beside each other
+class _IdentityButton extends StatelessWidget {
+  const _IdentityButton({required this.provider, required this.label, this.onPressed});
+  final IdProvider provider;
+  final String label;
+  final VoidCallback? onPressed;
+
+  // Google's „G“ in its own colours (developers.google.com/identity/branding-guidelines)
+  static const _google = '<svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">'
+      '<path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>'
+      '<path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>'
+      '<path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>'
+      '<path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>'
+      '</svg>';
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onPressed != null,
+        child: Opacity(
+          opacity: onPressed == null ? 0.4 : 1,
+          child: Material(
+            color: C.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: const BorderSide(color: C.lineStrong)),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: onPressed,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 56, minWidth: double.infinity),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (provider == IdProvider.apple)
+                      // Apple's mark sits a little high in its box, as in its own button
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 2),
+                        child: SizedBox(width: 17, height: 21, child: CustomPaint(painter: AppleLogoPainter(color: C.black))),
+                      )
+                    else
+                      SvgPicture.string(_google, width: 19, height: 19, excludeFromSemantics: true),
+                    const SizedBox(width: 10),
+                    Flexible(child: Text(label, style: Txt.go2, textAlign: TextAlign.center)),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 }

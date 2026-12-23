@@ -17,6 +17,7 @@ Ilma lisata räägib rakendus tootmisega (`https://sukoda.ee`). Kohaliku Firebas
 
 - `lib/api.dart`: päringud, päis `X-Sukoda-App` ja 45-sekundiline ajapiir.
 - `lib/app_state.dart`: sisenemine, sessioon, keel ja veatekstid samade reeglitega nagu `public/app.js`.
+- `lib/identity.dart`: „Jätka Apple'iga“ ja „Jätka Google'iga“, telefoni kinnituse küsimine. Kes inimene on, otsustab server.
 - `lib/session.dart`: token on iOS-i võtmehoidjas ja Androidi Keystore'is, ainult selles seadmes ja ilma varukoopiata. Telefoni eelistustes on veel valitud keel, koodi ootav e-post ja paigalduse märk. Kodude ja visiitide andmed on ainult mälus.
 - `lib/sign_in.dart`, `lib/shells.dart`: ekraanid. `lib/theme.dart` ja `lib/widgets.dart` on veebi `main.css` klassid Flutteris.
 - `assets/texts.json`: kõik tekstid kolmes keeles. Võti `shell.*`, `desk.*` või `home.*` kannab veebi teksti sõna-sõnalt ja `functions/test/keeled.test.js` hoiab need samana. Võti `app.*` on ainult rakenduse oma.

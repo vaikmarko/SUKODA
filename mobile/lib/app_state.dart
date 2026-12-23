@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'api.dart';
 import 'desk/desk_state.dart';
 import 'home/home_state.dart';
+import 'identity.dart';
 import 'languages.dart';
 import 'push.dart';
 import 'session.dart';
@@ -12,7 +13,8 @@ import 'texts.dart';
 
 enum Phase { loading, signedOut, desk, home, failed }
 
-enum SignStep { email, code }
+/// `who`: an Apple or Google account with no home and no desk yet says who it is
+enum SignStep { email, code, who }
 
 /// The app's one state: who is signed in, in which language, and the sign-in in progress.
 /// Every decision is the server's; this only carries its answers to the screens, as the web pages do.
@@ -26,6 +28,7 @@ class AppState extends ChangeNotifier {
     List<String> deviceLanguages = const [],
     DateTime Function()? clock,
     Messaging? messaging,
+    this.identity,
   })  : clock = clock ?? DateTime.now,
         zone = deviceZone,
         lang = firstLanguage(stored: prefs.getString(langKey), browser: deviceLanguages, timeZone: deviceZone) {
@@ -53,6 +56,9 @@ class AppState extends ChangeNotifier {
   final Prefs prefs;
   final Texts texts;
   final DateTime Function() clock;
+
+  /// „Jätka Apple'iga“ and „Jätka Google'iga“; null in a test that has none
+  final Identity? identity;
 
   /// Null in a build without Firebase's values: no card and no notices
   Push? push;
@@ -110,6 +116,21 @@ class AppState extends ChangeNotifier {
   /// so a language chosen there turns it too
   String signNote = '';
   bool busy = false;
+
+  /// The button at work, from its press until the server's answer
+  IdProvider? pressed;
+
+  /// What the phone's sheet gave, while its account still waits for a code, a name or „kes sa oled“. The code step sends
+  /// it along (login/verify) and from then on the button alone opens the same place. Leaving these steps forgets it.
+  Proof? _proof;
+  bool get linking => _proof != null;
+
+  /// The server takes the account's address without a code: the desk needs only a name
+  bool proven = false;
+
+  /// The account's own address, empty when Apple hides it, and its name
+  String idEmail = '';
+  String idName = '';
 
   String t(String key, [Map<String, String> vars = const {}]) => texts.get(key, lang, vars);
 
@@ -204,6 +225,8 @@ class AppState extends ChangeNotifier {
     home?.pause();
     home = null;
     unawaited(push?.signedOut());
+    _proof = null;
+    unawaited(identity?.signOut().catchError((Object e) => debugPrint('sign-in sheet: $e')));
     // verify removed the pending code, so a code step here would wait for a code that was never sent
     step = SignStep.email;
     phase = Phase.signedOut;
@@ -252,22 +275,27 @@ class AppState extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    email = address;
     busy = true;
     notifyListeners();
     try {
-      final r = await api.post('/api/haldus/login/code', {'email': address});
-      if (!r.ok) {
-        signError = errorText(r, t('shell.mailFail'));
-        return;
-      }
-      await prefs.setString(pendingKey, address);
-      step = SignStep.code;
+      await _mailCode(address);
     } finally {
       // Whatever fails, the button comes back
       busy = false;
       notifyListeners();
     }
+  }
+
+  Future<void> _mailCode(String address) async {
+    email = address;
+    step = SignStep.email;
+    final r = await api.post('/api/haldus/login/code', {'email': address});
+    if (!r.ok) {
+      signError = errorText(r, t('shell.mailFail'));
+      return;
+    }
+    await prefs.setString(pendingKey, address);
+    step = SignStep.code;
   }
 
   /// One verify at a time: the code filled in by the phone and a tap on „Sisene“ share this call. The server deletes
@@ -286,32 +314,157 @@ class AppState extends ChangeNotifier {
     notifyListeners();
     try {
       // No `app` field: one app opens the desk or the home by the answer's `desk` (haldus.js login/verify)
-      final r = await api.post('/api/haldus/login/verify', {'email': email, 'code': code});
+      final r = await api.post('/api/haldus/login/verify', {'email': email, 'code': code, 'identity': ?_proof?.body});
       final token = r.data['token'];
       if (!r.ok || token is! String || token.isEmpty) {
         signError = errorText(r, t('shell.codeFail'));
         return r.status == 401;
       }
-      final desk = r.data['desk'] == true;
-      try {
-        await store.write(Session(token, desk: desk));
-      } on Exception {
-        // The server has spent the code: keep the session for this run, the next start asks to sign in again
-      }
-      await prefs.remove(pendingKey);
-      api.token = token;
-      // In: the signup is over, and a deleted account's line has had its turn
-      signup = false;
-      signNote = '';
-      // A notice tapped while signed out was another session's
-      link.value = null;
-      phase = Phase.loading;
-      notifyListeners();
-      await _open(desk, validate: false);
+      await _enter(token, desk: r.data['desk'] == true);
       return false;
     } finally {
       busy = false;
       notifyListeners();
+    }
+  }
+
+  Future<void> _enter(String token, {required bool desk}) async {
+    try {
+      await store.write(Session(token, desk: desk));
+    } on Exception {
+      // The server has spent the code: keep the session for this run, the next start asks to sign in again
+    }
+    await prefs.remove(pendingKey);
+    api.token = token;
+    // In: the signup is over, and a deleted account's line has had its turn
+    signup = false;
+    signNote = '';
+    _proof = null;
+    // A notice tapped while signed out was another session's
+    link.value = null;
+    phase = Phase.loading;
+    notifyListeners();
+    await _open(desk, validate: false);
+  }
+
+  // ---- „Jätka Apple'iga“ and „Jätka Google'iga“ (docs/plaanid/2026-12-23-apple-google-sisenemine.md) ----
+
+  /// The phone's sheet, then the server's answer. `form`: what Ava oma töölaud holds, sent along to open the desk
+  Future<void> continueWith(IdProvider provider, {Map<String, Object?>? form}) async {
+    final id = identity;
+    if (busy || id == null) return;
+    signError = '';
+    busy = true;
+    pressed = provider;
+    notifyListeners();
+    try {
+      final Proof? proof;
+      try {
+        proof = await id.ask(provider);
+      } on Exception catch (e) {
+        debugPrint('sign-in sheet: $e');
+        signError = t('app.idFail');
+        return;
+      }
+      // Closed by the person: the screen stays as it was, with no error
+      if (proof != null) await _present(proof, form: form);
+    } finally {
+      busy = false;
+      pressed = null;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _present(Proof proof, {Map<String, Object?>? form}) async {
+    final own = form == null || '${form['name'] ?? ''}'.trim().isNotEmpty ? form : {...form, 'name': proof.name};
+    final r = await api.post('/api/haldus/login/identity', {
+      ...proof.body,
+      if (own != null) 'signup': {...own, 'lang': lang, 'timeZone': ?zone},
+    });
+    final token = r.data['token'];
+    final address = '${r.data['email'] ?? ''}';
+    if (r.ok && token is String && token.isNotEmpty) {
+      if (own != null) await _notePrices(address.toLowerCase(), own['services'], existing: r.data['existing'] == true);
+      email = '';
+      return _enter(token, desk: r.data['desk'] == true);
+    }
+    if (r.ok && r.data['needCode'] == true) {
+      _proof = proof;
+      signup = false;
+      return _mailCode(address);
+    }
+    // 400: a desk needs a name, and Apple tells it only the first time. The address itself was good
+    final nameless = r.status == 400 && own != null;
+    if (nameless || (r.ok && r.data['unknown'] == true)) {
+      _proof = proof;
+      proven = nameless || r.data['trusted'] == true;
+      idEmail = r.data['hidden'] == true ? '' : address;
+      final told = '${r.data['name'] ?? ''}'.trim();
+      idName = told.isEmpty ? proof.name : told;
+      email = '';
+      if (nameless) signError = errorText(r, t('app.idFail'));
+      step = own == null ? SignStep.who : SignStep.email;
+      return;
+    }
+    signError = errorText(r, t('app.idFail'));
+    // Refused, as one that has lapsed on „kes sa oled“: back to the buttons. A lost connection there keeps it.
+    if (r.status == 401) {
+      _proof = null;
+      step = SignStep.email;
+    }
+  }
+
+  /// „Olen koduhoidja“: the desk opens at once. Without a name, or with an address only a code can prove, the form asks
+  Future<void> openNewDesk() async {
+    final proof = _proof;
+    if (busy || proof == null) return;
+    signError = '';
+    if (!proven || idName.isEmpty) {
+      signup = true;
+      step = SignStep.email;
+      notifyListeners();
+      return;
+    }
+    await _openDeskWith(proof, {'name': idName, 'services': const ['cleaning']});
+  }
+
+  Future<void> _openDeskWith(Proof proof, Map<String, Object?> form) async {
+    busy = true;
+    notifyListeners();
+    try {
+      await _present(proof, form: form);
+    } finally {
+      busy = false;
+      notifyListeners();
+    }
+  }
+
+  /// „Mul on juba kodu või töölaud“: its e-mail and one code, which links the account to it
+  void linkExisting() {
+    if (busy) return;
+    signError = '';
+    step = SignStep.email;
+    notifyListeners();
+  }
+
+  /// „Tagasi“ from „kes sa oled“ and from its e-mail step: the buttons again, the account forgotten
+  void forgetProof() {
+    if (busy) return;
+    _proof = null;
+    signup = false;
+    signError = '';
+    step = SignStep.email;
+    notifyListeners();
+  }
+
+  /// The price step after a cleaner's new desk. An address that already has a desk gets an ordinary sign-in, not the
+  /// price step (haldus.html:2089). A desk this phone's signup made is no old desk: its resend after 45 s, answered
+  /// `existing`, keeps the step.
+  Future<void> _notePrices(String address, Object? services, {required bool existing}) async {
+    if (services is List && services.contains('cleaning') && (!existing || prefs.getString(signupKey) == address)) {
+      await prefs.setString(signupKey, address);
+    } else {
+      await prefs.remove(signupKey);
     }
   }
 
@@ -329,7 +482,13 @@ class AppState extends ChangeNotifier {
   /// lõik 8.
   Future<void> signUp({required String name, required String value, required List<String> services, required String city}) async {
     // The button rests until both are there; the keyboard's key on Piirkond sends without it (haldus.html:2080)
-    if (busy || name.trim().isEmpty || value.trim().isEmpty) return;
+    if (busy || name.trim().isEmpty) return;
+    final proof = _proof;
+    if (proof != null && proven) {
+      signError = '';
+      return _openDeskWith(proof, {'name': name.trim(), 'services': services, 'city': city.trim()});
+    }
+    if (value.trim().isEmpty) return;
     final address = value.trim().toLowerCase();
     signError = '';
     if (address.indexOf('@') < 1) {
@@ -353,13 +512,7 @@ class AppState extends ChangeNotifier {
         signError = errorText(r, t('desk.signupFailed'));
         return;
       }
-      // An address that already has a desk gets an ordinary sign-in, not the price step (haldus.html:2089). A desk
-      // this phone's signup made is no old desk: its resend after 45 s, answered `existing`, keeps the step.
-      if (services.contains('cleaning') && (r.data['existing'] != true || prefs.getString(signupKey) == address)) {
-        await prefs.setString(signupKey, address);
-      } else {
-        await prefs.remove(signupKey);
-      }
+      await _notePrices(address, services, existing: r.data['existing'] == true);
       await prefs.setString(pendingKey, address);
       // Still the signup: „Saada uus kood“ goes back to its form (haldus.html:46), not to login/code
       step = SignStep.code;

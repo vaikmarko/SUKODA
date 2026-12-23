@@ -1296,7 +1296,8 @@ class HomeState extends ChangeNotifier {
     notifyListeners();
     try {
       final res = await api.postCode('/api/haldus/account/delete', {'code': code.trim()});
-      if (res.ok) return (end: 'home.deleteDone', error: '');
+      // As DeleteScreen: SUKODA still stands on the person's Apple account
+      if (res.ok) return (end: res.data['appleManual'] == true ? 'app.deletedApple' : 'home.deleteDone', error: '');
       final said = res.data['error'] is Map;
       final error = res.offline ? t('home.netFail') : homeErrText(res.data, res.status, lang(), t, t('home.deleteFail'));
       if (res.offline || res.status >= 500) {

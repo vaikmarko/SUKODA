@@ -63,10 +63,11 @@ Samad andmed on kirjas failis `mobile/ios/Runner/PrivacyInfo.xcprivacy`. Kui ük
 | Nimi, e-post, telefon, aadress | Contact Info | Personal info | rakenduse töö |
 | Soovid, sõnumid, märkmed, kodu juhised | Other User Content | Messages → Other in-app messages; App activity → Other user-generated content | rakenduse töö |
 | Visiitide hinnad ja kuu kokkuvõte | Other Financial Info | Financial info → Other financial info | rakenduse töö |
+| Apple'i või Google'i konto tunnus, kui inimene siseneb nupuga | User ID | Personal info → User IDs | rakenduse töö |
 | Teavituste aadress | Device ID | Device or other IDs | rakenduse töö |
 | Millal kodu viimati avati | Product Interaction | App activity → App interactions | analüüs |
 
-Kõigi ridade kohta: seotud inimesega, jälgimiseks ei kasutata, kolmandatele ei müüda. Play küsimused: andmeid kogutakse, ühendus on krüpteeritud, kasutaja saab andmed kustutada. Teenusepakkujad (Firebase, Resend), kes töötlevad andmeid SUKODA nimel, ei ole Play mõistes jagamine.
+Kõigi ridade kohta: seotud inimesega, jälgimiseks ei kasutata, kolmandatele ei müüda. Play küsimused: andmeid kogutakse, ühendus on krüpteeritud, kasutaja saab andmed kustutada. Konto loomise viisid: „Username and other authentication“ (e-posti kood) ja „OAuth“ (Apple'i ja Google'i nupp). Teenusepakkujad (Firebase, Resend), kes töötlevad andmeid SUKODA nimel, ei ole Play mõistes jagamine.
 
 - **Vanusepiir:** vägivalda, hasartmänge ega täiskasvanute sisu ei ole. Küsimusele sõnumite kohta on vastus „jah“: koduhoidja ja pere kirjutavad omavahel. Avalikku sisu ega võõrastega suhtlemist ei ole.
 - **Krüpteerimine:** ainult tavaline HTTPS, `ITSAppUsesNonExemptEncryption = NO` on rakenduses kirjas.

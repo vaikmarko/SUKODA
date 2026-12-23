@@ -119,6 +119,102 @@
     "ru": "Нет соединения. Проверьте сеть и попробуйте снова.",
     "es": "Sin conexión. Revisa la red e inténtalo de nuevo."
   },
+  "app.withApple": {
+    "et": "Jätka Apple’iga",
+    "en": "Continue with Apple",
+    "ru": "Продолжить с Apple",
+    "es": "Continuar con Apple"
+  },
+  "app.withGoogle": {
+    "et": "Jätka Google’iga",
+    "en": "Continue with Google",
+    "ru": "Продолжить с Google",
+    "es": "Continuar con Google"
+  },
+  "app.orEmail": {
+    "et": "või e-postiga",
+    "en": "or with your e-mail",
+    "ru": "или по эл. почте",
+    "es": "o con tu correo"
+  },
+  "app.idFail": {
+    "et": "Sisenemine ei õnnestunud. Proovi uuesti või sisene e-postiga.",
+    "en": "Sign-in did not work. Try again or use your e-mail.",
+    "ru": "Войти не удалось. Попробуйте снова или войдите по эл. почте.",
+    "es": "No se ha podido iniciar sesión. Inténtalo de nuevo o entra con tu correo."
+  },
+  "app.whoTitle": {
+    "et": "Kes sa oled?",
+    "en": "Who are you?",
+    "ru": "Кто вы?",
+    "es": "¿Quién eres?"
+  },
+  "app.whoLead": {
+    "et": "Aadressiga {email} ei ole SUKODA-s veel kodu ega töölauda.",
+    "en": "There is no home or desk for {email} in SUKODA yet.",
+    "ru": "С адресом {email} в SUKODA пока не связан ни дом, ни рабочий стол.",
+    "es": "Todavía no hay ninguna casa ni agenda con {email} en SUKODA."
+  },
+  "app.whoLeadHidden": {
+    "et": "Selle Apple’i kontoga ei ole SUKODA-s veel kodu ega töölauda.",
+    "en": "There is no home or desk for this Apple Account in SUKODA yet.",
+    "ru": "С этим аккаунтом Apple в SUKODA пока не связан ни дом, ни рабочий стол.",
+    "es": "Todavía no hay ninguna casa ni agenda con esta cuenta de Apple en SUKODA."
+  },
+  "app.whoNew": {
+    "et": "Olen koduhoidja",
+    "en": "I am a housekeeper",
+    "ru": "Я специалист по дому",
+    "es": "Limpio casas"
+  },
+  "app.whoNewMeta": {
+    "et": "Avame sulle uue tasuta töölaua.",
+    "en": "We will open a new free desk for you.",
+    "ru": "Откроем вам новый бесплатный рабочий стол.",
+    "es": "Te abrimos una agenda nueva gratis."
+  },
+  "app.whoHave": {
+    "et": "Mul on SUKODA-s juba kodu või töölaud",
+    "en": "I already have a home or a desk in SUKODA",
+    "ru": "У меня уже есть дом или рабочий стол в SUKODA",
+    "es": "Ya tengo una casa o una agenda en SUKODA"
+  },
+  "app.whoHaveMeta": {
+    "et": "Leiame selle sinu e-posti järgi.",
+    "en": "We will find it by your e-mail.",
+    "ru": "Найдём по вашей эл. почте.",
+    "es": "La encontramos con tu correo."
+  },
+  "app.idLink": {
+    "et": "Kirjuta e-posti aadress, kuhu SUKODA kirjad tulevad. Saadame sinna koodi. Järgmine kord saad sisse ilma koodita.",
+    "en": "Enter the e-mail address where you get e-mails from SUKODA. We will send a code there. Next time you can sign in without a code.",
+    "ru": "Укажите эл. почту, на которую приходят письма от SUKODA. Мы отправим туда код. В следующий раз вы войдёте без кода.",
+    "es": "Escribe la dirección donde recibes los correos de SUKODA. Te enviamos un código. La próxima vez entrarás sin código."
+  },
+  "app.idName": {
+    "et": "Kirjuta oma nimi. Kliendid näevad seda.",
+    "en": "Enter your name. Clients see it.",
+    "ru": "Укажите своё имя. Его увидят клиенты.",
+    "es": "Escribe tu nombre. Lo verán tus clientes."
+  },
+  "app.idCheck": {
+    "et": "Vaata andmed üle. Saadame e-postile koodi.",
+    "en": "Check your details. We will send a code to your e-mail.",
+    "ru": "Проверьте данные. Мы отправим код на эл. почту.",
+    "es": "Revisa los datos. Te enviamos un código al correo."
+  },
+  "app.back": {
+    "et": "Tagasi",
+    "en": "Back",
+    "ru": "Назад",
+    "es": "Atrás"
+  },
+  "app.deletedApple": {
+    "et": "Konto on kustutatud. Eemalda SUKODA ka oma Apple’i kontolt: ava iPhone’i seaded, vajuta oma nimele, siis „Sign in with Apple“, vali SUKODA ja vajuta „Delete“.",
+    "en": "Your account has been deleted. Remove SUKODA from your Apple Account too: open Settings on your iPhone, tap your name, then “Sign in with Apple”, choose SUKODA and tap “Delete”.",
+    "ru": "Аккаунт удалён. Уберите SUKODA и из аккаунта Apple: откройте «Настройки» на iPhone, нажмите своё имя, затем «Вход с Apple», выберите SUKODA и нажмите «Удалить».",
+    "es": "Hemos eliminado la cuenta. Quita SUKODA también de tu cuenta de Apple: abre Ajustes (o Configuración) en el iPhone, toca tu nombre, luego «Iniciar sesión con Apple», elige SUKODA y toca «Eliminar»."
+  },
   "shell.deskSignupLine": {
     "et": "Oled koduhoidja?",
     "en": "Are you a housekeeper?",

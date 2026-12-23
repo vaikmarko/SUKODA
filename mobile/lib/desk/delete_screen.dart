@@ -66,7 +66,8 @@ class _DeleteScreenState extends State<DeleteScreen> {
     setState(() => _error = '');
     final r = await desk.deleteAccount(_code.text);
     if (r == null) return;
-    if (r.ok) return s.accountDeleted();
+    // The server could not take SUKODA off the person's Apple account: the line says where they do it
+    if (r.ok) return s.accountDeleted(r.data['appleManual'] == true ? 'app.deletedApple' : 'desk.deleteDone');
     // A bare 401 has ended the session, or after a lost answer said the account is gone (AppState)
     if (!mounted || (r.status == 401 && r.data['error'] is! Map)) return;
     setState(() => _error = desk.errOf(r, 'desk.deleteFail'));

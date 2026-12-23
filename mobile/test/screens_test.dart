@@ -37,6 +37,7 @@ import 'package:sukoda/home/note_screen.dart';
 import 'package:sukoda/home/thread_screen.dart';
 import 'package:sukoda/languages.dart';
 import 'package:sukoda/main.dart';
+import 'package:sukoda/identity.dart';
 import 'package:sukoda/session.dart';
 import 'package:sukoda/shells.dart';
 import 'package:sukoda/theme.dart';
@@ -203,10 +204,47 @@ final screens = <String, Widget Function(AppState s)>{
     return SukodaApp(state: s);
   },
   'hinnasamm and the error': (s) => _desk(s, deskServices()),
+  // „Jätka Apple'iga“ and „Jätka Google'iga“ (docs/plaanid/2026-12-23-apple-google-sisenemine.md): an account nobody
+  // knows, its e-mail step, and the form that asks only its name
+  'sign-in, kes sa oled and the error': _signedOut,
+  'sign-in, an account to link and the error': _signedOut,
+  'sign-up, an account without a name': _signedOut,
+  'sign-in, deleted but still on the Apple account': (s) {
+    s.signNote = 'app.deletedApple';
+    return _signedOut(s);
+  },
 };
+
+Widget _signedOut(AppState s) {
+  s.phase = Phase.signedOut;
+  return SukodaApp(state: s);
+}
+
+Future<void> _press(WidgetTester tester, AppState s, {bool form = false}) async {
+  s.signup = form;
+  await tester.runAsync(() => s.continueWith(IdProvider.google, form: form ? {'name': '', 'services': const ['cleaning'], 'city': ''} : null));
+  await tester.pump();
+}
 
 /// What the person does on a screen before it is measured
 final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>{
+  'sign-in, kes sa oled and the error': (tester, s) async {
+    await _press(tester, s);
+    expect(find.text(s.t('app.whoTitle')), findsOneWidget);
+    await tester.runAsync(s.openNewDesk);
+  },
+  'sign-in, an account to link and the error': (tester, s) async {
+    await _press(tester, s);
+    s.linkExisting();
+    await tester.runAsync(() => s.sendCode('x'));
+    await tester.pump();
+    expect(find.text(s.t('app.idLink')), findsOneWidget);
+    expect(find.text(s.t('shell.emailFail')), findsOneWidget);
+  },
+  'sign-up, an account without a name': (tester, s) async {
+    await _press(tester, s, form: true);
+    expect(find.text(s.t('app.idName')), findsOneWidget);
+  },
   'sign-in code, languages open': (tester, s) async {
     await tester.ensureVisible(find.text(languageName(s.lang)));
     await tester.pump();
@@ -550,6 +588,11 @@ final actions = <String, Future<void> Function(WidgetTester tester, AppState s)>
 
 /// What the fake server answers on a screen: an overlap for Kinnita and Paku, as functions/haldus.js gives it
 final answers = <String, http.Response? Function(http.Request req)>{
+  // The account nobody knows, then the desk that would not open: the button's request, and the same with `signup`
+  'sign-in, kes sa oled and the error': (req) =>
+      req.body.contains('"signup"') ? json(429, {}) : json(200, {'unknown': true, 'email': _longEmail, 'name': 'Kristiina Tammekivi-Lepasaar', 'trusted': true, 'hidden': true}),
+  'sign-in, an account to link and the error': (req) => json(200, {'unknown': true, 'email': _longEmail, 'name': '', 'trusted': true, 'hidden': false}),
+  'sign-up, an account without a name': (req) => json(200, {'unknown': true, 'email': _longEmail, 'name': '', 'trusted': true, 'hidden': false}),
   // Teenitud, read as Konto opens: a sum with thousands
   'konto, every row': (req) => req.url.path == '/api/haldus/earned' ? json(200, {'cents': 1234567}) : null,
   'kinnita, overlap': (req) => req.method == 'POST' ? json(409, _overlap) : null,
@@ -616,7 +659,15 @@ final answers = <String, http.Response? Function(http.Request req)>{
 
 var _awaySeen = 0;
 
+const _longEmail = 'kristiina.tammekivi-lepasaar@example.test';
+
 const _spanish = {
+  'sign-in, kes sa oled and the error',
+  'sign-in, an account to link and the error',
+  'sign-up, an account without a name',
+  'sign-in, deleted but still on the Apple account',
+  'sign-in e-mail',
+  'sign-up, every field and the error',
   'kodud',
   'kodu kaart',
   'kutselink',
@@ -645,7 +696,6 @@ const _spanish = {
   'anna kodu üle, the question',
   'kustuta konto (pere), the code and the error',
   'sign-in, the home handed over',
-  'sign-up, every field and the error',
   'hinnasamm and the error',
   'home',
   'kodu, the visit card',
@@ -1368,7 +1418,11 @@ void main() {
         // Spanish is the longest language on Kodud's screens (its labels and rows); the others ran before it shipped
         if (lang == 'es' && !_spanish.contains(entry.key)) continue;
         testWidgets('no screen overflows at $width px in $lang: ${entry.key}', (tester) async {
-          final rig = Rig(prefs: {AppState.langKey: lang}, answer: (req) async => answers[entry.key]?.call(req) ?? json(200, {}));
+          final rig = Rig(
+            prefs: {AppState.langKey: lang},
+            answer: (req) async => answers[entry.key]?.call(req) ?? json(200, {}),
+            identity: FakeIdentity(),
+          );
           await show(tester, entry.value(rig.state), width);
           await actions[entry.key]?.call(tester, rig.state);
           await tester.pump();

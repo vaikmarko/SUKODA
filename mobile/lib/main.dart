@@ -9,6 +9,7 @@ import 'api.dart';
 import 'dates.dart';
 import 'app_state.dart';
 import 'desk/money_screen.dart' show sweepStatements;
+import 'identity.dart';
 import 'languages.dart';
 import 'push.dart';
 import 'session.dart';
@@ -41,6 +42,7 @@ Future<void> main() async {
     texts: texts,
     deviceZone: zone,
     deviceLanguages: [for (final l in PlatformDispatcher.instance.locales) l.toLanguageTag()],
+    identity: PhoneIdentity(),
   );
   runApp(SukodaApp(state: state));
   // Firebase opens behind the first screen: before it, an iPhone's launch picture faded to black
