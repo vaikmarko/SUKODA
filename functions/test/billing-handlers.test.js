@@ -988,18 +988,16 @@ test('every mail and push to the housekeeper is in her desk language, and a desk
   assert.equal(providerMails('en').invoice.subject, 'SUKODA | Invoice A-1 · 9.00 €');
 });
 
-test('a question to a Russian desk reaches her in Russian, and SUKODA\'s copy reads Estonian', async () => {
+test('a question to a Russian desk reaches her in Russian, and SUKODA gets no copy', async () => {
   // A question goes to the home's warranty contact; here that is her
   const order = { status: 'paid', providerId: 'p1', warrantyId: 'p1', lang: 'en', customer: { name: 'Kati', email: 'kati@example.com', address: 'Pikk 1' } };
   const b = boot({ lang: 'ru', name: 'Nadežda' }, { client: owner(order), orders: { o1: order } });
   const r = await b.call('/api/me/requests', { serviceId: 'home-manual', note: 'Where is the fuse box?' }, {}, 'portalExtrasApi');
   assert.equal(r.status, 200, JSON.stringify(r.body));
   const toHer = b.mails.find((m) => m.to === 'mari@example.com');
-  const toUs = b.mails.find((m) => m.to === 'x@example.com');
   assert.match(toHer.subject, /Вопрос/);
   assert.equal(mailText(toHer).match(EST_WORDS), null);
-  assert.match(toUs.subject, /Küsimus/);
-  assert.ok(!CYRILLIC.test(toUs.subject));
+  assert.equal(b.mails.some((m) => m.to === 'x@example.com'), false);
 });
 
 test('a Russian home hears the request and upkeep errors in Russian, an Estonian one as before', async () => {
@@ -2332,6 +2330,26 @@ test('repeating visits ended while the family is away: they hear it, and coming 
   assert.equal((await b.call('/api/haldus/schedule', { orderId: 'o1', schedule: { active: false } })).body.notified, false, 'saved again, it says nothing');
   assert.equal((await b.call('/api/haldus/customers/away/remove', { orderId: 'o1', periodId: 'a1' })).status, 200);
   assert.deepEqual(['clean', 'flowers', 'own'].map((id) => b.db._cols.bookings.get(id).status), ['cancelled', 'cancelled', 'scheduled']);
+});
+
+test('a family\'s wish goes to its housekeeper and SUKODA gets no copy; a question from a home with no housekeeper reaches SUKODA', async (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-10T10:00:00Z') });
+  const ask = async (home, body, desk = {}) => {
+    const b = boot({ services: ['cleaning'], ...desk }, { client: HOME, orders: { o1: cleanHome(home) }, deps: { tallinnLocalDateTimeToISOString: core.localDateTimeToIso, formatDate: wordDate, formatTime: clock } });
+    const r = await b.call('/api/me/requests', body, bearer(await ownerOf(b)), 'portalExtrasApi');
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    return b.mails;
+  };
+  const to = (mails) => mails.map((m) => m.to).sort();
+  assert.deepEqual(to(await ask({}, { serviceId: 'extra-clean', preferredDate: '2026-12-29', timeWindow: 'morning' })), ['kati@example.com', 'mari@example.com']);
+  // Her desk is suspended: she cannot open it, so SUKODA answers
+  assert.deepEqual(to(await ask({}, { serviceId: 'extra-clean', preferredDate: '2026-12-29', timeWindow: 'morning' }, { status: 'disabled' })), ['kati@example.com', 'x@example.com']);
+  const alone = await ask({ providerId: null, lang: 'ru' }, { serviceId: 'cleaning-note', note: 'Kas keegi saab tulla?', access: 'Võti matt' });
+  assert.deepEqual(to(alone), ['kati@example.com', 'x@example.com']);
+  const ours = alone.find((m) => m.to === 'x@example.com');
+  assert.match(ours.subject, /suunamata/);
+  assert.ok(!CYRILLIC.test(ours.subject));
+  assert.doesNotMatch(ours.html, /Võti matt/, 'the way in is for a housekeeper only');
 });
 
 test('flowers ordered with an extra clean go where it goes and close with it, and the wish shows the new time', async (t) => {

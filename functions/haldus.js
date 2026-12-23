@@ -6238,15 +6238,17 @@ module.exports = function createHaldus(deps) {
 
   async function finishRequest({ order, provider, ref, request, lang }) {
     await notifyRequest(order, request, requestReceivedEmail({ order, request, requestId: ref.id, providerName: provider?.name || '', lang }), { replyTo: PORTAL_REPLY_TO });
-    const providerMail = providerNewRequestEmail({ order, request, lang: providerMailLang(provider), country: core.countryOf(provider) });
-    const providerTo = providerReplyTo(provider);
+    // A suspended desk cannot be opened, so nobody would answer there
+    const providerTo = provider?.status === 'disabled' ? '' : providerReplyTo(provider);
     if (providerTo) {
+      const providerMail = providerNewRequestEmail({ order, request, lang: providerMailLang(provider), country: core.countryOf(provider) });
       await sendEmail({ to: providerTo, ...providerMail });
       await deliverMailPush('providers', provider, providerMail);
+      return;
     }
-    // SUKODA's copy is Estonian whatever the desk's language. It has no way in: the family writes that for the housekeeper only
+    // Nobody to answer at the home (no housekeeper, or her desk is suspended): SUKODA does. It has no way in: the family writes that for the housekeeper only
     const opsMail = providerNewRequestEmail({ order, request: { ...request, access: '' }, lang: 'et' });
-    if (providerTo !== NOTIFICATION_EMAIL) await sendEmail({ to: NOTIFICATION_EMAIL, ...opsMail, subject: `${opsMail.subject}${providerTo ? '' : ' (suunamata — SUKODA käsitleb)'}` });
+    await sendEmail({ to: NOTIFICATION_EMAIL, ...opsMail, subject: `${opsMail.subject} (suunamata — SUKODA käsitleb)` });
   }
 
   const portalHandlers = {
