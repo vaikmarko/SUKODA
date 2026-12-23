@@ -197,6 +197,15 @@ test('serviceKind defaults to visit; a written question is explicit', () => {
   assert.equal(core.visitCanMove({ status: 'cancelled' }), false);
   assert.equal(core.visitCanMove({ status: 'completed', heldForReschedule: true }), false);
   assert.equal(core.visitCanMove(null), false);
+  const noon = new Date('2026-12-10T10:00:00Z');
+  const ahead = new Date('2026-12-15T08:00:00Z');
+  assert.equal(core.visitCanCancel({ status: 'scheduled', scheduledAt: ahead }, noon), true);
+  assert.equal(core.visitCanCancel({ status: 'confirmed', scheduledAt: { toDate: () => ahead } }, noon), true);
+  assert.equal(core.visitCanCancel({ status: 'confirmed', scheduledAt: new Date('2026-12-10T09:59:00Z') }, noon), false, 'already begun');
+  assert.equal(core.visitCanCancel({ status: 'cancelled', heldForReschedule: true, scheduledAt: ahead }, noon), false, 'put away with its wish');
+  assert.equal(core.visitCanCancel({ status: 'completed', scheduledAt: ahead }, noon), false);
+  assert.equal(core.visitCanCancel({ status: 'scheduled' }, noon), false);
+  assert.equal(core.visitCanCancel(null, noon), false);
   assert.equal(core.interestSummary({ serviceName: 'Pisiremont', note: 'Kraan tilgub', when: '19. november, pärastlõuna' }), 'Soovib teenust „Pisiremont“. Soovitud aeg: 19. november, pärastlõuna. Kraan tilgub');
   assert.equal(core.interestSummary({ serviceName: 'Aknad ja rõdu' }), 'Soovib teenust „Aknad ja rõdu“.');
   assert.equal(core.requestedTimeLabel('15:00', 'any', 'et'), '15:00');

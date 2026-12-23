@@ -44,7 +44,7 @@ Võrdlusalus on Apple’i Wallet ja Airbnb võõrustaja äpp, mitte Dobu ega hal
 3. **Me ei ole ainus koht, kus asjad elavad.** Dokumendid jäävad Arco SharePointi (meil on peegel), rikked jäävad Hausingusse, raha on Stripe’is. Kui SUKODA kaob, kaob ainult graafik. See on müügiargument DoBu vastu, mitte tehniline detail.
 4. **Elanik ei maksa portaali eest.** Arco maksab ukse, elanik maksab töö, mille ta ise tellib. Cristelle’i enda kliendilt komisjoni ei võeta.
 5. **Kõik suhtlus toimub rakenduses, e-kiri ja push ainult teatavad.** Eilne probleem („vastad e-kirjale ja portaalis pole sisu“) lahendatakse lõplikult: iga teade viib rakenduse kaardile, vastamine käib seal.
-6. **Kuus teavitust, mitte voog.** Hommikune päev (tegijale), uus soov (tegijale), homne visiit (elanikule), rütmi tähtaeg (kellele määratud), pöördumise staatus (elanikule) ja muutunud aeg (elanikule, kui tegija lisab, muudab või tühistab visiidi; Marko 23.12.2026). Kõik muu on rakenduses nähtav, mitte saadetav.
+6. **Kuus teavitust, mitte voog.** Hommikune päev (tegijale), uus soov (tegijale), homne visiit (elanikule), rütmi tähtaeg (kellele määratud), pöördumise staatus (elanikule) ja muutunud aeg (elanikule, kui tegija lisab, muudab või tühistab visiidi, ja tegijale, kui pere tühistab visiidi ise; Marko 23.12.2026). Kõik muu on rakenduses nähtav, mitte saadetav.
 7. **Üks hääl, üks kirjasuurus.** Disainisüsteem lukku (tüpograafia, värvid, kaardi kuju, nupp). Ükski uus ekraan ei too uut fonti ega uut lauset lehe äärde. Copy-reegel: iga lause vastab küsimusele „mida ma nüüd teen?“ — muidu maha.
 8. **Ei ehita seda, mida turult saab.** Ei oma juturobotit, ei Arco piletilauda, ei App Store’i äppi, ei CRM-i, ei React-ümberkirjutust. Progressiivne veebirakendus olemasoleva `minu.html` / `haldus.html` peale. **Muudetud 10.12.2026:** poerakendus on otsustatud (§10.5). See kasutab samu API-sid ega korda äriloogikat.
 
@@ -100,7 +100,7 @@ Arco elaniku esmaavamine (koodi sisestamise järel) küsib täpselt kolm asja: k
 
 Remondimees saab sama kuju, aga tema Täna-kaardil on: töö kirjeldus, elaniku foto, **korruseplaan** (see üks fail, mille Arco on majal plaaniks märkinud), vee peakraan ja elektrikilp passist, kood kehtib visiidi ajaks. Foto tehtud tööst jääb töö külge. Ta ei näe koristusgraafikut ega lepinguid.
 
-Tegija teavitused: 07:00 hommikune päev („3 kodu, kaasa lilled Iili 8“), uus soov, rütmi tähtaeg tema omal real (läheb tänasesse nimekirja, mitte eraldi teatena), väljamakse laekus, soov ootab >24 h.
+Tegija teavitused: 07:00 hommikune päev („3 kodu, kaasa lilled Iili 8“), uus soov, pere tühistas visiidi (Marko 23.12.2026), rütmi tähtaeg tema omal real (läheb tänasesse nimekirja, mitte eraldi teatena), väljamakse laekus, soov ootab >24 h.
 
 Töölaud jääb ka arvutis kasutatavaks (samad lehed, laiem paigutus). Kokkuvõte-sakk liigub Konto alla „Teenitud“ plokina.
 

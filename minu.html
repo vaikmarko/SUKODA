@@ -143,6 +143,8 @@
     proposeProcessing: false,
     proposeError: '',
     proposeSuccess: false,
+    proposeCancelling: false,
+    proposeCancelled: false,
 
     // Household contacts (who receives notifications)
     contacts: [],
@@ -1195,7 +1197,7 @@
         return name ? this.t('visitNamed', { name }) : this.t('visitIn');
     },
     get proposeSentBody() {
-        return this.t('proposeQuiet');
+        return this.t(this.proposeCancelled ? 'cancelVisitTold' : 'proposeQuiet');
     },
     nextLabel(item) {
         return window.SUKODA_TIME.formatDate(item.nextDueAt + 'T12:00:00Z', this.locale(), { month: 'long', year: 'numeric' });
@@ -1389,6 +1391,7 @@
         this.proposeNote = '';
         this.proposeError = '';
         this.proposeSuccess = false;
+        this.proposeCancelled = false;
     },
     closePropose() {
         this.proposeBooking = null;
@@ -1400,7 +1403,7 @@
         return !!at && window.SUKODA_TIME.getDateString(new Date(at)) === this.proposeDate && this.clockOf(at) === this.proposeTime;
     },
     async submitPropose() {
-        if (!this.proposeBooking || !this.proposeDate || !this.proposeTime || this.proposeSame || this.proposeProcessing) return;
+        if (!this.proposeBooking || !this.proposeDate || !this.proposeTime || this.proposeSame || this.proposeProcessing || this.proposeCancelling) return;
         this.proposeProcessing = true;
         this.proposeError = '';
         try {
@@ -1418,6 +1421,32 @@
             this.proposeError = this.caughtText(e, this.t('telliFailed'));
         } finally {
             this.proposeProcessing = false;
+        }
+    },
+    /** „Tühista visiit“ (Marko 23.12.2026): the visit is called off with no new time asked. The note goes along. */
+    async cancelVisit() {
+        const b = this.proposeBooking;
+        if (!b || this.proposeProcessing || this.proposeCancelling) return;
+        if (!confirm(this.t('cancelVisitAsk', { when: this.whenLine(b.scheduledAt) }))) return;
+        this.proposeCancelling = true;
+        this.proposeError = '';
+        try {
+            const res = await fetch('/api/me/requests/cancel-visit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + this.token },
+                body: JSON.stringify({ bookingId: b.id, note: this.proposeNote }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(this.failText(res, data, this.t('cancelVisitFailed')));
+            this.proposeCancelled = true;
+            this.proposeSuccess = true;
+            // The visits come with the profile, the wishes of the extras that went with it with the extras it loads
+            await this.loadProfile();
+            setTimeout(() => this.closePropose(), 2500);
+        } catch (e) {
+            this.proposeError = this.caughtText(e, this.t('cancelVisitFailed'));
+        } finally {
+            this.proposeCancelling = false;
         }
     },
     async sendMagicLink() {
@@ -2174,7 +2203,7 @@
                         <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mx-auto mb-6 animate-checkmark">
                             <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M5 13l4 4L19 7"></path></svg>
                         </div>
-                        <h3 class="font-serif text-2xl font-light mb-3" x-text="t('doneRequest')"></h3>
+                        <h3 class="font-serif text-2xl font-light mb-3" x-text="t(proposeCancelled ? 'cancelVisitDone' : 'doneRequest')"></h3>
                         <p class="text-sm text-muted font-sans font-light max-w-sm mx-auto" x-text="proposeSentBody"></p>
                     </div>
                     <div x-show="!proposeSuccess">
@@ -2202,6 +2231,9 @@
                             <div class="flex gap-3 pt-2">
                                 <button type="submit" :disabled="!proposeDate || !proposeTime || proposeSame || proposeProcessing" class="p-go is-sm flex-1" x-text="proposeProcessing ? t('telliSending') : t('sendWord')"></button>
                                 <button type="button" @click="closePropose()" class="p-go-2 is-sm" x-text="t('docCancel')"></button>
+                            </div>
+                            <div class="text-center">
+                                <button type="button" @click="cancelVisit()" :disabled="proposeProcessing || proposeCancelling" class="p-link" x-text="proposeCancelling ? t('cancellingVisit') : t('cancelVisitTitle')"></button>
                             </div>
                         </form>
                     </div>

@@ -10,7 +10,7 @@ Mida testida: ava visiidi juurest „Muuda aega“ → „Tühista visiit“ →
 
 ## Lõigud
 1. **Telli ilma aiatöödeta korteris.** Tehtud 23.12.2026. Ei sõltu teistest.
-2. **Tühista visiit.** Server, veeb, rakendus. Ei sõltu teistest.
+2. **Tühista visiit.** Tehtud 23.12.2026. Server, veeb, rakendus. Ei sõltu teistest.
 3. **Konto rühmad.** Veeb, rakendus, kujunduse dokument. Ei sõltu teistest.
 4. **Huvi kirjapanek koodist välja.** Hiljem: pärast lõiku 1 jõuab selleni ainult kodu, kus ei tööta kedagi. Puudutab privaatsuslehte ja ühist testandmestikku, seepärast eraldi.
 

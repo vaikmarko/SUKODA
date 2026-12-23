@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app_state.dart';
 import '../dates.dart';
 import '../desk/confirm_screen.dart' show Labelled;
+import '../desk/homes_screen.dart' show adaptiveAction;
 import '../desk/requests.dart' show timeOptions;
 import '../theme.dart';
 import '../widgets.dart';
@@ -46,6 +47,10 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
   final _note = TextEditingController();
   bool _busy = false;
   bool _done = false;
+
+  /// „Tühista visiit“ runs, and then went through: the link says its own verb, the check its own words
+  bool _cancelling = false;
+  bool _cancelled = false;
   String _error = '';
   Timer? _close;
 
@@ -117,6 +122,47 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
     }
   }
 
+  /// „Tühista visiit“ (minu.html cancelVisit): asked first, as the thread's „Võta tagasi“. The dialog is left with
+  /// „Loobu“ / „Keep the visit“, so it has no second „Cancel“ (the words rule 2). The note goes along.
+  Future<void> _cancelVisit() async {
+    if (_busy) return;
+    final t = widget.state.t;
+    FocusManager.instance.primaryFocus?.unfocus();
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog.adaptive(
+        backgroundColor: C.paper,
+        content: Text(t('home.cancelVisitAsk', {'when': home.view.whenLine(_last['scheduledAt'])})),
+        actions: [
+          adaptiveAction(context, label: t('home.keepVisit'), onPressed: () => Navigator.of(context).pop(false)),
+          adaptiveAction(context, label: t('home.cancelVisitTitle'), destructive: true, onPressed: () => Navigator.of(context).pop(true)),
+        ],
+      ),
+    ) == true;
+    if (!yes || !mounted || _busy) return;
+    setState(() {
+      _busy = _cancelling = true;
+      _error = '';
+    });
+    final res = await home.cancelVisit(
+      _last,
+      note: _note.text,
+      done: () {
+        if (mounted) setState(() => _done = _cancelled = true);
+      },
+    );
+    if (!mounted) return;
+    setState(() {
+      _busy = _cancelling = false;
+      if (res != null && res.isNotEmpty) _error = res;
+    });
+    if (res == '') {
+      _close = Timer(const Duration(milliseconds: 2500), () {
+        if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) Navigator.of(context).pop();
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: home,
@@ -156,13 +202,13 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
                           // text-center: the title takes the row, so its words stand in the middle
                           child: SizedBox(
                             width: double.infinity,
-                            child: Text(t('home.doneRequest'), style: Txt.cardTitle, textAlign: TextAlign.center),
+                            child: Text(t(_cancelled ? 'home.cancelVisitDone' : 'home.doneRequest'), style: Txt.cardTitle, textAlign: TextAlign.center),
                           ),
                         ),
                         const SizedBox(height: 12),
                         SizedBox(
                           width: double.infinity,
-                          child: Text(t('home.proposeQuiet'), style: Txt.quiet, textAlign: TextAlign.center),
+                          child: Text(t(_cancelled ? 'home.cancelVisitTold' : 'home.proposeQuiet'), style: Txt.quiet, textAlign: TextAlign.center),
                         ),
                       ] else ...[
                         Semantics(header: true, child: PTitle(t('home.proposeTitle'))),
@@ -206,9 +252,16 @@ class _NewTimeScreenState extends State<NewTimeScreen> {
                         const SizedBox(height: 32),
                         _NewTimeButtons(
                           t: t,
-                          busy: _busy,
+                          busy: _busy && !_cancelling,
                           onSend: _busy || _date.isEmpty || _time.isEmpty || v.isOwnTime(b, _date, _time) ? null : _send,
                           onCancel: _busy ? null : () => Navigator.of(context).maybePop(),
+                        ),
+                        const SizedBox(height: 12),
+                        Center(
+                          child: PLink(
+                            label: t(_cancelling ? 'home.cancellingVisit' : 'home.cancelVisitTitle'),
+                            onPressed: _busy ? null : _cancelVisit,
+                          ),
                         ),
                       ],
                     ],
