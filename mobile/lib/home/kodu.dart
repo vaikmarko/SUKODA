@@ -1339,8 +1339,8 @@ class HomeView {
     return serverCut([_str(serviceById(open)?['name']).trim(), serverCut(sent, 400)].where((x) => x.isNotEmpty).join('. '), 500);
   }
 
-  /// The door code goes only with a clean and the flowers, as the web's request dialog (resolveAccess) and the hint of
-  /// Juhised promise; submitTelli sends it with every wish
+  /// The door code goes only with a clean and the flowers, as submitTelli sends it: the hint of Juhised (pfAccessHint)
+  /// promises that the handyman does not see it
   bool telliTakesAccess(String open) => const ['cleaning', 'flowers'].contains(serviceById(telliServiceId(open))?['category']);
 
   /// The body of POST /api/me/requests as submitTelli sends it (minu.html:1115–1162); „Muu soov“ goes as the note of

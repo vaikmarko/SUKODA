@@ -70616,7 +70616,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "I will be home.",
           "addonIds": []
         },
         "done": "Kristi Kask confirms the time and the price. The invoice comes from them.",
@@ -73098,7 +73098,7 @@
           "preferredDate": null,
           "timeWindow": "morning",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "Olen sel ajal kodus.",
           "addonIds": []
         },
         "done": "Kristi Kask kinnitab aja ja hinna. Arve tuleb temalt.",
@@ -73513,7 +73513,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "Olen sel ajal kodus.",
           "addonIds": []
         },
         "done": "Panime sinu huvi kirja. Seda teenust veel ei ole.",
@@ -73928,7 +73928,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "",
-          "access": "Võti postkastis",
+          "access": "Я буду дома.",
           "addonIds": []
         },
         "done": "Мы отметили, что эта услуга вам нужна. Пока её нет.",
@@ -74343,7 +74343,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "Estaré en casa.",
           "addonIds": []
         },
         "done": "Hemos anotado tu interés. Este servicio aún no está disponible.",
@@ -75173,7 +75173,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "Я буду дома.",
           "addonIds": []
         },
         "done": "",

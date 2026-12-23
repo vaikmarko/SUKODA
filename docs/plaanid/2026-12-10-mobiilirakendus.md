@@ -2864,7 +2864,7 @@ Osas on kaks commitit:
 - Mutatsioonivoor nagu 7e.
 
 **Veebist erineb (7f1).**
-- Uksekood läheb ainult koristuse ja lillede sooviga, nagu lubab Juhiste vihje (`minu.js:79`) ja nagu veebi soovi dialoog (`minu.html:642`). Veebi `submitTelli` saadab selle igale tegijale (`minu.html:1148`), nii et kood jõuab remondimehe kirja ja töölauale. Veebi parandus on oma muudatus.
+- Uksekood läheb ainult koristuse ja lillede sooviga, nagu lubab Juhiste vihje (`minu.js:79`) ja nagu veebi soovi dialoog (`minu.html:642`). Veebi `submitTelli` saadab selle igale tegijale (`minu.html:1148`), nii et kood jõuab remondimehe kirja ja töölauale. Veeb on parandatud 23.12.2026: kood läheb ka sealt ainult koristuse ja lillede sooviga.
 - Kadunud vastuse järel kontrollib rakendus, kas soov jõudis kohale. Veeb ütleb „Ühendust ei ole“ ja kordus teeb teise soovi ja kirjad.
 - „Muu soov“ läheb 6d sõnumi kehaga ilma `addonIds`-ita: puuduv ja tühi `addonIds` on serverile sama (`haldus.js:6547`).
 - Kaardimakse avamise järel vorm sulgub. Veebis lahkub leht maksele.

@@ -4416,10 +4416,10 @@
     "es": "Traspasar la casa"
   },
   "home.handoverBody": {
-    "et": "Uus omanik saab e-kirjaga lingi. Sinu kontaktid, sissepääsu juhis, soovid ja küsimused kustutatakse. Hooldus ja visiidid jäävad uuele omanikule.",
-    "en": "The new owner gets a link by e-mail. Your contacts, the access note, your requests and your questions are deleted. The upkeep and the visits pass to the new owner.",
-    "ru": "Новый владелец получит ссылку по электронной почте. Ваши контакты, инструкция по доступу в дом, заявки и вопросы будут удалены. Уход за домом и визиты перейдут к новому владельцу.",
-    "es": "El nuevo propietario recibe un enlace por correo. Se borran tus contactos, las indicaciones de acceso, tus solicitudes y tus preguntas. El mantenimiento y las visitas pasan al nuevo propietario."
+    "et": "Uus omanik saab e-kirjaga lingi. Sinu kontaktid, juhised koduhoidjale, soovid ja küsimused kustutatakse. Hooldus ja visiidid jäävad uuele omanikule.",
+    "en": "The new owner gets a link by e-mail. Your contacts, the notes for the housekeeper, your requests and your questions are deleted. The upkeep and the visits pass to the new owner.",
+    "ru": "Новый владелец получит ссылку по электронной почте. Ваши контакты, инструкции для специалиста по дому, заявки и вопросы будут удалены. Уход за домом и визиты перейдут к новому владельцу.",
+    "es": "El nuevo propietario recibe un enlace por correo. Se borran tus contactos, las indicaciones para tu limpiadora, tus solicitudes y tus preguntas. El mantenimiento y las visitas pasan al nuevo propietario."
   },
   "home.handoverGo": {
     "et": "Anna üle",

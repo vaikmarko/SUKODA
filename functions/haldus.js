@@ -140,9 +140,9 @@ module.exports = function createHaldus(deps) {
   const slack = createSlack({ db });
 
   // Route table helper: `${METHOD} ${path-after-/api}`
-  function router(handlers, { rateLimitName, rateLimitMax = 60, timeoutSeconds = 60, secrets = [] } = {}) {
+  function router(handlers, { rateLimitName, rateLimitMax = 60, timeoutSeconds = 60, secrets = [], minInstances = 0 } = {}) {
     return functions
-      .runWith({ secrets: [...SECRETS, ...secrets], timeoutSeconds }).region('europe-west1')
+      .runWith({ secrets: [...SECRETS, ...secrets], timeoutSeconds, minInstances }).region('europe-west1')
       .https.onRequest((req, res) => {
         cors(req, res, async () => {
           if (rateLimitName && !checkRateLimit(req, res, rateLimitName, rateLimitMax, 60000)) return;
@@ -5879,11 +5879,12 @@ module.exports = function createHaldus(deps) {
     return core.homesForEmail(rows, e);
   }
 
+  /** The home's wishes and its noted interest in services: both carry the family's name and address */
   async function deleteHomeRequests(orderId) {
-    const snap = await db.collection('serviceRequests').where('orderId', '==', orderId).get();
+    const [wishes, interests] = await Promise.all(['serviceRequests', 'serviceInterests'].map((c) => db.collection(c).where('orderId', '==', orderId).get()));
     let batch = db.batch();
     let n = 0;
-    for (const d of snap.docs) {
+    for (const d of [...wishes.docs, ...interests.docs]) {
       batch.delete(d.ref);
       n += 1;
       if (n === 400) {
@@ -6395,6 +6396,8 @@ module.exports = function createHaldus(deps) {
         contacts: [],
         contactEmails: [],
         homeProfile: sale.homeProfile,
+        // The old family's trips: they would silently keep the new owner's visits off those days
+        awayPeriods: [],
         sessionTokenHash: FieldValue.delete(),
         sessionTokenExpiresAt: FieldValue.delete(),
         // The old home's phones and browsers signed out above; the new owner turns the notices on
@@ -6403,6 +6406,10 @@ module.exports = function createHaldus(deps) {
         handedOverAt: FieldValue.serverTimestamp(),
         updatedAt: FieldValue.serverTimestamp(),
       });
+      // Every visit carries its own copy of the contacts: the desk would go on calling the old owner
+      const sold = { ...order, customer: sale.customer };
+      const visits = await db.collection('bookings').where('orderId', '==', orderId).get();
+      await commitPatches(visits.docs.map((d) => [d.ref, { customerName: primaryName(sold), customerEmail: primaryEmail(sold), customerPhone: '' }]));
       await deleteHomeRequests(orderId);
       let cardStopped = false;
       if (order.stripeSubscriptionId && order.subscriptionStatus === 'active') {
@@ -7257,7 +7264,9 @@ module.exports = function createHaldus(deps) {
       requestCancelledProviderEmail, proposalAcceptedProviderEmail, providerMaintenanceReminderEmail },
     functions: {
       // Hosting answers after 60 s whatever happens; the longer limit lets a desk's holiday finish moving every visit
-      haldusApi: router(haldusHandlers, { rateLimitName: 'haldus', rateLimitMax: 120, timeoutSeconds: 300, secrets: ['APPLE_SIGNIN_KEY'] }),
+      // One instance stays warm: the app waits on the logo for the desk's first answer, and a cold start took 3.5 to 7 s.
+      // A fixed cost of about 2.70 USD a month (Marko 23.12.2026, up to 5 USD for this and getClientProfile together)
+      haldusApi: router(haldusHandlers, { rateLimitName: 'haldus', rateLimitMax: 120, timeoutSeconds: 300, secrets: ['APPLE_SIGNIN_KEY'], minInstances: 1 }),
       portalExtrasApi: router(portalHandlers, { rateLimitName: 'portal-extras', rateLimitMax: 60 }),
       adminProvidersApi: router(adminHandlers, { rateLimitName: 'admin-providers', rateLimitMax: 60 }),
       lunastaApi: router(lunastaHandlers, { rateLimitName: 'lunasta', rateLimitMax: 30 }),

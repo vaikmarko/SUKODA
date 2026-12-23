@@ -2063,6 +2063,41 @@ test('a phone whose session ends while it registers does not come back into the 
   }
 });
 
+test('a handover leaves nothing of the old family: not on the home, its visits or its wishes; the new owner\'s name is on every visit', async () => {
+  const order = pushHome({ customer: { email: 'kati@example.com', name: 'Kati', phone: '+372 5555 0001', address: 'Tee 1' },
+    homeProfile: { access: '8821#', pets: 'Koer', allergies: 'Lateks', specialRequests: 'Vaikselt', homeType: 'house' },
+    awayPeriods: [{ id: 'a1', from: '2099-07-01', to: '2099-07-20', note: 'Kreekas' }] });
+  const b = boot({}, { client: owner(order), orders: { o1: order } });
+  const visit = (orderId, status) => ({ orderId, status, customerName: 'Kati', customerEmail: 'kati@example.com', customerPhone: '+372 5555 0001', address: 'Tee 1' });
+  b.db._cols.bookings = new Map([['next', visit('o1', 'scheduled')], ['done', visit('o1', 'completed')], ['other', visit('o9', 'scheduled')]]);
+  const mine = (orderId) => ({ orderId, serviceId: 'babysitting', customerName: 'Kati' });
+  b.db._cols.serviceRequests = new Map([['r1', mine('o1')], ['r9', mine('o9')]]);
+  b.db._cols.serviceInterests = new Map([['i1', mine('o1')], ['i9', mine('o9')]]);
+  assert.equal((await b.call('/api/me/handover', { confirm: true, name: 'Uus Omanik', email: 'uus@example.com' }, {}, 'portalExtrasApi')).status, 200);
+  const home = b.db._cols.orders.get('o1');
+  assert.deepEqual([home.homeProfile, home.awayPeriods, home.contacts], [{ homeType: 'house' }, [], []]);
+  const who = (id) => { const v = b.db._cols.bookings.get(id); return [v.customerName, v.customerEmail, v.customerPhone, v.address, v.status]; };
+  assert.deepEqual(who('next'), ['Uus Omanik', 'uus@example.com', '', 'Tee 1', 'scheduled']);
+  assert.deepEqual(who('done'), ['Uus Omanik', 'uus@example.com', '', 'Tee 1', 'completed']);
+  assert.deepEqual(who('other'), ['Kati', 'kati@example.com', '+372 5555 0001', 'Tee 1', 'scheduled']);
+  assert.deepEqual([[...b.db._cols.serviceRequests.keys()], [...b.db._cols.serviceInterests.keys()]], [['r9'], ['i9']]);
+});
+
+test('an owner who deletes the account takes the home\'s wishes and noted interests along, another home keeps its own', async () => {
+  const bucket = { deleteFiles: async () => {}, file: () => ({ delete: async () => {} }) };
+  const b = boot({}, { client: owner(pushHome()), orders: { o1: pushHome() }, deps: { admin: { storage: () => ({ bucket: () => bucket }) } } });
+  const token = 'pere'.padEnd(64, '0');
+  await b.db.collection('portalSessions').doc(sha256(token)).set({ orderId: 'o1', email: 'kati@example.com', expiresAt: new Date(Date.now() + 86400000) });
+  await b.db.collection('loginCodes').doc(sha256('delete:kati@example.com')).set({ codeHash: core.hashLoginCode('kati@example.com', '654321'), expiresAt: new Date(Date.now() + 600000), attempts: 0, audience: 'delete' });
+  const mine = (orderId) => ({ orderId, serviceId: 'babysitting', customerName: 'Kati' });
+  b.db._cols.serviceRequests = new Map([['r1', mine('o1')], ['r9', mine('o9')]]);
+  b.db._cols.serviceInterests = new Map([['i1', mine('o1')], ['i9', mine('o9')]]);
+  const r = await b.call('/api/haldus/account/delete', { code: '654321' }, bearer(token));
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(b.db._cols.orders.has('o1'), false);
+  assert.deepEqual([[...b.db._cols.serviceRequests.keys()], [...b.db._cols.serviceInterests.keys()]], [['r9'], ['i9']]);
+});
+
 test('logout-all, a suspension and a handover leave no phone on the list', async () => {
   const devices = { pushTokens: [{ token: phone('a'), platform: 'ios' }], pushSubscriptions: [{ endpoint: 'https://push.example.com/1', keys: { p256dh: 'x', auth: 'y' } }] };
   const left = (row) => [row.pushTokens, row.pushSubscriptions];
