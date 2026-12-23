@@ -9,7 +9,7 @@ Visuaalne mõju: rakenduse sisenemise ja liitumise ekraanile tulevad valged nupu
 Mida testida (lõik 2, aadressiga, millel ei ole kodu ega töölauda): vajuta „Uus spetsialist?“ → „Jätka Google'iga“ ja oled töölaual. Logi välja, vajuta sama nuppu ja jõuad samale töölauale. Sisene sama aadressiga koodi abil ja näed sama töölauda.
 🚨 Sinu otsus: tehtud 23.12.2026, vaata jaotist „Otsused“. Sammud 1–6 on tehtud. Enne poodi saatmist jäävad Google'i nimekontroll (samm 4) ja samm 7.
 
-**Seis 23.12.2026:** lõigud 1 (server) ja 2 (rakendus) on valmis harul `claude/sisenemine-ehitus`, mis seisab `main`-i peal. Välja ega poodi ei ole pandud midagi. Marko ütles 23.12.2026, et ehitaksin kõik valmis. Kõigepealt läheb välja server, siis rakenduse uus ehitus: server ilma nuppudeta ei muuda midagi, aga nupud ilma serverita ei tööta.
+**Seis 23.12.2026:** server (lõik 1) ja privaatsusleht on väljas alates kella 18:47-st, Marko sõnal ja `main`-ist (`9b3d949`). Päris server küsib võtmed Apple'ilt ja Google'ilt ise ja lükkab võltsitud tõendi tagasi. Rakendus (lõik 2) on `main`-is, aga uut ehitust TestFlighti ega Google Playsse ei ole veel saadetud: nupud jõuavad telefoni sellega.
 
 ## Lähtekoht
 
