@@ -4241,11 +4241,11 @@
     "ru": "В другой день",
     "es": "Un día aparte"
   },
-  "home.telliHome": {
-    "et": "Olen sel ajal kodus.",
-    "en": "I will be home.",
-    "ru": "Я буду дома.",
-    "es": "Estaré en casa."
+  "home.telliAccess": {
+    "et": "Lepime eraldi kokku.",
+    "en": "We will agree on this separately.",
+    "ru": "Договоримся отдельно.",
+    "es": "Lo acordaremos aparte."
   },
   "home.telliSent": {
     "et": "Soov on saadetud. Kui aeg on kinnitatud, näed aega Telli vaates.",

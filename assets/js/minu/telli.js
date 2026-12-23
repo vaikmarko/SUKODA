@@ -42,6 +42,8 @@ add({
   telliNoteOnce: { et: 'Üks koristus.', en: 'One clean.', ru: 'Одна уборка.', es: 'Una limpieza.' },
   telliNoteExtras: { et: 'Lisad: {list}.', en: 'Extras: {list}.', ru: 'Дополнительно: {list}.', es: 'Extras: {list}.' },
   telliHome: { et: 'Olen sel ajal kodus.', en: 'I will be home.', ru: 'Я буду дома.', es: 'Estaré en casa.' },
+  // Telli does not ask how they get in, so the wish does not say it for the family (telliHome is their own choice in the dialog)
+  telliAccess: { et: 'Lepime eraldi kokku.', en: 'We will agree on this separately.', ru: 'Договоримся отдельно.', es: 'Lo acordaremos aparte.' },
   orderPast: { et: 'Varasemad', en: 'Earlier', ru: 'Ранее', es: 'Anteriores' },
   noted: { et: 'Panime sinu huvi kirja. Seda teenust veel ei ole.', en: 'We noted your interest. This service is not available yet.', ru: 'Мы отметили, что эта услуга вам нужна. Пока её нет.', es: 'Hemos anotado tu interés. Este servicio aún no está disponible.' },
   gatherLead: { et: 'Seda teenust veel ei ole. Kui soovid, paneme huvi kirja.', en: 'This service is not here yet. If you want it, we will note your interest.', ru: 'Этой услуги пока нет. Если она вам нужна, мы это отметим.', es: 'Este servicio aún no está disponible. Si quieres, anotamos tu interés.' },

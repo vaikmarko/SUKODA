@@ -1038,7 +1038,7 @@
                     preferredDate: (isNote || this.telliGathering) ? null : effectiveDate,
                     timeWindow: isNote ? 'any' : (withNext ? 'with-visit' : (this.telliWindow || 'any')),
                     note,
-                    access: isNote ? '' : ((takesAccess && (this.homeProfile.access || '').trim()) || this.t('telliHome')),
+                    access: isNote ? '' : ((takesAccess && (this.homeProfile.access || '').trim()) || this.t('telliAccess')),
                     addonIds: ids,
                     ...(panel === 'flowers' || (panel === 'clean' && this.telliAddons.flowers) ? { flowerAmount: this.flowerSum } : {}),
                     ...(String(panel).startsWith('own-') ? { ownServiceId: panel } : {}),
@@ -1046,11 +1046,13 @@
             });
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(this.failText(res, data, this.t('telliFailed')));
+            // The one who got the wish, not always the housekeeper: a repair is confirmed and billed by the handyman
+            const sentTo = this.shortName(data.providerName);
             this.telliDone = data.interest
                 ? this.t('noted')
                 : (isNote
                     ? this.t('noteSentCleaner')
-                    : (this.providerFace ? this.t('telliSentNamed', { name: this.providerFace }) : this.t('telliSent')));
+                    : (sentTo ? this.t('telliSentNamed', { name: sentTo }) : this.t('telliSent')));
             this.telliAddons = { flowers: false, windows: false, linens: false, 'appliance-care': false };
             this.telliNote = '';
             if (isNote) this.telliOpen = '';

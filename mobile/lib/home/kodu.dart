@@ -1374,7 +1374,7 @@ class HomeView {
       'preferredDate': telliGathering(open) ? null : (open == 'fix' || open == 'clean' ? date : telliEffectiveDate(open, timing, date)),
       'timeWindow': withNext ? 'with-visit' : (window.isEmpty ? 'any' : window),
       'note': serverCut(said, 500),
-      'access': access.isNotEmpty ? access : t('home.telliHome'),
+      'access': access.isNotEmpty ? access : t('home.telliAccess'),
       'addonIds': ids,
       if (flowers) 'flowerAmount': flowerAmount,
       if (open.startsWith('own-')) 'ownServiceId': open,
@@ -1411,8 +1411,9 @@ class HomeView {
   String telliDoneText(String open, Map<String, dynamic> data) {
     if (_truthy(data['interest'])) return t('home.noted');
     if (open == 'note') return t('home.noteSentCleaner');
-    final face = providerFace;
-    return face.isNotEmpty ? t('home.telliSentNamed', {'name': face}) : t('home.telliSent');
+    // The one who got the wish, not always the housekeeper: a repair is confirmed and billed by the handyman
+    final sentTo = shortName(data['providerName']);
+    return sentTo.isNotEmpty ? t('home.telliSentNamed', {'name': sentTo}) : t('home.telliSent');
   }
 }
 
