@@ -179,6 +179,7 @@ class _HomeLine extends StatelessWidget {
     final sum = v.homeSum(block, home);
     final sent = v.homeSent(month, home);
     final toMark = v.homeToMark(month, home);
+    final markLabel = busy ? t('desk.saving') : t('desk.markInvoicedLong');
     return Padding(
       // The link brings its own room below: the row looks as deep under it as over the name
       padding: EdgeInsets.fromLTRB(20, 14, 20, toMark ? 4 : 14),
@@ -192,7 +193,7 @@ class _HomeLine extends StatelessWidget {
         final sideWord = most([
           drawnWord(context, sum, sans(16), whole: home['cents'] is num && home['cents'] != 0),
           if (sent) drawnWord(context, t('desk.invoiceSentDone'), sans(14)),
-          if (toMark) drawnWord(context, busy ? t('desk.saving') : t('desk.markInvoicedLong'), Txt.link),
+          if (toMark) drawnWord(context, markLabel, Txt.link),
         ]);
         final half = box.maxWidth * 0.5, room = box.maxWidth - 12 - nameWord;
         final cap = sideWord <= room ? half.clamp(sideWord, room) : math.max(half, room);
@@ -211,10 +212,10 @@ class _HomeLine extends StatelessWidget {
               if (sent)
                 Padding(padding: const EdgeInsets.only(top: 2), child: Text(t('desk.invoiceSentDone'), style: sans(14, color: C.muted), textAlign: TextAlign.right)),
               if (toMark)
-                PLink(
-                  label: busy ? t('desk.saving') : t('desk.markInvoicedLong'),
-                  end: true,
-                  onPressed: desk.busyId.isEmpty ? () => desk.markInvoiced(month, orderId) : null,
+                Padding(
+                  // On two lines („Отметить счёт отправленным“) the words fill the link's own room
+                  padding: EdgeInsets.only(bottom: drawnWord(context, markLabel, Txt.link, whole: true) > cap ? 10 : 0),
+                  child: PLink(label: markLabel, end: true, onPressed: desk.busyId.isEmpty ? () => desk.markInvoiced(month, orderId) : null),
                 ),
             ]),
           ),
