@@ -74358,7 +74358,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "I will be home.",
           "urgent": false,
           "addonIds": []
         },
@@ -76989,7 +76989,7 @@
           "preferredDate": null,
           "timeWindow": "morning",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "Olen sel ajal kodus.",
           "urgent": false,
           "addonIds": []
         },
@@ -77429,7 +77429,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "Olen sel ajal kodus.",
           "urgent": false,
           "addonIds": []
         },
@@ -77869,7 +77869,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "",
-          "access": "Võti postkastis",
+          "access": "Я буду дома.",
           "urgent": false,
           "addonIds": []
         },
@@ -78309,7 +78309,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "Estaré en casa.",
           "urgent": false,
           "addonIds": []
         },
@@ -79189,7 +79189,7 @@
           "preferredDate": null,
           "timeWindow": "afternoon",
           "note": "Palun ka rõdu klaasid.",
-          "access": "Võti postkastis",
+          "access": "Я буду дома.",
           "urgent": false,
           "addonIds": []
         },

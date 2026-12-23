@@ -1041,6 +1041,8 @@
                 : words;
         const serviceId = this.telliServiceId;
         const withNext = !isNote && this.canAttachToNextClean && this.telliTiming === 'next';
+        // The standing door code goes only with a clean and the flowers: pfAccessHint promises that the handyman never sees it (the app: kodu.dart telliTakesAccess)
+        const takesAccess = ['cleaning', 'flowers'].includes(this.serviceById(serviceId)?.category);
         try {
             const res = await fetch('/api/me/requests', {
                 method: 'POST',
@@ -1050,7 +1052,7 @@
                     preferredDate: (isNote || this.telliGathering) ? null : effectiveDate,
                     timeWindow: isNote ? 'any' : (withNext ? 'with-visit' : (this.telliWindow || 'any')),
                     note,
-                    access: isNote ? '' : ((this.homeProfile.access || '').trim() || this.t('telliHome')),
+                    access: isNote ? '' : ((takesAccess && (this.homeProfile.access || '').trim()) || this.t('telliHome')),
                     urgent: false,
                     addonIds: ids,
                     ...(panel === 'flowers' || (panel === 'clean' && this.telliAddons.flowers) ? { flowerAmount: this.flowerSum } : {}),

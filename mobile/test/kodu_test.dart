@@ -537,10 +537,9 @@ void main() {
         expect(request.remove('addonIds'), isEmpty, reason: why);
         expect({'url': '/api/me/requests', ...HomeView.noteBody(v.noteText(null, c['note'] as String))}, request, reason: why);
       } else {
-        // Where the app differs from minu.html on purpose: the door code goes only with a clean and the flowers, as the
-        // hint of Juhised promises (plan osa 7f, Veebist erineb); the web sends it with every wish
-        if (!v.telliTakesAccess(open) && request['access'] != t('home.telliHome')) {
-          request['access'] = t('home.telliHome');
+        // The door code goes only with a clean and the flowers, as the hint of Juhised promises
+        if (!v.telliTakesAccess(open)) {
+          expect(request['access'], t('home.telliHome'), reason: why);
           withoutCode++;
         }
         final body = v.telliBody(
