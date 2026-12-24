@@ -7,9 +7,9 @@ Mis puudub: praegu sisenetakse ainult koodiga. Kiri võib hilineda või rämpspo
 Mida teen: server kontrollib Apple'i või Google'i kinnitust ise, leiab selle aadressi järgi olemasoleva töölaua või kodu ja annab sama seansi, mille annab praegu kood. Uuele koduhoidjale avab ta töölaua samade andmetega, mis liitumisvorm.
 Visuaalne mõju: rakenduse sisenemise ja liitumise ekraanile tulevad valged nupud ja rida „või e-postiga“. iPhone'is on Apple ja Google, Androidis Google.
 Mida testida (lõik 2, aadressiga, millel ei ole kodu ega töölauda): vajuta „Uus spetsialist?“ → „Jätka Google'iga“ ja oled töölaual. Logi välja, vajuta sama nuppu ja jõuad samale töölauale. Sisene sama aadressiga koodi abil ja näed sama töölauda.
-🚨 Sinu otsus: tehtud 23.12.2026, vaata jaotist „Otsused“. Sammud 1–6 on tehtud. Enne poodi saatmist jäävad Google'i nimekontroll (samm 4) ja samm 7.
+🚨 Sinu otsus: tehtud 23.12.2026, vaata jaotist „Otsused“. Sammud 1–6 on tehtud. Enne poodi saatmist jääb samm 7.
 
-**Seis 23.12.2026:** server (lõik 1) ja privaatsusleht on väljas alates kella 18:47-st, Marko sõnal ja `main`-ist (`9b3d949`). Päris server küsib võtmed Apple'ilt ja Google'ilt ise ja lükkab võltsitud tõendi tagasi. Rakendus (lõik 2) on versioonis 1.2.0 samal päeval saadetud TestFlighti (ehitus 3) ja Google Play sisemisele testrajale. Avalikus poes seda ei ole. Pooleli on proov päris Apple'i ja Google'i kontoga (samm 8).
+**Seis 23.12.2026:** server (lõik 1) ja privaatsusleht on väljas alates kella 18:47-st, Marko sõnal ja `main`-ist (`9b3d949`). Päris server küsib võtmed Apple'ilt ja Google'ilt ise ja lükkab võltsitud tõendi tagasi. Rakendus (lõik 2) on versioonis 1.2.0 samal päeval saadetud TestFlighti (ehitus 3) ja Google Play sisemisele testrajale. Avalikus poes seda ei ole. Marko sisenes samal õhtul oma iPhone'is nii Apple'i kui ka Google'i kontoga. Androidis Play ehitusega on Google'i nupp veel proovimata (samm 8).
 
 ## Lähtekoht
 
@@ -130,7 +130,7 @@ Võtmeid ega nende sisu Claude ei loe. Firebase'i projekt on `sukoda-77b52`, kon
    - Nimi SUKODA, avaleht `https://sukoda.ee`, privaatsus `https://sukoda.ee/privaatsus`, tingimused `https://sukoda.ee/tingimused`, domeen `sukoda.ee`. Logo on tühi. Rakendus küsib ainult õigusi `openid`, `email` ja `profile`.
    - Toe aadress on `sukoda@googlegroups.com`, tasuta Google'i grupp Marko kontol. `hello@sukoda.app` ei sobinud: Google lubab toeks ainult sisselogitud konto aadressi või grupi, mida see konto haldab.
    - Kliendid: „SUKODA server“ (Web), `1009340030516-5f66kqb8qmtnjk1jqrs59gn2rd59hce5.apps.googleusercontent.com`; „SUKODA iOS“, `1009340030516-e7eh66t11upq1ie8jvle190bn535nfth.apps.googleusercontent.com`; neli Androidi oma: Marko Maci arendusvõti ja Play kolm allkirjavõtit (praegune, varasem ja kvantkindel). Serveri kliendi salajast võtit SUKODA ei kasuta.
-   - Domeen `sukoda.ee` on 23.12.2026 Search Console'is kinnitatud (konto `/u/1/`, TXT-kirje Cloudflare'is; kirje peab alles jääma). Pooleli: alates 24.12.2026 õhtust vajuta Branding lehel „View issues“ → „I have fixed the issues“, sest Google palub pärast kinnitust ööpäeva oodata. Sisenemist see ei takista: iPhone'i simulaatoris näitas Google'i leht 23.12.2026 nime SUKODA ja meie privaatsuse ja tingimuste linke.
+   - Domeen `sukoda.ee` on 23.12.2026 Search Console'is kinnitatud (konto `/u/1/`, TXT-kirje Cloudflare'is; kirje peab alles jääma). Google kinnitas nime 24.12.2026 ja see on samal õhtul avaldatud: Branding lehel on „Your branding has been verified and is being shown to users“. Kui nimi, logo või lehtede aadressid muutuvad, tuleb kontroll uuesti teha.
 5. ✅ 23.12.2026: saladus `APPLE_SIGNIN_KEY` on Firebase'is, versioon 1.
 6. ✅ 23.12.2026: `functions/.env`-is põhikaustas on `APPLE_CLIENT_IDS`, `APPLE_TEAM_ID`, `APPLE_SIGNIN_KEY_ID` ja `GOOGLE_CLIENT_IDS` („SUKODA server“ ja iOS-i kliendi ID).
 
